@@ -379,11 +379,12 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     preceding_vowel_class: 'back',
     following_consonant_place: 'labial',
     word_position: 'polysyllabic_word_medial',
+    prosodic_environment: 'polysyllabic_word_medial',
     segmental_context: 'preconsonantal',
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
       following_place: 'lower_cog_than_alveolar_reference',
-      word_length: 'higher_cog_than_monosyllabic_word_final'
+      prosody: 'higher_cog_than_monosyllabic_word_final'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   });
@@ -395,11 +396,12 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     preceding_vowel_class: 'back',
     following_consonant_place: 'alveolar',
     word_position: 'polysyllabic_word_medial',
+    prosodic_environment: 'polysyllabic_word_medial',
     segmental_context: 'preconsonantal',
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
       following_place: 'alveolar_reference',
-      word_length: 'higher_cog_than_monosyllabic_word_final'
+      prosody: 'higher_cog_than_monosyllabic_word_final'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   });
@@ -422,7 +424,7 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
       following_place: 'not_modeled_word_final',
-      word_length: 'higher_cog_than_monosyllabic_word_final'
+      prosody: 'higher_cog_than_monosyllabic_word_final'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   });
