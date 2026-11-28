@@ -39,6 +39,7 @@ test('Narrow variant diagnostics count candidate coverage without scoring candid
   assert.equal(report.by_environment['coda ㄹ before same-word onset ㅎ'], 1);
   assert.match(report.interpretation, /not production predictions/);
   assert.match(report.candidate_oracle_interpretation, /must never select runtime output/);
+  assert.equal(report.source_conditioning_groups_overlap, true);
   const monosyllabicFinal = report.candidate_oracle_rescued_by_source_conditioning.find(item =>
     item.source_conditioning.word_position === 'monosyllabic_word_final');
   assert.equal(monosyllabicFinal.occurrence_count, 1);
