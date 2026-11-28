@@ -367,7 +367,8 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
       following_place: 'lower_cog_than_alveolar_reference',
-      prosody: 'higher_cog_than_monosyllabic_word_final'
+      prosody: 'higher_cog_than_monosyllabic_word_final',
+      pause: 'not_observable_from_orthography'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   });
@@ -384,7 +385,8 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
       following_place: 'lower_cog_than_alveolar_reference',
-      prosody: 'higher_cog_than_monosyllabic_word_final'
+      prosody: 'higher_cog_than_monosyllabic_word_final',
+      pause: 'not_observable_from_orthography'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   });
@@ -401,7 +403,8 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
       following_place: 'alveolar_reference',
-      prosody: 'higher_cog_than_monosyllabic_word_final'
+      prosody: 'higher_cog_than_monosyllabic_word_final',
+      pause: 'not_observable_from_orthography'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   });
@@ -424,7 +427,8 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
       following_place: 'not_modeled_word_final',
-      prosody: 'higher_cog_than_monosyllabic_word_final'
+      prosody: 'higher_cog_than_monosyllabic_word_final',
+      pause: 'not_observable_from_orthography'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   });
@@ -440,5 +444,6 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   assert.ok(geminateVariant);
   assert.equal(geminateVariant.source_conditioning.prosodic_environment, 'geminate');
   assert.equal(geminateVariant.source_conditioning.study_effects.prosody, 'not_significant_vs_monosyllabic_word_final');
+  assert.equal(geminateVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
 
 });
