@@ -909,3 +909,17 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - Exact v20 alignment of l→ɭ edits: UGTPHON 543 total = 240 simple word-final coda + 208 simple preconsonantal coda + 64 coda side of ㄹㄹ + 31 following-onset side; SIGMORPHON 190 = 67 + 76 + 25 + 22. Geminate-associated edits therefore total 95 / 47, respectively. These are character-edit operations, not token counts or proof of phone errors.
 - No generic geminate [ɭ.ɭ] candidate is justified: Crosby & Seo (2025) normalized-CoG geminate effect p=.719; Crosby & Dalola (2021) auditory place classification found 6/275 geminate laterals retroflex. Keep residual geminate and complex-coda cases evidence-limited.
 - v20's context-stratified benchmark already accounts for preceding vowel, following consonant place, word position, and geminate/prosodic context. The context metadata is descriptive, not a production pronunciation selector; primary Narrow exact/CER therefore remain unchanged.
+
+
+## v21 post-sonorant nasal ㅎ coverage — 2026-11-28
+
+| Area | Coverage | Verification | Status |
+|---|---|---|---|
+| Same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ | Optional [ɦ]/[ʝ] voicing and separate /h/-deletion candidates; nasal place and following vowel/glide conditioning; morphology/dialect/prosody not inferred | Python + browser regressions, including 영화; 1517 browser tests PASS | DONE_VERIFIED (candidate-only) |
+| Candidate provenance and profile contract | S051–S057 / E018–E024; v21 profile registry; [ʝ] explicitly compositional hypothesis | Source-rights gate and clean wheel PASS | DONE_VERIFIED |
+| Primary Narrow output | No candidate selection; v20 exact/CER retained | UGTPHON 72.2058% / 4.5519%; SIGMORPHON 51.3026% / 9.8821% | DONE_VERIFIED |
+| Candidate-oracle diagnostic | +61 UGTPHON / +19 SIGMORPHON rescues, all voiced/lenited; deletion rescues 0 | A/B artifact 15278687067 | DONE_VERIFIED (not accuracy) |
+| Independent acoustic adjudication | No audio/speaker/task-matched evidence or external expert review | Cannot promote candidate variants to primary IPA | BLOCKED |
+| Supplemental Seoul/K-SPAN/IPA-Dict matrix | Core A/B artifact available; supplemental matrix step still running | Await aggregate/status artifact | PARTIAL |
+
+Do not interpret candidate-oracle rescues as real-world accuracy. No candidates are selected. [ɫ] and categorical geminate [ɭ.ɭ] remain excluded.

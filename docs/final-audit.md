@@ -936,3 +936,37 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - Exact v20 alignment of l→ɭ edits: UGTPHON 543 total = 240 simple word-final coda + 208 simple preconsonantal coda + 64 coda side of ㄹㄹ + 31 following-onset side; SIGMORPHON 190 = 67 + 76 + 25 + 22. Geminate-associated edits therefore total 95 / 47, respectively. These are character-edit operations, not token counts or proof of phone errors.
 - No generic geminate [ɭ.ɭ] candidate is justified: Crosby & Seo (2025) normalized-CoG geminate effect p=.719; Crosby & Dalola (2021) auditory place classification found 6/275 geminate laterals retroflex. Keep residual geminate and complex-coda cases evidence-limited.
 - v20's context-stratified benchmark already accounts for preceding vowel, following consonant place, word position, and geminate/prosodic context. The context metadata is descriptive, not a production pronunciation selector; primary Narrow exact/CER therefore remain unchanged.
+
+
+## v21 post-sonorant nasal ㅎ candidates — verified continuation, 2026-11-28
+
+- Current v21 branch: `feat/narrow-postsonorant-h-lenition-v21-verified-2026-11-28`; pre-handoff code/test head `7f7d65cc271e5142cf6b86f68c0f1df24b4678d0`. Runtime code benchmark head: `4d0a89ba857732290f068f7c9dc420f6a17c1504`. GitHub compare confirms no `src/` files changed between those heads; intervening changes are tests, documentation, and CI only, so the paired A/B artifact applies to the current runtime code.
+- v21 was reconciled with latest v20 head `b97733bf623a2af456ddee8450059e1ff85b0420` by merge commit `79448f1470f0d7078d3e4f81891966a2baf4bfd6`. The merge preserved v20 documentation and the dark-[ɫ] regression guards, while carrying v21 implementation. Stale v20 profile-version assertions were corrected. PR #517 now targets the v20 branch and is mergeable; it remains draft/unmerged. PR #514 remains draft/unmerged; #515 remains open/draft/non-mergeable and untouched; #516 remains closed/unmerged.
+- Added explicit Python and browser regression coverage for `영화` (velar nasal ㅇ + glide-initial ㅎ context): primary `jʌŋ.hwa`, unselected voiced candidate `jʌŋ.ɦwa`, and unselected deletion candidate `jʌŋ.wa`.
+
+**Paired Standard / Extended IPA A/B evidence** — workflow run `46180199631`, artifact `standard-vs-extended-ipa-ab-46180199631` (artifact ID `15278687067`):
+
+| Dataset | Standard exact / CER | Extended Narrow exact / CER | Candidate-oracle exact | Candidate-oracle rescues | Post-sonorant [ɦ]/[ʝ] rescues | /h/-deletion rescues |
+|---|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 52.7387% / 9.0130% | 72.2058% / 4.5519% | 89.8224% | 476 | 61 | 0 |
+| SIGMORPHON | 35.8717% / 14.4595% | 51.3026% / 9.8821% | 68.5371% | 172 | 19 | 0 |
+
+- Primary Narrow exact/CER are unchanged from v20: UGTPHON 72.2058% / 4.5519%; SIGMORPHON 51.3026% / 9.8821%. The v20 candidate-oracle baselines were 415 / 153; v21 adds +61 / +19, entirely from voiced/lenited [ɦ]/[ʝ] alternatives. Deletion candidates produce zero oracle rescues.
+- Candidate-oracle is an offline upper-bound diagnostic, not accuracy or independently adjudicated Narrow gold; corpus IPA labels are not layer-matched Narrow references. No candidate is selected at runtime (selected variants = 0 in both datasets). Extended Broad and Standard are identical by contract (zero prediction/status differences).
+- Candidate coverage: UGTPHON 1,189/2,703 tokens (43.9882%; 1,841 candidates); SIGMORPHON 503/999 (50.3504%; 795 candidates). Coverage is separate from accuracy.
+
+**Current-head verification** — System Verify run `46184569690` on `7f7d65cc271e5142cf6b86f68c0f1df24b4678d0`: PASS. Python regression/data integrity PASS; browser tests 1,517/1,517 PASS; source-rights gate PASS; production build PASS; generated-page verification PASS; clean wheel installation PASS, including v21 profile metadata and the `영화` candidates. Master table/research corpus artifacts run `46184564850` PASS. External UGTPHON, morphology-consensus, paired native-vs-g2pk, and exhaustive test-case register workflows on the code-equivalent head PASS.
+- Diagnostic-only native-vs-g2pk paired UGTPHON: native 52.7387% exact / 9.0130% CER; g2pk 53.0892% / 9.2328%; exact delta +0.3701 pp but CER worsens +0.2207 pp. Morphology-consensus exact is unchanged and CER worsens by 0.0173 pp; no morphology rule was promoted. These are diagnostics, not normative IPA accuracy.
+- Teacher-corpus split audit is not applicable to this change set: no corpus-preparation/split code changed, and its path-filtered workflow did not run. NIKL live metadata inventory is skipped by policy. CharsiuG2P and ByT5 inference remain skipped because model-weight licensing is unresolved; no weights or source corpora were redistributed.
+- Supplemental open Seoul/K-SPAN/IPA-Dict matrix is still running in the same benchmark workflow at the time of this update; its core paired A/B artifact is already uploaded and inspected. Treat the supplemental matrix as PARTIAL until its final aggregate/status artifact is available.
+
+**Remaining evidence blocker:** independent audio-backed, speaker/task-matched Narrow labels or expert acoustic review are unavailable. Keep [ɦ]/[ʝ] and deletion as optional unselected candidates; do not promote them to primary output. [ɫ] and a generic geminate [ɭ.ɭ] remain intentionally unimplemented.
+
+
+## Audit disposition
+
+- **Implementation and required regression gates:** DONE_VERIFIED on current branch head 7f7d65c.
+- **Paired Standard/Extended A/B:** DONE_VERIFIED for runtime code head 4d0a89b; no runtime source changed afterward. Artifact 15278687067 records unchanged primary Narrow metrics and +61/+19 candidate-oracle rescues, all from voiced/lenited candidates.
+- **Supplemental open-corpus matrix:** PARTIAL while its workflow step remains in progress. It is supplemental to the completed core A/B artifact.
+- **Independent acoustic validation:** BLOCKED by unavailable audio/speaker/task-matched evidence and independent expert review. This prevents production promotion, not candidate-only research representation.
+- **Release disposition:** not release-ready; research-only candidate extension with fail-closed selection.
