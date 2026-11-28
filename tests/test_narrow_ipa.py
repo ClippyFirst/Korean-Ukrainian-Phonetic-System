@@ -371,6 +371,7 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
         ("신혼", "ɕʰin.hon", "ɕʰin.ɦon", "ɕʰin.on", "alveolar_nasal", "vowel"),
         ("감히", "kam.çi", "kam.ʝi", "kam.i", "bilabial_nasal", "vowel"),
         ("연휴", "jʌn.çju", "jʌn.ʝju", "jʌn.ju", "alveolar_nasal", "glide"),
+        ("영화", "jʌŋ.hwa", "jʌŋ.ɦwa", "jʌŋ.wa", "velar_nasal", "glide"),
     )
     for word, primary, voiced_ipa, deleted_ipa, nasal_place, following in cases:
         result = realize_syllables(parse_syllables(word), level="narrow")
