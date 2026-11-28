@@ -292,6 +292,20 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                             "uncertainty": "The study reports pre-/h/ taps with following frication noise but does not establish a universal [ɾɦ] or [ɾʝ] target. The corpus labels are not independent acoustic adjudication. Speaker, dialect and audio are required; candidate remains unselected.",
                             "selected": False,
                         })
+                        retroflex_retained = list(rendered)
+                        retroflex_retained[i] = retroflex_retained[i][:-1] + "ɭ"
+                        retroflex_retained[i+1] = lenited_h + rendered[i+1][len(h_onset):]
+                        variants.append({
+                            "layer": "narrow", "syllable_indices": [i, i+1],
+                            "ipa": render_syllable_sequence(items, retroflex_retained),
+                            "note": ("Crosby (2024) reports that the sociophonetic retroflex liquid is especially likely before /h/; Crosby & Dalola (2021) document variable pre-/h/ liquid and /h/-lenition realizations. This composes those tendencies with retained lenited frication as an unselected interaction hypothesis; no categorical [ɭɦ]/[ɭʝ] rule is claimed. " + crosby_ref + " " + socioling_ref),
+                            "vowels": ["coda ㄹ [ɭ] before partially lenited onset ㅎ"],
+                            "evidence_status": "source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only",
+                            "evidence_refs": [crosby_ref, socioling_ref],
+                            "environment": "same-word coda ㄹ + onset ㅎ; joint [ɭ] + retained lenited frication candidate",
+                            "uncertainty": "The retroflex variant is speaker-, dialect- and style-conditioned; its higher likelihood before /h/ does not make it categorical. The exact combined [ɭɦ]/[ɭʝ] realization is not independently adjudicated. Text-only input cannot select it.",
+                            "selected": False,
+                        })
                 if pre_h or pre_consonantal or word_final:
                     alternate=list(rendered)
                     alternate[i]=alternate[i][:-1]+"ɭ"
