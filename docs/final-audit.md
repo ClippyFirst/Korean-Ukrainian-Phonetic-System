@@ -1021,3 +1021,11 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - **Clean wheel:** DONE_VERIFIED. v25 profile and ㅚ candidate assertions passed in run 46196450434.
 - **Python/browser test contract:** PARTIAL. Initial Python run exposed stale v24 profile ID and version expectations in tests/test_ipa.py; initial browser run exposed a stale v24 assertion in tests/benchmark-extended-ipa-ab.test.mjs and source-register expected row count 270 after two valid new source rows. Corrected in commits a4ed4aa, 9a5f81b, a89eeea and 18ca740.
 - **Rerun:** System Verify / browser / Python / clean-wheel and paired UGTPHON runs on the corrected head are queued as 46196720746 and 46196720796. Full CI remains PARTIAL until pass evidence is available.
+
+
+## v25 latest verification checkpoint — 2026-11-29
+
+- **Previous code/test head 18ca7407:** DONE_VERIFIED for its exact head. System Verify 46196720746 passed Python regression/data integrity, clean wheel v25, browser 1,523/1,523, source redistribution rights gate, public-page build and generated-page verification. NIKL live metadata inventory was skipped by policy.
+- **Supporting diagnostics:** DONE_VERIFIED for runs 46196720796 (native-vs-g2pk), 46196720857 (external UGTPHON), 46196720752 (morphology consensus), and 46196720723 (test-case register extraction). These are diagnostic and do not establish independent Narrow IPA accuracy.
+- **Final head c646baa25:** PARTIAL pending exact-head System Verify 46196843813. It adds two no-grapheme-wide-length regression tests for 건물 after the previous 1,523/1,523 browser pass.
+- **Multi-engine benchmark:** TODO pending run 46196843803. Run 46196720914 was cancelled by branch concurrency and is not accepted as evidence.
