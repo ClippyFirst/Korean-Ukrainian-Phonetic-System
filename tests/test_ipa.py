@@ -378,3 +378,17 @@ def test_genitive_particle_ui_uses_rule5_e_variant_not_lexical_i_variant():
 
     lexical = phoneticize_korean("민주주의")["ipa"]
     assert any(variant["ipa"].endswith("i") for variant in lexical["variants"])
+
+
+def test_same_word_coda_liquid_plus_h_exposes_retained_lenition_candidate():
+    from korean_ukrainian.pipeline import phoneticize_korean
+
+    for word, primary, expected in (
+        ("말하", "mal.ha", "maɾ.ɦa"),
+        ("말히", "mal.çi", "maɾ.ʝi"),
+    ):
+        result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
+        assert result["ipa"] == primary
+        candidate = next(item for item in result["variants"] if item["ipa"] == expected)
+        assert candidate["selected"] is False
+        assert candidate["evidence_status"] == "source-scoped-h-lenition-liquid-retained-candidate-only"
