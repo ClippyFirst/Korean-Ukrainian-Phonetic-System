@@ -890,3 +890,21 @@ def test_coda_lateral_evidence_catalog_links_to_both_registered_sources():
     assert evidence["E015"]["confidence"] == "medium"
     assert evidence["E016"]["source_id"] == "S049"
     assert evidence["E016"]["status"] == "evidence_limited"
+
+
+def test_ema_study_supports_only_optional_a_context_coda_retroflexion():
+    rows = {row["source_id"]: row for row in load_source_register()}
+    source = rows["SRC-KOREAN-LIQUID-EMA-2024"]
+    assert source["url"] == "https://doi.org/10.21437/issp.2024-5"
+    assert "four Standard Korean speakers" in source["coverage"]
+    assert "coda /al/" in source["coverage"]
+    assert "only four speakers" in source["limitations_or_next_action"].lower()
+    assert "no deterministic speakerless selection" in source["contribution_expected"].lower()
+
+    with (ROOT / "data" / "korean" / "sources.csv").open("r", encoding="utf-8-sig", newline="") as stream:
+        sources = {row["source_id"]: row for row in csv.DictReader(stream)}
+    with (ROOT / "data" / "korean" / "evidence.csv").open("r", encoding="utf-8-sig", newline="") as stream:
+        evidence = {row["evidence_id"]: row for row in csv.DictReader(stream)}
+    assert sources["S050"]["url"] == "https://doi.org/10.21437/issp.2024-5"
+    assert evidence["E017"]["source_id"] == "S050"
+    assert evidence["E017"]["status"] == "evidence_limited"
