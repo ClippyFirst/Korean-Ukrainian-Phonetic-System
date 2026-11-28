@@ -939,3 +939,16 @@ Do not interpret candidate-oracle rescues as real-world accuracy. No candidates 
 | Independent acoustic adjudication | Speaker/task-matched Narrow gold and pause/prosody evidence unavailable | Cannot select candidates for primary IPA | BLOCKED |
 
 Candidate-oracle remains an upper-bound diagnostic, not accuracy. The primary Narrow output is unchanged; candidate selection remains fail-closed. [ɫ] and generic categorical [ɭ.ɭ] remain excluded.
+
+
+## v23 rounded-context /h/ coverage — 2026-11-28
+
+| Area | Coverage | Verification | Status |
+|---|---|---|---|
+| Word-medial ㅎ before rounded vowels/glides | Optional [β] candidate after same-word vowel or sonorant coda before ㅗ/ㅜ/ㅘ/ㅙ/ㅚ/ㅝ/ㅞ/ㅟ; primary output unchanged | E027/S056; Python/browser parity tests; v23 clean-wheel check | PARTIAL pending full System Verify rerun |
+| Coda ㄹ + ㅎ + rounded context | Explicit composed [ɾβ] interaction candidate; no automatic selection | Crosby & Dalola 2021 + Shin, Kiaer & Cha 2012; candidate tests | PARTIAL pending full System Verify rerun |
+| [β] corpus correlation | 24 UGTPHON rows / 20 types and 18 SIGMORPHON rows / 18 types fit the context; one-segment counterfactual exact matches 11 and 6 rows respectively | Paired A/B artifact 15278687067; diagnostic-only, not new engine benchmark | DONE_VERIFIED (analysis only) |
+| Residual coda ㄹ → [ʎ] before ㅈ/ㅉ/ㅊ | 13 SIGMORPHON types; no direct source establishes a categorical rule | Word-level mismatch audit; retain as evidence-limited | BLOCKED (no token-matched audio/independent IPA review) |
+| v23 profile and clean wheel | Profile v23, optional [β]/[ɾβ] candidates packaged | Clean wheel check in run 46191251015 PASS; full System Verify rerun 46191430269 | PARTIAL |
+
+Do not promote [β], [ɾβ], or coda-ㄹ [ʎ] to primary output from corpus references alone. Candidate selection remains fail-closed.

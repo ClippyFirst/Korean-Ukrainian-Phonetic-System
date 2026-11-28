@@ -3117,3 +3117,23 @@ The updated segment-diagnostic paired workflow `46189174139` is still running at
 - **DEFERRED:** [ɫ], generic categorical [ɭ.ɭ], global /n/ palatalization, broad sibilant palatalization, and lexical vowel-length selection without licensed lexicon/speaker evidence.
 
 **Disposition: research-ready, not release-ready.** Primary output remains fail-closed and unchanged; all new variants remain unselected. PR #517 stays draft/open/mergeable and unmerged; #514 remains draft/open/mergeable; #515 remains draft/open/non-mergeable; #516 remains closed/unmerged. Main branch is unchanged.
+
+
+## v23 continuation — rounded-context medial ㅎ and residual lateral contexts (2026-11-28)
+
+### New findings and implementation
+
+- The saved paired A/B artifact 15278687067 shows [β] gold references in 24 UGTPHON rows (20 forms) and 18 SIGMORPHON rows (18 forms); all 42 share word-medial ㅎ after a vowel/sonorant coda before rounded vowels or /w/-initial nuclei. One-segment counterfactual replacement would match 11 UGTPHON and 6 SIGMORPHON rows exactly under the artifact normalizer. These are diagnostic upper bounds, not new benchmark results.
+- 결혼식 and 질환 also show the coda ㄹ + ㅎ + rounded-context interaction with reference [ɾβ]. v23 adds unselected [β] and composed [ɾβ] candidates. Source boundary: Shin, Kiaer & Cha (2012), Table 4.6, p.77 (S056), cross-checked by Procházka (2020); pre-/h/ liquid variation by Crosby & Dalola (2021). E027 records the limited scope.
+- The 35 SIGMORPHON [l]→[ʎ] mismatch types split into 22 already-covered geminate/coda-ㄹ+onset-ㄹ contexts and 13 coda ㄹ before ㅈ/ㅉ/ㅊ. The latter lack direct evidence for a categorical rule and remain unimplemented.
+- Primary Narrow IPA and Ukrainian adaptation remain unchanged. New variants are all unselected; profile metadata is v23.
+
+### Verification and task ledger
+
+- **DONE_VERIFIED:** v23 code and data commits; profile metadata v23; E027/S056 evidence record; clean wheel v23 installation check PASS in run 46191251015.
+- **PARTIAL:** full System Verify rerun 46191430269 is queued/in progress after correcting a stale v22 assertion in tests/test_ipa.py (commit 30e8766319f1642237ac8d4ce8e2b31a036d9bd2). Earlier run 46191251015 failed Python test collection due an extra bracket in the new test; corrected in commit 90c03360fe2ec7274db71e703ae53cefc85b2fe1. Do not count those failed runs as passes.
+- **PARTIAL:** paired multi-engine/schema-v2 benchmark 46191345488 is pending; earlier run 46189174139 remains without a final artifact. No v23 exact/CER improvement is claimed.
+- **BLOCKED:** independent audio/speaker/task-matched Narrow adjudication; CharsiuG2P/ByT5 weights licensing.
+- **DEFERRED:** [ɫ], generic categorical [ɭ.ɭ], and coda ㄹ→[ʎ] before affricates without independent phonetic evidence.
+
+**Current disposition:** research-ready, not release-ready; main remains untouched; PR #517 remains draft/unmerged pending final verification and review.

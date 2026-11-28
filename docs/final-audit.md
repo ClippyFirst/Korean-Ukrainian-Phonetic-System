@@ -983,3 +983,14 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - **Partial segment-gain A/B:** PARTIAL; run 46189174139 is still in progress. Do not invent totals; append the actual artifact metrics when uploaded.
 - **External diagnostics:** UGTPHON, morphology consensus, native-vs-g2pk, optional g2pK integration, exhaustive case register, and morphology adapter smoke PASS on code-equivalent/current head. Charsiu/ByT5 inference and NIKL live metadata inventory are SKIPPED by policy/licensing.
 - **Release disposition:** research-ready, not release-ready. Independent audio/speaker/task-matched Narrow evidence or expert acoustic review remains the blocker for selecting variants.
+
+
+## v23 word-internal ㅎ/rounding audit — 2026-11-28
+
+- **Research finding:** DONE_VERIFIED. The saved paired A/B records show 24 UGTPHON and 18 SIGMORPHON primary misses with gold [β]; all 42 are same-word medial ㅎ after a vowel/sonorant coda before rounded vowels or /w/-initial nuclei. A one-segment counterfactual replacement is exact for 11 and 6 rows, respectively; this is diagnostic, not a benchmark or accuracy claim.
+- **Residual lateral finding:** DONE_VERIFIED (diagnostic). Of 35 SIGMORPHON [l]→[ʎ] mismatch types, 22 are already-covered geminate contexts and 13 are coda ㄹ before ㅈ/ㅉ/ㅊ. No categorical rule was promoted for the latter.
+- **v23 implementation:** PARTIAL pending CI. Added unselected [β] candidate for the rounded medial ㅎ context and composed [ɾβ] for coda ㄹ+ㅎ+rounded context; Python/browser parity tests and E027/S056 evidence entry added. Primary Narrow output and Ukrainian adaptation remain unchanged.
+- **Packaging:** clean wheel v23 check PASS in run 46191251015; Python regression on that commit exposed a stale profile assertion in tests/test_ipa.py, corrected in commit 30e8766319f1642237ac8d4ce8e2b31a036d9bd2. Full System Verify 46191430269 is currently running; do not mark the implementation DONE_VERIFIED until it passes.
+- **Benchmark:** paired schema-v2 partial-segment-gain benchmark remains pending/in progress (46191345488 pending; earlier 46189174139 had not produced an artifact). No v23 performance uplift is claimed yet.
+- **Release disposition:** research-ready, not release-ready. Independent audio/speaker/task-matched Narrow adjudication remains the blocker for selecting candidates.
+

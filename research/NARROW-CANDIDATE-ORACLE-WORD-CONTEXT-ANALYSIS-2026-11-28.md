@@ -142,3 +142,29 @@ The large candidate-oracle gap does not mean that every remaining error needs a 
 Do not select [ɭ], [ʎ], [ɦ]/[ʝ], [ɲ], or length variants as primary output based solely on these corpus correlations. Independent audio-backed, speaker/task-matched Narrow labels or expert acoustic review are still unavailable. CharsiuG2P/ByT5 inference remains skipped until exact model-weight licensing is resolved.
 
 **Disposition:** research-ready, not release-ready. Primary output remains unchanged and candidate selection remains fail-closed.
+
+
+## 9. v23: word-medial /h/ × rounding interaction and residual lateral contexts
+
+The paired A/B artifact 15278687067 contains a consistent word-internal pattern that was not represented by the v22 candidate inventory:
+
+| Corpus | Gold [β] rows missed by primary | Distinct word forms | Rows in same-word medial ㅎ + rounded-vowel/glide environment | One-segment counterfactual exact matches |
+|---|---:|---:|---:|---:|
+| UGTPHON | 24 | 20 | 24 | 11 |
+| SIGMORPHON | 18 | 18 | 18 | 6 |
+
+All 42 missed [β] rows are in the same structural environment: word-medial onset ㅎ after a vowel or sonorant coda, before ㅗ/ㅜ or a /w/-initial nucleus (ㅘ, ㅙ, ㅚ, ㅝ, ㅞ, ㅟ). Examples include 문화, 만화, 영화, 선호, 탕후루, 계획, 교회 and 사회. A one-segment counterfactual substitution of the ㅎ onset with [β] matches the artifact's normalized reference for 11 UGTPHON and 6 SIGMORPHON rows. This is an offline diagnostic over the saved v22 predictions, not a new benchmark score and not evidence that [β] should be selected for those speakers.
+
+The two SIGMORPHON forms 결혼식 and 질환 additionally combine coda ㄹ before ㅎ with the [β] environment; their references contain [ɾβ]. v23 therefore adds an explicit composed [ɾβ] candidate as well as the general optional [β] candidate. Both are unselected. The composition draws on separate sources: variable pre-/h/ tap/lateral behavior (Crosby & Dalola 2021) and the word-medial voiced /h/ allophone inventory (Shin, Kiaer & Cha 2012, Table 4.6, p.77; Procházka 2020). The exact post-coda and /w/-glide combinations are not directly adjudicated token by token; see E027/S056.
+
+### Residual [l] → [ʎ] mismatch audit
+
+The SIGMORPHON narrow diagnostic contains 35 unique [l] → [ʎ] mismatch word types: 22 are geminate/coda-ㄹ + onset-ㄹ contexts already represented by v20/v22 candidates; the remaining 13 are coda ㄹ immediately before ㅈ/ㅉ/ㅊ, including 걸작, 길잡이, 돌잔치, 발짝, 버들치, 별자리, 불치다, 살짝, 솔직, 슬쩍, 일제, 탈주병 and 발전소. The sources reviewed for this project describe [ʎ] after a preceding lateral and before high-front vocoids, but do not establish categorical coda-ㄹ palatalization before alveolopalatal affricates. Treat these 13 as corpus-layer or speaker-specific residuals; do not add a new deterministic rule from these labels alone.
+
+### v23 implementation boundary
+
+- Python and browser engines now expose optional, unselected [β] candidates for same-word medial ㅎ after a vowel/sonorant coda before rounded vowels and /w/-initial nuclei.
+- Coda ㄹ + ㅎ + rounded context also exposes a composed [ɾβ] candidate.
+- Primary Narrow IPA remains unchanged; the candidate does not alter default results or Ukrainian adaptation.
+- Profile metadata is v23; E027 points to S056. The clean-wheel v23 check passed on the first v23 code commit; a stale v22 assertion in tests/test_ipa.py was then corrected. Current full System Verify rerun is workflow 46191430269.
+
