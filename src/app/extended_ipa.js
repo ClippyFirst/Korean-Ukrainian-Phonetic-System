@@ -97,8 +97,12 @@ const EVIDENCE = {
     status: 'gradient-coarticulation-candidate-variant-only'
   },
   'narrow-front-rounded-vowel-glide-variation': {
-    refs: ['https://doi.org/10.1017/9781108292351'],
+    refs: ['https://doi.org/10.1017/9781108292351', 'https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
     status: 'source-scoped-position-conditioned-variant-only'
+  },
+  'narrow-word-initial-h-oe-interaction-hypothesis': {
+    refs: ['https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf', 'https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001635566', 'https://doi.org/10.13064/KSSS.2015.7.2.119'],
+    status: 'source-scoped-word-initial-h-oe-interaction-hypothesis-only'
   },
   'narrow-sibilant-rounded-glide-interaction': {
     refs: ['https://doi.org/10.1017/9781108292351'],
@@ -502,6 +506,9 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
             narrowVariantSites.push({ ipaStart: ipaStart + yOffset, sourceSpan: span, from: 'y', to: 'wi',
               evidence: 'narrow-front-rounded-vowel-glide-variation',
               environment: 'word-initial onsetless ㅟ; source-described strong-position [wi] alternative' });
+            narrowVariantSites.push({ ipaStart: ipaStart + yOffset, sourceSpan: span, from: 'y', to: 'ɥi',
+              evidence: 'narrow-front-rounded-vowel-glide-variation',
+              environment: 'word-initial onsetless ㅟ; variable [ɥi] realization alongside [wi] and [y], as summarized by Kim (2011)' });
           } else {
             narrowVariantSites.push({ ipaStart: ipaStart + yOffset, sourceSpan: span, from: 'y', to: 'ɥi',
               evidence: 'narrow-front-rounded-vowel-glide-variation',
@@ -520,6 +527,15 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         const sameWordMedial = !boundarySincePrevious && previousSourceParsed
           && ['','ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousCoda);
         const hOnset = ['ɦ','h','ç','ʝ'].find(phone => derived.ipa.startsWith(phone));
+        const wordInitial = !previousSourceParsed || boundarySincePrevious;
+        if (currentSourceParsed.onset === 'ㅎ' && wordInitial && hOnset) {
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: span, from: derived.ipa,
+            to: 'ɸ' + derived.ipa.slice(hOnset.length).replace('ø', 'we'),
+            evidence: 'narrow-word-initial-h-oe-interaction-hypothesis',
+            environment: 'word-initial onset ㅎ + ㅚ; composed [ɸwe] candidate'
+          });
+        }
         if (currentSourceParsed.onset === 'ㅎ' && sameWordMedial && hOnset) {
           narrowVariantSites.push({
             ipaStart, sourceSpan: span, from: derived.ipa,
@@ -716,7 +732,9 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           ? 'Oh (2012) presents [ø]/[we] alternatives and Eychenne & Jang (2015) note the modern /we/ description; speaker, dialect, age and style remain unknown, so [we] is unselected.'
           : site.evidence === 'narrow-h-oe-interaction-hypothesis'
             ? 'This composes separately described word-medial voiced /h/ and diphthongal ㅚ [we] realizations. The exact [βwe] sequence is not directly adjudicated by the cited sources; candidate only.'
-            : site.evidence === 'narrow-fortis-sibilant-palatalization-candidate'
+            : site.evidence === 'narrow-word-initial-h-oe-interaction-hypothesis'
+              ? 'Chung (2007) describes word-initial /h/ as [h~ɸ] before rounded vowels and Oh (2012) gives ㅚ [ø]/[we]. The composed [ɸwe] sequence is not directly adjudicated token by token; candidate only.'
+              : site.evidence === 'narrow-fortis-sibilant-palatalization-candidate'
           ? 'Holliday & Reidy (2016) mention variable /s*/ palatalization before /i/ in a preliminary six-female-speaker study with word-initial CVs; this is not a quantified token-level result. Kong & Kang (2021) report fronted /s*i/ closer to [s] than [ɕ]. Conflicting evidence; no speaker/audio crosswalk is available. Keep unselected and do not generalize to medial /s͈/ or ㅆ+ㅢ.'
           : site.evidence === 'narrow-noninitial-nui-palatalization-candidate'
           ? 'Choi & Oh (2014) report [ɲi] for non-word-initial 늬 /nɨy/ after monophthongization in two production experiments. The candidate is restricted to ㄴ+ㅢ in non-word-initial position; no audio/speaker metadata is available for this token, so it remains unselected.'
