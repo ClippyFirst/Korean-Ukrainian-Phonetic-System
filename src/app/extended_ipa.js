@@ -53,7 +53,7 @@ const EVIDENCE = {
     status: 'conflicting-source-descriptions-variant-only'
   },
   'narrow-postsonorant-h-voicing-candidate': {
-    refs: ['https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495', 'https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.17959/sppm.2014.20.3.357'],
+    refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175'],
     status: 'source-supported-postsonorant-h-voicing-candidate-only'
   },
   'narrow-postsonorant-h-deletion-candidate': {
