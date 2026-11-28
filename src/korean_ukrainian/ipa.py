@@ -240,6 +240,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         cha_coda_ref="https://doi.org/10.13064/ksss.2026.18.1.021"
         coda_stop_place={"ㄱ":"k","ㄲ":"k","ㅋ":"k","ㄳ":"k","ㄺ":"k","ㄷ":"t","ㅅ":"t","ㅆ":"t","ㅈ":"t","ㅉ":"t","ㅊ":"t","ㅌ":"t","ㅂ":"p","ㅍ":"p","ㄿ":"p","ㅄ":"p"}
         for i,syllable in enumerate(items):
+            # Preserve source orthography: ordered rules can rewrite ㅢ to ㅣ before IPA candidates are generated.
             source_syllable=source_items[i] if i<len(source_items) else syllable
             if i>0 and syllable.onset=="ㄹ" and rendered[i].startswith("ɾ"):
                 previous=items[i-1]

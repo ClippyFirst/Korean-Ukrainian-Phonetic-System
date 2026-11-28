@@ -297,6 +297,7 @@ def _unlicensed_ambiguous_pronunciation_contexts(traces, final_items, *, lexicon
 def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level="broad",n_insertion_licensed=False,rule_licenses=None,morphology_mode="strict",include_research_lexical=True):
     _validate_korean_input(text)
     underlying_items=parse_syllables(text)
+    # Keep an untouched source-syllable sequence for evidence-scoped variants after surface phonology.
     items=parse_syllables(text)
     items,traces=apply_ordered_rules(items,rule_ids,boundary_mode=boundary_mode,n_insertion_licensed=n_insertion_licensed,rule_licenses=rule_licenses,morphology_mode=morphology_mode)
     active_lexicon = LEXICAL_PRONUNCIATIONS if include_research_lexical else {
