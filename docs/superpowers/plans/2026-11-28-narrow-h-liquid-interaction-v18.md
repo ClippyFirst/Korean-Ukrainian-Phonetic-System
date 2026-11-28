@@ -73,3 +73,14 @@
 - No candidate appears across a word boundary or for non-ㄹ sonorants.
 - Primary Narrow, Broad/Standard, and Ukrainian target outputs remain unchanged.
 - All applicable regression/build/rights checks pass; benchmark artifacts are inspected before any uplift claim.
+
+
+## Follow-up v19 — retained-frication /h/-lenition candidate
+
+**Intent:** Extend the v18 same-word coda ㄹ + onset ㅎ interaction so it models both deletion and retained-frication paths. The v18 paired benchmark shows the deletion-only candidate has zero exact oracle rescues, while [h→ɦ] + [l→ɾ] co-occurs in 11 UGTPHON and 4 SIGMORPHON tokens.
+
+**Approaches considered:** (1) promote [ɾɦ] to primary output — rejected because the benchmark labels are not independent Narrow gold and speaker/audio context is absent; (2) add a retained-frication candidate alongside the existing deletion candidate — chosen because it models the observed joint error signature while preserving deterministic primary output; (3) change only the benchmark scorer — rejected because the diagnostic exposed a missing runtime candidate path.
+
+**Implementation contract:** Python and browser expose the same unselected whole-word candidate [ɾ.ɦ] when current onset realization is [h], and [ɾ.ʝ] when the existing front-vowel allophone is [ç]. Preserve source span and syllable boundary. Retain v18 deletion candidate. Do not change primary IPA or Ukrainian output. Narrow profile version becomes v19.
+
+**Acceptance:** Python and browser tests assert both retained variants, unselected status, same-word boundary, primary output unchanged, and profile v19 contract. Run complete System Verify and inspect exact-head v19 paired benchmark; compare candidate-oracle rescues by dataset and verify no unrelated candidate counts or primary scores changed.
