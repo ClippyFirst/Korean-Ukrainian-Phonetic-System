@@ -52,3 +52,13 @@
 This implementation is ported onto the exact v20 branch head `fa6e3a3a38ba0e8b7dc39c4ade82883ca0c49ec9`, rather than merging the older stacked PR #515 branch blindly. PR #515 is left untouched because its branch is based on an older v20 commit and GitHub reports it non-mergeable.
 
 The port adds the NIKL 2023 survey as contextual evidence for contemporary variation, registers all five sources and three evidence claims in the canonical CSV registries, and separates [ɦ] (source-supported voiced/lenited candidate) from [ʝ] (a composition hypothesis combining [ç] palatalization and post-sonorant voicing). The deletion candidate remains separate and explicitly does not encode residual sonorant shortening or breathiness.
+
+
+## Evidence and verification refinements
+
+- The current-base port now registers S051–S057 and E018–E024 in `data/korean/sources.csv`, `data/korean/evidence.csv`, and `research/SOURCE-REGISTER.csv`. All full-text/abstract sources are citation-only; no audio, article text, or licensed corpus data are redistributed.
+- [ɦ] is a source-supported optional representation of variable post-sonorant voicing/lenition. [ʝ] is separately marked as a compositional hypothesis: source-described [ç] palatalization plus post-sonorant voicing; the cited post-sonorant studies do not directly adjudicate [ʝ] in this exact environment.
+- The NIKL 2023 pronunciation survey is used only as contemporary response context: 3,000 respondents; 2023 deletion responses were 9.1% for 방해 and 72.0% for 결혼, versus 36.2% and 90.6% in 2016. These are responses for two lexical items, not acoustic production rates or general nasal-coda probabilities.
+- The deletion candidate remains available but unselected. In the prior v21 benchmark, none of the deletion candidates rescued a corpus token; all +61 UGTPHON / +19 SIGMORPHON rescues came from voiced/lenited candidates (h→ɦ and ç→ʝ).
+- The first exact-base System Verify on the initial port found stale v20 test expectations, two source-register count assertions (262 vs 267), and a browser candidate-reference assertion. These are being corrected; the failed run is not counted as passing.
+- Final acceptance requires a new exact-head System Verify and paired benchmark after these fixes. No code-output regression is acceptable; the primary IPA must remain unchanged.
