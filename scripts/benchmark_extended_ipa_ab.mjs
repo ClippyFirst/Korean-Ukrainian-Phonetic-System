@@ -76,11 +76,11 @@ const IPA_SEGMENT_MODIFIERS = new Set('ʰʲʷːˑ˞ʼ̩̃');
 export function tokenizeIpaSegments(value) {
   const tieFree = String(value ?? '').normalize('NFD').replace(/g/gu, 'ɡ')
     .replaceAll(String.fromCharCode(0x0361), '').replaceAll(String.fromCharCode(0x035c), '');
-  const text = [...tieFree].filter(char => !/\\s/u.test(char) && char !== '.').join('');
+  const text = [...tieFree].filter(char => !/\s/u.test(char) && char !== '.').join('');
   const segments = [];
   let index = 0;
   while (index < text.length) {
-    if (/\\p{M}/u.test(text[index])) {
+    if (/\p{M}/u.test(text[index])) {
       if (segments.length) segments[segments.length - 1] += text[index];
       index += 1;
       continue;
@@ -94,7 +94,7 @@ export function tokenizeIpaSegments(value) {
       segment = text[index];
       index += 1;
     }
-    while (index < text.length && (/\\p{M}/u.test(text[index]) || IPA_SEGMENT_MODIFIERS.has(text[index]))) {
+    while (index < text.length && (/\p{M}/u.test(text[index]) || IPA_SEGMENT_MODIFIERS.has(text[index]))) {
       segment += text[index];
       index += 1;
     }
