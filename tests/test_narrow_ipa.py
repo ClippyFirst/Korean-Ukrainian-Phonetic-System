@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v20"
-    assert narrow["ipa_profile_version"] == 20
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v21"
+    assert narrow["ipa_profile_version"] == 21
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -124,12 +124,19 @@ def test_narrow_seoul_h_and_intervocalic_liquid_tap_are_contextual():
     assert _ipa("하", "narrow")["ipa"] == "ha"
     assert _ipa("가을", "narrow")["ipa"] == "ka.ɯl"
 
-def test_post_sonorant_h_is_not_forced_to_voiced_allophone_without_token_evidence():
+def test_post_sonorant_h_keeps_primary_unvoiced_and_exposes_unselected_candidates():
     result = _ipa("안하", "narrow")
     assert result["ipa"] == "an.ha"
     assert "ɦ" not in result["ipa"]
-    assert any("unresolved" in item.lower()
-               for item in result["transcription_profile"]["limitations"])
+    by_ipa = {item["ipa"]: item for item in result["variants"]}
+    voiced = by_ipa["an.ɦa"]
+    deleted = by_ipa["an.a"]
+    assert voiced["selected"] is False
+    assert deleted["selected"] is False
+    assert voiced["evidence_status"] == "source-supported-postsonorant-h-voicing-candidate-only"
+    assert deleted["evidence_status"] == "source-supported-postsonorant-h-deletion-candidate-only"
+    assert "dialect" in deleted["uncertainty"].lower()
+    assert "accentual phrase" in deleted["uncertainty"].lower()
 
 
 def test_coda_retroflexion_is_exposed_only_as_a_speaker_conditioned_variant():
