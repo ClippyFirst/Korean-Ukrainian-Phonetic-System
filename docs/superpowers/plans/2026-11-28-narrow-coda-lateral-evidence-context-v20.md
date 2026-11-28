@@ -26,7 +26,7 @@
 - [x] Profile ID/version advanced consistently to `clippyfirst-korean-narrow-contextual-allophones-v20` / 20.
 - [x] Python and browser emit `source_conditioning` only on the existing optional coda-[ɭ] candidate.
 - [x] Preceding vowel class matches the study's exact monophthong coding; diphthongs/unknowns are marked unmodeled.
-- [x] Following place distinguishes labial, alveolar, post-alveolar, velar, glottal and unknown/word-final contexts.
+- [x] Following place distinguishes labial, alveolar, post-alveolar, velar, glottal and unknown/word-final contexts; ㅅ/ㅆ use the engine's high-front sibilant context set (ㅣ/ㅖ/ㅑ) rather than being assigned one place unconditionally.
 - [x] Word position distinguishes monosyllabic word-final, polysyllabic word-final and polysyllabic word-medial; geminate is separately identified.
 - [x] Geminate and post-alveolar effects are explicitly marked non-significant in the final CoG model.
 - [x] Pause is explicitly marked `not_observable_from_orthography`; punctuation/word-final spelling is not treated as proof of an acoustic pause.
@@ -38,7 +38,7 @@
 ## TDD / verification ledger
 
 - [x] Initial context-classification tests exposed the old incorrect coding (e.g. /ㅏ/ as low-central and pre-/h/ as a separate word-position class).
-- [x] Tests now cover pre-/h/, labial, alveolar, post-alveolar, polysyllabic word-final, monosyllabic word-final, geminate and pause-unobservable metadata in Python/browser.
+- [x] Tests now cover pre-/h/, labial, alveolar, post-alveolar, context-conditioned ㅅ/ㅆ place, polysyllabic word-final, monosyllabic word-final, geminate and pause-unobservable metadata in Python/browser.
 - [x] The prior System Verify on the less-complete v20 head passed before the finer CoG recoding; it is not final-head evidence.
 - [ ] Latest exact-head CI and paired benchmark: pending.
 - [ ] Self-review complete diff and update PR #514 body with final evidence.
