@@ -398,12 +398,12 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     preceding_vowel_class: 'back',
     following_consonant_place: 'alveolar',
     word_position: 'polysyllabic_word_medial',
-    prosodic_environment: 'polysyllabic_word_medial',
+    prosodic_environment: 'geminate',
     segmental_context: 'preconsonantal',
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
       following_place: 'alveolar_reference',
-      prosody: 'higher_cog_than_monosyllabic_word_final',
+      prosody: 'not_significant_vs_monosyllabic_word_final',
       pause: 'not_observable_from_orthography'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
