@@ -2937,3 +2937,7 @@ Crosby & Dalola (2021), DOI https://doi.org/10.3765/plsa.v6i1.5002, report sampl
 
 
 **v20 follow-up refinement:** The following-place classifier now conditions ㅅ/ㅆ on the existing high-front sibilant contexts (ㅣ/ㅖ/ㅑ): post-alveolar there, alveolar otherwise. This avoids assigning one fixed place to a contextually palatalized sibilant; Python and browser tests cover both branches. Exact-head CI is still pending.
+
+
+
+**Geminate evidence correction:** Do not summarize the evidence as uniformly non-significant. Crosby & Dalola (2021) found a significant F3 decrease for geminates (−129.86 Hz, p=.0174 vs word-initial), but auditory place coding classified only 6/275 geminate laterals as retroflex. Crosby & Seo (2025) found no significant normalized-CoG geminate effect (−19.87 Hz, p=.719 vs monosyllabic word-final). v20 therefore marks geminate as mixed, measure-dependent evidence rather than a categorical [ɭ] rule.
