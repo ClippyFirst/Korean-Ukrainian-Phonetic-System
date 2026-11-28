@@ -831,3 +831,7 @@ Crosby & Dalola (2021), DOI https://doi.org/10.3765/plsa.v6i1.5002, report sampl
 **TDD and CI:** The context tests first failed against the old metadata as expected. A later intermediate run 46163882676 exposed a test expectation issue for 물론: coda ㄹ + onset ㄹ is geminate, so its prosodic effect is not significant in the 2025 model. The test was corrected to match the source. Latest branch head at the time of this update is 9c617d3cca375404ec3e42cfd4419052d756871c; exact-head System Verify 46164141359 is queued and paired benchmark 46164141364 is pending. No final-head pass is claimed yet.
 
 **Open work and blockers:** (1) Finish exact-head Python/Node/system CI and paired benchmark, inspect new source-conditioning aggregates, and update PR #514 body. (2) Independent audio-backed, layer-matched Narrow IPA adjudication remains BLOCKED by missing audio/reviewer gold; do not auto-select [ɭ]. (3) Pause-conditioned retroflexion cannot be operationalized from isolated orthography; retain explicit unknown. (4) PR #515 (post-sonorant /h/) is a separate stacked branch, 21 commits ahead and 14 behind current v20 at comparison time; it is left untouched pending reconciliation. PR #514 remains draft/unmerged.
+
+
+
+**v20 follow-up refinement:** The following-place classifier now conditions ㅅ/ㅆ on the existing high-front sibilant contexts (ㅣ/ㅖ/ㅑ): post-alveolar there, alveolar otherwise. This avoids assigning one fixed place to a contextually palatalized sibilant; Python and browser tests cover both branches. Exact-head CI is still pending.
