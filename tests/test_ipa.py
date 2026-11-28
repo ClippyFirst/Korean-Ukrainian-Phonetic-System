@@ -392,3 +392,14 @@ def test_same_word_coda_liquid_plus_h_exposes_retained_lenition_candidate():
         candidate = next(item for item in result["variants"] if item["ipa"] == expected)
         assert candidate["selected"] is False
         assert candidate["evidence_status"] == "source-scoped-h-lenition-liquid-retained-candidate-only"
+
+
+def test_same_word_coda_liquid_plus_h_exposes_retroflex_retained_lenition_hypothesis():
+    from korean_ukrainian.pipeline import phoneticize_korean
+
+    for word, expected in (("말하", "maɭ.ɦa"), ("말히", "maɭ.ʝi")):
+        result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
+        candidate = next(item for item in result["variants"] if item["ipa"] == expected)
+        assert candidate["selected"] is False
+        assert candidate["evidence_status"] == "source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only"
+        assert candidate["syllable_indices"] == [0, 1]
