@@ -499,3 +499,21 @@ def test_lexical_vowel_length_errors_do_not_create_a_grapheme_wide_automatic_rul
     result = realize_syllables(parse_syllables("건물"), level="narrow")
     assert "ː" not in result["ipa"]
     assert all("ɘː" not in item["ipa"] for item in result["variants"])
+
+
+def test_word_initial_ㅟ_exposes_both_wi_and_ɥi_without_selecting_either():
+    result = _ipa("위", "narrow")
+    assert result["ipa"] == "y"
+    variants = {item["ipa"]: item for item in result["variants"]}
+    assert variants["wi"]["selected"] is False
+    assert variants["ɥi"]["selected"] is False
+    assert any("1324541" in ref for ref in variants["ɥi"]["evidence_refs"])
+
+
+def test_word_initial_ㅎ_plus_ㅚ_exposes_composed_ɸwe_candidate_only():
+    result = _ipa("회견", "narrow")
+    assert result["ipa"] == "hø.ɡjʌn"
+    candidate = next(item for item in result["variants"] if item["ipa"] == "ɸwe.ɡjʌn")
+    assert candidate["selected"] is False
+    assert candidate["evidence_status"] == "source-scoped-word-initial-h-oe-interaction-hypothesis-only"
+    assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
