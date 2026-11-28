@@ -875,7 +875,7 @@ def test_2025_korean_coda_lateral_sources_preserve_scope_and_access_limits():
     assert lee["url"] == "https://doi.org/10.15738/kjell.25..202509.1281"
     assert "abstract only" in lee["license_status"]
     assert "Full text and quantitative coefficients unavailable" in lee["limitations_or_next_action"]
-    assert "no categorical IPA rule" in lee["contribution_expected"].lower() or "not a categorical IPA rule" in lee["contribution_expected"].lower()
+    assert "no categorical ipa rule" in lee["contribution_expected"].lower() or "not a categorical ipa rule" in lee["contribution_expected"].lower()
     assert lee["integration_status"] == "evidence_limited_research_queue"
 
 
@@ -896,7 +896,8 @@ def test_ema_study_supports_only_optional_a_context_coda_retroflexion():
     rows = {row["source_id"]: row for row in load_source_register()}
     source = rows["SRC-KOREAN-LIQUID-EMA-2024"]
     assert source["url"] == "https://doi.org/10.21437/issp.2024-5"
-    assert "four Standard Korean speakers" in source["coverage"]
+    assert "four speakers" in source["coverage"].lower()
+    assert "Standard Korean" in source["authority_or_role"]
     assert "coda /al/" in source["coverage"]
     assert "only four speakers" in source["limitations_or_next_action"].lower()
     assert "no deterministic speakerless selection" in source["contribution_expected"].lower()
