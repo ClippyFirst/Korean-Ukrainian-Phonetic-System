@@ -111,16 +111,25 @@ export function summarizeNarrowVariants(rows, engine) {
       }
       const variants = (Array.isArray(extended.variants) ? extended.variants : [])
         .filter(variant => variant.layer === 'narrow');
-      const oracleMatch = variants.find(variant => goldVariants.includes(normalizeIpa(variant.ipa)));
+      const oracleMatches = variants.filter(variant => goldVariants.includes(normalizeIpa(variant.ipa)));
+      const oracleMatch = oracleMatches[0];
       if (primaryNormalized && goldVariants.length && (primaryExact || oracleMatch)) {
         candidateOracleExactMatches += 1;
         if (!primaryExact && oracleMatch) {
           candidateOracleRescuedTokens += 1;
-          if (oracleMatch.source_conditioning && typeof oracleMatch.source_conditioning === 'object') {
-            const key = JSON.stringify(oracleMatch.source_conditioning);
+          // A corpus row may list multiple acceptable gold IPA variants. Count every
+          // distinct source-conditioning group that has at least one matching candidate,
+          // but count the token only once within each group.
+          const matchingConditioning = new Map();
+          for (const match of oracleMatches) {
+            if (!match.source_conditioning || typeof match.source_conditioning !== 'object') continue;
+            const key = JSON.stringify(match.source_conditioning);
+            if (!matchingConditioning.has(key)) matchingConditioning.set(key, match.source_conditioning);
+          }
+          for (const [key, sourceConditioning] of matchingConditioning) {
             if (!oracleRescuedBySourceConditioning.has(key)) {
               oracleRescuedBySourceConditioning.set(key, {
-                source_conditioning: oracleMatch.source_conditioning,
+                source_conditioning: sourceConditioning,
                 occurrence_count: 0,
                 token_types: new Set()
               });
@@ -211,6 +220,7 @@ export function summarizeNarrowVariants(rows, engine) {
       }))
       .sort((a, b) => b.variant_count - a.variant_count
         || JSON.stringify(a.source_conditioning).localeCompare(JSON.stringify(b.source_conditioning))),
+    source_conditioning_groups_overlap: true,
     candidate_oracle_rescued_by_source_conditioning: [...oracleRescuedBySourceConditioning.values()]
       .map(item => ({
         source_conditioning: item.source_conditioning,
