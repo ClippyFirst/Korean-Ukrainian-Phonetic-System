@@ -57,7 +57,7 @@ const EVIDENCE = {
     status: 'source-supported-postsonorant-h-voicing-candidate-only'
   },
   'narrow-postsonorant-palatalized-h-voicing-hypothesis': {
-    refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.1017/S0025100300004758', 'https://doi.org/10.1017/CBO9781139342858.006'],
+    refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.1017/S0025100300004758', 'https://doi.org/10.1017/CBO9781139342858.006', 'https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf'],
     status: 'source-scoped-palatalized-postsonorant-h-voicing-hypothesis-only'
   },
   'narrow-postsonorant-h-deletion-candidate': {
@@ -611,7 +611,13 @@ if (currentSourceParsed?.onset === 'ㅎ'
         evidence_status: evidence.status,
         evidence_refs: evidence.refs,
         environment: site.environment,
-        uncertainty: site.evidence === 'narrow-coda-stop-release-candidate'
+        uncertainty: site.evidence === 'narrow-postsonorant-h-voicing-candidate'
+          ? 'Kang & Lee (2019) report variable post-sonorant /h/ voicing/weakening in a small Seoul/Gwangju reading sample; Oh (2008) describes non-stem-final /h/ as more vowel-like or lenited next to sonorants. [ɦ] is an optional IPA approximation, not a token-level acoustic adjudication. Dialect, morphology, accentual-phrase position and speech rate are unknown.'
+          : site.evidence === 'narrow-postsonorant-palatalized-h-voicing-hypothesis'
+            ? 'This composes the source-described palatal [ç] allophone with variable post-sonorant voicing. The cited sources do not directly adjudicate [ʝ] in this exact environment; candidate only.'
+            : site.evidence === 'narrow-postsonorant-h-deletion-candidate'
+              ? 'Cha et al. (2003) report context- and rate-conditioned /h/ deletion; Um (2014) finds preceding sonorants shorten even when /h/ is not acoustically manifested. The NIKL 2023 survey reports 9.1% deletion responses for 방해 and 72.0% for 결혼, versus 36.2% and 90.6% in 2016; these are survey responses for two words, not acoustic production rates. This segmental candidate does not encode residual shortening/breathiness; morphology, dialect and prosody are unknown.'
+              : site.evidence === 'narrow-coda-stop-release-candidate'
           ? 'Lee (1993) illustrates unreleased coda stops, while Kim & Jongman (1996) observed bursts after 83% of word-final stops in a four-speaker sample; Cha (2026) did not quantify burst frequency. Optional released [p,t,k] candidate only; release cannot be inferred from text.'
           : site.evidence === 'narrow-coda-n-palatalization-candidate'
           ? 'Secondary description in Lee (1996), summarized by Kim (2011, p.23); not direct acoustic evidence for this specific coda context, so candidates remain unselected.'
