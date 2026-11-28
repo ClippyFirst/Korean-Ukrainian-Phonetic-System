@@ -465,7 +465,8 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         oh_h_ref="https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf"
         kang_lee_h_ref="https://doi.org/10.17290/jlsk.2019..84.175"
         um_h_ref="https://doi.org/10.17959/sppm.2014.20.3.357"
-        h_sonorant_refs=[cha_sonorant_ref,oh_h_ref,kang_lee_h_ref,um_h_ref]
+        h_voicing_refs=[oh_h_ref,kang_lee_h_ref]
+        h_deletion_refs=[cha_sonorant_ref,oh_h_ref,kang_lee_h_ref,um_h_ref]
         h_glide_nuclei={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"}
         nasal_places={"ㅁ":"bilabial_nasal","ㄴ":"alveolar_nasal","ㅇ":"velar_nasal"}
         for i,syllable in enumerate(items[:-1]):
@@ -492,10 +493,10 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             variants.append({
                 "layer":"narrow", "syllable_indices":[i,i+1],
                 "ipa":render_syllable_sequence(items,alternate),
-                "note":("Kang & Lee (2019) report that /h/ after sonorants may be voiced or deleted in Seoul Korean, with weakening/deletion more frequent in Gwangju (three speakers per dialect; small reading corpus). Oh (2008) describes non-stem-final /h/ as more sonorous adjacent to sonorants. This optional [ɦ]/[ʝ] candidate is not selected without speaker/dialect/audio evidence. " + " ".join(h_sonorant_refs)),
+                "note":("Kang & Lee (2019) report that /h/ after sonorants may be voiced or deleted in Seoul Korean, with weakening/deletion more frequent in Gwangju (three speakers per dialect; small reading corpus). Oh (2008) describes non-stem-final /h/ as more sonorous adjacent to sonorants. This optional [ɦ]/[ʝ] candidate is not selected without speaker/dialect/audio evidence. " + " ".join(h_voicing_refs)),
                 "vowels":["post-sonorant ㅎ voiced candidate"],
                 "evidence_status":"source-supported-postsonorant-h-voicing-candidate-only",
-                "evidence_refs":h_sonorant_refs,
+                "evidence_refs":h_voicing_refs,
                 "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative",
                 "source_conditioning":source_conditioning,
                 "uncertainty":"The cited work reports variable post-sonorant voicing/weakening, not a universal [ɦ] or [ʝ] rule. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected.",
@@ -506,10 +507,10 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             variants.append({
                 "layer":"narrow", "syllable_indices":[i,i+1],
                 "ipa":render_syllable_sequence(items,alternate),
-                "note":("Cha, Jung & Shin (2003; ten Standard Korean speakers) found /h/-deletion conditioned by preceding segment (lateral > nasal > vowel; among nasals /m > n > ŋ/), following vowel > glide, speech rate and Accentual Phrase position. Um (2014) found the preceding sonorant is shorter even when /h/ is not acoustically manifested. This is a segmental deletion candidate, not a claim of complete acoustic absence. " + " ".join(h_sonorant_refs)),
+                "note":("Cha, Jung & Shin (2003; ten Standard Korean speakers) found /h/-deletion conditioned by preceding segment (lateral > nasal > vowel; among nasals /m > n > ŋ/), following vowel > glide, speech rate and Accentual Phrase position. Um (2014) found the preceding sonorant is shorter even when /h/ is not acoustically manifested. This is a segmental deletion candidate, not a claim of complete acoustic absence. " + " ".join(h_deletion_refs)),
                 "vowels":["post-sonorant ㅎ segmental deletion candidate"],
                 "evidence_status":"source-supported-postsonorant-h-deletion-candidate-only",
-                "evidence_refs":h_sonorant_refs,
+                "evidence_refs":h_deletion_refs,
                 "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative",
                 "source_conditioning":source_conditioning,
                 "uncertainty":"The preceding sonorant may remain shortened and/or breathy even when /h/ is not acoustically manifested; the IPA omission does not encode that residual effect. Dialect, morphology, speech rate and Accentual Phrase position are unknown from text; candidate remains unselected.",
