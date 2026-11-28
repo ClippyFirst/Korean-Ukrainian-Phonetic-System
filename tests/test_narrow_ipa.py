@@ -271,6 +271,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
             "preceding_vowel": "lower_cog_back_vs_front",
             "following_place": "lower_cog_than_alveolar_reference",
             "prosody": "higher_cog_than_monosyllabic_word_final",
+            "pause": "not_observable_from_orthography",
         },
         "interpretation": "gradient_group_effects_not_token_prediction",
     }
@@ -288,6 +289,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
             "preceding_vowel": "lower_cog_back_vs_front",
             "following_place": "lower_cog_than_alveolar_reference",
             "prosody": "higher_cog_than_monosyllabic_word_final",
+            "pause": "not_observable_from_orthography",
         },
         "interpretation": "gradient_group_effects_not_token_prediction",
     }
@@ -304,6 +306,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
             "preceding_vowel": "lower_cog_back_vs_front",
             "following_place": "alveolar_reference",
             "prosody": "higher_cog_than_monosyllabic_word_final",
+            "pause": "not_observable_from_orthography",
         },
         "interpretation": "gradient_group_effects_not_token_prediction",
     }
@@ -326,6 +329,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
             "preceding_vowel": "lower_cog_back_vs_front",
             "following_place": "not_modeled_word_final",
             "prosody": "higher_cog_than_monosyllabic_word_final",
+            "pause": "not_observable_from_orthography",
         },
         "interpretation": "gradient_group_effects_not_token_prediction",
     }
@@ -334,6 +338,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     mono_variant = next(item for item in monosyllabic_final["variants"] if item["ipa"] == "maɭ")
     assert mono_variant["source_conditioning"]["word_position"] == "monosyllabic_word_final"
     assert mono_variant["source_conditioning"]["study_effects"]["prosody"] == "monosyllabic_word_final_reference"
+    assert mono_variant["source_conditioning"]["study_effects"]["pause"] == "not_observable_from_orthography"
 
     geminate = realize_syllables(parse_syllables("올린"), level="narrow")
     geminate_variant = next(item for item in geminate["variants"] if item["ipa"] == "oɭ.lin")
