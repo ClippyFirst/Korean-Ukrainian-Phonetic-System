@@ -305,10 +305,16 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
         "study_effects": {
             "preceding_vowel": "lower_cog_back_vs_front",
             "following_place": "alveolar_reference",
-            "prosody": "not_significant_vs_monosyllabic_word_final",
+            "prosody": "mixed_measure_specific_evidence",
             "pause": "not_observable_from_orthography",
         },
         "interpretation": "gradient_group_effects_not_token_prediction",
+        "geminate_evidence": {
+            "crosby_2021_f3_vs_word_initial": "lower_f3_129_86_hz_p_0_0174",
+            "crosby_2021_auditory_place": "6_of_275_retroflex",
+            "crosby_seo_2025_normalized_cog_vs_monosyllabic_word_final": "not_significant_minus_19_87_hz_p_0_719",
+            "interpretation": "measure_dependent_not_categorical",
+        },
     }
 
     post_alveolar = realize_syllables(parse_syllables("달자"), level="narrow")
@@ -351,7 +357,8 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     geminate = realize_syllables(parse_syllables("올린"), level="narrow")
     geminate_variant = next(item for item in geminate["variants"] if item["ipa"] == "oɭ.lin")
     assert geminate_variant["source_conditioning"]["prosodic_environment"] == "geminate"
-    assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "not_significant_vs_monosyllabic_word_final"
+    assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
+    assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
 
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v20"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 20
