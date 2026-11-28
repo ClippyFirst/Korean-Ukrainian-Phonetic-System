@@ -1014,3 +1014,10 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - **Tests/packaging:** PARTIAL. Clean wheel v25 check PASS in run 46196450434. Python tests in that run failed only because tests/test_ipa.py retained the v24 profile ID; corrected in commit a4ed4aa87f94069d57a4653100d603d88c0deddb. System Verify 46196513195 is queued; browser/Python results on the corrected head are not yet available.
 - **Benchmark:** TODO. Paired multi-engine v25 run 46196513165 is pending. Do not claim any score increase until its artifact is downloaded, its candidate/primary metrics separated, and regressions reviewed.
 - **Release disposition:** research-ready, not release-ready. Automatic selection of variable [ɭ], [ʎ], [ɲ], [ɦ], [β] and lexical [ɘː] remains evidence-limited without independent audio/speaker/lexical adjudication.
+
+
+## v25 CI follow-up — 2026-11-29
+
+- **Clean wheel:** DONE_VERIFIED. v25 profile and ㅚ candidate assertions passed in run 46196450434.
+- **Python/browser test contract:** PARTIAL. Initial Python run exposed stale v24 profile ID and version expectations in tests/test_ipa.py; initial browser run exposed a stale v24 assertion in tests/benchmark-extended-ipa-ab.test.mjs and source-register expected row count 270 after two valid new source rows. Corrected in commits a4ed4aa, 9a5f81b, a89eeea and 18ca740.
+- **Rerun:** System Verify / browser / Python / clean-wheel and paired UGTPHON runs on the corrected head are queued as 46196720746 and 46196720796. Full CI remains PARTIAL until pass evidence is available.
