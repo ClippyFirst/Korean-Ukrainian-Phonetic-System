@@ -96,11 +96,12 @@ def _coda_lateral_source_conditioning(
         "preceding_vowel_class":preceding_vowel_class,
         "following_consonant_place":following_consonant_place,
         "word_position":word_position,
+        "prosodic_environment":"geminate" if pre_consonantal and index+1<len(items) and items[index+1].onset=="ㄹ" else word_position,
         "segmental_context":"pre_h" if pre_h else "preconsonantal" if pre_consonantal else "word_final",
         "study_effects":{
             "preceding_vowel":preceding_vowel_effect,
             "following_place":following_place_effect,
-            "word_length":word_length_effect,
+            "prosody":("not_significant_vs_monosyllabic_word_final" if pre_consonantal and index+1<len(items) and items[index+1].onset=="ㄹ" else word_length_effect),
         },
         "interpretation":"gradient_group_effects_not_token_prediction",
     }
