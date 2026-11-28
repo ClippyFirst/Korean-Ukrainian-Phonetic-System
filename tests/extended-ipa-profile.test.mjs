@@ -415,6 +415,16 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   assert.equal(postAlveolarVariant.source_conditioning.following_consonant_place, 'post_alveolar');
   assert.equal(postAlveolarVariant.source_conditioning.study_effects.following_place, 'not_significant_vs_alveolar_reference');
 
+  const palatalizedSibilant = extended('말시');
+  const palatalizedVariant = palatalizedSibilant.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('maɭ.'));
+  assert.ok(palatalizedVariant);
+  assert.equal(palatalizedVariant.source_conditioning.following_consonant_place, 'post_alveolar');
+
+  const plainSibilant = extended('말사');
+  const plainVariant = plainSibilant.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('maɭ.'));
+  assert.ok(plainVariant);
+  assert.equal(plainVariant.source_conditioning.following_consonant_place, 'alveolar');
+
   const polysyllabicFinal = extended('가을');
   const finalVariant = polysyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'ka.ɯɭ');
   assert.ok(finalVariant);
