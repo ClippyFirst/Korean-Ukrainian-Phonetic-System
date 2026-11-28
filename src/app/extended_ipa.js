@@ -87,6 +87,10 @@ const EVIDENCE = {
   'narrow-h-lenition-liquid-retained-candidate': {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002'],
     status: 'source-scoped-h-lenition-liquid-retained-candidate-only'
+  },
+  'narrow-h-lenition-retroflex-liquid-interaction': {
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63'],
+    status: 'source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only'
   }
 };
 
@@ -361,6 +365,11 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
             evidence: 'narrow-h-lenition-liquid-retained-candidate',
             environment: 'same-word coda ㄹ + onset ㅎ; joint [ɾ] + retained lenited frication candidate'
           });
+          narrowVariantSites.push({
+            ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.' + hOnset, to: 'ɭ.' + lenitedH,
+            evidence: 'narrow-h-lenition-retroflex-liquid-interaction',
+            environment: 'same-word coda ㄹ + onset ㅎ; joint [ɭ] + retained lenited frication candidate'
+          });
         }
       }
       if (currentParsed?.vowel === 'ㅟ') {
@@ -502,7 +511,9 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
                         ? 'Crosby & Dalola (2021) describe [ɾ] when /h/ is elided and [l] when /h/ remains; the 12-speaker sample does not identify this text token. Candidate remains unselected without speaker/audio evidence.'
                         : site.evidence === 'narrow-h-lenition-liquid-retained-candidate'
                           ? 'Crosby & Dalola (2021) report some pre-/h/ taps with following frication noise. This does not establish [ɾɦ]/[ɾʝ] as universal or independently adjudicated; speaker, dialect and audio are required. Candidate remains unselected.'
-                          : 'Conflicting descriptions; speaker, dialect and prosodic context are unknown; optional [ɭ] is not selected over primary [ɾ].',
+                          : site.evidence === 'narrow-h-lenition-retroflex-liquid-interaction'
+                            ? 'Crosby (2024) reports retroflexion is most likely before /h/, but it remains sociophonetic and speaker-/dialect-/style-conditioned. The exact combined [ɭɦ]/[ɭʝ] realization is not independently adjudicated; candidate remains unselected.'
+                            : 'Conflicting descriptions; speaker, dialect and prosodic context are unknown; optional [ɭ] is not selected over primary [ɾ].',
         source_span: site.sourceSpan, selected: false
       });
     }
