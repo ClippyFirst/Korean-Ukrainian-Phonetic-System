@@ -108,3 +108,18 @@ Code/test head 606a645ab9a751d789e69d5d55af3a7a2589f7b5 passed System Verify wor
 - NIKL metadata-only inventory: SKIPPED by policy
 
 The exact-head paired multi-engine/context-stratified benchmark 46167371680 is still running. No exact-head benchmark scores are claimed until its artifact is available. Optional CharsiuG2P and ByT5 comparative jobs were skipped, not passed.
+
+## Execution closeout — exact-head v20
+
+- [x] Source review completed: Crosby & Dalola (2021), Crosby (2024), Shibata et al. (2024), Crosby & Seo (2025) full text; Lee & Sohn (2025) abstract-only, explicitly evidence-limited.
+- [x] Python/browser context metadata and profile registry v20 implemented; primary IPA, candidate selection and Ukrainian target output unchanged.
+- [x] Source/evidence registries and integrity tests updated for S048–S050 / E015–E017.
+- [x] Python regression/data integrity and browser/system verification PASS at code head `606a645ab9a751d789e69d5d55af3a7a2589f7b5`, workflow `46167371711`; browser suite 1,515/1,515; source-rights and build checks PASS; NIKL metadata-only inventory SKIPPED by policy.
+- [x] Exact-head paired/context-stratified benchmark PASS, workflow `46167371680`; artifacts `15273690322` and `15273110176`. Primary scores remain UGTPHON 72.2058% exact / 4.5519% CER and SIGMORPHON 51.3026% exact / 9.8821% CER. Candidate-oracle: 415 / 153 rescues.
+- [x] Context-stratified candidate rescue counts inspected; groups overlap and are not summed as exclusive. No new production rule is justified.
+- [x] Residual SIGMORPHON lexical vowel-length mismatch researched. Available evidence shows speech-style and frequency effects and a near-merger; orthography alone does not license length inference. No automatic `ː` rule.
+- [ ] Independent audio-backed, layer-matched Narrow IPA adjudication remains BLOCKED. Acceptance: blind speaker/task/context-tagged IPA annotations from qualified reviewers or licensed audio plus adjudicated labels.
+- [ ] Lexical length candidate remains BLOCKED until an authoritative, scope-defined lexical length source or speaker/task-matched audio evidence is available.
+- [ ] Geminate [ɭ.ɭ] and complex ㄹ-bearing coda rules remain BLOCKED pending exact-context audio-backed narrow IPA evidence.
+
+The v20 implementation/benchmark work is DONE_VERIFIED; the profile remains a partial research prototype, not a release-grade narrow-phonetic transcriber.
