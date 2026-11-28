@@ -53,7 +53,7 @@ const EVIDENCE = {
     status: 'conflicting-source-descriptions-variant-only'
   },
   'narrow-coda-retroflex-lateral-candidate': {
-    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63'],
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63', 'https://doi.org/10.13064/ksss.2025.17.3.001'],
     status: 'speaker-conditioned-sociophonetic-variant-only'
   },
   'narrow-lateral-palatalization-candidate': {
@@ -93,6 +93,43 @@ const EVIDENCE = {
     status: 'source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only'
   }
 };
+
+
+const CODA_LATERAL_BACK_VOWELS = new Set(['ㅓ','ㅗ','ㅜ','ㅡ']);
+const CODA_LATERAL_FRONT_VOWELS = new Set(['ㅣ','ㅐ','ㅔ','ㅚ','ㅟ']);
+const CODA_LATERAL_LABIAL_ONSETS = new Set(['ㅂ','ㅃ','ㅍ','ㅁ']);
+const CODA_LATERAL_VELAR_ONSETS = new Set(['ㄱ','ㄲ','ㅋ']);
+const CODA_LATERAL_CORONAL_ONSETS = new Set(['ㄷ','ㄸ','ㅌ','ㄴ','ㄹ','ㅅ','ㅆ','ㅈ','ㅉ','ㅊ']);
+
+function codaLateralSourceConditioning(parsed, nextParsed, {
+  sameWordH, preConsonantal, wordFinal, monosyllabicWordFinal
+}) {
+  const vowel = parsed?.vowel;
+  const precedingVowelClass = CODA_LATERAL_BACK_VOWELS.has(vowel) ? 'back'
+    : CODA_LATERAL_FRONT_VOWELS.has(vowel) ? 'front'
+      : vowel === 'ㅏ' ? 'low-central' : 'other';
+  const nextOnset = nextParsed?.onset;
+  const followingConsonantPlace = sameWordH ? 'glottal'
+    : CODA_LATERAL_LABIAL_ONSETS.has(nextOnset) ? 'labial'
+      : CODA_LATERAL_VELAR_ONSETS.has(nextOnset) ? 'velar'
+        : CODA_LATERAL_CORONAL_ONSETS.has(nextOnset) ? 'coronal'
+          : wordFinal ? 'none' : 'unknown';
+  const wordPosition = sameWordH ? 'pre_h'
+    : preConsonantal ? 'preconsonantal'
+      : monosyllabicWordFinal ? 'monosyllabic_word_final' : 'polysyllabic_word_final';
+  const contextualSupport = sameWordH || monosyllabicWordFinal
+    || (precedingVowelClass === 'back' && ['labial','velar','glottal'].includes(followingConsonantPlace))
+    ? 'stronger_in_published_samples'
+    : precedingVowelClass === 'front' || followingConsonantPlace === 'coronal' || wordPosition === 'polysyllabic_word_final'
+      ? 'less_supported_in_published_samples'
+      : 'not_stratified_in_published_samples';
+  return {
+    preceding_vowel_class: precedingVowelClass,
+    following_consonant_place: followingConsonantPlace,
+    word_position: wordPosition,
+    contextual_support: contextualSupport
+  };
+}
 
 function findSpan(source, value, cursor) {
   if (!value) return null;
@@ -435,11 +472,15 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
         const preConsonantal = !!nextParsed?.onset && nextParsed.onset !== 'ㅇ';
         const wordFinal = !nextItem || nextItem.status === 'literal' && /^[\s\p{P}]+$/u.test(nextValue);
         if (sameWordH || preConsonantal || wordFinal) {
+          const monosyllabicWordFinal = wordFinal && (!previousHangul || boundarySincePrevious);
           narrowVariantSites.push({
             ipaStart: ipaStart + [...derived.ipa].length - 1, sourceSpan: span, from: 'l', to: 'ɭ',
             evidence: 'narrow-coda-retroflex-lateral-candidate',
             environment: sameWordH ? 'coda ㄹ before same-word onset ㅎ'
-              : preConsonantal ? 'coda ㄹ before same-word consonant' : 'word-final coda ㄹ'
+              : preConsonantal ? 'coda ㄹ before same-word consonant' : 'word-final coda ㄹ',
+            sourceConditioning: codaLateralSourceConditioning(currentParsed, nextParsed, {
+              sameWordH, preConsonantal, wordFinal, monosyllabicWordFinal
+            })
           });
         }
       }
@@ -514,7 +555,7 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
                           : site.evidence === 'narrow-h-lenition-retroflex-liquid-interaction'
                             ? 'Crosby (2024) reports retroflexion is most likely before /h/, but it remains sociophonetic and speaker-/dialect-/style-conditioned. The exact combined [ɭɦ]/[ɭʝ] realization is not independently adjudicated; candidate remains unselected.'
                             : 'Conflicting descriptions; speaker, dialect and prosodic context are unknown; optional [ɭ] is not selected over primary [ɾ].',
-        source_span: site.sourceSpan, selected: false
+        source_span: site.sourceSpan, source_conditioning: site.sourceConditioning, selected: false
       });
     }
   }
@@ -550,8 +591,8 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       },
       narrow: {
         ipa: narrowIpa,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v19',
-        profile_version: 19,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v20',
+        profile_version: 20,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
