@@ -53,7 +53,7 @@ const EVIDENCE = {
     status: 'conflicting-source-descriptions-variant-only'
   },
   'narrow-coda-retroflex-lateral-candidate': {
-    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63', 'https://doi.org/10.13064/ksss.2025.17.3.001'],
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63', 'https://doi.org/10.13064/ksss.2025.17.3.001', 'https://doi.org/10.21437/issp.2024-5'],
     status: 'speaker-conditioned-sociophonetic-variant-only'
   },
   'narrow-lateral-palatalization-candidate': {
