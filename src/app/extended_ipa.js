@@ -61,7 +61,7 @@ const EVIDENCE = {
     status: 'source-scoped-palatalized-postsonorant-h-voicing-hypothesis-only'
   },
   'narrow-postsonorant-h-deletion-candidate': {
-    refs: ['https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495', 'https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.17959/sppm.2014.20.3.357'],
+    refs: ['https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495', 'https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.17959/sppm.2014.20.3.357', 'https://www.korean.go.kr/common/download.do;front=5B3D5B620A51D3F9E9076FF0E9B375EF?c_file_name=5e32780b-24dd-4f6b-95a6-626d69cb5375.pdf&file_path=reportData&o_file_name=2023%EB%85%84+%EA%B5%AD%EC%96%B4+%EC%82%AC%EC%9A%A9+%EC%8B%A4%ED%83%9C+%EC%A1%B0%EC%82%AC%28%EB%B0%9C%EC%9D%8C%29_%EA%B2%B0%EA%B3%BC%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf'],
     status: 'source-supported-postsonorant-h-deletion-candidate-only'
   },
   'narrow-coda-retroflex-lateral-candidate': {
