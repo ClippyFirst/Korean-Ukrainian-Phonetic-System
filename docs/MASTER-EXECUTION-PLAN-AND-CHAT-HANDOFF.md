@@ -3173,3 +3173,10 @@ The earlier statement that workflow 46189174139 was still running is superseded:
 - **CI correction:** first v25 System Verify run 46196450434 passed the clean-wheel job but failed Python tests because tests/test_ipa.py still expected the v24 profile ID. Corrected that stale assertion in commit a4ed4aa87f94069d57a4653100d603d88c0deddb. System Verify rerun 46196513195 is queued; paired multi-engine benchmark 46196513165 is pending; external UGTPHON, morphology and native-vs-g2pk diagnostics are in progress. No v25 benchmark uplift or full CI pass is claimed yet.
 - **Selection boundary:** keep [ɭ], [ʎ], [ɲ], [ɦ], [β], [ɥi], [we], [βwe] as contextual candidates unless an independent audio/speaker-matched source supports token-level selection. The [ʌ] → [ɘː] cluster remains lexical/prosodic evidence-limited; do not infer length from Hangul alone or add a global rule.
 - **Next acceptance gate:** System Verify (Python, browser, clean wheel, source-rights gate, production build and generated pages) must pass on the final v25 head; then inspect the v25 paired benchmark artifact for partial segment gain, exact-token gain and regressions separately. Release disposition remains research-ready, not release-ready.
+
+
+## v25 CI correction — 2026-11-29
+
+- The first v25 Python run found two stale assertions in tests/test_ipa.py: the expected profile ID and numeric version were still v24. Both are now v25 (commits a4ed4aa and 9a5f81b).
+- The first browser run then found one stale profile expectation in tests/benchmark-extended-ipa-ab.test.mjs and two stale source-register row-count assertions (270 → 272) in tests/source-register-rights-audit.test.mjs. Corrected in commits a89eeea and 18ca740.
+- Clean-wheel v25 verification passed in run 46196450434. The earlier Python/browser failures were test-contract drift, not phonetic output regressions; the new combined verification run 46196720746 and paired UGTPHON run 46196720796 are queued on the corrected head. Do not mark v25 full CI as passed until those complete.
