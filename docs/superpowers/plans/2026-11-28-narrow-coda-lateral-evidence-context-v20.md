@@ -91,11 +91,11 @@ Three further 2024–2025 studies were reconciled against the existing optional 
 
 The paired A/B artifact from workflow 46164631699 (artifact 15271298566; prior code head, not the current exact-head run) was inspected at token level. A Levenshtein alignment of normalized prediction vs closest normalized gold, mapped back to Hangul syllable positions, found:
 - UGTPHON: 95 [l]→[ɭ] edit operations associated with coda ㄹ + following onset ㄹ, across 62 token types.
-- SIGMORPHON: 49 such edit operations across 23 token types.
+- SIGMORPHON: 47 such edit operations at the exact v20 head (25 coda + 22 following-onset edits). The earlier pre-v20 artifact reported 49; do not carry that stale count forward.
 
 These operations include both the coda and the following onset positions in the geminate sequence; they are not token-level exact-match counts and must not be summed with candidate-oracle rescues. The existing high-front composed candidates separately rescued 27 UGTPHON and 20 SIGMORPHON occurrences in their respective environments in that prior artifact. These groups overlap and are not directly subtractable from the edit counts.
 
-**Decision:** no generic [ɭ.ɭ] candidate is added. Crosby & Seo (2025) found the normalized-CoG geminate effect non-significant versus monosyllabic word-final (−19.87 Hz, p=.719); Crosby & Dalola (2021) auditory-classified only 6/275 geminate laterals as retroflex. The remaining non-high-front geminate pattern is therefore EVIDENCE_LIMITED/BLOCKED pending independent audio-backed Narrow IPA labels for these exact tokens and speaker/context metadata. Revalidate the descriptive counts against the exact-head benchmark before treating them as final.
+**Decision:** no generic [ɭ.ɭ] candidate is added. Crosby & Seo (2025) found the normalized-CoG geminate effect non-significant versus monosyllabic word-final (−19.87 Hz, p=.719); Crosby & Dalola (2021) auditory-classified only 6/275 geminate laterals as retroflex. The remaining non-high-front geminate pattern is therefore EVIDENCE_LIMITED/BLOCKED pending independent audio-backed Narrow IPA labels for these exact tokens and speaker/context metadata. Exact-head re-alignment confirms 95 UGTPHON and 47 SIGMORPHON geminate-associated edit operations; these remain edit operations, not token-level rescues.
 
 ## Latest exact-head verification
 
@@ -123,3 +123,31 @@ The exact-head paired multi-engine/context-stratified benchmark 46167371680 is s
 - [ ] Geminate [ɭ.ɭ] and complex ㄹ-bearing coda rules remain BLOCKED pending exact-context audio-backed narrow IPA evidence.
 
 The v20 implementation/benchmark work is DONE_VERIFIED; the profile remains a partial research prototype, not a release-grade narrow-phonetic transcriber.
+
+
+## Additional lateral-category boundary: dark [ɫ] is not a supported Korean rule
+
+The engine currently distinguishes the attested/argued Korean liquid realizations it can represent: primary onset [ɾ], primary coda/geminate [l], optional coda [ɭ], and context-limited palatal [ʎ] candidates, with separately composed /h/-interaction alternatives. It does not generate English-style dark/velarized [ɫ].
+
+This exclusion is evidence-based, not an oversight:
+- Hwang, Charles & Lulich (2019), DOI 10.13064/KSSS.2019.11.1.019, studied five female Seoul Korean speakers' word-final laterals using ultrasound. They found four speaker-specific articulatory strategies; only one speaker showed retroflexion after /u, ʌ, o, ɑ/ but not /i/. The paper did not test or establish a native Korean dark-[ɫ] category.
+- Ahn (2017), DOI 10.30961/LR.2017.53.2.231, studied six Seoul speakers' word-final /l/ and found strong preceding-vowel effects on F1/F2/F3 trajectories. The discussion characterizes Korean /l/ as relatively clear compared with English dark /l/; it does not provide articulatory proof of [ɫ].
+- Hwang, Lulich & de Jong (2019), DOI 10.1121/1.5026545, concern Korean learners' production of English [ɫ] as an L2 target, not a native Korean allophone; this cannot justify adding [ɫ] to the Korean inventory.
+
+A regression guard now asserts that representative Korean Narrow outputs and optional candidates do not invent [ɫ]. Reopen only if a native-Korean study directly measures tongue-dorsum retraction/velarization in the relevant coda contexts and establishes a reproducible speaker/context scope. The engine must not confuse English L2 dark-[ɫ] acquisition findings with Korean L1 phonetics.
+
+## Exact-head lateral mismatch alignment (v20)
+
+Re-alignment of the extended_narrow predictions against closest normalized corpus IPA on exact-head artifact 15273110176 maps the l→ɭ codepoint edits to source syllables as follows:
+
+| Context of source ㄹ | UGTPHON edits | SIGMORPHON edits |
+|---|---:|---:|
+| Simple coda ㄹ, word-final | 240 | 67 |
+| Simple coda ㄹ before another same-word consonant | 208 | 76 |
+| Coda ㄹ before onset ㄹ (geminate sequence) | 64 | 25 |
+| Following onset ㄹ after a coda (second half of geminate sequence) | 31 | 22 |
+| **Total l→ɭ edits** | **543** | **190** |
+
+These are character-edit operations, not independent tokens or categorical phonetic errors. The geminate-associated totals are 95 operations in UGTPHON and 47 in SIGMORPHON. The exact-head v20 benchmark therefore updates the prior-head SIGMORPHON geminate count from 49 to 47. High-front composed candidates rescued 27 UGTPHON and 20 SIGMORPHON occurrences in their respective liquid-assimilation contexts, but do not license a generic [ɭ.ɭ] rule. Crosby & Seo (2025) normalized-CoG geminate effect was not significant (−19.87 Hz, p=.719), while Crosby & Dalola (2021) auditory-classified only 6/275 geminate laterals as retroflex. Keep non-high-front geminate cases evidence-limited pending audio-backed, independently adjudicated Narrow IPA.
+
+The source-conditioned coda-[ɭ] candidate diagnostics show many different vowel/place/word-position groups; the largest rescued groups are back-vowel polysyllabic word-final (UGTPHON 146; SIGMORPHON 32), back-vowel before velar (UGTPHON 34; SIGMORPHON 12), and back-vowel before labial (UGTPHON 26; SIGMORPHON 10). These groups are overlapping candidate-context aggregates, not mutually exclusive partitions and not pronunciation probabilities.
