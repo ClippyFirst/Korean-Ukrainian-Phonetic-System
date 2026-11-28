@@ -472,7 +472,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
   const cases = [
     ['신혼', 'ɕʰin.hon', 'ɕʰin.ɦon', 'ɕʰin.on', 'alveolar_nasal', 'vowel'],
     ['감히', 'kam.çi', 'kam.ʝi', 'kam.i', 'bilabial_nasal', 'vowel'],
-    ['연휴', 'jʌn.çju', 'jʌn.ʝju', 'jʌn.ju', 'alveolar_nasal', 'glide']
+    ['연휴', 'jʌn.çju', 'jʌn.ʝju', 'jʌn.ju', 'alveolar_nasal', 'glide'],
+    ['영화', 'jʌŋ.hwa', 'jʌŋ.ɦwa', 'jʌŋ.wa', 'velar_nasal', 'glide']
   ];
   for (const [word, primary, voicedIpa, deletedIpa, nasalPlace, following] of cases) {
     const result = extended(word);
