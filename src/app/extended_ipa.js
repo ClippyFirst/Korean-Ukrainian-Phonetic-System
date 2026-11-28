@@ -64,6 +64,14 @@ const EVIDENCE = {
     refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175'],
     status: 'source-supported-postsonorant-h-voicing-candidate-only'
   },
+  'narrow-oe-diphthong-variant': {
+    refs: ['https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001635566', 'https://doi.org/10.13064/KSSS.2015.7.2.119'],
+    status: 'source-scoped-oe-diphthong-variant-only'
+  },
+  'narrow-h-oe-interaction-hypothesis': {
+    refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001635566', 'https://doi.org/10.13064/KSSS.2015.7.2.119'],
+    status: 'source-scoped-h-oe-interaction-hypothesis-only'
+  },
   'narrow-rounded-postsonorant-h-voicing-candidate': {
     refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://fphil.uniba.sk/fileadmin/fif/katedry_pracoviska/kvas/SOS_subory_19_1/SOS_19_1__2020_.pdf'],
     status: 'source-scoped-rounded-postsonorant-h-voicing-candidate-only'
@@ -501,7 +509,34 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
           }
         }
       }
-const roundedHContexts = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ']);
+if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
+        const oeOffset = [...derived.ipa].indexOf('ø');
+        narrowVariantSites.push({
+          ipaStart: ipaStart + oeOffset, sourceSpan: span, from: 'ø', to: 'we',
+          evidence: 'narrow-oe-diphthong-variant',
+          environment: 'same syllable ㅚ; optional diphthongal [we] alongside monophthongal [ø]'
+        });
+        const previousCoda = previousSourceParsed?.coda;
+        const sameWordMedial = !boundarySincePrevious && previousSourceParsed
+          && ['','ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousCoda);
+        const hOnset = ['ɦ','h','ç','ʝ'].find(phone => derived.ipa.startsWith(phone));
+        if (currentSourceParsed.onset === 'ㅎ' && sameWordMedial && hOnset) {
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: span, from: derived.ipa,
+            to: 'β' + derived.ipa.slice(hOnset.length).replace('ø', 'we'),
+            evidence: 'narrow-h-oe-interaction-hypothesis',
+            environment: 'same-word medial onset ㅎ + ㅚ after a vowel or sonorant coda; composed [βwe] candidate',
+            sourceConditioning: {
+              preceding_segment_class: previousCoda === '' ? 'vowel' : 'sonorant_coda',
+              preceding_coda: previousCoda,
+              following_nucleus: 'ㅚ',
+              word_position: 'same_word_medial', dialect: 'unknown',
+              morphology: 'not_inferred', prosody: 'unknown'
+            }
+          });
+        }
+      }
+      const roundedHContexts = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ']);
       if (currentSourceParsed?.onset === 'ㅎ' && previousSourceParsed
           && ['','ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousSourceParsed.coda)
           && roundedHContexts.has(currentSourceParsed.vowel)) {
@@ -677,7 +712,11 @@ const roundedHContexts = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ
         evidence_status: evidence.status,
         evidence_refs: evidence.refs,
         environment: site.environment,
-        uncertainty: site.evidence === 'narrow-fortis-sibilant-palatalization-candidate'
+        uncertainty: site.evidence === 'narrow-oe-diphthong-variant'
+          ? 'Oh (2012) presents [ø]/[we] alternatives and Eychenne & Jang (2015) note the modern /we/ description; speaker, dialect, age and style remain unknown, so [we] is unselected.'
+          : site.evidence === 'narrow-h-oe-interaction-hypothesis'
+            ? 'This composes separately described word-medial voiced /h/ and diphthongal ㅚ [we] realizations. The exact [βwe] sequence is not directly adjudicated by the cited sources; candidate only.'
+            : site.evidence === 'narrow-fortis-sibilant-palatalization-candidate'
           ? 'Holliday & Reidy (2016) mention variable /s*/ palatalization before /i/ in a preliminary six-female-speaker study with word-initial CVs; this is not a quantified token-level result. Kong & Kang (2021) report fronted /s*i/ closer to [s] than [ɕ]. Conflicting evidence; no speaker/audio crosswalk is available. Keep unselected and do not generalize to medial /s͈/ or ㅆ+ㅢ.'
           : site.evidence === 'narrow-noninitial-nui-palatalization-candidate'
           ? 'Choi & Oh (2014) report [ɲi] for non-word-initial 늬 /nɨy/ after monophthongization in two production experiments. The candidate is restricted to ㄴ+ㅢ in non-word-initial position; no audio/speaker metadata is available for this token, so it remains unselected.'
@@ -752,8 +791,8 @@ const roundedHContexts = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ
       },
       narrow: {
         ipa: narrowIpa,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v24',
-        profile_version: 24,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v25',
+        profile_version: 25,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
