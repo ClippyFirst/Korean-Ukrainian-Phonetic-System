@@ -378,8 +378,8 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
     assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v24"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 24
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v25"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 25
 
 
 def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
@@ -461,8 +461,8 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     assert liquid["ipa"] == "mal.ha"
     assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
                    for item in liquid["variants"])
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v24"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 24
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v25"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 25
 
 
 def test_noninitial_nui_has_a_source_supported_palatalized_candidate_only():
@@ -476,3 +476,20 @@ def test_noninitial_nui_has_a_source_supported_palatalized_candidate_only():
     assert candidate["source_conditioning"]["word_position"] == "non_word_initial"
     assert not any(item["ipa"] == "ɲi" for item in _ipa("늬", "narrow")["variants"])
     assert not any(item["ipa"] == "ɲi" for item in _ipa("니", "narrow")["variants"])
+
+
+def test_narrow_oe_has_diphthong_and_medial_h_interaction_candidates():
+    result = realize_syllables(parse_syllables("교회"), level="narrow")
+    assert result["ipa"] == "kjo.ɦø"
+    by_ipa = {item["ipa"]: item for item in result["variants"]}
+    oe = by_ipa["kjo.ɦwe"]
+    assert oe["selected"] is False
+    assert oe["evidence_status"] == "source-scoped-oe-diphthong-variant-only"
+    assert "ART001635566" in " ".join(oe["evidence_refs"])
+    combined = by_ipa["kjo.βwe"]
+    assert combined["selected"] is False
+    assert combined["evidence_status"] == "source-scoped-h-oe-interaction-hypothesis-only"
+    assert "CBO9781139342858.006" in " ".join(combined["evidence_refs"])
+    assert combined["syllable_indices"] == [1]
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v25"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 25
