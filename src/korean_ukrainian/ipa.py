@@ -395,65 +395,6 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                         "selected":False,
                     })
 
-        # Same-word nasal-coda + onset ㅎ: voiced and segmentally deleted
-        # realizations are attested, but neither can be selected without
-        # speaker/dialect/prosodic evidence. Deletion does not encode residual
-        # breathiness or shortening of the preceding sonorant.
-        cha_sonorant_ref="https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495"
-        oh_h_ref="https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf"
-        kang_lee_h_ref="https://doi.org/10.17290/jlsk.2019..84.175"
-        um_h_ref="https://doi.org/10.17959/sppm.2014.20.3.357"
-        h_sonorant_refs=[cha_sonorant_ref,oh_h_ref,kang_lee_h_ref,um_h_ref]
-        h_glide_nuclei={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"}
-        nasal_places={"ㅁ":"bilabial_nasal","ㄴ":"alveolar_nasal","ㅇ":"velar_nasal"}
-        for i,syllable in enumerate(items[:-1]):
-            next_syllable=items[i+1]
-            if (syllable.boundary_after=="word" or syllable.coda not in nasal_places
-                    or next_syllable.onset!="ㅎ"):
-                continue
-            h_onset=onset_ipa(next_syllable,i+1,items,phonemic=False,level=level)
-            if not h_onset or h_onset[0] not in {"h","ç"} or not rendered[i+1].startswith(h_onset[0]):
-                continue
-            following_segment_class="glide" if next_syllable.nucleus in h_glide_nuclei else "vowel"
-            source_conditioning={
-                "preceding_sonorant_place":nasal_places[syllable.coda],
-                "following_segment_class":following_segment_class,
-                "word_position":"same_word_medial",
-                "dialect":"unknown",
-                "morphological_status":"not_inferred",
-                "accentual_phrase_position":"unknown",
-                "speech_rate":"unknown",
-            }
-            voiced_h="ʝ" if h_onset[0]=="ç" else "ɦ"
-            alternate=list(rendered)
-            alternate[i+1]=voiced_h+alternate[i+1][len(h_onset[0]):]
-            variants.append({
-                "layer":"narrow", "syllable_indices":[i,i+1],
-                "ipa":render_syllable_sequence(items,alternate),
-                "note":("Kang & Lee (2019) report that /h/ after sonorants may be voiced or deleted in Seoul Korean, with weakening/deletion more frequent in Gwangju (three speakers per dialect; small reading corpus). Oh (2008) describes non-stem-final /h/ as more sonorous adjacent to sonorants. This optional [ɦ]/[ʝ] candidate is not selected without speaker/dialect/audio evidence. " + " ".join(h_sonorant_refs)),
-                "vowels":["post-sonorant ㅎ voiced candidate"],
-                "evidence_status":"source-supported-postsonorant-h-voicing-candidate-only",
-                "evidence_refs":h_sonorant_refs,
-                "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative",
-                "source_conditioning":source_conditioning,
-                "uncertainty":"The cited work reports variable post-sonorant voicing/weakening, not a universal [ɦ] or [ʝ] rule. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected.",
-                "selected":False,
-            })
-            alternate=list(rendered)
-            alternate[i+1]=alternate[i+1][len(h_onset[0]):]
-            variants.append({
-                "layer":"narrow", "syllable_indices":[i,i+1],
-                "ipa":render_syllable_sequence(items,alternate),
-                "note":("Cha, Jung & Shin (2003; ten Standard Korean speakers) found /h/-deletion conditioned by preceding segment (lateral > nasal > vowel; among nasals /m > n > ŋ/), following vowel > glide, speech rate and Accentual Phrase position. Um (2014) found the preceding sonorant is shorter even when /h/ is not acoustically manifested. This is a segmental deletion candidate, not a claim of complete acoustic absence. " + " ".join(h_sonorant_refs)),
-                "vowels":["post-sonorant ㅎ segmental deletion candidate"],
-                "evidence_status":"source-supported-postsonorant-h-deletion-candidate-only",
-                "evidence_refs":h_sonorant_refs,
-                "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative",
-                "source_conditioning":source_conditioning,
-                "uncertainty":"The IPA omission does not encode possible breathiness or shortening of the preceding sonorant. Deletion likelihood also depends on speech rate and Accentual Phrase position, which text-only input cannot supply; candidate remains unselected.",
-                "selected":False,
-            })
-
             # The broad baseline marks coda stops unreleased, following Lee
             # (1993), but release is not categorical: Kim & Jongman (1996)
             # observed a brief burst after 83% of word-final stops in their
@@ -516,7 +457,66 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "uncertainty": "The source synthesizes earlier work and does not identify this token's speaker, dialect, age or style. Audio or speaker metadata is required to select a realization.",
                     "selected": False,
                 })
-        return variants
+            # Same-word nasal-coda + onset ㅎ: voiced and segmentally deleted
+        # realizations are attested, but neither can be selected without
+        # speaker/dialect/prosodic evidence. Deletion does not encode residual
+        # breathiness or shortening of the preceding sonorant.
+        cha_sonorant_ref="https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495"
+        oh_h_ref="https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf"
+        kang_lee_h_ref="https://doi.org/10.17290/jlsk.2019..84.175"
+        um_h_ref="https://doi.org/10.17959/sppm.2014.20.3.357"
+        h_sonorant_refs=[cha_sonorant_ref,oh_h_ref,kang_lee_h_ref,um_h_ref]
+        h_glide_nuclei={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"}
+        nasal_places={"ㅁ":"bilabial_nasal","ㄴ":"alveolar_nasal","ㅇ":"velar_nasal"}
+        for i,syllable in enumerate(items[:-1]):
+            next_syllable=items[i+1]
+            if (syllable.boundary_after=="word" or syllable.coda not in nasal_places
+                    or next_syllable.onset!="ㅎ"):
+                continue
+            h_onset=onset_ipa(next_syllable,i+1,items,phonemic=False,level=level)
+            if not h_onset or h_onset[0] not in {"h","ç"} or not rendered[i+1].startswith(h_onset[0]):
+                continue
+            following_segment_class="glide" if next_syllable.nucleus in h_glide_nuclei else "vowel"
+            source_conditioning={
+                "preceding_sonorant_place":nasal_places[syllable.coda],
+                "following_segment_class":following_segment_class,
+                "word_position":"same_word_medial",
+                "dialect":"unknown",
+                "morphological_status":"not_inferred",
+                "accentual_phrase_position":"unknown",
+                "speech_rate":"unknown",
+            }
+            voiced_h="ʝ" if h_onset[0]=="ç" else "ɦ"
+            alternate=list(rendered)
+            alternate[i+1]=voiced_h+alternate[i+1][len(h_onset[0]):]
+            variants.append({
+                "layer":"narrow", "syllable_indices":[i,i+1],
+                "ipa":render_syllable_sequence(items,alternate),
+                "note":("Kang & Lee (2019) report that /h/ after sonorants may be voiced or deleted in Seoul Korean, with weakening/deletion more frequent in Gwangju (three speakers per dialect; small reading corpus). Oh (2008) describes non-stem-final /h/ as more sonorous adjacent to sonorants. This optional [ɦ]/[ʝ] candidate is not selected without speaker/dialect/audio evidence. " + " ".join(h_sonorant_refs)),
+                "vowels":["post-sonorant ㅎ voiced candidate"],
+                "evidence_status":"source-supported-postsonorant-h-voicing-candidate-only",
+                "evidence_refs":h_sonorant_refs,
+                "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative",
+                "source_conditioning":source_conditioning,
+                "uncertainty":"The cited work reports variable post-sonorant voicing/weakening, not a universal [ɦ] or [ʝ] rule. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected.",
+                "selected":False,
+            })
+            alternate=list(rendered)
+            alternate[i+1]=alternate[i+1][len(h_onset[0]):]
+            variants.append({
+                "layer":"narrow", "syllable_indices":[i,i+1],
+                "ipa":render_syllable_sequence(items,alternate),
+                "note":("Cha, Jung & Shin (2003; ten Standard Korean speakers) found /h/-deletion conditioned by preceding segment (lateral > nasal > vowel; among nasals /m > n > ŋ/), following vowel > glide, speech rate and Accentual Phrase position. Um (2014) found the preceding sonorant is shorter even when /h/ is not acoustically manifested. This is a segmental deletion candidate, not a claim of complete acoustic absence. " + " ".join(h_sonorant_refs)),
+                "vowels":["post-sonorant ㅎ segmental deletion candidate"],
+                "evidence_status":"source-supported-postsonorant-h-deletion-candidate-only",
+                "evidence_refs":h_sonorant_refs,
+                "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative",
+                "source_conditioning":source_conditioning,
+                "uncertainty":"The IPA omission does not encode possible breathiness or shortening of the preceding sonorant. Deletion likelihood also depends on speech rate and Accentual Phrase position, which text-only input cannot supply; candidate remains unselected.",
+                "selected":False,
+            })
+
+    return variants
     if level!="broad":
         return []
     sites=[]
