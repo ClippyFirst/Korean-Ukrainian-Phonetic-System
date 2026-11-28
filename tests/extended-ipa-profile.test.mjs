@@ -347,3 +347,51 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
     item.evidence_status === 'source-scoped-h-lenition-liquid-interaction-candidate-only'
   ));
 });
+
+
+
+test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
+  const preH = extended('말하');
+  assert.equal(preH.layers.narrow.ipa, 'mal.ha');
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v20');
+  assert.equal(preH.layers.narrow.profile_version, 20);
+  const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
+  assert.ok(preHVariant);
+  assert.equal(preHVariant.selected, false);
+  assert.deepEqual(preHVariant.source_conditioning, {
+    preceding_vowel_class: 'low-central',
+    following_consonant_place: 'glottal',
+    word_position: 'pre_h',
+    contextual_support: 'stronger_in_published_samples'
+  });
+
+  const backLabial = extended('굴비');
+  const labialVariant = backLabial.variants.find(item => item.layer === 'narrow' && item.ipa === 'kuɭ.bi');
+  assert.ok(labialVariant);
+  assert.deepEqual(labialVariant.source_conditioning, {
+    preceding_vowel_class: 'back',
+    following_consonant_place: 'labial',
+    word_position: 'preconsonantal',
+    contextual_support: 'stronger_in_published_samples'
+  });
+
+  const coronal = extended('물론');
+  const coronalVariant = coronal.variants.find(item => item.layer === 'narrow' && item.ipa === 'muɭ.lon');
+  assert.ok(coronalVariant);
+  assert.deepEqual(coronalVariant.source_conditioning, {
+    preceding_vowel_class: 'back',
+    following_consonant_place: 'coronal',
+    word_position: 'preconsonantal',
+    contextual_support: 'less_supported_in_published_samples'
+  });
+
+  const polysyllabicFinal = extended('가을');
+  const finalVariant = polysyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'ka.ɯɭ');
+  assert.ok(finalVariant);
+  assert.deepEqual(finalVariant.source_conditioning, {
+    preceding_vowel_class: 'back',
+    following_consonant_place: 'none',
+    word_position: 'polysyllabic_word_final',
+    contextual_support: 'less_supported_in_published_samples'
+  });
+});
