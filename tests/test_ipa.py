@@ -224,12 +224,12 @@ def test_python_ipa_results_expose_a_versioned_profile_contract():
     expected = {
         "phonemic": ("clippyfirst-korean-phonemic-v1", "phonemic"),
         "broad": ("clippyfirst-korean-broad-v1", "broad"),
-        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v17", "narrow"),
+        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v19", "narrow"),
     }
     for level, (profile_id, profile_level) in expected.items():
         result = phoneticize_korean("씨", ipa_level=level)["ipa"]
         assert result["ipa_profile"] == profile_id
-        assert result["ipa_profile_version"] == (17 if level == "narrow" else 1)
+        assert result["ipa_profile_version"] == (19 if level == "narrow" else 1)
         assert result["ipa_profile_level"] == profile_level
         assert result["ipa_profile_status"] == (
             "partial-research-only" if level == "narrow"
@@ -378,3 +378,28 @@ def test_genitive_particle_ui_uses_rule5_e_variant_not_lexical_i_variant():
 
     lexical = phoneticize_korean("민주주의")["ipa"]
     assert any(variant["ipa"].endswith("i") for variant in lexical["variants"])
+
+
+def test_same_word_coda_liquid_plus_h_exposes_retained_lenition_candidate():
+    from korean_ukrainian.pipeline import phoneticize_korean
+
+    for word, primary, expected in (
+        ("말하", "mal.ha", "maɾ.ɦa"),
+        ("말히", "mal.çi", "maɾ.ʝi"),
+    ):
+        result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
+        assert result["ipa"] == primary
+        candidate = next(item for item in result["variants"] if item["ipa"] == expected)
+        assert candidate["selected"] is False
+        assert candidate["evidence_status"] == "source-scoped-h-lenition-liquid-retained-candidate-only"
+
+
+def test_same_word_coda_liquid_plus_h_exposes_retroflex_retained_lenition_hypothesis():
+    from korean_ukrainian.pipeline import phoneticize_korean
+
+    for word, expected in (("말하", "maɭ.ɦa"), ("말히", "maɭ.ʝi")):
+        result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
+        candidate = next(item for item in result["variants"] if item["ipa"] == expected)
+        assert candidate["selected"] is False
+        assert candidate["evidence_status"] == "source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only"
+        assert candidate["syllable_indices"] == [0, 1]

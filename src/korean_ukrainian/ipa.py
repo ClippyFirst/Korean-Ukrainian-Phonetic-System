@@ -252,6 +252,60 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 pre_h = next_same_word and next_onset=="ㅎ"
                 pre_consonantal = next_same_word and next_onset not in {None,"","ㅇ"}
                 word_final = i+1==len(items) or syllable.boundary_after=="word"
+                if pre_h:
+                    # Crosby & Dalola (2021) report that the liquid before /h/
+                    # may be a tap [ɾ] when /h/ is elided, versus a lateral [l]
+                    # when /h/ remains. Keep [l.h] primary; expose the joint
+                    # [ɾ] + /h/-deletion path only as an unselected candidate.
+                    h_onset = "".join(onset_ipa(items[i+1], i+1, items, level="narrow"))
+                    if h_onset and rendered[i+1].startswith(h_onset):
+                        alternate = list(rendered)
+                        alternate[i] = alternate[i][:-1] + "ɾ"
+                        alternate[i+1] = alternate[i+1][len(h_onset):]
+                        variants.append({
+                            "layer": "narrow", "syllable_indices": [i, i+1],
+                            "ipa": render_syllable_sequence(items, alternate),
+                            "note": ("Crosby & Dalola (2021) report a tap [ɾ] before /h/ when /h/ is elided, contrasting with lateral [l] when /h/ remains. Their Standard Korean sample comprised 12 speakers; expose this joint path only as an unselected interaction candidate, not a categorical rule. " + crosby_ref),
+                            "vowels": ["coda ㄹ [ɾ] conditioned on following /h/ elision"],
+                            "evidence_status": "source-scoped-h-lenition-liquid-interaction-candidate-only",
+                            "evidence_refs": [crosby_ref],
+                            "environment": "same-word coda ㄹ + onset ㅎ; joint [ɾ] + /h/-elision candidate",
+                            "uncertainty": "This is a small-sample, speaker-dependent association. Text-only input cannot establish whether /h/ is lenited or deleted, so the primary [l] + /h/ realization is preserved and this candidate remains unselected.",
+                            "selected": False,
+                        })
+                        # A second, distinct path keeps the frication but models
+                        # the partially lenited realization described in the
+                        # same study (tap with following frication noise).
+                        # [ɦ]/[ʝ] are context-conditioned hypotheses, never selected.
+                        retained = list(rendered)
+                        retained[i] = retained[i][:-1] + "ɾ"
+                        lenited_h = "ʝ" if h_onset.startswith("ç") else "ɦ"
+                        retained[i+1] = lenited_h + rendered[i+1][len(h_onset):]
+                        variants.append({
+                            "layer": "narrow", "syllable_indices": [i, i+1],
+                            "ipa": render_syllable_sequence(items, retained),
+                            "note": ("Crosby & Dalola (2021) report that pre-/h/ taps sometimes retain following frication noise, consistent with an intermediate/partial lenition path. The exact [ɾɦ]/[ɾʝ] realization is an unselected context-conditioned hypothesis, not a categorical rule or independently adjudicated output. " + crosby_ref),
+                            "vowels": ["coda ㄹ [ɾ] + partially lenited onset ㅎ"],
+                            "evidence_status": "source-scoped-h-lenition-liquid-retained-candidate-only",
+                            "evidence_refs": [crosby_ref],
+                            "environment": "same-word coda ㄹ + onset ㅎ; joint [ɾ] + retained lenited frication candidate",
+                            "uncertainty": "The study reports pre-/h/ taps with following frication noise but does not establish a universal [ɾɦ] or [ɾʝ] target. The corpus labels are not independent acoustic adjudication. Speaker, dialect and audio are required; candidate remains unselected.",
+                            "selected": False,
+                        })
+                        retroflex_retained = list(rendered)
+                        retroflex_retained[i] = retroflex_retained[i][:-1] + "ɭ"
+                        retroflex_retained[i+1] = lenited_h + rendered[i+1][len(h_onset):]
+                        variants.append({
+                            "layer": "narrow", "syllable_indices": [i, i+1],
+                            "ipa": render_syllable_sequence(items, retroflex_retained),
+                            "note": ("Crosby (2024) reports that the sociophonetic retroflex liquid is especially likely before /h/; Crosby & Dalola (2021) document variable pre-/h/ liquid and /h/-lenition realizations. This composes those tendencies with retained lenited frication as an unselected interaction hypothesis; no categorical [ɭɦ]/[ɭʝ] rule is claimed. " + crosby_ref + " " + socioling_ref),
+                            "vowels": ["coda ㄹ [ɭ] before partially lenited onset ㅎ"],
+                            "evidence_status": "source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only",
+                            "evidence_refs": [crosby_ref, socioling_ref],
+                            "environment": "same-word coda ㄹ + onset ㅎ; joint [ɭ] + retained lenited frication candidate",
+                            "uncertainty": "The retroflex variant is speaker-, dialect- and style-conditioned; its higher likelihood before /h/ does not make it categorical. The exact combined [ɭɦ]/[ɭʝ] realization is not independently adjudicated. Text-only input cannot select it.",
+                            "selected": False,
+                        })
                 if pre_h or pre_consonantal or word_final:
                     alternate=list(rendered)
                     alternate[i]=alternate[i][:-1]+"ɭ"
@@ -489,12 +543,12 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v17",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v19",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":17 if level=="narrow" else 1,
+        "ipa_profile_version":19 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
@@ -508,8 +562,8 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
     }
     if level=="narrow":
         result["transcription_profile"]={
-            "name":"korean-narrow-contextual-allophones-v17",
-            "scope":["aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","ㅎ is [ç] before selected high-front/glide nuclei and [x] before ㅜ, following the cited Seoul description","after a same-word sonorant coda, /h/ may weaken or delete variably; no categorical [ɦ] is assigned without token-specific evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; never selected without speaker/dialect/audio evidence (Crosby & Dalola 2021; Crosby 2024)","geminate ㄹ before high-front vocoids exposes optional [lʲ] coarticulation candidate; primary [l] remains unchanged and categorical [ʎ] is not inferred (Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","geminate ㄹ before /i,j/ exposes gradient [lʲ], cited [ʎ], and a combined [ɭ.ʎ] interaction hypothesis; the combined form composes two source-described tendencies but is not directly adjudicated and remains unselected"],
+            "name":"korean-narrow-contextual-allophones-v19",
+            "scope":["aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","ㅎ is [ç] before selected high-front/glide nuclei and [x] before ㅜ, following the cited Seoul description","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; never selected without speaker/dialect/audio evidence (Crosby & Dalola 2021; Crosby 2024)","geminate ㄹ before high-front vocoids exposes optional [lʲ] coarticulation candidate; primary [l] remains unchanged and categorical [ʎ] is not inferred (Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","geminate ㄹ before /i,j/ exposes gradient [lʲ], cited [ʎ], and a combined [ɭ.ʎ] interaction hypothesis; the combined form composes two source-described tendencies but is not directly adjudicated and remains unselected"],
             "sources":[
                 "Lee, Hyun Bok (1993), Korean, Illustrations of the IPA: /h/ [ç] before /i,j/ and [x] before /u/; /s/ is classified as fortis in this description: https://doi.org/10.1017/S0025100300004758",
                 "Kang, Hyunsook (2010), Coarticulation effects of Korean sibilant /s/ before a high front segment: https://doi.org/10.17959/sppm.2010.16.1.3",
@@ -524,7 +578,7 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
                 "Crosby, Drew (2024), A Sociolinguistic Study of the Retroflex Variant of the Korean Liquid Phoneme; coda [ɭ] is more frequent word-finally and before /h/ and varies by dialect, gender, age and style; https://doi.org/10.20405/kl.2024.02.102.63",
                 "Kim-Renaud, Young-Key (2022), Phonology: An Overview, The Cambridge Handbook of Korean Linguistics, pp. 17-56; position-conditioned [wi]/[ɥi] and iterative palatalization in /swi/: https://doi.org/10.1017/9781108292351",
             ],
-            "limitations":["partial profile, not a complete narrow transcription","models word-initial [ç]/[x] and word-medial [ʝ]/[ɣ]/[β]/[ɦ] in cited Seoul contexts; onset [ɭ] remains an unselected conflict variant, coda [ɭ] is exposed only as a speaker-conditioned sociophonetic variant word-finally/preconsonantally/pre-/h/, and geminate [lʲ] only as a gradient high-front coarticulation candidate; post-sonorant /h/ weakening/deletion remains unresolved and is not collapsed into [ɦ]","the [ɲ] choice before /j/-initial nuclei is a research-profile generalization; do not treat it as universal speaker-independent output","does not force palatalization of tense /s͈/ because the available literature reports variation and disagreement","released coda [p,t,k] alternatives are word-final and unselected; Kim & Jongman (1996) observed bursts after 83% of stops in a four-speaker sample, while Cha (2026) did not quantify burst frequency; do not infer release from spelling","ㅟ [wi]/[ɥi] and ㅅ+ㅟ palatalization candidates are source-scoped and unselected; the chapter synthesizes prior research and does not identify a particular speaker or token; do not treat one realization as universal","the geminate [ɭ.ʎ] candidate composes separate coda-retroflex and pre-/i,j/ palatal-lateral descriptions; no source directly adjudicates the combined sequence","research-only profile; do not treat as approved Ukrainian target input without target-inventory review"],
+            "limitations":["partial profile, not a complete narrow transcription","models word-initial [ç]/[x] and word-medial [ʝ]/[ɣ]/[β]/[ɦ] in cited Seoul contexts; onset [ɭ] remains an unselected conflict variant, coda [ɭ] is exposed only as a speaker-conditioned sociophonetic variant word-finally/preconsonantally/pre-/h/, and geminate [lʲ] only as a gradient high-front coarticulation candidate; post-sonorant /h/ weakening, partial lenition and deletion remain unresolved; [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] are unselected interaction hypotheses, not speaker-independent outputs","the [ɲ] choice before /j/-initial nuclei is a research-profile generalization; do not treat it as universal speaker-independent output","does not force palatalization of tense /s͈/ because the available literature reports variation and disagreement","released coda [p,t,k] alternatives are word-final and unselected; Kim & Jongman (1996) observed bursts after 83% of stops in a four-speaker sample, while Cha (2026) did not quantify burst frequency; do not infer release from spelling","ㅟ [wi]/[ɥi] and ㅅ+ㅟ palatalization candidates are source-scoped and unselected; the chapter synthesizes prior research and does not identify a particular speaker or token; do not treat one realization as universal","the geminate [ɭ.ʎ] candidate composes separate coda-retroflex and pre-/i,j/ palatal-lateral descriptions; no source directly adjudicates the combined sequence","research-only profile; do not treat as approved Ukrainian target input without target-inventory review"],
             "target_compatible":False,
         }
     return result
