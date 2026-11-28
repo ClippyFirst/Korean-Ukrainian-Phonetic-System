@@ -211,6 +211,9 @@ export function summarizeNarrowVariants(rows, engine) {
         scoredGoldTokens += 1;
         if (primaryExact) primaryExactMatches += 1;
       }
+      // v25 ㅚ [we] and composed [βwe] variants intentionally use this same
+      // unselected candidate-oracle / partial-segment-gain path. They must never
+      // alter primaryNarrow or the headline exact/CER metrics.
       const variants = (Array.isArray(extended.variants) ? extended.variants : [])
         .filter(variant => variant.layer === 'narrow');
       const segmentGain = summarizeCandidateSegmentGain(
