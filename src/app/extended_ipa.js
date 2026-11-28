@@ -52,6 +52,14 @@ const EVIDENCE = {
     refs: ['https://doi.org/10.1017/S0025100300004758', 'https://doi.org/10.3765/plsa.v6i1.5002'],
     status: 'conflicting-source-descriptions-variant-only'
   },
+  'narrow-postsonorant-h-voicing-candidate': {
+    refs: ['https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495', 'https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.17959/sppm.2014.20.3.357'],
+    status: 'source-supported-postsonorant-h-voicing-candidate-only'
+  },
+  'narrow-postsonorant-h-deletion-candidate': {
+    refs: ['https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495', 'https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.17959/sppm.2014.20.3.357'],
+    status: 'source-supported-postsonorant-h-deletion-candidate-only'
+  },
   'narrow-coda-retroflex-lateral-candidate': {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63', 'https://doi.org/10.13064/ksss.2025.17.3.001'],
     status: 'speaker-conditioned-sociophonetic-variant-only'
@@ -427,6 +435,39 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
           }
         }
       }
+      if (currentSourceParsed?.onset === 'ㅎ'
+          && ['ㄴ','ㅁ','ㅇ'].includes(previousSourceParsed?.coda)) {
+        const hOnset = derived.ipa.startsWith('ç') ? 'ç' : derived.ipa.startsWith('h') ? 'h' : null;
+        if (hOnset) {
+          const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
+          const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
+          const precedingSonorantPlace = previousSourceParsed.coda === 'ㅁ' ? 'bilabial_nasal'
+            : previousSourceParsed.coda === 'ㄴ' ? 'alveolar_nasal' : 'velar_nasal';
+          const followingSegmentClass = new Set(['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ'])
+            .has(currentSourceParsed.vowel) ? 'glide' : 'vowel';
+          const sourceConditioning = {
+            preceding_sonorant_place: precedingSonorantPlace,
+            following_segment_class: followingSegmentClass,
+            word_position: 'same_word_medial',
+            dialect: 'unknown',
+            morphological_status: 'not_inferred',
+            accentual_phrase_position: 'unknown',
+            speech_rate: 'unknown'
+          };
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: combinedSpan, from: hOnset, to: hOnset === 'ç' ? 'ʝ' : 'ɦ',
+            evidence: 'narrow-postsonorant-h-voicing-candidate',
+            environment: 'same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative',
+            sourceConditioning
+          });
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: combinedSpan, from: hOnset, to: '',
+            evidence: 'narrow-postsonorant-h-deletion-candidate',
+            environment: 'same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative',
+            sourceConditioning
+          });
+        }
+      }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === '' && derived.ipa.startsWith('ɾ')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ɾ', to: 'ɭ',
           evidence: 'narrow-retroflex-lateral-candidate',
@@ -548,7 +589,11 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
                     ? 'This composes separately described preconsonantal retroflex [ɭ] and pre-/i,j/ palatal lateral [ʎ] tendencies; the sources do not directly adjudicate this combined token, so it remains an unselected hypothesis.'
                     : site.evidence === 'narrow-geminate-palatalization-interaction-hypothesis'
                       ? 'This composes normative R006 /n+l/ liquid assimilation with a source-described pre-/i,j/ palatal-lateral tendency. Categorical [ʎʎ] across both geminate members is not directly adjudicated; candidate only.'
-                      : site.evidence === 'narrow-h-lenition-liquid-interaction-candidate'
+                      : site.evidence === 'narrow-postsonorant-h-voicing-candidate'
+                          ? 'Kang & Lee (2019) report variable voiced or deleted /h/ after sonorants in Seoul, with more weakening/deletion in Gwangju; the small dialect sample does not identify this token speaker. Optional [ɦ]/[ʝ] candidate only.'
+                          : site.evidence === 'narrow-postsonorant-h-deletion-candidate'
+                            ? 'Cha et al. (2003) report deletion conditioned by preceding sonorant place, following vowel/glide, speech rate and Accentual Phrase position. Um (2014) found the preceding sonorant remains shorter even when /h/ is not acoustically manifested; segmental omission is not complete acoustic silence.'
+                          : site.evidence === 'narrow-h-lenition-liquid-interaction-candidate'
                         ? 'Crosby & Dalola (2021) describe [ɾ] when /h/ is elided and [l] when /h/ remains; the 12-speaker sample does not identify this text token. Candidate remains unselected without speaker/audio evidence.'
                         : site.evidence === 'narrow-h-lenition-liquid-retained-candidate'
                           ? 'Crosby & Dalola (2021) report some pre-/h/ taps with following frication noise. This does not establish [ɾɦ]/[ɾʝ] as universal or independently adjudicated; speaker, dialect and audio are required. Candidate remains unselected.'
@@ -591,8 +636,8 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       },
       narrow: {
         ipa: narrowIpa,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v20',
-        profile_version: 20,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v21',
+        profile_version: 21,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
