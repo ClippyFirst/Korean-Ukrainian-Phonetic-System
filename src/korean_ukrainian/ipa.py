@@ -510,7 +510,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     from_form, to_form = "y", "wi"
                     environment = "word-initial onsetless ㅟ; source-described strong-position [wi] alternative"
                     evidence_status = "source-scoped-position-conditioned-variant-only"
-                    note = ("Kim-Renaud (2022, pp. 25-26) describes [wi] in strong word-/syllable-initial position, while retaining speaker/dialect variation. Keep canonical [y] unchanged; expose [wi] only as an unselected candidate. " + rounded_glide_ref)
+                    note = ("Kim-Renaud (2022, pp. 25-26) describes [wi] in strong word-/syllable-initial position. Kim (2011, pp. 22-23) notes that /wi/ is also variably represented as [ɥi], [ø] or [y]. Keep canonical [y] unchanged; expose [wi] and [ɥi] only as unselected alternatives. " + rounded_glide_ref + " https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf")
                     labels = ["word-initial ㅟ [wi]"]
                 else:
                     from_form, to_form = "y", "ɥi"
@@ -533,6 +533,20 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "uncertainty": "The source synthesizes earlier work and does not identify this token's speaker, dialect, age or style. Audio or speaker metadata is required to select a realization.",
                     "selected": False,
                 })
+                if syllable.onset == "ㅇ" and (i == 0 or items[i-1].boundary_after == "word"):
+                    glide_initial = list(rendered)
+                    glide_initial[i] = rendered[i].replace("y", "ɥi", 1)
+                    variants.append({
+                        "layer": "narrow", "syllable_indices": [i],
+                        "ipa": render_syllable_sequence(items, glide_initial),
+                        "note": ("Kim (2011, pp. 22-23) notes that Korean /wi/ is sometimes realized as [ɥi], alongside [wi] and monophthongal [ø]/[y]. This is a source-scoped alternative, not a claim that every word-initial ㅟ is [ɥi]. " + "https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"),
+                        "vowels": ["word-initial ㅟ [ɥi]"],
+                        "evidence_status": "source-scoped-position-conditioned-variant-only",
+                        "evidence_refs": [rounded_glide_ref, "https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"],
+                        "environment": "word-initial onsetless ㅟ; variable [ɥi] realization alongside [wi] and [y]",
+                        "uncertainty": "The thesis summarizes variable transcriptions and does not establish the frequency or speaker conditioning of word-initial [ɥi]; candidate remains unselected.",
+                        "selected": False,
+                    })
         # Same-word nasal-coda + onset ㅎ: voiced and segmentally deleted
         # realizations are attested, but neither can be selected without
         # speaker/dialect/prosodic evidence. Deletion does not encode residual
