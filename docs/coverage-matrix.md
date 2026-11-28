@@ -1009,3 +1009,16 @@ Do not promote [β], [ɾβ], or coda-ㄹ [ʎ] to primary output from corpus refe
 ### Benchmark queue correction — 2026-11-29
 
 The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The latest PR #518 multi-engine run is pending; use the live PR checks for its current ID. The v24 baseline run 46194629677 remains in progress. No benchmark score is claimed.
+
+
+### Narrow v26 contextual follow-up — 2026-11-29
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Analyze v21 contextual error clusters across both corpora | DONE_VERIFIED | `research/NARROW-V21-CONTEXTUAL-ERROR-ANALYSIS.md`; paired artifact 15278869634 |
+| Word-initial ㅟ [ɥi] optional candidate | PARTIAL pending CI | Added alongside [wi] in Python/browser; primary [y] unchanged; require v26 parity tests |
+| Word-initial ㅎ+ㅚ [ɸwe] composed candidate | PARTIAL pending CI | Added as unselected candidate; primary [hø] unchanged; require v26 parity tests |
+| coda ㄹ before ㅈ/ㅉ/ㅊ [ʎ] | BLOCKED / evidence-limited | Corpus cluster observed, but no direct acoustic evidence for categorical [ʎ]; do not select |
+| [ʌ]→[ɘː] lexical length | BLOCKED / lexical evidence | 39 SIGMORPHON tokens; initial position is correlation, not sufficient rule; require dictionary/audio adjudication |
+| Cross-word sandhi for /h/ | DEFERRED from this benchmark | v21 artifact is token/eojeol-level; requires phrase-level input with boundary/prosody |
+| v26 System Verify and paired benchmark | TODO | Wait for exact-head CI and inspect artifact; report exact/partial gain and regressions by environment |
