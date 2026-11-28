@@ -57,6 +57,28 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
                         _download("https://example.test/source", destination)
             self.assertFalse(destination.exists())
 
+    def test_kspan_bundle_and_pinned_file_403s_become_external_blocker(self):
+        import urllib.error
+
+        denied_bundle = urllib.error.HTTPError(KSPAN_FILE_URLS["kspan_base.csv"], 403, "Forbidden", {}, None)
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("scripts.run_open_korean_benchmark_ci._download", side_effect=[
+                ExternalSourceUnavailable("HTTP 403 Forbidden: bundle"),
+                ExternalSourceUnavailable("HTTP 403 Forbidden: individual file"),
+            ]) as download:
+                with self.assertRaisesRegex(ExternalSourceUnavailable, "both the versioned bundle and pinned individual file endpoints"):
+                    _download_kspan_sources(Path(directory))
+            self.assertEqual(download.call_count, 2)
+
+    def test_kspan_bundle_403_with_non_http_fallback_error_stays_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("scripts.run_open_korean_benchmark_ci._download", side_effect=[
+                ExternalSourceUnavailable("HTTP 403 Forbidden: bundle"),
+                RuntimeError("invalid pinned file payload"),
+            ]):
+                with self.assertRaisesRegex(RuntimeError, "invalid pinned file payload"):
+                    _download_kspan_sources(Path(directory))
+
     def test_kspan_v2_1_md5_pins_match_published_dataverse_metadata(self):
         self.assertEqual(
             KSPAN_EXPECTED_MD5,
