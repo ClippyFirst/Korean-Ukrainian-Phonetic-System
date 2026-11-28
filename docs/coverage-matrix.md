@@ -991,3 +991,16 @@ Do not promote [β], [ɾβ], or coda-ㄹ [ʎ] to primary output from corpus refe
 - Supporting diagnostics 46196720796, 46196720857, 46196720752 and 46196720723 PASS.
 - Final head c646baa25 adds no-length-from-grapheme regression guards; final-head System Verify 46196843813 is in progress.
 - Final-head paired multi-engine benchmark 46196843803 is pending. Prior run 46196720914 was cancelled by PR-head concurrency and is not counted.
+
+
+### v25 final code-head status — 2026-11-29
+
+| Gate | Exact evidence | Status |
+|---|---|---|
+| Python runtime/data integrity | System Verify 46197068089 | DONE_VERIFIED |
+| Browser runtime/parity | 1,524/1,524 tests in 46197068089 | DONE_VERIFIED |
+| Clean wheel v25 | “wheel v25 Narrow candidates OK” in 46197068089 | DONE_VERIFIED |
+| Source rights/build/generated pages | System Verify 46197068089 | DONE_VERIFIED |
+| ㅚ [we] candidate and [βwe] interaction tests | Python + browser + clean wheel checks | DONE_VERIFIED (implementation); [βwe] remains evidence-limited hypothesis |
+| v25 multi-engine benchmark | Run 46197072152 pending; no jobs assigned | TODO |
+| Independent Narrow gold adjudication | Not available for corpus-wide token-level selection | BLOCKED |
