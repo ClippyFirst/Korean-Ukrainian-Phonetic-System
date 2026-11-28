@@ -1002,5 +1002,10 @@ Do not promote [β], [ɾβ], or coda-ㄹ [ʎ] to primary output from corpus refe
 | Clean wheel v25 | “wheel v25 Narrow candidates OK” in 46197068089 | DONE_VERIFIED |
 | Source rights/build/generated pages | System Verify 46197068089 | DONE_VERIFIED |
 | ㅚ [we] candidate and [βwe] interaction tests | Python + browser + clean wheel checks | DONE_VERIFIED (implementation); [βwe] remains evidence-limited hypothesis |
-| v25 multi-engine benchmark | Run 46197072152 pending; no jobs assigned | TODO |
+| v25 multi-engine benchmark | Run latest PR #518 multi-engine run (pending; check current PR checks; cancelled attempts are not evidence) pending; no jobs assigned | TODO |
 | Independent Narrow gold adjudication | Not available for corpus-wide token-level selection | BLOCKED |
+
+
+### Benchmark queue correction — 2026-11-29
+
+The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The latest PR #518 multi-engine run is pending; use the live PR checks for its current ID. The v24 baseline run 46194629677 remains in progress. No benchmark score is claimed.
