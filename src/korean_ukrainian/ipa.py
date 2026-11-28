@@ -500,7 +500,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         um_h_ref="https://doi.org/10.17959/sppm.2014.20.3.357"
         nikl_h_survey_ref="https://www.korean.go.kr/common/download.do;front=5B3D5B620A51D3F9E9076FF0E9B375EF?c_file_name=5e32780b-24dd-4f6b-95a6-626d69cb5375.pdf&file_path=reportData&o_file_name=2023%EB%85%84+%EA%B5%AD%EC%96%B4+%EC%82%AC%EC%9A%A9+%EC%8B%A4%ED%83%9C+%EC%A1%B0%EC%82%AC%28%EB%B0%9C%EC%9D%8C%29_%EA%B2%B0%EA%B3%BC%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf"
         h_voicing_refs=[oh_h_ref,kang_lee_h_ref]
-        h_palatalization_refs=[lee_ref,"https://doi.org/10.1017/CBO9781139342858.006"]
+        h_palatalization_refs=[lee_ref,"https://doi.org/10.1017/CBO9781139342858.006","https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf"]
         h_deletion_refs=[cha_sonorant_ref,oh_h_ref,kang_lee_h_ref,um_h_ref,nikl_h_survey_ref]
         h_glide_nuclei={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"}
         nasal_places={"ㅁ":"bilabial_nasal","ㄴ":"alveolar_nasal","ㅇ":"velar_nasal"}
@@ -537,7 +537,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 "evidence_refs":voiced_refs,
                 "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative",
                 "source_conditioning":source_conditioning,
-                "uncertainty":"The cited work reports variable post-sonorant voicing/weakening, not a universal [ɦ] or [ʝ] rule. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected.",
+                "uncertainty":("The [ʝ] candidate composes the independently described [ç] allophone with variable post-sonorant voicing; no cited study directly adjudicates [ʝ] in this exact environment. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected." if h_onset[0]=="ç" else "The cited work reports variable post-sonorant voicing/weakening, not a universal [ɦ] rule. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected."),
                 "selected":False,
             })
             alternate=list(rendered)
