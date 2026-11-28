@@ -29,6 +29,7 @@ _CODA_LATERAL_LABIAL_ONSETS={"ㅂ","ㅃ","ㅍ","ㅁ"}
 _CODA_LATERAL_VELAR_ONSETS={"ㄱ","ㄲ","ㅋ"}
 _CODA_LATERAL_ALVEOLAR_ONSETS={"ㄷ","ㄸ","ㅌ","ㄴ","ㄹ","ㅅ","ㅆ"}
 _CODA_LATERAL_POSTALVEOLAR_ONSETS={"ㅈ","ㅉ","ㅊ"}
+_CODA_LATERAL_SIBILANT_ONSETS={"ㅅ","ㅆ"}
 
 
 def _coda_lateral_source_conditioning(
@@ -45,16 +46,18 @@ def _coda_lateral_source_conditioning(
         preceding_vowel_class="not_modeled_diphthong_or_unknown"
         preceding_vowel_effect="not_modeled_diphthong_or_unknown"
 
-    next_onset=items[index+1].onset if index+1<len(items) and syllable.boundary_after!="word" else None
+    next_syllable=items[index+1] if index+1<len(items) and syllable.boundary_after!="word" else None
+    next_onset=next_syllable.onset if next_syllable else None
     if pre_h:
         following_consonant_place="glottal"
     elif next_onset in _CODA_LATERAL_LABIAL_ONSETS:
         following_consonant_place="labial"
     elif next_onset in _CODA_LATERAL_VELAR_ONSETS:
         following_consonant_place="velar"
-    elif next_onset in _CODA_LATERAL_POSTALVEOLAR_ONSETS:
+    elif (next_onset in _CODA_LATERAL_POSTALVEOLAR_ONSETS
+          or (next_onset in _CODA_LATERAL_SIBILANT_ONSETS and next_syllable.nucleus in _NARROW_HIGH_FRONT_SIBILANT_NUCLEI)):
         following_consonant_place="post_alveolar"
-    elif next_onset in _CODA_LATERAL_ALVEOLAR_ONSETS:
+    elif next_onset in _CODA_LATERAL_ALVEOLAR_ONSETS or next_onset in _CODA_LATERAL_SIBILANT_ONSETS:
         following_consonant_place="alveolar"
     elif word_final:
         following_consonant_place="none"
