@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v21"
-    assert narrow["ipa_profile_version"] == 21
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v20"
+    assert narrow["ipa_profile_version"] == 20
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -361,9 +361,19 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
     assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v21"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 21
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v20"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 20
 
+
+def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
+    # Hwang et al. (2019) did not establish dark [ɫ] as a native Korean coda
+    # category; Ahn (2017) instead reports vowel-conditioned formants and a
+    # comparatively clear Korean word-final lateral. Keep [ɫ] out until
+    # direct native-Korean articulatory/acoustic evidence warrants it.
+    for word in ("말", "물", "일본", "올린", "말하", "물론"):
+        result = realize_syllables(parse_syllables(word), level="narrow")
+        assert "ɫ" not in result["ipa"]
+        assert all("ɫ" not in item.get("ipa", "") for item in result["variants"])
 
 
 def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates():

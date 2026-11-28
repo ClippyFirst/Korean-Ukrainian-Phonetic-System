@@ -354,8 +354,8 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
 test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
   const preH = extended('말하');
   assert.equal(preH.layers.narrow.ipa, 'mal.ha');
-  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v21');
-  assert.equal(preH.layers.narrow.profile_version, 21);
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v20');
+  assert.equal(preH.layers.narrow.profile_version, 20);
   const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
@@ -466,6 +466,17 @@ test('browser coda retroflex candidates expose source-conditioned context metada
 
 });
 
+
+test('Korean Narrow lateral candidates do not invent English dark [ɫ]', () => {
+  // Hwang et al. (2019) did not establish [ɫ] as a native Korean coda
+  // category; Ahn (2017) reports vowel-conditioned formants and a relatively
+  // clear Korean word-final lateral.
+  for (const word of ['말', '물', '일본', '올린', '말하', '물론']) {
+    const result = extended(word);
+    assert.ok(!result.layers.narrow.ipa.includes('ɫ'));
+    assert.ok(!result.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɫ')));
+  }
+});
 
 
 test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', () => {
