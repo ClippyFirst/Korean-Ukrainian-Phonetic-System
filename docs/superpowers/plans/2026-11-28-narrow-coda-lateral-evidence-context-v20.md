@@ -1,67 +1,50 @@
-# Narrow coda-lateral evidence-context v20 Implementation Plan
+# Narrow coda-lateral evidence-context v20 implementation plan
 
-> **For agentic workers:** Execute inline with Superpowers TDD and verify every step. This is a continuation of the existing Narrow research profile, not a new engine.
+> Continuation of the existing Narrow research profile. Execute with Superpowers TDD; do not create a parallel engine.
 
-**Goal:** Make optional coda [ɭ] candidates carry explicit, source-grounded contextual evidence metadata so the engine distinguishes stronger published tendencies from weaker or unstratified contexts without selecting [ɭ] from text.
+**Goal:** Make optional coda [ɭ] candidates inspectable against the actual contextual variables and limitations in published Korean coda-/l/ studies. No automatic [ɭ] selection or primary IPA change.
 
-**Architecture:** Preserve the primary Narrow IPA and candidate set. Add a compact `source_conditioning` object to the coda-retroflex candidate in Python and browser outputs, derived from the local vowel, following onset, and word position. Update all Narrow profile registries to v20 and cite the 2025 coda-lateral study. No probability, automatic selection, or Ukrainian target behavior is introduced.
+**Architecture:** Preserve primary Narrow/Broad/Standard/phonemic and Ukrainian output. Add source-conditioned metadata to the existing unselected coda-[ɭ] candidate in Python and browser implementations. Aggregate candidate coverage and candidate-oracle rescues by that metadata in the paired diagnostic. Keep CoG effects typed as gradient population-level findings, never probabilities or categorical phone rules.
 
-**Tech Stack:** Python standard library, browser JavaScript ES modules, Node test runner, existing GitHub Actions and benchmark workflows.
+## Evidence reviewed
 
-**Spec:** Existing Narrow profile contract and evidence-gated pipeline in `docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md`, `docs/coverage-matrix.md`, and `docs/final-audit.md`.
+- Crosby & Dalola (2021), DOI `10.3765/plsa.v6i1.5002`: the sample's auditory place coding gives retroflex proportions of approximately 6.8% preconsonantally (15/222), 11.7% before /h/ (12/103), and 51.7% before a pause (263/508). The fitted odds ratios are 3.204 preconsonantally, 6.972 pre-/h/, and 54.839 pre-pausally. Word-final without pause was not significant (OR 1.570, p=.597). This is a small, task-specific sample and does not license inferring pause from word-final spelling.
+- Crosby (2024), DOI `10.20405/kl.2024.02.102.63`: auditory classification of 23 speakers (13 Central, 8 Gyeongsang, 2 Jeolla); retroflexion is socially/dialectally conditioned and is reported more often word-finally, before /h/, and after non-high/back/rounded vowels. Speaker, dialect, and style cannot be inferred from Hangul text.
+- Crosby & Seo (2025), DOI `10.13064/ksss.2025.17.3.001`: semi-spontaneous speech from 30 speakers in their 20s; 1,624 coda tokens from 208 word types retained for the final models. CoG is a continuous index of degree of retroflexion, not a categorical [ɭ] label. The final normalized-CoG model reports:
+  - preceding back vowel vs front: −243.94 Hz, p<.001;
+  - following labial: −228.24 Hz, p<.001;
+  - following velar: −150.88 Hz, p<.001;
+  - following glottal: −226.09 Hz, p<.001;
+  - following post-alveolar: +44.50 Hz, p=.090 (not significant vs alveolar reference);
+  - polysyllabic word-final: +109.26 Hz, p=.006;
+  - polysyllabic word-medial: +139.15 Hz, p=.004;
+  - geminate: −19.87 Hz, p=.719 (not significant vs monosyllabic word-final reference).
+  Raw and normalized models agree on the major language-internal effects. The paper codes /ㅏ, ㅓ, ㅗ, ㅜ, ㅡ/ as back and /ㅐ/~/ㅔ/, /ㅣ/ as front; diphthongs were excluded from the final model. A following alveolar consonant is the reference level. These are group-level CoG effects, not token-level IPA decisions.
 
-## Global Constraints
+## Implementation contract
 
-- Keep primary Narrow, Broad/Standard, and Ukrainian target output unchanged.
-- Keep all coda [ɭ] candidates unselected.
-- Keep the runtime deterministic and model-free.
-- Never interpret the contextual evidence band as a probability or token-level phonetic judgment.
-- Preserve Python/browser parity and existing source-span behavior.
-- Do not treat corpus IPA agreement as independently adjudicated narrow-phonetic accuracy.
+- [x] Profile ID/version advanced consistently to `clippyfirst-korean-narrow-contextual-allophones-v20` / 20.
+- [x] Python and browser emit `source_conditioning` only on the existing optional coda-[ɭ] candidate.
+- [x] Preceding vowel class matches the study's exact monophthong coding; diphthongs/unknowns are marked unmodeled.
+- [x] Following place distinguishes labial, alveolar, post-alveolar, velar, glottal and unknown/word-final contexts.
+- [x] Word position distinguishes monosyllabic word-final, polysyllabic word-final and polysyllabic word-medial; geminate is separately identified.
+- [x] Geminate and post-alveolar effects are explicitly marked non-significant in the final CoG model.
+- [x] Pause is explicitly marked `not_observable_from_orthography`; punctuation/word-final spelling is not treated as proof of an acoustic pause.
+- [x] Candidate remains unselected. Primary Narrow, Broad/Standard, phonemic and Ukrainian target outputs are unchanged.
+- [x] Paired benchmark script now reports variant coverage and candidate-oracle rescues by `source_conditioning`, in addition to the existing environment/error-signature aggregates.
+- [ ] Final-head System Verify, Python/Node suites, source-rights gate, production build, generated-page checks and paired benchmark are pending on the latest branch head.
+- [ ] Update this plan, master handoff, coverage matrix and final audit with exact final workflow IDs and artifact results after verification.
 
-## Review Focus
+## TDD / verification ledger
 
-- Coda ㄹ before ㅎ: classify as `pre_h`, not generic preconsonantal.
-- Back-vowel coda ㄹ before labial/velar/glottal onset: stronger published contextual tendency.
-- Coda ㄹ before coronal onset or after front vowel: retain optional candidate but label as less-supported in the 2025 sample.
-- Monosyllabic vs polysyllabic word-final coda ㄹ: distinguish word length; punctuation/space must reset word counting.
-- Unknown or diphthongal vowel/onset contexts: return an explicit unknown/other class, never guess.
+- [x] Initial context-classification tests exposed the old incorrect coding (e.g. /ㅏ/ as low-central and pre-/h/ as a separate word-position class).
+- [x] Tests now cover pre-/h/, labial, alveolar, post-alveolar, polysyllabic word-final, monosyllabic word-final, geminate and pause-unobservable metadata in Python/browser.
+- [x] The prior System Verify on the less-complete v20 head passed before the finer CoG recoding; it is not final-head evidence.
+- [ ] Latest exact-head CI and paired benchmark: pending.
+- [ ] Self-review complete diff and update PR #514 body with final evidence.
 
----
+## Scope and limits
 
-### Task 1: Add failing tests for contextual metadata
+No probability, speaker/dialect identification, audio model, new pronunciation rule, candidate auto-selection, target-adapter change, or source corpus change. Corpus candidate-oracle agreement is an upper bound against corpus IPA labels, not independently adjudicated Narrow accuracy. The cited studies have limited speaker samples and different tasks/annotation methods; their gradient effects should not be merged into a universal categorical rule.
 
-**Files:** `tests/test_narrow_ipa.py`, `tests/extended-ipa-profile.test.mjs`, and profile-registry tests if present.
-
-- [ ] Assert `말하` coda [ɭ] candidate has `pre_h`, low-central /ㅏ/, glottal following place, and stronger-contextual-tendency label.
-- [ ] Assert `굴비` coda [ɭ] candidate has back vowel + labial onset and stronger-contextual-tendency label.
-- [ ] Assert `물론` candidate is preconsonantal with coronal following place and less-supported label.
-- [ ] Assert `가을` candidate is polysyllabic word-final and less-supported label.
-- [ ] Assert primary IPA and `selected: false` remain unchanged in Python and browser.
-- [ ] Assert profile ID/version is v20 in Python, browser and registry.
-
-### Task 2: Implement the shared context classification
-
-**Files:** `src/korean_ukrainian/ipa.py`, `src/app/extended_ipa.js`, `src/korean_ukrainian/ipa_profiles.py`.
-
-- [ ] Derive preceding-vowel class, following-consonant place, word-position class, and a non-probabilistic contextual-support label.
-- [ ] Add Crosby & Seo (2025), DOI `10.13064/ksss.2025.17.3.001`, to coda-retroflex evidence.
-- [ ] Explain that the 2025 study analyzed 1,624 coda tokens from 30 speakers; CoG was lower after back vowels and before labial/velar/glottal consonants than before coronal consonants, and lower in monosyllabic word-final than polysyllabic contexts. These are gradient group effects, not categorical [ɭ] rules.
-- [ ] Retain Crosby & Dalola (2021) and Crosby (2024), but contextualize their odds ratios alongside the observed 2021 descriptive rates (6.8% preconsonantal, 11.7% pre-/h/, 51.7% pre-pausal among place-classified laterals).
-- [ ] Increment Narrow profile metadata to v20 consistently; do not alter candidate selection or primary output.
-
-### Task 3: Verify, benchmark and update records
-
-- [ ] Run the new tests RED before implementation and GREEN after implementation.
-- [ ] Run full Python and Node suites, System Verify, source-rights gate, production build and generated-page checks.
-- [ ] Run exact-head paired Narrow benchmark; require unchanged primary exact/CER and candidate-oracle scores because this change is metadata-only.
-- [ ] Update master handoff, coverage matrix, final audit and this plan with exact evidence and remaining linguistic blockers.
-- [ ] Self-review the complete diff; keep the new PR draft and unmerged.
-
-## Evidence basis and limits
-
-- Crosby & Dalola (2021), DOI `10.3765/plsa.v6i1.5002`: pre-pausal retroflexion is the strongest descriptive pattern; preconsonantal and pre-/h/ effects are present but their sample rates are modest.
-- Crosby (2024), DOI `10.20405/kl.2024.02.102.63`: word-final and pre-/h/ contexts are reported as more favorable, with dialect/gender/style conditioning.
-- Crosby & Seo (2025), DOI `10.13064/ksss.2025.17.3.001`: context-sensitive CoG effects across back/front vowels, following consonant place, and word length; no categorical phone threshold is supplied.
-- Therefore v20 improves inspectability and candidate interpretation; it is not expected to raise primary Narrow exact match.
-
+**PR:** #514 remains draft and unmerged. PR #515 (post-sonorant /h/ candidates) is a separate stacked branch and is intentionally untouched while its base diverges from the current v20 branch.
