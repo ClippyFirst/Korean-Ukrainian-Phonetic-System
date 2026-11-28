@@ -3188,3 +3188,17 @@ The earlier statement that workflow 46189174139 was still running is superseded:
 - Supporting diagnostics on that head **PASS**: paired native-vs-g2pk run 46196720796; external UGTPHON diagnostic 46196720857; morphology-consensus 46196720752; exhaustive test-case register extraction 46196720723. These do not constitute independent Narrow IPA gold.
 - The multi-engine run 46196720914 was cancelled by PR-head concurrency after the branch advanced. A fresh v25 multi-engine diagnostic run 46196843803 is pending on the current head.
 - Added explicit Python/browser regression guards that Hangul spelling alone must not infer lexical [ɘː] length in 건물. Current final head is c646baa25c617c9c864a1a3d33206e4609c181f0; exact-head System Verify 46196843813 and multi-engine benchmark 46196843803 are in progress/pending. The 1,523/1,523 PASS above predates these two final guard tests; do not claim the final head is fully verified until 46196843813 completes.
+
+
+## v25 final code-head verification — 2026-11-29
+
+- **Verified code head:** 680fdaf2a5d0fc9b9b304e154af48071af676f2f. Exact-head System Verify run 46197068089 **PASS**.
+- **Python:** regression and data-integrity job PASS.
+- **Clean wheel:** v25 profile and runtime candidates PASS; log prints “wheel v25 Narrow candidates OK”.
+- **Browser:** 1,524/1,524 tests PASS; includes ㅚ [we]/[βwe] parity and the guard that 건물 does not receive inferred [ɘː].
+- **Build/release gates:** source redistribution rights gate, public-page build and generated-page verification PASS. Official NIKL live inventory remains metadata-only/skipped.
+- **Supporting diagnostics:** runs 46196720796 (native-vs-g2pk), 46196720857 (external UGTPHON), 46196720752 (morphology consensus) and 46196720723 (test-case register extraction) PASS.
+- **Benchmark state:** v25 multi-engine run 46197072152 is pending with no jobs assigned yet; v24 baseline run 46194629677 is still running its pinned multi-engine comparison. No current v25 benchmark score/uplift is claimed. Run 46196901048 was cancelled before execution and is not evidence.
+- **Artifact provenance:** word-level examples used to reinterpret [ø]→[e] came from artifact 15278869634 / run 46185200181 on earlier commit fce651269c1c641b5a046a1b82132245b7a7984e. That artifact predates v24 and is used only to inspect reference strings and error contexts, not to claim current v24/v25 accuracy.
+- **Current branch/PR:** PR #518 is open, draft and mergeable; it is stacked on PR #517, which remains open/draft and unchanged. PR #518 head is the verified code head above; this handoff update is documentation-only and creates a new docs head.
+- **Disposition:** v25 implementation and System Verify are verified; paired benchmark remains pending. Project remains research-ready, not release-ready, because benchmark gold layers are not independently adjudicated and several phonetic variants remain speaker-dependent.
