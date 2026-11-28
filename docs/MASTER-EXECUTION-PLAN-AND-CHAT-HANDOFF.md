@@ -3207,3 +3207,14 @@ The earlier statement that workflow 46189174139 was still running is superseded:
 ## Benchmark queue correction — 2026-11-29
 
 The v25 multi-engine run previously recorded as 46197072152 was cancelled during subsequent PR-head updates. The current v25 benchmark run is pending; consult the live PR #518 check list for its current run ID. The v24 baseline comparison 46194629677 is still in progress at its multi-engine comparison step. No cancelled run or earlier non-v24 artifact is used as v25 benchmark evidence.
+
+
+## v26 contextual-cluster review — 2026-11-29
+
+- Inspected the paired v21 artifact 15278869634 / run 46185200181 at token level. Added the durable analysis at `research/NARROW-V21-CONTEXTUAL-ERROR-ANALYSIS.md`.
+- Confirmed the main positional patterns: coda ㄹ accounts for 491/543 UGTPHON and 165/192 SIGMORPHON `l→ɭ` edits; SIGMORPHON `n→ɲ` is coda ㄴ before ㅈ/ㅉ/ㅊ; `y→i` usually represents ㅟ [y] vs [ɥi]/[wi]; `ø→e` usually represents ㅚ [ø] vs [we], with additional [β]/[ɸ] interactions for ㅎ.
+- SIGMORPHON `ʌ→ː` aligns as [ʌ]→[ɘː] in 39 unique tokens; all are word-initial in the token, but vowel length is lexical and may occur in the first syllable of a compound's second element. No grapheme-wide lengthening rule was added.
+- SIGMORPHON `l→ʎ` splits between liquid-geminate/high-front-vocoid contexts and coda ㄹ before ㅈ/ㅉ/ㅊ. The latter remains evidence-limited; no categorical [ʎ] rule was added.
+- **Narrow v26 implementation:** added an unselected word-initial ㅟ [ɥi] candidate alongside [wi], and an unselected word-initial ㅎ+ㅚ [ɸwe] composed candidate. Python and browser implementations and regression tests updated in parity.
+- Primary outputs remain unchanged: ㅟ [y], ㅚ [ø], and word-initial ㅎ [h] remain primary. All new forms are candidates only.
+- Full System Verify and paired benchmark for v26 are pending on the current PR head; no accuracy uplift is claimed until the new artifacts are inspected.
