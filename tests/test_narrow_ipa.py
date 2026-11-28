@@ -333,7 +333,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     monosyllabic_final = realize_syllables(parse_syllables("말"), level="narrow")
     mono_variant = next(item for item in monosyllabic_final["variants"] if item["ipa"] == "maɭ")
     assert mono_variant["source_conditioning"]["word_position"] == "monosyllabic_word_final"
-    assert mono_variant["source_conditioning"]["study_effects"]["word_length"] == "monosyllabic_word_final_reference"
+    assert mono_variant["source_conditioning"]["study_effects"]["prosody"] == "monosyllabic_word_final_reference"
 
     geminate = realize_syllables(parse_syllables("올린"), level="narrow")
     geminate_variant = next(item for item in geminate["variants"] if item["ipa"] == "oɭ.lin")
