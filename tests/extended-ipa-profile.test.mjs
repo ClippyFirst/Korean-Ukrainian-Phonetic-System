@@ -238,6 +238,7 @@ test('browser exposes an unselected preconsonantal coda retroflex variant', () =
   assert.ok(variant);
   assert.equal(variant.selected, false);
   assert.equal(variant.evidence_status, 'speaker-conditioned-sociophonetic-variant-only');
+  assert.ok(variant.evidence_refs.some(ref => ref.includes('10.21437/issp.2024-5')));
   assert.match(variant.environment, /before same-word consonant/);
 
   const preH = extended('말하');
