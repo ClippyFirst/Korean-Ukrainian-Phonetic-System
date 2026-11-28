@@ -949,7 +949,7 @@ Candidate-oracle remains an upper-bound diagnostic, not accuracy. The primary Na
 | Coda ㄹ + ㅎ + rounded context | Explicit composed [ɾβ] interaction candidate; no automatic selection | Crosby & Dalola 2021 + Shin, Kiaer & Cha 2012; candidate tests | PARTIAL pending full System Verify rerun |
 | [β] corpus correlation | 24 UGTPHON rows / 20 types and 18 SIGMORPHON rows / 18 types fit the context; one-segment counterfactual exact matches 11 and 6 rows respectively | Paired A/B artifact 15278687067; diagnostic-only, not new engine benchmark | DONE_VERIFIED (analysis only) |
 | Residual coda ㄹ → [ʎ] before ㅈ/ㅉ/ㅊ | 13 SIGMORPHON types; no direct source establishes a categorical rule | Word-level mismatch audit; retain as evidence-limited | BLOCKED (no token-matched audio/independent IPA review) |
-| v23 profile and clean wheel | Profile v23, optional [β]/[ɾβ] candidates packaged | Clean wheel check in run 46191251015 PASS; full System Verify rerun 46191430269 | PARTIAL |
+| v23 profile, Python/browser parity and clean wheel | Profile v23, optional [β]/[ɾβ] candidates packaged; primary IPA unchanged | System Verify 46192358831 PASS: Python/data, browser, clean wheel, rights gate, build, generated pages | DONE_VERIFIED |
 
 Do not promote [β], [ɾβ], or coda-ㄹ [ʎ] to primary output from corpus references alone. Candidate selection remains fail-closed.
 
@@ -958,6 +958,15 @@ Do not promote [β], [ɾβ], or coda-ㄹ [ʎ] to primary output from corpus refe
 
 | Area | Status | Evidence |
 |---|---|---|
-| v23 rounded-context [β]/[ɾβ] candidate effect | PARTIAL; new candidate implementation and tests exist, but no v23 benchmark artifact yet | Multi-engine run 46191616482 pending |
+| v23 rounded-context [β]/[ɾβ] candidate effect | PARTIAL; new candidate implementation and tests exist, but no v23 benchmark artifact yet | Multi-engine run 46192165745 in progress |
 | K-SPAN add-on in latest multi-engine run | BLOCKED for this run by Dataverse HTTP 403 on bundle and individual file endpoints; previous aggregate-only matrix remains available | Run 46189174139 logs; artifact 15282005148 still contains completed UGTPHON/SIGMORPHON core results |
+
+
+
+## Lee & Sohn 2025 coda-lateral evidence
+
+| Item | Status | Rationale |
+|---|---|---|
+| Source S059 / evidence E028 | DONE_VERIFIED (abstract-only) | 40-speaker study reports following-consonant manner/place and age/gender effects on coda /l/ velarization/retroflexion; publisher metadata says all rights reserved, no text/data redistributed |
+| Coda ㄹ before ㅈ/ㅉ/ㅊ → [ʎ] | BLOCKED | Abstract does not report affricate-specific effect sizes or establish [ʎ]; no matched audio or independent IPA adjudication |
 

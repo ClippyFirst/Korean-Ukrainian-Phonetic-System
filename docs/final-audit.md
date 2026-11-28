@@ -994,3 +994,13 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - **Benchmark:** DONE_VERIFIED for the v22 core paired schema-v2 artifact 15282005148 (run 46189174139): UGTPHON 1,063→372 segment-error units, 595 tokens/473 types improved; SIGMORPHON 718→399, 275 tokens/types improved. The open-corpus add-on failed on K-SPAN Dataverse HTTP 403; the core artifact uploaded. v23 delta remains PARTIAL; run 46191616482 is pending. No v23 performance uplift is claimed yet.
 - **Release disposition:** research-ready, not release-ready. Independent audio/speaker/task-matched Narrow adjudication remains the blocker for selecting candidates.
 
+
+
+## v23 verification correction — 2026-11-28
+
+- **v23 runtime:** DONE_VERIFIED. System Verify 46192358831 on d27da6581a54f7cc0117fc33a02258da5bbdd43a passed Python regression/data integrity, browser regression, clean wheel v23, source redistribution rights gate, production build and generated-page verification.
+- **Research data:** DONE_VERIFIED. S059/E028 (Lee & Sohn 2025, abstract-only) validated by the same Python/data and source-rights gates. Full-text/effect-size review remains evidence-limited; no runtime rule was added from this abstract.
+- **Corpus diagnostics:** external UGTPHON run 46192165787 PASS (2,702 scored tokens, exact 52.7387%, CER 9.0130%, one unresolved token, zero engine errors); morphology consensus 46192165736 PASS; native engine vs g2pk 46192165755 PASS. These are diagnostics, not rule-promotion evidence.
+- **Benchmark:** v22 core partial-gain artifact 15282005148 remains DONE_VERIFIED; K-SPAN add-on in that workflow was BLOCKED by Dataverse HTTP 403. v23 paired multi-engine run 46192165745 is in progress; no v23 candidate uplift claimed.
+- **Release disposition:** research-ready, not release-ready. Audio/speaker/task-matched Narrow adjudication remains the blocker for selecting variants.
+

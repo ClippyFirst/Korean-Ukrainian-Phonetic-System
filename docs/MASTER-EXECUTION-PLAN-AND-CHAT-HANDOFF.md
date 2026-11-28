@@ -3149,3 +3149,15 @@ The earlier statement that workflow 46189174139 was still running is superseded:
 - These metrics benchmark v22 candidates only. v23 rounded-context [β]/[ɾβ] uplift remains unmeasured; multi-engine workflow 46191616482 is pending.
 - Current v23 System Verify rerun 46191817032 is queued after fixing the browser test's evidence-status expectation in commit 61acb5b33eb057c36665bf65abf0795c40536086. Previous run 46191613570 had Python/data and clean-wheel PASS, but browser tests failed only on that assertion; do not treat it as a pass.
 
+
+
+## v23 final verification — commit d27da65 (2026-11-28)
+
+- System Verify 46192358831: **PASS** for Python regression/data integrity, browser regression tests, clean wheel v23, source-rights gate, production build and generated-page verification.
+- Master table/research corpus run 46192358815: **PASS**.
+- S059/E028 (Lee & Sohn 2025) added and validated; abstract-only evidence confirms coda-/l/ context and age/gender effects but does not establish [ʎ] before affricates. Full text/effect sizes remain unavailable; no deterministic rule added.
+- External UGTPHON run 46192165787: **PASS**, 2,702 scored tokens, exact 52.7387%, CER 9.0130%, one unresolved token, zero engine errors. Primary IPA is unchanged by v23; all new candidates remain unselected.
+- Morphology-consensus run 46192165736 and native-vs-g2pk run 46192165755: **PASS**, comparative diagnostics only.
+- v22 partial-segment-gain artifact 15282005148 remains the completed baseline. v23 paired multi-engine run 46192165745 is in progress; no v23 candidate uplift claimed.
+- The K-SPAN add-on in run 46189174139 was blocked by Dataverse HTTP 403; core UGTPHON/SIGMORPHON paired artifact uploaded successfully.
+

@@ -183,4 +183,14 @@ These are oracle-style partial-gain diagnostics: for each scored token the bench
 
 Largest segment-error reductions by environment were coda ㄹ before same-word consonants (245 units UGTPHON; 97 SIGMORPHON), word-final coda ㄹ (240; 66), postsonorant nasal ㅎ voicing candidates (79; 34), coda ㄴ before alveolopalatal affricates (42 SIGMORPHON), and geminate-lateral candidates (33 UGTPHON; 22 SIGMORPHON). The ㅟ glide candidates also improve segment distance (66 units UGTPHON and 34 SIGMORPHON), illustrating why whole-word exact-match alone hides partial gains.
 
-**Version boundary:** artifact 15282005148 benchmarks v22 candidates. The new v23 [β]/[ɾβ] candidates were added afterwards and have no measured v23 uplift yet. The latest v23 benchmark run 46191616482 is pending.
+**Version boundary:** artifact 15282005148 benchmarks v22 candidates. The new v23 [β]/[ɾβ] candidates were added afterwards and have no measured v23 uplift yet. The v23 benchmark run 46192165745 is in progress on the source/data commit; no v23 uplift is claimed until its artifact is inspected.
+
+
+## 12. Lee & Sohn (2025): context- and speaker-conditioned coda /l/
+
+A newly located peer-reviewed 40-speaker study (Lee & Sohn 2025; S059/E028) reports that following-consonant manner/place conditions coda-/l/ velarization and retroflexion, with age and gender interactions. Its abstract describes stronger generational effects for female speakers and more restricted contextual effects for male speakers. This is directly relevant to the unresolved 13 SIGMORPHON coda ㄹ-before-affricate [ʎ] forms, but the abstract does not report affricate-specific effect sizes or classify [ʎ]. It therefore supports adding contextual/speaker variables to future error analysis, not a new deterministic IPA rule. Full-text review and matched audio remain necessary.
+
+
+## v23 external diagnostic check
+
+The v23 primary output remains unchanged by design. External UGTPHON diagnostic run 46192165787 scored 2,702 tokens: 52.7387% exact and 9.0130% CER, with one unresolved lexical/morphological token (칡칡이) and no engine errors. These figures match the prior Standard baseline; the new [β]/[ɾβ] alternatives are unselected and do not change primary output. Morphology-consensus run 46192165736 and native Korean engine vs g2pk run 46192165755 both completed successfully as diagnostics only. The v23 paired multi-engine benchmark run 46192165745 is still in progress; no v23 candidate uplift is claimed until its artifact is inspected.
