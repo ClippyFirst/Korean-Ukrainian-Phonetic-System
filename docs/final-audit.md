@@ -970,3 +970,16 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - **Supplemental open-corpus matrix:** PARTIAL while its workflow step remains in progress. It is supplemental to the completed core A/B artifact.
 - **Independent acoustic validation:** BLOCKED by unavailable audio/speaker/task-matched evidence and independent expert review. This prevents production promotion, not candidate-only research representation.
 - **Release disposition:** not release-ready; research-only candidate extension with fail-closed selection.
+
+
+## v22 continuation audit — 2026-11-28
+
+- **Implementation:** DONE_VERIFIED. Profile v22 adds a narrowly scoped, unselected [ɲi] candidate for non-word-initial ㄴ+ㅢ after /ɨy/ monophthongization. Python and browser engines agree; source orthography is preserved across ordered surface rules.
+- **Evidence:** DONE_VERIFIED. Added S058/E025 (Choi & Oh 2014) and E026 (Crosby & Dalola 2021 F2 coarticulation evidence). No source text or model weights were redistributed.
+- **Benchmark tooling:** DONE_VERIFIED. IPA segment-token alignment and partial candidate segment-gain diagnostics are implemented and unit-tested (schema v2). Legacy codepoint diagnostics remain labelled as symbol-level only.
+- **Current-head System Verify:** PASS on `8df943ca1b8fb0bd67815637b92aa1ccb7381ba3`; Python/data integrity PASS; browser 1520/1520 PASS; source-rights audit PASS; clean wheel v22 PASS; production build PASS; generated-page verification PASS. Master table/research corpus run 46189447900 PASS.
+- **Paired A/B baseline:** DONE_VERIFIED for artifact 15278687067. Primary Narrow exact/CER unchanged from v20; candidate-oracle exact 89.8224% UGTPHON and 68.5371% SIGMORPHON. These are oracle upper bounds, not accuracy.
+- **Open-corpus matrix:** DONE_VERIFIED aggregate-only (run 46180199631, artifact 15279646280). Seoul gold is phonemic; K-SPAN has a key/WorldBet integrity warning; IPA-Dict is Wiktionary-derived and not independent from SIGMORPHON.
+- **Partial segment-gain A/B:** PARTIAL; run 46189174139 is still in progress. Do not invent totals; append the actual artifact metrics when uploaded.
+- **External diagnostics:** UGTPHON, morphology consensus, native-vs-g2pk, optional g2pK integration, exhaustive case register, and morphology adapter smoke PASS on code-equivalent/current head. Charsiu/ByT5 inference and NIKL live metadata inventory are SKIPPED by policy/licensing.
+- **Release disposition:** research-ready, not release-ready. Independent audio/speaker/task-matched Narrow evidence or expert acoustic review remains the blocker for selecting variants.

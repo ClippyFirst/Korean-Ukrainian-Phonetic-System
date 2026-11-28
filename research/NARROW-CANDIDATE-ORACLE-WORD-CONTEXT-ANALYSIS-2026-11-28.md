@@ -1,0 +1,144 @@
+# Korean Narrow IPA: Candidate-oracle and word-context analysis
+
+**Date:** 2026-11-28  
+**Branch:** `feat/narrow-postsonorant-h-lenition-v21-verified-2026-11-28`  
+**Verified implementation head at audit:** `8df943ca1b8fb0bd67815637b92aa1ccb7381ba3`  
+**Core paired A/B:** workflow `46180199631`, artifact `15278687067`  
+**Aggregate open-corpus matrix:** workflow `46180199631`, artifact `15279646280`
+
+## 1. Purpose and interpretation
+
+This audit asks whether the large gap between primary Extended Narrow exact match and candidate-oracle exact match is caused by missing phonetic alternatives, bad candidate selection, or mismatched reference layers. It also inspects the Hangul words surrounding the segment edits rather than treating IPA symbols as context-free substitutions.
+
+**Candidate-oracle exact is an offline upper bound, not model accuracy.** It credits a token whenever any unselected candidate matches a corpus IPA alternative. The reference label is therefore used to choose the candidate during scoring. No candidate is selected at runtime by this diagnostic.
+
+The corpus IPA labels are not independently adjudicated Narrow phonetic gold. Token spelling does not reveal speaker, dialect, prosodic phrasing, pause, morphology, or lexical style. The correlations below are useful for candidate generation and test design, not sufficient evidence for promoting a candidate to primary output.
+
+## 2. Paired A/B baseline
+
+| Metric | UGTPHON | SIGMORPHON |
+|---|---:|---:|
+| Eligible occurrences | 2,703 | 999 |
+| Standard exact | 52.7387% | 35.8717% |
+| Standard CER | 9.0130% | 14.4595% |
+| Extended Narrow exact | 72.2058% | 51.3026% |
+| Extended Narrow CER | 4.5519% | 9.8821% |
+| Candidate-oracle exact | 89.8224% | 68.5371% |
+| Candidate-oracle whole-token rescues | 476 | 172 |
+| Candidate coverage | 1,189/2,703 (43.9882%) | 503/999 (50.3504%) |
+| Candidate count | 1,841 | 795 |
+
+The oracle gap is 17.6166 percentage points for UGTPHON and 17.2345 points for SIGMORPHON. Primary Narrow exact/CER did not change from v20/v21. The v22 non-word-initial `늬` candidate does not occur in either benchmark's word list and therefore does not change these scores.
+
+## 3. Segment substitutions and word contexts
+
+Counts below are IPA segment edit operations, not unique words. Token-type counts are shown separately.
+
+| Substitution | UGTPHON occurrences / types | SIGMORPHON occurrences / types |
+|---|---:|---:|
+| `l → ɭ` | 543 / 372 | 192 / 158 |
+| `h → ɦ` | 96 / 86 | 33 / 33 |
+| `y → i` | 37 / 34 | 20 / 20 |
+| `l → ʎ` | 33 / 33 | 57 / 35 |
+| `s͈ → ɕ͈` | 32 / 25 | 7 / 7 |
+| `sʰ → ɕʰ` | 28 / 7 | 1 / 1 |
+| `l → ɾ` | 12 / 12 | 8 / 8 |
+| `n → ɲ` | 0 / 0 | 43 / 42 |
+
+### 3.1 Coda ㄹ: [l] versus [ɭ]
+
+- 491/543 UGTPHON and 165/192 SIGMORPHON `l → ɭ` edits align to a Hangul coda ㄹ.
+- The preceding nucleus is a back vowel in 380/543 and 121/192 edits respectively.
+- Position split: word-final 240/66; preconsonantal 204/78; geminate 47/21 (UGTPHON/SIGMORPHON).
+- Within preconsonantal cases, following place is distributed rather than concentrated in one class: UGTPHON labial 59, alveolar 56, velar 50, post-alveolar 23, glottal 16; SIGMORPHON labial 36, alveolar 21, velar 21.
+
+**Decision:** retain the existing context-conditioned [ɭ] alternatives. Do not make every word-final ㄹ retroflex: spelling cannot tell whether a prosodic pause follows. The model should continue to record previous-vowel class, following-consonant place, word position, and gemination separately.
+
+### 3.2 Onset ㄹ: [l] versus [ʎ]
+
+All mapped `l → ʎ` substitutions occur on an onset ㄹ. In UGTPHON all 33/33 are in a same-word coda ㄴ/ㄹ + onset ㄹ context before high-front/glide nuclei. In SIGMORPHON 22/57 meet that same context; the remaining cases include word-initial or non-matching vowel contexts and should not be generalized from the geminate candidate.
+
+The current optional coarticulatory candidate is therefore useful in the source-supported context, but the corpus does not justify categorical [ʎ] in all onset ㄹ positions. Crosby & Dalola (2021) report an F2 increase of 254.49 Hz before high-front vocoids (`p < .001`) in a 12-speaker, 74-word study. This supports coarticulatory [lʲ], not a deterministic [ʎ] mapping. See [Crosby & Dalola 2021](https://doi.org/10.3765/plsa.v6i1.5002).
+
+### 3.3 Coda ㄴ before affricates: [n] versus [ɲ]
+
+All 43 SIGMORPHON `n → ɲ` edits (42 word types) map to coda ㄴ before ㅈ/ㅉ/ㅊ. UGTPHON has no corresponding cluster. The existing scoped candidate produces 25 whole-token oracle rescues in SIGMORPHON.
+
+**Decision:** retain the coda-before-affricate candidate; do not generalize it to onset /n/ before every front vowel.
+
+### 3.4 Post-sonorant ㅎ: [h] versus [ɦ]/[ʝ]
+
+There are 96/86 UGTPHON and 33/33 SIGMORPHON `h → ɦ` edits. Word alignment places these after coda nasals (ㄴ/ㅁ/ㅇ) and, separately, after coda ㄹ. Existing optional voiced/lenited candidates account for 61 and 19 whole-token rescues in the nasal-coda environment; separate coda ㄹ+ㅎ alternatives account for additional rescues. /h/-deletion candidates produce zero whole-token oracle rescues.
+
+**Decision:** keep [ɦ]/[ʝ] and deletion optional and unselected. The word-level context is informative, but pause, dialect, morphology, and prosody remain unknown.
+
+### 3.5 Coda ㄹ before ㅎ: [l] versus [ɾ]
+
+All mapped `l → ɾ` edits occur in coda ㄹ before onset ㅎ. The engine already exposes dedicated coda ㄹ+ㅎ alternatives. This is not evidence for a general intervocalic or word-medial /l/→[ɾ] change.
+
+### 3.6 ㅟ and glide-related variants
+
+The `y → i` cluster maps to ㅟ contexts. Existing [ɥi]/[wi] alternatives account for 26/12 whole-token rescues, with additional initial ㅅ+ㅟ rescues 1/3. These candidates remain optional; a corpus match does not establish which realization a particular speaker produced.
+
+### 3.7 Sibilants: avoid learning from repeated or unsupported contexts
+
+- UGTPHON has 28 `sʰ → ɕʰ` operations but only 7 token types; 22 operations are repeated occurrences of one token type (`아끼셔`). SIGMORPHON has one occurrence. This is not a robust basis for a general palatalization rule.
+- `s͈ → ɕ͈` occurs 32 times/25 types in UGTPHON and 7/7 in SIGMORPHON, mostly around ㅆ+ㅣ. Current evidence does not support categorical palatalization or automatic selection.
+
+**Decision:** do not expand sibilant palatalization beyond the directly supported environments. Repeated occurrences of one lexical item must not be mistaken for broad lexical coverage.
+
+### 3.8 Vowel length
+
+SIGMORPHON has 164 vowel-quality/length substitutions across seven vowel qualities and 164 token types in this sample. Hangul spelling does not encode the required lexical length choice, and contemporary Seoul speakers vary in length realization.
+
+**Decision:** no generic length insertion rule. A future lexical candidate requires a licensed pronunciation dictionary and a defined speaker/reference convention.
+
+## 4. Candidate-oracle rescues by environment
+
+| Candidate environment | UGTPHON whole-token rescues | SIGMORPHON whole-token rescues |
+|---|---:|---:|
+| Coda ㄹ before consonants [ɭ] | 130 | 46 |
+| Coda ㄹ word-final [ɭ] | 208 | 47 |
+| Coda ㄴ/ㅁ/ㅇ + onset ㅎ [ɦ]/[ʝ] | 61 | 19 |
+| Coda ㄴ/ㄹ + onset ㄹ, composite geminate lateral | 27 | 20 |
+| Coda ㄹ + ㅎ joint [ɭ.ɦ] | 13 | — |
+| Coda ㄹ + ㅎ tap [ɾ] / deletion alternative | 10 | — |
+| ㅟ [ɥi] | 26 | 12 |
+| Initial ㅅ+ㅟ [ɕʰɥi] | 1 | 3 |
+| Coda ㄴ before affricate [ɲ] | — | 25 |
+| **Total** | **476** | **172** |
+
+These are oracle rescues, not real-world accuracy. The candidate set is not selected at runtime. The v22 `늬` candidate is source-supported but absent from these two benchmark lists.
+
+## 5. v22 addition: non-word-initial ㄴ+ㅢ (늬)
+
+Choi & Oh (2014) report two production experiments in which non-word-initial `늬` /nɨy/ is realized with [ɲi] after /ɨy/ monophthongization to [i]. See [Choi & Oh 2014](https://doi.org/10.17959/sppm.2014.20.2.229).
+
+The engine now preserves original source syllables alongside surface-rule output. This matters because the surface pipeline may already rewrite ㅢ to ㅣ before IPA candidate generation; without source provenance, the original ㄴ+ㅢ context is lost. The optional candidate is limited to same-word non-word-initial ㄴ+ㅢ. Primary `무늬` remains `mu.ni`; [ɲi] is unselected. `늬` word-initial, `니`, and cross-word `무 늬` are excluded.
+
+## 6. Segment-aware diagnostics and coverage trade-offs
+
+Benchmark diagnostic schema v2 now tokenizes IPA segments rather than treating each Unicode code point as a phone. Affricates use longest-match tokens; combining diacritics and length/aspiration/fortis modifiers stay attached to their base segment. It reports segment-level substitutions and how much the best unselected candidate reduces segment edit distance, even when the whole word remains non-exact.
+
+The previous codepoint diagnostic could misreport a combined vowel-quality/length difference such as `ʌ → ɘː` as a misleading edit involving the length mark alone.
+
+Browser-mode results also show why conditional exact must be paired with coverage. UGTPHON soft mode has 56.1858% exact among scored outputs but only 82.8339% source-resolved coverage and 46.5409% coverage-adjusted exact; super-soft coverage is 2.0348%. SIGMORPHON soft coverage is 94.2943% with 33.7337% adjusted exact; super-soft coverage is 1.5015%. Higher conditional exact under a more permissive mode is not automatically an improvement.
+
+The updated paired schema-v2 segment-gain workflow `46189174139` was still running when this memo was first written. Its exact partial-gain totals must be appended from the uploaded artifact; do not infer them from candidate-oracle exact.
+
+## 7. Supplemental corpus caveats
+
+The aggregate-only matrix (artifact `15279646280`) completed for UGTPHON, SIGMORPHON, Seoul Corpus, K-SPAN Modern/Conservative, and residual IPA-Dict Korean samples.
+
+- Seoul Corpus labels are phonemic and word-aligned, not Narrow phonetic gold.
+- K-SPAN Modern and Conservative are separate reference tracks, not independent datasets. The key-vs-WorldBet cross-check warns on 22,843/41,174 matched rows; WorldBet source fields are used as primary and key fields as an independent check.
+- IPA-Dict Korean is Wiktionary-derived and not independent of SIGMORPHON; orthographic overlap was excluded.
+- Seoul Corpus is CC BY-NC 2.0; only aggregate output is retained. K-SPAN is CC0 1.0; the joined NIKL MKUFS2 data is KOGL Type 1 attribution. No source corpus or model weights were redistributed.
+
+## 8. Decision and next blocker
+
+The large candidate-oracle gap does not mean that every remaining error needs a new IPA symbol. The major error clusters already have context-conditioned candidates. The next genuine improvement is evidence-backed candidate selection and better alignment between the benchmark's reference layer and the engine's declared Narrow layer.
+
+Do not select [ɭ], [ʎ], [ɦ]/[ʝ], [ɲ], or length variants as primary output based solely on these corpus correlations. Independent audio-backed, speaker/task-matched Narrow labels or expert acoustic review are still unavailable. CharsiuG2P/ByT5 inference remains skipped until exact model-weight licensing is resolved.
+
+**Disposition:** research-ready, not release-ready. Primary output remains unchanged and candidate selection remains fail-closed.

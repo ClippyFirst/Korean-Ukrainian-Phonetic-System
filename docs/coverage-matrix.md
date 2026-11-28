@@ -923,3 +923,19 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 | Supplemental Seoul/K-SPAN/IPA-Dict matrix | Core A/B artifact available; supplemental matrix step still running | Await aggregate/status artifact | PARTIAL |
 
 Do not interpret candidate-oracle rescues as real-world accuracy. No candidates are selected. [ɫ] and categorical geminate [ɭ.ɭ] remain excluded.
+
+
+## v22 word-context and segment-diagnostic coverage — 2026-11-28
+
+| Area | Coverage | Verification | Status |
+|---|---|---|---|
+| Non-word-initial ㄴ+ㅢ (늬) | Optional [ɲi] after /ɨy/→[i]; primary [ni] unchanged; word-initial 늬, 니, and cross-word contexts excluded | Python/browser parity tests; E025/S058; clean wheel v22 check | DONE_VERIFIED (unselected candidate) |
+| Source orthography provenance | Untouched source syllables passed alongside post-rule surface syllables so ㅢ remains inspectable after monophthongization | Python pipeline + wheel test for 무늬 | DONE_VERIFIED |
+| Lateral coarticulation evidence | S037/E026 records F2 +254.49 Hz before high-front vocoids (p<.001); supports optional [lʲ], not categorical [ʎ] | Source register and evidence CSV validation; no primary selection | DONE_VERIFIED (evidence only) |
+| IPA segment-level diagnostics | Longest-match affricates; diacritics/modifiers attached; segment edit distance and partial candidate gain by environment | Benchmark unit tests; diagnostic schema v2 | DONE_VERIFIED (implementation/tests) |
+| Paired candidate partial-gain totals | Primary segment error vs best unselected candidate segment error | Workflow 46189174139 still in progress; artifact pending | PARTIAL |
+| Word-context correlations | coda ㄹ/back-vowel/position; ㄹㄹ after R006; coda ㄴ before affricates; nasal coda + ㅎ; repeated sibilant outlier; lexical length cluster | Aggregate A/B artifact 15278687067 plus aggregate matrix 15279646280 | DONE_VERIFIED (diagnostic, not pronunciation adjudication) |
+| Open Korean benchmark matrix | Seoul, K-SPAN Modern/Conservative, IPA-Dict residual samples with licensing and reference-layer caveats | Workflow 46180199631 / artifact 15279646280 | DONE_VERIFIED (aggregate-only) |
+| Independent acoustic adjudication | Speaker/task-matched Narrow gold and pause/prosody evidence unavailable | Cannot select candidates for primary IPA | BLOCKED |
+
+Candidate-oracle remains an upper-bound diagnostic, not accuracy. The primary Narrow output is unchanged; candidate selection remains fail-closed. [ɫ] and generic categorical [ɭ.ɭ] remain excluded.

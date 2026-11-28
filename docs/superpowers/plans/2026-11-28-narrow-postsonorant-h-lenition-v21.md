@@ -78,3 +78,23 @@ The port adds the NIKL 2023 survey as contextual evidence for contemporary varia
 | Teacher-corpus split audit | NOT_APPLICABLE | No corpus preparation or split code changed |
 
 The [ɦ]/[ʝ] and /h/-deletion variants remain optional and unselected. The candidate-oracle score is not real-world accuracy and the corpus labels are not layer-matched Narrow gold. Do not promote candidates to primary IPA without independent acoustic evidence.
+
+
+## v22 continuation — word-context correlations and segment-aware candidate oracle (2026-11-28)
+
+- [x] Inspect word-level segment substitutions and aggregate by Hangul onset/vowel/coda, neighboring coda/onset, position, and unique token type.
+- [x] Confirm coda ㄹ → [ɭ] errors are concentrated in coda ㄹ; preceding back vowels and word-final/preconsonantal/geminate positions are recorded separately.
+- [x] Confirm ㄹ→[ʎ] errors cluster in onset ㄹ after coda ㄴ/ㄹ before high-front/glide nuclei; retain the existing optional coarticulatory candidate and do not infer categorical [ʎ].
+- [x] Confirm n→[ɲ] errors in SIGMORPHON are coda ㄴ before ㅈ/ㅉ/ㅊ; retain the existing scoped candidate and do not generalize to all onset /n/.
+- [x] Confirm h→[ɦ] clusters after coda nasals and coda ㄹ+ㅎ; deletion candidates produced zero candidate-oracle rescues.
+- [x] Reject a general sibilant palatalization rule: 22/28 UGTPHON sʰ→ɕʰ edits are repeated occurrences of one token type; fortis-palatalization evidence remains insufficient for categorical selection.
+- [x] Reject generic vowel-length rules: SIGMORPHON length edits span 164 token types and are not inferable from Hangul spelling.
+- [x] Add source-scoped non-word-initial ㄴ+ㅢ [ɲi] candidate, preserve source_items through surface rules, increment profile to v22, and add Python/browser/clean-wheel tests.
+- [x] Add S058/E025 for Choi & Oh (2014) and E026 for Crosby & Dalola (2021) F2 coarticulation evidence.
+- [x] Add segment-aware IPA alignment and candidate partial-segment-gain diagnostics; unit tests pass.
+- [x] Run current-head System Verify 46189447964: Python/data integrity PASS; browser 1520/1520 PASS; source-rights PASS; production build/generated pages PASS; clean wheel v22 PASS.
+- [x] Complete aggregate open Korean corpus matrix 46180199631 / artifact 15279646280; preserve reference-layer and license caveats.
+- [ ] Finish schema-v2 paired candidate partial-segment-gain workflow 46189174139 and append exact output metrics. Do not infer these totals from candidate-oracle exact.
+- [ ] Obtain independent audio-backed, speaker/task-matched Narrow labels or expert acoustic review before selecting any new candidate.
+
+**Decision:** The current bottleneck is candidate selection and reference-layer alignment, not the absence of additional IPA symbols. All new variants remain unselected; no automatic primary-output change is authorized by these corpus correlations.
