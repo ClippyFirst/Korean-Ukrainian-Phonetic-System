@@ -602,3 +602,26 @@ test('Narrow does not infer lexical [ɘː] length from ㅓ spelling alone', () =
   assert.equal(result.layers.narrow.ipa.includes('ː'), false);
   assert.equal(result.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɘː')), false);
 });
+
+
+test('word-initial ㅟ exposes [wi] and source-scoped [ɥi] candidates without selecting either', () => {
+  const result = extended('위');
+  assert.equal(result.layers.narrow.ipa, 'y');
+  const wi = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'wi');
+  const yi = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɥi');
+  assert.ok(wi);
+  assert.ok(yi);
+  assert.equal(wi.selected, false);
+  assert.equal(yi.selected, false);
+  assert.ok(yi.evidence_refs.some(ref => ref.includes('1324541')));
+});
+
+test('word-initial ㅎ+ㅚ exposes composed [ɸwe] candidate without changing primary', () => {
+  const result = extended('회견');
+  assert.equal(result.layers.narrow.ipa, 'hø.ɡjʌn');
+  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɸwe.ɡjʌn');
+  assert.ok(candidate);
+  assert.equal(candidate.selected, false);
+  assert.equal(candidate.evidence_status, 'source-scoped-word-initial-h-oe-interaction-hypothesis-only');
+  assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
+});
