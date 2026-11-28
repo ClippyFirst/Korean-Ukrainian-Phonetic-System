@@ -20,6 +20,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     assert narrow["ipa_profile_version"] == 19
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
+    assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
+    assert any("interaction hypotheses" in item for item in narrow["transcription_profile"]["limitations"])
 
 
 def test_narrow_profile_palatalizes_sibilants_only_in_reviewed_contexts():
