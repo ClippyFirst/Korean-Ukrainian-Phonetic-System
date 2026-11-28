@@ -359,10 +359,16 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
   assert.deepEqual(preHVariant.source_conditioning, {
-    preceding_vowel_class: 'low-central',
+    preceding_vowel_class: 'back',
     following_consonant_place: 'glottal',
-    word_position: 'pre_h',
-    contextual_support: 'stronger_in_published_samples'
+    word_position: 'polysyllabic_word_medial',
+    segmental_context: 'pre_h',
+    study_effects: {
+      preceding_vowel: 'lower_cog_back_vs_front',
+      following_place: 'lower_cog_than_alveolar_reference',
+      word_length: 'higher_cog_than_monosyllabic_word_final'
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction'
   });
 
   const backLabial = extended('굴비');
@@ -371,8 +377,14 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   assert.deepEqual(labialVariant.source_conditioning, {
     preceding_vowel_class: 'back',
     following_consonant_place: 'labial',
-    word_position: 'preconsonantal',
-    contextual_support: 'stronger_in_published_samples'
+    word_position: 'polysyllabic_word_medial',
+    segmental_context: 'preconsonantal',
+    study_effects: {
+      preceding_vowel: 'lower_cog_back_vs_front',
+      following_place: 'lower_cog_than_alveolar_reference',
+      word_length: 'higher_cog_than_monosyllabic_word_final'
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction'
   });
 
   const coronal = extended('물론');
@@ -380,10 +392,22 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   assert.ok(coronalVariant);
   assert.deepEqual(coronalVariant.source_conditioning, {
     preceding_vowel_class: 'back',
-    following_consonant_place: 'coronal',
-    word_position: 'preconsonantal',
-    contextual_support: 'less_supported_in_published_samples'
+    following_consonant_place: 'alveolar',
+    word_position: 'polysyllabic_word_medial',
+    segmental_context: 'preconsonantal',
+    study_effects: {
+      preceding_vowel: 'lower_cog_back_vs_front',
+      following_place: 'alveolar_reference',
+      word_length: 'higher_cog_than_monosyllabic_word_final'
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction'
   });
+
+  const postAlveolar = extended('달자');
+  const postAlveolarVariant = postAlveolar.variants.find(item => item.layer === 'narrow' && item.ipa === 'taɭ.tɕa');
+  assert.ok(postAlveolarVariant);
+  assert.equal(postAlveolarVariant.source_conditioning.following_consonant_place, 'post_alveolar');
+  assert.equal(postAlveolarVariant.source_conditioning.study_effects.following_place, 'not_significant_vs_alveolar_reference');
 
   const polysyllabicFinal = extended('가을');
   const finalVariant = polysyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'ka.ɯɭ');
@@ -392,6 +416,18 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     preceding_vowel_class: 'back',
     following_consonant_place: 'none',
     word_position: 'polysyllabic_word_final',
-    contextual_support: 'less_supported_in_published_samples'
+    segmental_context: 'word_final',
+    study_effects: {
+      preceding_vowel: 'lower_cog_back_vs_front',
+      following_place: 'not_modeled_word_final',
+      word_length: 'higher_cog_than_monosyllabic_word_final'
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction'
   });
+
+  const monosyllabicFinal = extended('말');
+  const monoVariant = monosyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ');
+  assert.ok(monoVariant);
+  assert.equal(monoVariant.source_conditioning.word_position, 'monosyllabic_word_final');
+  assert.equal(monoVariant.source_conditioning.study_effects.word_length, 'monosyllabic_word_final_reference');
 });
