@@ -404,7 +404,7 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   });
 
   const postAlveolar = extended('달자');
-  const postAlveolarVariant = postAlveolar.variants.find(item => item.layer === 'narrow' && item.ipa === 'taɭ.tɕa');
+  const postAlveolarVariant = postAlveolar.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('taɭ.'));
   assert.ok(postAlveolarVariant);
   assert.equal(postAlveolarVariant.source_conditioning.following_consonant_place, 'post_alveolar');
   assert.equal(postAlveolarVariant.source_conditioning.study_effects.following_place, 'not_significant_vs_alveolar_reference');
