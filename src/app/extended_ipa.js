@@ -52,6 +52,18 @@ const EVIDENCE = {
     refs: ['https://doi.org/10.1017/S0025100300004758', 'https://doi.org/10.3765/plsa.v6i1.5002'],
     status: 'conflicting-source-descriptions-variant-only'
   },
+  'narrow-postsonorant-h-voicing-candidate': {
+    refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175'],
+    status: 'source-supported-postsonorant-h-voicing-candidate-only'
+  },
+  'narrow-postsonorant-palatalized-h-voicing-hypothesis': {
+    refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.1017/S0025100300004758', 'https://doi.org/10.1017/CBO9781139342858.006'],
+    status: 'source-scoped-palatalized-postsonorant-h-voicing-hypothesis-only'
+  },
+  'narrow-postsonorant-h-deletion-candidate': {
+    refs: ['https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495', 'https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.17959/sppm.2014.20.3.357'],
+    status: 'source-supported-postsonorant-h-deletion-candidate-only'
+  },
   'narrow-coda-retroflex-lateral-candidate': {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63', 'https://doi.org/10.13064/ksss.2025.17.3.001', 'https://doi.org/10.21437/issp.2024-5'],
     status: 'speaker-conditioned-sociophonetic-variant-only'
@@ -458,6 +470,39 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
           }
         }
       }
+if (currentSourceParsed?.onset === 'ㅎ'
+          && ['ㄴ','ㅁ','ㅇ'].includes(previousSourceParsed?.coda)) {
+        const hOnset = derived.ipa.startsWith('ç') ? 'ç' : derived.ipa.startsWith('h') ? 'h' : null;
+        if (hOnset) {
+          const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
+          const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
+          const precedingSonorantPlace = previousSourceParsed.coda === 'ㅁ' ? 'bilabial_nasal'
+            : previousSourceParsed.coda === 'ㄴ' ? 'alveolar_nasal' : 'velar_nasal';
+          const followingSegmentClass = new Set(['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ'])
+            .has(currentSourceParsed.vowel) ? 'glide' : 'vowel';
+          const sourceConditioning = {
+            preceding_sonorant_place: precedingSonorantPlace,
+            following_segment_class: followingSegmentClass,
+            word_position: 'same_word_medial',
+            dialect: 'unknown',
+            morphological_status: 'not_inferred',
+            accentual_phrase_position: 'unknown',
+            speech_rate: 'unknown'
+          };
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: combinedSpan, from: hOnset, to: hOnset === 'ç' ? 'ʝ' : 'ɦ',
+            evidence: hOnset === 'ç' ? 'narrow-postsonorant-palatalized-h-voicing-hypothesis' : 'narrow-postsonorant-h-voicing-candidate',
+            environment: 'same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative',
+            sourceConditioning
+          });
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: combinedSpan, from: hOnset, to: '',
+            evidence: 'narrow-postsonorant-h-deletion-candidate',
+            environment: 'same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative',
+            sourceConditioning
+          });
+        }
+      }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === '' && derived.ipa.startsWith('ɾ')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ɾ', to: 'ɭ',
           evidence: 'narrow-retroflex-lateral-candidate',
@@ -627,8 +672,8 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       },
       narrow: {
         ipa: narrowIpa,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v20',
-        profile_version: 20,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v21',
+        profile_version: 21,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
