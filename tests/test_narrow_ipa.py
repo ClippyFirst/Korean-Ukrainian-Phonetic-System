@@ -265,11 +265,12 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
         "preceding_vowel_class": "back",
         "following_consonant_place": "glottal",
         "word_position": "polysyllabic_word_medial",
+        "prosodic_environment": "polysyllabic_word_medial",
         "segmental_context": "pre_h",
         "study_effects": {
             "preceding_vowel": "lower_cog_back_vs_front",
             "following_place": "lower_cog_than_alveolar_reference",
-            "word_length": "higher_cog_than_monosyllabic_word_final",
+            "prosody": "higher_cog_than_monosyllabic_word_final",
         },
         "interpretation": "gradient_group_effects_not_token_prediction",
     }
@@ -317,6 +318,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
         "preceding_vowel_class": "back",
         "following_consonant_place": "none",
         "word_position": "polysyllabic_word_final",
+        "prosodic_environment": "polysyllabic_word_final",
         "segmental_context": "word_final",
         "study_effects": {
             "preceding_vowel": "lower_cog_back_vs_front",
@@ -330,6 +332,11 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     mono_variant = next(item for item in monosyllabic_final["variants"] if item["ipa"] == "maɭ")
     assert mono_variant["source_conditioning"]["word_position"] == "monosyllabic_word_final"
     assert mono_variant["source_conditioning"]["study_effects"]["word_length"] == "monosyllabic_word_final_reference"
+
+    geminate = realize_syllables(parse_syllables("올린"), level="narrow")
+    geminate_variant = next(item for item in geminate["variants"] if item["ipa"] == "oɭ.lin")
+    assert geminate_variant["source_conditioning"]["prosodic_environment"] == "geminate"
+    assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "not_significant_vs_monosyllabic_word_final"
 
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v20"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 20
