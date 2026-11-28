@@ -146,11 +146,20 @@ function codaLateralSourceConditioning(parsed, nextParsed, {
     study_effects: {
       preceding_vowel: precedingVowelEffect,
       following_place: followingPlaceEffect,
-      prosody: geminate ? 'not_significant_vs_monosyllabic_word_final' : wordLengthEffect,
+      prosody: geminate ? 'mixed_measure_specific_evidence' : wordLengthEffect,
       pause: 'not_observable_from_orthography'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   };
+  if (geminate) {
+    result.geminate_evidence = {
+      crosby_2021_f3_vs_word_initial: 'lower_f3_129_86_hz_p_0_0174',
+      crosby_2021_auditory_place: '6_of_275_retroflex',
+      crosby_seo_2025_normalized_cog_vs_monosyllabic_word_final: 'not_significant_minus_19_87_hz_p_0_719',
+      interpretation: 'measure_dependent_not_categorical'
+    };
+  }
+  return result;
 }
 
 function findSpan(source, value, cursor) {
