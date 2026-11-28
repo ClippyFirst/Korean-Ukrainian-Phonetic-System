@@ -64,9 +64,18 @@ export function scoreLayer(rows, engine, layer, datasetName) {
       };
     }
   };
-  return evaluateRows(rows, wrapped, 'strict',
+  const report = evaluateRows(rows, wrapped, 'strict',
     datasetName + ' / ' + layer + ' IPA layer diagnostic',
     'Pinned corpus input; identical occurrences for all IPA layers');
+  // Record the profile actually returned by the same wrapper used for scoring.
+  // This prevents a benchmark artifact from silently inheriting a stale profile label.
+  const profileProbe = wrapped.convert('가', 'strict');
+  return {
+    ...report,
+    ipa_profile: profileProbe.ipa_profile ?? null,
+    ipa_profile_version: Number.isInteger(profileProbe.ipa_profile_version) ? profileProbe.ipa_profile_version : null,
+    ipa_profile_level: layer
+  };
 }
 
 
@@ -585,16 +594,21 @@ function main() {
       const broad = scoreLayer(rows, engine, 'broad', name);
       const phonemic = scoreLayer(rows, engine, 'phonemic', name);
       const narrow = scoreLayer(rows, engine, 'narrow', name);
+      const standardProfile = engine.convert('가', 'strict');
       const narrowVariants = summarizeNarrowVariants(rows, engine);
       const narrowErrors = summarizeNarrowErrorPatterns(narrow.records);
       datasets[name] = {
         occurrence_policy: 'same source rows, token order, eligibility and gold strings across all four passes',
         reference_layer_status: name === 'Seoul Corpus' ? 'phonemic-word-level-reference' : 'reference-layer-not-independently-adjudicated-here',
-        standard_ipa: summarize(standard),
+        standard_ipa: {
+          ...summarize(standard),
+          profile_id: standardProfile.ipa_profile ?? null,
+          profile_version: Number.isInteger(standardProfile.ipa_profile_version) ? standardProfile.ipa_profile_version : null
+        },
         extended_ipa: {
-          broad: summarize(broad),
-          phonemic: summarize(phonemic),
-          narrow: summarize(narrow)
+          broad: { ...summarize(broad), profile_id: broad.ipa_profile, profile_version: broad.ipa_profile_version },
+          phonemic: { ...summarize(phonemic), profile_id: phonemic.ipa_profile, profile_version: phonemic.ipa_profile_version },
+          narrow: { ...summarize(narrow), profile_id: narrow.ipa_profile, profile_version: narrow.ipa_profile_version }
         },
         standard_vs_extended_broad: compareRows(standard, broad),
         narrow_variant_diagnostics: narrowVariants,
@@ -608,7 +622,7 @@ function main() {
       };
     }
     const report = {
-      schema_version: 1,
+      schema_version: 2,
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
