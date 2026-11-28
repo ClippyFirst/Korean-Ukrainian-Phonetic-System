@@ -3001,3 +3001,32 @@ Code/test head 606a645ab9a751d789e69d5d55af3a7a2589f7b5 passed System Verify wor
 - NIKL metadata-only inventory: SKIPPED by policy
 
 The exact-head paired multi-engine/context-stratified benchmark 46167371680 is still running. No exact-head benchmark scores are claimed until its artifact is available. Optional CharsiuG2P and ByT5 comparative jobs were skipped, not passed.
+
+
+## Exact-head v20 benchmark results — 2026-11-28
+
+**Status:** DONE_VERIFIED for the metadata-only v20 implementation and its benchmark; research-grade Narrow pronunciation validation remains BLOCKED by missing independent audio-backed, layer-matched gold.
+
+**Exact code/test head:** `606a645ab9a751d789e69d5d55af3a7a2589f7b5`.
+
+- System Verify [46167371711](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46167371711): PASS — Python regression/data integrity, browser regression, source-rights gate, public-page build and generated-page checks. Browser suite: 1,515/1,515. NIKL metadata-only inventory: SKIPPED by policy.
+- Paired multi-engine/context-stratified benchmark [46167371680](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46167371680): PASS. Artifacts: multi-engine aggregate `15273690322`; paired Standard/Extended report `15273110176`. Optional CharsiuG2P and ByT5 inference jobs were SKIPPED, not passed.
+- The benchmark completed UGTPHON, SIGMORPHON, Seoul phonemic, K-SPAN Modern, K-SPAN Conservative and IPA-Dict tracks. K-SPAN key/WorldBet cross-check reported 22,843 mismatches (Modern 13,078; Conservative 9,765); the benchmark follows its pinned source-field policy and treats key fields as an independent warning, not an override. Seoul remains phonemic, K-SPAN surface-phonetic, and IPA-Dict Wiktionary-derived; none is layer-matched narrow gold.
+
+| Dataset | Standard/Broad exact | Narrow exact | Narrow CER | Coverage | Candidate-oracle exact | Rescues |
+|---|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 52.7387% (1,425/2,702) | 72.2058% (1,951/2,702) | 4.5519% | 99.9630% | 87.5648% (2,366/2,702) | 415 |
+| SIGMORPHON | 35.8717% (358/998) | 51.3026% (512/998) | 9.8821% | 99.8999% | 66.6333% (665/998) | 153 |
+
+The v20 primary IPA and candidate-oracle metrics are unchanged from v19, as expected: v20 only adds inspectable source-conditioning metadata. Standard and Extended Broad had zero paired prediction/status differences on 2,703 UGTPHON and 999 SIGMORPHON occurrences. Candidate-oracle is an offline upper bound against corpus IPA labels, not narrow-IPA accuracy or a runtime selection mechanism.
+
+**Candidate-oracle rescues by primary environment** (each token is assigned to the matching rescue environment in this summary):
+- UGTPHON: word-final coda ㄹ 208; coda ㄹ before same-word consonant 130; composed [ɭ]+[ʎ] before /i,j/ 27; coda ㄹ+ㅎ with retained [ɭ]+lenited frication 13; coda ㄹ+ㅎ with [ɾ]+retained lenited frication 10; postconsonantal ㅟ→[ɥi] 26; iterative onset ㅅ+ㅟ interaction 1.
+- SIGMORPHON: word-final coda ㄹ 47; coda ㄹ before same-word consonant 46; coda ㄴ before alveopalatal affricate 25; composed [ʎ.ʎ] after liquid assimilation before /i,j/ 20; postconsonantal ㅟ→[ɥi] 12; coda ㄹ+ㅎ with [ɾ]+retained lenited frication 3.
+Source-conditioning aggregates (vowel class × following place × word/prosodic position) overlap by design; do not sum those group counts as mutually exclusive.
+
+**Residual Narrow mismatch diagnosis:** the largest normalized codepoint substitutions remain UGTPHON `l→ɭ` 543 (373 token types), `h→ɦ` 96, `s→ɕ` 62, `y→i` 37 and `l→ʎ` 33; SIGMORPHON `l→ɭ` 190 (156 types), `l→ʎ` 55 (33 types), `n→ɲ` 41, `ʌ→ː` 39 and `h→ɦ` 33. SIGMORPHON additionally has 131 length-mark insertions (`∅→ː`) and 39 central-vowel insertions (`∅→ɘ`). These are codepoint edit diagnostics, not phonological-feature judgments.
+
+**New evidence-limited length finding:** Lee & Shin (2016; DOI 10.13064/KSSS.2016.8.1.037) found only an approximately 9.5 ms read-aloud long/short duration difference (p=.001) in 12 speakers, with no significant length effect in a map-task conversational condition; 33 listeners discriminated duration well but lexical identification was weaker and frequency-sensitive. Kang, Yoon & Han (2015; DOI 10.1515/lp-2015-0014) analyzed over 370,000 Seoul Korean vowels and found the lexical length merger nearing completion, with frequency-conditioned shortening. Kim & Park (2019; DOI 10.18842/klaces.2019.15.3.4; abstract only) report very weak correspondence between perceived and produced length. These findings do not license inferring `ː` from Hangul alone. The SIGMORPHON length-mark cluster may reflect lexical/dictionary convention, speaker or reading-style differences, or reference-layer mismatch. No global length rule is added. Reopening requires a pinned lexical length source with clear scope or audio-backed speaker/task-matched evidence.
+
+**Decisions:** keep all coda [ɭ], [ɾ], [ʎ], h-lenition and length alternatives unselected; no generic geminate [ɭ.ɭ] candidate is added. The geminate evidence remains measure-dependent (Crosby & Dalola 2021 auditory place coding: 6/275 retroflex; Crosby & Seo 2025 normalized CoG effect not significant, p=.719). Complex ㄹ-bearing codas and the SIGMORPHON-only [l]→[ʎ] before palatal affricates remain evidence-limited. PR #514 remains draft/unmerged; PR #515 is a separate stacked v21 branch and is left untouched.
