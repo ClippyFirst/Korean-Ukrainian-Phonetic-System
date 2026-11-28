@@ -166,5 +166,21 @@ The SIGMORPHON narrow diagnostic contains 35 unique [l] → [ʎ] mismatch word t
 - Python and browser engines now expose optional, unselected [β] candidates for same-word medial ㅎ after a vowel/sonorant coda before rounded vowels and /w/-initial nuclei.
 - Coda ㄹ + ㅎ + rounded context also exposes a composed [ɾβ] candidate.
 - Primary Narrow IPA remains unchanged; the candidate does not alter default results or Ukrainian adaptation.
-- Profile metadata is v23; E027 points to S056. The clean-wheel v23 check passed on the first v23 code commit; a stale v22 assertion in tests/test_ipa.py was then corrected. Current full System Verify rerun is workflow 46191430269.
+- Profile metadata is v23; E027 points to S056. The clean-wheel v23 check passed on the first v23 code commit; a stale v22 assertion in tests/test_ipa.py was then corrected. Current full System Verify rerun is workflow 46191817032; earlier run 46191613570 failed only the browser test for the composed [ɾβ] evidence-status assertion, corrected in commit 61acb5b33eb057c36665bf65abf0795c40536086.
 
+
+
+## 10. v22 partial segment-gain results — core paired run completed
+
+The paired schema-v2 benchmark run 46189174139 completed its core UGTPHON/SIGMORPHON comparisons and uploaded artifact 15282005148. The workflow's later open-corpus matrix step failed because K-SPAN Dataverse returned HTTP 403 for both the versioned bundle and pinned individual file endpoints; the aggregate-summary step was therefore skipped. The earlier aggregate-only open-corpus matrix artifact 15279646280 remains the available completed cross-corpus result.
+
+| Corpus | Primary IPA-segment error units | Best unselected candidate error units | Reduction | Tokens with any segment improvement | Unique word types improved |
+|---|---:|---:|---:|---:|---:|
+| UGTPHON | 1,063 | 372 | 691 (65.0%) | 595 / 2,703 (22.0%) | 473 |
+| SIGMORPHON | 718 | 399 | 319 (44.4%) | 275 / 999 (27.5%) | 275 |
+
+These are oracle-style partial-gain diagnostics: for each scored token the benchmark finds the unselected candidate that most reduces IPA segment edit distance to at least one reference variant. They are not accuracy, do not mean the best candidate is correct for a real speaker, and do not change runtime output. Whole-token candidate-oracle exact remains 89.82% UGTPHON and 68.54% SIGMORPHON, also an upper bound rather than accuracy.
+
+Largest segment-error reductions by environment were coda ㄹ before same-word consonants (245 units UGTPHON; 97 SIGMORPHON), word-final coda ㄹ (240; 66), postsonorant nasal ㅎ voicing candidates (79; 34), coda ㄴ before alveolopalatal affricates (42 SIGMORPHON), and geminate-lateral candidates (33 UGTPHON; 22 SIGMORPHON). The ㅟ glide candidates also improve segment distance (66 units UGTPHON and 34 SIGMORPHON), illustrating why whole-word exact-match alone hides partial gains.
+
+**Version boundary:** artifact 15282005148 benchmarks v22 candidates. The new v23 [β]/[ɾβ] candidates were added afterwards and have no measured v23 uplift yet. The latest v23 benchmark run 46191616482 is pending.

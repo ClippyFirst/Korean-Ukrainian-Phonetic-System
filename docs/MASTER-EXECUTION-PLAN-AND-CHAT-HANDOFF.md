@@ -3137,3 +3137,15 @@ The updated segment-diagnostic paired workflow `46189174139` is still running at
 - **DEFERRED:** [ɫ], generic categorical [ɭ.ɭ], and coda ㄹ→[ʎ] before affricates without independent phonetic evidence.
 
 **Current disposition:** research-ready, not release-ready; main remains untouched; PR #517 remains draft/unmerged pending final verification and review.
+
+
+## v22 paired segment-diagnostic correction — 2026-11-28
+
+The earlier statement that workflow 46189174139 was still running is superseded: it completed the core UGTPHON/SIGMORPHON paired comparison and uploaded artifact 15282005148. The workflow overall is marked FAILURE only because its later K-SPAN add-on could not download the v2.1 Dataverse bundle or pinned files (HTTP 403); the aggregate summary step was skipped. This does not invalidate the already-uploaded core paired report. The earlier aggregate-only open-corpus matrix artifact 15279646280 remains available.
+
+- UGTPHON: primary segment error 1,063 units; best unselected candidate error 372; reduction 691; 595/2,703 tokens and 473 unique word types improved.
+- SIGMORPHON: primary segment error 718 units; best unselected candidate error 399; reduction 319; 275/999 tokens and 275 unique word types improved.
+- These are oracle-style partial segment-gain diagnostics, not accuracy and not runtime-selected outputs. Whole-token candidate-oracle exact remains 89.82% / 68.54%, also an upper bound.
+- These metrics benchmark v22 candidates only. v23 rounded-context [β]/[ɾβ] uplift remains unmeasured; multi-engine workflow 46191616482 is pending.
+- Current v23 System Verify rerun 46191817032 is queued after fixing the browser test's evidence-status expectation in commit 61acb5b33eb057c36665bf65abf0795c40536086. Previous run 46191613570 had Python/data and clean-wheel PASS, but browser tests failed only on that assertion; do not treat it as a pass.
+

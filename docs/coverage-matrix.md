@@ -933,7 +933,7 @@ Do not interpret candidate-oracle rescues as real-world accuracy. No candidates 
 | Source orthography provenance | Untouched source syllables passed alongside post-rule surface syllables so ㅢ remains inspectable after monophthongization | Python pipeline + wheel test for 무늬 | DONE_VERIFIED |
 | Lateral coarticulation evidence | S037/E026 records F2 +254.49 Hz before high-front vocoids (p<.001); supports optional [lʲ], not categorical [ʎ] | Source register and evidence CSV validation; no primary selection | DONE_VERIFIED (evidence only) |
 | IPA segment-level diagnostics | Longest-match affricates; diacritics/modifiers attached; segment edit distance and partial candidate gain by environment | Benchmark unit tests; diagnostic schema v2 | DONE_VERIFIED (implementation/tests) |
-| Paired candidate partial-gain totals | Primary segment error vs best unselected candidate segment error | Workflow 46189174139 still in progress; artifact pending | PARTIAL |
+| Paired candidate partial-gain totals (v22 baseline) | UGTPHON: 1,063→372 segment-error units (−691), 595 tokens / 473 types improved; SIGMORPHON: 718→399 (−319), 275 tokens / 275 types improved | Workflow 46189174139 core report; artifact 15282005148; open-corpus add-on failed on K-SPAN HTTP 403 | DONE_VERIFIED (oracle-style partial gain, not accuracy) |
 | Word-context correlations | coda ㄹ/back-vowel/position; ㄹㄹ after R006; coda ㄴ before affricates; nasal coda + ㅎ; repeated sibilant outlier; lexical length cluster | Aggregate A/B artifact 15278687067 plus aggregate matrix 15279646280 | DONE_VERIFIED (diagnostic, not pronunciation adjudication) |
 | Open Korean benchmark matrix | Seoul, K-SPAN Modern/Conservative, IPA-Dict residual samples with licensing and reference-layer caveats | Workflow 46180199631 / artifact 15279646280 | DONE_VERIFIED (aggregate-only) |
 | Independent acoustic adjudication | Speaker/task-matched Narrow gold and pause/prosody evidence unavailable | Cannot select candidates for primary IPA | BLOCKED |
@@ -952,3 +952,12 @@ Candidate-oracle remains an upper-bound diagnostic, not accuracy. The primary Na
 | v23 profile and clean wheel | Profile v23, optional [β]/[ɾβ] candidates packaged | Clean wheel check in run 46191251015 PASS; full System Verify rerun 46191430269 | PARTIAL |
 
 Do not promote [β], [ɾβ], or coda-ㄹ [ʎ] to primary output from corpus references alone. Candidate selection remains fail-closed.
+
+
+## v23 benchmark delta — pending
+
+| Area | Status | Evidence |
+|---|---|---|
+| v23 rounded-context [β]/[ɾβ] candidate effect | PARTIAL; new candidate implementation and tests exist, but no v23 benchmark artifact yet | Multi-engine run 46191616482 pending |
+| K-SPAN add-on in latest multi-engine run | BLOCKED for this run by Dataverse HTTP 403 on bundle and individual file endpoints; previous aggregate-only matrix remains available | Run 46189174139 logs; artifact 15282005148 still contains completed UGTPHON/SIGMORPHON core results |
+
