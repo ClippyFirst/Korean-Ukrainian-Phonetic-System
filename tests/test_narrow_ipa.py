@@ -1,6 +1,7 @@
 from korean_ukrainian.pipeline import phoneticize_korean, transliterate_korean
 from korean_ukrainian.ipa import realize_syllables
 from korean_ukrainian.phonology import parse_syllables
+from korean_ukrainian.ipa_profiles import PROFILE_REGISTRY
 
 
 def _ipa(word: str, level: str) -> dict:
@@ -16,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v19"
-    assert narrow["ipa_profile_version"] == 19
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v20"
+    assert narrow["ipa_profile_version"] == 20
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -252,3 +253,49 @@ def test_coda_l_tap_candidate_is_jointly_conditioned_on_h_elision():
     nasal = realize_syllables(parse_syllables("만하"), level="narrow")
     assert not any(item["evidence_status"] == "source-scoped-h-lenition-liquid-interaction-candidate-only"
                    for item in nasal["variants"])
+
+
+
+def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
+    pre_h = realize_syllables(parse_syllables("말하"), level="narrow")
+    assert pre_h["ipa"] == "mal.ha"
+    pre_h_variant = next(item for item in pre_h["variants"] if item["ipa"] == "maɭ.ha")
+    assert pre_h_variant["selected"] is False
+    assert pre_h_variant["source_conditioning"] == {
+        "preceding_vowel_class": "low-central",
+        "following_consonant_place": "glottal",
+        "word_position": "pre_h",
+        "contextual_support": "stronger_in_published_samples",
+    }
+
+    back_labial = realize_syllables(parse_syllables("굴비"), level="narrow")
+    assert back_labial["ipa"] == "kul.bi"
+    labial_variant = next(item for item in back_labial["variants"] if item["ipa"] == "kuɭ.bi")
+    assert labial_variant["source_conditioning"] == {
+        "preceding_vowel_class": "back",
+        "following_consonant_place": "labial",
+        "word_position": "preconsonantal",
+        "contextual_support": "stronger_in_published_samples",
+    }
+
+    coronal = realize_syllables(parse_syllables("물론"), level="narrow")
+    coronal_variant = next(item for item in coronal["variants"] if item["ipa"] == "muɭ.lon")
+    assert coronal_variant["source_conditioning"] == {
+        "preceding_vowel_class": "back",
+        "following_consonant_place": "coronal",
+        "word_position": "preconsonantal",
+        "contextual_support": "less_supported_in_published_samples",
+    }
+
+    polysyllabic_final = realize_syllables(parse_syllables("가을"), level="narrow")
+    assert polysyllabic_final["ipa"] == "ka.ɯl"
+    final_variant = next(item for item in polysyllabic_final["variants"] if item["ipa"] == "ka.ɯɭ")
+    assert final_variant["source_conditioning"] == {
+        "preceding_vowel_class": "back",
+        "following_consonant_place": "none",
+        "word_position": "polysyllabic_word_final",
+        "contextual_support": "less_supported_in_published_samples",
+    }
+
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v20"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 20
