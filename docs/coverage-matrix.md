@@ -849,3 +849,26 @@ Three further 2024–2025 studies were reconciled against the existing optional 
 - **Lee & Sohn (2025), DOI 10.15738/kjell.25..202509.1281.** KCI metadata/abstract only was inspected: 40 native speakers in two age groups, F2/F3 trajectories, and reported age/gender-conditioned patterns across following manner/place. Full text, detailed coefficients and license were not available; the entry is marked evidence-limited and licenses no new engine rule.
 
 **Implementation decision:** retain source_conditioning as a research interpretation layer, not a token probability or pronunciation classifier. Text cannot reveal speaker age, gender, dialect, or acoustic pause; it cannot select [ɭ]. No following-manner rule is added from an abstract-only source. Source/evidence registries and integrity tests now include these three studies. Acceptance criterion for any future selection rule remains independent audio-backed, layer-matched narrow IPA adjudication with speaker/context metadata.
+
+
+## Preliminary geminate-associated [l] → [ɭ] mismatch cluster — prior paired head
+
+The paired A/B artifact from workflow 46164631699 (artifact 15271298566; prior code head, not the current exact-head run) was inspected at token level. A Levenshtein alignment of normalized prediction vs closest normalized gold, mapped back to Hangul syllable positions, found:
+- UGTPHON: 95 [l]→[ɭ] edit operations associated with coda ㄹ + following onset ㄹ, across 62 token types.
+- SIGMORPHON: 49 such edit operations across 23 token types.
+
+These operations include both the coda and the following onset positions in the geminate sequence; they are not token-level exact-match counts and must not be summed with candidate-oracle rescues. The existing high-front composed candidates separately rescued 27 UGTPHON and 20 SIGMORPHON occurrences in their respective environments in that prior artifact. These groups overlap and are not directly subtractable from the edit counts.
+
+**Decision:** no generic [ɭ.ɭ] candidate is added. Crosby & Seo (2025) found the normalized-CoG geminate effect non-significant versus monosyllabic word-final (−19.87 Hz, p=.719); Crosby & Dalola (2021) auditory-classified only 6/275 geminate laterals as retroflex. The remaining non-high-front geminate pattern is therefore EVIDENCE_LIMITED/BLOCKED pending independent audio-backed Narrow IPA labels for these exact tokens and speaker/context metadata. Revalidate the descriptive counts against the exact-head benchmark before treating them as final.
+
+## Latest exact-head verification
+
+Code/test head 606a645ab9a751d789e69d5d55af3a7a2589f7b5 passed System Verify workflow 46167371711:
+- Python regression and data integrity: PASS
+- Browser regression tests: PASS
+- source redistribution rights gate: PASS
+- public-page build: PASS
+- generated-page verification: PASS
+- NIKL metadata-only inventory: SKIPPED by policy
+
+The exact-head paired multi-engine/context-stratified benchmark 46167371680 is still running. No exact-head benchmark scores are claimed until its artifact is available. Optional CharsiuG2P and ByT5 comparative jobs were skipped, not passed.
