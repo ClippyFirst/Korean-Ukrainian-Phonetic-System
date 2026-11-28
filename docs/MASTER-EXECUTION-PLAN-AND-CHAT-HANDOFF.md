@@ -3180,3 +3180,11 @@ The earlier statement that workflow 46189174139 was still running is superseded:
 - The first v25 Python run found two stale assertions in tests/test_ipa.py: the expected profile ID and numeric version were still v24. Both are now v25 (commits a4ed4aa and 9a5f81b).
 - The first browser run then found one stale profile expectation in tests/benchmark-extended-ipa-ab.test.mjs and two stale source-register row-count assertions (270 → 272) in tests/source-register-rights-audit.test.mjs. Corrected in commits a89eeea and 18ca740.
 - Clean-wheel v25 verification passed in run 46196450434. The earlier Python/browser failures were test-contract drift, not phonetic output regressions; the new combined verification run 46196720746 and paired UGTPHON run 46196720796 are queued on the corrected head. Do not mark v25 full CI as passed until those complete.
+
+
+## v25 verification checkpoint — 2026-11-29
+
+- System Verify run 46196720746 on code/test head 18ca7407bd633d3484997fb0a2b15e6abe60c48f **PASS**: Python regression/data integrity; clean wheel v25; browser suite **1,523/1,523**; source redistribution rights gate; public-page build; generated-page verification. The NIKL live metadata-only inventory was skipped by policy.
+- Supporting diagnostics on that head **PASS**: paired native-vs-g2pk run 46196720796; external UGTPHON diagnostic 46196720857; morphology-consensus 46196720752; exhaustive test-case register extraction 46196720723. These do not constitute independent Narrow IPA gold.
+- The multi-engine run 46196720914 was cancelled by PR-head concurrency after the branch advanced. A fresh v25 multi-engine diagnostic run 46196843803 is pending on the current head.
+- Added explicit Python/browser regression guards that Hangul spelling alone must not infer lexical [ɘː] length in 건물. Current final head is c646baa25c617c9c864a1a3d33206e4609c181f0; exact-head System Verify 46196843813 and multi-engine benchmark 46196843803 are in progress/pending. The 1,523/1,523 PASS above predates these two final guard tests; do not claim the final head is fully verified until 46196843813 completes.
