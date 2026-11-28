@@ -983,3 +983,11 @@ Do not promote [β], [ɾβ], or coda-ㄹ [ʎ] to primary output from corpus refe
 | [ʌ] → [ɘː] | No grapheme-only rule; requires lexical/prosodic or speaker-matched evidence | Word-level alignment identifies quality + length; no independently verified lexical list | BLOCKED (lexical/audio evidence) |
 | Narrow profile v25 and clean wheel | Python/browser profile contract v25; wheel gate now tests ㅚ variants | Clean wheel job 46196450434 PASS; Python/browser rerun pending | PARTIAL |
 | Paired v25 benchmark | No score or uplift claimed until artifact is available and inspected | Run 46196513165 pending | TODO |
+
+
+### v25 latest verification checkpoint — 2026-11-29
+
+- Previous code/test head 18ca7407: System Verify 46196720746 PASS (Python/data integrity, clean wheel, browser 1,523/1,523, rights gate, public build, generated-page checks).
+- Supporting diagnostics 46196720796, 46196720857, 46196720752 and 46196720723 PASS.
+- Final head c646baa25 adds no-length-from-grapheme regression guards; final-head System Verify 46196843813 is in progress.
+- Final-head paired multi-engine benchmark 46196843803 is pending. Prior run 46196720914 was cancelled by PR-head concurrency and is not counted.
