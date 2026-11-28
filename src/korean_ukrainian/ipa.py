@@ -34,7 +34,7 @@ _CODA_LATERAL_SIBILANT_ONSETS={"ㅅ","ㅆ"}
 
 def _coda_lateral_source_conditioning(
     items:list[Syllable], index:int, *, pre_h:bool, pre_consonantal:bool, word_final:bool
-)->dict[str,str]:
+)->dict[str,object]:
     syllable=items[index]
     if syllable.nucleus in _CODA_LATERAL_BACK_VOWELS:
         preceding_vowel_class="back"
