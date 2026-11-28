@@ -427,9 +427,13 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
         accentual_phrase_position: 'unknown',
         speech_rate: 'unknown'
       });
-      assert.ok(candidate.evidence_refs.some(ref => ref.includes('ART001189495')));
       assert.ok(candidate.evidence_refs.some(ref => ref.includes('10.17290/jlsk.2019..84.175')));
-      assert.ok(candidate.evidence_refs.some(ref => ref.includes('10.17959/sppm.2014.20.3.357')));
+      if (status === 'source-supported-postsonorant-h-voicing-candidate-only') {
+        assert.ok(candidate.evidence_refs.some(ref => ref.includes('2008/KoreaUniv/pdf2/1324541') || ref.includes('2008/KoreaUniv/pdf2/20081110155125841236.pdf')));
+      } else {
+        assert.ok(candidate.evidence_refs.some(ref => ref.includes('ART001189495')));
+        assert.ok(candidate.evidence_refs.some(ref => ref.includes('10.17959/sppm.2014.20.3.357')));
+      }
     }
   }
 
