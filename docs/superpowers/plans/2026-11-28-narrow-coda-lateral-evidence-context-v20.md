@@ -28,7 +28,7 @@
 - [x] Preceding vowel class matches the study's exact monophthong coding; diphthongs/unknowns are marked unmodeled.
 - [x] Following place distinguishes labial, alveolar, post-alveolar, velar, glottal and unknown/word-final contexts; ㅅ/ㅆ use the engine's high-front sibilant context set (ㅣ/ㅖ/ㅑ) rather than being assigned one place unconditionally.
 - [x] Word position distinguishes monosyllabic word-final, polysyllabic word-final and polysyllabic word-medial; geminate is separately identified.
-- [x] Geminate and post-alveolar effects are explicitly marked non-significant in the final CoG model.
+- [x] Post-alveolar effect is marked non-significant; geminate evidence is marked mixed across 2021 F3, 2021 auditory place labels, and 2025 normalized CoG.
 - [x] Pause is explicitly marked `not_observable_from_orthography`; punctuation/word-final spelling is not treated as proof of an acoustic pause.
 - [x] Candidate remains unselected. Primary Narrow, Broad/Standard, phonemic and Ukrainian target outputs are unchanged.
 - [x] Paired benchmark script now reports variant coverage and candidate-oracle rescues by `source_conditioning`, in addition to the existing environment/error-signature aggregates.
