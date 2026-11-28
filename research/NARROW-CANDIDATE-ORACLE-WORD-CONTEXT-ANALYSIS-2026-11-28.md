@@ -159,7 +159,7 @@ The two SIGMORPHON forms 결혼식 and 질환 additionally combine coda ㄹ befo
 
 ### Residual [l] → [ʎ] mismatch audit
 
-The SIGMORPHON narrow diagnostic contains 35 unique [l] → [ʎ] mismatch word types: 22 are geminate/coda-ㄹ + onset-ㄹ contexts already represented by v20/v22 candidates; the remaining 13 are coda ㄹ immediately before ㅈ/ㅉ/ㅊ, including 걸작, 길잡이, 돌잔치, 발짝, 버들치, 별자리, 불치다, 살짝, 솔직, 슬쩍, 일제, 탈주병 and 발전소. The sources reviewed for this project describe [ʎ] after a preceding lateral and before high-front vocoids, but do not establish categorical coda-ㄹ palatalization before alveolopalatal affricates. Treat these 13 as corpus-layer or speaker-specific residuals; do not add a new deterministic rule from these labels alone.
+The SIGMORPHON narrow diagnostic contains 35 unique [l] → [ʎ] mismatch word types: 22 are geminate/coda-ㄹ + onset-ㄹ contexts already represented by v20/v22 candidates; the remaining 13 are coda ㄹ immediately before ㅈ/ㅉ/ㅊ, including 걸작, 길잡이, 돌잔치, 발짝, 버들치, 별자리, 불치다, 살짝, 솔직, 슬쩍, 일제, 탈주병 and 발전소. The sources reviewed for this project describe [ʎ] after a preceding lateral and before high-front vocoids, but do not establish categorical coda-ㄹ palatalization before alveolopalatal affricates. In these 13 forms the following affricate distribution is 8×ㅈ, 3×ㅉ and 2×ㅊ; only 4/13 are followed by /i/ or /e/. Thus the cluster is not reducible to a simple high-front-vowel palatalization rule. Lee & Sohn (2025) supports following-consonant manner/place and speaker conditioning of coda /l/, but its abstract does not supply the affricate-specific direction or a [ʎ] phone label. Treat these 13 as corpus-layer or speaker-specific residuals; do not add a new deterministic rule from these labels alone.
 
 ### v23 implementation boundary
 
