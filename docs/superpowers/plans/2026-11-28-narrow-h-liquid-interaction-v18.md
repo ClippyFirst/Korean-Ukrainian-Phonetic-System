@@ -62,10 +62,10 @@
 
 ### Task 3: Verify and update evidence records
 
-- [x] Run the complete Python and Node suites, rights gate, production build and generated-page checks through GitHub Actions (run 46130487280; all passed).
-- [ ] Run and inspect the refreshed paired Standard-vs-Extended IPA benchmark; workflow run 46130487292 is pending behind earlier multi-engine run 46128961225.
+- [x] Run complete Python and Node suites, rights gate, production build and generated-page checks through GitHub Actions (run 46148710792; Python PASS, browser 1,514/1,514 PASS, rights PASS, build PASS, generated pages PASS; NIKL metadata-only skipped by policy).
+- [ ] Run and inspect the exact v19 paired multi-engine benchmark; workflow 46148710780 is pending behind older run 46148305266 (still processing SIGMORPHON/browser/open-matrix steps).
 - [x] Update the existing master handoff, coverage matrix, and final audit with exact CI evidence and the pending benchmark blocker.
-- [x] Self-review the full diff; PR #513 remains draft and unmerged.
+- [x] Self-review the full diff; Python/browser parity, source spans, boundaries, unselected status and primary-output invariance checked; PR #513 remains draft and unmerged.
 
 ## Acceptance
 
@@ -84,3 +84,10 @@
 **Implementation contract:** Python and browser expose the same unselected whole-word candidates [ɾ.ɦ]/[ɾ.ʝ] for tap + retained lenited frication, and [ɭ.ɦ]/[ɭ.ʝ] for retroflex lateral + retained lenited frication, depending on the existing /h/ allophone. Preserve source span and syllable boundary. Retain v18 deletion candidate. Do not change primary IPA or Ukrainian output. Narrow profile version becomes v19.
 
 **Acceptance:** Python and browser tests assert both retained variants, unselected status, same-word boundary, primary output unchanged, and profile v19 contract. Run complete System Verify and inspect exact-head v19 paired benchmark; compare candidate-oracle rescues by dataset and verify no unrelated candidate counts or primary scores changed.
+
+
+**Verification update (latest state):** Test-only RED for the retroflex-retained interaction was observed on commit `bdebe5eb7f1593910d41c6d3bd13cc34d129bf5f`, workflow `46148620818`: Python `StopIteration` for missing `maɭ.ɦa`; browser `assert.ok(retroflexRetained)` failed. After implementation, System Verify `46148710792` completed PASS on documentation head `51c19e45ff15a2692fed7743cf9257070cde7093` (code/test tree `48e405aa481f6d13e601793f282e568f99db771a`): `python -m pytest -q` PASS; `npm test` PASS (1,514/1,514); `npm run audit:source-rights` PASS; `npm run build` PASS; generated-page checks PASS. NIKL metadata-only inventory skipped by policy. The Python job emitted only existing differential diagnostics and dependency deprecation warnings; no test failure.
+
+**Benchmark blocker:** v19 paired multi-engine workflow `46148710780` is still pending behind older workflow `46148305266`, which is completing its SIGMORPHON/browser/open-matrix steps on a pre-v19 test-only commit. The current v19 artifact has not been produced. Do not treat the offline candidate-shape cross-check as benchmark evidence; no v19 score or rescue uplift is claimed.
+
+**Review:** Self-review of Python/browser parity, source-span coverage, boundary scoping, unselected status, and unchanged primary/target outputs found no Critical or Important defect. No independent subagent reviewer was available. PR #513 remains draft and unmerged.
