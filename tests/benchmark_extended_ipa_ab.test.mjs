@@ -56,8 +56,9 @@ test('Narrow variant diagnostics count candidate coverage without scoring candid
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   });
-  assert.ok(report.variants_by_source_conditioning.some(item =>
-    item.source_conditioning.prosodic_environment === 'geminate'));
+  const geminateContext = report.variants_by_source_conditioning.find(item =>
+    item.source_conditioning.prosodic_environment === 'geminate');
+  assert.equal(geminateContext.source_conditioning.geminate_evidence.crosby_2021_auditory_place, '6_of_275_retroflex');
   const wordFinalExample = report.examples.find(item => item.environment === 'word-final coda ㄹ');
   assert.equal(wordFinalExample.source_conditioning.word_position, 'monosyllabic_word_final');
   assert.ok(report.examples.every(item => item.selected === false));
