@@ -362,11 +362,12 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     preceding_vowel_class: 'back',
     following_consonant_place: 'glottal',
     word_position: 'polysyllabic_word_medial',
+    prosodic_environment: 'polysyllabic_word_medial',
     segmental_context: 'pre_h',
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
       following_place: 'lower_cog_than_alveolar_reference',
-      word_length: 'higher_cog_than_monosyllabic_word_final'
+      prosody: 'higher_cog_than_monosyllabic_word_final'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   });
@@ -416,6 +417,7 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     preceding_vowel_class: 'back',
     following_consonant_place: 'none',
     word_position: 'polysyllabic_word_final',
+    prosodic_environment: 'polysyllabic_word_final',
     segmental_context: 'word_final',
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
@@ -430,4 +432,10 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   assert.ok(monoVariant);
   assert.equal(monoVariant.source_conditioning.word_position, 'monosyllabic_word_final');
   assert.equal(monoVariant.source_conditioning.study_effects.word_length, 'monosyllabic_word_final_reference');
+  const geminate = extended('올린');
+  const geminateVariant = geminate.variants.find(item => item.layer === 'narrow' && item.ipa === 'oɭ.lin');
+  assert.ok(geminateVariant);
+  assert.equal(geminateVariant.source_conditioning.prosodic_environment, 'geminate');
+  assert.equal(geminateVariant.source_conditioning.study_effects.prosody, 'not_significant_vs_monosyllabic_word_final');
+
 });
