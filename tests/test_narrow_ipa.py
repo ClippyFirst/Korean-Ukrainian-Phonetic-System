@@ -261,6 +261,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert pre_h["ipa"] == "mal.ha"
     pre_h_variant = next(item for item in pre_h["variants"] if item["ipa"] == "maɭ.ha")
     assert pre_h_variant["selected"] is False
+    assert any("10.21437/issp.2024-5" in ref for ref in pre_h_variant["evidence_refs"])
     assert pre_h_variant["source_conditioning"] == {
         "preceding_vowel_class": "back",
         "following_consonant_place": "glottal",
