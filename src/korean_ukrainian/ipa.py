@@ -450,6 +450,48 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "uncertainty":"Lee (1993) illustrates unreleased forms, while Kim & Jongman found bursts after 83% of stops in a four-speaker sample; Cha (2026) did not quantify burst frequency. Release depends on token and prosodic context; audio is required to select.",
                     "selected":False,
                 })
+        # Korean ㅚ has both monophthongal [ø] and diphthongal [we] realizations.
+        # Oh (2012) presents [ø/we]; Eychenne & Jang (2015) note that most
+        # contemporary descriptions treat ㅚ as /we/. Keep [ø] primary and
+        # expose [we] as an unselected source-scoped alternative.
+        oe_ref="https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001635566"
+        modern_oe_ref="https://doi.org/10.13064/KSSS.2015.7.2.119"
+        for i,syllable in enumerate(items):
+            if syllable.nucleus!="ㅚ" or "ø" not in rendered[i]:
+                continue
+            alternate=list(rendered)
+            alternate[i]=rendered[i].replace("ø","we",1)
+            variants.append({
+                "layer":"narrow", "syllable_indices":[i],
+                "ipa":render_syllable_sequence(items,alternate),
+                "note":("Korean ㅚ is described with monophthongal [ø] and diphthongal [we] realizations; contemporary descriptions commonly use /we/. Keep [ø] primary because speaker, dialect and age are unknown. " + oe_ref + " " + modern_oe_ref),
+                "vowels":["ㅚ [we]"],
+                "evidence_status":"source-scoped-oe-diphthong-variant-only",
+                "evidence_refs":[oe_ref,modern_oe_ref],
+                "environment":"same syllable ㅚ; optional diphthongal [we] alongside monophthongal [ø]",
+                "uncertainty":"The sources support the [ø]/[we] alternation but do not identify this token's speaker, dialect, age or style; candidate remains unselected.",
+                "selected":False,
+            })
+            previous=items[i-1] if i>0 else None
+            if (syllable.onset=="ㅎ" and previous is not None
+                    and previous.boundary_after!="word"
+                    and (previous.coda=="" or previous.coda in {"ㄴ","ㄹ","ㅁ","ㅇ","ㄵ","ㄶ","ㄻ","ㄼ","ㄽ","ㄾ","ㅀ"})):
+                h_onset="".join(onset_ipa(syllable,i,items,level=level))
+                if h_onset and rendered[i].startswith(h_onset):
+                    combined=list(rendered)
+                    combined[i]="β"+rendered[i][len(h_onset):].replace("ø","we",1)
+                    variants.append({
+                        "layer":"narrow", "syllable_indices":[i],
+                        "ipa":render_syllable_sequence(items,combined),
+                        "note":("Composed interaction hypothesis: the source-described word-medial voiced /h/ allophone [β] is combined with the independently described diphthongal ㅚ [we]. No cited study directly adjudicates this exact [βwe] sequence; keep it unselected. " + "https://doi.org/10.1017/CBO9781139342858.006 " + oe_ref + " " + modern_oe_ref),
+                        "vowels":["ㅎ [β] + ㅚ [we]"],
+                        "evidence_status":"source-scoped-h-oe-interaction-hypothesis-only",
+                        "evidence_refs":["https://doi.org/10.1017/CBO9781139342858.006",oe_ref,modern_oe_ref],
+                        "environment":"same-word medial onset ㅎ + ㅚ after a vowel or sonorant coda; composed [βwe] candidate",
+                        "uncertainty":"The [β] and [we] components are separately described, but their combination in this exact environment is not directly adjudicated; speaker/audio evidence is required.",
+                        "selected":False,
+                    })
+
         rounded_glide_ref="https://doi.org/10.1017/9781108292351"
         for i,syllable in enumerate(items):
             # Kim-Renaud (2022, pp. 25-26, 38-39) describes positional ㅟ
@@ -712,12 +754,12 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v21",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v25",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":21 if level=="narrow" else 1,
+        "ipa_profile_version":25 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
