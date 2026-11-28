@@ -337,9 +337,10 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
                 "accentual_phrase_position": "unknown",
                 "speech_rate": "unknown",
             }
-            assert any("ART001189495" in ref for ref in candidate["evidence_refs"])
             assert any("10.17290/jlsk.2019..84.175" in ref for ref in candidate["evidence_refs"])
-            assert any("10.17959/sppm.2014.20.3.357" in ref for ref in candidate["evidence_refs"])
+        assert any("2008/KoreaUniv/pdf2/20081110155125841236.pdf" in ref for ref in voiced["evidence_refs"])
+        assert any("ART001189495" in ref for ref in deleted["evidence_refs"])
+        assert any("10.17959/sppm.2014.20.3.357" in ref for ref in deleted["evidence_refs"])
         assert "preceding sonorant may remain shortened" in deleted["uncertainty"].lower()
 
     # The dedicated ㄹ+ㅎ interaction candidates remain specialized and are not duplicated.
