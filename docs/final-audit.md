@@ -1046,3 +1046,16 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 ## Benchmark queue correction — 2026-11-29
 
 The previously listed v25 multi-engine run 46197072152 was cancelled during PR-head updates. The current PR #518 multi-engine run is pending; check the live PR checks for the active run ID. The v24 baseline run 46194629677 remains in progress. No benchmark uplift is accepted until a completed artifact is inspected.
+
+
+## Narrow v26 contextual audit — 2026-11-29
+
+- **Context analysis:** DONE_VERIFIED for the v21 artifact as a diagnostic review. Exact corpus counts, Hangul position classes and limitations are recorded in `research/NARROW-V21-CONTEXTUAL-ERROR-ANALYSIS.md`.
+- **Python/browser implementation:** PARTIAL pending exact-head CI. Added optional word-initial ㅟ [ɥi] alongside [wi], and optional word-initial ㅎ+ㅚ [ɸwe]. Primary outputs remain [y], [ø] and [h]; no candidate is selected.
+- **[n]→[ɲ]:** existing candidate correctly matches same-word coda ㄴ before ㅈ/ㅉ/ㅊ; SIGMORPHON shows 41 edits in this environment. No general nasal-palatalization rule added.
+- **[l]→[ɭ]:** existing optional coda variants are context-restricted; 491/543 UGTPHON and 165/192 SIGMORPHON edits are coda ㄹ. Do not select without speaker/audio/prosodic evidence.
+- **[l]→[ʎ]:** geminate/high-front-vocoid candidate exists. The separate coda ㄹ-before-affricate cluster is not directly adjudicated; remains evidence-limited and unimplemented as a categorical rule.
+- **[ʌ]→[ɘː]:** 39 SIGMORPHON tokens align to quality+length change and all are token-initial; lexical length cannot be inferred from ㅓ or word position alone. No general rule added.
+- **[h]→[ɦ]:** existing same-word postsonorant candidates remain unselected. Morphology, dialect, speech rate and Accentual Phrase position remain unknown; cross-word sandhi was not tested by the token-level paired artifact.
+- **[y]→[i] / [ø]→[e]:** reinterpreted as diphthongal ㅟ [ɥi]/[wi] and ㅚ [we] contexts, not simple vowel replacement. v26 adds the two word-initial candidates noted above.
+- **Release disposition:** research-ready, not release-ready. v26 exact-head System Verify and paired benchmark remain pending; independent Narrow gold is still unavailable.
