@@ -27,6 +27,10 @@ const EVIDENCE = {
     refs: ['https://doi.org/10.17959/sppm.2010.16.1.3'],
     status: 'source-scoped-acoustic-coarticulation'
   },
+  'narrow-fortis-sibilant-palatalization-candidate': {
+    refs: ['https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf', 'https://doi.org/10.13064/KSSS.2021.13.1.037'],
+    status: 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'
+  },
   'narrow-h-palatal-allophone': {
     refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://doi.org/10.1017/S0025100300004758'],
     status: 'source-scoped-description'
@@ -439,6 +443,14 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       const previousSourceParsed = !boundarySincePrevious && previousHangul
         ? decompose(previousHangul.source) : null;
       const currentSourceParsed = decompose(item.source);
+      if (boundarySincePrevious && currentSourceParsed?.onset === 'ㅆ'
+          && currentSourceParsed.vowel === 'ㅣ' && derived.ipa.startsWith('s͈')) {
+        narrowVariantSites.push({
+          ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
+          evidence: 'narrow-fortis-sibilant-palatalization-candidate',
+          environment: 'word-initial onset ㅆ + nucleus ㅣ; preliminary variable [ɕ͈] candidate'
+        });
+      }
       const narrowPrefix = [...narrowIpa].slice(0, ipaStart).join('');
       if (currentSourceParsed?.onset === 'ㅎ' && previousSourceParsed?.coda === 'ㄹ'
           && narrowPrefix.endsWith('l.')) {
@@ -665,7 +677,9 @@ const roundedHContexts = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ
         evidence_status: evidence.status,
         evidence_refs: evidence.refs,
         environment: site.environment,
-        uncertainty: site.evidence === 'narrow-noninitial-nui-palatalization-candidate'
+        uncertainty: site.evidence === 'narrow-fortis-sibilant-palatalization-candidate'
+          ? 'Holliday & Reidy (2016) mention variable /s*/ palatalization before /i/ in a preliminary six-female-speaker study with word-initial CVs; this is not a quantified token-level result. Kong & Kang (2021) report fronted /s*i/ closer to [s] than [ɕ]. Conflicting evidence; no speaker/audio crosswalk is available. Keep unselected and do not generalize to medial /s͈/ or ㅆ+ㅢ.'
+          : site.evidence === 'narrow-noninitial-nui-palatalization-candidate'
           ? 'Choi & Oh (2014) report [ɲi] for non-word-initial 늬 /nɨy/ after monophthongization in two production experiments. The candidate is restricted to ㄴ+ㅢ in non-word-initial position; no audio/speaker metadata is available for this token, so it remains unselected.'
           : site.evidence === 'narrow-rounded-postsonorant-h-voicing-candidate'
             ? 'Shin, Kiaer & Cha (2012, Table 4.6) describe [β] among voiced word-medial /h/ allophones. This optional candidate extends the source-described pattern to rounded-vowel and /w/-initial contexts after a voiced same-word segment; exact token-level realization remains unadjudicated.'

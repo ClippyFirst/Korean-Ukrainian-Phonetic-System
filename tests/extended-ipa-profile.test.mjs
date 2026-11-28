@@ -34,6 +34,23 @@ test('Extended IPA contract exposes separate layers without changing the default
   assert.deepEqual(result.acoustic_annotations, []);
 });
 
+test('fortis /s͈/ exposes only a preliminary word-initial ㅆ+ㅣ candidate', () => {
+  const initial = extended('씨');
+  assert.equal(initial.layers.narrow.ipa, 's͈i');
+  const candidate = initial.variants.find(item => item.layer === 'narrow'
+    && item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only');
+  assert.ok(candidate);
+  assert.equal(candidate.ipa, 'ɕ͈i');
+  assert.equal(candidate.selected, false);
+  assert.match(candidate.environment, /word-initial/);
+  assert.ok(candidate.evidence_refs.includes('https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf'));
+  const medial = extended('아씨');
+  assert.equal(medial.layers.narrow.ipa, 'a.s͈i');
+  assert.ok(!medial.variants.some(item => item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'));
+  const excluded = extended('씌우기');
+  assert.ok(!excluded.variants.some(item => item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'));
+});
+
 test('narrow /s/ and /n/ retain the currently source-scoped contextual restrictions', () => {
   assert.equal(extended('사').layers.narrow.ipa, 'sʰa');
   assert.equal(extended('시').layers.narrow.ipa, 'ɕʰi');
@@ -354,8 +371,8 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
 test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
   const preH = extended('말하');
   assert.equal(preH.layers.narrow.ipa, 'mal.ha');
-  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v23');
-  assert.equal(preH.layers.narrow.profile_version, 23);
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v24');
+  assert.equal(preH.layers.narrow.profile_version, 24);
   const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
@@ -501,8 +518,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
   for (const [word, primary, voicedIpa, deletedIpa, nasalPlace, following] of cases) {
     const result = extended(word);
     assert.equal(result.layers.narrow.ipa, primary);
-    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v23');
-    assert.equal(result.layers.narrow.profile_version, 23);
+    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v24');
+    assert.equal(result.layers.narrow.profile_version, 24);
     const byIpa = new Map(result.variants.filter(item => item.layer === 'narrow').map(item => [item.ipa, item]));
     for (const [ipa, status] of [
       [voicedIpa, voicedIpa.includes('ɦ')
@@ -548,8 +565,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
 test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => {
   const result = extended('무늬');
   assert.equal(result.layers.narrow.ipa, 'mu.ni');
-  assert.equal(result.layers.narrow.profile_version, 23);
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v23');
+  assert.equal(result.layers.narrow.profile_version, 24);
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v24');
   const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'mu.ɲi');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);

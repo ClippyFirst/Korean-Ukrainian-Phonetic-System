@@ -194,3 +194,12 @@ A newly located peer-reviewed 40-speaker study (Lee & Sohn 2025; S059/E028) repo
 ## v23 external diagnostic check
 
 The v23 primary output remains unchanged by design. External UGTPHON diagnostic run 46192165787 scored 2,702 tokens: 52.7387% exact and 9.0130% CER, with one unresolved lexical/morphological token (칡칡이) and no engine errors. These figures match the prior Standard baseline; the new [β]/[ɾβ] alternatives are unselected and do not change primary output. Morphology-consensus run 46192165736 and native Korean engine vs g2pk run 46192165755 both completed successfully as diagnostics only. The v23 paired multi-engine benchmark run 46192165745 is still in progress; no v23 candidate uplift is claimed until its artifact is inspected.
+
+
+## 13. Fortis sibilant palatalization: word-position interaction and abstention
+
+The v22 segment-token alignment reports `s͈ → ɕ͈` in UGTPHON (32 operations / 25 word types) and SIGMORPHON (7 / 7). The error is not a single uniform environment: aligned UGTPHON substitutions include word-initial ㅆ+ㅣ (7), non-initial ㅆ+ㅣ (7), ㅆ+ㅣ after coda ㄹ (6), ㅅ+ㅣ after coda ㄹ (3), and smaller clusters after coda ㅂ/ㄱ; one `ㅆ+ㅛ` and several `ㅆ+ㅢ` cases remain outside the /i/ evidence. SIGMORPHON's seven substitutions are all ㅅ/ㅆ+ㅣ contexts, several following a coda.
+
+Holliday & Reidy (2016) mention that /s*/ is sometimes palatalized before /i/, but their preliminary production subset is only six female speakers and 18 word-initial CV tokens; the poster does not provide a quantified token-level fortis result. Kong & Kang (2021), with 39 Seoul adults, report age/gender-conditioned spectral fronting of young female word-initial /s*i/, but describe it as closer to alveolar [s] than post-alveolar [ɕ]. Thus the benchmark's [ɕ͈] references cannot be generalized to all medial or tensified contexts.
+
+**Bounded implementation decision (v24):** expose an optional, unselected `[ɕ͈]` candidate only for word-initial ㅆ+ㅣ. Primary `[s͈]` remains unchanged. No candidate is generated for medial ㅆ+ㅣ, ㅆ+ㅢ, ㅆ+ㅛ, or ㅅ made fortis by coda tensification. This is a research-only candidate, not a selected output or a claim of narrow IPA accuracy.
