@@ -103,7 +103,7 @@ const CODA_LATERAL_ALVEOLAR_ONSETS = new Set(['ㄷ','ㄸ','ㅌ','ㄴ','ㄹ','ㅅ
 const CODA_LATERAL_POSTALVEOLAR_ONSETS = new Set(['ㅈ','ㅉ','ㅊ']);
 
 function codaLateralSourceConditioning(parsed, nextParsed, {
-  sameWordH, preConsonantal, wordFinal, wordSyllableCount
+  sameWordH, preConsonantal, wordFinal, wordSyllableCount, geminate
 }) {
   const vowel = parsed?.vowel;
   const precedingVowelClass = CODA_LATERAL_BACK_VOWELS.has(vowel) ? 'back'
@@ -138,11 +138,12 @@ function codaLateralSourceConditioning(parsed, nextParsed, {
     preceding_vowel_class: precedingVowelClass,
     following_consonant_place: followingConsonantPlace,
     word_position: wordPosition,
+    prosodic_environment: geminate ? 'geminate' : wordPosition,
     segmental_context: sameWordH ? 'pre_h' : preConsonantal ? 'preconsonantal' : 'word_final',
     study_effects: {
       preceding_vowel: precedingVowelEffect,
       following_place: followingPlaceEffect,
-      word_length: wordLengthEffect
+      prosody: geminate ? 'not_significant_vs_monosyllabic_word_final' : wordLengthEffect
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   };
@@ -500,7 +501,8 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
             environment: sameWordH ? 'coda ㄹ before same-word onset ㅎ'
               : preConsonantal ? 'coda ㄹ before same-word consonant' : 'word-final coda ㄹ',
             sourceConditioning: codaLateralSourceConditioning(currentParsed, nextParsed, {
-              sameWordH, preConsonantal, wordFinal, wordSyllableCount
+              sameWordH, preConsonantal, wordFinal, wordSyllableCount,
+              geminate: preConsonantal && nextParsed?.onset === 'ㄹ'
             })
           });
         }
