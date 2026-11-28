@@ -936,3 +936,71 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - Exact v20 alignment of l→ɭ edits: UGTPHON 543 total = 240 simple word-final coda + 208 simple preconsonantal coda + 64 coda side of ㄹㄹ + 31 following-onset side; SIGMORPHON 190 = 67 + 76 + 25 + 22. Geminate-associated edits therefore total 95 / 47, respectively. These are character-edit operations, not token counts or proof of phone errors.
 - No generic geminate [ɭ.ɭ] candidate is justified: Crosby & Seo (2025) normalized-CoG geminate effect p=.719; Crosby & Dalola (2021) auditory place classification found 6/275 geminate laterals retroflex. Keep residual geminate and complex-coda cases evidence-limited.
 - v20's context-stratified benchmark already accounts for preceding vowel, following consonant place, word position, and geminate/prosodic context. The context metadata is descriptive, not a production pronunciation selector; primary Narrow exact/CER therefore remain unchanged.
+
+
+## v21 post-sonorant nasal ㅎ candidates — verified continuation, 2026-11-28
+
+- Current v21 branch: `feat/narrow-postsonorant-h-lenition-v21-verified-2026-11-28`; pre-handoff code/test head `7f7d65cc271e5142cf6b86f68c0f1df24b4678d0`. Runtime code benchmark head: `4d0a89ba857732290f068f7c9dc420f6a17c1504`. GitHub compare confirms no `src/` files changed between those heads; intervening changes are tests, documentation, and CI only, so the paired A/B artifact applies to the current runtime code.
+- v21 was reconciled with latest v20 head `b97733bf623a2af456ddee8450059e1ff85b0420` by merge commit `79448f1470f0d7078d3e4f81891966a2baf4bfd6`. The merge preserved v20 documentation and the dark-[ɫ] regression guards, while carrying v21 implementation. Stale v20 profile-version assertions were corrected. PR #517 now targets the v20 branch and is mergeable; it remains draft/unmerged. PR #514 remains draft/unmerged; #515 remains open/draft/non-mergeable and untouched; #516 remains closed/unmerged.
+- Added explicit Python and browser regression coverage for `영화` (velar nasal ㅇ + glide-initial ㅎ context): primary `jʌŋ.hwa`, unselected voiced candidate `jʌŋ.ɦwa`, and unselected deletion candidate `jʌŋ.wa`.
+
+**Paired Standard / Extended IPA A/B evidence** — workflow run `46180199631`, artifact `standard-vs-extended-ipa-ab-46180199631` (artifact ID `15278687067`):
+
+| Dataset | Standard exact / CER | Extended Narrow exact / CER | Candidate-oracle exact | Candidate-oracle rescues | Post-sonorant [ɦ]/[ʝ] rescues | /h/-deletion rescues |
+|---|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 52.7387% / 9.0130% | 72.2058% / 4.5519% | 89.8224% | 476 | 61 | 0 |
+| SIGMORPHON | 35.8717% / 14.4595% | 51.3026% / 9.8821% | 68.5371% | 172 | 19 | 0 |
+
+- Primary Narrow exact/CER are unchanged from v20: UGTPHON 72.2058% / 4.5519%; SIGMORPHON 51.3026% / 9.8821%. The v20 candidate-oracle baselines were 415 / 153; v21 adds +61 / +19, entirely from voiced/lenited [ɦ]/[ʝ] alternatives. Deletion candidates produce zero oracle rescues.
+- Candidate-oracle is an offline upper-bound diagnostic, not accuracy or independently adjudicated Narrow gold; corpus IPA labels are not layer-matched Narrow references. No candidate is selected at runtime (selected variants = 0 in both datasets). Extended Broad and Standard are identical by contract (zero prediction/status differences).
+- Candidate coverage: UGTPHON 1,189/2,703 tokens (43.9882%; 1,841 candidates); SIGMORPHON 503/999 (50.3504%; 795 candidates). Coverage is separate from accuracy.
+
+**Current-head verification** — System Verify run `46184569690` on `7f7d65cc271e5142cf6b86f68c0f1df24b4678d0`: PASS. Python regression/data integrity PASS; browser tests 1,517/1,517 PASS; source-rights gate PASS; production build PASS; generated-page verification PASS; clean wheel installation PASS, including v21 profile metadata and the `영화` candidates. Master table/research corpus artifacts run `46184564850` PASS. External UGTPHON, morphology-consensus, paired native-vs-g2pk, and exhaustive test-case register workflows on the code-equivalent head PASS.
+- Diagnostic-only native-vs-g2pk paired UGTPHON: native 52.7387% exact / 9.0130% CER; g2pk 53.0892% / 9.2328%; exact delta +0.3701 pp but CER worsens +0.2207 pp. Morphology-consensus exact is unchanged and CER worsens by 0.0173 pp; no morphology rule was promoted. These are diagnostics, not normative IPA accuracy.
+- Teacher-corpus split audit is not applicable to this change set: no corpus-preparation/split code changed, and its path-filtered workflow did not run. NIKL live metadata inventory is skipped by policy. CharsiuG2P and ByT5 inference remain skipped because model-weight licensing is unresolved; no weights or source corpora were redistributed.
+- Supplemental open Seoul/K-SPAN/IPA-Dict matrix is still running in the same benchmark workflow at the time of this update; its core paired A/B artifact is already uploaded and inspected. Treat the supplemental matrix as PARTIAL until its final aggregate/status artifact is available.
+
+**Remaining evidence blocker:** independent audio-backed, speaker/task-matched Narrow labels or expert acoustic review are unavailable. Keep [ɦ]/[ʝ] and deletion as optional unselected candidates; do not promote them to primary output. [ɫ] and a generic geminate [ɭ.ɭ] remain intentionally unimplemented.
+
+
+## Audit disposition
+
+- **Implementation and required regression gates:** DONE_VERIFIED on current branch head 7f7d65c.
+- **Paired Standard/Extended A/B:** DONE_VERIFIED for runtime code head 4d0a89b; no runtime source changed afterward. Artifact 15278687067 records unchanged primary Narrow metrics and +61/+19 candidate-oracle rescues, all from voiced/lenited candidates.
+- **Supplemental open-corpus matrix:** PARTIAL while its workflow step remains in progress. It is supplemental to the completed core A/B artifact.
+- **Independent acoustic validation:** BLOCKED by unavailable audio/speaker/task-matched evidence and independent expert review. This prevents production promotion, not candidate-only research representation.
+- **Release disposition:** not release-ready; research-only candidate extension with fail-closed selection.
+
+
+## v22 continuation audit — 2026-11-28
+
+- **Implementation:** DONE_VERIFIED. Profile v22 adds a narrowly scoped, unselected [ɲi] candidate for non-word-initial ㄴ+ㅢ after /ɨy/ monophthongization. Python and browser engines agree; source orthography is preserved across ordered surface rules.
+- **Evidence:** DONE_VERIFIED. Added S058/E025 (Choi & Oh 2014) and E026 (Crosby & Dalola 2021 F2 coarticulation evidence). No source text or model weights were redistributed.
+- **Benchmark tooling:** DONE_VERIFIED. IPA segment-token alignment and partial candidate segment-gain diagnostics are implemented and unit-tested (schema v2). Legacy codepoint diagnostics remain labelled as symbol-level only.
+- **Current-head System Verify:** PASS on `8df943ca1b8fb0bd67815637b92aa1ccb7381ba3`; Python/data integrity PASS; browser 1520/1520 PASS; source-rights audit PASS; clean wheel v22 PASS; production build PASS; generated-page verification PASS. Master table/research corpus run 46189447900 PASS.
+- **Paired A/B baseline:** DONE_VERIFIED for artifact 15278687067. Primary Narrow exact/CER unchanged from v20; candidate-oracle exact 89.8224% UGTPHON and 68.5371% SIGMORPHON. These are oracle upper bounds, not accuracy.
+- **Open-corpus matrix:** DONE_VERIFIED aggregate-only (run 46180199631, artifact 15279646280). Seoul gold is phonemic; K-SPAN has a key/WorldBet integrity warning; IPA-Dict is Wiktionary-derived and not independent from SIGMORPHON.
+- **Partial segment-gain A/B:** PARTIAL; run 46189174139 is still in progress. Do not invent totals; append the actual artifact metrics when uploaded.
+- **External diagnostics:** UGTPHON, morphology consensus, native-vs-g2pk, optional g2pK integration, exhaustive case register, and morphology adapter smoke PASS on code-equivalent/current head. Charsiu/ByT5 inference and NIKL live metadata inventory are SKIPPED by policy/licensing.
+- **Release disposition:** research-ready, not release-ready. Independent audio/speaker/task-matched Narrow evidence or expert acoustic review remains the blocker for selecting variants.
+
+
+## v23 word-internal ㅎ/rounding audit — 2026-11-28
+
+- **Research finding:** DONE_VERIFIED. The saved paired A/B records show 24 UGTPHON and 18 SIGMORPHON primary misses with gold [β]; all 42 are same-word medial ㅎ after a vowel/sonorant coda before rounded vowels or /w/-initial nuclei. A one-segment counterfactual replacement is exact for 11 and 6 rows, respectively; this is diagnostic, not a benchmark or accuracy claim.
+- **Residual lateral finding:** DONE_VERIFIED (diagnostic). Of 35 SIGMORPHON [l]→[ʎ] mismatch types, 22 are already-covered geminate contexts and 13 are coda ㄹ before ㅈ/ㅉ/ㅊ. No categorical rule was promoted for the latter.
+- **v23 implementation:** PARTIAL pending CI. Added unselected [β] candidate for the rounded medial ㅎ context and composed [ɾβ] for coda ㄹ+ㅎ+rounded context; Python/browser parity tests and E027/S056 evidence entry added. Primary Narrow output and Ukrainian adaptation remain unchanged.
+- **Packaging:** clean wheel v23 check PASS in run 46191251015; Python regression on that commit exposed a stale profile assertion in tests/test_ipa.py, corrected in commit 30e8766319f1642237ac8d4ce8e2b31a036d9bd2. Full System Verify 46191817032 is queued; prior browser run 46191613570 failed the composed [ɾβ] evidence-status assertion, corrected in commit 61acb5b33eb057c36665bf65abf0795c40536086. Do not mark browser parity DONE_VERIFIED until the new run passes.
+- **Benchmark:** DONE_VERIFIED for the v22 core paired schema-v2 artifact 15282005148 (run 46189174139): UGTPHON 1,063→372 segment-error units, 595 tokens/473 types improved; SIGMORPHON 718→399, 275 tokens/types improved. The open-corpus add-on failed on K-SPAN Dataverse HTTP 403; the core artifact uploaded. v23 delta remains PARTIAL; run 46191616482 is pending. No v23 performance uplift is claimed yet.
+- **Release disposition:** research-ready, not release-ready. Independent audio/speaker/task-matched Narrow adjudication remains the blocker for selecting candidates.
+
+
+
+## v23 verification correction — 2026-11-28
+
+- **v23 runtime:** DONE_VERIFIED. System Verify 46192358831 on d27da6581a54f7cc0117fc33a02258da5bbdd43a passed Python regression/data integrity, browser regression, clean wheel v23, source redistribution rights gate, production build and generated-page verification.
+- **Research data:** DONE_VERIFIED. S059/E028 (Lee & Sohn 2025, abstract-only) validated by the same Python/data and source-rights gates. Full-text/effect-size review remains evidence-limited; no runtime rule was added from this abstract.
+- **Corpus diagnostics:** external UGTPHON run 46192165787 PASS (2,702 scored tokens, exact 52.7387%, CER 9.0130%, one unresolved token, zero engine errors); morphology consensus 46192165736 PASS; native engine vs g2pk 46192165755 PASS. These are diagnostics, not rule-promotion evidence.
+- **Benchmark:** v22 core partial-gain artifact 15282005148 remains DONE_VERIFIED; K-SPAN add-on in that workflow was BLOCKED by Dataverse HTTP 403. v23 paired multi-engine run 46192165745 is in progress; no v23 candidate uplift claimed.
+- **Release disposition:** research-ready, not release-ready. Audio/speaker/task-matched Narrow adjudication remains the blocker for selecting variants.
+

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  compareRows, scoreLayer, summarize
+  compareRows, scoreLayer, summarize, summarizeNarrowErrorPatterns,
+  summarizeCandidateSegmentGain, tokenizeIpaSegments
 } from '../scripts/benchmark_extended_ipa_ab.mjs';
 import {
   createBrowserKozakKimEngine, evaluateRows
@@ -36,4 +37,34 @@ test('phonemic and narrow layers are independently surfaced, not conflated with 
   assert.equal(narrow.records[0].predicted, 'ɕʰi');
   assert.equal(phonemic.scored_tokens, 1);
   assert.equal(narrow.scored_tokens, 1);
+  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v24');
+  assert.equal(narrow.ipa_profile_version, 24);
+  assert.equal(narrow.ipa_profile_level, 'narrow');
+});
+
+
+test('IPA segment diagnostics keep affricates and length/fortis modifiers attached', () => {
+  assert.deepEqual(tokenizeIpaSegments('tɕʰɘːs͈'), ['tɕʰ', 'ɘː', 's͈']);
+  const report = summarizeNarrowErrorPatterns([{
+    token: '건물', predicted: 'kʌn.mul', gold: 'kɘːnmuɭ',
+    normalized_predicted: 'kʌnmul', closest_normalized_gold: 'kɘːnmuɭ'
+  }]);
+  const substitutions = report.segment_level.top_substitutions.map(item => item.edit);
+  assert.ok(substitutions.includes('ʌ → ɘː'));
+  assert.ok(substitutions.includes('l → ɭ'));
+  assert.equal(report.segment_level.diagnostic_schema_version, 2);
+  assert.ok(!substitutions.includes('ʌ → ː'));
+});
+
+test('candidate segment gain detects partial improvements without claiming exact rescue', () => {
+  const partial = summarizeCandidateSegmentGain('kʌnmul', ['kʌnmuɭ'], ['kɘːnmuɭ']);
+  assert.deepEqual(partial, {
+    primary_segment_distance: 2,
+    best_candidate_segment_distance: 1,
+    error_reduction: 1,
+    improved: true
+  });
+  const exact = summarizeCandidateSegmentGain('kʌnmul', ['kɘːnmuɭ'], ['kɘːnmuɭ']);
+  assert.equal(exact.best_candidate_segment_distance, 0);
+  assert.equal(exact.error_reduction, 2);
 });

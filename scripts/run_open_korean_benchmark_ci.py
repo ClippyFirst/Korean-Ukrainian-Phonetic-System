@@ -142,11 +142,18 @@ def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
             for filename, url in KSPAN_FILE_URLS.items():
                 _download(url, paths[filename])
         except RuntimeError as file_error:
-            raise RuntimeError(
+            message = (
                 "K-SPAN v2.1 download failed through both the versioned bundle "
                 f"and pinned individual file endpoints; bundle error: {bundle_error}; "
                 f"individual-file error: {file_error}"
-            ) from file_error
+            )
+            # A pair of explicit HTTP-access failures is an external dependency
+            # blocker, not a defect in the core engine or its benchmark outputs.
+            # Preserve the blocker as a machine-readable status so core results
+            # and their aggregate artifact can still be published.
+            if isinstance(bundle_error, ExternalSourceUnavailable) and isinstance(file_error, ExternalSourceUnavailable):
+                raise ExternalSourceUnavailable(message) from file_error
+            raise RuntimeError(message) from file_error
         sources = paths
     else:
         csv_path, doc_path = _extract_kspan_dataset_bundle(bundle, workdir)

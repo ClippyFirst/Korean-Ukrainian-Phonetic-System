@@ -3038,3 +3038,126 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - Exact v20 alignment of l→ɭ edits: UGTPHON 543 total = 240 simple word-final coda + 208 simple preconsonantal coda + 64 coda side of ㄹㄹ + 31 following-onset side; SIGMORPHON 190 = 67 + 76 + 25 + 22. Geminate-associated edits therefore total 95 / 47, respectively. These are character-edit operations, not token counts or proof of phone errors.
 - No generic geminate [ɭ.ɭ] candidate is justified: Crosby & Seo (2025) normalized-CoG geminate effect p=.719; Crosby & Dalola (2021) auditory place classification found 6/275 geminate laterals retroflex. Keep residual geminate and complex-coda cases evidence-limited.
 - v20's context-stratified benchmark already accounts for preceding vowel, following consonant place, word position, and geminate/prosodic context. The context metadata is descriptive, not a production pronunciation selector; primary Narrow exact/CER therefore remain unchanged.
+
+
+## v21 post-sonorant nasal ㅎ candidates — verified continuation, 2026-11-28
+
+- Current v21 branch: `feat/narrow-postsonorant-h-lenition-v21-verified-2026-11-28`; pre-handoff code/test head `7f7d65cc271e5142cf6b86f68c0f1df24b4678d0`. Runtime code benchmark head: `4d0a89ba857732290f068f7c9dc420f6a17c1504`. GitHub compare confirms no `src/` files changed between those heads; intervening changes are tests, documentation, and CI only, so the paired A/B artifact applies to the current runtime code.
+- v21 was reconciled with latest v20 head `b97733bf623a2af456ddee8450059e1ff85b0420` by merge commit `79448f1470f0d7078d3e4f81891966a2baf4bfd6`. The merge preserved v20 documentation and the dark-[ɫ] regression guards, while carrying v21 implementation. Stale v20 profile-version assertions were corrected. PR #517 now targets the v20 branch and is mergeable; it remains draft/unmerged. PR #514 remains draft/unmerged; #515 remains open/draft/non-mergeable and untouched; #516 remains closed/unmerged.
+- Added explicit Python and browser regression coverage for `영화` (velar nasal ㅇ + glide-initial ㅎ context): primary `jʌŋ.hwa`, unselected voiced candidate `jʌŋ.ɦwa`, and unselected deletion candidate `jʌŋ.wa`.
+
+**Paired Standard / Extended IPA A/B evidence** — workflow run `46180199631`, artifact `standard-vs-extended-ipa-ab-46180199631` (artifact ID `15278687067`):
+
+| Dataset | Standard exact / CER | Extended Narrow exact / CER | Candidate-oracle exact | Candidate-oracle rescues | Post-sonorant [ɦ]/[ʝ] rescues | /h/-deletion rescues |
+|---|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 52.7387% / 9.0130% | 72.2058% / 4.5519% | 89.8224% | 476 | 61 | 0 |
+| SIGMORPHON | 35.8717% / 14.4595% | 51.3026% / 9.8821% | 68.5371% | 172 | 19 | 0 |
+
+- Primary Narrow exact/CER are unchanged from v20: UGTPHON 72.2058% / 4.5519%; SIGMORPHON 51.3026% / 9.8821%. The v20 candidate-oracle baselines were 415 / 153; v21 adds +61 / +19, entirely from voiced/lenited [ɦ]/[ʝ] alternatives. Deletion candidates produce zero oracle rescues.
+- Candidate-oracle is an offline upper-bound diagnostic, not accuracy or independently adjudicated Narrow gold; corpus IPA labels are not layer-matched Narrow references. No candidate is selected at runtime (selected variants = 0 in both datasets). Extended Broad and Standard are identical by contract (zero prediction/status differences).
+- Candidate coverage: UGTPHON 1,189/2,703 tokens (43.9882%; 1,841 candidates); SIGMORPHON 503/999 (50.3504%; 795 candidates). Coverage is separate from accuracy.
+
+**Current-head verification** — System Verify run `46184569690` on `7f7d65cc271e5142cf6b86f68c0f1df24b4678d0`: PASS. Python regression/data integrity PASS; browser tests 1,517/1,517 PASS; source-rights gate PASS; production build PASS; generated-page verification PASS; clean wheel installation PASS, including v21 profile metadata and the `영화` candidates. Master table/research corpus artifacts run `46184564850` PASS. External UGTPHON, morphology-consensus, paired native-vs-g2pk, and exhaustive test-case register workflows on the code-equivalent head PASS.
+- Diagnostic-only native-vs-g2pk paired UGTPHON: native 52.7387% exact / 9.0130% CER; g2pk 53.0892% / 9.2328%; exact delta +0.3701 pp but CER worsens +0.2207 pp. Morphology-consensus exact is unchanged and CER worsens by 0.0173 pp; no morphology rule was promoted. These are diagnostics, not normative IPA accuracy.
+- Teacher-corpus split audit is not applicable to this change set: no corpus-preparation/split code changed, and its path-filtered workflow did not run. NIKL live metadata inventory is skipped by policy. CharsiuG2P and ByT5 inference remain skipped because model-weight licensing is unresolved; no weights or source corpora were redistributed.
+- Supplemental open Seoul/K-SPAN/IPA-Dict matrix is still running in the same benchmark workflow at the time of this update; its core paired A/B artifact is already uploaded and inspected. Treat the supplemental matrix as PARTIAL until its final aggregate/status artifact is available.
+
+**Remaining evidence blocker:** independent audio-backed, speaker/task-matched Narrow labels or expert acoustic review are unavailable. Keep [ɦ]/[ʝ] and deletion as optional unselected candidates; do not promote them to primary output. [ɫ] and a generic geminate [ɭ.ɭ] remain intentionally unimplemented.
+
+
+## v22 word-context and Candidate-oracle continuation — 2026-11-28
+
+**Starting head for this continuation:** `fce651269c1c641b5a046a1b82132245b7a7984e`. **Verified implementation head:** `8df943ca1b8fb0bd67815637b92aa1ccb7381ba3` on `feat/narrow-postsonorant-h-lenition-v21-verified-2026-11-28`. The branch remains stacked on v20 head `b97733bf623a2af456ddee8450059e1ff85b0420`; PR #517 remains draft/open/mergeable and unmerged.
+
+### Implementation and provenance
+
+- Added v22 profile `clippyfirst-korean-narrow-contextual-allophones-v22` (profile version 22) and a source-scoped, unselected `[ɲi]` candidate for non-word-initial ㄴ+ㅢ (`늬`) after /ɨy/ monophthongization. Primary `무늬` remains `mu.ni`; optional candidate is `mu.ɲi`. Word-initial `늬`, `니`, and cross-word `무 늬` are excluded.
+- Preserved original `source_items` alongside surface phonological items through the IPA adapter. This is required because ordered rules may already rewrite ㅢ to ㅣ before candidate generation; the IPA candidate must still be conditioned on source orthography rather than the transformed surface form.
+- Added matching Python and browser candidate generation, source conditioning, and regression tests. Added source S058 / evidence E025 for Choi & Oh (2014), DOI `10.17959/sppm.2014.20.2.229`.
+- Expanded S037 / E026 for Crosby & Dalola (2021): F2 is reported 254.49 Hz higher before high-front vocoids (`p<.001`) in a 12-speaker, 74-word study. This supports a coarticulatory [lʲ] candidate, not categorical [ʎ] selection. The source register retains its original scope and pause-related limitations.
+- Added segment-aware IPA alignment (affricates as atomic segments; combining/length/aspiration/fortis modifiers attached) and candidate partial-segment-gain diagnostics, schema version 2. Legacy codepoint edit counts remain available but are explicitly labelled as symbol diagnostics, not phone-level errors.
+
+### Word-context findings from paired A/B evidence
+
+Paired A/B artifact `15278687067`, workflow `46180199631`, is the previously completed core baseline. Primary Narrow metrics remain UGTPHON `72.2058% exact / 4.5519% CER` and SIGMORPHON `51.3026% / 9.8821%`; v22 `늬` is absent from both benchmark word lists and therefore does not change these scores.
+
+| Segment substitution | UGTPHON occurrences / token types | SIGMORPHON occurrences / token types | Word-context result |
+|---|---:|---:|---|
+| `l → ɭ` | 543 / 372 | 192 / 158 | 491/543 and 165/192 map to coda ㄹ. Back-vowel contexts: 380 and 121. Position splits: word-final 240/66; preconsonantal 204/78; geminate 47/21. |
+| `l → ʎ` | 33 / 33 | 57 / 35 | All are onset ㄹ. Existing coda ㄴ/ㄹ + onset ㄹ high-front/glide candidates cover 33/33 UGTPHON and 22/57 SIGMORPHON substitutions; remaining mismatches include out-of-scope contexts or other errors in the same word. |
+| `h → ɦ` | 96 / 86 | 33 / 33 | Concentrated after coda nasals, with a separate coda ㄹ+ㅎ cluster. Existing optional candidates account for 61/19 nasal-context whole-token rescues; no deletion candidate rescues a token. |
+| `n → ɲ` | 0 / 0 | 43 / 42 | Every SIGMORPHON occurrence maps to coda ㄴ before ㅈ/ㅉ/ㅊ; the existing narrow candidate rescues 25 whole tokens. This does not justify general onset `n → ɲ`. |
+| `y → i` | 37 / 34 | 20 / 20 | Concentrated in ㅟ contexts; existing [ɥi]/[wi] candidates provide 26/12 whole-token rescues plus initial ㅅ+ㅟ rescues 1/3. |
+| `l → ɾ` | 12 / 12 | 8 / 8 | All mapped to coda ㄹ before ㅎ; existing coda ㄹ+ㅎ alternatives already represent this environment. |
+| `sʰ → ɕʰ` | 28 / 7 | 1 / 1 | 22/28 UGTPHON occurrences are repetitions of one token type (`아끼셔`); do not promote this concentration into a general rule. |
+| `s͈ → ɕ͈` | 32 / 25 | 7 / 7 | Mostly ㅆ+ㅣ contexts, but current evidence does not justify categorical palatalization or automatic selection. |
+| Vowel length substitutions | — | 164 / 164 | Seven vowel qualities; one occurrence per token type in this sample. Hangul spelling alone does not encode the required lexical/speaker length choice. |
+
+Candidate-oracle exact remains an offline upper bound, not accuracy: UGTPHON `89.8224%` vs primary Narrow `72.2058%` (gap 17.6166 pp); SIGMORPHON `68.5371%` vs `51.3026%` (gap 17.2345 pp). Existing candidate rescues are 476 and 172 respectively. No candidate is selected at runtime. The key bottleneck is selecting among already represented alternatives without gold leakage, not adding IPA symbols indiscriminately.
+
+### Supplemental corpus matrix and caveats
+
+The aggregate-only multi-engine/open-corpus workflow `46180199631` completed successfully; artifact `15279646280`. It covers UGTPHON, SIGMORPHON, Seoul Corpus, K-SPAN Modern/Conservative, and residual IPA-Dict samples. Important scope constraints: Seoul gold is phonemic rather than Narrow phonetic gold; IPA-Dict Korean is Wiktionary-derived and not independent of SIGMORPHON (orthographic overlap excluded); K-SPAN Modern and Conservative are separate tracks, not independent datasets. K-SPAN's key-vs-WorldBet integrity cross-check warns on 22,843/41,174 matched rows; source WorldBet fields remain primary and the key fields are an independent check. Seoul Corpus is CC BY-NC 2.0 and only aggregate output is retained.
+
+Browser mode coverage demonstrates why conditional exact must be paired with coverage: UGTPHON soft exact rises to 56.1858% but coverage falls to 82.8339% and coverage-adjusted exact to 46.5409%; super-soft coverage is only 2.0348%. SIGMORPHON soft coverage is 94.2943% and adjusted exact 33.7337%; super-soft coverage is 1.5015%. Do not rank these modes by conditional exact alone.
+
+### Current-head verification
+
+System Verify `46189447964` on head `8df943ca1b8fb0bd67815637b92aa1ccb7381ba3`: PASS. Python regression/data integrity PASS; browser tests `1520/1520 PASS`; source-rights audit PASS (`redistributionRightsNotClosed=[]`); production build PASS; generated-page verification PASS; clean wheel installation PASS, explicitly checking v22 profile metadata and the `무늬` primary/optional candidate pair (`mu.ni` / `mu.ɲi`). Master table/research corpus run `46189447900` PASS. External UGTPHON `46189453431`, morphology-consensus `46189453419`, paired native-vs-g2pk `46189453392`, optional g2pK integration `46189453424`, exhaustive test-case register `46189453404`, and morphology adapter smoke `46189453482` PASS. Charsiu/ByT5 inference and NIKL live metadata inventory remain skipped by policy/licensing.
+
+The updated segment-diagnostic paired workflow `46189174139` is still running at the time of this handoff; its core partial-segment-gain artifact is not yet available. Treat schema-v2 partial-gain totals as pending rather than inferred. The older open-corpus aggregate run `46180199631` is complete.
+
+### Remaining ledger and release disposition
+
+- **DONE_VERIFIED:** v22 candidate and source provenance; preservation of original source items through IPA generation; Python/browser parity tests; segment-token diagnostic schema v2 tests; clean wheel; System Verify; source-rights gate; generated pages; master table; completed aggregate open-corpus matrix.
+- **PARTIAL:** schema-v2 paired candidate partial-segment-gain benchmark (workflow `46189174139` still running); update final report with its artifact when uploaded.
+- **BLOCKED:** independent audio-backed, speaker/task-matched Narrow labels or expert acoustic review. This blocks selecting [ɦ]/[ʝ], [ɲ], [lʲ]/[ʎ], [ɭ] or length variants as primary outputs.
+- **BLOCKED:** CharsiuG2P/ByT5 inference until exact model-weight licensing is resolved; no weights or source corpora were redistributed.
+- **NOT_APPLICABLE:** teacher-corpus split audit; no corpus preparation/split code changed.
+- **DEFERRED:** [ɫ], generic categorical [ɭ.ɭ], global /n/ palatalization, broad sibilant palatalization, and lexical vowel-length selection without licensed lexicon/speaker evidence.
+
+**Disposition: research-ready, not release-ready.** Primary output remains fail-closed and unchanged; all new variants remain unselected. PR #517 stays draft/open/mergeable and unmerged; #514 remains draft/open/mergeable; #515 remains draft/open/non-mergeable; #516 remains closed/unmerged. Main branch is unchanged.
+
+
+## v23 continuation — rounded-context medial ㅎ and residual lateral contexts (2026-11-28)
+
+### New findings and implementation
+
+- The saved paired A/B artifact 15278687067 shows [β] gold references in 24 UGTPHON rows (20 forms) and 18 SIGMORPHON rows (18 forms); all 42 share word-medial ㅎ after a vowel/sonorant coda before rounded vowels or /w/-initial nuclei. One-segment counterfactual replacement would match 11 UGTPHON and 6 SIGMORPHON rows exactly under the artifact normalizer. These are diagnostic upper bounds, not new benchmark results.
+- 결혼식 and 질환 also show the coda ㄹ + ㅎ + rounded-context interaction with reference [ɾβ]. v23 adds unselected [β] and composed [ɾβ] candidates. Source boundary: Shin, Kiaer & Cha (2012), Table 4.6, p.77 (S056), cross-checked by Procházka (2020); pre-/h/ liquid variation by Crosby & Dalola (2021). E027 records the limited scope.
+- The 35 SIGMORPHON [l]→[ʎ] mismatch types split into 22 already-covered geminate/coda-ㄹ+onset-ㄹ contexts and 13 coda ㄹ before ㅈ/ㅉ/ㅊ. The latter lack direct evidence for a categorical rule and remain unimplemented. In these 13 forms the following affricate distribution is 8×ㅈ, 3×ㅉ and 2×ㅊ; only 4/13 are followed by /i/ or /e/. Thus the cluster is not reducible to a simple high-front-vowel palatalization rule. Lee & Sohn (2025) supports following-consonant manner/place and speaker conditioning of coda /l/, but its abstract does not supply the affricate-specific direction or a [ʎ] phone label.
+- Primary Narrow IPA and Ukrainian adaptation remain unchanged. New variants are all unselected; profile metadata is v23.
+
+### Verification and task ledger
+
+- **DONE_VERIFIED:** v23 code and data commits; profile metadata v23; E027/S056 evidence record; clean wheel v23 installation check PASS in run 46191251015.
+- **PARTIAL:** full System Verify rerun 46191430269 is queued/in progress after correcting a stale v22 assertion in tests/test_ipa.py (commit 30e8766319f1642237ac8d4ce8e2b31a036d9bd2). Earlier run 46191251015 failed Python test collection due an extra bracket in the new test; corrected in commit 90c03360fe2ec7274db71e703ae53cefc85b2fe1. Do not count those failed runs as passes.
+- **PARTIAL:** paired multi-engine/schema-v2 benchmark 46191345488 is pending; earlier run 46189174139 remains without a final artifact. No v23 exact/CER improvement is claimed.
+- **BLOCKED:** independent audio/speaker/task-matched Narrow adjudication; CharsiuG2P/ByT5 weights licensing.
+- **DEFERRED:** [ɫ], generic categorical [ɭ.ɭ], and coda ㄹ→[ʎ] before affricates without independent phonetic evidence.
+
+**Current disposition:** research-ready, not release-ready; main remains untouched; PR #517 remains draft/unmerged pending final verification and review.
+
+
+## v22 paired segment-diagnostic correction — 2026-11-28
+
+The earlier statement that workflow 46189174139 was still running is superseded: it completed the core UGTPHON/SIGMORPHON paired comparison and uploaded artifact 15282005148. The workflow overall is marked FAILURE only because its later K-SPAN add-on could not download the v2.1 Dataverse bundle or pinned files (HTTP 403); the aggregate summary step was skipped. This does not invalidate the already-uploaded core paired report. The earlier aggregate-only open-corpus matrix artifact 15279646280 remains available.
+
+- UGTPHON: primary segment error 1,063 units; best unselected candidate error 372; reduction 691; 595/2,703 tokens and 473 unique word types improved.
+- SIGMORPHON: primary segment error 718 units; best unselected candidate error 399; reduction 319; 275/999 tokens and 275 unique word types improved.
+- These are oracle-style partial segment-gain diagnostics, not accuracy and not runtime-selected outputs. Whole-token candidate-oracle exact remains 89.82% / 68.54%, also an upper bound.
+- These metrics benchmark v22 candidates only. v23 rounded-context [β]/[ɾβ] uplift remains unmeasured; multi-engine workflow 46191616482 is pending.
+- Current v23 System Verify rerun 46191817032 is queued after fixing the browser test's evidence-status expectation in commit 61acb5b33eb057c36665bf65abf0795c40536086. Previous run 46191613570 had Python/data and clean-wheel PASS, but browser tests failed only on that assertion; do not treat it as a pass.
+
+
+
+## v23 final verification — commit d27da65 (2026-11-28)
+
+- System Verify 46192358831: **PASS** for Python regression/data integrity, browser regression tests, clean wheel v23, source-rights gate, production build and generated-page verification.
+- Master table/research corpus run 46192358815: **PASS**.
+- S059/E028 (Lee & Sohn 2025) added and validated; abstract-only evidence confirms coda-/l/ context and age/gender effects but does not establish [ʎ] before affricates. Full text/effect sizes remain unavailable; no deterministic rule added.
+- External UGTPHON run 46192165787: **PASS**, 2,702 scored tokens, exact 52.7387%, CER 9.0130%, one unresolved token, zero engine errors. Primary IPA is unchanged by v23; all new candidates remain unselected.
+- Morphology-consensus run 46192165736 and native-vs-g2pk run 46192165755: **PASS**, comparative diagnostics only.
+- v22 partial-segment-gain artifact 15282005148 remains the completed baseline. v23 paired multi-engine run 46192165745 is in progress; no v23 candidate uplift claimed.
+- The K-SPAN add-on in run 46189174139 was blocked by Dataverse HTTP 403; core UGTPHON/SIGMORPHON paired artifact uploaded successfully.
+

@@ -909,3 +909,64 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - Exact v20 alignment of l→ɭ edits: UGTPHON 543 total = 240 simple word-final coda + 208 simple preconsonantal coda + 64 coda side of ㄹㄹ + 31 following-onset side; SIGMORPHON 190 = 67 + 76 + 25 + 22. Geminate-associated edits therefore total 95 / 47, respectively. These are character-edit operations, not token counts or proof of phone errors.
 - No generic geminate [ɭ.ɭ] candidate is justified: Crosby & Seo (2025) normalized-CoG geminate effect p=.719; Crosby & Dalola (2021) auditory place classification found 6/275 geminate laterals retroflex. Keep residual geminate and complex-coda cases evidence-limited.
 - v20's context-stratified benchmark already accounts for preceding vowel, following consonant place, word position, and geminate/prosodic context. The context metadata is descriptive, not a production pronunciation selector; primary Narrow exact/CER therefore remain unchanged.
+
+
+## v21 post-sonorant nasal ㅎ coverage — 2026-11-28
+
+| Area | Coverage | Verification | Status |
+|---|---|---|---|
+| Same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ | Optional [ɦ]/[ʝ] voicing and separate /h/-deletion candidates; nasal place and following vowel/glide conditioning; morphology/dialect/prosody not inferred | Python + browser regressions, including 영화; 1517 browser tests PASS | DONE_VERIFIED (candidate-only) |
+| Candidate provenance and profile contract | S051–S057 / E018–E024; v21 profile registry; [ʝ] explicitly compositional hypothesis | Source-rights gate and clean wheel PASS | DONE_VERIFIED |
+| Primary Narrow output | No candidate selection; v20 exact/CER retained | UGTPHON 72.2058% / 4.5519%; SIGMORPHON 51.3026% / 9.8821% | DONE_VERIFIED |
+| Candidate-oracle diagnostic | +61 UGTPHON / +19 SIGMORPHON rescues, all voiced/lenited; deletion rescues 0 | A/B artifact 15278687067 | DONE_VERIFIED (not accuracy) |
+| Independent acoustic adjudication | No audio/speaker/task-matched evidence or external expert review | Cannot promote candidate variants to primary IPA | BLOCKED |
+| Supplemental Seoul/K-SPAN/IPA-Dict matrix | Core A/B artifact available; supplemental matrix step still running | Await aggregate/status artifact | PARTIAL |
+
+Do not interpret candidate-oracle rescues as real-world accuracy. No candidates are selected. [ɫ] and categorical geminate [ɭ.ɭ] remain excluded.
+
+
+## v22 word-context and segment-diagnostic coverage — 2026-11-28
+
+| Area | Coverage | Verification | Status |
+|---|---|---|---|
+| Non-word-initial ㄴ+ㅢ (늬) | Optional [ɲi] after /ɨy/→[i]; primary [ni] unchanged; word-initial 늬, 니, and cross-word contexts excluded | Python/browser parity tests; E025/S058; clean wheel v22 check | DONE_VERIFIED (unselected candidate) |
+| Source orthography provenance | Untouched source syllables passed alongside post-rule surface syllables so ㅢ remains inspectable after monophthongization | Python pipeline + wheel test for 무늬 | DONE_VERIFIED |
+| Lateral coarticulation evidence | S037/E026 records F2 +254.49 Hz before high-front vocoids (p<.001); supports optional [lʲ], not categorical [ʎ] | Source register and evidence CSV validation; no primary selection | DONE_VERIFIED (evidence only) |
+| IPA segment-level diagnostics | Longest-match affricates; diacritics/modifiers attached; segment edit distance and partial candidate gain by environment | Benchmark unit tests; diagnostic schema v2 | DONE_VERIFIED (implementation/tests) |
+| Paired candidate partial-gain totals (v22 baseline) | UGTPHON: 1,063→372 segment-error units (−691), 595 tokens / 473 types improved; SIGMORPHON: 718→399 (−319), 275 tokens / 275 types improved | Workflow 46189174139 core report; artifact 15282005148; open-corpus add-on failed on K-SPAN HTTP 403 | DONE_VERIFIED (oracle-style partial gain, not accuracy) |
+| Word-context correlations | coda ㄹ/back-vowel/position; ㄹㄹ after R006; coda ㄴ before affricates; nasal coda + ㅎ; repeated sibilant outlier; lexical length cluster | Aggregate A/B artifact 15278687067 plus aggregate matrix 15279646280 | DONE_VERIFIED (diagnostic, not pronunciation adjudication) |
+| Open Korean benchmark matrix | Seoul, K-SPAN Modern/Conservative, IPA-Dict residual samples with licensing and reference-layer caveats | Workflow 46180199631 / artifact 15279646280 | DONE_VERIFIED (aggregate-only) |
+| Independent acoustic adjudication | Speaker/task-matched Narrow gold and pause/prosody evidence unavailable | Cannot select candidates for primary IPA | BLOCKED |
+
+Candidate-oracle remains an upper-bound diagnostic, not accuracy. The primary Narrow output is unchanged; candidate selection remains fail-closed. [ɫ] and generic categorical [ɭ.ɭ] remain excluded.
+
+
+## v23 rounded-context /h/ coverage — 2026-11-28
+
+| Area | Coverage | Verification | Status |
+|---|---|---|---|
+| Word-medial ㅎ before rounded vowels/glides | Optional [β] candidate after same-word vowel or sonorant coda before ㅗ/ㅜ/ㅘ/ㅙ/ㅚ/ㅝ/ㅞ/ㅟ; primary output unchanged | E027/S056; Python/browser parity tests; v23 clean-wheel check | PARTIAL pending full System Verify rerun |
+| Coda ㄹ + ㅎ + rounded context | Explicit composed [ɾβ] interaction candidate; no automatic selection | Crosby & Dalola 2021 + Shin, Kiaer & Cha 2012; candidate tests | PARTIAL pending full System Verify rerun |
+| [β] corpus correlation | 24 UGTPHON rows / 20 types and 18 SIGMORPHON rows / 18 types fit the context; one-segment counterfactual exact matches 11 and 6 rows respectively | Paired A/B artifact 15278687067; diagnostic-only, not new engine benchmark | DONE_VERIFIED (analysis only) |
+| Residual coda ㄹ → [ʎ] before ㅈ/ㅉ/ㅊ | 13 SIGMORPHON types; no direct source establishes a categorical rule | Word-level mismatch audit; retain as evidence-limited | BLOCKED (no token-matched audio/independent IPA review) |
+| v23 profile, Python/browser parity and clean wheel | Profile v23, optional [β]/[ɾβ] candidates packaged; primary IPA unchanged | System Verify 46192358831 PASS: Python/data, browser, clean wheel, rights gate, build, generated pages | DONE_VERIFIED |
+
+Do not promote [β], [ɾβ], or coda-ㄹ [ʎ] to primary output from corpus references alone. Candidate selection remains fail-closed.
+
+
+## v23 benchmark delta — pending
+
+| Area | Status | Evidence |
+|---|---|---|
+| v23 rounded-context [β]/[ɾβ] candidate effect | PARTIAL; new candidate implementation and tests exist, but no v23 benchmark artifact yet | Multi-engine run 46192165745 in progress |
+| K-SPAN add-on in latest multi-engine run | BLOCKED for this run by Dataverse HTTP 403 on bundle and individual file endpoints; previous aggregate-only matrix remains available | Run 46189174139 logs; artifact 15282005148 still contains completed UGTPHON/SIGMORPHON core results |
+
+
+
+## Lee & Sohn 2025 coda-lateral evidence
+
+| Item | Status | Rationale |
+|---|---|---|
+| Source S059 / evidence E028 | DONE_VERIFIED (abstract-only) | 40-speaker study reports following-consonant manner/place and age/gender effects on coda /l/ velarization/retroflexion; publisher metadata says all rights reserved, no text/data redistributed |
+| Coda ㄹ before ㅈ/ㅉ/ㅊ → [ʎ] | BLOCKED | Abstract does not report affricate-specific effect sizes or establish [ʎ]; no matched audio or independent IPA adjudication |
+

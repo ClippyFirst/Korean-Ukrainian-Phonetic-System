@@ -15,6 +15,10 @@ const EVIDENCE = {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
     status: 'secondary-description-candidate-only'
   },
+  'narrow-noninitial-nui-palatalization-candidate': {
+    refs: ['https://doi.org/10.17959/sppm.2014.20.2.229'],
+    status: 'source-supported-nui-palatalization-candidate-only'
+  },
   'narrow-coda-stop-release-candidate': {
     refs: ['https://doi.org/10.1017/S0025100300004758', 'https://doi.org/10.1006/JPHO.1996.0016', 'https://doi.org/10.13064/ksss.2026.18.1.021'],
     status: 'source-scoped-release-variation-candidate-only'
@@ -22,6 +26,10 @@ const EVIDENCE = {
   'narrow-lenis-sibilant-place': {
     refs: ['https://doi.org/10.17959/sppm.2010.16.1.3'],
     status: 'source-scoped-acoustic-coarticulation'
+  },
+  'narrow-fortis-sibilant-palatalization-candidate': {
+    refs: ['https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf', 'https://doi.org/10.13064/KSSS.2021.13.1.037'],
+    status: 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'
   },
   'narrow-h-palatal-allophone': {
     refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://doi.org/10.1017/S0025100300004758'],
@@ -51,6 +59,26 @@ const EVIDENCE = {
   'narrow-retroflex-lateral-candidate': {
     refs: ['https://doi.org/10.1017/S0025100300004758', 'https://doi.org/10.3765/plsa.v6i1.5002'],
     status: 'conflicting-source-descriptions-variant-only'
+  },
+  'narrow-postsonorant-h-voicing-candidate': {
+    refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175'],
+    status: 'source-supported-postsonorant-h-voicing-candidate-only'
+  },
+  'narrow-rounded-postsonorant-h-voicing-candidate': {
+    refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://fphil.uniba.sk/fileadmin/fif/katedry_pracoviska/kvas/SOS_subory_19_1/SOS_19_1__2020_.pdf'],
+    status: 'source-scoped-rounded-postsonorant-h-voicing-candidate-only'
+  },
+  'narrow-rounded-h-lateral-interaction-candidate': {
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.1017/CBO9781139342858.006'],
+    status: 'source-scoped-rounded-h-lateral-interaction-candidate-only'
+  },
+  'narrow-postsonorant-palatalized-h-voicing-hypothesis': {
+    refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.1017/S0025100300004758', 'https://doi.org/10.1017/CBO9781139342858.006', 'https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf'],
+    status: 'source-scoped-palatalized-postsonorant-h-voicing-hypothesis-only'
+  },
+  'narrow-postsonorant-h-deletion-candidate': {
+    refs: ['https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495', 'https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.17959/sppm.2014.20.3.357', 'https://www.korean.go.kr/common/download.do;front=5B3D5B620A51D3F9E9076FF0E9B375EF?c_file_name=5e32780b-24dd-4f6b-95a6-626d69cb5375.pdf&file_path=reportData&o_file_name=2023%EB%85%84+%EA%B5%AD%EC%96%B4+%EC%82%AC%EC%9A%A9+%EC%8B%A4%ED%83%9C+%EC%A1%B0%EC%82%AC%28%EB%B0%9C%EC%9D%8C%29_%EA%B2%B0%EA%B3%BC%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf'],
+    status: 'source-supported-postsonorant-h-deletion-candidate-only'
   },
   'narrow-coda-retroflex-lateral-candidate': {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63', 'https://doi.org/10.13064/ksss.2025.17.3.001', 'https://doi.org/10.21437/issp.2024-5'],
@@ -415,6 +443,14 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       const previousSourceParsed = !boundarySincePrevious && previousHangul
         ? decompose(previousHangul.source) : null;
       const currentSourceParsed = decompose(item.source);
+      if (boundarySincePrevious && currentSourceParsed?.onset === 'ㅆ'
+          && currentSourceParsed.vowel === 'ㅣ' && derived.ipa.startsWith('s͈')) {
+        narrowVariantSites.push({
+          ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
+          evidence: 'narrow-fortis-sibilant-palatalization-candidate',
+          environment: 'word-initial onset ㅆ + nucleus ㅣ; preliminary variable [ɕ͈] candidate'
+        });
+      }
       const narrowPrefix = [...narrowIpa].slice(0, ipaStart).join('');
       if (currentSourceParsed?.onset === 'ㅎ' && previousSourceParsed?.coda === 'ㄹ'
           && narrowPrefix.endsWith('l.')) {
@@ -428,6 +464,13 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
             environment: 'same-word coda ㄹ + onset ㅎ; joint [ɾ] + /h/-elision candidate'
           });
           const lenitedH = hOnset === 'ç' ? 'ʝ' : 'ɦ';
+          if (new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ']).has(currentSourceParsed.vowel)) {
+            narrowVariantSites.push({
+              ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.' + hOnset, to: 'ɾ.β',
+              evidence: 'narrow-rounded-h-lateral-interaction-candidate',
+              environment: 'same-word coda ㄹ + onset ㅎ before rounded vowel/glide; composed [ɾβ] candidate'
+            });
+          }
           narrowVariantSites.push({
             ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.' + hOnset, to: 'ɾ.' + lenitedH,
             evidence: 'narrow-h-lenition-liquid-retained-candidate',
@@ -458,6 +501,61 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
           }
         }
       }
+const roundedHContexts = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ']);
+      if (currentSourceParsed?.onset === 'ㅎ' && previousSourceParsed
+          && ['','ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousSourceParsed.coda)
+          && roundedHContexts.has(currentSourceParsed.vowel)) {
+        const hOnset = ['h','ç','ɦ','ʝ'].find(phone => derived.ipa.startsWith(phone));
+        if (hOnset) {
+          const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
+          const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: combinedSpan, from: hOnset, to: 'β',
+            evidence: 'narrow-rounded-postsonorant-h-voicing-candidate',
+            environment: 'same-word medial ㅎ after vowel/sonorant coda before ㅗ/ㅜ or /w/-initial nucleus',
+            sourceConditioning: {
+              preceding_segment_class: previousSourceParsed.coda === '' ? 'vowel' : 'sonorant_coda',
+              preceding_coda: previousSourceParsed.coda,
+              following_nucleus: currentSourceParsed.vowel,
+              following_segment_class: ['ㅗ','ㅜ'].includes(currentSourceParsed.vowel) ? 'rounded_vowel' : 'rounded_glide',
+              word_position: 'same_word_medial', dialect: 'unknown', morphology: 'not_inferred', prosody: 'unknown'
+            }
+          });
+        }
+      }
+      if (currentSourceParsed?.onset === 'ㅎ'
+          && ['ㄴ','ㅁ','ㅇ'].includes(previousSourceParsed?.coda)) {
+        const hOnset = derived.ipa.startsWith('ç') ? 'ç' : derived.ipa.startsWith('h') ? 'h' : null;
+        if (hOnset) {
+          const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
+          const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
+          const precedingSonorantPlace = previousSourceParsed.coda === 'ㅁ' ? 'bilabial_nasal'
+            : previousSourceParsed.coda === 'ㄴ' ? 'alveolar_nasal' : 'velar_nasal';
+          const followingSegmentClass = new Set(['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ'])
+            .has(currentSourceParsed.vowel) ? 'glide' : 'vowel';
+          const sourceConditioning = {
+            preceding_sonorant_place: precedingSonorantPlace,
+            following_segment_class: followingSegmentClass,
+            word_position: 'same_word_medial',
+            dialect: 'unknown',
+            morphological_status: 'not_inferred',
+            accentual_phrase_position: 'unknown',
+            speech_rate: 'unknown'
+          };
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: combinedSpan, from: hOnset, to: hOnset === 'ç' ? 'ʝ' : 'ɦ',
+            evidence: hOnset === 'ç' ? 'narrow-postsonorant-palatalized-h-voicing-hypothesis' : 'narrow-postsonorant-h-voicing-candidate',
+            environment: 'same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative',
+            sourceConditioning
+          });
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: combinedSpan, from: hOnset, to: '',
+            evidence: 'narrow-postsonorant-h-deletion-candidate',
+            environment: 'same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative',
+            sourceConditioning
+          });
+        }
+      }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === '' && derived.ipa.startsWith('ɾ')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ɾ', to: 'ɭ',
           evidence: 'narrow-retroflex-lateral-candidate',
@@ -481,6 +579,19 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
             evidence: 'narrow-geminate-palatalization-interaction-hypothesis',
             environment: 'same-word coda ㄴ/ㄹ + onset ㄹ after R006 liquid assimilation, before /i,j/; composed [ʎ.ʎ] candidate' });
         }
+      }
+      if (currentSourceParsed?.onset === 'ㄴ' && currentSourceParsed?.vowel === 'ㅢ'
+          && previousSourceParsed && !boundarySincePrevious) {
+        narrowVariantSites.push({
+          ipaStart, sourceSpan: span, from: 'n', to: 'ɲ',
+          evidence: 'narrow-noninitial-nui-palatalization-candidate',
+          environment: 'same-word non-word-initial onset ㄴ + ㅢ (늬), after /ɨy/→[i] monophthongization',
+          sourceConditioning: {
+            word_position: 'non_word_initial', nucleus: 'ㅢ',
+            preceding_syllable_same_word: true,
+            morphological_boundary: 'not_inferred', speaker_dialect: 'unknown'
+          }
+        });
       }
       if (previousCodaNPosition !== null && ['ㅈ','ㅉ','ㅊ'].includes(currentParsed?.onset)) {
         const sourceSpan = trace.at(-1)?.source_span ?? span;
@@ -566,7 +677,21 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
         evidence_status: evidence.status,
         evidence_refs: evidence.refs,
         environment: site.environment,
-        uncertainty: site.evidence === 'narrow-coda-stop-release-candidate'
+        uncertainty: site.evidence === 'narrow-fortis-sibilant-palatalization-candidate'
+          ? 'Holliday & Reidy (2016) mention variable /s*/ palatalization before /i/ in a preliminary six-female-speaker study with word-initial CVs; this is not a quantified token-level result. Kong & Kang (2021) report fronted /s*i/ closer to [s] than [ɕ]. Conflicting evidence; no speaker/audio crosswalk is available. Keep unselected and do not generalize to medial /s͈/ or ㅆ+ㅢ.'
+          : site.evidence === 'narrow-noninitial-nui-palatalization-candidate'
+          ? 'Choi & Oh (2014) report [ɲi] for non-word-initial 늬 /nɨy/ after monophthongization in two production experiments. The candidate is restricted to ㄴ+ㅢ in non-word-initial position; no audio/speaker metadata is available for this token, so it remains unselected.'
+          : site.evidence === 'narrow-rounded-postsonorant-h-voicing-candidate'
+            ? 'Shin, Kiaer & Cha (2012, Table 4.6) describe [β] among voiced word-medial /h/ allophones. This optional candidate extends the source-described pattern to rounded-vowel and /w/-initial contexts after a voiced same-word segment; exact token-level realization remains unadjudicated.'
+          : site.evidence === 'narrow-rounded-h-lateral-interaction-candidate'
+            ? 'This composes Crosby & Dalola (2021) variable pre-/h/ liquid realization with Shin, Kiaer & Cha (2012) word-medial [β] before rounded contexts. The combined [ɾβ] sequence is not directly adjudicated; candidate only.'
+          : site.evidence === 'narrow-postsonorant-h-voicing-candidate'
+          ? 'Kang & Lee (2019) report variable post-sonorant /h/ voicing/weakening in a small Seoul/Gwangju reading sample; Oh (2008) describes non-stem-final /h/ as more vowel-like or lenited next to sonorants. [ɦ] is an optional IPA approximation, not a token-level acoustic adjudication. Dialect, morphology, accentual-phrase position and speech rate are unknown.'
+          : site.evidence === 'narrow-postsonorant-palatalized-h-voicing-hypothesis'
+            ? 'This composes the source-described palatal [ç] allophone with variable post-sonorant voicing. The cited sources do not directly adjudicate [ʝ] in this exact environment; candidate only.'
+            : site.evidence === 'narrow-postsonorant-h-deletion-candidate'
+              ? 'Cha et al. (2003) report context- and rate-conditioned /h/ deletion; Um (2014) finds preceding sonorants shorten even when /h/ is not acoustically manifested. The NIKL 2023 survey reports 9.1% deletion responses for 방해 and 72.0% for 결혼, versus 36.2% and 90.6% in 2016; these are survey responses for two words, not acoustic production rates. This segmental candidate does not encode residual shortening/breathiness; morphology, dialect and prosody are unknown.'
+              : site.evidence === 'narrow-coda-stop-release-candidate'
           ? 'Lee (1993) illustrates unreleased coda stops, while Kim & Jongman (1996) observed bursts after 83% of word-final stops in a four-speaker sample; Cha (2026) did not quantify burst frequency. Optional released [p,t,k] candidate only; release cannot be inferred from text.'
           : site.evidence === 'narrow-coda-n-palatalization-candidate'
           ? 'Secondary description in Lee (1996), summarized by Kim (2011, p.23); not direct acoustic evidence for this specific coda context, so candidates remain unselected.'
@@ -627,8 +752,8 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       },
       narrow: {
         ipa: narrowIpa,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v20',
-        profile_version: 20,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v24',
+        profile_version: 24,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
