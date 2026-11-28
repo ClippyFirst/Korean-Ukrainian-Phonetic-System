@@ -60,6 +60,14 @@ const EVIDENCE = {
     refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175'],
     status: 'source-supported-postsonorant-h-voicing-candidate-only'
   },
+  'narrow-rounded-postsonorant-h-voicing-candidate': {
+    refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://fphil.uniba.sk/fileadmin/fif/katedry_pracoviska/kvas/SOS_subory_19_1/SOS_19_1__2020_.pdf'],
+    status: 'source-scoped-rounded-postsonorant-h-voicing-candidate-only'
+  },
+  'narrow-rounded-h-lateral-interaction-candidate': {
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.1017/CBO9781139342858.006'],
+    status: 'source-scoped-rounded-h-lateral-interaction-candidate-only'
+  },
   'narrow-postsonorant-palatalized-h-voicing-hypothesis': {
     refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.1017/S0025100300004758', 'https://doi.org/10.1017/CBO9781139342858.006', 'https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf'],
     status: 'source-scoped-palatalized-postsonorant-h-voicing-hypothesis-only'
