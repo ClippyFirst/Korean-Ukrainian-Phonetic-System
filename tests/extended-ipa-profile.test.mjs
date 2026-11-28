@@ -403,10 +403,16 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     study_effects: {
       preceding_vowel: 'lower_cog_back_vs_front',
       following_place: 'alveolar_reference',
-      prosody: 'not_significant_vs_monosyllabic_word_final',
+      prosody: 'mixed_measure_specific_evidence',
       pause: 'not_observable_from_orthography'
     },
-    interpretation: 'gradient_group_effects_not_token_prediction'
+    interpretation: 'gradient_group_effects_not_token_prediction',
+    geminate_evidence: {
+      crosby_2021_f3_vs_word_initial: 'lower_f3_129_86_hz_p_0_0174',
+      crosby_2021_auditory_place: '6_of_275_retroflex',
+      crosby_seo_2025_normalized_cog_vs_monosyllabic_word_final: 'not_significant_minus_19_87_hz_p_0_719',
+      interpretation: 'measure_dependent_not_categorical'
+    }
   });
 
   const postAlveolar = extended('달자');
@@ -453,7 +459,8 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   const geminateVariant = geminate.variants.find(item => item.layer === 'narrow' && item.ipa === 'oɭ.lin');
   assert.ok(geminateVariant);
   assert.equal(geminateVariant.source_conditioning.prosodic_environment, 'geminate');
-  assert.equal(geminateVariant.source_conditioning.study_effects.prosody, 'not_significant_vs_monosyllabic_word_final');
+  assert.equal(geminateVariant.source_conditioning.study_effects.prosody, 'mixed_measure_specific_evidence');
+  assert.equal(geminateVariant.source_conditioning.geminate_evidence.crosby_2021_auditory_place, '6_of_275_retroflex');
   assert.equal(geminateVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
 
 });
