@@ -137,7 +137,7 @@ function codaLateralSourceConditioning(parsed, nextParsed, {
     : followingConsonantPlace === 'post_alveolar' ? 'not_significant_vs_alveolar_reference'
       : followingConsonantPlace === 'alveolar' ? 'alveolar_reference'
         : followingConsonantPlace === 'none' ? 'not_modeled_word_final' : 'unknown';
-  return {
+  const result = {
     preceding_vowel_class: precedingVowelClass,
     following_consonant_place: followingConsonantPlace,
     word_position: wordPosition,
