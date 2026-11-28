@@ -143,7 +143,8 @@ function codaLateralSourceConditioning(parsed, nextParsed, {
     study_effects: {
       preceding_vowel: precedingVowelEffect,
       following_place: followingPlaceEffect,
-      prosody: geminate ? 'not_significant_vs_monosyllabic_word_final' : wordLengthEffect
+      prosody: geminate ? 'not_significant_vs_monosyllabic_word_final' : wordLengthEffect,
+      pause: 'not_observable_from_orthography'
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   };
