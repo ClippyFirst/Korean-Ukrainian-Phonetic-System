@@ -493,3 +493,9 @@ def test_narrow_oe_has_diphthong_and_medial_h_interaction_candidates():
     assert combined["syllable_indices"] == [1]
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v25"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 25
+
+
+def test_lexical_vowel_length_errors_do_not_create_a_grapheme_wide_automatic_rule():
+    result = realize_syllables(parse_syllables("건물"), level="narrow")
+    assert "ː" not in result["ipa"]
+    assert all("ɘː" not in item["ipa"] for item in result["variants"])
