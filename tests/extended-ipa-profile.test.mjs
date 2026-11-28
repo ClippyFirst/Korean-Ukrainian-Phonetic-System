@@ -531,3 +531,20 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
   assert.ok(!liquid.variants.some(item => item.layer === 'narrow'
     && item.evidence_status?.startsWith('source-supported-postsonorant-h-')));
 });
+
+
+test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => {
+  const result = extended('무늬');
+  assert.equal(result.layers.narrow.ipa, 'mu.ni');
+  assert.equal(result.layers.narrow.profile_version, 22);
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v22');
+  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'mu.ɲi');
+  assert.ok(candidate);
+  assert.equal(candidate.selected, false);
+  assert.equal(candidate.evidence_status, 'source-supported-nui-palatalization-candidate-only');
+  assert.equal(candidate.source_conditioning.word_position, 'non_word_initial');
+  assert.ok(candidate.evidence_refs.includes('https://doi.org/10.17959/sppm.2014.20.2.229'));
+  assert.equal(extended('늬').variants.some(item => item.layer === 'narrow' && item.ipa === 'ɲi'), false);
+  assert.equal(extended('니').variants.some(item => item.layer === 'narrow' && item.ipa === 'ɲi'), false);
+  assert.equal(extended('무 늬').variants.some(item => item.layer === 'narrow' && item.ipa === 'mu.ɲi'), false);
+});

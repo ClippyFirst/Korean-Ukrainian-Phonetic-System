@@ -70,6 +70,94 @@ export function scoreLayer(rows, engine, layer, datasetName) {
 }
 
 
+const IPA_AFFRICATE_SEGMENTS = ['tɕ', 'dʑ', 'tʃ', 'dʒ', 'ts', 'dz', 'pf', 'bv', 'kx', 'ɡɣ'];
+const IPA_SEGMENT_MODIFIERS = new Set('ʰʲʷːˑ˞ʼ̩̃');
+
+export function tokenizeIpaSegments(value) {
+  const tieFree = String(value ?? '').normalize('NFD').replace(/g/gu, 'ɡ')
+    .replaceAll(String.fromCharCode(0x0361), '').replaceAll(String.fromCharCode(0x035c), '');
+  const text = [...tieFree].filter(char => !/\\s/u.test(char) && char !== '.').join('');
+  const segments = [];
+  let index = 0;
+  while (index < text.length) {
+    if (/\\p{M}/u.test(text[index])) {
+      if (segments.length) segments[segments.length - 1] += text[index];
+      index += 1;
+      continue;
+    }
+    const affricate = IPA_AFFRICATE_SEGMENTS.find(item => text.startsWith(item, index));
+    let segment;
+    if (affricate) {
+      segment = affricate;
+      index += affricate.length;
+    } else {
+      segment = text[index];
+      index += 1;
+    }
+    while (index < text.length && (/\\p{M}/u.test(text[index]) || IPA_SEGMENT_MODIFIERS.has(text[index]))) {
+      segment += text[index];
+      index += 1;
+    }
+    segments.push(segment);
+  }
+  return segments;
+}
+
+export function alignIpaSegments(predicted, reference) {
+  const left = Array.isArray(predicted) ? predicted : tokenizeIpaSegments(predicted);
+  const right = Array.isArray(reference) ? reference : tokenizeIpaSegments(reference);
+  const dp = Array.from({ length: left.length + 1 }, () => Array(right.length + 1).fill(0));
+  for (let i = 0; i <= left.length; i += 1) dp[i][0] = i;
+  for (let j = 0; j <= right.length; j += 1) dp[0][j] = j;
+  for (let i = 1; i <= left.length; i += 1) {
+    for (let j = 1; j <= right.length; j += 1) {
+      dp[i][j] = Math.min(
+        dp[i - 1][j - 1] + (left[i - 1] === right[j - 1] ? 0 : 1),
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1
+      );
+    }
+  }
+  const operations = [];
+  let i = left.length, j = right.length;
+  while (i || j) {
+    if (i && j && left[i - 1] === right[j - 1] && dp[i][j] === dp[i - 1][j - 1]) {
+      operations.push({ type: 'equal', predicted: left[i - 1], reference: right[j - 1] });
+      i -= 1; j -= 1;
+    } else if (i && j && dp[i][j] === dp[i - 1][j - 1] + 1) {
+      operations.push({ type: 'substitution', predicted: left[i - 1], reference: right[j - 1] });
+      i -= 1; j -= 1;
+    } else if (i && dp[i][j] === dp[i - 1][j] + 1) {
+      operations.push({ type: 'deletion', predicted: left[i - 1], reference: null });
+      i -= 1;
+    } else {
+      operations.push({ type: 'insertion', predicted: null, reference: right[j - 1] });
+      j -= 1;
+    }
+  }
+  return operations.reverse();
+}
+
+export function ipaSegmentEditDistance(predicted, reference) {
+  return alignIpaSegments(predicted, reference).filter(item => item.type !== 'equal').length;
+}
+
+export function summarizeCandidateSegmentGain(primaryIpa, candidateIpas, goldVariants) {
+  const gold = (goldVariants ?? []).filter(value => typeof value === 'string' && value.length);
+  if (typeof primaryIpa !== 'string' || !primaryIpa || !gold.length) return null;
+  const primaryDistance = Math.min(...gold.map(value => ipaSegmentEditDistance(primaryIpa, value)));
+  const candidateDistances = (candidateIpas ?? [])
+    .filter(value => typeof value === 'string' && value.length)
+    .flatMap(value => gold.map(reference => ipaSegmentEditDistance(value, reference)));
+  const bestCandidateDistance = Math.min(primaryDistance, ...candidateDistances);
+  return {
+    primary_segment_distance: primaryDistance,
+    best_candidate_segment_distance: bestCandidateDistance,
+    error_reduction: primaryDistance - bestCandidateDistance,
+    improved: bestCandidateDistance < primaryDistance
+  };
+}
+
 export function summarizeNarrowVariants(rows, engine) {
   let eligibleTokens = 0;
   let tokensWithVariants = 0;
@@ -87,6 +175,11 @@ export function summarizeNarrowVariants(rows, engine) {
   const variantsBySourceConditioning = new Map();
   const oracleRescuedBySourceConditioning = new Map();
   const examples = [];
+  let primarySegmentErrorUnits = 0;
+  let bestCandidateSegmentErrorUnits = 0;
+  let candidateSegmentImprovedTokens = 0;
+  const candidateSegmentImprovedTokenTypes = new Set();
+  const candidateSegmentImprovementByEnvironment = new Map();
   for (const row of rows) {
     for (const token of row.tokens ?? []) {
       const canonical = token.canonical;
@@ -111,6 +204,33 @@ export function summarizeNarrowVariants(rows, engine) {
       }
       const variants = (Array.isArray(extended.variants) ? extended.variants : [])
         .filter(variant => variant.layer === 'narrow');
+      const segmentGain = summarizeCandidateSegmentGain(
+        primaryNormalized, variants.map(variant => normalizeIpa(variant.ipa)), goldVariants
+      );
+      if (segmentGain) {
+        primarySegmentErrorUnits += segmentGain.primary_segment_distance;
+        bestCandidateSegmentErrorUnits += segmentGain.best_candidate_segment_distance;
+        if (segmentGain.improved) {
+          candidateSegmentImprovedTokens += 1;
+          candidateSegmentImprovedTokenTypes.add(canonical);
+        }
+        const environmentGains = new Map();
+        for (const variant of variants) {
+          const gain = summarizeCandidateSegmentGain(primaryNormalized, [normalizeIpa(variant.ipa)], goldVariants);
+          if (!gain?.improved) continue;
+          const environment = variant.environment || 'unspecified';
+          environmentGains.set(environment, Math.max(environmentGains.get(environment) ?? 0, gain.error_reduction));
+        }
+        for (const [environment, reduction] of environmentGains) {
+          if (!candidateSegmentImprovementByEnvironment.has(environment)) {
+            candidateSegmentImprovementByEnvironment.set(environment, { occurrence_count: 0, token_types: new Set(), error_reduction: 0 });
+          }
+          const item = candidateSegmentImprovementByEnvironment.get(environment);
+          item.occurrence_count += 1;
+          item.token_types.add(canonical);
+          item.error_reduction += reduction;
+        }
+      }
       const oracleMatches = variants.filter(variant => goldVariants.includes(normalizeIpa(variant.ipa)));
       const oracleMatch = oracleMatches[0];
       if (primaryNormalized && goldVariants.length && (primaryExact || oracleMatch)) {
@@ -229,6 +349,18 @@ export function summarizeNarrowVariants(rows, engine) {
       }))
       .sort((a, b) => b.occurrence_count - a.occurrence_count
         || JSON.stringify(a.source_conditioning).localeCompare(JSON.stringify(b.source_conditioning))),
+    candidate_segment_diagnostics: {
+      interpretation: 'Offline oracle-style partial diagnostic: an unselected candidate reduces IPA-segment edit distance to at least one corpus reference variant. It is not accuracy and does not select a runtime candidate.',
+      primary_segment_error_units: primarySegmentErrorUnits,
+      best_candidate_segment_error_units: bestCandidateSegmentErrorUnits,
+      candidate_segment_error_reduction: primarySegmentErrorUnits - bestCandidateSegmentErrorUnits,
+      candidate_segment_improved_tokens: candidateSegmentImprovedTokens,
+      candidate_segment_improved_unique_token_types: candidateSegmentImprovedTokenTypes.size,
+      improvement_by_environment: [...candidateSegmentImprovementByEnvironment.entries()]
+        .map(([environment, item]) => ({ environment, occurrence_count: item.occurrence_count,
+          unique_token_types: item.token_types.size, segment_error_reduction: item.error_reduction }))
+        .sort((a, b) => b.occurrence_count - a.occurrence_count || a.environment.localeCompare(b.environment))
+    },
     candidate_oracle_rescue_interactions: [...oracleRescuedByInteraction.values()]
       .map(item => ({
         environment: item.environment,
@@ -277,6 +409,45 @@ function alignCodepoints(predicted, reference) {
     }
   }
   return operations.reverse();
+}
+
+function summarizeSegmentErrorPatterns(records) {
+  const counts = { substitutions: {}, insertions: {}, deletions: {} };
+  const tokenTypes = { substitutions: {}, insertions: {}, deletions: {} };
+  const examples = { substitutions: {}, insertions: {}, deletions: {} };
+  let scoredTokens = 0;
+  const keyFor = item => item.type === 'substitution'
+    ? item.predicted + ' → ' + item.reference
+    : item.type === 'insertion' ? '∅ → ' + item.reference : item.predicted + ' → ∅';
+  for (const record of records ?? []) {
+    if (typeof record.normalized_predicted !== 'string' || typeof record.closest_normalized_gold !== 'string') continue;
+    scoredTokens += 1;
+    const operations = alignIpaSegments(record.normalized_predicted, record.closest_normalized_gold);
+    for (const item of operations.filter(value => value.type !== 'equal')) {
+      const group = item.type === 'substitution' ? 'substitutions' : item.type === 'insertion' ? 'insertions' : 'deletions';
+      const key = keyFor(item);
+      counts[group][key] = (counts[group][key] ?? 0) + 1;
+      if (!tokenTypes[group][key]) tokenTypes[group][key] = new Set();
+      if (typeof record.token === 'string' && record.token) tokenTypes[group][key].add(record.token);
+      if (!examples[group][key]) examples[group][key] = [];
+      if (examples[group][key].length < 4) examples[group][key].push({ token: record.token, predicted: record.predicted, reference: record.gold });
+    }
+  }
+  const top = group => Object.entries(counts[group])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 25)
+    .map(([edit, count]) => ({ edit, count, unique_token_types: tokenTypes[group][edit]?.size ?? 0, examples: examples[group][edit] }));
+  return {
+    interpretation: 'IPA segment-token alignment. Affricates use longest-match tokens; aspiration, fortis, length and other retained modifiers stay attached to their segment. Prefer these phone-level patterns over the legacy Unicode-codepoint diagnostic.',
+    tokenizer: 'NFD; tie bars and syllable separators removed; longest-match affricates; combining and selected modifier marks attached to the base segment',
+    scored_tokens: scoredTokens,
+    substitution_count: Object.values(counts.substitutions).reduce((sum, value) => sum + value, 0),
+    insertion_count: Object.values(counts.insertions).reduce((sum, value) => sum + value, 0),
+    deletion_count: Object.values(counts.deletions).reduce((sum, value) => sum + value, 0),
+    top_substitutions: top('substitutions'),
+    top_insertions: top('insertions'),
+    top_deletions: top('deletions')
+  };
 }
 
 export function summarizeNarrowErrorPatterns(records) {
@@ -353,7 +524,7 @@ export function summarizeNarrowErrorPatterns(records) {
       || (a.signature || a.edits.join(' + ')).localeCompare(b.signature || b.edits.join(' + ')))
     .slice(0, 25);
   return {
-    interpretation: 'Unicode-codepoint Levenshtein diagnostics over normalized strings. Counts are occurrence-weighted; unique token-type counts expose repeated lexical items. Co-occurrences are within one token occurrence and are diagnostic symbol patterns, not phonological-feature judgments or narrow-IPA accuracy.',
+    interpretation: 'Legacy Unicode-codepoint Levenshtein diagnostics over normalized strings. Counts are occurrence-weighted; unique token-type counts expose repeated lexical items. These symbol edits can misalign diacritics and affricates; use segment_level for phone-level error analysis.',
     scored_tokens: scoredTokens,
     unique_scored_token_types: scoredTokenTypes.size,
     tokens_with_errors: tokensWithErrors,
@@ -365,7 +536,8 @@ export function summarizeNarrowErrorPatterns(records) {
     top_insertions: top('insertions'),
     top_deletions: top('deletions'),
     top_cooccurring_error_pairs: ranked(cooccurringPairs),
-    top_error_signatures: ranked(errorSignatures)
+    top_error_signatures: ranked(errorSignatures),
+    segment_level: summarizeSegmentErrorPatterns(records)
   };
 }
 

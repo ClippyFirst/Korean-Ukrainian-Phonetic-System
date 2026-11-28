@@ -15,6 +15,10 @@ const EVIDENCE = {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
     status: 'secondary-description-candidate-only'
   },
+  'narrow-noninitial-nui-palatalization-candidate': {
+    refs: ['https://doi.org/10.17959/sppm.2014.20.2.229'],
+    status: 'source-supported-nui-palatalization-candidate-only'
+  },
   'narrow-coda-stop-release-candidate': {
     refs: ['https://doi.org/10.1017/S0025100300004758', 'https://doi.org/10.1006/JPHO.1996.0016', 'https://doi.org/10.13064/ksss.2026.18.1.021'],
     status: 'source-scoped-release-variation-candidate-only'
@@ -527,6 +531,19 @@ if (currentSourceParsed?.onset === 'ㅎ'
             environment: 'same-word coda ㄴ/ㄹ + onset ㄹ after R006 liquid assimilation, before /i,j/; composed [ʎ.ʎ] candidate' });
         }
       }
+      if (currentSourceParsed?.onset === 'ㄴ' && currentSourceParsed?.vowel === 'ㅢ'
+          && previousSourceParsed && !boundarySincePrevious && derived.ipa.startsWith('ni')) {
+        narrowVariantSites.push({
+          ipaStart, sourceSpan: span, from: 'n', to: 'ɲ',
+          evidence: 'narrow-noninitial-nui-palatalization-candidate',
+          environment: 'same-word non-word-initial onset ㄴ + ㅢ (늬), after /ɨy/→[i] monophthongization',
+          sourceConditioning: {
+            word_position: 'non_word_initial', nucleus: 'ㅢ',
+            preceding_syllable_same_word: true,
+            morphological_boundary: 'not_inferred', speaker_dialect: 'unknown'
+          }
+        });
+      }
       if (previousCodaNPosition !== null && ['ㅈ','ㅉ','ㅊ'].includes(currentParsed?.onset)) {
         const sourceSpan = trace.at(-1)?.source_span ?? span;
         narrowVariantSites.push({
@@ -611,7 +628,9 @@ if (currentSourceParsed?.onset === 'ㅎ'
         evidence_status: evidence.status,
         evidence_refs: evidence.refs,
         environment: site.environment,
-        uncertainty: site.evidence === 'narrow-postsonorant-h-voicing-candidate'
+        uncertainty: site.evidence === 'narrow-noninitial-nui-palatalization-candidate'
+          ? 'Choi & Oh (2014) report [ɲi] for non-word-initial 늬 /nɨy/ after monophthongization in two production experiments. The candidate is restricted to ㄴ+ㅢ in non-word-initial position; no audio/speaker metadata is available for this token, so it remains unselected.'
+          : site.evidence === 'narrow-postsonorant-h-voicing-candidate'
           ? 'Kang & Lee (2019) report variable post-sonorant /h/ voicing/weakening in a small Seoul/Gwangju reading sample; Oh (2008) describes non-stem-final /h/ as more vowel-like or lenited next to sonorants. [ɦ] is an optional IPA approximation, not a token-level acoustic adjudication. Dialect, morphology, accentual-phrase position and speech rate are unknown.'
           : site.evidence === 'narrow-postsonorant-palatalized-h-voicing-hypothesis'
             ? 'This composes the source-described palatal [ç] allophone with variable post-sonorant voicing. The cited sources do not directly adjudicate [ʝ] in this exact environment; candidate only.'
@@ -678,8 +697,8 @@ if (currentSourceParsed?.onset === 'ㅎ'
       },
       narrow: {
         ipa: narrowIpa,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v21',
-        profile_version: 21,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v22',
+        profile_version: 22,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',

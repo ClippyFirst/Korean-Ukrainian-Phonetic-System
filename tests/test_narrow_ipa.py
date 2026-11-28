@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v21"
-    assert narrow["ipa_profile_version"] == 21
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v22"
+    assert narrow["ipa_profile_version"] == 22
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -427,3 +427,16 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
                    for item in liquid["variants"])
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v21"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 21
+
+
+def test_noninitial_nui_has_a_source_supported_palatalized_candidate_only():
+    result = _ipa("무늬", "narrow")
+    assert result["ipa"] == "mu.ni"
+    candidate = next(item for item in result["variants"] if item["ipa"] == "mu.ɲi")
+    assert candidate["selected"] is False
+    assert candidate["evidence_status"] == "source-supported-nui-palatalization-candidate-only"
+    assert "non-word-initial" in candidate["environment"]
+    assert any("10.17959/sppm.2014.20.2.229" in ref for ref in candidate["evidence_refs"])
+    assert candidate["source_conditioning"]["word_position"] == "non_word_initial"
+    assert not any(item["ipa"] == "ɲi" for item in _ipa("늬", "narrow")["variants"])
+    assert not any(item["ipa"] == "ɲi" for item in _ipa("니", "narrow")["variants"])
