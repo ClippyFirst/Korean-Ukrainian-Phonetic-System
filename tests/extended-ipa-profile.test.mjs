@@ -310,7 +310,19 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
   assert.ok(retained);
   assert.equal(retained.selected, false);
 
+  const retroflexRetained = result.variants.find(item =>
+    item.layer === 'narrow' && item.ipa === 'maɭ.ɦa' &&
+    item.evidence_status === 'source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only'
+  );
+  assert.ok(retroflexRetained);
+  assert.equal(retroflexRetained.selected, false);
+
   const palatalH = extended('말히');
+  assert.ok(palatalH.variants.some(item =>
+    item.layer === 'narrow' && item.ipa === 'maɭ.ʝi' &&
+    item.evidence_status === 'source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only' &&
+    !item.selected
+  ));
   assert.ok(palatalH.variants.some(item =>
     item.layer === 'narrow' && item.ipa === 'maɾ.ʝi' &&
     item.evidence_status === 'source-scoped-h-lenition-liquid-retained-candidate-only' &&
