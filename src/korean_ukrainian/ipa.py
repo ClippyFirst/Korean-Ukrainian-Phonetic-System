@@ -635,6 +635,23 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 "selected":False,
             })
             previous=source_items[i-1] if i>0 else None
+            if (source_syllable.onset=="ㅎ"
+                    and (i==0 or previous is None or previous.boundary_after=="word")):
+                initial_h=onset_ipa(source_syllable,i,items,phonemic=False,level="narrow")
+                if initial_h and rendered[i].startswith(initial_h[0]):
+                    initial_rounded=list(rendered)
+                    initial_rounded[i]="ɸ"+rendered[i][len(initial_h[0]):].replace("ø","we",1)
+                    variants.append({
+                        "layer":"narrow", "syllable_indices":[i],
+                        "ipa":render_syllable_sequence(items,initial_rounded),
+                        "note":("Chung (2007, ch. 2 §4) describes word-initial /h/ as [h~ɸ] before rounded vowels; Oh (2012) gives ㅚ [ø]/[we]. Their composition yields an optional [ɸwe] candidate for word-initial 회-, not a categorical rule. " + "https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf " + oe_ref),
+                        "vowels":["word-initial ㅎ [ɸ] + ㅚ [we]"],
+                        "evidence_status":"source-scoped-word-initial-h-oe-interaction-hypothesis-only",
+                        "evidence_refs":["https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf",oe_ref,modern_oe_ref],
+                        "environment":"word-initial onset ㅎ + ㅚ; composed [ɸwe] candidate",
+                        "uncertainty":"The [h~ɸ] rounded-vowel allophone and ㅚ [ø]/[we] alternatives are separately described; the exact [ɸwe] sequence and its speaker/dialect distribution are not directly adjudicated. Candidate remains unselected.",
+                        "selected":False,
+                    })
             if (source_syllable.onset=="ㅎ" and previous is not None
                     and previous.boundary_after!="word"
                     and previous.coda in {"","ㄴ","ㄹ","ㅁ","ㅇ"}):
