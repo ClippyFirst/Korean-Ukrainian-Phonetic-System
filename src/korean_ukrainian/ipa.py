@@ -512,7 +512,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 "evidence_refs":h_sonorant_refs,
                 "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative",
                 "source_conditioning":source_conditioning,
-                "uncertainty":"The IPA omission does not encode possible breathiness or shortening of the preceding sonorant. Deletion likelihood also depends on speech rate and Accentual Phrase position, which text-only input cannot supply; candidate remains unselected.",
+                "uncertainty":"The preceding sonorant may remain shortened and/or breathy even when /h/ is not acoustically manifested; the IPA omission does not encode that residual effect. Deletion likelihood also depends on speech rate and Accentual Phrase position, which text-only input cannot supply; candidate remains unselected.",
                 "selected":False,
             })
 
