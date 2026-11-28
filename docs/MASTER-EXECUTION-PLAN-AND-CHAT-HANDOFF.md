@@ -3198,7 +3198,12 @@ The earlier statement that workflow 46189174139 was still running is superseded:
 - **Browser:** 1,524/1,524 tests PASS; includes ㅚ [we]/[βwe] parity and the guard that 건물 does not receive inferred [ɘː].
 - **Build/release gates:** source redistribution rights gate, public-page build and generated-page verification PASS. Official NIKL live inventory remains metadata-only/skipped.
 - **Supporting diagnostics:** runs 46196720796 (native-vs-g2pk), 46196720857 (external UGTPHON), 46196720752 (morphology consensus) and 46196720723 (test-case register extraction) PASS.
-- **Benchmark state:** v25 multi-engine run 46197072152 is pending with no jobs assigned yet; v24 baseline run 46194629677 is still running its pinned multi-engine comparison. No current v25 benchmark score/uplift is claimed. Run 46196901048 was cancelled before execution and is not evidence.
+- **Benchmark state:** v25 multi-engine run latest PR #518 multi-engine run (pending; check current PR checks; cancelled attempts are not evidence) is pending with no jobs assigned yet; v24 baseline run 46194629677 is still running its pinned multi-engine comparison. No current v25 benchmark score/uplift is claimed. Run 46196901048 was cancelled before execution and is not evidence.
 - **Artifact provenance:** word-level examples used to reinterpret [ø]→[e] came from artifact 15278869634 / run 46185200181 on earlier commit fce651269c1c641b5a046a1b82132245b7a7984e. That artifact predates v24 and is used only to inspect reference strings and error contexts, not to claim current v24/v25 accuracy.
 - **Current branch/PR:** PR #518 is open, draft and mergeable; it is stacked on PR #517, which remains open/draft and unchanged. PR #518 head is the verified code head above; this handoff update is documentation-only and creates a new docs head.
 - **Disposition:** v25 implementation and System Verify are verified; paired benchmark remains pending. Project remains research-ready, not release-ready, because benchmark gold layers are not independently adjudicated and several phonetic variants remain speaker-dependent.
+
+
+## Benchmark queue correction — 2026-11-29
+
+The v25 multi-engine run previously recorded as 46197072152 was cancelled during subsequent PR-head updates. The current v25 benchmark run is pending; consult the live PR #518 check list for its current run ID. The v24 baseline comparison 46194629677 is still in progress at its multi-engine comparison step. No cancelled run or earlier non-v24 artifact is used as v25 benchmark evidence.
