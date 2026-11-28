@@ -1038,6 +1038,11 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - **Clean wheel:** DONE_VERIFIED; v25 profile metadata and ㅚ candidates passed.
 - **Browser/build:** DONE_VERIFIED; 1,524/1,524 tests passed, including Python/browser parity, [we]/[βwe] candidates and no-inferred-length guard. Production build and generated pages passed.
 - **Source rights:** DONE_VERIFIED for the new citation-only records S060/S061; official NIKL live inventory was skipped and is not claimed.
-- **Benchmark:** TODO. Run 46197072152 is pending; baseline v24 run 46194629677 remains in progress. No accuracy gain or regression claim until the paired artifact is inspected.
+- **Benchmark:** TODO. Run latest PR #518 multi-engine run (pending; check current PR checks; cancelled attempts are not evidence) is pending; baseline v24 run 46194629677 remains in progress. No accuracy gain or regression claim until the paired artifact is inspected.
 - **Research boundary:** automatic promotion of [ɭ], [ʎ], [ɲ], [ɦ]/[β] and lexical [ɘː] remains evidence-limited; benchmark references are not independently adjudicated Narrow gold.
 - **Release disposition:** research-ready, not release-ready.
+
+
+## Benchmark queue correction — 2026-11-29
+
+The previously listed v25 multi-engine run 46197072152 was cancelled during PR-head updates. The current PR #518 multi-engine run is pending; check the live PR checks for the active run ID. The v24 baseline run 46194629677 remains in progress. No benchmark uplift is accepted until a completed artifact is inspected.
