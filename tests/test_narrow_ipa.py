@@ -390,7 +390,7 @@ def test_word_medial_h_before_rounded_vowel_or_glide_exposes_optional_beta_candi
 def test_coda_l_plus_h_before_rounded_vowel_has_composed_tap_beta_candidate():
     result = _ipa("결혼", "narrow")
     candidates = [item for item in result["variants"]
-                  if item["evidence_status"] == "source-scoped-rounded-h-lateral-interaction-candidate-only"]]
+                  if item["evidence_status"] == "source-scoped-rounded-h-lateral-interaction-candidate-only"]
     assert candidates
     assert any("ɾ.β" in item["ipa"] for item in candidates)
 
