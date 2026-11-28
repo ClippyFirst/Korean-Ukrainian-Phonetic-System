@@ -95,20 +95,29 @@ def _coda_lateral_source_conditioning(
     else:
         following_place_effect="unknown"
 
-    return {
+    geminate=pre_consonantal and index+1<len(items) and items[index+1].onset=="ㄹ"
+    result={
         "preceding_vowel_class":preceding_vowel_class,
         "following_consonant_place":following_consonant_place,
         "word_position":word_position,
-        "prosodic_environment":"geminate" if pre_consonantal and index+1<len(items) and items[index+1].onset=="ㄹ" else word_position,
+        "prosodic_environment":"geminate" if geminate else word_position,
         "segmental_context":"pre_h" if pre_h else "preconsonantal" if pre_consonantal else "word_final",
         "study_effects":{
             "preceding_vowel":preceding_vowel_effect,
             "following_place":following_place_effect,
-            "prosody":("not_significant_vs_monosyllabic_word_final" if pre_consonantal and index+1<len(items) and items[index+1].onset=="ㄹ" else word_length_effect),
+            "prosody":"mixed_measure_specific_evidence" if geminate else word_length_effect,
             "pause":"not_observable_from_orthography",
         },
         "interpretation":"gradient_group_effects_not_token_prediction",
     }
+    if geminate:
+        result["geminate_evidence"]={
+            "crosby_2021_f3_vs_word_initial":"lower_f3_129_86_hz_p_0_0174",
+            "crosby_2021_auditory_place":"6_of_275_retroflex",
+            "crosby_seo_2025_normalized_cog_vs_monosyllabic_word_final":"not_significant_minus_19_87_hz_p_0_719",
+            "interpretation":"measure_dependent_not_categorical",
+        }
+    return result
 
 
 def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="broad")->list[str]:
@@ -411,7 +420,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     variants.append({
                         "layer":"narrow", "syllable_indices":[i],
                         "ipa":render_syllable_sequence(items,alternate),
-                        "note":("Optional sociophonetic [ɭ] coda variant. Crosby & Dalola (2021) report descriptive retroflex rates of 6.8% preconsonantally, 11.7% before /h/, and 51.7% before pauses among place-classified laterals; their model reports ORs 54.839 for pre-pausal, 3.204 for preconsonantal, and 6.972 for pre-/h/ contexts. Pause adjacency is not recoverable from isolated orthography. Crosby (2024) finds sociolinguistic conditioning, especially word-finally and before /h/. Crosby & Seo (2025; 30 speakers, 1,624 modeled coda tokens) model preceding /a, ʌ, o, u, ɯ/ as back and /ɛ, i/ as front; back vowels and following labial/velar/glottal consonants predict lower CoG than front vowels and alveolar consonants, while polysyllabic word-medial/final contexts predict higher CoG than monosyllabic word-final. Post-alveolar place and geminate status are not significant in the final CoG models. These are gradient population-level tendencies, not categorical [ɭ] rules or token probabilities. " + crosby_ref + " " + socioling_ref + " " + crosby_2025_ref),
+                        "note":("Optional sociophonetic [ɭ] coda variant. Crosby & Dalola (2021) report descriptive retroflex rates of 6.8% preconsonantally, 11.7% before /h/, and 51.7% before pauses among place-classified laterals; their model reports ORs 54.839 for pre-pausal, 3.204 for preconsonantal, and 6.972 for pre-/h/ contexts. Pause adjacency is not recoverable from isolated orthography. Crosby (2024) finds sociolinguistic conditioning, especially word-finally and before /h/. Crosby & Seo (2025; 30 speakers, 1,624 modeled coda tokens) model preceding /a, ʌ, o, u, ɯ/ as back and /ɛ, i/ as front; back vowels and following labial/velar/glottal consonants predict lower CoG than front vowels and alveolar consonants, while polysyllabic word-medial/final contexts predict higher CoG than monosyllabic word-final. Post-alveolar place is not significant in the final CoG model. Geminate evidence is measure-dependent: Crosby & Dalola (2021) found lower F3 in geminates (-129.86 Hz, p=.0174) but only 6/275 auditory-classified geminate laterals were retroflex; Crosby & Seo (2025) found no significant normalized-CoG geminate effect (-19.87 Hz, p=.719). These are gradient population-level tendencies, not categorical [ɭ] rules or token probabilities. " + crosby_ref + " " + socioling_ref + " " + crosby_2025_ref),
                         "vowels":["coda ㄹ [ɭ]"], "evidence_status":"speaker-conditioned-sociophonetic-variant-only",
                         "evidence_refs":[crosby_ref,socioling_ref,crosby_2025_ref], "environment":environment,
                         "source_conditioning":source_conditioning,
