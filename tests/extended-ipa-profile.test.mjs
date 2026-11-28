@@ -417,6 +417,7 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
       const candidate = byIpa.get(ipa);
       assert.ok(candidate, ipa);
       assert.equal(candidate.selected, false);
+      assert.deepEqual(candidate.source_span, { start: 0, end: 2 });
       assert.equal(candidate.evidence_status, status);
       assert.deepEqual(candidate.source_conditioning, {
         preceding_sonorant_place: nasalPlace,
