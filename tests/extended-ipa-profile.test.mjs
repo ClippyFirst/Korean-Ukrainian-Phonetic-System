@@ -353,8 +353,8 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
 test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
   const preH = extended('말하');
   assert.equal(preH.layers.narrow.ipa, 'mal.ha');
-  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v20');
-  assert.equal(preH.layers.narrow.profile_version, 20);
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v21');
+  assert.equal(preH.layers.narrow.profile_version, 21);
   const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
@@ -394,4 +394,52 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     word_position: 'polysyllabic_word_final',
     contextual_support: 'less_supported_in_published_samples'
   });
+});
+
+
+
+test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', () => {
+  const cases = [
+    ['신혼', 'ɕʰin.hon', 'ɕʰin.ɦon', 'ɕʰin.on', 'alveolar_nasal', 'vowel'],
+    ['감히', 'kam.çi', 'kam.ʝi', 'kam.i', 'bilabial_nasal', 'vowel'],
+    ['연휴', 'jʌn.çju', 'jʌn.ʝju', 'jʌn.ju', 'alveolar_nasal', 'glide']
+  ];
+  for (const [word, primary, voicedIpa, deletedIpa, nasalPlace, following] of cases) {
+    const result = extended(word);
+    assert.equal(result.layers.narrow.ipa, primary);
+    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v21');
+    assert.equal(result.layers.narrow.profile_version, 21);
+    const byIpa = new Map(result.variants.filter(item => item.layer === 'narrow').map(item => [item.ipa, item]));
+    for (const [ipa, status] of [
+      [voicedIpa, 'source-supported-postsonorant-h-voicing-candidate-only'],
+      [deletedIpa, 'source-supported-postsonorant-h-deletion-candidate-only']
+    ]) {
+      const candidate = byIpa.get(ipa);
+      assert.ok(candidate, ipa);
+      assert.equal(candidate.selected, false);
+      assert.deepEqual(candidate.source_span, { start: 0, end: 2 });
+      assert.equal(candidate.evidence_status, status);
+      assert.deepEqual(candidate.source_conditioning, {
+        preceding_sonorant_place: nasalPlace,
+        following_segment_class: following,
+        word_position: 'same_word_medial',
+        dialect: 'unknown',
+        morphological_status: 'not_inferred',
+        accentual_phrase_position: 'unknown',
+        speech_rate: 'unknown'
+      });
+      assert.ok(candidate.evidence_refs.some(ref => ref.includes('10.17290/jlsk.2019..84.175')));
+      if (status === 'source-supported-postsonorant-h-voicing-candidate-only') {
+        assert.ok(candidate.evidence_refs.some(ref => ref.includes('2008/KoreaUniv/pdf2/1324541') || ref.includes('2008/KoreaUniv/pdf2/20081110155125841236.pdf')));
+      } else {
+        assert.ok(candidate.evidence_refs.some(ref => ref.includes('ART001189495')));
+        assert.ok(candidate.evidence_refs.some(ref => ref.includes('10.17959/sppm.2014.20.3.357')));
+      }
+    }
+  }
+
+  const liquid = extended('말하');
+  assert.equal(liquid.layers.narrow.ipa, 'mal.ha');
+  assert.ok(!liquid.variants.some(item => item.layer === 'narrow'
+    && item.evidence_status?.startsWith('source-supported-postsonorant-h-')));
 });

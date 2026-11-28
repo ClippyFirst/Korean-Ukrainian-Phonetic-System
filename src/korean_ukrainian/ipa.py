@@ -394,6 +394,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                         "uncertainty":"The contextual metadata summarizes relative group-level tendencies; it does not identify this speaker, dialect, style or acoustic realization. CoG is continuous and the cited study supplies no categorical [ɭ] threshold. Audio or speaker-conditioned evidence is required; text-only input cannot select this candidate.",
                         "selected":False,
                     })
+
             # The broad baseline marks coda stops unreleased, following Lee
             # (1993), but release is not categorical: Kim & Jongman (1996)
             # observed a brief burst after 83% of word-final stops in their
@@ -456,6 +457,66 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "uncertainty": "The source synthesizes earlier work and does not identify this token's speaker, dialect, age or style. Audio or speaker metadata is required to select a realization.",
                     "selected": False,
                 })
+        # Same-word nasal-coda + onset ㅎ: voiced and segmentally deleted
+        # realizations are attested, but neither can be selected without
+        # speaker/dialect/prosodic evidence. Deletion does not encode residual
+        # breathiness or shortening of the preceding sonorant.
+        cha_sonorant_ref="https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495"
+        oh_h_ref="https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf"
+        kang_lee_h_ref="https://doi.org/10.17290/jlsk.2019..84.175"
+        um_h_ref="https://doi.org/10.17959/sppm.2014.20.3.357"
+        h_voicing_refs=[oh_h_ref,kang_lee_h_ref]
+        h_deletion_refs=[cha_sonorant_ref,oh_h_ref,kang_lee_h_ref,um_h_ref]
+        h_glide_nuclei={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"}
+        nasal_places={"ㅁ":"bilabial_nasal","ㄴ":"alveolar_nasal","ㅇ":"velar_nasal"}
+        for i,syllable in enumerate(items[:-1]):
+            next_syllable=items[i+1]
+            if (syllable.boundary_after=="word" or syllable.coda not in nasal_places
+                    or next_syllable.onset!="ㅎ"):
+                continue
+            h_onset=onset_ipa(next_syllable,i+1,items,phonemic=False,level=level)
+            if not h_onset or h_onset[0] not in {"h","ç"} or not rendered[i+1].startswith(h_onset[0]):
+                continue
+            following_segment_class="glide" if next_syllable.nucleus in h_glide_nuclei else "vowel"
+            source_conditioning={
+                "preceding_sonorant_place":nasal_places[syllable.coda],
+                "following_segment_class":following_segment_class,
+                "word_position":"same_word_medial",
+                "dialect":"unknown",
+                "morphological_status":"not_inferred",
+                "accentual_phrase_position":"unknown",
+                "speech_rate":"unknown",
+            }
+            voiced_h="ʝ" if h_onset[0]=="ç" else "ɦ"
+            alternate=list(rendered)
+            alternate[i+1]=voiced_h+alternate[i+1][len(h_onset[0]):]
+            variants.append({
+                "layer":"narrow", "syllable_indices":[i,i+1],
+                "ipa":render_syllable_sequence(items,alternate),
+                "note":("Kang & Lee (2019) report that /h/ after sonorants may be voiced or deleted in Seoul Korean, with weakening/deletion more frequent in Gwangju (three speakers per dialect; small reading corpus). Oh (2008) describes non-stem-final /h/ as more sonorous adjacent to sonorants. This optional [ɦ]/[ʝ] candidate is not selected without speaker/dialect/audio evidence. " + " ".join(h_voicing_refs)),
+                "vowels":["post-sonorant ㅎ voiced candidate"],
+                "evidence_status":"source-supported-postsonorant-h-voicing-candidate-only",
+                "evidence_refs":h_voicing_refs,
+                "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative",
+                "source_conditioning":source_conditioning,
+                "uncertainty":"The cited work reports variable post-sonorant voicing/weakening, not a universal [ɦ] or [ʝ] rule. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected.",
+                "selected":False,
+            })
+            alternate=list(rendered)
+            alternate[i+1]=alternate[i+1][len(h_onset[0]):]
+            variants.append({
+                "layer":"narrow", "syllable_indices":[i,i+1],
+                "ipa":render_syllable_sequence(items,alternate),
+                "note":("Cha, Jung & Shin (2003; ten Standard Korean speakers) found /h/-deletion conditioned by preceding segment (lateral > nasal > vowel; among nasals /m > n > ŋ/), following vowel > glide, speech rate and Accentual Phrase position. Um (2014) found the preceding sonorant is shorter even when /h/ is not acoustically manifested. This is a segmental deletion candidate, not a claim of complete acoustic absence. " + " ".join(h_deletion_refs)),
+                "vowels":["post-sonorant ㅎ segmental deletion candidate"],
+                "evidence_status":"source-supported-postsonorant-h-deletion-candidate-only",
+                "evidence_refs":h_deletion_refs,
+                "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative",
+                "source_conditioning":source_conditioning,
+                "uncertainty":"The preceding sonorant may remain shortened and/or breathy even when /h/ is not acoustically manifested; the IPA omission does not encode that residual effect. Dialect, morphology, speech rate and Accentual Phrase position are unknown from text; candidate remains unselected.",
+                "selected":False,
+            })
+
         return variants
     if level!="broad":
         return []
@@ -613,12 +674,12 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v20",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v21",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":20 if level=="narrow" else 1,
+        "ipa_profile_version":21 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
@@ -632,8 +693,8 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
     }
     if level=="narrow":
         result["transcription_profile"]={
-            "name":"korean-narrow-contextual-allophones-v20",
-            "scope":["aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","ㅎ is [ç] before selected high-front/glide nuclei and [x] before ㅜ, following the cited Seoul description","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; candidates carry preceding-vowel, following-place and word-length evidence context from Crosby & Dalola (2021), Crosby (2024), and Crosby & Seo (2025); never selected without speaker/dialect/audio evidence","geminate ㄹ before high-front vocoids exposes optional [lʲ] coarticulation candidate; primary [l] remains unchanged and categorical [ʎ] is not inferred (Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","geminate ㄹ before /i,j/ exposes gradient [lʲ], cited [ʎ], and a combined [ɭ.ʎ] interaction hypothesis; the combined form composes two source-described tendencies but is not directly adjudicated and remains unselected"],
+            "name":"korean-narrow-contextual-allophones-v21",
+            "scope":["aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","ㅎ is [ç] before selected high-front/glide nuclei and [x] before ㅜ, following the cited Seoul description","after a same-word nasal coda ㄴ/ㅁ/ㅇ + onset ㅎ, optional unselected [ɦ]/[ʝ] and segmental /h/-deletion candidates are exposed with nasal-place and following-vowel/glide provenance; deletion does not imply acoustic silence because the preceding sonorant may be shortened/breathy (Cha et al. 2003; Oh 2008; Kang & Lee 2019; Um 2014). same-word coda ㄹ + onset ㅎ retains its specialized [ɾ.ɦ]/[ɾ.ʝ], [ɭ.ɦ]/[ɭ.ʝ] and [ɾ] + /h/-deletion interaction candidates; none is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; candidates carry preceding-vowel, following-place and word-length evidence context from Crosby & Dalola (2021), Crosby (2024), and Crosby & Seo (2025); never selected without speaker/dialect/audio evidence","geminate ㄹ before high-front vocoids exposes optional [lʲ] coarticulation candidate; primary [l] remains unchanged and categorical [ʎ] is not inferred (Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","geminate ㄹ before /i,j/ exposes gradient [lʲ], cited [ʎ], and a combined [ɭ.ʎ] interaction hypothesis; the combined form composes two source-described tendencies but is not directly adjudicated and remains unselected"],
             "sources":[
                 "Lee, Hyun Bok (1993), Korean, Illustrations of the IPA: /h/ [ç] before /i,j/ and [x] before /u/; /s/ is classified as fortis in this description: https://doi.org/10.1017/S0025100300004758",
                 "Kang, Hyunsook (2010), Coarticulation effects of Korean sibilant /s/ before a high front segment: https://doi.org/10.17959/sppm.2010.16.1.3",
@@ -643,12 +704,14 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
                 "Ahn (2009), Korean /n/-deletion: phonetic initial strengthening to denasalization; related initial-deletion evidence, not direct support for generalized [ɲ]: https://doi.org/10.17959/sppm.2009.15.1.53",
                 "Lee (1996), Korean Phonetics, summarized in the UCL thesis: https://discovery.ucl.ac.uk/1324541/1/1324541.pdf",
                 "Kang & Lee (2019), The Realizations of /h/ in Seoul and Gwangju Koreans: speaker- and dialect-conditioned weakening/deletion; https://doi.org/10.17290/jlsk.2019..84.175",
-                "Eom (2014), Phonetic realizations of /h/ after a sonorant in Korean: residual effects and non-categorical realization; https://doi.org/10.17959/sppm.2014.20.3.357",
+                "Um (2014), Phonetic realizations of /h/ after a sonorant in Korean: preceding-sonorant shortening even when /h/ is not acoustically manifested; https://doi.org/10.17959/sppm.2014.20.3.357",
+                "Cha, Jung & Shin (2003), A Phonetic and Phonological Study on /h/-realization between Sonorant Sounds; ten Standard Korean speakers and context-conditioned deletion: https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001189495",
+                "Oh (2008), The Phonetics and Phonology of Korean /h/: A Comparative Study of the Jeolla and Seoul Dialects; non-stem-final /h/ lenition/deletion adjacent to sonorants: https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf",
                 "Crosby, Drew & Dalola, Amanda (2021), Phonetic variation in the Korean liquid phoneme; intervocalic [ɾ] is near-categorical and retroflex laterals are position-/pause-conditioned; https://doi.org/10.3765/plsa.v6i1.5002",
                 "Crosby, Drew (2024), A Sociolinguistic Study of the Retroflex Variant of the Korean Liquid Phoneme; coda [ɭ] is more frequent word-finally and before /h/ and varies by dialect, gender, age and style; https://doi.org/10.20405/kl.2024.02.102.63",
                 "Kim-Renaud, Young-Key (2022), Phonology: An Overview, The Cambridge Handbook of Korean Linguistics, pp. 17-56; position-conditioned [wi]/[ɥi] and iterative palatalization in /swi/: https://doi.org/10.1017/9781108292351",
             ],
-            "limitations":["partial profile, not a complete narrow transcription","models word-initial [ç]/[x] and word-medial [ʝ]/[ɣ]/[β]/[ɦ] in cited Seoul contexts; onset [ɭ] remains an unselected conflict variant, coda [ɭ] is exposed only as a speaker-conditioned sociophonetic variant word-finally/preconsonantally/pre-/h/, and geminate [lʲ] only as a gradient high-front coarticulation candidate; post-sonorant /h/ weakening, partial lenition and deletion remain unresolved; [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] are unselected interaction hypotheses, not speaker-independent outputs","the [ɲ] choice before /j/-initial nuclei is a research-profile generalization; do not treat it as universal speaker-independent output","does not force palatalization of tense /s͈/ because the available literature reports variation and disagreement","released coda [p,t,k] alternatives are word-final and unselected; Kim & Jongman (1996) observed bursts after 83% of stops in a four-speaker sample, while Cha (2026) did not quantify burst frequency; do not infer release from spelling","ㅟ [wi]/[ɥi] and ㅅ+ㅟ palatalization candidates are source-scoped and unselected; the chapter synthesizes prior research and does not identify a particular speaker or token; do not treat one realization as universal","the geminate [ɭ.ʎ] candidate composes separate coda-retroflex and pre-/i,j/ palatal-lateral descriptions; no source directly adjudicates the combined sequence","research-only profile; do not treat as approved Ukrainian target input without target-inventory review"],
+            "limitations":["partial profile, not a complete narrow transcription","models word-initial [ç]/[x] and word-medial [ʝ]/[ɣ]/[β]/[ɦ] in cited Seoul contexts; onset [ɭ] remains an unselected conflict variant, coda [ɭ] is exposed only as a speaker-conditioned sociophonetic variant word-finally/preconsonantally/pre-/h/, and geminate [lʲ] only as a gradient high-front coarticulation candidate; post-sonorant nasal-coda /h/ now exposes unselected [ɦ]/[ʝ] and segmental-deletion candidates with provenance; the omission candidate does not model residual sonorant breathiness/shortening, and dialect, morphology, speech rate and Accentual Phrase position remain unknown; [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] remain unselected coda-ㄹ interaction hypotheses","the [ɲ] choice before /j/-initial nuclei is a research-profile generalization; do not treat it as universal speaker-independent output","does not force palatalization of tense /s͈/ because the available literature reports variation and disagreement","released coda [p,t,k] alternatives are word-final and unselected; Kim & Jongman (1996) observed bursts after 83% of stops in a four-speaker sample, while Cha (2026) did not quantify burst frequency; do not infer release from spelling","ㅟ [wi]/[ɥi] and ㅅ+ㅟ palatalization candidates are source-scoped and unselected; the chapter synthesizes prior research and does not identify a particular speaker or token; do not treat one realization as universal","the geminate [ɭ.ʎ] candidate composes separate coda-retroflex and pre-/i,j/ palatal-lateral descriptions; no source directly adjudicates the combined sequence","research-only profile; do not treat as approved Ukrainian target input without target-inventory review"],
             "target_compatible":False,
         }
     return result

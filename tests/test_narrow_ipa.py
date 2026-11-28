@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v20"
-    assert narrow["ipa_profile_version"] == 20
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v21"
+    assert narrow["ipa_profile_version"] == 21
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -124,12 +124,19 @@ def test_narrow_seoul_h_and_intervocalic_liquid_tap_are_contextual():
     assert _ipa("하", "narrow")["ipa"] == "ha"
     assert _ipa("가을", "narrow")["ipa"] == "ka.ɯl"
 
-def test_post_sonorant_h_is_not_forced_to_voiced_allophone_without_token_evidence():
+def test_post_sonorant_h_keeps_primary_unvoiced_and_exposes_unselected_candidates():
     result = _ipa("안하", "narrow")
     assert result["ipa"] == "an.ha"
     assert "ɦ" not in result["ipa"]
-    assert any("unresolved" in item.lower()
-               for item in result["transcription_profile"]["limitations"])
+    by_ipa = {item["ipa"]: item for item in result["variants"]}
+    voiced = by_ipa["an.ɦa"]
+    deleted = by_ipa["an.a"]
+    assert voiced["selected"] is False
+    assert deleted["selected"] is False
+    assert voiced["evidence_status"] == "source-supported-postsonorant-h-voicing-candidate-only"
+    assert deleted["evidence_status"] == "source-supported-postsonorant-h-deletion-candidate-only"
+    assert "dialect" in deleted["uncertainty"].lower()
+    assert "accentual phrase" in deleted["uncertainty"].lower()
 
 
 def test_coda_retroflexion_is_exposed_only_as_a_speaker_conditioned_variant():
@@ -297,5 +304,49 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
         "contextual_support": "less_supported_in_published_samples",
     }
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v20"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 20
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v21"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 21
+
+
+
+def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates():
+    cases = (
+        ("신혼", "ɕʰin.hon", "ɕʰin.ɦon", "ɕʰin.on", "alveolar_nasal", "vowel"),
+        ("감히", "kam.çi", "kam.ʝi", "kam.i", "bilabial_nasal", "vowel"),
+        ("연휴", "jʌn.çju", "jʌn.ʝju", "jʌn.ju", "alveolar_nasal", "glide"),
+    )
+    for word, primary, voiced_ipa, deleted_ipa, nasal_place, following in cases:
+        result = realize_syllables(parse_syllables(word), level="narrow")
+        assert result["ipa"] == primary
+        by_ipa = {item["ipa"]: item for item in result["variants"]}
+        voiced = by_ipa[voiced_ipa]
+        deleted = by_ipa[deleted_ipa]
+        for candidate, status in (
+            (voiced, "source-supported-postsonorant-h-voicing-candidate-only"),
+            (deleted, "source-supported-postsonorant-h-deletion-candidate-only"),
+        ):
+            assert candidate["selected"] is False
+            assert candidate["evidence_status"] == status
+            assert candidate["syllable_indices"] == [0, 1]
+            assert candidate["source_conditioning"] == {
+                "preceding_sonorant_place": nasal_place,
+                "following_segment_class": following,
+                "word_position": "same_word_medial",
+                "dialect": "unknown",
+                "morphological_status": "not_inferred",
+                "accentual_phrase_position": "unknown",
+                "speech_rate": "unknown",
+            }
+            assert any("10.17290/jlsk.2019..84.175" in ref for ref in candidate["evidence_refs"])
+        assert any("2008/KoreaUniv/pdf2/20081110155125841236.pdf" in ref for ref in voiced["evidence_refs"])
+        assert any("ART001189495" in ref for ref in deleted["evidence_refs"])
+        assert any("10.17959/sppm.2014.20.3.357" in ref for ref in deleted["evidence_refs"])
+        assert "preceding sonorant may remain shortened" in deleted["uncertainty"].lower()
+
+    # The dedicated ㄹ+ㅎ interaction candidates remain specialized and are not duplicated.
+    liquid = realize_syllables(parse_syllables("말하"), level="narrow")
+    assert liquid["ipa"] == "mal.ha"
+    assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
+                   for item in liquid["variants"])
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v21"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 21
