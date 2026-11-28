@@ -262,10 +262,16 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     pre_h_variant = next(item for item in pre_h["variants"] if item["ipa"] == "maɭ.ha")
     assert pre_h_variant["selected"] is False
     assert pre_h_variant["source_conditioning"] == {
-        "preceding_vowel_class": "low-central",
+        "preceding_vowel_class": "back",
         "following_consonant_place": "glottal",
-        "word_position": "pre_h",
-        "contextual_support": "stronger_in_published_samples",
+        "word_position": "polysyllabic_word_medial",
+        "segmental_context": "pre_h",
+        "study_effects": {
+            "preceding_vowel": "lower_cog_back_vs_front",
+            "following_place": "lower_cog_than_alveolar_reference",
+            "word_length": "higher_cog_than_monosyllabic_word_final",
+        },
+        "interpretation": "gradient_group_effects_not_token_prediction",
     }
 
     back_labial = realize_syllables(parse_syllables("굴비"), level="narrow")
@@ -274,18 +280,35 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert labial_variant["source_conditioning"] == {
         "preceding_vowel_class": "back",
         "following_consonant_place": "labial",
-        "word_position": "preconsonantal",
-        "contextual_support": "stronger_in_published_samples",
+        "word_position": "polysyllabic_word_medial",
+        "segmental_context": "preconsonantal",
+        "study_effects": {
+            "preceding_vowel": "lower_cog_back_vs_front",
+            "following_place": "lower_cog_than_alveolar_reference",
+            "word_length": "higher_cog_than_monosyllabic_word_final",
+        },
+        "interpretation": "gradient_group_effects_not_token_prediction",
     }
 
     coronal = realize_syllables(parse_syllables("물론"), level="narrow")
     coronal_variant = next(item for item in coronal["variants"] if item["ipa"] == "muɭ.lon")
     assert coronal_variant["source_conditioning"] == {
         "preceding_vowel_class": "back",
-        "following_consonant_place": "coronal",
-        "word_position": "preconsonantal",
-        "contextual_support": "less_supported_in_published_samples",
+        "following_consonant_place": "alveolar",
+        "word_position": "polysyllabic_word_medial",
+        "segmental_context": "preconsonantal",
+        "study_effects": {
+            "preceding_vowel": "lower_cog_back_vs_front",
+            "following_place": "alveolar_reference",
+            "word_length": "higher_cog_than_monosyllabic_word_final",
+        },
+        "interpretation": "gradient_group_effects_not_token_prediction",
     }
+
+    post_alveolar = realize_syllables(parse_syllables("달자"), level="narrow")
+    post_alveolar_variant = next(item for item in post_alveolar["variants"] if item["ipa"] == "taɭ.tɕa")
+    assert post_alveolar_variant["source_conditioning"]["following_consonant_place"] == "post_alveolar"
+    assert post_alveolar_variant["source_conditioning"]["study_effects"]["following_place"] == "not_significant_vs_alveolar_reference"
 
     polysyllabic_final = realize_syllables(parse_syllables("가을"), level="narrow")
     assert polysyllabic_final["ipa"] == "ka.ɯl"
@@ -294,8 +317,19 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
         "preceding_vowel_class": "back",
         "following_consonant_place": "none",
         "word_position": "polysyllabic_word_final",
-        "contextual_support": "less_supported_in_published_samples",
+        "segmental_context": "word_final",
+        "study_effects": {
+            "preceding_vowel": "lower_cog_back_vs_front",
+            "following_place": "not_modeled_word_final",
+            "word_length": "higher_cog_than_monosyllabic_word_final",
+        },
+        "interpretation": "gradient_group_effects_not_token_prediction",
     }
+
+    monosyllabic_final = realize_syllables(parse_syllables("말"), level="narrow")
+    mono_variant = next(item for item in monosyllabic_final["variants"] if item["ipa"] == "maɭ")
+    assert mono_variant["source_conditioning"]["word_position"] == "monosyllabic_word_final"
+    assert mono_variant["source_conditioning"]["study_effects"]["word_length"] == "monosyllabic_word_final_reference"
 
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v20"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 20
