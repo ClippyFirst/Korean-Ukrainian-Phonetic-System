@@ -224,8 +224,9 @@ def _word_form_at(items:list[Syllable],index:int)->str:
         end+=1
     return "".join(item.text for item in items[start:end+1])
 
-def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="broad")->list[dict]:
+def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="broad",source_items:list[Syllable]|None=None)->list[dict]:
     if level=="narrow":
+        source_items=source_items if source_items is not None else items
         variants=[]
         lee_ref="https://doi.org/10.1017/S0025100300004758"
         crosby_ref="https://doi.org/10.3765/plsa.v6i1.5002"
@@ -239,6 +240,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         cha_coda_ref="https://doi.org/10.13064/ksss.2026.18.1.021"
         coda_stop_place={"ㄱ":"k","ㄲ":"k","ㅋ":"k","ㄳ":"k","ㄺ":"k","ㄷ":"t","ㅅ":"t","ㅆ":"t","ㅈ":"t","ㅉ":"t","ㅊ":"t","ㅌ":"t","ㅂ":"p","ㅍ":"p","ㄿ":"p","ㅄ":"p"}
         for i,syllable in enumerate(items):
+            source_syllable=source_items[i] if i<len(source_items) else syllable
             if i>0 and syllable.onset=="ㄹ" and rendered[i].startswith("ɾ"):
                 previous=items[i-1]
                 if previous.boundary_after!="word" and previous.coda=="":
@@ -347,8 +349,8 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             # production experiments. After /ɨy/ monophthongizes to [i], they report
             # [ɲi], not [ni]. Keep the primary unchanged and expose only this exact
             # orthographic/positional environment as an unselected candidate.
-            if (syllable.onset=="ㄴ" and syllable.nucleus=="ㅢ" and i>0
-                    and items[i-1].boundary_after!="word"):
+            if (source_syllable.onset=="ㄴ" and source_syllable.nucleus=="ㅢ" and i>0
+                    and source_items[i-1].boundary_after!="word"):
                 alternate=list(rendered)
                 alternate[i]="ɲi"
                 variants.append({
@@ -722,7 +724,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
 
     return variants
 
-def realize_syllables(items:list[Syllable],*,level="broad")->dict:
+def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syllable]|None=None)->dict:
     if level not in {"phonemic","broad","narrow"}: raise ValueError("level must be phonemic, broad, or narrow")
     phonemic=level=="phonemic"
     rendered=[]
@@ -751,7 +753,7 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
         ),
         "ipa":ipa,
         "syllables":rendered,
-        "variants":generate_vowel_variants(items,rendered,level=level),
+        "variants":generate_vowel_variants(items,rendered,level=level,source_items=source_items),
         "status":"phonemic" if phonemic else ("rule-supported-broad" if level=="broad" else "partial-narrow-research-profile"),
         "realization_status":"phonemic" if phonemic else ("rule-supported-broad" if level=="broad" else "partial-narrow-research-profile"),
     }

@@ -305,7 +305,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
     }
     lexical_traces=_apply_lexical_pronunciations(items,include_research_lexical=include_research_lexical)
     surface_hangul=_render_surface_hangul(items)
-    ipa=_apply_lexical_ipa(items,realize_syllables(items,level=ipa_level),lexicon=active_lexicon)
+    ipa=_apply_lexical_ipa(items,realize_syllables(items,level=ipa_level,source_items=underlying_items),lexicon=active_lexicon)
     all_traces=[x.to_dict() for x in traces]+lexical_traces
     unresolved_contexts=_unlicensed_ambiguous_pronunciation_contexts(all_traces, items, lexicon=active_lexicon)
     # A lexicon entry may have directly attested Korean surface Hangul while
@@ -332,9 +332,9 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
     # rule-derived surface items. The existing ipa payload remains unchanged.
     phonemic_layer = realize_syllables(underlying_items, level="phonemic")
     broad_layer = _apply_lexical_ipa(
-        items, realize_syllables(items, level="broad"), lexicon=active_lexicon
+        items, realize_syllables(items, level="broad", source_items=underlying_items), lexicon=active_lexicon
     )
-    narrow_layer = realize_syllables(items, level="narrow")
+    narrow_layer = realize_syllables(items, level="narrow", source_items=underlying_items)
     layer_payloads = {}
     for level, layer_result in (
         ("phonemic", phonemic_layer), ("broad", broad_layer), ("narrow", narrow_layer)
