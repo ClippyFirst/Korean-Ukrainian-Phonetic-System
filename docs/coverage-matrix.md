@@ -970,3 +970,16 @@ Do not promote [β], [ɾβ], or coda-ㄹ [ʎ] to primary output from corpus refe
 | Source S059 / evidence E028 | DONE_VERIFIED (abstract-only) | 40-speaker study reports following-consonant manner/place and age/gender effects on coda /l/ velarization/retroflexion; publisher metadata says all rights reserved, no text/data redistributed |
 | Coda ㄹ before ㅈ/ㅉ/ㅊ → [ʎ] | BLOCKED | Abstract does not report affricate-specific effect sizes or establish [ʎ]; no matched audio or independent IPA adjudication |
 
+
+
+## v25 ㅚ diphthong candidates — 2026-11-29
+
+| Area | Coverage | Verification | Status |
+|---|---|---|---|
+| ㅚ [ø] → [we] | Optional source-scoped diphthong candidate; primary [ø] unchanged | S060/E030 (Oh 2012); S061/E031 (Eychenne & Jang 2015 intro); Python/browser tests | PARTIAL pending System Verify |
+| Same-word medial ㅎ + ㅚ → [βwe] | Composed interaction hypothesis after same-word vowel/sonorant coda; never auto-selected | S056/E027 + S060/E030 + S061/E031; explicit uncertainty retained | PARTIAL pending System Verify |
+| [ø] → [e] raw edit cluster | Reclassified: examples show [we], often [βwe]; do not implement global [e] replacement | Paired artifact word-level examples; segment-aware alignment | DONE_VERIFIED (diagnostic interpretation) |
+| [y] → [i] raw edit cluster | Existing v24 position-conditioned [wi] / [ɥi] candidates retained; no blanket [i] rule | Existing source-scoped v24 candidates and parity tests | PARTIAL pending v25 full CI |
+| [ʌ] → [ɘː] | No grapheme-only rule; requires lexical/prosodic or speaker-matched evidence | Word-level alignment identifies quality + length; no independently verified lexical list | BLOCKED (lexical/audio evidence) |
+| Narrow profile v25 and clean wheel | Python/browser profile contract v25; wheel gate now tests ㅚ variants | Clean wheel job 46196450434 PASS; Python/browser rerun pending | PARTIAL |
+| Paired v25 benchmark | No score or uplift claimed until artifact is available and inspected | Run 46196513165 pending | TODO |
