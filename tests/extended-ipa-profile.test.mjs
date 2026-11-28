@@ -488,7 +488,7 @@ test('word-medial h before rounded vowels/glides exposes optional beta and liqui
     assert.ok(candidates.every(item => item.selected === false), word);
   }
   const liquid = extended('결혼');
-  assert.ok(liquid.variants.some(item => item.evidence_status === 'narrow-rounded-h-lateral-interaction-candidate' && item.ipa.includes('ɾ.β')));
+  assert.ok(liquid.variants.some(item => item.evidence_status === 'source-scoped-rounded-h-lateral-interaction-candidate-only' && item.ipa.includes('ɾ.β')));
 });
 
 test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', () => {
