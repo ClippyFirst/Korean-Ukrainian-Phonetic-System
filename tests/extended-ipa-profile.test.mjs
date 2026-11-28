@@ -354,8 +354,8 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
 test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
   const preH = extended('말하');
   assert.equal(preH.layers.narrow.ipa, 'mal.ha');
-  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v20');
-  assert.equal(preH.layers.narrow.profile_version, 20);
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v21');
+  assert.equal(preH.layers.narrow.profile_version, 21);
   const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
@@ -503,8 +503,10 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
       assert.ok(candidate.evidence_refs.some(ref => ref.includes('10.17290/jlsk.2019..84.175')));
       if (status === 'source-supported-postsonorant-h-voicing-candidate-only') {
         assert.ok(candidate.evidence_refs.some(ref => ref.includes('2008/KoreaUniv/pdf2/20081110155125841236.pdf')));
-      } else {
+      } else if (status === 'source-scoped-palatalized-postsonorant-h-voicing-hypothesis-only') {
         assert.ok(candidate.evidence_refs.some(ref => ref.includes('10.1017/S0025100300004758')));
+        assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
+        assert.ok(candidate.uncertainty.includes('do not directly adjudicate [ʝ]'));
       }
       if (status === 'source-supported-postsonorant-h-deletion-candidate-only') {
         assert.ok(candidate.evidence_refs.some(ref => ref.includes('ART001189495')));
