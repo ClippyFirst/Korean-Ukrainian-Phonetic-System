@@ -2941,3 +2941,11 @@ Crosby & Dalola (2021), DOI https://doi.org/10.3765/plsa.v6i1.5002, report sampl
 
 
 **Geminate evidence correction:** Do not summarize the evidence as uniformly non-significant. Crosby & Dalola (2021) found a significant F3 decrease for geminates (−129.86 Hz, p=.0174 vs word-initial), but auditory place coding classified only 6/275 geminate laterals as retroflex. Crosby & Seo (2025) found no significant normalized-CoG geminate effect (−19.87 Hz, p=.719 vs monosyllabic word-final). v20 therefore marks geminate as mixed, measure-dependent evidence rather than a categorical [ɭ] rule.
+
+
+
+## Evidence-limited residual [l] → [ʎ] cluster
+
+The prior v20 paired artifact's token records show a corpus-specific split: UGTPHON had 33 [l]→[ʎ] substitutions across 33 token types, with 24 token types containing a ㄹ+ㄹ sequence and 16 of those followed by a high-front nucleus; none of the 33 token types had coda ㄹ immediately before ㅈ/ㅉ/ㅊ. SIGMORPHON had 55 [l]→[ʎ] substitutions across 33 token types; 11 token types had coda ㄹ before ㅈ/ㅉ/ㅊ, while 12 had ㄹ+ㄹ geminates (12 also followed by a high-front nucleus).
+
+Crosby & Dalola (2021) explicitly describe palatal [ʎ] when /l/ precedes high-front /i,j/ (DOI 10.3765/plsa.v6i1.5002); they do not test a categorical [ʎ] rule before palatal affricates. Crosby & Seo (2025) find no significant CoG difference for following post-alveolar place vs alveolar reference (p=.090), and CoG is not a categorical phone label. Therefore the SIGMORPHON-only [l]→[ʎ] cluster before ㅈ/ㅉ/ㅊ is **evidence-limited / BLOCKED**, not a new production rule or candidate. Acceptance criterion for reopening: primary acoustic/articulatory evidence or independently adjudicated audio-backed narrow IPA showing the lateral itself is palatalized in these exact contexts, with the context represented in both corpora or a documented dialect/register scope.
