@@ -95,39 +95,56 @@ const EVIDENCE = {
 };
 
 
-const CODA_LATERAL_BACK_VOWELS = new Set(['ㅓ','ㅗ','ㅜ','ㅡ']);
-const CODA_LATERAL_FRONT_VOWELS = new Set(['ㅣ','ㅐ','ㅔ','ㅚ','ㅟ']);
+const CODA_LATERAL_BACK_VOWELS = new Set(['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ']);
+const CODA_LATERAL_FRONT_VOWELS = new Set(['ㅐ','ㅔ','ㅣ']);
 const CODA_LATERAL_LABIAL_ONSETS = new Set(['ㅂ','ㅃ','ㅍ','ㅁ']);
 const CODA_LATERAL_VELAR_ONSETS = new Set(['ㄱ','ㄲ','ㅋ']);
-const CODA_LATERAL_CORONAL_ONSETS = new Set(['ㄷ','ㄸ','ㅌ','ㄴ','ㄹ','ㅅ','ㅆ','ㅈ','ㅉ','ㅊ']);
+const CODA_LATERAL_ALVEOLAR_ONSETS = new Set(['ㄷ','ㄸ','ㅌ','ㄴ','ㄹ','ㅅ','ㅆ']);
+const CODA_LATERAL_POSTALVEOLAR_ONSETS = new Set(['ㅈ','ㅉ','ㅊ']);
 
 function codaLateralSourceConditioning(parsed, nextParsed, {
-  sameWordH, preConsonantal, wordFinal, monosyllabicWordFinal
+  sameWordH, preConsonantal, wordFinal, wordSyllableCount
 }) {
   const vowel = parsed?.vowel;
   const precedingVowelClass = CODA_LATERAL_BACK_VOWELS.has(vowel) ? 'back'
-    : CODA_LATERAL_FRONT_VOWELS.has(vowel) ? 'front'
-      : vowel === 'ㅏ' ? 'low-central' : 'other';
+    : CODA_LATERAL_FRONT_VOWELS.has(vowel) ? 'front' : 'not_modeled_diphthong_or_unknown';
+  const precedingVowelEffect = precedingVowelClass === 'back' ? 'lower_cog_back_vs_front'
+    : precedingVowelClass === 'front' ? 'front_vowel_reference' : 'not_modeled_diphthong_or_unknown';
   const nextOnset = nextParsed?.onset;
   const followingConsonantPlace = sameWordH ? 'glottal'
     : CODA_LATERAL_LABIAL_ONSETS.has(nextOnset) ? 'labial'
       : CODA_LATERAL_VELAR_ONSETS.has(nextOnset) ? 'velar'
-        : CODA_LATERAL_CORONAL_ONSETS.has(nextOnset) ? 'coronal'
-          : wordFinal ? 'none' : 'unknown';
-  const wordPosition = sameWordH ? 'pre_h'
-    : preConsonantal ? 'preconsonantal'
-      : monosyllabicWordFinal ? 'monosyllabic_word_final' : 'polysyllabic_word_final';
-  const contextualSupport = sameWordH || monosyllabicWordFinal
-    || (precedingVowelClass === 'back' && ['labial','velar','glottal'].includes(followingConsonantPlace))
-    ? 'stronger_in_published_samples'
-    : precedingVowelClass === 'front' || followingConsonantPlace === 'coronal' || wordPosition === 'polysyllabic_word_final'
-      ? 'less_supported_in_published_samples'
-      : 'not_stratified_in_published_samples';
+        : CODA_LATERAL_POSTALVEOLAR_ONSETS.has(nextOnset) ? 'post_alveolar'
+          : CODA_LATERAL_ALVEOLAR_ONSETS.has(nextOnset) ? 'alveolar'
+            : wordFinal ? 'none' : 'unknown';
+  let wordPosition = 'unknown';
+  let wordLengthEffect = 'unknown';
+  if (wordFinal && wordSyllableCount === 1) {
+    wordPosition = 'monosyllabic_word_final';
+    wordLengthEffect = 'monosyllabic_word_final_reference';
+  } else if (wordFinal) {
+    wordPosition = 'polysyllabic_word_final';
+    wordLengthEffect = 'higher_cog_than_monosyllabic_word_final';
+  } else if (sameWordH || preConsonantal) {
+    wordPosition = wordSyllableCount > 1 ? 'polysyllabic_word_medial' : 'unknown';
+    wordLengthEffect = wordSyllableCount > 1 ? 'higher_cog_than_monosyllabic_word_final' : 'unknown';
+  }
+  const followingPlaceEffect = ['labial','velar','glottal'].includes(followingConsonantPlace)
+    ? 'lower_cog_than_alveolar_reference'
+    : followingConsonantPlace === 'post_alveolar' ? 'not_significant_vs_alveolar_reference'
+      : followingConsonantPlace === 'alveolar' ? 'alveolar_reference'
+        : followingConsonantPlace === 'none' ? 'not_modeled_word_final' : 'unknown';
   return {
     preceding_vowel_class: precedingVowelClass,
     following_consonant_place: followingConsonantPlace,
     word_position: wordPosition,
-    contextual_support: contextualSupport
+    segmental_context: sameWordH ? 'pre_h' : preConsonantal ? 'preconsonantal' : 'word_final',
+    study_effects: {
+      preceding_vowel: precedingVowelEffect,
+      following_place: followingPlaceEffect,
+      word_length: wordLengthEffect
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction'
   };
 }
 
@@ -472,14 +489,18 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
         const preConsonantal = !!nextParsed?.onset && nextParsed.onset !== 'ㅇ';
         const wordFinal = !nextItem || nextItem.status === 'literal' && /^[\s\p{P}]+$/u.test(nextValue);
         if (sameWordH || preConsonantal || wordFinal) {
-          const monosyllabicWordFinal = wordFinal && (!previousHangul || boundarySincePrevious);
+          let wordStartIndex = sourceIndex;
+          while (wordStartIndex > 0 && /^[가-힣]$/u.test(String(sourceTrace[wordStartIndex - 1]?.source ?? ''))) wordStartIndex--;
+          let wordEndIndex = sourceIndex;
+          while (wordEndIndex + 1 < sourceTrace.length && /^[가-힣]$/u.test(String(sourceTrace[wordEndIndex + 1]?.source ?? ''))) wordEndIndex++;
+          const wordSyllableCount = wordEndIndex - wordStartIndex + 1;
           narrowVariantSites.push({
             ipaStart: ipaStart + [...derived.ipa].length - 1, sourceSpan: span, from: 'l', to: 'ɭ',
             evidence: 'narrow-coda-retroflex-lateral-candidate',
             environment: sameWordH ? 'coda ㄹ before same-word onset ㅎ'
               : preConsonantal ? 'coda ㄹ before same-word consonant' : 'word-final coda ㄹ',
             sourceConditioning: codaLateralSourceConditioning(currentParsed, nextParsed, {
-              sameWordH, preConsonantal, wordFinal, monosyllabicWordFinal
+              sameWordH, preConsonantal, wordFinal, wordSyllableCount
             })
           });
         }
