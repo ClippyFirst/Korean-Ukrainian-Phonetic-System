@@ -408,6 +408,20 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                         # [ɦ]/[ʝ] are context-conditioned hypotheses, never selected.
                         retained = list(rendered)
                         retained[i] = retained[i][:-1] + "ɾ"
+                        if items[i+1].nucleus in {"ㅗ","ㅜ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"}:
+                            rounded_beta = list(retained)
+                            rounded_beta[i+1] = "β" + rendered[i+1][len(h_onset):]
+                            variants.append({
+                                "layer":"narrow", "syllable_indices":[i,i+1],
+                                "ipa":render_syllable_sequence(items,rounded_beta),
+                                "note":("This composes Crosby & Dalola (2021) variable pre-/h/ tap realization with Shin, Kiaer & Cha (2012, Table 4.6) word-medial voiced [β] in rounded contexts. The exact [ɾβ] sequence is not directly adjudicated; expose it only as an unselected interaction candidate. " + crosby_ref + " https://doi.org/10.1017/CBO9781139342858.006"),
+                                "vowels":["coda ㄹ [ɾ] + rounded-context onset ㅎ [β]"],
+                                "evidence_status":"source-scoped-rounded-h-lateral-interaction-candidate-only",
+                                "evidence_refs":[crosby_ref,"https://doi.org/10.1017/CBO9781139342858.006"],
+                                "environment":"same-word coda ㄹ + onset ㅎ before rounded vowel/glide; composed [ɾβ] candidate",
+                                "uncertainty":"The two component tendencies are separately described, but the combined [ɾβ] sequence is not directly adjudicated for this token. Keep unselected; audio and speaker/dialect context are unavailable.",
+                                "selected":False,
+                            })
                         lenited_h = "ʝ" if h_onset.startswith("ç") else "ɦ"
                         retained[i+1] = lenited_h + rendered[i+1][len(h_onset):]
                         variants.append({
@@ -584,6 +598,46 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 "selected":False,
             })
 
+        # Shin, Kiaer & Cha (2012), Table 4.6, describes [β] among the voiced
+        # word-medial allophones of /h/. Expose a separate, unselected candidate
+        # when the preceding same-word segment is voiced and the following nucleus
+        # is rounded or begins with /w/. This is a compositional context candidate,
+        # not a categorical token-level prediction.
+        rounded_h_nuclei={"ㅗ","ㅜ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"}
+        shin_h_ref="https://doi.org/10.1017/CBO9781139342858.006"
+        prochazka_h_ref="https://fphil.uniba.sk/fileadmin/fif/katedry_pracoviska/kvas/SOS_subory_19_1/SOS_19_1__2020_.pdf"
+        for i,source_syllable in enumerate(source_items[:-1]):
+            next_source=source_items[i+1]
+            if (source_syllable.boundary_after=="word"
+                    or source_syllable.coda not in {"","ㄴ","ㄹ","ㅁ","ㅇ"}
+                    or next_source.onset!="ㅎ"
+                    or next_source.nucleus not in rounded_h_nuclei):
+                continue
+            h_onset=onset_ipa(next_source,i+1,items,phonemic=False,level="narrow")
+            if not h_onset or h_onset[0]=="β" or not rendered[i+1].startswith(h_onset[0]):
+                continue
+            alternate=list(rendered)
+            alternate[i+1]="β"+alternate[i+1][len(h_onset[0]):]
+            preceding_class="vowel" if source_syllable.coda=="" else "sonorant_coda"
+            variants.append({
+                "layer":"narrow", "syllable_indices":[i+1],
+                "ipa":render_syllable_sequence(items,alternate),
+                "note":("Shin, Kiaer & Cha (2012, Table 4.6, p.77) describe [β] among the voiced word-medial allophones of /h/; Procházka (2020) independently summarizes the vowel-conditioned voiced set. Expose [β] before rounded vowels and /w/-initial nuclei after a same-word voiced segment as an unselected compositional candidate. The exact post-coda and /w/-glide combinations are not directly adjudicated token by token. " + shin_h_ref + " " + prochazka_h_ref),
+                "vowels":["word-medial ㅎ [β] before rounded vowel/glide"],
+                "evidence_status":"source-scoped-rounded-postsonorant-h-voicing-candidate-only",
+                "evidence_refs":[shin_h_ref,prochazka_h_ref],
+                "environment":"same-word medial ㅎ after vowel/sonorant coda before ㅗ/ㅜ or /w/-initial nucleus",
+                "source_conditioning":{
+                    "preceding_segment_class":preceding_class,
+                    "preceding_coda":source_syllable.coda,
+                    "following_nucleus":next_source.nucleus,
+                    "following_segment_class":"rounded_vowel" if next_source.nucleus in {"ㅗ","ㅜ"} else "rounded_glide",
+                    "word_position":"same_word_medial",
+                    "dialect":"unknown","morphology":"not_inferred","prosody":"unknown"
+                },
+                "uncertainty":"The cited reference gives a word-medial voiced [β] allophone and vowel-conditioned fricative variants, but does not independently adjudicate every post-coda or /w/-glide token. Keep [β] optional and unselected; speaker, dialect, morphology and prosody are unknown.",
+                "selected":False,
+            })
         return variants
     if level!="broad":
         return []
@@ -741,12 +795,12 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v22",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v23",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":22 if level=="narrow" else 1,
+        "ipa_profile_version":23 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
@@ -760,7 +814,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     }
     if level=="narrow":
         result["transcription_profile"]={
-            "name":"korean-narrow-contextual-allophones-v22",
+            "name":"korean-narrow-contextual-allophones-v23",
             "scope":["aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","ㅎ is [ç] before selected high-front/glide nuclei and [x] before ㅜ, following the cited Seoul description","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; candidates carry preceding-vowel, following-place and word-length evidence context from Crosby & Dalola (2021), Crosby (2024), and Crosby & Seo (2025); never selected without speaker/dialect/audio evidence","geminate ㄹ before high-front vocoids exposes optional [lʲ] coarticulation candidate; primary [l] remains unchanged and categorical [ʎ] is not inferred (Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","geminate ㄹ before /i,j/ exposes gradient [lʲ], cited [ʎ], and a combined [ɭ.ʎ] interaction hypothesis; the combined form composes two source-described tendencies but is not directly adjudicated and remains unselected","non-word-initial ㄴ+ㅢ (늬) exposes a source-supported optional [ɲi] candidate after /ɨy/→[i] monophthongization; primary [ni] remains unchanged and 니/word-initial 늬 are excluded"],
             "sources":[
                 "Lee, Hyun Bok (1993), Korean, Illustrations of the IPA: /h/ [ç] before /i,j/ and [x] before /u/; /s/ is classified as fortis in this description: https://doi.org/10.1017/S0025100300004758",

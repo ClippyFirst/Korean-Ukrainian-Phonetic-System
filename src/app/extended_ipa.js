@@ -444,6 +444,13 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
             environment: 'same-word coda ㄹ + onset ㅎ; joint [ɾ] + /h/-elision candidate'
           });
           const lenitedH = hOnset === 'ç' ? 'ʝ' : 'ɦ';
+          if (new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ']).has(currentSourceParsed.vowel)) {
+            narrowVariantSites.push({
+              ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.' + hOnset, to: 'ɾ.β',
+              evidence: 'narrow-rounded-h-lateral-interaction-candidate',
+              environment: 'same-word coda ㄹ + onset ㅎ before rounded vowel/glide; composed [ɾβ] candidate'
+            });
+          }
           narrowVariantSites.push({
             ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.' + hOnset, to: 'ɾ.' + lenitedH,
             evidence: 'narrow-h-lenition-liquid-retained-candidate',
@@ -474,7 +481,29 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
           }
         }
       }
-if (currentSourceParsed?.onset === 'ㅎ'
+const roundedHContexts = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ']);
+      if (currentSourceParsed?.onset === 'ㅎ' && previousSourceParsed
+          && ['','ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousSourceParsed.coda)
+          && roundedHContexts.has(currentSourceParsed.vowel)) {
+        const hOnset = ['h','ç','ɦ','ʝ'].find(phone => derived.ipa.startsWith(phone));
+        if (hOnset) {
+          const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
+          const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: combinedSpan, from: hOnset, to: 'β',
+            evidence: 'narrow-rounded-postsonorant-h-voicing-candidate',
+            environment: 'same-word medial ㅎ after vowel/sonorant coda before ㅗ/ㅜ or /w/-initial nucleus',
+            sourceConditioning: {
+              preceding_segment_class: previousSourceParsed.coda === '' ? 'vowel' : 'sonorant_coda',
+              preceding_coda: previousSourceParsed.coda,
+              following_nucleus: currentSourceParsed.vowel,
+              following_segment_class: ['ㅗ','ㅜ'].includes(currentSourceParsed.vowel) ? 'rounded_vowel' : 'rounded_glide',
+              word_position: 'same_word_medial', dialect: 'unknown', morphology: 'not_inferred', prosody: 'unknown'
+            }
+          });
+        }
+      }
+      if (currentSourceParsed?.onset === 'ㅎ'
           && ['ㄴ','ㅁ','ㅇ'].includes(previousSourceParsed?.coda)) {
         const hOnset = derived.ipa.startsWith('ç') ? 'ç' : derived.ipa.startsWith('h') ? 'h' : null;
         if (hOnset) {
@@ -630,6 +659,10 @@ if (currentSourceParsed?.onset === 'ㅎ'
         environment: site.environment,
         uncertainty: site.evidence === 'narrow-noninitial-nui-palatalization-candidate'
           ? 'Choi & Oh (2014) report [ɲi] for non-word-initial 늬 /nɨy/ after monophthongization in two production experiments. The candidate is restricted to ㄴ+ㅢ in non-word-initial position; no audio/speaker metadata is available for this token, so it remains unselected.'
+          : site.evidence === 'narrow-rounded-postsonorant-h-voicing-candidate'
+            ? 'Shin, Kiaer & Cha (2012, Table 4.6) describe [β] among voiced word-medial /h/ allophones. This optional candidate extends the source-described pattern to rounded-vowel and /w/-initial contexts after a voiced same-word segment; exact token-level realization remains unadjudicated.'
+          : site.evidence === 'narrow-rounded-h-lateral-interaction-candidate'
+            ? 'This composes Crosby & Dalola (2021) variable pre-/h/ liquid realization with Shin, Kiaer & Cha (2012) word-medial [β] before rounded contexts. The combined [ɾβ] sequence is not directly adjudicated; candidate only.'
           : site.evidence === 'narrow-postsonorant-h-voicing-candidate'
           ? 'Kang & Lee (2019) report variable post-sonorant /h/ voicing/weakening in a small Seoul/Gwangju reading sample; Oh (2008) describes non-stem-final /h/ as more vowel-like or lenited next to sonorants. [ɦ] is an optional IPA approximation, not a token-level acoustic adjudication. Dialect, morphology, accentual-phrase position and speech rate are unknown.'
           : site.evidence === 'narrow-postsonorant-palatalized-h-voicing-hypothesis'
@@ -697,8 +730,8 @@ if (currentSourceParsed?.onset === 'ㅎ'
       },
       narrow: {
         ipa: narrowIpa,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v22',
-        profile_version: 22,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v23',
+        profile_version: 23,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',

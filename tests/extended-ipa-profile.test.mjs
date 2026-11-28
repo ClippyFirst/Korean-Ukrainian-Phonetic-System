@@ -354,8 +354,8 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
 test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
   const preH = extended('말하');
   assert.equal(preH.layers.narrow.ipa, 'mal.ha');
-  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v22');
-  assert.equal(preH.layers.narrow.profile_version, 22);
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v23');
+  assert.equal(preH.layers.narrow.profile_version, 23);
   const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
@@ -479,6 +479,18 @@ test('Korean Narrow lateral candidates do not invent English dark [ɫ]', () => {
 });
 
 
+test('word-medial h before rounded vowels/glides exposes optional beta and liquid interaction candidates', () => {
+  for (const word of ['문화', '선호', '계획', '탕후루']) {
+    const result = extended(word);
+    const candidates = result.variants.filter(item => item.evidence_status === 'source-scoped-rounded-postsonorant-h-voicing-candidate-only');
+    assert.ok(candidates.length, word);
+    assert.ok(candidates.some(item => item.ipa.includes('β')), word);
+    assert.ok(candidates.every(item => item.selected === false), word);
+  }
+  const liquid = extended('결혼');
+  assert.ok(liquid.variants.some(item => item.evidence_status === 'narrow-rounded-h-lateral-interaction-candidate' && item.ipa.includes('ɾ.β')));
+});
+
 test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', () => {
   const cases = [
     ['신혼', 'ɕʰin.hon', 'ɕʰin.ɦon', 'ɕʰin.on', 'alveolar_nasal', 'vowel'],
@@ -489,8 +501,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
   for (const [word, primary, voicedIpa, deletedIpa, nasalPlace, following] of cases) {
     const result = extended(word);
     assert.equal(result.layers.narrow.ipa, primary);
-    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v22');
-    assert.equal(result.layers.narrow.profile_version, 22);
+    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v23');
+    assert.equal(result.layers.narrow.profile_version, 23);
     const byIpa = new Map(result.variants.filter(item => item.layer === 'narrow').map(item => [item.ipa, item]));
     for (const [ipa, status] of [
       [voicedIpa, voicedIpa.includes('ɦ')
@@ -536,8 +548,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
 test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => {
   const result = extended('무늬');
   assert.equal(result.layers.narrow.ipa, 'mu.ni');
-  assert.equal(result.layers.narrow.profile_version, 22);
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v22');
+  assert.equal(result.layers.narrow.profile_version, 23);
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v23');
   const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'mu.ɲi');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);

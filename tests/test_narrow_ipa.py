@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v22"
-    assert narrow["ipa_profile_version"] == 22
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v23"
+    assert narrow["ipa_profile_version"] == 23
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -361,8 +361,8 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
     assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v22"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 22
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v23"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 23
 
 
 def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
@@ -374,6 +374,25 @@ def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
         result = realize_syllables(parse_syllables(word), level="narrow")
         assert "ɫ" not in result["ipa"]
         assert all("ɫ" not in item.get("ipa", "") for item in result["variants"])
+
+
+def test_word_medial_h_before_rounded_vowel_or_glide_exposes_optional_beta_candidate():
+    for word in ("문화", "선호", "계획", "탕후루"):
+        result = _ipa(word, "narrow")
+        assert result["ipa"]
+        candidates = [item for item in result["variants"]
+                      if item["evidence_status"] == "source-scoped-rounded-postsonorant-h-voicing-candidate-only"]
+        assert candidates, word
+        assert any("β" in item["ipa"] for item in candidates), word
+        assert all(item["selected"] is False for item in candidates)
+
+
+def test_coda_l_plus_h_before_rounded_vowel_has_composed_tap_beta_candidate():
+    result = _ipa("결혼", "narrow")
+    candidates = [item for item in result["variants"]
+                  if item["evidence_status"] == "source-scoped-rounded-h-lateral-interaction-candidate-only"]]
+    assert candidates
+    assert any("ɾ.β" in item["ipa"] for item in candidates)
 
 
 def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates():
@@ -425,8 +444,8 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     assert liquid["ipa"] == "mal.ha"
     assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
                    for item in liquid["variants"])
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v22"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 22
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v23"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 23
 
 
 def test_noninitial_nui_has_a_source_supported_palatalized_candidate_only():
