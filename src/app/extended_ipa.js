@@ -500,7 +500,9 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
                       ? 'This composes normative R006 /n+l/ liquid assimilation with a source-described pre-/i,j/ palatal-lateral tendency. Categorical [ʎʎ] across both geminate members is not directly adjudicated; candidate only.'
                       : site.evidence === 'narrow-h-lenition-liquid-interaction-candidate'
                         ? 'Crosby & Dalola (2021) describe [ɾ] when /h/ is elided and [l] when /h/ remains; the 12-speaker sample does not identify this text token. Candidate remains unselected without speaker/audio evidence.'
-                        : 'Conflicting descriptions; speaker, dialect and prosodic context are unknown; optional [ɭ] is not selected over primary [ɾ].',
+                        : site.evidence === 'narrow-h-lenition-liquid-retained-candidate'
+                          ? 'Crosby & Dalola (2021) report some pre-/h/ taps with following frication noise. This does not establish [ɾɦ]/[ɾʝ] as universal or independently adjudicated; speaker, dialect and audio are required. Candidate remains unselected.'
+                          : 'Conflicting descriptions; speaker, dialect and prosodic context are unknown; optional [ɭ] is not selected over primary [ɾ].',
         source_span: site.sourceSpan, selected: false
       });
     }
