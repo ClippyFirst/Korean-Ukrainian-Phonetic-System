@@ -1029,3 +1029,15 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - **Supporting diagnostics:** DONE_VERIFIED for runs 46196720796 (native-vs-g2pk), 46196720857 (external UGTPHON), 46196720752 (morphology consensus), and 46196720723 (test-case register extraction). These are diagnostic and do not establish independent Narrow IPA accuracy.
 - **Final head c646baa25:** PARTIAL pending exact-head System Verify 46196843813. It adds two no-grapheme-wide-length regression tests for 건물 after the previous 1,523/1,523 browser pass.
 - **Multi-engine benchmark:** TODO pending run 46196843803. Run 46196720914 was cancelled by branch concurrency and is not accepted as evidence.
+
+
+## v25 final code-head audit — 2026-11-29
+
+- **System Verify:** DONE_VERIFIED on code head 680fdaf2a5d0fc9b9b304e154af48071af676f2f, run 46197068089 PASS.
+- **Python/data integrity:** DONE_VERIFIED.
+- **Clean wheel:** DONE_VERIFIED; v25 profile metadata and ㅚ candidates passed.
+- **Browser/build:** DONE_VERIFIED; 1,524/1,524 tests passed, including Python/browser parity, [we]/[βwe] candidates and no-inferred-length guard. Production build and generated pages passed.
+- **Source rights:** DONE_VERIFIED for the new citation-only records S060/S061; official NIKL live inventory was skipped and is not claimed.
+- **Benchmark:** TODO. Run 46197072152 is pending; baseline v24 run 46194629677 remains in progress. No accuracy gain or regression claim until the paired artifact is inspected.
+- **Research boundary:** automatic promotion of [ɭ], [ʎ], [ɲ], [ɦ]/[β] and lexical [ɘː] remains evidence-limited; benchmark references are not independently adjudicated Narrow gold.
+- **Release disposition:** research-ready, not release-ready.
