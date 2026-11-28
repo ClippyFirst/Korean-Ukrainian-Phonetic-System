@@ -101,6 +101,8 @@ const CODA_LATERAL_LABIAL_ONSETS = new Set(['ㅂ','ㅃ','ㅍ','ㅁ']);
 const CODA_LATERAL_VELAR_ONSETS = new Set(['ㄱ','ㄲ','ㅋ']);
 const CODA_LATERAL_ALVEOLAR_ONSETS = new Set(['ㄷ','ㄸ','ㅌ','ㄴ','ㄹ','ㅅ','ㅆ']);
 const CODA_LATERAL_POSTALVEOLAR_ONSETS = new Set(['ㅈ','ㅉ','ㅊ']);
+const CODA_LATERAL_SIBILANT_ONSETS = new Set(['ㅅ','ㅆ']);
+const CODA_LATERAL_SIBILANT_PALATAL_NUCLEI = new Set(['ㅣ','ㅖ','ㅑ']);
 
 function codaLateralSourceConditioning(parsed, nextParsed, {
   sameWordH, preConsonantal, wordFinal, wordSyllableCount, geminate
@@ -114,8 +116,9 @@ function codaLateralSourceConditioning(parsed, nextParsed, {
   const followingConsonantPlace = sameWordH ? 'glottal'
     : CODA_LATERAL_LABIAL_ONSETS.has(nextOnset) ? 'labial'
       : CODA_LATERAL_VELAR_ONSETS.has(nextOnset) ? 'velar'
-        : CODA_LATERAL_POSTALVEOLAR_ONSETS.has(nextOnset) ? 'post_alveolar'
-          : CODA_LATERAL_ALVEOLAR_ONSETS.has(nextOnset) ? 'alveolar'
+        : (CODA_LATERAL_POSTALVEOLAR_ONSETS.has(nextOnset)
+            || (CODA_LATERAL_SIBILANT_ONSETS.has(nextOnset) && CODA_LATERAL_SIBILANT_PALATAL_NUCLEI.has(nextParsed?.vowel))) ? 'post_alveolar'
+          : (CODA_LATERAL_ALVEOLAR_ONSETS.has(nextOnset) || CODA_LATERAL_SIBILANT_ONSETS.has(nextOnset)) ? 'alveolar'
             : wordFinal ? 'none' : 'unknown';
   let wordPosition = 'unknown';
   let wordLengthEffect = 'unknown';
