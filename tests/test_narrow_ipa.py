@@ -363,3 +363,14 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
 
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v20"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 20
+
+
+def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
+    # Hwang et al. (2019) did not establish dark [ɫ] as a native Korean coda
+    # category; Ahn (2017) instead reports vowel-conditioned formants and a
+    # comparatively clear Korean word-final lateral. Keep [ɫ] out until
+    # direct native-Korean articulatory/acoustic evidence warrants it.
+    for word in ("말", "물", "일본", "올린", "말하", "물론"):
+        result = realize_syllables(parse_syllables(word), level="narrow")
+        assert "ɫ" not in result["ipa"]
+        assert all("ɫ" not in item.get("ipa", "") for item in result["variants"])
