@@ -49,6 +49,7 @@ test('IPA segment diagnostics keep affricates and length/fortis modifiers attach
   const substitutions = report.segment_level.top_substitutions.map(item => item.edit);
   assert.ok(substitutions.includes('ʌ → ɘː'));
   assert.ok(substitutions.includes('l → ɭ'));
+  assert.equal(report.segment_level.diagnostic_schema_version, 2);
   assert.ok(!substitutions.includes('ʌ → ː'));
 });
 

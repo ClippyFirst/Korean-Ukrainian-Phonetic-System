@@ -350,6 +350,7 @@ export function summarizeNarrowVariants(rows, engine) {
       .sort((a, b) => b.occurrence_count - a.occurrence_count
         || JSON.stringify(a.source_conditioning).localeCompare(JSON.stringify(b.source_conditioning))),
     candidate_segment_diagnostics: {
+      diagnostic_schema_version: 2,
       interpretation: 'Offline oracle-style partial diagnostic: an unselected candidate reduces IPA-segment edit distance to at least one corpus reference variant. It is not accuracy and does not select a runtime candidate.',
       primary_segment_error_units: primarySegmentErrorUnits,
       best_candidate_segment_error_units: bestCandidateSegmentErrorUnits,
@@ -438,6 +439,7 @@ function summarizeSegmentErrorPatterns(records) {
     .slice(0, 25)
     .map(([edit, count]) => ({ edit, count, unique_token_types: tokenTypes[group][edit]?.size ?? 0, examples: examples[group][edit] }));
   return {
+    diagnostic_schema_version: 2,
     interpretation: 'IPA segment-token alignment. Affricates use longest-match tokens; aspiration, fortis, length and other retained modifiers stay attached to their segment. Prefer these phone-level patterns over the legacy Unicode-codepoint diagnostic.',
     tokenizer: 'NFD; tie bars and syllable separators removed; longest-match affricates; combining and selected modifier marks attached to the base segment',
     scored_tokens: scoredTokens,
