@@ -465,3 +465,15 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   assert.equal(geminateVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
 
 });
+
+
+test('Korean Narrow lateral candidates do not invent English dark [ɫ]', () => {
+  // Hwang et al. (2019) did not establish [ɫ] as a native Korean coda
+  // category; Ahn (2017) reports vowel-conditioned formants and a relatively
+  // clear Korean word-final lateral.
+  for (const word of ['말', '물', '일본', '올린', '말하', '물론']) {
+    const result = extended(word);
+    assert.ok(!result.layers.narrow.ipa.includes('ɫ'));
+    assert.ok(!result.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɫ')));
+  }
+});
