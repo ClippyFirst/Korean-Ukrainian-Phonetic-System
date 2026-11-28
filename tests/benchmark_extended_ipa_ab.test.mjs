@@ -39,6 +39,27 @@ test('Narrow variant diagnostics count candidate coverage without scoring candid
   assert.equal(report.by_environment['coda ㄹ before same-word onset ㅎ'], 1);
   assert.match(report.interpretation, /not production predictions/);
   assert.match(report.candidate_oracle_interpretation, /must never select runtime output/);
+  const monosyllabicFinal = report.candidate_oracle_rescued_by_source_conditioning.find(item =>
+    item.source_conditioning.word_position === 'monosyllabic_word_final');
+  assert.equal(monosyllabicFinal.occurrence_count, 1);
+  assert.deepEqual(monosyllabicFinal.source_conditioning, {
+    preceding_vowel_class: 'back',
+    following_consonant_place: 'none',
+    word_position: 'monosyllabic_word_final',
+    prosodic_environment: 'monosyllabic_word_final',
+    segmental_context: 'word_final',
+    study_effects: {
+      preceding_vowel: 'lower_cog_back_vs_front',
+      following_place: 'not_modeled_word_final',
+      prosody: 'monosyllabic_word_final_reference',
+      pause: 'not_observable_from_orthography'
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction'
+  });
+  assert.ok(report.variants_by_source_conditioning.some(item =>
+    item.source_conditioning.prosodic_environment === 'geminate'));
+  const wordFinalExample = report.examples.find(item => item.environment === 'word-final coda ㄹ');
+  assert.equal(wordFinalExample.source_conditioning.word_position, 'monosyllabic_word_final');
   assert.ok(report.examples.every(item => item.selected === false));
 });
 
