@@ -355,7 +355,7 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   const preH = extended('말하');
   assert.equal(preH.layers.narrow.ipa, 'mal.ha');
   assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v22');
-  assert.equal(preH.layers.narrow.profile_version, 21);
+  assert.equal(preH.layers.narrow.profile_version, 22);
   const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
@@ -490,7 +490,7 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
     const result = extended(word);
     assert.equal(result.layers.narrow.ipa, primary);
     assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v22');
-    assert.equal(result.layers.narrow.profile_version, 21);
+    assert.equal(result.layers.narrow.profile_version, 22);
     const byIpa = new Map(result.variants.filter(item => item.layer === 'narrow').map(item => [item.ipa, item]));
     for (const [ipa, status] of [
       [voicedIpa, voicedIpa.includes('ɦ')

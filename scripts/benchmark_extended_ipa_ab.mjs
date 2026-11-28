@@ -524,7 +524,7 @@ export function summarizeNarrowErrorPatterns(records) {
       || (a.signature || a.edits.join(' + ')).localeCompare(b.signature || b.edits.join(' + ')))
     .slice(0, 25);
   return {
-    interpretation: 'Legacy Unicode-codepoint Levenshtein diagnostics over normalized strings. Counts are occurrence-weighted; unique token-type counts expose repeated lexical items. These symbol edits can misalign diacritics and affricates; use segment_level for phone-level error analysis.',
+    interpretation: 'Legacy Unicode-codepoint Levenshtein diagnostics over normalized strings. Counts are occurrence-weighted; unique token-type counts expose repeated lexical items. These are symbol edits, not phonological-feature judgments; codepoint alignment can misalign diacritics and affricates, so use segment_level for phone-level error analysis.',
     scored_tokens: scoredTokens,
     unique_scored_token_types: scoredTokenTypes.size,
     tokens_with_errors: tokensWithErrors,
