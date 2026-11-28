@@ -638,6 +638,28 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 "uncertainty":"The cited reference gives a word-medial voiced [β] allophone and vowel-conditioned fricative variants, but does not independently adjudicate every post-coda or /w/-glide token. Keep [β] optional and unselected; speaker, dialect, morphology and prosody are unknown.",
                 "selected":False,
             })
+        # Preliminary, source-limited fortis /s͈/ variation: Holliday & Reidy (2016)
+        # mention that /s*/ is sometimes palatalized before /i/; their production
+        # subset is six female speakers and word-initial CVs. A later Seoul study
+        # reports fronted /s*i/ closer to [s] than [ɕ]. Keep only a word-initial
+        # optional candidate; do not generalize to medial/tensified /s͈/ or /j/.
+        for i,source_syllable in enumerate(source_items):
+            word_initial = i==0 or source_items[i-1].boundary_after=="word"
+            if (word_initial and source_syllable.onset=="ㅆ" and source_syllable.nucleus=="ㅣ"
+                    and rendered[i].startswith("s͈")):
+                alternate=list(rendered)
+                alternate[i]="ɕ͈"+alternate[i][len("s͈"):]
+                variants.append({
+                    "syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":"Preliminary variable [ɕ͈] candidate for word-initial ㅆ+ㅣ only (Holliday & Reidy 2016, six female speakers; production methods cover word-initial CVs). Kong & Kang (2021) report fronted young-female /s*i/ closer to [s] than [ɕ]. Conflicting and limited evidence; primary [s͈] remains unchanged.",
+                    "vowels":["word-initial ㅆ+ㅣ [ɕ͈] variation"],
+                    "evidence_status":"preliminary-conflicting-fortis-sibilant-palatalization-candidate-only",
+                    "evidence_refs":["https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf","https://doi.org/10.13064/KSSS.2021.13.1.037"],
+                    "environment":"word-initial onset ㅆ + nucleus ㅣ; preliminary variable [ɕ͈] candidate",
+                    "uncertainty":"The poster's statement is preliminary and not a quantified token-level production result; the later 39-speaker Seoul study reports /s*i/ fronting closer to [s] than [ɕ]. No speaker/audio crosswalk is available. Keep unselected and do not generalize to medial /s͈/ or ㅆ+ㅢ.",
+                    "selected":False,
+                })
         return variants
     if level!="broad":
         return []
@@ -761,29 +783,6 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 "note":"Research-only optional [ɕ] candidate for lenis /s/ before /i, ye, ya/ (S019, Kang 2010); acoustic coarticulation evidence, not a categorical rule. Broad canonical [s] is preserved.",
                 "vowels":["ㅅ [ɕ]"],
             })
-    # Preliminary, source-limited fortis /s͈/ variation: Holliday & Reidy (2016)
-    # mention that /s*/ is sometimes palatalized before /i/; their production
-    # subset is six female speakers and word-initial CVs. A later Seoul study
-    # reports fronted /s*i/ closer to [s] than [ɕ]. Keep only a word-initial
-    # optional candidate; do not generalize to medial/tensified /s͈/ or /j/.
-    for i,source_syllable in enumerate(source_items):
-        word_initial = i==0 or source_items[i-1].boundary_after=="word"
-        if (word_initial and source_syllable.onset=="ㅆ" and source_syllable.nucleus=="ㅣ"
-                and rendered[i].startswith("s͈")):
-            alternate=list(rendered)
-            alternate[i]="ɕ͈"+alternate[i][len("s͈"):]
-            variants.append({
-                "syllable_indices":[i],
-                "ipa":render_syllable_sequence(items,alternate),
-                "note":"Preliminary variable [ɕ͈] candidate for word-initial ㅆ+ㅣ only (Holliday & Reidy 2016, six female speakers; production methods cover word-initial CVs). Kong & Kang (2021) report fronted young-female /s*i/ closer to [s] than [ɕ]. Conflicting and limited evidence; primary [s͈] remains unchanged.",
-                "vowels":["word-initial ㅆ+ㅣ [ɕ͈] variation"],
-                "evidence_status":"preliminary-conflicting-fortis-sibilant-palatalization-candidate-only",
-                "evidence_refs":["https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf","https://doi.org/10.13064/KSSS.2021.13.1.037"],
-                "environment":"word-initial onset ㅆ + nucleus ㅣ; preliminary variable [ɕ͈] candidate",
-                "uncertainty":"The poster's statement is preliminary and not a quantified token-level production result; the later 39-speaker Seoul study reports /s*i/ fronting closer to [s] than [ɕ]. No speaker/audio crosswalk is available. Keep unselected and do not generalize to medial /s͈/ or ㅆ+ㅢ.",
-                "selected":False,
-            })
-
     # S018: /h/ may be [ɸ] between voiced sounds. Here this is a
     # same-word intervocalic ㅎ onset; canonical broad [h] is preserved.
     for i,syllable in enumerate(items):
