@@ -70,3 +70,7 @@ The prior paired artifact's l→ɭ error records contain a small residual group 
 System Verify workflow 46165298122 passed on code head 47b7dcb640c5fea0250880b3d163dce59a671d20. Python regression/data integrity passed; browser regression suite passed 1,515/1,515; source redistribution rights gate passed; production build passed; generated-page checks passed. The metadata-only NIKL inventory was skipped by policy. The only commits after that tested code head are documentation-only; current branch head is f8a117681c911beeeb451bf5b3a28611637c7c39.
 
 The exact-head paired multi-engine benchmark 46165298093 remains queued. The previous-head benchmark 46164631699 is still running at the multi-engine comparison step. Context-stratified artifact results are therefore still BLOCKED by benchmark completion; no v20 context-rescue counts are claimed yet.
+
+
+
+**Benchmark aggregation correction:** The paired report now counts every distinct source-conditioning group with at least one candidate matching any accepted gold IPA variant, while counting each token once per group. A token may contribute to multiple groups, so the output explicitly marks these context groups as overlapping; total group counts must not be summed as if mutually exclusive.
