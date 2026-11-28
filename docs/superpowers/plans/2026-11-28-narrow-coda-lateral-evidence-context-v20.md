@@ -48,3 +48,11 @@
 No probability, speaker/dialect identification, audio model, new pronunciation rule, candidate auto-selection, target-adapter change, or source corpus change. Corpus candidate-oracle agreement is an upper bound against corpus IPA labels, not independently adjudicated Narrow accuracy. The cited studies have limited speaker samples and different tasks/annotation methods; their gradient effects should not be merged into a universal categorical rule.
 
 **PR:** #514 remains draft and unmerged. PR #515 (post-sonorant /h/ candidates) is a separate stacked branch and is intentionally untouched while its base diverges from the current v20 branch.
+
+
+
+## Evidence-limited residual [l] → [ʎ] cluster
+
+The prior v20 paired artifact's token records show a corpus-specific split: UGTPHON had 33 [l]→[ʎ] substitutions across 33 token types, with 24 token types containing a ㄹ+ㄹ sequence and 16 of those followed by a high-front nucleus; none of the 33 token types had coda ㄹ immediately before ㅈ/ㅉ/ㅊ. SIGMORPHON had 55 [l]→[ʎ] substitutions across 33 token types; 11 token types had coda ㄹ before ㅈ/ㅉ/ㅊ, while 12 had ㄹ+ㄹ geminates (12 also followed by a high-front nucleus).
+
+Crosby & Dalola (2021) explicitly describe palatal [ʎ] when /l/ precedes high-front /i,j/ (DOI 10.3765/plsa.v6i1.5002); they do not test a categorical [ʎ] rule before palatal affricates. Crosby & Seo (2025) find no significant CoG difference for following post-alveolar place vs alveolar reference (p=.090), and CoG is not a categorical phone label. Therefore the SIGMORPHON-only [l]→[ʎ] cluster before ㅈ/ㅉ/ㅊ is **evidence-limited / BLOCKED**, not a new production rule or candidate. Acceptance criterion for reopening: primary acoustic/articulatory evidence or independently adjudicated audio-backed narrow IPA showing the lateral itself is palatalized in these exact contexts, with the context represented in both corpora or a documented dialect/register scope.
