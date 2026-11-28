@@ -595,3 +595,10 @@ test('browser Narrow exposes source-scoped ㅚ [we] and composed [βwe] candidat
   assert.equal(combined.evidence_status, 'source-scoped-h-oe-interaction-hypothesis-only');
   assert.deepEqual(combined.source_span, { start: 1, end: 2 });
 });
+
+
+test('Narrow does not infer lexical [ɘː] length from ㅓ spelling alone', () => {
+  const result = extended('건물');
+  assert.equal(result.layers.narrow.ipa.includes('ː'), false);
+  assert.equal(result.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɘː')), false);
+});
