@@ -22,6 +22,71 @@ _NARROW_H_GLIDE_NUCLEI={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
 _NARROW_H_ROUNDED_NUCLEI={"ㅗ","ㅜ"}
 CODA={"ㄱ":"k̚","ㄲ":"k̚","ㄳ":"k̚","ㄴ":"n","ㄵ":"n","ㄶ":"n","ㄷ":"t̚","ㄹ":"l","ㄺ":"k̚","ㄻ":"m","ㄼ":"l","ㄽ":"l","ㄾ":"l","ㄿ":"p̚","ㅀ":"l","ㅁ":"m","ㅂ":"p̚","ㅄ":"p̚","ㅅ":"t̚","ㅆ":"t̚","ㅇ":"ŋ","ㅈ":"t̚","ㅊ":"t̚","ㅋ":"k̚","ㅌ":"t̚","ㅍ":"p̚","ㅎ":"t̚"}
 
+
+_CODA_LATERAL_BACK_VOWELS={"ㅓ","ㅗ","ㅜ","ㅡ"}
+_CODA_LATERAL_FRONT_VOWELS={"ㅣ","ㅐ","ㅔ","ㅚ","ㅟ"}
+_CODA_LATERAL_LABIAL_ONSETS={"ㅂ","ㅃ","ㅍ","ㅁ"}
+_CODA_LATERAL_VELAR_ONSETS={"ㄱ","ㄲ","ㅋ"}
+_CODA_LATERAL_CORONAL_ONSETS={"ㄷ","ㄸ","ㅌ","ㄴ","ㄹ","ㅅ","ㅆ","ㅈ","ㅉ","ㅊ"}
+
+
+def _coda_lateral_source_conditioning(
+    items:list[Syllable], index:int, *, pre_h:bool, pre_consonantal:bool, word_final:bool
+)->dict[str,str]:
+    syllable=items[index]
+    if syllable.nucleus in _CODA_LATERAL_BACK_VOWELS:
+        preceding_vowel_class="back"
+    elif syllable.nucleus in _CODA_LATERAL_FRONT_VOWELS:
+        preceding_vowel_class="front"
+    elif syllable.nucleus=="ㅏ":
+        preceding_vowel_class="low-central"
+    else:
+        preceding_vowel_class="other"
+
+    next_onset=items[index+1].onset if index+1<len(items) and syllable.boundary_after!="word" else None
+    if pre_h:
+        following_consonant_place="glottal"
+    elif next_onset in _CODA_LATERAL_LABIAL_ONSETS:
+        following_consonant_place="labial"
+    elif next_onset in _CODA_LATERAL_VELAR_ONSETS:
+        following_consonant_place="velar"
+    elif next_onset in _CODA_LATERAL_CORONAL_ONSETS:
+        following_consonant_place="coronal"
+    elif word_final:
+        following_consonant_place="none"
+    else:
+        following_consonant_place="unknown"
+
+    word_start=index
+    while word_start>0 and items[word_start-1].boundary_after!="word":
+        word_start-=1
+    monosyllabic_word_final=word_final and word_start==index
+    if pre_h:
+        word_position="pre_h"
+    elif pre_consonantal:
+        word_position="preconsonantal"
+    elif monosyllabic_word_final:
+        word_position="monosyllabic_word_final"
+    else:
+        word_position="polysyllabic_word_final"
+
+    if (pre_h or monosyllabic_word_final
+            or (preceding_vowel_class=="back" and following_consonant_place in {"labial","velar","glottal"})):
+        contextual_support="stronger_in_published_samples"
+    elif (preceding_vowel_class=="front" or following_consonant_place=="coronal"
+          or word_position=="polysyllabic_word_final"):
+        contextual_support="less_supported_in_published_samples"
+    else:
+        contextual_support="not_stratified_in_published_samples"
+
+    return {
+        "preceding_vowel_class":preceding_vowel_class,
+        "following_consonant_place":following_consonant_place,
+        "word_position":word_position,
+        "contextual_support":contextual_support,
+    }
+
+
 def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="broad")->list[str]:
     c=s.onset
     if c=="ㅇ": return []
@@ -132,6 +197,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         lee_ref="https://doi.org/10.1017/S0025100300004758"
         crosby_ref="https://doi.org/10.3765/plsa.v6i1.5002"
         socioling_ref="https://doi.org/10.20405/kl.2024.02.102.63"
+        crosby_2025_ref="https://doi.org/10.13064/ksss.2025.17.3.001"
         liquid_ref="https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002"
         nasal_ref="https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"
         kim_coda_ref="https://doi.org/10.1006/JPHO.1996.0016"
@@ -315,13 +381,17 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                         environment="coda ㄹ before same-word consonant"
                     else:
                         environment="word-final coda ㄹ (orthographic word boundary or end of input)"
+                    source_conditioning=_coda_lateral_source_conditioning(
+                        items,i,pre_h=pre_h,pre_consonantal=pre_consonantal,word_final=word_final
+                    )
                     variants.append({
                         "layer":"narrow", "syllable_indices":[i],
                         "ipa":render_syllable_sequence(items,alternate),
-                        "note":("Optional sociophonetic [ɭ] coda variant. Crosby & Dalola (2021) found retroflex laterals 3.204 times more likely preconsonantally and 6.972 times more likely before /h/ than in the word-initial reference; Crosby (2024) found higher odds word-finally (OR 2.516). Strong speaker/dialect/style effects; both studies classify lateral tokens, not taps. " + crosby_ref + " " + socioling_ref),
+                        "note":("Optional sociophonetic [ɭ] coda variant. Crosby & Dalola (2021) report descriptive retroflex rates of 6.8% preconsonantally, 11.7% before /h/, and 51.7% before pauses among place-classified laterals; their model reports ORs 3.204 and 6.972 for preconsonantal and pre-/h/ contexts. Crosby (2024) finds sociolinguistic conditioning, especially word-finally and before /h/. Crosby & Seo (2025; 30 speakers, 1,624 modeled coda tokens) find lower CoG after back vowels, before labial/velar/glottal rather than coronal consonants, and in monosyllabic word-final rather than polysyllabic contexts. These are gradient population-level tendencies, not categorical [ɭ] rules or token probabilities. " + crosby_ref + " " + socioling_ref + " " + crosby_2025_ref),
                         "vowels":["coda ㄹ [ɭ]"], "evidence_status":"speaker-conditioned-sociophonetic-variant-only",
-                        "evidence_refs":[crosby_ref,socioling_ref], "environment":environment,
-                        "uncertainty":"Variant frequency depends on dialect, speaker, style, preceding vowel and whether /l/ is realized as a lateral; text-only input cannot select it.",
+                        "evidence_refs":[crosby_ref,socioling_ref,crosby_2025_ref], "environment":environment,
+                        "source_conditioning":source_conditioning,
+                        "uncertainty":"The contextual metadata summarizes relative group-level tendencies; it does not identify this speaker, dialect, style or acoustic realization. CoG is continuous and the cited study supplies no categorical [ɭ] threshold. Audio or speaker-conditioned evidence is required; text-only input cannot select this candidate.",
                         "selected":False,
                     })
             # The broad baseline marks coda stops unreleased, following Lee
@@ -543,12 +613,12 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v19",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v20",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":19 if level=="narrow" else 1,
+        "ipa_profile_version":20 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
@@ -562,8 +632,8 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
     }
     if level=="narrow":
         result["transcription_profile"]={
-            "name":"korean-narrow-contextual-allophones-v19",
-            "scope":["aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","ㅎ is [ç] before selected high-front/glide nuclei and [x] before ㅜ, following the cited Seoul description","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; never selected without speaker/dialect/audio evidence (Crosby & Dalola 2021; Crosby 2024)","geminate ㄹ before high-front vocoids exposes optional [lʲ] coarticulation candidate; primary [l] remains unchanged and categorical [ʎ] is not inferred (Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","geminate ㄹ before /i,j/ exposes gradient [lʲ], cited [ʎ], and a combined [ɭ.ʎ] interaction hypothesis; the combined form composes two source-described tendencies but is not directly adjudicated and remains unselected"],
+            "name":"korean-narrow-contextual-allophones-v20",
+            "scope":["aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","ㅎ is [ç] before selected high-front/glide nuclei and [x] before ㅜ, following the cited Seoul description","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; candidates carry preceding-vowel, following-place and word-length evidence context from Crosby & Dalola (2021), Crosby (2024), and Crosby & Seo (2025); never selected without speaker/dialect/audio evidence","geminate ㄹ before high-front vocoids exposes optional [lʲ] coarticulation candidate; primary [l] remains unchanged and categorical [ʎ] is not inferred (Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","geminate ㄹ before /i,j/ exposes gradient [lʲ], cited [ʎ], and a combined [ɭ.ʎ] interaction hypothesis; the combined form composes two source-described tendencies but is not directly adjudicated and remains unselected"],
             "sources":[
                 "Lee, Hyun Bok (1993), Korean, Illustrations of the IPA: /h/ [ç] before /i,j/ and [x] before /u/; /s/ is classified as fortis in this description: https://doi.org/10.1017/S0025100300004758",
                 "Kang, Hyunsook (2010), Coarticulation effects of Korean sibilant /s/ before a high front segment: https://doi.org/10.17959/sppm.2010.16.1.3",
