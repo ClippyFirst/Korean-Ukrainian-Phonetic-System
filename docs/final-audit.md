@@ -1004,3 +1004,13 @@ Source-conditioning aggregates (vowel class × following place × word/prosodic 
 - **Benchmark:** v22 core partial-gain artifact 15282005148 remains DONE_VERIFIED; K-SPAN add-on in that workflow was BLOCKED by Dataverse HTTP 403. v23 paired multi-engine run 46192165745 is in progress; no v23 candidate uplift claimed.
 - **Release disposition:** research-ready, not release-ready. Audio/speaker/task-matched Narrow adjudication remains the blocker for selecting variants.
 
+
+
+## v25 audit — Korean ㅚ [we] and medial ㅎ interaction (2026-11-29)
+
+- **Benchmark interpretation:** DONE_VERIFIED (diagnostic). Word-level examples demonstrate that the apparent [ø] → [e] edits often represent diphthongal [we], and medial ㅎ contexts may require the composed sequence [βwe]. Do not promote a global [ø] → [e] replacement.
+- **Runtime implementation:** PARTIAL. Python and browser Narrow expose [we] as an unselected ㅚ variant and [βwe] as an unselected same-word medial ㅎ+ㅚ interaction hypothesis. Primary [ø] remains unchanged. Profile metadata is v25.
+- **Evidence:** DONE_VERIFIED (citation/abstract scope). Added S060/S061 and E030/E031. Oh (2012) explicitly presents [ø/we]; Eychenne & Jang (2015, introduction pp. 119–120) state that most researchers analyze ㅚ/ㅟ as /we/ and /wi/. Their experiment is about ㅔ/ㅐ, so it does not establish a speaker-independent ㅚ output. [βwe] is a composed candidate, not directly adjudicated.
+- **Tests/packaging:** PARTIAL. Clean wheel v25 check PASS in run 46196450434. Python tests in that run failed only because tests/test_ipa.py retained the v24 profile ID; corrected in commit a4ed4aa87f94069d57a4653100d603d88c0deddb. System Verify 46196513195 is queued; browser/Python results on the corrected head are not yet available.
+- **Benchmark:** TODO. Paired multi-engine v25 run 46196513165 is pending. Do not claim any score increase until its artifact is downloaded, its candidate/primary metrics separated, and regressions reviewed.
+- **Release disposition:** research-ready, not release-ready. Automatic selection of variable [ɭ], [ʎ], [ɲ], [ɦ], [β] and lexical [ɘː] remains evidence-limited without independent audio/speaker/lexical adjudication.
