@@ -23,11 +23,12 @@ _NARROW_H_ROUNDED_NUCLEI={"ㅗ","ㅜ"}
 CODA={"ㄱ":"k̚","ㄲ":"k̚","ㄳ":"k̚","ㄴ":"n","ㄵ":"n","ㄶ":"n","ㄷ":"t̚","ㄹ":"l","ㄺ":"k̚","ㄻ":"m","ㄼ":"l","ㄽ":"l","ㄾ":"l","ㄿ":"p̚","ㅀ":"l","ㅁ":"m","ㅂ":"p̚","ㅄ":"p̚","ㅅ":"t̚","ㅆ":"t̚","ㅇ":"ŋ","ㅈ":"t̚","ㅊ":"t̚","ㅋ":"k̚","ㅌ":"t̚","ㅍ":"p̚","ㅎ":"t̚"}
 
 
-_CODA_LATERAL_BACK_VOWELS={"ㅓ","ㅗ","ㅜ","ㅡ"}
-_CODA_LATERAL_FRONT_VOWELS={"ㅣ","ㅐ","ㅔ","ㅚ","ㅟ"}
+_CODA_LATERAL_BACK_VOWELS={"ㅏ","ㅓ","ㅗ","ㅜ","ㅡ"}
+_CODA_LATERAL_FRONT_VOWELS={"ㅐ","ㅔ","ㅣ"}
 _CODA_LATERAL_LABIAL_ONSETS={"ㅂ","ㅃ","ㅍ","ㅁ"}
 _CODA_LATERAL_VELAR_ONSETS={"ㄱ","ㄲ","ㅋ"}
-_CODA_LATERAL_CORONAL_ONSETS={"ㄷ","ㄸ","ㅌ","ㄴ","ㄹ","ㅅ","ㅆ","ㅈ","ㅉ","ㅊ"}
+_CODA_LATERAL_ALVEOLAR_ONSETS={"ㄷ","ㄸ","ㅌ","ㄴ","ㄹ","ㅅ","ㅆ"}
+_CODA_LATERAL_POSTALVEOLAR_ONSETS={"ㅈ","ㅉ","ㅊ"}
 
 
 def _coda_lateral_source_conditioning(
@@ -36,12 +37,13 @@ def _coda_lateral_source_conditioning(
     syllable=items[index]
     if syllable.nucleus in _CODA_LATERAL_BACK_VOWELS:
         preceding_vowel_class="back"
+        preceding_vowel_effect="lower_cog_back_vs_front"
     elif syllable.nucleus in _CODA_LATERAL_FRONT_VOWELS:
         preceding_vowel_class="front"
-    elif syllable.nucleus=="ㅏ":
-        preceding_vowel_class="low-central"
+        preceding_vowel_effect="front_vowel_reference"
     else:
-        preceding_vowel_class="other"
+        preceding_vowel_class="not_modeled_diphthong_or_unknown"
+        preceding_vowel_effect="not_modeled_diphthong_or_unknown"
 
     next_onset=items[index+1].onset if index+1<len(items) and syllable.boundary_after!="word" else None
     if pre_h:
@@ -50,8 +52,10 @@ def _coda_lateral_source_conditioning(
         following_consonant_place="labial"
     elif next_onset in _CODA_LATERAL_VELAR_ONSETS:
         following_consonant_place="velar"
-    elif next_onset in _CODA_LATERAL_CORONAL_ONSETS:
-        following_consonant_place="coronal"
+    elif next_onset in _CODA_LATERAL_POSTALVEOLAR_ONSETS:
+        following_consonant_place="post_alveolar"
+    elif next_onset in _CODA_LATERAL_ALVEOLAR_ONSETS:
+        following_consonant_place="alveolar"
     elif word_final:
         following_consonant_place="none"
     else:
@@ -60,30 +64,45 @@ def _coda_lateral_source_conditioning(
     word_start=index
     while word_start>0 and items[word_start-1].boundary_after!="word":
         word_start-=1
-    monosyllabic_word_final=word_final and word_start==index
-    if pre_h:
-        word_position="pre_h"
-    elif pre_consonantal:
-        word_position="preconsonantal"
-    elif monosyllabic_word_final:
+    word_end=index
+    while word_end<len(items)-1 and items[word_end].boundary_after!="word":
+        word_end+=1
+    word_syllable_count=word_end-word_start+1
+    if word_final and word_syllable_count==1:
         word_position="monosyllabic_word_final"
-    else:
+        word_length_effect="monosyllabic_word_final_reference"
+    elif word_final:
         word_position="polysyllabic_word_final"
-
-    if (pre_h or monosyllabic_word_final
-            or (preceding_vowel_class=="back" and following_consonant_place in {"labial","velar","glottal"})):
-        contextual_support="stronger_in_published_samples"
-    elif (preceding_vowel_class=="front" or following_consonant_place=="coronal"
-          or word_position=="polysyllabic_word_final"):
-        contextual_support="less_supported_in_published_samples"
+        word_length_effect="higher_cog_than_monosyllabic_word_final"
+    elif pre_h or pre_consonantal:
+        word_position="polysyllabic_word_medial" if word_syllable_count>1 else "unknown"
+        word_length_effect="higher_cog_than_monosyllabic_word_final" if word_syllable_count>1 else "unknown"
     else:
-        contextual_support="not_stratified_in_published_samples"
+        word_position="unknown"
+        word_length_effect="unknown"
+
+    if following_consonant_place in {"labial","velar","glottal"}:
+        following_place_effect="lower_cog_than_alveolar_reference"
+    elif following_consonant_place=="post_alveolar":
+        following_place_effect="not_significant_vs_alveolar_reference"
+    elif following_consonant_place=="alveolar":
+        following_place_effect="alveolar_reference"
+    elif following_consonant_place=="none":
+        following_place_effect="not_modeled_word_final"
+    else:
+        following_place_effect="unknown"
 
     return {
         "preceding_vowel_class":preceding_vowel_class,
         "following_consonant_place":following_consonant_place,
         "word_position":word_position,
-        "contextual_support":contextual_support,
+        "segmental_context":"pre_h" if pre_h else "preconsonantal" if pre_consonantal else "word_final",
+        "study_effects":{
+            "preceding_vowel":preceding_vowel_effect,
+            "following_place":following_place_effect,
+            "word_length":word_length_effect,
+        },
+        "interpretation":"gradient_group_effects_not_token_prediction",
     }
 
 
@@ -387,7 +406,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     variants.append({
                         "layer":"narrow", "syllable_indices":[i],
                         "ipa":render_syllable_sequence(items,alternate),
-                        "note":("Optional sociophonetic [ɭ] coda variant. Crosby & Dalola (2021) report descriptive retroflex rates of 6.8% preconsonantally, 11.7% before /h/, and 51.7% before pauses among place-classified laterals; their model reports ORs 3.204 and 6.972 for preconsonantal and pre-/h/ contexts. Crosby (2024) finds sociolinguistic conditioning, especially word-finally and before /h/. Crosby & Seo (2025; 30 speakers, 1,624 modeled coda tokens) find lower CoG after back vowels, before labial/velar/glottal rather than coronal consonants, and in monosyllabic word-final rather than polysyllabic contexts. These are gradient population-level tendencies, not categorical [ɭ] rules or token probabilities. " + crosby_ref + " " + socioling_ref + " " + crosby_2025_ref),
+                        "note":("Optional sociophonetic [ɭ] coda variant. Crosby & Dalola (2021) report descriptive retroflex rates of 6.8% preconsonantally, 11.7% before /h/, and 51.7% before pauses among place-classified laterals; their model reports ORs 3.204 and 6.972 for preconsonantal and pre-/h/ contexts. Crosby (2024) finds sociolinguistic conditioning, especially word-finally and before /h/. Crosby & Seo (2025; 30 speakers, 1,624 modeled coda tokens) model preceding /a, ʌ, o, u, ɯ/ as back and /ɛ, i/ as front; back vowels and following labial/velar/glottal consonants predict lower CoG than front vowels and alveolar consonants, while polysyllabic word-medial/final contexts predict higher CoG than monosyllabic word-final. Post-alveolar place is not significant. These are gradient population-level tendencies, not categorical [ɭ] rules or token probabilities. " + crosby_ref + " " + socioling_ref + " " + crosby_2025_ref),
                         "vowels":["coda ㄹ [ɭ]"], "evidence_status":"speaker-conditioned-sociophonetic-variant-only",
                         "evidence_refs":[crosby_ref,socioling_ref,crosby_2025_ref], "environment":environment,
                         "source_conditioning":source_conditioning,
