@@ -361,8 +361,8 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
     assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v21"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 21
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v22"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 22
 
 
 def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
@@ -425,8 +425,8 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     assert liquid["ipa"] == "mal.ha"
     assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
                    for item in liquid["variants"])
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v21"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 21
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v22"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 22
 
 
 def test_noninitial_nui_has_a_source_supported_palatalized_candidate_only():

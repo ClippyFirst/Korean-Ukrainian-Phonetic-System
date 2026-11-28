@@ -532,7 +532,7 @@ if (currentSourceParsed?.onset === 'ㅎ'
         }
       }
       if (currentSourceParsed?.onset === 'ㄴ' && currentSourceParsed?.vowel === 'ㅢ'
-          && previousSourceParsed && !boundarySincePrevious && derived.ipa.startsWith('ni')) {
+          && previousSourceParsed && !boundarySincePrevious) {
         narrowVariantSites.push({
           ipaStart, sourceSpan: span, from: 'n', to: 'ɲ',
           evidence: 'narrow-noninitial-nui-palatalization-candidate',

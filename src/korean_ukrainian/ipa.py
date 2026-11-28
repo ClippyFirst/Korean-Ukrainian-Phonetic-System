@@ -348,9 +348,9 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             # [ɲi], not [ni]. Keep the primary unchanged and expose only this exact
             # orthographic/positional environment as an unselected candidate.
             if (syllable.onset=="ㄴ" and syllable.nucleus=="ㅢ" and i>0
-                    and items[i-1].boundary_after!="word" and rendered[i].startswith("ni")):
+                    and items[i-1].boundary_after!="word"):
                 alternate=list(rendered)
-                alternate[i]="ɲ"+alternate[i][1:]
+                alternate[i]="ɲi"
                 variants.append({
                     "layer":"narrow", "syllable_indices":[i],
                     "ipa":render_syllable_sequence(items,alternate),
