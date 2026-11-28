@@ -83,6 +83,10 @@ const EVIDENCE = {
   'narrow-h-lenition-liquid-interaction-candidate': {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002'],
     status: 'source-scoped-h-lenition-liquid-interaction-candidate-only'
+  },
+  'narrow-h-lenition-liquid-retained-candidate': {
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002'],
+    status: 'source-scoped-h-lenition-liquid-retained-candidate-only'
   }
 };
 
@@ -351,6 +355,12 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
             evidence: 'narrow-h-lenition-liquid-interaction-candidate',
             environment: 'same-word coda ㄹ + onset ㅎ; joint [ɾ] + /h/-elision candidate'
           });
+          const lenitedH = hOnset === 'ç' ? 'ʝ' : 'ɦ';
+          narrowVariantSites.push({
+            ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.' + hOnset, to: 'ɾ.' + lenitedH,
+            evidence: 'narrow-h-lenition-liquid-retained-candidate',
+            environment: 'same-word coda ㄹ + onset ㅎ; joint [ɾ] + retained lenited frication candidate'
+          });
         }
       }
       if (currentParsed?.vowel === 'ㅟ') {
@@ -527,8 +537,8 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       },
       narrow: {
         ipa: narrowIpa,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v18',
-        profile_version: 18,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v19',
+        profile_version: 19,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
