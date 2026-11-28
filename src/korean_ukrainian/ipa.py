@@ -598,6 +598,57 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 "selected":False,
             })
 
+        # Korean ㅚ has both monophthongal [ø] and diphthongal [we] descriptions.
+        # Keep [ø] as the existing primary form and expose [we] as an optional
+        # source-scoped candidate. For medial ㅎ+ㅚ, also expose the composed
+        # [βwe] interaction because the benchmark references contain that sequence.
+        oe_ref="https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001635566"
+        modern_oe_ref="https://doi.org/10.13064/KSSS.2015.7.2.119"
+        for i,source_syllable in enumerate(source_items):
+            if source_syllable.nucleus!="ㅚ" or "ø" not in rendered[i]:
+                continue
+            alternate=list(rendered)
+            alternate[i]=rendered[i].replace("ø","we",1)
+            variants.append({
+                "layer":"narrow", "syllable_indices":[i],
+                "ipa":render_syllable_sequence(items,alternate),
+                "note":("Oh (2012) presents Korean ㅚ with [ø]/[we] alternatives; Eychenne & Jang (2015) note that contemporary descriptions commonly use /we/. Keep [ø] primary because speaker, dialect, age and style are unknown. " + oe_ref + " " + modern_oe_ref),
+                "vowels":["ㅚ [we]"],
+                "evidence_status":"source-scoped-oe-diphthong-variant-only",
+                "evidence_refs":[oe_ref,modern_oe_ref],
+                "environment":"same syllable ㅚ; optional diphthongal [we] alongside monophthongal [ø]",
+                "uncertainty":"The sources support [ø]/[we] variation but do not identify this token's speaker, dialect, age or style; candidate remains unselected.",
+                "selected":False,
+            })
+            previous=source_items[i-1] if i>0 else None
+            if (source_syllable.onset=="ㅎ" and previous is not None
+                    and previous.boundary_after!="word"
+                    and previous.coda in {"","ㄴ","ㄹ","ㅁ","ㅇ"}):
+                h_onset=onset_ipa(source_syllable,i,items,phonemic=False,level="narrow")
+                if h_onset and rendered[i].startswith(h_onset[0]):
+                    combined=list(rendered)
+                    combined[i]="β"+rendered[i][len(h_onset[0]):].replace("ø","we",1)
+                    variants.append({
+                        "layer":"narrow", "syllable_indices":[i],
+                        "ipa":render_syllable_sequence(items,combined),
+                        "note":("Composed interaction hypothesis: word-medial voiced /h/ [β] is combined with the independently described diphthongal ㅚ [we]. The exact [βwe] sequence is not directly adjudicated token by token; keep it unselected. " + "https://doi.org/10.1017/CBO9781139342858.006 " + oe_ref + " " + modern_oe_ref),
+                        "vowels":["ㅎ [β] + ㅚ [we]"],
+                        "evidence_status":"source-scoped-h-oe-interaction-hypothesis-only",
+                        "evidence_refs":["https://doi.org/10.1017/CBO9781139342858.006",oe_ref,modern_oe_ref],
+                        "environment":"same-word medial onset ㅎ + ㅚ after a vowel or sonorant coda; composed [βwe] candidate",
+                        "source_conditioning":{
+                            "preceding_segment_class":"vowel" if previous.coda=="" else "sonorant_coda",
+                            "preceding_coda":previous.coda,
+                            "following_nucleus":"ㅚ",
+                            "word_position":"same_word_medial",
+                            "dialect":"unknown",
+                            "morphology":"not_inferred",
+                            "prosody":"unknown",
+                        },
+                        "uncertainty":"The [β] and [we] components are separately described, but their combination in this exact environment is not directly adjudicated; speaker/audio evidence is required.",
+                        "selected":False,
+                    })
+
         # Shin, Kiaer & Cha (2012), Table 4.6, describes [β] among the voiced
         # word-medial allophones of /h/. Expose a separate, unselected candidate
         # when the preceding same-word segment is voiced and the following nucleus
@@ -817,12 +868,12 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v24",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v25",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":24 if level=="narrow" else 1,
+        "ipa_profile_version":25 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
