@@ -53,7 +53,7 @@ const EVIDENCE = {
     status: 'conflicting-source-descriptions-variant-only'
   },
   'narrow-coda-retroflex-lateral-candidate': {
-    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63'],
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63', 'https://doi.org/10.13064/ksss.2025.17.3.001', 'https://doi.org/10.21437/issp.2024-5'],
     status: 'speaker-conditioned-sociophonetic-variant-only'
   },
   'narrow-lateral-palatalization-candidate': {
@@ -93,6 +93,74 @@ const EVIDENCE = {
     status: 'source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only'
   }
 };
+
+
+const CODA_LATERAL_BACK_VOWELS = new Set(['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ']);
+const CODA_LATERAL_FRONT_VOWELS = new Set(['ㅐ','ㅔ','ㅣ']);
+const CODA_LATERAL_LABIAL_ONSETS = new Set(['ㅂ','ㅃ','ㅍ','ㅁ']);
+const CODA_LATERAL_VELAR_ONSETS = new Set(['ㄱ','ㄲ','ㅋ']);
+const CODA_LATERAL_ALVEOLAR_ONSETS = new Set(['ㄷ','ㄸ','ㅌ','ㄴ','ㄹ','ㅅ','ㅆ']);
+const CODA_LATERAL_POSTALVEOLAR_ONSETS = new Set(['ㅈ','ㅉ','ㅊ']);
+const CODA_LATERAL_SIBILANT_ONSETS = new Set(['ㅅ','ㅆ']);
+const CODA_LATERAL_SIBILANT_PALATAL_NUCLEI = new Set(['ㅣ','ㅖ','ㅑ']);
+
+function codaLateralSourceConditioning(parsed, nextParsed, {
+  sameWordH, preConsonantal, wordFinal, wordSyllableCount, geminate
+}) {
+  const vowel = parsed?.vowel;
+  const precedingVowelClass = CODA_LATERAL_BACK_VOWELS.has(vowel) ? 'back'
+    : CODA_LATERAL_FRONT_VOWELS.has(vowel) ? 'front' : 'not_modeled_diphthong_or_unknown';
+  const precedingVowelEffect = precedingVowelClass === 'back' ? 'lower_cog_back_vs_front'
+    : precedingVowelClass === 'front' ? 'front_vowel_reference' : 'not_modeled_diphthong_or_unknown';
+  const nextOnset = nextParsed?.onset;
+  const followingConsonantPlace = sameWordH ? 'glottal'
+    : CODA_LATERAL_LABIAL_ONSETS.has(nextOnset) ? 'labial'
+      : CODA_LATERAL_VELAR_ONSETS.has(nextOnset) ? 'velar'
+        : (CODA_LATERAL_POSTALVEOLAR_ONSETS.has(nextOnset)
+            || (CODA_LATERAL_SIBILANT_ONSETS.has(nextOnset) && CODA_LATERAL_SIBILANT_PALATAL_NUCLEI.has(nextParsed?.vowel))) ? 'post_alveolar'
+          : (CODA_LATERAL_ALVEOLAR_ONSETS.has(nextOnset) || CODA_LATERAL_SIBILANT_ONSETS.has(nextOnset)) ? 'alveolar'
+            : wordFinal ? 'none' : 'unknown';
+  let wordPosition = 'unknown';
+  let wordLengthEffect = 'unknown';
+  if (wordFinal && wordSyllableCount === 1) {
+    wordPosition = 'monosyllabic_word_final';
+    wordLengthEffect = 'monosyllabic_word_final_reference';
+  } else if (wordFinal) {
+    wordPosition = 'polysyllabic_word_final';
+    wordLengthEffect = 'higher_cog_than_monosyllabic_word_final';
+  } else if (sameWordH || preConsonantal) {
+    wordPosition = wordSyllableCount > 1 ? 'polysyllabic_word_medial' : 'unknown';
+    wordLengthEffect = wordSyllableCount > 1 ? 'higher_cog_than_monosyllabic_word_final' : 'unknown';
+  }
+  const followingPlaceEffect = ['labial','velar','glottal'].includes(followingConsonantPlace)
+    ? 'lower_cog_than_alveolar_reference'
+    : followingConsonantPlace === 'post_alveolar' ? 'not_significant_vs_alveolar_reference'
+      : followingConsonantPlace === 'alveolar' ? 'alveolar_reference'
+        : followingConsonantPlace === 'none' ? 'not_modeled_word_final' : 'unknown';
+  const result = {
+    preceding_vowel_class: precedingVowelClass,
+    following_consonant_place: followingConsonantPlace,
+    word_position: wordPosition,
+    prosodic_environment: geminate ? 'geminate' : wordPosition,
+    segmental_context: sameWordH ? 'pre_h' : preConsonantal ? 'preconsonantal' : 'word_final',
+    study_effects: {
+      preceding_vowel: precedingVowelEffect,
+      following_place: followingPlaceEffect,
+      prosody: geminate ? 'mixed_measure_specific_evidence' : wordLengthEffect,
+      pause: 'not_observable_from_orthography'
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction'
+  };
+  if (geminate) {
+    result.geminate_evidence = {
+      crosby_2021_f3_vs_word_initial: 'lower_f3_129_86_hz_p_0_0174',
+      crosby_2021_auditory_place: '6_of_275_retroflex',
+      crosby_seo_2025_normalized_cog_vs_monosyllabic_word_final: 'not_significant_minus_19_87_hz_p_0_719',
+      interpretation: 'measure_dependent_not_categorical'
+    };
+  }
+  return result;
+}
 
 function findSpan(source, value, cursor) {
   if (!value) return null;
@@ -435,11 +503,20 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
         const preConsonantal = !!nextParsed?.onset && nextParsed.onset !== 'ㅇ';
         const wordFinal = !nextItem || nextItem.status === 'literal' && /^[\s\p{P}]+$/u.test(nextValue);
         if (sameWordH || preConsonantal || wordFinal) {
+          let wordStartIndex = sourceIndex;
+          while (wordStartIndex > 0 && /^[가-힣]$/u.test(String(sourceTrace[wordStartIndex - 1]?.source ?? ''))) wordStartIndex--;
+          let wordEndIndex = sourceIndex;
+          while (wordEndIndex + 1 < sourceTrace.length && /^[가-힣]$/u.test(String(sourceTrace[wordEndIndex + 1]?.source ?? ''))) wordEndIndex++;
+          const wordSyllableCount = wordEndIndex - wordStartIndex + 1;
           narrowVariantSites.push({
             ipaStart: ipaStart + [...derived.ipa].length - 1, sourceSpan: span, from: 'l', to: 'ɭ',
             evidence: 'narrow-coda-retroflex-lateral-candidate',
             environment: sameWordH ? 'coda ㄹ before same-word onset ㅎ'
-              : preConsonantal ? 'coda ㄹ before same-word consonant' : 'word-final coda ㄹ'
+              : preConsonantal ? 'coda ㄹ before same-word consonant' : 'word-final coda ㄹ',
+            sourceConditioning: codaLateralSourceConditioning(currentParsed, nextParsed, {
+              sameWordH, preConsonantal, wordFinal, wordSyllableCount,
+              geminate: preConsonantal && nextParsed?.onset === 'ㄹ'
+            })
           });
         }
       }
@@ -514,7 +591,7 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
                           : site.evidence === 'narrow-h-lenition-retroflex-liquid-interaction'
                             ? 'Crosby (2024) reports retroflexion is most likely before /h/, but it remains sociophonetic and speaker-/dialect-/style-conditioned. The exact combined [ɭɦ]/[ɭʝ] realization is not independently adjudicated; candidate remains unselected.'
                             : 'Conflicting descriptions; speaker, dialect and prosodic context are unknown; optional [ɭ] is not selected over primary [ɾ].',
-        source_span: site.sourceSpan, selected: false
+        source_span: site.sourceSpan, source_conditioning: site.sourceConditioning, selected: false
       });
     }
   }
@@ -550,8 +627,8 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       },
       narrow: {
         ipa: narrowIpa,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v19',
-        profile_version: 19,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v20',
+        profile_version: 20,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',

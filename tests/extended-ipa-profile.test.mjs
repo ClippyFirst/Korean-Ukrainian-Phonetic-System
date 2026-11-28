@@ -238,6 +238,7 @@ test('browser exposes an unselected preconsonantal coda retroflex variant', () =
   assert.ok(variant);
   assert.equal(variant.selected, false);
   assert.equal(variant.evidence_status, 'speaker-conditioned-sociophonetic-variant-only');
+  assert.ok(variant.evidence_refs.some(ref => ref.includes('10.21437/issp.2024-5')));
   assert.match(variant.environment, /before same-word consonant/);
 
   const preH = extended('말하');
@@ -346,4 +347,133 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
   assert.ok(!nasal.variants.some(item =>
     item.evidence_status === 'source-scoped-h-lenition-liquid-interaction-candidate-only'
   ));
+});
+
+
+
+test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
+  const preH = extended('말하');
+  assert.equal(preH.layers.narrow.ipa, 'mal.ha');
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v20');
+  assert.equal(preH.layers.narrow.profile_version, 20);
+  const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
+  assert.ok(preHVariant);
+  assert.equal(preHVariant.selected, false);
+  assert.deepEqual(preHVariant.source_conditioning, {
+    preceding_vowel_class: 'back',
+    following_consonant_place: 'glottal',
+    word_position: 'polysyllabic_word_medial',
+    prosodic_environment: 'polysyllabic_word_medial',
+    segmental_context: 'pre_h',
+    study_effects: {
+      preceding_vowel: 'lower_cog_back_vs_front',
+      following_place: 'lower_cog_than_alveolar_reference',
+      prosody: 'higher_cog_than_monosyllabic_word_final',
+      pause: 'not_observable_from_orthography'
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction'
+  });
+
+  const backLabial = extended('굴비');
+  const labialVariant = backLabial.variants.find(item => item.layer === 'narrow' && item.ipa === 'kuɭ.bi');
+  assert.ok(labialVariant);
+  assert.deepEqual(labialVariant.source_conditioning, {
+    preceding_vowel_class: 'back',
+    following_consonant_place: 'labial',
+    word_position: 'polysyllabic_word_medial',
+    prosodic_environment: 'polysyllabic_word_medial',
+    segmental_context: 'preconsonantal',
+    study_effects: {
+      preceding_vowel: 'lower_cog_back_vs_front',
+      following_place: 'lower_cog_than_alveolar_reference',
+      prosody: 'higher_cog_than_monosyllabic_word_final',
+      pause: 'not_observable_from_orthography'
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction'
+  });
+
+  const coronal = extended('물론');
+  const coronalVariant = coronal.variants.find(item => item.layer === 'narrow' && item.ipa === 'muɭ.lon');
+  assert.ok(coronalVariant);
+  assert.deepEqual(coronalVariant.source_conditioning, {
+    preceding_vowel_class: 'back',
+    following_consonant_place: 'alveolar',
+    word_position: 'polysyllabic_word_medial',
+    prosodic_environment: 'geminate',
+    segmental_context: 'preconsonantal',
+    study_effects: {
+      preceding_vowel: 'lower_cog_back_vs_front',
+      following_place: 'alveolar_reference',
+      prosody: 'mixed_measure_specific_evidence',
+      pause: 'not_observable_from_orthography'
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction',
+    geminate_evidence: {
+      crosby_2021_f3_vs_word_initial: 'lower_f3_129_86_hz_p_0_0174',
+      crosby_2021_auditory_place: '6_of_275_retroflex',
+      crosby_seo_2025_normalized_cog_vs_monosyllabic_word_final: 'not_significant_minus_19_87_hz_p_0_719',
+      interpretation: 'measure_dependent_not_categorical'
+    }
+  });
+
+  const postAlveolar = extended('달자');
+  const postAlveolarVariant = postAlveolar.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('taɭ.'));
+  assert.ok(postAlveolarVariant);
+  assert.equal(postAlveolarVariant.source_conditioning.following_consonant_place, 'post_alveolar');
+  assert.equal(postAlveolarVariant.source_conditioning.study_effects.following_place, 'not_significant_vs_alveolar_reference');
+
+  const palatalizedSibilant = extended('말시');
+  const palatalizedVariant = palatalizedSibilant.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('maɭ.'));
+  assert.ok(palatalizedVariant);
+  assert.equal(palatalizedVariant.source_conditioning.following_consonant_place, 'post_alveolar');
+
+  const plainSibilant = extended('말사');
+  const plainVariant = plainSibilant.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('maɭ.'));
+  assert.ok(plainVariant);
+  assert.equal(plainVariant.source_conditioning.following_consonant_place, 'alveolar');
+
+  const polysyllabicFinal = extended('가을');
+  const finalVariant = polysyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'ka.ɯɭ');
+  assert.ok(finalVariant);
+  assert.deepEqual(finalVariant.source_conditioning, {
+    preceding_vowel_class: 'back',
+    following_consonant_place: 'none',
+    word_position: 'polysyllabic_word_final',
+    prosodic_environment: 'polysyllabic_word_final',
+    segmental_context: 'word_final',
+    study_effects: {
+      preceding_vowel: 'lower_cog_back_vs_front',
+      following_place: 'not_modeled_word_final',
+      prosody: 'higher_cog_than_monosyllabic_word_final',
+      pause: 'not_observable_from_orthography'
+    },
+    interpretation: 'gradient_group_effects_not_token_prediction'
+  });
+
+  const monosyllabicFinal = extended('말');
+  const monoVariant = monosyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ');
+  assert.ok(monoVariant);
+  assert.equal(monoVariant.source_conditioning.word_position, 'monosyllabic_word_final');
+  assert.equal(monoVariant.source_conditioning.study_effects.prosody, 'monosyllabic_word_final_reference');
+  assert.equal(monoVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
+  const geminate = extended('올린');
+  const geminateVariant = geminate.variants.find(item => item.layer === 'narrow' && item.ipa === 'oɭ.lin');
+  assert.ok(geminateVariant);
+  assert.equal(geminateVariant.source_conditioning.prosodic_environment, 'geminate');
+  assert.equal(geminateVariant.source_conditioning.study_effects.prosody, 'mixed_measure_specific_evidence');
+  assert.equal(geminateVariant.source_conditioning.geminate_evidence.crosby_2021_auditory_place, '6_of_275_retroflex');
+  assert.equal(geminateVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
+
+});
+
+
+test('Korean Narrow lateral candidates do not invent English dark [ɫ]', () => {
+  // Hwang et al. (2019) did not establish [ɫ] as a native Korean coda
+  // category; Ahn (2017) reports vowel-conditioned formants and a relatively
+  // clear Korean word-final lateral.
+  for (const word of ['말', '물', '일본', '올린', '말하', '물론']) {
+    const result = extended(word);
+    assert.ok(!result.layers.narrow.ipa.includes('ɫ'));
+    assert.ok(!result.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɫ')));
+  }
 });

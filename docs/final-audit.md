@@ -813,3 +813,126 @@ UGTPHON's 751 mismatching occurrences represent 578 distinct Hangul types (173 r
 **Benchmark blocker:** v19 paired multi-engine workflow `46148710780` is still pending behind older workflow `46148305266`, which is completing its SIGMORPHON/browser/open-matrix steps on a pre-v19 test-only commit. The current v19 artifact has not been produced. Do not treat the offline candidate-shape cross-check as benchmark evidence; no v19 score or rescue uplift is claimed.
 
 **Review:** Self-review of Python/browser parity, source-span coverage, boundary scoping, unselected status, and unchanged primary/target outputs found no Critical or Important defect. No independent subagent reviewer was available. PR #513 remains draft and unmerged.
+
+
+
+## Narrow v20 — coda [ɭ] evidence-context refinement (2026-11-28)
+
+**Status ledger:** Research reconciliation DONE_VERIFIED; Python/browser metadata implementation PARTIAL pending latest-head CI; paired context-stratified benchmark PARTIAL pending latest-head run. Candidate selection and primary output are unchanged.
+
+**Evidence correction and model contract:** Crosby & Seo (2025), DOI https://doi.org/10.13064/ksss.2025.17.3.001, analyzed semi-spontaneous speech from 30 speakers in their 20s; the final models retained 1,624 coda tokens across 208 word types. The model treats /ㅏ, ㅓ, ㅗ, ㅜ, ㅡ/ as back and /ㅐ/~/ㅔ/, /ㅣ/ as front; diphthongs are excluded. In normalized CoG, back vowel −243.94 Hz, following labial −228.24, velar −150.88, and glottal −226.09 (all p<.001); post-alveolar +44.50 (p=.090, not significant); polysyllabic word-final +109.26 (p=.006); polysyllabic word-medial +139.15 (p=.004); geminate −19.87 (p=.719, not significant). CoG is a continuous index, not a categorical [ɭ] label.
+
+Crosby & Dalola (2021), DOI https://doi.org/10.3765/plsa.v6i1.5002, report sample proportions around 6.8% retroflex preconsonantally, 11.7% before /h/, and 51.7% before a pause; fitted ORs are 3.204, 6.972, and 54.839 respectively. The word-final-without-pause effect was not significant in that model. Pause is therefore important but **not inferable from isolated Hangul orthography**. Crosby (2024), DOI https://doi.org/10.20405/kl.2024.02.102.63, further documents speaker, dialect, and style conditioning.
+
+**Implementation:** Narrow profile is v20. Optional coda-[ɭ] candidates now expose preceding-vowel class, following-consonant place, word position, geminate/prosodic environment, per-factor model direction/significance, and an explicit pause=not_observable_from_orthography marker. Candidates remain unselected. Python/browser implementations preserve source spans and primary output. The paired benchmark script additionally aggregates candidate coverage and candidate-oracle rescues by source_conditioning.
+
+**Benchmark evidence (prior v20 head, not final refined head):** workflow 46156140237, artifact 15269077616. UGTPHON Narrow: 1,951/2,702 exact (72.2058%), CER 4.5519%, candidate-oracle 2,366/2,702 (87.5648%), 415 rescues. SIGMORPHON Narrow: 512/998 exact (51.3026%), CER 9.8821%, candidate-oracle 665/998 (66.6333%), 153 rescues. These scores match v19 and are corpus-label agreement / diagnostic upper bounds, not independently adjudicated Narrow accuracy. The new context aggregation has not yet been emitted by the latest benchmark run.
+
+**TDD and CI:** The context tests first failed against the old metadata as expected. A later intermediate run 46163882676 exposed a test expectation issue for 물론: coda ㄹ + onset ㄹ is geminate, so its prosodic effect is not significant in the 2025 model. The test was corrected to match the source. Latest branch head at the time of this update is 9c617d3cca375404ec3e42cfd4419052d756871c; exact-head System Verify 46164141359 is queued and paired benchmark 46164141364 is pending. No final-head pass is claimed yet.
+
+**Open work and blockers:** (1) Finish exact-head Python/Node/system CI and paired benchmark, inspect new source-conditioning aggregates, and update PR #514 body. (2) Independent audio-backed, layer-matched Narrow IPA adjudication remains BLOCKED by missing audio/reviewer gold; do not auto-select [ɭ]. (3) Pause-conditioned retroflexion cannot be operationalized from isolated orthography; retain explicit unknown. (4) PR #515 (post-sonorant /h/) is a separate stacked branch, 21 commits ahead and 14 behind current v20 at comparison time; it is left untouched pending reconciliation. PR #514 remains draft/unmerged.
+
+
+
+**v20 follow-up refinement:** The following-place classifier now conditions ㅅ/ㅆ on the existing high-front sibilant contexts (ㅣ/ㅖ/ㅑ): post-alveolar there, alveolar otherwise. This avoids assigning one fixed place to a contextually palatalized sibilant; Python and browser tests cover both branches. Exact-head CI is still pending.
+
+
+
+**Geminate evidence correction:** Do not summarize the evidence as uniformly non-significant. Crosby & Dalola (2021) found a significant F3 decrease for geminates (−129.86 Hz, p=.0174 vs word-initial), but auditory place coding classified only 6/275 geminate laterals as retroflex. Crosby & Seo (2025) found no significant normalized-CoG geminate effect (−19.87 Hz, p=.719 vs monosyllabic word-final). v20 therefore marks geminate as mixed, measure-dependent evidence rather than a categorical [ɭ] rule.
+
+
+
+## Evidence-limited residual [l] → [ʎ] cluster
+
+The prior v20 paired artifact's token records show a corpus-specific split: UGTPHON had 33 [l]→[ʎ] substitutions across 33 token types, with 24 token types containing a ㄹ+ㄹ sequence and 16 of those followed by a high-front nucleus; none of the 33 token types had coda ㄹ immediately before ㅈ/ㅉ/ㅊ. SIGMORPHON had 55 [l]→[ʎ] substitutions across 33 token types; 11 token types had coda ㄹ before ㅈ/ㅉ/ㅊ, while 12 had ㄹ+ㄹ geminates (12 also followed by a high-front nucleus).
+
+Crosby & Dalola (2021) explicitly describe palatal [ʎ] when /l/ precedes high-front /i,j/ (DOI 10.3765/plsa.v6i1.5002); they do not test a categorical [ʎ] rule before palatal affricates. Crosby & Seo (2025) find no significant CoG difference for following post-alveolar place vs alveolar reference (p=.090), and CoG is not a categorical phone label. Therefore the SIGMORPHON-only [l]→[ʎ] cluster before ㅈ/ㅉ/ㅊ is **evidence-limited / BLOCKED**, not a new production rule or candidate. Acceptance criterion for reopening: primary acoustic/articulatory evidence or independently adjudicated audio-backed narrow IPA showing the lateral itself is palatalized in these exact contexts, with the context represented in both corpora or a documented dialect/register scope.
+
+
+
+## Complex coda clusters containing ㄹ — research-limited
+
+The prior paired artifact's l→ɭ error records contain a small residual group where the Hangul token has no simple coda ㄹ but does contain a ㄹ-bearing complex coda: 7 unique UGTPHON token types (긁혔다는거지, 꿇고, 삶의, 싫지만, 안늙었는데, 이런삶은, 읽고) and 1 SIGMORPHON type (뚫다). These are not covered by the simple-coda [ɭ] candidate. Crosby & Seo (2025) explicitly excluded ㄹ-bearing complex codas (e.g. 삶, 읽기) from its final models because of insufficient balanced data and identified them as future research. Therefore no rule/candidate is added. Acceptance criterion: a dedicated, balanced, audio-backed corpus and independent narrow IPA analysis of each ㄹ-bearing complex-coda class.
+
+
+
+## Latest code verification update
+
+System Verify workflow 46165298122 passed on code head 47b7dcb640c5fea0250880b3d163dce59a671d20. Python regression/data integrity passed; browser regression suite passed 1,515/1,515; source redistribution rights gate passed; production build passed; generated-page checks passed. The metadata-only NIKL inventory was skipped by policy. The only commits after that tested code head are documentation-only; current branch head is f8a117681c911beeeb451bf5b3a28611637c7c39.
+
+The exact-head paired multi-engine benchmark 46165298093 remains queued. The previous-head benchmark 46164631699 is still running at the multi-engine comparison step. Context-stratified artifact results are therefore still BLOCKED by benchmark completion; no v20 context-rescue counts are claimed yet.
+
+
+
+**Benchmark aggregation correction:** The paired report now counts every distinct source-conditioning group with at least one candidate matching any accepted gold IPA variant, while counting each token once per group. A token may contribute to multiple groups, so the output explicitly marks these context groups as overlapping; total group counts must not be summed as if mutually exclusive.
+
+
+## Additional coda-lateral source review — 2026-11-28
+
+Three further 2024–2025 studies were reconciled against the existing optional coda-[ɭ] candidate. This adds evidence provenance only; no primary IPA, candidate-selection, or Ukrainian-target behavior changes.
+
+- **Shibata, Hsieh & Chang (2024), DOI 10.21437/issp.2024-5.** The full ISCA proceedings paper reports EMA data from four Standard Korean speakers in their 20s, comparing /l/ and /n/ in /a,i,u/ contexts. Coda /l/ was generally lateralized; tongue-tip raising/retroflexion was observed in /al/ for some speakers, was little or absent in /il/, and was variable in /ul/. The paper explicitly emphasizes substantial inter-speaker variation and the small sample. This supports /a/ as a plausible optional context, not a universal [ɭ] rule.
+- **Crosby & Seo (2025), DOI 10.13064/KSSS.2025.17.3.001.** Full text was inspected. The study analyzed 30 speakers in their 20s; 1,624 normalized-CoG coda tokens from 208 word types entered the final model. CoG was lower after back vowels (−243.94 Hz), before labials (−228.24), velars (−150.88), and glottals (−226.09), all p<.001; post-alveolar place was not significant versus alveolar (+44.50, p=.090). Polysyllabic word-final (+109.26, p=.006) and word-medial (+139.15, p=.004) contexts had higher CoG than monosyllabic word-final; geminate was not significant (−19.87, p=.719). Raw CoG showed a male effect (−139.36, p=.003); region and foreign-language proficiency were not retained in the final model. CoG is a continuous acoustic index, not a categorical IPA phone label. Diphthongs were excluded from the final model.
+- **Lee & Sohn (2025), DOI 10.15738/kjell.25..202509.1281.** KCI metadata/abstract only was inspected: 40 native speakers in two age groups, F2/F3 trajectories, and reported age/gender-conditioned patterns across following manner/place. Full text, detailed coefficients and license were not available; the entry is marked evidence-limited and licenses no new engine rule.
+
+**Implementation decision:** retain source_conditioning as a research interpretation layer, not a token probability or pronunciation classifier. Text cannot reveal speaker age, gender, dialect, or acoustic pause; it cannot select [ɭ]. No following-manner rule is added from an abstract-only source. Source/evidence registries and integrity tests now include these three studies. Acceptance criterion for any future selection rule remains independent audio-backed, layer-matched narrow IPA adjudication with speaker/context metadata.
+
+
+## Preliminary geminate-associated [l] → [ɭ] mismatch cluster — prior paired head
+
+The paired A/B artifact from workflow 46164631699 (artifact 15271298566; prior code head, not the current exact-head run) was inspected at token level. A Levenshtein alignment of normalized prediction vs closest normalized gold, mapped back to Hangul syllable positions, found:
+- UGTPHON: 95 [l]→[ɭ] edit operations associated with coda ㄹ + following onset ㄹ, across 62 token types.
+- SIGMORPHON: 49 such edit operations across 23 token types.
+
+These operations include both the coda and the following onset positions in the geminate sequence; they are not token-level exact-match counts and must not be summed with candidate-oracle rescues. The existing high-front composed candidates separately rescued 27 UGTPHON and 20 SIGMORPHON occurrences in their respective environments in that prior artifact. These groups overlap and are not directly subtractable from the edit counts.
+
+**Decision:** no generic [ɭ.ɭ] candidate is added. Crosby & Seo (2025) found the normalized-CoG geminate effect non-significant versus monosyllabic word-final (−19.87 Hz, p=.719); Crosby & Dalola (2021) auditory-classified only 6/275 geminate laterals as retroflex. The remaining non-high-front geminate pattern is therefore EVIDENCE_LIMITED/BLOCKED pending independent audio-backed Narrow IPA labels for these exact tokens and speaker/context metadata. Revalidate the descriptive counts against the exact-head benchmark before treating them as final.
+
+## Latest exact-head verification
+
+Code/test head 606a645ab9a751d789e69d5d55af3a7a2589f7b5 passed System Verify workflow 46167371711:
+- Python regression and data integrity: PASS
+- Browser regression tests: PASS
+- source redistribution rights gate: PASS
+- public-page build: PASS
+- generated-page verification: PASS
+- NIKL metadata-only inventory: SKIPPED by policy
+
+The exact-head paired multi-engine/context-stratified benchmark 46167371680 is still running. No exact-head benchmark scores are claimed until its artifact is available. Optional CharsiuG2P and ByT5 comparative jobs were skipped, not passed.
+
+
+## Exact-head v20 benchmark results — 2026-11-28
+
+**Status:** DONE_VERIFIED for the metadata-only v20 implementation and its benchmark; research-grade Narrow pronunciation validation remains BLOCKED by missing independent audio-backed, layer-matched gold.
+
+**Exact code/test head:** `606a645ab9a751d789e69d5d55af3a7a2589f7b5`.
+
+- System Verify [46167371711](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46167371711): PASS — Python regression/data integrity, browser regression, source-rights gate, public-page build and generated-page checks. Browser suite: 1,515/1,515. NIKL metadata-only inventory: SKIPPED by policy.
+- Paired multi-engine/context-stratified benchmark [46167371680](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46167371680): PASS. Artifacts: multi-engine aggregate `15273690322`; paired Standard/Extended report `15273110176`. Optional CharsiuG2P and ByT5 inference jobs were SKIPPED, not passed.
+- The benchmark completed UGTPHON, SIGMORPHON, Seoul phonemic, K-SPAN Modern, K-SPAN Conservative and IPA-Dict tracks. K-SPAN key/WorldBet cross-check reported 22,843 mismatches (Modern 13,078; Conservative 9,765); the benchmark follows its pinned source-field policy and treats key fields as an independent warning, not an override. Seoul remains phonemic, K-SPAN surface-phonetic, and IPA-Dict Wiktionary-derived; none is layer-matched narrow gold.
+
+| Dataset | Standard/Broad exact | Narrow exact | Narrow CER | Coverage | Candidate-oracle exact | Rescues |
+|---|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 52.7387% (1,425/2,702) | 72.2058% (1,951/2,702) | 4.5519% | 99.9630% | 87.5648% (2,366/2,702) | 415 |
+| SIGMORPHON | 35.8717% (358/998) | 51.3026% (512/998) | 9.8821% | 99.8999% | 66.6333% (665/998) | 153 |
+
+The v20 primary IPA and candidate-oracle metrics are unchanged from v19, as expected: v20 only adds inspectable source-conditioning metadata. Standard and Extended Broad had zero paired prediction/status differences on 2,703 UGTPHON and 999 SIGMORPHON occurrences. Candidate-oracle is an offline upper bound against corpus IPA labels, not narrow-IPA accuracy or a runtime selection mechanism.
+
+**Candidate-oracle rescues by primary environment** (each token is assigned to the matching rescue environment in this summary):
+- UGTPHON: word-final coda ㄹ 208; coda ㄹ before same-word consonant 130; composed [ɭ]+[ʎ] before /i,j/ 27; coda ㄹ+ㅎ with retained [ɭ]+lenited frication 13; coda ㄹ+ㅎ with [ɾ]+retained lenited frication 10; postconsonantal ㅟ→[ɥi] 26; iterative onset ㅅ+ㅟ interaction 1.
+- SIGMORPHON: word-final coda ㄹ 47; coda ㄹ before same-word consonant 46; coda ㄴ before alveopalatal affricate 25; composed [ʎ.ʎ] after liquid assimilation before /i,j/ 20; postconsonantal ㅟ→[ɥi] 12; coda ㄹ+ㅎ with [ɾ]+retained lenited frication 3.
+Source-conditioning aggregates (vowel class × following place × word/prosodic position) overlap by design; do not sum those group counts as mutually exclusive.
+
+**Residual Narrow mismatch diagnosis:** the largest normalized codepoint substitutions remain UGTPHON `l→ɭ` 543 (373 token types), `h→ɦ` 96, `s→ɕ` 62, `y→i` 37 and `l→ʎ` 33; SIGMORPHON `l→ɭ` 190 (156 types), `l→ʎ` 55 (33 types), `n→ɲ` 41, `ʌ→ː` 39 and `h→ɦ` 33. SIGMORPHON additionally has 131 length-mark insertions (`∅→ː`) and 39 central-vowel insertions (`∅→ɘ`). These are codepoint edit diagnostics, not phonological-feature judgments.
+
+**New evidence-limited length finding:** Lee & Shin (2016; DOI 10.13064/KSSS.2016.8.1.037) found only an approximately 9.5 ms read-aloud long/short duration difference (p=.001) in 12 speakers, with no significant length effect in a map-task conversational condition; 33 listeners discriminated duration well but lexical identification was weaker and frequency-sensitive. Kang, Yoon & Han (2015; DOI 10.1515/lp-2015-0014) analyzed over 370,000 Seoul Korean vowels and found the lexical length merger nearing completion, with frequency-conditioned shortening. Kim & Park (2019; DOI 10.18842/klaces.2019.15.3.4; abstract only) report very weak correspondence between perceived and produced length. These findings do not license inferring `ː` from Hangul alone. The SIGMORPHON length-mark cluster may reflect lexical/dictionary convention, speaker or reading-style differences, or reference-layer mismatch. No global length rule is added. Reopening requires a pinned lexical length source with clear scope or audio-backed speaker/task-matched evidence.
+
+**Decisions:** keep all coda [ɭ], [ɾ], [ʎ], h-lenition and length alternatives unselected; no generic geminate [ɭ.ɭ] candidate is added. The geminate evidence remains measure-dependent (Crosby & Dalola 2021 auditory place coding: 6/275 retroflex; Crosby & Seo 2025 normalized CoG effect not significant, p=.719). Complex ㄹ-bearing codas and the SIGMORPHON-only [l]→[ʎ] before palatal affricates remain evidence-limited. PR #514 remains draft/unmerged; PR #515 is a separate stacked v21 branch and is left untouched.
+
+
+## Further lateral inventory boundary and exact-head residual analysis — 2026-11-28
+
+- [ɫ] is deliberately not implemented. Hwang, Charles & Lulich (2019; DOI 10.13064/KSSS.2019.11.1.019) examined five female Seoul speakers with ultrasound; the paper reports four speaker-specific coda strategies and one speaker's vowel-conditioned retroflexion, but does not establish a native Korean dark/velarized [ɫ] category. Ahn (2017; DOI 10.30961/LR.2017.53.2.231) studied six Seoul speakers and found vowel-conditioned F1/F2/F3 trajectories, characterizing Korean /l/ as relatively clear compared with English dark /l/. A separate L2 English [ɫ] study is not evidence for Korean L1. Python/browser regression guards now prevent accidental [ɫ] candidates in representative Korean words. Reopen only with native-Korean articulatory/acoustic evidence for the exact coda context.
+- Exact v20 alignment of l→ɭ edits: UGTPHON 543 total = 240 simple word-final coda + 208 simple preconsonantal coda + 64 coda side of ㄹㄹ + 31 following-onset side; SIGMORPHON 190 = 67 + 76 + 25 + 22. Geminate-associated edits therefore total 95 / 47, respectively. These are character-edit operations, not token counts or proof of phone errors.
+- No generic geminate [ɭ.ɭ] candidate is justified: Crosby & Seo (2025) normalized-CoG geminate effect p=.719; Crosby & Dalola (2021) auditory place classification found 6/275 geminate laterals retroflex. Keep residual geminate and complex-coda cases evidence-limited.
+- v20's context-stratified benchmark already accounts for preceding vowel, following consonant place, word position, and geminate/prosodic context. The context metadata is descriptive, not a production pronunciation selector; primary Narrow exact/CER therefore remain unchanged.

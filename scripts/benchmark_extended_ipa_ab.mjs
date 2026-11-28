@@ -84,6 +84,8 @@ export function summarizeNarrowVariants(rows, engine) {
   const oracleRescuedByInteraction = new Map();
   const byEnvironment = {};
   const byEvidenceStatus = {};
+  const variantsBySourceConditioning = new Map();
+  const oracleRescuedBySourceConditioning = new Map();
   const examples = [];
   for (const row of rows) {
     for (const token of row.tokens ?? []) {
@@ -109,11 +111,33 @@ export function summarizeNarrowVariants(rows, engine) {
       }
       const variants = (Array.isArray(extended.variants) ? extended.variants : [])
         .filter(variant => variant.layer === 'narrow');
-      const oracleMatch = variants.find(variant => goldVariants.includes(normalizeIpa(variant.ipa)));
+      const oracleMatches = variants.filter(variant => goldVariants.includes(normalizeIpa(variant.ipa)));
+      const oracleMatch = oracleMatches[0];
       if (primaryNormalized && goldVariants.length && (primaryExact || oracleMatch)) {
         candidateOracleExactMatches += 1;
         if (!primaryExact && oracleMatch) {
           candidateOracleRescuedTokens += 1;
+          // A corpus row may list multiple acceptable gold IPA variants. Count every
+          // distinct source-conditioning group that has at least one matching candidate,
+          // but count the token only once within each group.
+          const matchingConditioning = new Map();
+          for (const match of oracleMatches) {
+            if (!match.source_conditioning || typeof match.source_conditioning !== 'object') continue;
+            const key = JSON.stringify(match.source_conditioning);
+            if (!matchingConditioning.has(key)) matchingConditioning.set(key, match.source_conditioning);
+          }
+          for (const [key, sourceConditioning] of matchingConditioning) {
+            if (!oracleRescuedBySourceConditioning.has(key)) {
+              oracleRescuedBySourceConditioning.set(key, {
+                source_conditioning: sourceConditioning,
+                occurrence_count: 0,
+                token_types: new Set()
+              });
+            }
+            const conditioned = oracleRescuedBySourceConditioning.get(key);
+            conditioned.occurrence_count += 1;
+            conditioned.token_types.add(canonical);
+          }
           const environment = oracleMatch.environment || 'unspecified';
           oracleRescuedByEnvironment[environment] = (oracleRescuedByEnvironment[environment] ?? 0) + 1;
           const closestGold = goldVariants.map(gold => ({
@@ -149,10 +173,24 @@ export function summarizeNarrowVariants(rows, engine) {
         const evidence = variant.evidence_status || 'unspecified';
         byEnvironment[environment] = (byEnvironment[environment] ?? 0) + 1;
         byEvidenceStatus[evidence] = (byEvidenceStatus[evidence] ?? 0) + 1;
+        if (variant.source_conditioning && typeof variant.source_conditioning === 'object') {
+          const key = JSON.stringify(variant.source_conditioning);
+          if (!variantsBySourceConditioning.has(key)) {
+            variantsBySourceConditioning.set(key, {
+              source_conditioning: variant.source_conditioning,
+              variant_count: 0,
+              token_types: new Set()
+            });
+          }
+          const conditioned = variantsBySourceConditioning.get(key);
+          conditioned.variant_count += 1;
+          conditioned.token_types.add(canonical);
+        }
         if (examples.length < 30) examples.push({
           token: canonical, primary_ipa: primaryNarrow,
           variant_ipa: variant.ipa, environment,
           evidence_status: evidence, selected: variant.selected === true,
+          source_conditioning: variant.source_conditioning || null,
           evidence_refs: variant.evidence_refs || []
         });
       }
@@ -174,6 +212,23 @@ export function summarizeNarrowVariants(rows, engine) {
     candidate_oracle_exact_rate: scoredGoldTokens ? Number((candidateOracleExactMatches / scoredGoldTokens).toFixed(6)) : null,
     candidate_oracle_rescued_tokens: candidateOracleRescuedTokens,
     candidate_oracle_rescued_by_environment: Object.fromEntries(Object.entries(oracleRescuedByEnvironment).sort(([a],[b]) => a.localeCompare(b))),
+    variants_by_source_conditioning: [...variantsBySourceConditioning.values()]
+      .map(item => ({
+        source_conditioning: item.source_conditioning,
+        variant_count: item.variant_count,
+        unique_token_types: item.token_types.size
+      }))
+      .sort((a, b) => b.variant_count - a.variant_count
+        || JSON.stringify(a.source_conditioning).localeCompare(JSON.stringify(b.source_conditioning))),
+    source_conditioning_groups_overlap: true,
+    candidate_oracle_rescued_by_source_conditioning: [...oracleRescuedBySourceConditioning.values()]
+      .map(item => ({
+        source_conditioning: item.source_conditioning,
+        occurrence_count: item.occurrence_count,
+        unique_token_types: item.token_types.size
+      }))
+      .sort((a, b) => b.occurrence_count - a.occurrence_count
+        || JSON.stringify(a.source_conditioning).localeCompare(JSON.stringify(b.source_conditioning))),
     candidate_oracle_rescue_interactions: [...oracleRescuedByInteraction.values()]
       .map(item => ({
         environment: item.environment,

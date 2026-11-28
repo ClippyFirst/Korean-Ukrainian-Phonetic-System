@@ -1,6 +1,7 @@
 from korean_ukrainian.pipeline import phoneticize_korean, transliterate_korean
 from korean_ukrainian.ipa import realize_syllables
 from korean_ukrainian.phonology import parse_syllables
+from korean_ukrainian.ipa_profiles import PROFILE_REGISTRY
 
 
 def _ipa(word: str, level: str) -> dict:
@@ -16,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v19"
-    assert narrow["ipa_profile_version"] == 19
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v20"
+    assert narrow["ipa_profile_version"] == 20
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -252,3 +253,124 @@ def test_coda_l_tap_candidate_is_jointly_conditioned_on_h_elision():
     nasal = realize_syllables(parse_syllables("만하"), level="narrow")
     assert not any(item["evidence_status"] == "source-scoped-h-lenition-liquid-interaction-candidate-only"
                    for item in nasal["variants"])
+
+
+
+def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
+    pre_h = realize_syllables(parse_syllables("말하"), level="narrow")
+    assert pre_h["ipa"] == "mal.ha"
+    pre_h_variant = next(item for item in pre_h["variants"] if item["ipa"] == "maɭ.ha")
+    assert pre_h_variant["selected"] is False
+    assert any("10.21437/issp.2024-5" in ref for ref in pre_h_variant["evidence_refs"])
+    assert pre_h_variant["source_conditioning"] == {
+        "preceding_vowel_class": "back",
+        "following_consonant_place": "glottal",
+        "word_position": "polysyllabic_word_medial",
+        "prosodic_environment": "polysyllabic_word_medial",
+        "segmental_context": "pre_h",
+        "study_effects": {
+            "preceding_vowel": "lower_cog_back_vs_front",
+            "following_place": "lower_cog_than_alveolar_reference",
+            "prosody": "higher_cog_than_monosyllabic_word_final",
+            "pause": "not_observable_from_orthography",
+        },
+        "interpretation": "gradient_group_effects_not_token_prediction",
+    }
+
+    back_labial = realize_syllables(parse_syllables("굴비"), level="narrow")
+    assert back_labial["ipa"] == "kul.bi"
+    labial_variant = next(item for item in back_labial["variants"] if item["ipa"] == "kuɭ.bi")
+    assert labial_variant["source_conditioning"] == {
+        "preceding_vowel_class": "back",
+        "following_consonant_place": "labial",
+        "word_position": "polysyllabic_word_medial",
+        "prosodic_environment": "polysyllabic_word_medial",
+        "segmental_context": "preconsonantal",
+        "study_effects": {
+            "preceding_vowel": "lower_cog_back_vs_front",
+            "following_place": "lower_cog_than_alveolar_reference",
+            "prosody": "higher_cog_than_monosyllabic_word_final",
+            "pause": "not_observable_from_orthography",
+        },
+        "interpretation": "gradient_group_effects_not_token_prediction",
+    }
+
+    coronal = realize_syllables(parse_syllables("물론"), level="narrow")
+    coronal_variant = next(item for item in coronal["variants"] if item["ipa"] == "muɭ.lon")
+    assert coronal_variant["source_conditioning"] == {
+        "preceding_vowel_class": "back",
+        "following_consonant_place": "alveolar",
+        "word_position": "polysyllabic_word_medial",
+        "prosodic_environment": "geminate",
+        "segmental_context": "preconsonantal",
+        "study_effects": {
+            "preceding_vowel": "lower_cog_back_vs_front",
+            "following_place": "alveolar_reference",
+            "prosody": "mixed_measure_specific_evidence",
+            "pause": "not_observable_from_orthography",
+        },
+        "interpretation": "gradient_group_effects_not_token_prediction",
+        "geminate_evidence": {
+            "crosby_2021_f3_vs_word_initial": "lower_f3_129_86_hz_p_0_0174",
+            "crosby_2021_auditory_place": "6_of_275_retroflex",
+            "crosby_seo_2025_normalized_cog_vs_monosyllabic_word_final": "not_significant_minus_19_87_hz_p_0_719",
+            "interpretation": "measure_dependent_not_categorical",
+        },
+    }
+
+    post_alveolar = realize_syllables(parse_syllables("달자"), level="narrow")
+    post_alveolar_variant = next(item for item in post_alveolar["variants"] if item["ipa"].startswith("taɭ."))
+    assert post_alveolar_variant["source_conditioning"]["following_consonant_place"] == "post_alveolar"
+    assert post_alveolar_variant["source_conditioning"]["study_effects"]["following_place"] == "not_significant_vs_alveolar_reference"
+
+    palatalized_sibilant = realize_syllables(parse_syllables("말시"), level="narrow")
+    palatalized_variant = next(item for item in palatalized_sibilant["variants"] if item["ipa"].startswith("maɭ."))
+    assert palatalized_variant["source_conditioning"]["following_consonant_place"] == "post_alveolar"
+
+    plain_sibilant = realize_syllables(parse_syllables("말사"), level="narrow")
+    plain_variant = next(item for item in plain_sibilant["variants"] if item["ipa"].startswith("maɭ."))
+    assert plain_variant["source_conditioning"]["following_consonant_place"] == "alveolar"
+
+    polysyllabic_final = realize_syllables(parse_syllables("가을"), level="narrow")
+    assert polysyllabic_final["ipa"] == "ka.ɯl"
+    final_variant = next(item for item in polysyllabic_final["variants"] if item["ipa"] == "ka.ɯɭ")
+    assert final_variant["source_conditioning"] == {
+        "preceding_vowel_class": "back",
+        "following_consonant_place": "none",
+        "word_position": "polysyllabic_word_final",
+        "prosodic_environment": "polysyllabic_word_final",
+        "segmental_context": "word_final",
+        "study_effects": {
+            "preceding_vowel": "lower_cog_back_vs_front",
+            "following_place": "not_modeled_word_final",
+            "prosody": "higher_cog_than_monosyllabic_word_final",
+            "pause": "not_observable_from_orthography",
+        },
+        "interpretation": "gradient_group_effects_not_token_prediction",
+    }
+
+    monosyllabic_final = realize_syllables(parse_syllables("말"), level="narrow")
+    mono_variant = next(item for item in monosyllabic_final["variants"] if item["ipa"] == "maɭ")
+    assert mono_variant["source_conditioning"]["word_position"] == "monosyllabic_word_final"
+    assert mono_variant["source_conditioning"]["study_effects"]["prosody"] == "monosyllabic_word_final_reference"
+    assert mono_variant["source_conditioning"]["study_effects"]["pause"] == "not_observable_from_orthography"
+
+    geminate = realize_syllables(parse_syllables("올린"), level="narrow")
+    geminate_variant = next(item for item in geminate["variants"] if item["ipa"] == "oɭ.lin")
+    assert geminate_variant["source_conditioning"]["prosodic_environment"] == "geminate"
+    assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
+    assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
+
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v20"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 20
+
+
+def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
+    # Hwang et al. (2019) did not establish dark [ɫ] as a native Korean coda
+    # category; Ahn (2017) instead reports vowel-conditioned formants and a
+    # comparatively clear Korean word-final lateral. Keep [ɫ] out until
+    # direct native-Korean articulatory/acoustic evidence warrants it.
+    for word in ("말", "물", "일본", "올린", "말하", "물론"):
+        result = realize_syllables(parse_syllables(word), level="narrow")
+        assert "ɫ" not in result["ipa"]
+        assert all("ɫ" not in item.get("ipa", "") for item in result["variants"])

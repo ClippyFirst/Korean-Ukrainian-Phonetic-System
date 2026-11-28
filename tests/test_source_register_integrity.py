@@ -859,3 +859,53 @@ def test_long_vowel_and_counterevidence_sources_bound_1885_adjudication():
     positional = rows["SRC-LEE-2023-REVISITING-MID-FRONT-MERGER"]
     assert "significant F2 differences by syllable position" in positional["coverage"]
     assert "Counterevidence" in positional["contribution_expected"]
+
+
+def test_2025_korean_coda_lateral_sources_preserve_scope_and_access_limits():
+    rows = {row["source_id"]: row for row in load_source_register()}
+    crosby = rows["SRC-KOREAN-LIQUID-RETROFLEX-2025"]
+    assert crosby["url"] == "https://doi.org/10.13064/KSSS.2025.17.3.001"
+    assert "1,624 tokens" in crosby["coverage"]
+    assert "diphthongs excluded from final model" in crosby["coverage"]
+    assert "CoG is continuous" in crosby["limitations_or_next_action"]
+    assert "CC BY-NC 4.0" in crosby["license_status"]
+    assert "never select [ɭ] from text" in crosby["contribution_expected"]
+
+    lee = rows["SRC-KOREAN-CODA-L-AGE-GENDER-2025"]
+    assert lee["url"] == "https://doi.org/10.15738/kjell.25..202509.1281"
+    assert "abstract only" in lee["license_status"]
+    assert "Full text and quantitative coefficients unavailable" in lee["limitations_or_next_action"]
+    assert "no categorical ipa rule" in lee["contribution_expected"].lower() or "not a categorical ipa rule" in lee["contribution_expected"].lower()
+    assert lee["integration_status"] == "evidence_limited_research_queue"
+
+
+def test_coda_lateral_evidence_catalog_links_to_both_registered_sources():
+    with (ROOT / "data" / "korean" / "sources.csv").open("r", encoding="utf-8-sig", newline="") as stream:
+        sources = {row["source_id"]: row for row in csv.DictReader(stream)}
+    with (ROOT / "data" / "korean" / "evidence.csv").open("r", encoding="utf-8-sig", newline="") as stream:
+        evidence = {row["evidence_id"]: row for row in csv.DictReader(stream)}
+    assert sources["S048"]["url"] == "https://doi.org/10.13064/KSSS.2025.17.3.001"
+    assert sources["S049"]["url"] == "https://doi.org/10.15738/kjell.25..202509.1281"
+    assert evidence["E015"]["source_id"] == "S048"
+    assert evidence["E015"]["confidence"] == "medium"
+    assert evidence["E016"]["source_id"] == "S049"
+    assert evidence["E016"]["status"] == "evidence_limited"
+
+
+def test_ema_study_supports_only_optional_a_context_coda_retroflexion():
+    rows = {row["source_id"]: row for row in load_source_register()}
+    source = rows["SRC-KOREAN-LIQUID-EMA-2024"]
+    assert source["url"] == "https://doi.org/10.21437/issp.2024-5"
+    assert "four speakers" in source["coverage"].lower()
+    assert "Standard Korean" in source["authority_or_role"]
+    assert "coda /al/" in source["coverage"]
+    assert "only four speakers" in source["limitations_or_next_action"].lower()
+    assert "no deterministic speakerless selection" in source["contribution_expected"].lower()
+
+    with (ROOT / "data" / "korean" / "sources.csv").open("r", encoding="utf-8-sig", newline="") as stream:
+        sources = {row["source_id"]: row for row in csv.DictReader(stream)}
+    with (ROOT / "data" / "korean" / "evidence.csv").open("r", encoding="utf-8-sig", newline="") as stream:
+        evidence = {row["evidence_id"]: row for row in csv.DictReader(stream)}
+    assert sources["S050"]["url"] == "https://doi.org/10.21437/issp.2024-5"
+    assert evidence["E017"]["source_id"] == "S050"
+    assert evidence["E017"]["status"] == "evidence_limited"
