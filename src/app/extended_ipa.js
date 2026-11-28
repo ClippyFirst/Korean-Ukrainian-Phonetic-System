@@ -72,6 +72,14 @@ const EVIDENCE = {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002'],
     status: 'gradient-coarticulation-candidate-variant-only'
   },
+  'narrow-oe-diphthong-variant': {
+    refs: ['https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001635566', 'https://doi.org/10.13064/KSSS.2015.7.2.119'],
+    status: 'source-scoped-oe-diphthong-variant-only'
+  },
+  'narrow-h-oe-interaction-hypothesis': {
+    refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001635566', 'https://doi.org/10.13064/KSSS.2015.7.2.119'],
+    status: 'source-scoped-h-oe-interaction-hypothesis-only'
+  },
   'narrow-front-rounded-vowel-glide-variation': {
     refs: ['https://doi.org/10.1017/9781108292351'],
     status: 'source-scoped-position-conditioned-variant-only'
@@ -470,6 +478,26 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
           }
         }
       }
+      if (currentParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
+        const oeOffset = [...derived.ipa].indexOf('ø');
+        narrowVariantSites.push({
+          ipaStart: ipaStart + oeOffset, sourceSpan: span, from: 'ø', to: 'we',
+          evidence: 'narrow-oe-diphthong-variant',
+          environment: 'same syllable ㅚ; optional diphthongal [we] alongside monophthongal [ø]'
+        });
+        const previousCoda = previousParsed?.coda;
+        const sameWordMedial = !boundarySincePrevious && previousParsed
+          && (previousCoda === '' || ['ㄴ','ㄹ','ㅁ','ㅇ','ㄵ','ㄶ','ㄻ','ㄼ','ㄽ','ㄾ','ㅀ'].includes(previousCoda));
+        const hOnset = ['ɦ','h','ç'].find(value => derived.ipa.startsWith(value));
+        if (currentParsed.onset === 'ㅎ' && sameWordMedial && hOnset) {
+          narrowVariantSites.push({
+            ipaStart, sourceSpan: span, from: derived.ipa,
+            to: 'β' + derived.ipa.slice(hOnset.length).replace('ø', 'we'),
+            evidence: 'narrow-h-oe-interaction-hypothesis',
+            environment: 'same-word medial onset ㅎ + ㅚ after a vowel or sonorant coda; composed [βwe] candidate'
+          });
+        }
+      }
 if (currentSourceParsed?.onset === 'ㅎ'
           && ['ㄴ','ㅁ','ㅇ'].includes(previousSourceParsed?.coda)) {
         const hOnset = derived.ipa.startsWith('ç') ? 'ç' : derived.ipa.startsWith('h') ? 'h' : null;
@@ -611,7 +639,11 @@ if (currentSourceParsed?.onset === 'ㅎ'
         evidence_status: evidence.status,
         evidence_refs: evidence.refs,
         environment: site.environment,
-        uncertainty: site.evidence === 'narrow-postsonorant-h-voicing-candidate'
+        uncertainty: site.evidence === 'narrow-oe-diphthong-variant'
+          ? 'Oh (2012) presents [ø]/[we] realizations and Eychenne & Jang (2015) note the modern /we/ description; speaker, dialect, age and style remain unknown, so [we] is an unselected variant.'
+          : site.evidence === 'narrow-h-oe-interaction-hypothesis'
+            ? 'This composes independently described word-medial voiced /h/ and diphthongal ㅚ [we] realizations. The exact [βwe] sequence is not directly adjudicated by the cited sources; candidate only.'
+            : site.evidence === 'narrow-postsonorant-h-voicing-candidate'
           ? 'Kang & Lee (2019) report variable post-sonorant /h/ voicing/weakening in a small Seoul/Gwangju reading sample; Oh (2008) describes non-stem-final /h/ as more vowel-like or lenited next to sonorants. [ɦ] is an optional IPA approximation, not a token-level acoustic adjudication. Dialect, morphology, accentual-phrase position and speech rate are unknown.'
           : site.evidence === 'narrow-postsonorant-palatalized-h-voicing-hypothesis'
             ? 'This composes the source-described palatal [ç] allophone with variable post-sonorant voicing. The cited sources do not directly adjudicate [ʝ] in this exact environment; candidate only.'
@@ -678,8 +710,8 @@ if (currentSourceParsed?.onset === 'ㅎ'
       },
       narrow: {
         ipa: narrowIpa,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v21',
-        profile_version: 21,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v25',
+        profile_version: 25,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
