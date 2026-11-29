@@ -17,6 +17,14 @@ test('Narrow Exact scores the declared primary-plus-variant output set', () => {
   }];
   const report = summarizeNarrowVariants(rows, createBrowserKozakKimEngine());
   assert.equal(report.eligible_tokens, 6);
+  assert.equal(report.output_set_cardinality.tokens, 6);
+  assert.ok(report.output_set_cardinality.max < 500);
+  assert.equal(report.output_set_cardinality.tokens_over_500, 0);
+  assert.equal(
+    Object.values(report.match_provenance_breakdown).reduce((sum, count) => sum + count, 0),
+    report.narrow_exact_matches
+  );
+  assert.ok(report.match_provenance_breakdown.source_backed_phonetic_variant_matches >= 1);
   assert.equal(report.narrow_exact_variant_matches_by_environment['word-final coda ㄹ'], 1);
   const codaLateralRescue = report.narrow_exact_variant_interactions.find(item =>
     item.environment === 'word-final coda ㄹ');
