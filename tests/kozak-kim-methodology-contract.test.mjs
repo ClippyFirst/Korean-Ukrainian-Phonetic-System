@@ -98,9 +98,9 @@ test('Kozak Kim exposes exactly Strict and Soft morphology modes and set-valued 
   assert.match(readme, /exactly two modes — Strict and Soft/u);
   assert.match(readme, /public API rejects `morphologyMode: "super-soft"`/u);
   assert.match(gates, /Canonical mode contract — 2026-11-29/u);
-  assert.match(gates, /Strict \| DONE_VERIFIED/u);
-  assert.match(gates, /Soft \| PARTIAL/u);
-  assert.match(gates, /\\*\\*Super-soft\\*\\* \| DEFERRED/u);
+  assert.match(gates, /\*\*Strict\*\*.*DONE_VERIFIED/u);
+  assert.match(gates, /\*\*Soft\*\*.*PARTIAL/u);
+  assert.match(gates, /\*\*Super-soft\*\*.*DEFERRED/u);
 });
 
 
