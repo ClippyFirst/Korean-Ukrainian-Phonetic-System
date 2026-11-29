@@ -237,6 +237,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         liquid_ref="https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002"
         nasal_ref="https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"
         nui_palatalization_ref="https://doi.org/10.17959/sppm.2014.20.2.229"
+        wiktionary_korean_ipa_ref="https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052"
         kim_coda_ref="https://doi.org/10.1006/JPHO.1996.0016"
         cha_coda_ref="https://doi.org/10.13064/ksss.2026.18.1.021"
         coda_stop_place={"ㄱ":"k","ㄲ":"k","ㅋ":"k","ㄳ":"k","ㄺ":"k","ㄷ":"t","ㅅ":"t","ㅆ":"t","ㅈ":"t","ㅉ":"t","ㅊ":"t","ㅌ":"t","ㅂ":"p","ㅍ":"p","ㄿ":"p","ㅄ":"p"}
@@ -249,6 +250,51 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             # narrow string is not changed without speaker/token adjudication.
             palatalization_ref="https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf"
             palatalization_nuclei={"ㅣ","ㅟ","ㅡ"}
+            # Wiktionary's Korean IPA appendix specifies [kx] before /ɯ/
+            # and [cç] before /i,j/ for aspirated velar /kʰ/. The benchmark's
+            # [kç] spelling is retained as a separate notation candidate.
+            if rendered[i].startswith("kʰ"):
+                if source_syllable.nucleus=="ㅡ":
+                    alternate=list(rendered)
+                    alternate[i]="kx"+alternate[i][len("kʰ"):]
+                    variants.append({
+                        "layer":"narrow","syllable_indices":[i],"ipa":render_syllable_sequence(items,alternate),
+                        "note":"Wiktionary Appendix:Korean pronunciation (note 5) describes /kʰ/ before /ɯ/ as [kx]. Candidate only; no speaker-matched audio.",
+                        "vowels":["ㅋ [kx] before ㅡ"],"evidence_status":"reference-transcription-convention-candidate-only",
+                        "evidence_refs":[wiktionary_korean_ipa_ref],"environment":"onset ㅋ /kʰ/ before ㅡ /ɯ/",
+                        "uncertainty":"Community-maintained reference convention; no speaker-matched acoustic evidence for this token.",
+                        "selected":False,
+                    })
+                elif source_syllable.nucleus=="ㅣ":
+                    for replacement,status,refs,note in [
+                        ("cç","reference-transcription-convention-candidate-only",[wiktionary_korean_ipa_ref],"Source describes [cç] before /i/."),
+                        ("kç","benchmark-correlated-IPA-notation-candidate-only",[wiktionary_korean_ipa_ref,"https://github.com/sigmorphon/2021-task1","https://aclanthology.org/2026.findings-emnlp.1020/"],"Benchmark references use [kç] as a notation candidate distinct from the source's [cç]."),
+                    ]:
+                        alternate=list(rendered)
+                        alternate[i]=replacement+alternate[i][len("kʰ"):]
+                        variants.append({
+                            "layer":"narrow","syllable_indices":[i],"ipa":render_syllable_sequence(items,alternate),
+                            "note":note+" Keep unselected; the exact token realization is not independently adjudicated.",
+                            "vowels":["ㅋ palatalized release before ㅣ"],"evidence_status":status,
+                            "evidence_refs":refs,"environment":"onset ㅋ /kʰ/ before ㅣ /i/",
+                            "uncertainty":"The appendix gives [cç]; [kç] is a separate benchmark transcription-style candidate, not an asserted phonetic identity.",
+                            "selected":False,
+                        })
+                elif source_syllable.nucleus in {"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"} and rendered[i].startswith("kʰj"):
+                    for replacement,status,refs in [
+                        ("cçj","reference-transcription-convention-candidate-only",[wiktionary_korean_ipa_ref]),
+                        ("kçj","benchmark-correlated-IPA-notation-candidate-only",[wiktionary_korean_ipa_ref,"https://github.com/sigmorphon/2021-task1","https://aclanthology.org/2026.findings-emnlp.1020/"]),
+                    ]:
+                        alternate=list(rendered)
+                        alternate[i]=replacement+alternate[i][len("kʰj"):]
+                        variants.append({
+                            "layer":"narrow","syllable_indices":[i],"ipa":render_syllable_sequence(items,alternate),
+                            "note":"Context-conditioned palatalized /kʰ/ before a /j/-initial nucleus; candidate only, with yod retained.",
+                            "vowels":["ㅋ palatalized release before /j/"],"evidence_status":status,
+                            "evidence_refs":refs,"environment":"onset ㅋ /kʰ/ before /j/-initial vowel",
+                            "uncertainty":"Community-maintained source convention and benchmark IPA notation; no speaker-matched acoustic evidence.",
+                            "selected":False,
+                        })
             if source_syllable.onset=="ㄴ" and source_syllable.nucleus in {"ㅟ","ㅡ"} and rendered[i].startswith("n"):
                 alternate=list(rendered)
                 alternate[i]="ɲ"+alternate[i][1:]
@@ -291,8 +337,31 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "uncertainty":"The source's transcription does not independently settle aspiration in the project's narrow convention; candidate only.",
                     "selected":False,
                 })
+            if source_syllable.nucleus=="ㅟ" and source_syllable.onset in {"ㅅ","ㅆ"}:
+                source_prefix="sʰ" if source_syllable.onset=="ㅅ" else "s͈"
+                palatal_prefix="ɕʰ" if source_syllable.onset=="ㅅ" else "ɕ͈"
+                postalveolar_prefix="ʃʰ" if source_syllable.onset=="ㅅ" else "ʃ͈"
+                if rendered[i].startswith(source_prefix):
+                    alternate=list(rendered)
+                    alternate[i]=postalveolar_prefix+alternate[i][len(source_prefix):]
+                elif rendered[i].startswith(palatal_prefix):
+                    alternate=list(rendered)
+                    alternate[i]=postalveolar_prefix+alternate[i][len(palatal_prefix):]
+                else:
+                    alternate=None
+                if alternate is not None:
+                    variants.append({
+                        "layer":"narrow","syllable_indices":[i],
+                        "ipa":render_syllable_sequence(items,alternate),
+                        "note":"Wiktionary Appendix:Korean pronunciation (note 7) describes /s,s͈/ as [ʃʰ,ʃ͈] before /y,ɥ/. Candidate only; [ʃ͈] is marginal. "+wiktionary_korean_ipa_ref,
+                        "vowels":["sibilant postalveolarization before ㅟ"],
+                        "evidence_status":"reference-transcription-convention-candidate-only",
+                        "evidence_refs":[wiktionary_korean_ipa_ref],
+                        "environment":"onset ㅅ/ㅆ before ㅟ /y~ɥi/",
+                        "uncertainty":"Community-maintained reference convention; no speaker-matched audio or independent token adjudication.",
+                        "selected":False,
+                    })
             if (source_syllable.onset=="ㅆ" and source_syllable.nucleus in {"ㅣ","ㅟ","ㅡ"}
-                    and (source_syllable.nucleus!="ㅣ" or (i>0 and items[i-1].boundary_after!="word"))
                     and rendered[i].startswith("s͈")):
                 alternate=list(rendered)
                 alternate[i]="ɕ͈"+alternate[i][len("s͈"):]
@@ -326,6 +395,23 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             # before high-front vocoids; this is gradient acoustic evidence,
             # not proof of categorical [ʎ]. Expose [lʲ] only as an unselected
             # candidate and keep the primary [l] unchanged.
+            if (i>0 and syllable.onset=="ㄹ" and items[i-1].coda=="ㄹ"
+                    and items[i-1].boundary_after!="word"
+                    and rendered[i-1].endswith("l") and rendered[i].startswith("l")):
+                retroflex_pair=list(rendered)
+                retroflex_pair[i-1]=retroflex_pair[i-1][:-1]+"ɭ"
+                retroflex_pair[i]="ɭ"+retroflex_pair[i][1:]
+                variants.append({
+                    "layer":"narrow","syllable_indices":[i-1,i],
+                    "ipa":render_syllable_sequence(items,retroflex_pair),
+                    "note":"Wiktionary Appendix:Korean pronunciation (note 8) describes geminate /ll/ as [ɭɭ]. This is a source-specific unselected candidate; no speaker-matched audio is available. "+wiktionary_korean_ipa_ref,
+                    "vowels":["geminate ㄹㄹ [ɭ.ɭ]"],
+                    "evidence_status":"source-scoped-geminate-retroflex-lateral-candidate-only",
+                    "evidence_refs":[wiktionary_korean_ipa_ref,crosby_ref],
+                    "environment":"same-word coda ㄹ + onset ㄹ geminate, independent of following vowel",
+                    "uncertainty":"Community-maintained transcription convention; shares Wiktionary lineage with SIGMORPHON/IPA-Dict and is not independent acoustic evidence.",
+                    "selected":False,
+                })
             if (i>0 and syllable.onset=="ㄹ" and items[i-1].coda=="ㄹ"
                     and items[i-1].boundary_after!="word"
                     and syllable.nucleus in _NARROW_HIGH_FRONT_VOCOID_NUCLEI
