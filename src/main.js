@@ -39,7 +39,6 @@ const engine=createEngine(canonicalCsv, mergedLexicalCsv);
 // is passed to the separate research engine above, never as a practical override.
 const webEngine=createG2pWebAdapter(engine);
 const softToggle=document.querySelector('#soft-morphology');
-const superSoftToggle=document.querySelector('#super-soft-morphology');
 const morphologyLevel=document.querySelector('#morphology-level');
 const morphologyLevelValue=document.querySelector('#morphology-level-value');
 const morphologyLevelGuidance=document.querySelector('#morphology-level-guidance');
@@ -48,8 +47,7 @@ const modeResearch=document.querySelector('#mode-research');
 const researchOptions=document.querySelector('#research-options');
 const morphologyDescriptions=[
   {name:'Строгий',mode:'strict',description:'Лише правила з належним джерельним обґрунтуванням. Найвища обережність; невирішені випадки залишаються невизначеними.'},
-  {name:'М’який',mode:'soft',description:'Додає формальні морфологічні та практичні евристики й типізований IPA-резерв для невирішених переходів. Покриття ширше, але частина результатів має низьку впевненість.'},
-  {name:'Суперм’який',mode:'super-soft',description:'Розкладає склади хангиля на графеми, формує IPA й передає його до українського адаптера. Контекстні правила не вгадуються; це найширше графемне покриття з найнижчою впевненістю.'}
+  {name:'М’який',mode:'soft',description:'Спочатку застосовує всі правила Strict. Для невирішених випадків повертає найближчий доступний варіант із явною позначкою резерву. Ціль — 100% покриття, а не 100% точність.'}
 ];
 function currentMorphologyMode(){
   if(modeResearch&&modeResearch.checked){
@@ -58,10 +56,9 @@ function currentMorphologyMode(){
   return 'practical';
 }
 function syncMorphologyLevel(){
-  const level=Math.max(0,Math.min(2,Number(morphologyLevel?.value)||0));
+  const level=Math.max(0,Math.min(1,Number(morphologyLevel?.value)||0));
   const selected=morphologyDescriptions[level];
   if(softToggle)softToggle.checked=level===1;
-  if(superSoftToggle)superSoftToggle.checked=level===2;
   if(morphologyLevelValue)morphologyLevelValue.textContent=selected.name;
   if(morphologyLevelGuidance)morphologyLevelGuidance.textContent=selected.description;
   if(morphologyLevel)morphologyLevel.setAttribute('aria-valuetext',selected.name);
@@ -219,10 +216,10 @@ function selectUaView(view){
 if(uaUnconfirmedButton)uaUnconfirmedButton.addEventListener('click',()=>selectUaView('unconfirmed'));
 if(uaCandidateButton)uaCandidateButton.addEventListener('click',()=>selectUaView('candidate'));
 const RULE_LABELS={
-  'super-soft-grapheme-fallback':'суперм’який графемний IPA-резерв · низька впевненість',
+  'super-soft-grapheme-fallback':'застарілий графемний IPA-резерв · низька впевненість',
   'super-soft-orthographic-fallback':'м’який резерв: складове IPA без морфологічного припущення',
-  'super-soft-practical-heuristic':'суперм’яка евристика практичного рівня · низька впевненість',
-  'super-soft-morphology-heuristic':'суперм’яка морфологічна гіпотеза · низька впевненість',
+  'super-soft-practical-heuristic':'м’який практичний резерв · низька впевненість',
+  'super-soft-morphology-heuristic':'м’яка морфологічна гіпотеза · низька впевненість',
   'super-soft-literal-preservation':'нескладовий знак збережено без вигаданої вимови',
   'g2pk-js-surface-realization':'g2pK: нормативна поверхнева реалізація',
   'contextual-voicing':'контекстне озвончення ㄱ/ㄷ/ㅂ/ㅈ',
@@ -235,7 +232,7 @@ const RULE_LABELS={
   'ipa-to-ukrainian-unmapped-segment':'немає українського відповідника для сегмента IPA'
 };
 function describeRule(rule){return RULE_LABELS[rule]||rule.replaceAll('-',' ');}
-const STATUS_LABELS={'canonical':'Нормативна базова форма','contextual':'Контекстне правило застосовано','lexical':'Словникова вимова','lexical-review':'Потребує перевірки','practical-transliteration':'Практична евристика','heuristic-low-confidence':'Низька впевненість','super-soft-grapheme-fallback':'Суперм’який графемний IPA-резерв · низька впевненість','super-soft-orthographic-fallback':'М’який резервний запис · низька впевненість','super-soft-practical-heuristic':'М’яка практична евристика · низька впевненість','super-soft-morphology-heuristic':'М’яка морфологічна гіпотеза · низька впевненість','super-soft-heuristic-coverage':'М’який режим · евристичне покриття','super-soft-maximum-coverage':'М’який режим · широке покриття','literal-preserved':'Збережено як буквальний запис','unresolved':'Не визначено'};
+const STATUS_LABELS={'canonical':'Нормативна базова форма','contextual':'Контекстне правило застосовано','lexical':'Словникова вимова','lexical-review':'Потребує перевірки','practical-transliteration':'Практична евристика','heuristic-low-confidence':'Низька впевненість','super-soft-grapheme-fallback':'Застарілий графемний IPA-резерв · низька впевненість','super-soft-orthographic-fallback':'М’який резервний запис · низька впевненість','super-soft-practical-heuristic':'М’який практичний резерв · низька впевненість','super-soft-morphology-heuristic':'М’яка морфологічна гіпотеза · низька впевненість','super-soft-heuristic-coverage':'М’який режим · евристичне покриття','super-soft-maximum-coverage':'М’який режим · широке покриття','literal-preserved':'Збережено як буквальний запис','unresolved':'Не визначено'};
 function describeStatus(status){return STATUS_LABELS[status]||status;}
 function renderExtendedIpa(source,useG2p){
   const enabled=Boolean(extendedIpaToggle?.checked&&!useG2p);
@@ -269,7 +266,7 @@ function renderExtendedIpa(source,useG2p){
     }
   }
 }
-function render(){const value=input.value;copyFeedback.hidden=true;count.textContent=`${[...value].length} символів`;if(!value){results.hidden=true;empty.hidden=false;issue.hidden=true;return;}const morphologyMode=currentMorphologyMode();const useG2p=!(modeResearch&&modeResearch.checked);const r=useG2p?webEngine.convert(value):engine.convert(value,{morphologyMode});empty.hidden=true;results.hidden=false;const candidateText=r.candidate_ukrainian??r.candidate_orthography??'';const candidateDisplayText=['soft','super-soft'].includes(morphologyMode)?renderSuperSoftCandidate(r.trace,candidateText):candidateText;const hasCandidate=Boolean(candidateText||r.target_status==='provisional');const targetUnconfirmed=hasCandidate||r.target_status==='unavailable'||r.target_status==='provisional';currentTargetUnconfirmed=targetUnconfirmed;currentCandidateStatus=r.candidate_status||'';currentConfirmedOutput=r.ukrainian||'';if(candidateValue)candidateValue.textContent=candidateDisplayText;if(candidateNote)candidateNote.textContent=['soft','super-soft'].includes(morphologyMode)?'Попередній кандидат — не підтверджений результат. У квадратних дужках [фрагмент] позначено ділянки з низькою впевненістю. Перед використанням перевірте IPA та українську адаптацію.':'Попередній кандидат — не підтверджений результат. Перед використанням перевірте IPA та українську адаптацію.';if(uaCandidateButton)uaCandidateButton.disabled=!hasCandidate;if(!hasCandidate&&selectedUaView==='candidate')selectedUaView='unconfirmed';selectUaView(selectedUaView);surfaceOutput.textContent=r.surfaceHangul||'';surfaceReading.hidden=!r.surfaceHangul;ipa.textContent=r.ipa;renderExtendedIpa(value,useG2p);romanization.textContent=r.surfaceHangul?romanizeRevised(r.surfaceHangul):'—';analysis.textContent=r.analysis;renderHanja(value);const coverageLabel=['soft','super-soft'].includes(morphologyMode)&&r.coverage&&r.coverage.input_total?`покриття складів Hangul: ${Math.round(r.coverage.input_coverage*100)}% (${r.coverage.input_covered}/${r.coverage.input_total}) · облік фрагментів: ${Math.round(r.coverage.trace_coverage*100)}% · низька впевненість: ${Math.round((r.coverage.low_confidence_share??0)*100)}% (${r.coverage.low_confidence_units??0}/${r.coverage.input_total})`:'';
+function render(){const value=input.value;copyFeedback.hidden=true;count.textContent=`${[...value].length} символів`;if(!value){results.hidden=true;empty.hidden=false;issue.hidden=true;return;}const morphologyMode=currentMorphologyMode();const useG2p=!(modeResearch&&modeResearch.checked);const r=useG2p?webEngine.convert(value):engine.convert(value,{morphologyMode});empty.hidden=true;results.hidden=false;const candidateText=r.candidate_ukrainian??r.candidate_orthography??'';const candidateDisplayText=morphologyMode==='soft'?renderSuperSoftCandidate(r.trace,candidateText):candidateText;const hasCandidate=Boolean(candidateText||r.target_status==='provisional');const targetUnconfirmed=hasCandidate||r.target_status==='unavailable'||r.target_status==='provisional';currentTargetUnconfirmed=targetUnconfirmed;currentCandidateStatus=r.candidate_status||'';currentConfirmedOutput=r.ukrainian||'';if(candidateValue)candidateValue.textContent=candidateDisplayText;if(candidateNote)candidateNote.textContent=morphologyMode==='soft'?'Попередній кандидат — не підтверджений результат. У квадратних дужках [фрагмент] позначено ділянки з низькою впевненістю. Перед використанням перевірте IPA та українську адаптацію.':'Попередній кандидат — не підтверджений результат. Перед використанням перевірте IPA та українську адаптацію.';if(uaCandidateButton)uaCandidateButton.disabled=!hasCandidate;if(!hasCandidate&&selectedUaView==='candidate')selectedUaView='unconfirmed';selectUaView(selectedUaView);surfaceOutput.textContent=r.surfaceHangul||'';surfaceReading.hidden=!r.surfaceHangul;ipa.textContent=r.ipa;renderExtendedIpa(value,useG2p);romanization.textContent=r.surfaceHangul?romanizeRevised(r.surfaceHangul):'—';analysis.textContent=r.analysis;renderHanja(value);const coverageLabel=['soft','super-soft'].includes(morphologyMode)&&r.coverage&&r.coverage.input_total?`покриття складів Hangul: ${Math.round(r.coverage.input_coverage*100)}% (${r.coverage.input_covered}/${r.coverage.input_total}) · облік фрагментів: ${Math.round(r.coverage.trace_coverage*100)}% · низька впевненість: ${Math.round((r.coverage.low_confidence_share??0)*100)}% (${r.coverage.low_confidence_units??0}/${r.coverage.input_total})`:'';
 const modeLabel=useG2p?'Звичайний режим':`Дослідницький режим · ${morphologyDescriptions.find(item=>item.mode===morphologyMode)?.name||'Строгий'} рівень`;
 const pronunciationLabel=r.status==='super-soft-grapheme-fallback'?'графемний IPA-кандидат':r.status==='super-soft-orthographic-fallback'?'резервна вимова низької впевненості':r.status==='super-soft-heuristic-coverage'?'евристичний результат низької впевненості':r.status==='super-soft-maximum-coverage'?'широке покриття':r.status==='canonical'?'канонічна форма':r.status==='contextual'?'контекстну вимову застосовано':r.status==='lexical'?'словникову вимову застосовано':r.status==='lexical-review'?'словникову вимову; український запис попередній':r.status==='practical-transliteration'?'практична транслітерація (нижча точність)':r.status==='heuristic-low-confidence'?'евристична вимова (низька впевненість)':'є невизначені ділянки';
 phonologyStatusValue.textContent=`${modeLabel} · ${useG2p?'g2pK':'Козак Кім'} · ${pronunciationLabel}${r.candidate_status==='super-soft-low-confidence'?' · є резервні читання низької впевненості':''}`;
