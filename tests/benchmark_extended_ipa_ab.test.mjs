@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_browser.mjs';
 import { summarizeNarrowVariants, summarizeNarrowErrorPatterns } from '../scripts/benchmark_extended_ipa_ab.mjs';
 
-test('Narrow variant diagnostics count candidate coverage without scoring candidates as accuracy', () => {
+test('Narrow Exact scores the declared primary-plus-variant output set', () => {
   const rows = [{
     id: 'narrow-variant-contexts',
     tokens: [
@@ -17,30 +17,30 @@ test('Narrow variant diagnostics count candidate coverage without scoring candid
   }];
   const report = summarizeNarrowVariants(rows, createBrowserKozakKimEngine());
   assert.equal(report.eligible_tokens, 6);
-  assert.ok(report.tokens_with_variants >= 5);
-  assert.ok(report.total_variant_candidates >= 5);
-  assert.equal(report.selected_variant_candidates, 0);
-  assert.equal(report.candidate_oracle_scored_tokens, 6);
-  assert.ok(report.candidate_oracle_exact_matches >= report.primary_exact_matches);
-  assert.equal(report.candidate_oracle_rescued_tokens, 3);
-  assert.equal(report.candidate_oracle_rescued_by_environment['word-final coda ㄹ'], 1);
-  const codaLateralRescue = report.candidate_oracle_rescue_interactions.find(item =>
+  assert.ok(report.narrow_exact_scored_tokens === 6);
+  assert.ok(report.narrow_exact_matches >= report.primary_single_form_exact_matches);
+  assert.equal(report.narrow_variant_set_exact_rescues, 3);
+  assert.equal(report.narrow_exact_scored_tokens, 6);
+  assert.ok(report.narrow_exact_matches >= report.primary_single_form_exact_matches);
+  assert.equal(report.narrow_variant_set_exact_rescues, 3);
+  assert.equal(report.narrow_exact_variant_matches_by_environment['word-final coda ㄹ'], 1);
+  const codaLateralRescue = report.narrow_exact_variant_interactions.find(item =>
     item.environment === 'word-final coda ㄹ');
   assert.deepEqual(
     { signature: codaLateralRescue.primary_error_signature, occurrences: codaLateralRescue.occurrence_count },
     { signature: 'l → ɭ', occurrences: 1 }
   );
-  assert.equal(report.candidate_oracle_rescued_by_environment['same-word coda ㄴ before alveopalatal affricate ㅈ/ㅉ/ㅊ'], 1);
+  assert.equal(report.narrow_exact_variant_matches_by_environment['same-word coda ㄴ before alveopalatal affricate ㅈ/ㅉ/ㅊ'], 1);
   assert.equal(report.by_environment['geminate lateral before high-front vocoid /i,j/'], 1);
   assert.ok(report.by_environment['coda ㄹ before same-word consonant'] >= 1);
   assert.equal(report.by_environment['word-final coda ㄹ'], 1);
   assert.equal(report.by_environment['word-final coda ㅅ; optional released [t] candidate'], 1);
-  assert.equal(report.candidate_oracle_rescued_by_environment['word-final coda ㅅ; optional released [t] candidate'], 1);
+  assert.equal(report.narrow_exact_variant_matches_by_environment['word-final coda ㅅ; optional released [t] candidate'], 1);
   assert.equal(report.by_environment['coda ㄹ before same-word onset ㅎ'], 1);
-  assert.match(report.interpretation, /not production predictions/);
-  assert.match(report.candidate_oracle_interpretation, /must never select runtime output/);
+  assert.match(report.interpretation, /set-valued output/);
+  assert.match(report.narrow_exact_interpretation, /gold label is not used to select runtime output/);
   assert.equal(report.source_conditioning_groups_overlap, true);
-  const monosyllabicFinal = report.candidate_oracle_rescued_by_source_conditioning.find(item =>
+  const monosyllabicFinal = report.narrow_exact_variants_by_source_conditioning.find(item =>
     item.source_conditioning.word_position === 'monosyllabic_word_final');
   assert.equal(monosyllabicFinal.occurrence_count, 1);
   assert.deepEqual(monosyllabicFinal.source_conditioning, {
