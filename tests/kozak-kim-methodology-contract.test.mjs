@@ -80,30 +80,27 @@ test('RR and Hanja are described as parallel outputs, not pronunciation inputs',
 });
 
 
-test('all three Kozak Kim modes have separate documented benchmark contracts and honest statuses', () => {
+test('Kozak Kim exposes exactly Strict and Soft morphology modes and set-valued Narrow Exact', () => {
   const methodology = readFileSync(new URL('../docs/methodology.md', import.meta.url), 'utf8');
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   const gates = readFileSync(new URL('../research/ACCEPTANCE-GATES.md', import.meta.url), 'utf8');
 
   for (const term of [
-    'Mode-specific benchmark contract',
+    'Canonical morphology modes',
     '**Strict**',
     '**Soft**',
-    '**Super-soft**',
-    'RERUN_REQUIRED',
-    'SOFTWARE_COVERAGE_VERIFIED; ACCURACY_UNMEASURED',
-    'grapheme-only underlying IPA fallback',
-    'same input occurrences',
-    '236-candidate'
+    'no Super-soft mode',
+    'set-valued Narrow Exact',
+    'same input occurrences'
   ]) {
     assert.ok(methodology.includes(term), 'methodology must include ' + term);
   }
-  for (const term of ['Strict', 'Soft', 'Super-soft', 'RERUN_REQUIRED', 'ACCURACY_UNMEASURED', 'historical']) {
-    assert.ok(readme.includes(term), 'README must distinguish ' + term);
-  }
-  for (const term of ['Strict | DONE_VERIFIED', 'Soft | PARTIAL', 'Super-soft | PARTIAL', 'unified three-mode 236-case evaluation = TODO']) {
-    assert.ok(gates.includes(term), 'acceptance gates must include ' + term);
-  }
+  assert.match(readme, /exactly two modes — Strict and Soft/u);
+  assert.match(readme, /public API rejects `morphologyMode: "super-soft"`/u);
+  assert.match(gates, /Canonical mode contract — 2026-11-29/u);
+  assert.match(gates, /Strict \| DONE_VERIFIED/u);
+  assert.match(gates, /Soft \| PARTIAL/u);
+  assert.match(gates, /Super-soft \| DEFERRED/u);
 });
 
 
