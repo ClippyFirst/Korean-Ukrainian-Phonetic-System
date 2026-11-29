@@ -194,6 +194,14 @@ export function summarizeNarrowVariants(rows, engine) {
   const narrowVariantsBySourceConditioning = new Map();
   const narrowExactVariantsBySourceConditioning = new Map();
   const examples = [];
+  const outputSetSizes = [];
+  const matchProvenanceBreakdown = {
+    primary_exact_matches: 0,
+    source_backed_phonetic_variant_matches: 0,
+    reference_convention_only_matches: 0,
+    research_hypothesis_only_matches: 0,
+    other_variant_only_matches: 0
+  };
   for (const row of rows) {
     for (const token of row.tokens ?? []) {
       const canonical = token.canonical;
@@ -208,6 +216,9 @@ export function summarizeNarrowVariants(rows, engine) {
         canonical, base, phonemicIpaFromHangul(canonical)
       );
       const primaryNarrow = extended.layers.narrow.ipa;
+      const variants = Array.isArray(extended.layers?.narrow?.variants) ? extended.layers.narrow.variants : [];
+      const outputSet = Array.isArray(extended.layers?.narrow?.output_set) ? extended.layers.narrow.output_set : [primaryNarrow, ...variants.map(item => item.ipa)];
+      outputSetSizes.push(outputSet.length);
       const goldVariants = String(token.phoneme).split(',').map(normalizeIpaNarrow).filter(Boolean);
       const primaryNormalized = normalizeIpaNarrow(primaryNarrow);
       const primaryExact = goldVariants.includes(primaryNormalized);
@@ -217,11 +228,32 @@ export function summarizeNarrowVariants(rows, engine) {
       // Narrow Exact is evaluated over the declared output set (primary plus
       // evidence-tagged variants). Variants remain typed and inspectable; the
       // benchmark does not choose one from the gold label at runtime.
-      const variants = Array.isArray(extended.layers?.narrow?.variants) ? extended.layers.narrow.variants : [];
       const oracleMatches = variants.filter(variant => goldVariants.includes(normalizeIpaNarrow(variant.ipa)));
       const oracleMatch = oracleMatches[0];
       if (primaryNormalized && goldVariants.length && (primaryExact || oracleMatch)) {
         narrowExactMatches += 1;
+        if (primaryExact) {
+          matchProvenanceBreakdown.primary_exact_matches += 1;
+        } else if (oracleMatch) {
+          const statuses = oracleMatches.flatMap(variant => [
+            ...(Array.isArray(variant.component_evidence_statuses) ? variant.component_evidence_statuses : []),
+            variant.evidence_status || ''
+          ]).filter(Boolean);
+          const hasReferenceConvention = statuses.some(status => status.startsWith('reference-transcription-convention'));
+          const hasResearchHypothesis = statuses.some(status =>
+            status.startsWith('benchmark-correlated-') || status.includes('hypothesis')
+            || status.includes('compound-tensification'));
+          const hasSourceBackedPhonetic = statuses.some(status =>
+            !status.startsWith('reference-transcription-convention')
+            && !status.startsWith('benchmark-correlated-')
+            && !status.includes('hypothesis')
+            && !status.includes('compound-tensification')
+            && status !== 'research-hypothesis');
+          if (hasSourceBackedPhonetic) matchProvenanceBreakdown.source_backed_phonetic_variant_matches += 1;
+          else if (hasReferenceConvention) matchProvenanceBreakdown.reference_convention_only_matches += 1;
+          else if (hasResearchHypothesis) matchProvenanceBreakdown.research_hypothesis_only_matches += 1;
+          else matchProvenanceBreakdown.other_variant_only_matches += 1;
+        }
         if (!primaryExact && oracleMatch) {
           // A corpus row may list multiple acceptable gold IPA variants. Count every
           // distinct source-conditioning group that has at least one matching candidate,
@@ -298,10 +330,29 @@ export function summarizeNarrowVariants(rows, engine) {
       }
     }
   }
+  const sortedOutputSetSizes = [...outputSetSizes].sort((a, b) => a - b);
+  const percentile = value => sortedOutputSetSizes.length
+    ? sortedOutputSetSizes[Math.min(sortedOutputSetSizes.length - 1, Math.ceil((sortedOutputSetSizes.length - 1) * value))]
+    : 0;
   return {
-    interpretation: 'Narrow Exact and CER score the primary Narrow IPA plus every emitted, evidence-tagged Narrow variant as one set-valued output. This is not a claim that one speaker-specific realization was selected; reference labels do not select runtime output. Variant provenance remains inspectable below.',
+    interpretation: 'Narrow Exact and CER score the primary Narrow IPA plus every emitted, evidence-tagged Narrow variant as one set-valued output. Repeated sites with the same evidence and conditioning form a coherent profile; only pairwise compositions across distinct evidence groups are generated. Higher-order interactions require an explicit interaction candidate. This is not a claim that one speaker-specific realization was selected; variant provenance remains inspectable below.',
+    output_set_scope: 'eojeol-local-evidence-group-composition-v1',
+    output_set_cardinality: {
+      tokens: sortedOutputSetSizes.length,
+      min: sortedOutputSetSizes[0] ?? 0,
+      median: percentile(0.5),
+      p95: percentile(0.95),
+      max: sortedOutputSetSizes.at(-1) ?? 0,
+      mean: sortedOutputSetSizes.length
+        ? Number((sortedOutputSetSizes.reduce((sum, size) => sum + size, 0) / sortedOutputSetSizes.length).toFixed(3))
+        : 0,
+      tokens_over_100: outputSetSizes.filter(size => size > 100).length,
+      tokens_over_500: outputSetSizes.filter(size => size > 500).length,
+      tokens_over_1000: outputSetSizes.filter(size => size > 1000).length
+    },
+    match_provenance_breakdown: matchProvenanceBreakdown,
     eligible_tokens: eligibleTokens,
-    narrow_exact_interpretation: 'Set-valued Narrow Exact: a corpus IPA reference matches the primary Narrow form or one of the engine-emitted Narrow variants. Variants are part of the declared engine output set; the gold label is not used to select runtime output. This remains cross-layer agreement unless independent Narrow gold is supplied.',
+    narrow_exact_interpretation: 'Set-valued Narrow Exact: a corpus IPA reference matches the primary Narrow form or one of the engine-emitted Narrow variants. The match provenance breakdown distinguishes source-backed phonetic candidates from reference-convention-only and research-hypothesis-only matches. Variants are part of the declared engine output set; the gold label is not used to select runtime output. This remains cross-layer agreement unless independent Narrow gold is supplied.',
     narrow_exact_scored_tokens: scoredGoldTokens,
     narrow_exact_matches: narrowExactMatches,
     narrow_exact_rate: scoredGoldTokens ? Number((narrowExactMatches / scoredGoldTokens).toFixed(6)) : null,
