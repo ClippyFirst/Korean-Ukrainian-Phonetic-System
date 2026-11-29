@@ -619,7 +619,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           && currentSourceParsed?.onset === 'ㄴ' && derived.ipa.startsWith('n')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'n', to: 'ɲ',
           evidence: 'narrow-coronal-palatalization-candidate',
-          environment: 'onset ㄴ before high-front/high-central nucleus ㅣ/ㅟ/ㅡ' });
+          environment: 'onset ㄴ before high-front/high-central nucleus ㅟ/ㅡ' });
       }
       if (palatalizationNuclei.includes(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㄹ' && derived.ipa.startsWith('ɾ')) {
