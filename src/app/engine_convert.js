@@ -9,7 +9,7 @@ import { applyContextualRules } from './engine_rules_ctx.js';
 import { applyPhraseBoundaryAssimilation } from './engine_rules_phrase.js';
 import { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource, IPA_TO_UKRAINIAN, traceIpaMappingDetailed } from './engine_ipa.js';
 import { lexicalResult, firstSyllableInWord, genericVowelVariants } from './engine_lexical.js';
-import { practicalStatusForUnit, softStatusForUnit } from './soft_morphology.js';
+import { softStatusForUnit } from './soft_morphology.js';
 
 const NIKL_GENITIVE_UI_PARTICLE_FORMS=new Set(['그놈의','자신의']);
 // NIKL Basic Dictionary entry 70710: 유사성[유ː사썽]. Preserve the
@@ -32,7 +32,6 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
   // Soft runs the complete Strict rule set first. Only cases left unresolved
   // by their exact conditions can enter the low-confidence nearest fallback.
   const morphologyMode=requestedMorphologyMode==='soft'?'soft-fallback':requestedMorphologyMode;
-  const practicalOn=morphologyMode==='practical';
   const softFallbackOn=morphologyMode==='soft-fallback';
   const graphemeFallbackOn=morphologyMode==='grapheme-fallback';
   const preserveUnresolvedSource=options.preserveUnresolvedSource===true;
@@ -238,23 +237,6 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
       output[i]=u.char;ipa[i]=isPreservableIpaLiteral(u.char)?u.char:'';analysis[i]=isPreservableIpaLiteral(u.char)?u.char:'';
       trace[i]={source:u.char,surface:u.char,status:'literal',rules:[],output:u.char,ipa:ipa[i]};
       continue;
-    }
-    // Practical mode: never leave blank Hangul syllables.
-    if(practicalOn){
-      if(u.__saisiotInsertionUnlicensed){
-        /* keep — lexical compound only */
-      }else{
-        if(u.__palatalizationUnlicensed||u.__hDeletionUnlicensed||u.__crossWordLiaisonUnlicensed||u.__complexLiaisonUnlicensed||u.__complexHAspirationUnlicensed||u.__substantiveLiaisonUnlicensed||u.__rieulGiyeokUnlicensed){
-          u.__practicalHeuristic=true;
-        }
-        delete u.__palatalizationUnlicensed;
-        delete u.__hDeletionUnlicensed;
-        delete u.__crossWordLiaisonUnlicensed;
-        delete u.__complexLiaisonUnlicensed;
-        delete u.__complexHAspirationUnlicensed;
-        delete u.__substantiveLiaisonUnlicensed;
-        delete u.__rieulGiyeokUnlicensed;
-      }
     }
     const applied=ruleSets[i]||[];
     const unresolvedMorphologyFlags=['__palatalizationUnlicensed','__hDeletionUnlicensed','__saisiotInsertionUnlicensed','__crossWordLiaisonUnlicensed','__complexLiaisonUnlicensed','__complexHAspirationUnlicensed','__substantiveLiaisonUnlicensed','__rieulGiyeokUnlicensed'];
