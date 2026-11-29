@@ -209,6 +209,10 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
   let targetProvisionalTokens = 0;
   let engineErrors = 0;
   let outputAvailableTokens = 0;
+  let inputHangulUnits = 0;
+  let ruleCoveredUnits = 0;
+  let outputCoveredUnits = 0;
+  let fallbackCoveredUnits = 0;
   let profileMetadata = null;
 
   for (const row of rows) {
@@ -234,6 +238,12 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         const engineOptions = { morphologyMode, ipaProfile: 'clippyfirst-korean-broad-v1' };
         const result = engine.convert(canonical, engineOptions);
         const trace = Array.isArray(result.trace) ? result.trace : [];
+        const coverage = result.coverage ?? {};
+        const coverageInput = Number.isFinite(coverage.input_total) ? coverage.input_total : 0;
+        inputHangulUnits += coverageInput;
+        ruleCoveredUnits += Math.max(0, Math.min(coverageInput, Number(coverage.rule_covered) || 0));
+        outputCoveredUnits += Math.max(0, Math.min(coverageInput, Number(coverage.output_covered) || 0));
+        fallbackCoveredUnits += Math.max(0, Math.min(coverageInput, Number(coverage.fallback_covered) || 0));
         const hasTypedFallback = result.phonetic_result_type === 'mixed-surface-ipa-and-orthographic-fallback' ||
           trace.some(item => item?.status === 'soft-orthographic-fallback' || item?.phoneticResultType === 'orthographic-phonemic-fallback');
         const pronunciationStatus = result.pronunciation_status ?? (result.ipa ? 'resolved' : 'unresolved');
@@ -429,6 +439,13 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     scored_tokens: scoredTokens,
     coverage_rate: eligibleTokens ? Number((scoredTokens / eligibleTokens).toFixed(6)) : null,
     source_resolved_coverage_rate: eligibleTokens ? Number((scoredTokens / eligibleTokens).toFixed(6)) : null,
+    input_hangul_units: inputHangulUnits,
+    rule_covered_units: ruleCoveredUnits,
+    rule_coverage_rate: inputHangulUnits ? Number((ruleCoveredUnits / inputHangulUnits).toFixed(6)) : null,
+    output_covered_units: outputCoveredUnits,
+    output_coverage_rate: inputHangulUnits ? Number((outputCoveredUnits / inputHangulUnits).toFixed(6)) : null,
+    fallback_covered_units: fallbackCoveredUnits,
+    fallback_coverage_rate: inputHangulUnits ? Number((fallbackCoveredUnits / inputHangulUnits).toFixed(6)) : null,
     output_available_tokens: outputAvailableTokens,
     output_availability_rate: eligibleTokens ? Number((outputAvailableTokens / eligibleTokens).toFixed(6)) : null,
     candidate_output_availability_rate: eligibleTokens ? Number((outputAvailableTokens / eligibleTokens).toFixed(6)) : null,
@@ -533,7 +550,7 @@ function main() {
       writeFileSync(outputPath, rendered, 'utf8');
       const summary = Object.fromEntries([
         'engine', 'split', 'morphology_mode', 'ipa_profile', 'ipa_profile_status', 'eligible_tokens',
-        'scored_tokens', 'coverage_rate', 'source_resolved_coverage_rate', 'output_available_tokens', 'output_availability_rate', 'candidate_output_availability_rate', 'exact_matches', 'exact_match_rate',
+        'scored_tokens', 'coverage_rate', 'source_resolved_coverage_rate', 'input_hangul_units', 'rule_covered_units', 'rule_coverage_rate', 'output_covered_units', 'output_coverage_rate', 'fallback_covered_units', 'fallback_coverage_rate', 'output_available_tokens', 'output_availability_rate', 'candidate_output_availability_rate', 'exact_matches', 'exact_match_rate',
         'coverage_adjusted_exact_match_rate', 'character_error_rate',
         'unresolved_tokens', 'partial_tokens', 'heuristic_tokens', 'typed_fallback_tokens', 'source_resolved_scored_tokens',
         'target_unavailable_tokens', 'target_provisional_tokens', 'engine_errors'
