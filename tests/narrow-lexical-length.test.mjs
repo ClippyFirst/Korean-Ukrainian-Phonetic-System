@@ -4,7 +4,7 @@ import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_brow
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 const engine=createBrowserKozakKimEngine();
 test('NIKL lexical length is preserved in Narrow and dictionary alternatives enter Narrow output_set',()=>{
- const words=["강좌","검증","경상북도","면역","반역자","반영하다","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전","부귀","비평","하야","한국어","한문","한계","한탄하다","환승하다","화면","해롭다","항목","해전","총칭","취조","취지","포기하다","파괴되다","자외선","회견","훈련","품질","응시"];
+ const words=["강좌","검증","경상북도","면역","반역자","반영하다","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전","부귀","비평","하야","한국어","한문","한계","한탄하다","환승하다","화면","해롭다","항목","해전","총칭","취조","취지","포기하다","파괴되다","자외선","회견","훈련","품질","응시","대한민국","항로","벌이다","연예인","정리하다"];
  for(const word of words){const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});const ext=buildExtendedIpaResult(word,broad);assert.ok(ext.layers.narrow.ipa.includes('ː'),word);assert.ok(ext.layers.narrow.output_set.some(v=>v.includes('ː')),word);assert.equal(broad.ukrainian,'',word);}
  for(const [word,expected] of [['계획','keː.ɦwek̚'],['교회','kjoː.ɦwe'],['된소리','tweːn.sʰo.ɾi']]){const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));assert.ok(ext.layers.narrow.output_set.includes(expected),word);const v=ext.layers.narrow.variants.find(x=>x.ipa===expected&&x.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');assert.ok(v,word);assert.equal(v.selected,false);assert.equal(v.evidence_status,'dictionary-attested-lexical-pronunciation-variant-only');}
 });
@@ -88,4 +88,33 @@ test('NIKL lexical long-vowel readings for 반역자 and 반영하다 compose in
  const reflectCandidate=reflectNarrow.variants.find(v=>v.ipa==='pa̠ː.ɲjʌ̹ŋ.ɦa̠.da̠');
  assert.ok(reflectCandidate.evidence_refs.includes('https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=15848&nation=eng'));
  assert.equal(traitor.ukrainian,'');assert.equal(reflect.ukrainian,'');
+});
+
+test('NIKL exact lexical length entries are present in Browser Narrow and not generalized',()=>{
+ for(const [word,surface,needsReferenceCandidate] of [
+  ['벌이다','버리다',true],['연예인','여녜인',true],['정리하다','정니하다',true],
+  ['대한민국','대한민국',false],['항로','항노',false]
+ ]){
+  const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});
+  assert.equal(broad.surfaceHangul,surface,word);
+  assert.ok(broad.ipa.includes('ː'),word);
+  const ext=buildExtendedIpaResult(word,broad);
+  assert.ok(ext.layers.narrow.output_set.some(ipa=>ipa.includes('ː')),word);
+  assert.equal(broad.ukrainian,'',word);
+  if(needsReferenceCandidate){
+   const candidate=ext.layers.narrow.variants.find(v=>v.ipa.includes('ɘː')&&v.evidence_status==='reference-transcription-convention-candidate-only');
+   assert.ok(candidate,word);assert.equal(candidate.selected,false);
+  }
+ }
+});
+
+test('unadjudicated WikiPron optional-length entries do not create generic [ɘː] rules',()=>{
+ for(const word of [
+  '건축학','경마','권총','널빤지','명령','명명','범어','변화하다','별자리','서사시',
+  '서식지','섣달','성감','성체','성탄절','어학','연골','염세관','영원하다','전략',
+  '전어','정석','처녀성','천식'
+ ]){
+  const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
+  assert.ok(!ext.layers.narrow.output_set.some(ipa=>ipa.includes('ɘː')),word);
+ }
 });

@@ -1,7 +1,7 @@
 from korean_ukrainian.pipeline import phoneticize_korean
 
 def test_dictionary_lexical_length_reaches_python_narrow_layer_and_output_set():
-    words=["가능","감칠맛","강사","강수량","개념","개인","건물","게양","계획","고시원","관목","광고","교구","교도소","교회","내지","고약하다","경찰관","까다롭다","맴돌다","다하다","돌다","대형","말씀하다","매번","매달","냉면","맹렬하다","된소리","낭독","돼지고기","강좌","검증","경상북도","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전","부귀","비평","하야","한국어","한문","한계","한탄하다","환승하다","화면","해롭다","항목","해전","총칭","취조","취지","포기하다","파괴되다","자외선","회견","훈련","품질","응시"]
+    words=["가능","감칠맛","강사","강수량","개념","개인","건물","게양","계획","고시원","관목","광고","교구","교도소","교회","내지","고약하다","경찰관","까다롭다","맴돌다","다하다","돌다","대형","말씀하다","매번","매달","냉면","맹렬하다","된소리","낭독","돼지고기","강좌","검증","경상북도","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전","부귀","비평","하야","한국어","한문","한계","한탄하다","환승하다","화면","해롭다","항목","해전","총칭","취조","취지","포기하다","파괴되다","자외선","회견","훈련","품질","응시","대한민국","항로","벌이다","연예인","정리하다"]
     for word in words:
         result=phoneticize_korean(word)
         narrow=result["extended_ipa"]["layers"]["narrow"]
@@ -70,3 +70,41 @@ def test_word_initial_h_before_wa_has_optional_phi_candidate():
         assert candidate is not None, word
         assert candidate.get("selected") is False
         assert candidate.get("evidence_status") == "source-scoped-word-initial-rounded-vowel-allophone"
+
+def test_wikipron_optional_length_is_not_promoted_without_an_exact_lexical_source():
+    unadjudicated = [
+        "건축학", "경마", "권총", "널빤지", "명령", "명명", "범어", "변화하다",
+        "별자리", "서사시", "서식지", "섣달", "성감", "성체", "성탄절", "어학",
+        "연골", "염세관", "영원하다", "전략", "전어", "정석", "처녀성", "천식",
+    ]
+    for word in unadjudicated:
+        result = phoneticize_korean(word)
+        narrow = result["extended_ipa"]["layers"]["narrow"]
+        narrow_set = [narrow["ipa"], *[
+            v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"
+        ]]
+        assert not any("ɘː" in value for value in narrow_set), word
+
+
+def test_new_nikl_long_readings_are_exact_lexical_entries_in_python_narrow():
+    expected = {
+        "벌이다": ("버리다", "ɘː"),
+        "연예인": ("여녜인", "ɘː"),
+        "정리하다": ("정니하다", "ɘː"),
+        "대한민국": ("대한민국", None),
+        "항로": ("항노", None),
+    }
+    for word, (surface, reference_mark) in expected.items():
+        result = phoneticize_korean(word)
+        narrow = result["extended_ipa"]["layers"]["narrow"]
+        assert "ː" in narrow["ipa"], word
+        narrow_set = [narrow["ipa"], *[
+            v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"
+        ]]
+        assert any("ː" in value for value in narrow_set), word
+        if reference_mark:
+            candidate = next((v for v in result["extended_ipa"]["variants"]
+                              if v.get("layer") == "narrow" and reference_mark in v["ipa"]), None)
+            assert candidate is not None, word
+            assert candidate.get("evidence_status") == "reference-transcription-convention-candidate-only"
+            assert candidate.get("selected") is False
