@@ -1,4 +1,52 @@
-## Current execution handoff — 2026-11-29 — exact-head multi-engine and Strict/Soft results
+## Current continuation — 2026-11-29 — benchmark-derived Narrow v28
+
+**Implementation checkpoint:** `55013535e63b8ce0ea3e096ef23f91a8eebc8560`  
+**Branch / PR:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`; PR #518 (open, draft, stacked on #517).  
+**Default branch at inspection:** `main` @ `1f5784c5c026df94ebc6e8e116b9aff18b4bf149`.  
+**Starting branch head for this continuation:** `34810e55386310dfcc15ec33294d6eaa652a51db`.
+
+### Benchmark-derived diagnosis
+
+The pre-v28 set-valued Narrow Exact run scored UGTPHON **2,622/2,702 (97.04%)** and SIGMORPHON **889/998 (89.08%)**. These are corpus-agreement diagnostics over the primary form plus emitted candidates, not independent acoustic accuracy.
+
+A separate base-phone diagnostic using the repository IPA segment inventory, with modifiers/diacritics stripped, found:
+- UGTPHON: 165 primary exact; among 2,457 rescued matches, 1,815 differ only in modifiers/diacritics and 642 change at least one base phone. Primary + base-phone-changing exact: **807/2,702 (29.86%)**.
+- SIGMORPHON: 54 primary exact; among 835 rescued matches, 516 differ only in modifiers/diacritics and 319 change at least one base phone. Primary + base-phone-changing exact: **373/998 (37.37%)**.
+
+This is an explanatory diagnostic, not a replacement benchmark score. The five dominant vowel-mark differences (`a→a̠`, `ʌ→ʌ̹`, `o→o̞`, `ɛ→ɛ̝`, `e→e̞`) occur across initial, medial and final syllables. The available benchmark evidence therefore does **not** support inventing position-conditioned allophonic rules for them. Keep them as a coherent, unselected reference-transcription profile; keep `o̞` and `ɛ̝` optional per occurrence.
+
+The prior output-set distribution had median 4, p95 36, max **15,744**, with two tokens above 500. One long token's exact match depended on the same source rule applying across eight occurrences. The new composition policy represents repeated same-evidence/same-conditioning sites as one coherent profile and composes only pairwise across distinct evidence groups; higher-order interactions must be explicit candidates.
+
+### Implemented changes at this checkpoint
+
+- Added evidence-group Narrow composition and a new output-set scope: `eojeol-local-evidence-group-composition-v1`. A targeted browser regression confirms the eight-occurrence `크크크크크크크크` profile remains in the output set and the former 15,744-form long token is below 500 in the fixture.
+- Added source-scoped rounded-glide/sibilant interaction candidates `[ɕʰɥi]`, `[ʃʰɥi]`, `[ɕ͈ɥi]`, and `[ʃ͈ɥi]`. The combined forms synthesize separately sourced tendencies and remain unselected; they are not claimed as acoustically adjudicated.
+- Reconciled the five NIKL lexical controls already present in the shared CSV (`다하다`, `대형`, `돌다`, `매번`, `말씀하다`) and the existing `대한민국`, `항로`, `유사성` entries. Removed duplicate hand-coded lexical-length maps from Python and Browser IPA code: both runtimes now rely on the shared `lexical_pronunciations.csv` pipeline.
+- Corrected 18 IPA rows where `ː` had been attached to a coda consonant instead of the vowel nucleus. The 737-row inventory now has 189 length-marked rows and a static scan finds **zero** remaining consonant-attached length marks. `항로` is `haːŋ|no`, not `haŋː|no`.
+- Added benchmark diagnostics for output-set cardinality and match provenance. These expose source-backed phonetic matches separately from reference-convention-only and research-hypothesis-only matches; they do not alter the Exact/CER definition.
+
+### Task ledger
+
+| Work item | Status | Evidence / acceptance still needed |
+|---|---|---|
+| Benchmark pattern analysis and distinction between base-phone vs diacritic agreement | DONE_VERIFIED | Inspected pre-v28 paired report; diagnostic algorithm and caveat recorded above |
+| 39 SIGMORPHON `ɘː` source matches | DONE_VERIFIED | Earlier CI audit confirmed 39/39 exact WikiPron snapshot matches; optional `ɘ(ː)` notation is not mandatory speaker evidence |
+| Evidence-group Narrow composition | PARTIAL | Implementation and targeted regression committed; full browser/build and paired benchmark run still pending |
+| Rounded-glide sibilant interaction candidates | PARTIAL | Source-scoped code and tests committed; full Python/Browser parity run pending |
+| Shared-CSV lexical length and 18 IPA placement corrections | PARTIAL | Static scan: 737 rows, 189 length-marked, zero consonant-attached marks; Python/Browser automated tests pending |
+| Output-set cardinality and match-provenance reporting | PARTIAL | Report code and fixture assertions committed; full artifact not yet produced |
+| Full CI and post-v28 UGTPHON/SIGMORPHON benchmark | BLOCKED | Latest run `46315198939` is queued; no job has started. Earlier run `46314682534` failed on a duplicate local `firstSyllableInWord` declaration; the duplicate was removed and the imported helper retained. Re-run latest head before marking green |
+| Independent speaker-matched Narrow gold / acoustic adjudication | BLOCKED / evidence-limited | No licensed matched audio or independent Narrow adjudication available; do not claim acoustic accuracy |
+
+### PR reconciliation
+
+PR #520's five NIKL source/evidence/lexical rows were already present in the current #518 branch. Its hand-coded per-runtime length maps were **not** copied: they were replaced with shared-CSV application so the same evidence drives Python and Browser output. The relevant tests and the `항로` vowel-length correction were ported. PR #520 remains open and unmerged; no branch or PR was deleted or force-updated.
+
+The prior v27 handoff below is retained as historical evidence, not the current implementation checkpoint.
+
+---
+
+## Historical execution handoff — 2026-11-29 — v27 multi-engine and Strict/Soft results
 
 **Runtime code head:** `e38a1deba7a38815f3554b9c7a58a28f6002d107`  
 **Branch / PR:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`; [PR #518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open, stacked on #517.  

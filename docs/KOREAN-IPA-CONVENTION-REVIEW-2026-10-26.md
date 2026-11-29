@@ -214,3 +214,12 @@ Official normative source: [NIKL Standard Pronunciation Rules](https://www.korea
 The narrow profile has been versioned from v5 to v6. The previous implementation selected [ɦ] categorically after a same-word sonorant coda even though the cited /h/-after-sonorant studies report optional voicing/weakening/deletion and residual effects, not a universal [ɦ] output. Version 6 retains /h/ in the default narrow string for that context and records the variable weakening/deletion as unresolved. This is an evidence correction, not a claim that the alternative realizations do not occur.
 
 The [ɲ] mapping remains restricted to selected /j/-initial nuclei and excludes /i/; the UCL thesis is a secondary literature source and Ahn (2009) is an initial /n/-deletion study, not direct proof of a general [ɲ] rule. Kang (2010) supports context-dependent sibilant coarticulation but not a universal [ɕ] categorical mapping. Independent phonetic adjudication is still required.
+
+
+## Narrow v28 source-scoped rounded-glide/sibilant interaction — 2026-11-29
+
+For ㅅ/ㅆ before ㅟ, the Narrow candidate set now includes `[ɕʰɥi]`, `[ʃʰɥi]`, `[ɕ͈ɥi]`, and `[ʃ͈ɥi]`. Kim-Renaud (2022) supports iterative sibilant palatalization with /wi/→[ɥi]; Wiktionary Appendix:Korean pronunciation note 7 describes [ʃʰ,ʃ͈] before /y,ɥ/ and marks [ʃ͈] marginal. The combined forms synthesize these separate tendencies and remain unselected pending speaker-matched audio; they are not promoted to primary output.
+
+The dominant benchmark vowel marks `a̠`, `ʌ̹`, `o̞`, `ɛ̝`, and `e̞` occur across word-initial, medial and final syllables. They remain a coherent reference-transcription profile, not a position-conditioned allophone rule. The [kx], [cç], and [ʃ] candidates are classified as source-scoped phonetic candidates rather than mere global transcription conventions.
+
+Lexical length is supplied from the shared `lexical_pronunciations.csv` in both runtimes; no separate hard-coded map is maintained in the low-level IPA modules. Length is word-specific and first-syllable-scoped. The 18 misplaced coda-attached length marks in the lexical IPA data were moved to the vowel nuclei.

@@ -122,3 +122,10 @@ The FAQ explicitly names `한글맞춤법` §§13/17, not `표준 발음법`. Le
 ## 2026-11-29: lexical length controls
 
 The inventory now contains 35 additional exact NIKL Korean Basic Dictionary headword records. They are explicitly marked `Lexical-source control` because each row records a dictionary-listed Hangul pronunciation for one exact lexical item; the 2026-11-29 additions include `벌이다` [버ː리다], `연예인` [여ː녜인], `정리하다` [정ː니하다], and `전략` [절ː략]. They do not claim a productive phonological rule or infer length from spelling. The Hangul length mark is source-attested; IPA is project-derived, and Ukrainian target candidates remain provisional. These controls therefore do not enter the article-mapping review queue. No audio or independent expert adjudication was available or used; item-level reuse markings remain unverified.
+
+
+## 2026-11-29 IPA length placement and shared-runtime audit
+
+The 737-row shared lexical-pronunciation table contains 189 length-marked IPA rows. A segment-level scan found 18 cases where the length mark was attached to a coda consonant rather than the vowel nucleus; all 18 were corrected. Examples: `한문` `hanː|mun` → `haːn|mun`, `항목` `haŋː|mok̚` → `haːŋ|mok̚`, and `항로` `haŋː|no` → `haːŋ|no`. The regression suite now asserts that lexical IPA length marks do not attach to consonant segments.
+
+The five exact NIKL entries `다하다`, `대형`, `돌다`, `매번`, and `말씀하다` are already represented with their source/evidence rows. They are applied through the shared CSV in both Python and Browser; duplicate hard-coded length maps were removed from the low-level IPA modules. Exact lexical length is limited to the first syllable of the exact word. The negative control `개장` remains short; the SIGMORPHON/WikiPron length label is not allowed to override the official dictionary reading.

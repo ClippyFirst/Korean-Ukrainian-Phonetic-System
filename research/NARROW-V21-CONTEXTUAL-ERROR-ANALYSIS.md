@@ -106,3 +106,34 @@ These five substitutions alone account for 5,125 of 5,403 UGTPHON segment substi
 Chung (2007, ch. 2 §4, pp. 27–31) describes coronal non-stop palatalization before /i, y, ɨ/. The implementation now exposes source-scoped unselected candidates for ㅅ/ㅆ before /j/-initial nuclei and for a post-coda-fortis allophone of ㅅ before /i/ or a /j/-initial nucleus. This composes the already-realized fortis output with palatalization; it does not rewrite the primary IPA. The candidates are part of the same Narrow `output_set` used by Exact/CER.
 
 The regression fixtures cover 쇼 → [ɕʰjo], 쑈 → [ɕ͈jo] and 랍시고 with post-coda fortition plus [ɕ͈i]. On the paired test splits this changed UGTPHON Exact from 205 to 206 (7.6240%) and CER from 19.2958% to 19.1652%; SIGMORPHON Exact remained 71/998 (7.1142%) while CER improved from 20.7400% to 20.6253%. Latest artifact: run 46274827808, artifact 15315771923. No broad generalization or primary-form selection is made.
+
+
+## 2026-11-29 benchmark-derived Narrow v28 continuation
+
+### What the benchmark actually says
+
+The pre-v28 paired set-valued run was 2,622/2,702 (97.04%) on UGTPHON and 889/998 (89.08%) on SIGMORPHON. Those rates include every emitted evidence-tagged Narrow candidate and must not be described as independent acoustic accuracy.
+
+A separate base-phone diagnostic, using the repository IPA base-segment inventory and ignoring modifiers/diacritics, decomposed those matches:
+- UGTPHON: 165 primary exact; 1,815 modifier/diacritic-only rescued matches; 642 rescued matches with at least one base-phone change. Primary plus base-phone-changing exact = 807/2,702 (29.86%).
+- SIGMORPHON: 54 primary exact; 516 modifier/diacritic-only rescued matches; 319 rescued matches with at least one base-phone change. Primary plus base-phone-changing exact = 373/998 (37.37%).
+
+The dominant vowel-mark substitutions `a→a̠`, `ʌ→ʌ̹`, `o→o̞`, `ɛ→ɛ̝`, and `e→e̞` occur in initial, medial and final syllables. This is evidence for a reference-transcription convention, not a reliable positional allophony rule. Keep the fixed marks as one coherent, unselected reference profile; retain `o̞` and `ɛ̝` as optional per-occurrence marks because the benchmark references differ. Do not promote these to primary pronunciation.
+
+The previous output-set tail was pathological: median 4, p95 36, max 15,744, with two tokens above 500. The 15,744-form case contained eight occurrences licensed by one repeated source rule. The new generator groups sites by evidence and source conditioning, emits one coherent same-group profile, preserves single-site candidates, and allows only pairwise composition across distinct groups. Higher-order combinations require an explicit interaction candidate. This preserves the eight-site exact profile while bounding the long-token search space.
+
+### Rule interaction added
+
+The ㅅ/ㅆ + ㅟ case now has explicit source-scoped candidates for `[ɕʰɥi]`, `[ʃʰɥi]`, `[ɕ͈ɥi]`, and `[ʃ͈ɥi]`. Kim-Renaud's iterative palatalization/glide account and the Wiktionary appendix's [ʃ] before rounded front vowels are separate sources; the combined forms are interaction hypotheses and remain unselected. They are not treated as a deterministic phone for all speakers.
+
+### Lexical length and IPA data integrity
+
+The 39 SIGMORPHON `ɘː` rows were matched exactly to the pinned WikiPron snapshot. The matching Wiktionary entries use optional `ɘ(ː)` notation; this verifies lineage but does not license mandatory length for an unknown speaker. No length is inserted merely from Hangul spelling.
+
+The shared lexical table already contains exact NIKL controls including `다하다`, `대형`, `돌다`, `매번`, `말씀하다`, `대한민국`, `항로`, and `유사성`. Python and Browser now rely on that shared CSV rather than parallel hand-coded length maps. The dictionary length is applied to the first syllable of the exact lexical item only.
+
+An IPA placement audit found 18 rows where `ː` followed a coda consonant rather than the vowel nucleus. They were corrected (e.g. `한문: hanː|mun → haːn|mun`, `항목: haŋː|mok̚ → haːŋ|mok̚`, `항로: haŋː|no → haːŋ|no`). The current 737-row CSV contains 189 length-marked rows and the static consonant-length scan finds zero remaining misplaced marks.
+
+### Verification state
+
+Targeted composition and source-audit evidence exists, but the full post-v28 Browser/Python regressions and paired benchmark are not yet verified. Latest run `46315198939` is queued without a started job. The earlier `46314682534` run failed on a duplicate local helper declaration; the duplicate was removed and the shared imported helper retained. Do not record the new benchmark as passed until a run on the current head completes.
