@@ -29,7 +29,7 @@ const expectedMorphologyGaps = new Set([
 
 test('master passage is passed through the browser engine and emits a reproducible coverage-gap report', () => {
   const wholeStrict = engine.convert(corpus);
-  const wholePractical = engine.convert(corpus, { morphologyMode: 'practical' });
+  const wholeSoft = engine.convert(corpus, { morphologyMode: 'soft' });
   const report = {
     corpusCharacters: [...corpus].length,
     uniqueHangulTokens: tokens.length,
@@ -45,13 +45,13 @@ test('master passage is passed through the browser engine and emits a reproducib
       actionableIssueSamples: (wholeStrict.issues || []).filter((issue) => !/standalone compatibility jamo is not a syllable/u.test(issue)).slice(0, 25),
       placeholderCount: (wholeStrict.ukrainian.match(/[⟦⟧]/gu) || []).length,
     },
-    wholeTextPractical: {
-      outputCharacters: [...wholePractical.ukrainian].length,
-      ipaCharacters: [...wholePractical.ipa].length,
-      issueCount: (wholePractical.issues || []).length,
-      expectedStandaloneJamoWarnings: (wholePractical.issues || []).filter((issue) => /standalone compatibility jamo is not a syllable/u.test(issue)).length,
-      actionableIssueSamples: (wholePractical.issues || []).filter((issue) => !/standalone compatibility jamo is not a syllable/u.test(issue)).slice(0, 25),
-      placeholderCount: (wholePractical.ukrainian.match(/[⟦⟧]/gu) || []).length,
+    wholeTextSoft: {
+      outputCharacters: [...wholeSoft.ukrainian].length,
+      ipaCharacters: [...wholeSoft.ipa].length,
+      issueCount: (wholeSoft.issues || []).length,
+      expectedStandaloneJamoWarnings: (wholeSoft.issues || []).filter((issue) => /standalone compatibility jamo is not a syllable/u.test(issue)).length,
+      actionableIssueSamples: (wholeSoft.issues || []).filter((issue) => !/standalone compatibility jamo is not a syllable/u.test(issue)).slice(0, 25),
+      placeholderCount: (wholeSoft.ukrainian.match(/[⟦⟧]/gu) || []).length,
     },
   };
 
@@ -84,8 +84,8 @@ test('master passage is passed through the browser engine and emits a reproducib
   for (const [label, value] of [
     ['STRICT_IPA', wholeStrict.ipa],
     ['STRICT_UKRAINIAN', wholeStrict.ukrainian],
-    ['PRACTICAL_IPA', wholePractical.ipa],
-    ['PRACTICAL_UKRAINIAN', wholePractical.ukrainian],
+    ['SOFT_IPA', wholeSoft.ipa],
+    ['SOFT_UKRAINIAN', wholeSoft.ukrainian],
   ]) {
     const chunkSize = 2400;
     for (let offset = 0, index = 0; offset < value.length; offset += chunkSize, index += 1) {
@@ -106,13 +106,13 @@ test('master passage is passed through the browser engine and emits a reproducib
     'all token-level engine diagnostics must be accounted for by the explicit gap register',
   );
   assert.ok(wholeStrict.ipa.length > 0, 'strict whole-text conversion must produce its IPA-stage result');
-  assert.ok(wholePractical.ipa.length > 0, 'practical whole-text conversion must produce its IPA-stage result');
+  assert.ok(wholeSoft.ipa.length > 0, 'Soft whole-text conversion must produce its IPA-stage result');
   const strictVisible=wholeStrict.ukrainian||wholeStrict.candidate_ukrainian||'';
-  const practicalVisible=wholePractical.ukrainian||wholePractical.candidate_ukrainian||'';
+  const softVisible=wholeSoft.ukrainian||wholeSoft.candidate_ukrainian||'';
   assert.match(strictVisible, /⟦[^⟧]+⟧/u, 'strict mode must visibly mark unresolved source characters in the full passage rather than silently dropping them');
-  assert.match(practicalVisible, /⟦[^⟧]+⟧/u, 'unsupported source notation must remain visible in practical-mode full text too');
+  assert.match(softVisible, /⟦[^⟧]+⟧/u, 'unsupported source notation must remain visible in Soft-mode full text too');
   assert.equal(report.wholeTextStrict.actionableIssueSamples.length, 13, 'strict whole-text output must retain the 13 explicitly registered morphology/structure diagnostics, in addition to standalone-Jamo warnings');
-  assert.equal(report.wholeTextPractical.actionableIssueSamples.length, 0, 'all practical whole-text issues beyond explicitly expected standalone-jamo warnings must be reviewed');
+  assert.equal(report.wholeTextSoft.actionableIssueSamples.length, 0, 'all Soft whole-text issues beyond explicitly expected standalone-jamo warnings must be reviewed');
 });
 
 test('core source-backed examples in the passage retain the current engine surface and IPA', () => {
