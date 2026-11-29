@@ -435,7 +435,7 @@ export function validateExtendedIpaResult(result) {
   if (!Array.isArray(result.layers?.narrow?.output_set) || !Array.isArray(result.layers?.narrow?.variants)) {
     errors.push('Narrow layer must expose its set-valued output_set and variant provenance');
   } else {
-    if (result.layers.narrow.output_set_scope !== 'eojeol-local-evidence-group-composition-v1') {
+    if (result.layers.narrow.output_set_scope !== 'eojeol-local-evidence-group-composition-v2') {
       errors.push('Narrow output_set_scope must declare evidence-group composition');
     }
     const outputSet = result.layers.narrow.output_set;
@@ -1254,12 +1254,15 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         environment: componentVariants.map(item => item.environment).join(' + '),
         composition_kind: new Set(selected.map(item => evidenceGroupKey(item))).size === 1
           ? 'coherent-evidence-group-profile'
-          : 'pairwise-evidence-group-composition',
+          : new Set(selected.map(item => evidenceGroupKey(item))).size === 2
+            ? 'pairwise-evidence-group-composition'
+            : 'three-group-evidence-composition',
         composition_site_count: selected.length,
         uncertainty: new Set(selected.map(item => evidenceGroupKey(item))).size === 1
           ? 'Coherent same-evidence-group profile across repeated conditioned sites; every component remains provisional and requires speaker/audio adjudication.'
-          : 'Pairwise composition across ' + new Set(selected.map(item => evidenceGroupKey(item))).size
-            + ' distinct evidence groups; higher-order combinations require an explicit interaction candidate and every component remains provisional.',
+          : new Set(selected.map(item => evidenceGroupKey(item))).size === 2
+            ? 'Pairwise composition across two distinct evidence groups; every component remains provisional and requires speaker/audio adjudication.'
+            : 'Three-group composition across distinct source-conditioned evidence groups; combinations of four or more groups require an explicit interaction candidate and every component remains provisional.',
         source_span: spans.length ? {
           start: Math.min(...spans.map(span => span.start)),
           end: Math.max(...spans.map(span => span.end))
@@ -1316,6 +1319,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         evidenceGroups.get(key).push(candidate);
       }
       const profiles = [];
+      const tripleProfiles = [];
       for (const [groupKey, groupSites] of evidenceGroups) {
         const compatibleGroup = spansAreCompatible(groupSites) ? groupSites : [];
         if (compatibleGroup.length > 1) {
@@ -1323,13 +1327,15 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           // rather than every possible subset of independently toggled sites.
           emitComposition(compatibleGroup);
           profiles.push({ groupKey, sites: compatibleGroup });
+          tripleProfiles.push({ groupKey, sites: compatibleGroup });
+        } else if (groupSites.length === 1) {
+          tripleProfiles.push({ groupKey, sites: [groupSites[0]] });
         }
         // Keep each site-level candidate composable with a different evidence
         // group, while never combining two partial realizations of one group.
         for (const candidate of groupSites) profiles.push({ groupKey, sites: [candidate] });
       }
-      // Compose at most two distinct evidence groups. Higher-order interactions
-      // must be represented by an explicit source-scoped interaction candidate.
+      // Pairwise composition preserves partial single-site combinations.
       for (let left = 0; left < profiles.length; left += 1) {
         for (let right = left + 1; right < profiles.length; right += 1) {
           const first = profiles[left];
@@ -1337,6 +1343,26 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           if (first.groupKey === second.groupKey) continue;
           const combined = [...first.sites, ...second.sites];
           if (spansAreCompatible(combined)) emitComposition(combined);
+        }
+      }
+      // Benchmark regressions showed exact forms needing three independent
+      // contextual processes (e.g. lateral + velar-frication + vowel profile).
+      // Compose one coherent profile per group only for compact eojeols with
+      // at most five distinct compatible groups; longer/more complex eojeols
+      // remain pairwise to keep the output set bounded.
+      const MAX_THREE_GROUP_EVIDENCE_GROUPS = 5;
+      if (tripleProfiles.length >= 3 && tripleProfiles.length <= MAX_THREE_GROUP_EVIDENCE_GROUPS) {
+        for (let first = 0; first < tripleProfiles.length; first += 1) {
+          for (let second = first + 1; second < tripleProfiles.length; second += 1) {
+            for (let third = second + 1; third < tripleProfiles.length; third += 1) {
+              const combined = [
+                ...tripleProfiles[first].sites,
+                ...tripleProfiles[second].sites,
+                ...tripleProfiles[third].sites
+              ];
+              if (spansAreCompatible(combined)) emitComposition(combined);
+            }
+          }
         }
       }
     }  }
@@ -1432,7 +1458,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       narrow: {
         ipa: narrowIpa,
         output_kind: 'set-valued',
-        output_set_scope: 'eojeol-local-evidence-group-composition-v1',
+        output_set_scope: 'eojeol-local-evidence-group-composition-v2',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
         profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v28',

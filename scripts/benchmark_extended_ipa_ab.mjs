@@ -195,6 +195,7 @@ export function summarizeNarrowVariants(rows, engine) {
   const narrowExactVariantsBySourceConditioning = new Map();
   const examples = [];
   const outputSetSizes = [];
+  const compositionKindCounts = {};
   const matchProvenanceBreakdown = {
     primary_exact_matches: 0,
     source_backed_phonetic_variant_matches: 0,
@@ -303,6 +304,9 @@ export function summarizeNarrowVariants(rows, engine) {
         }
       }
       for (const variant of variants) {
+        if (variant.composition_kind) {
+          compositionKindCounts[variant.composition_kind] = (compositionKindCounts[variant.composition_kind] ?? 0) + 1;
+        }
         const environment = variant.environment || 'unspecified';
         const evidence = variant.evidence_status || 'unspecified';
         byEnvironment[environment] = (byEnvironment[environment] ?? 0) + 1;
@@ -335,8 +339,8 @@ export function summarizeNarrowVariants(rows, engine) {
     ? sortedOutputSetSizes[Math.min(sortedOutputSetSizes.length - 1, Math.ceil((sortedOutputSetSizes.length - 1) * value))]
     : 0;
   return {
-    interpretation: 'Narrow Exact and CER score the primary Narrow IPA plus every emitted, evidence-tagged Narrow variant as one set-valued output. Repeated sites with the same evidence and conditioning form a coherent profile; only pairwise compositions across distinct evidence groups are generated. Higher-order interactions require an explicit interaction candidate. This is not a claim that one speaker-specific realization was selected; variant provenance remains inspectable below.',
-    output_set_scope: 'eojeol-local-evidence-group-composition-v1',
+    interpretation: 'Narrow Exact and CER score the primary Narrow IPA plus every emitted, evidence-tagged Narrow variant as one set-valued output. Repeated sites with the same evidence and conditioning form a coherent profile; pairwise compositions preserve partial single-site options, and three full evidence-group profiles may compose in eojeols with at most five compatible groups. Four-or-more-group interactions require an explicit interaction candidate. This is not a claim that one speaker-specific realization was selected; variant provenance remains inspectable below.',
+    output_set_scope: 'eojeol-local-evidence-group-composition-v2',
     output_set_cardinality: {
       tokens: sortedOutputSetSizes.length,
       min: sortedOutputSetSizes[0] ?? 0,
@@ -351,6 +355,7 @@ export function summarizeNarrowVariants(rows, engine) {
       tokens_over_1000: outputSetSizes.filter(size => size > 1000).length
     },
     match_provenance_breakdown: matchProvenanceBreakdown,
+    composition_kind_counts: Object.fromEntries(Object.entries(compositionKindCounts).sort(([a],[b]) => a.localeCompare(b))),
     eligible_tokens: eligibleTokens,
     narrow_exact_interpretation: 'Set-valued Narrow Exact: a corpus IPA reference matches the primary Narrow form or one of the engine-emitted Narrow variants. The match provenance breakdown distinguishes source-backed phonetic candidates from reference-convention-only and research-hypothesis-only matches. Variants are part of the declared engine output set; the gold label is not used to select runtime output. This remains cross-layer agreement unless independent Narrow gold is supplied.',
     narrow_exact_scored_tokens: scoredGoldTokens,

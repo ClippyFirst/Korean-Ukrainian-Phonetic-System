@@ -83,7 +83,7 @@ test('Narrow Exact accepts any emitted Narrow variant as part of the engine outp
   assert.equal(narrow.exact_matches, 1);
   const narrowSummary = summarize(narrow);
   assert.equal(narrowSummary.exact_match_rate, 1);
-  assert.equal(narrowSummary.output_set_scope, 'eojeol-local-evidence-group-composition-v1');
+  assert.equal(narrowSummary.output_set_scope, 'eojeol-local-evidence-group-composition-v2');
   assert.equal(narrowSummary.character_error_rate, 0);
   assert.equal(Object.hasOwn(narrowSummary, 'primary_single_form_exact_match_rate'), false);
   assert.equal(Object.hasOwn(narrowSummary, 'variant_set_exact_rescues'), false);
