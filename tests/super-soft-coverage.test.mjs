@@ -303,3 +303,15 @@ test('new Super-soft covers all modern Hangul blocks through the IPA adapter',()
   assert.ok(result.candidate_ukrainian);
   assert.equal(result.trace.filter(item=>/^[가-힣]$/u.test(item.source)&&item.ipa).length,11172);
 });
+
+
+test('the active research UI exposes exactly Strict and Soft; Super-soft is not selectable',()=>{
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(html,/id="morphology-level"[^>]*max="1"/u);
+  assert.match(html,/<datalist id="morphology-levels"><option value="0" label="Строгий"><\/option><option value="1" label="М’який"><\/option><\/datalist>/u);
+  assert.doesNotMatch(html,/Суперм’який|super-soft-morphology/u);
+  assert.match(main,/mode:'strict'/u);
+  assert.match(main,/mode:'soft'/u);
+  assert.doesNotMatch(main,/mode:'super-soft'|Суперм’який/u);
+});
