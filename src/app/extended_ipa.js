@@ -139,6 +139,26 @@ const EVIDENCE = {
   'narrow-h-lenition-retroflex-liquid-interaction': {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63'],
     status: 'source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only'
+  },
+  'narrow-geminate-retroflex-lateral-candidate': {
+    refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052', 'https://doi.org/10.3765/plsa.v6i1.5002'],
+    status: 'source-scoped-geminate-retroflex-lateral-candidate-only'
+  },
+  'narrow-kasp-velar-frication-before-eu': {
+    refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
+    status: 'reference-transcription-convention-candidate-only'
+  },
+  'narrow-kasp-palatalization-before-i-j': {
+    refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052', 'https://doi.org/10.21248/zaspil.32.2003.184'],
+    status: 'reference-transcription-convention-candidate-only'
+  },
+  'narrow-kasp-benchmark-kç-notation': {
+    refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052', 'https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/'],
+    status: 'benchmark-correlated-IPA-notation-candidate-only'
+  },
+  'narrow-sibilant-rounded-vowel-palatalization-candidate': {
+    refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
+    status: 'reference-transcription-convention-candidate-only'
   }
 };
 
@@ -781,6 +801,30 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       // place for /s, s', n, l, r/ before /i, y, ɨ/. Preserve the primary
       // profile and expose token-unselected, position-scoped candidates.
       const palatalizationNuclei = ['ㅣ','ㅟ','ㅡ'];
+      // Wiktionary's Korean IPA appendix explicitly describes the velar
+      // aspiration release by following nucleus: [kx] before /ɯ/, [cç]
+      // before /i,j/. The benchmark's [kç] spelling is kept separately.
+      if (derived.ipa.startsWith('kʰ') && currentSourceParsed?.vowel === 'ㅡ') {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'kʰ', to: 'kx',
+          evidence: 'narrow-kasp-velar-frication-before-eu',
+          environment: 'aspirated velar onset ㅋ /kʰ/ before ㅡ /ɯ/; source describes [kx]' });
+      }
+      if (derived.ipa.startsWith('kʰ') && currentSourceParsed?.vowel === 'ㅣ') {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'kʰ', to: 'cç',
+          evidence: 'narrow-kasp-palatalization-before-i-j',
+          environment: 'aspirated velar onset ㅋ /kʰ/ before ㅣ /i/; source describes [cç]' });
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'kʰ', to: 'kç',
+          evidence: 'narrow-kasp-benchmark-kç-notation',
+          environment: 'benchmark IPA notation [kç] for the source-described palatalized /kʰ/ before /i/' });
+      }
+      if (derived.ipa.startsWith('kʰj') && J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel)) {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'kʰj', to: 'cçj',
+          evidence: 'narrow-kasp-palatalization-before-i-j',
+          environment: 'aspirated velar onset ㅋ /kʰ/ before /j/-initial vowel; source palatalization with retained yod' });
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'kʰj', to: 'kçj',
+          evidence: 'narrow-kasp-benchmark-kç-notation',
+          environment: 'benchmark IPA [kç] notation for /kʰ/ before /j/; retained yod candidate' });
+      }
       if (['ㅟ','ㅡ'].includes(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㄴ' && derived.ipa.startsWith('n')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'n', to: 'ɲ',
@@ -830,8 +874,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         }
       }
       if (palatalizationNuclei.includes(currentSourceParsed?.vowel)
-          && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈')
-          && (currentSourceParsed.vowel !== 'ㅣ' || !boundarySincePrevious)) {
+          && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
           evidence: 'narrow-coronal-palatalization-candidate',
           environment: 'onset ㅆ [ɕ͈] before ㅟ/ㅡ and medial ㅣ' });
@@ -845,10 +888,44 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           evidence: 'narrow-coronal-yod-retention-hypothesis',
           environment: 'onset ㅆ + /j/-initial vowel; cross-layer hypothesis retaining a separate [j]' });
       }
+      // The reference appendix distinguishes postalveolar [ʃ] before
+      // /y/ or [ɥ] from alveolopalatal [ɕ] before /i,j/.
+      if (currentSourceParsed?.vowel === 'ㅟ' && currentSourceParsed?.onset === 'ㅅ') {
+        if (derived.ipa.startsWith('sʰ')) {
+          narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰ', to: 'ʃʰ',
+            evidence: 'narrow-sibilant-rounded-vowel-palatalization-candidate',
+            environment: 'onset ㅅ before ㅟ /y~ɥi/; source describes [ʃʰ] before /y,ɥ/' });
+        } else if (derived.ipa.startsWith('ɕʰ')) {
+          narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ɕʰ', to: 'ʃʰ',
+            evidence: 'narrow-sibilant-rounded-vowel-palatalization-candidate',
+            environment: 'onset ㅅ before ㅟ /y~ɥi/; optional [ʃʰ] reference realization' });
+        }
+      }
+      if (currentSourceParsed?.vowel === 'ㅟ' && currentSourceParsed?.onset === 'ㅆ') {
+        if (derived.ipa.startsWith('s͈')) {
+          narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ʃ͈',
+            evidence: 'narrow-sibilant-rounded-vowel-palatalization-candidate',
+            environment: 'onset ㅆ before ㅟ /y~ɥi/; source describes marginal [ʃ͈]' });
+        } else if (derived.ipa.startsWith('ɕ͈')) {
+          narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ɕ͈', to: 'ʃ͈',
+            evidence: 'narrow-sibilant-rounded-vowel-palatalization-candidate',
+            environment: 'onset ㅆ before ㅟ /y~ɥi/; optional marginal [ʃ͈] reference realization' });
+        }
+      }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === '' && derived.ipa.startsWith('ɾ')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ɾ', to: 'ɭ',
           evidence: 'narrow-retroflex-lateral-candidate',
           environment: 'same-word intervocalic onset ㄹ; Lee (1993) [ɭ] vs Crosby & Dalola (2021) predominantly [ɾ]' });
+      }
+      if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === 'ㄹ'
+          && !boundarySincePrevious && derived.ipa.startsWith('l')) {
+        const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
+        const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
+        if (ipaStart >= 2 && narrowIpa[ipaStart - 2] === 'l' && narrowIpa[ipaStart - 1] === '.') {
+          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.l', to: 'ɭ.ɭ',
+            evidence: 'narrow-geminate-retroflex-lateral-candidate',
+            environment: 'same-word coda ㄹ + onset ㄹ; appendix describes geminate /ll/ as [ɭɭ], with optional [ʎ] before /i,j/' });
+        }
       }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === 'ㄹ'
           && ['ㅣ','ㅟ','ㅡ', ...GLIDE_NUCLEI].includes(currentParsed.vowel) && derived.ipa.startsWith('l')) {
@@ -1003,7 +1080,17 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           ? 'Lee (1993) illustrates unreleased coda stops, while Kim & Jongman (1996) observed bursts after 83% of word-final stops in a four-speaker sample; Cha (2026) did not quantify burst frequency. Both released [p,t,k] and unreleased [p̚,t̚,k̚] are optional word-final candidates; release cannot be inferred or selected from text alone.'
           : site.evidence === 'narrow-coda-n-palatalization-candidate'
           ? 'Secondary description in Lee (1996), summarized by Kim (2011, p.23); not direct acoustic evidence for this specific coda context, so candidates remain unselected.'
-          : site.evidence === 'narrow-coda-retroflex-lateral-candidate'
+           : site.evidence === 'narrow-geminate-retroflex-lateral-candidate'
+           ? 'Wiktionary Appendix:Korean pronunciation (note 8) describes /ll/ as [ɭɭ]. This is a source-specific unselected candidate; the page is community-maintained and shares lineage with SIGMORPHON/IPA-Dict, so it is not independent speaker-matched acoustic evidence.'
+           : site.evidence === 'narrow-kasp-velar-frication-before-eu'
+             ? 'Wiktionary Appendix:Korean pronunciation (note 5) describes /kʰ/ before /ɯ/ as [kx]. This is an unselected reference-convention candidate, not an audio-adjudicated token realization.'
+             : site.evidence === 'narrow-kasp-palatalization-before-i-j'
+               ? 'Wiktionary Appendix:Korean pronunciation (note 5) describes /kʰ/ before /i,j/ as [cç]. This is an unselected reference-convention candidate; speaker-specific realization remains unknown.'
+               : site.evidence === 'narrow-kasp-benchmark-kç-notation'
+                 ? 'The appendix describes [cç], while the benchmark reference uses [kç] in this environment. Keep [kç] as a distinct benchmark-correlated IPA notation candidate, not as a claim that [kç] and [cç] are identical.'
+                 : site.evidence === 'narrow-sibilant-rounded-vowel-palatalization-candidate'
+                   ? 'Wiktionary Appendix:Korean pronunciation (note 7) describes /s,s͈/ as [ʃʰ,ʃ͈] before /y,ɥ/. [ʃ͈] is explicitly marginal; retain as unselected candidate.'
+                   :           : site.evidence === 'narrow-coda-retroflex-lateral-candidate'
           ? 'Coda retroflexion is sociophonetic and depends on speaker, dialect, style, preceding vowel and whether the token is realized as a lateral; text-only input cannot select it.'
           : site.evidence === 'narrow-lateral-palatalization-candidate'
             ? 'F2 elevation is a gradient acoustic correlate; [lʲ] is an optional project candidate, not an independently adjudicated phone or selected output.'
