@@ -151,13 +151,13 @@ test('result provenance uses compact labelled metadata and names the active proc
   assert.match(main,/Дослідницький режим · \$\{morphologyDescriptions\.find/);
   assert.match(main,/phonologyStatusValue\.textContent=/);
   assert.match(main,/phonologyCoverageValue\.textContent=coverageLabel/);
-  assert.match(main,/r\.candidate_status==='super-soft-low-confidence'/);
+  assert.match(main,/r\.candidate_status==='soft-low-confidence'/);
   assert.match(ukrainianPanel,/id="target-status-note" class="results-note target-status-note" hidden/);
   assert.match(ukrainianPanel,/id="target-status-value" class="status-meta-value"/);
   assert.match(main,/targetStatusValue\.textContent=/);
   assert.match(main,/if\(targetStatusValue&&currentCandidateStatus==='provisional'\)targetStatusValue\.textContent=/);
   assert.doesNotMatch(main,/targetStatusNote\.textContent/);
-  assert.match(main,/r\.candidate_status==='super-soft-low-confidence'\?\(candidateText\?/);
+  assert.match(main,/r\.candidate_status==='soft-low-confidence'\?\(candidateText\?/);
   assert.match(main,/Український запис недоступний; резервні читання мають низьку впевненість/);
   assert.match(main,/Показано попередній кандидат, не підтверджений результат/);
   assert.match(editorial,/\.editorial-site \.result-provenance,\.editorial-site \.target-status-note\{display:flex;flex-wrap:wrap;[\s\S]*?width:fit-content;max-width:100%/);
