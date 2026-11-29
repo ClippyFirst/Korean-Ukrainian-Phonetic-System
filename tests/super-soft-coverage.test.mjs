@@ -152,9 +152,7 @@ test('Soft preserves non-syllabic Jamo and non-Korean literals without inventing
   assert.equal(jamo?.output,'ㄱ');
   assert.ok(result.coverage.complete,'all source spans, including literal spans, must be traceable');
   assert.equal(result.coverage.input_coverage,1);
-  const graphemeOnly=graphemeEngine.convert(source,{morphologyMode:'super-soft'});
-  assert.ok((graphemeOnly.candidate_ukrainian||'').includes('ㄱ'),'Super-soft preserves standalone Jamo literally');
-  assert.ok(graphemeOnly.trace.some(item=>item.source==='ㄱ'&&item.status==='literal-preserved'&&item.ipa===''));
+  assert.throws(()=>graphemeEngine.convert(source,{morphologyMode:'super-soft'}),/retired; use soft/u);
 });
 
 test('Soft records exact monotonic UTF-16 source offsets for repeated and mixed Unicode spans',()=>{
@@ -317,4 +315,10 @@ test('the active research UI exposes exactly Strict and Soft; Super-soft is not 
   assert.match(main,/mode:'strict'/u);
   assert.match(main,/mode:'soft'/u);
   assert.doesNotMatch(main,/mode:'super-soft'|Суперм’який/u);
+});
+
+
+test('the retired Super-soft mode is rejected by both public conversion entry points',()=>{
+  assert.throws(()=>engine.convert('가',{morphologyMode:'super-soft'}),/retired; use soft/u);
+  assert.throws(()=>convertText('가',canonicalMap,new Map(),true,{morphologyMode:'super-soft'}),/retired; use soft/u);
 });
