@@ -219,7 +219,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         const result = engine.convert(canonical, engineOptions);
         const trace = Array.isArray(result.trace) ? result.trace : [];
         const hasTypedFallback = result.phonetic_result_type === 'mixed-surface-ipa-and-orthographic-fallback' ||
-          trace.some(item => item?.status === 'super-soft-orthographic-fallback' || item?.phoneticResultType === 'orthographic-phonemic-fallback');
+          trace.some(item => item?.status === 'soft-orthographic-fallback' || item?.phoneticResultType === 'orthographic-phonemic-fallback');
         const pronunciationStatus = result.pronunciation_status ?? (result.ipa ? 'resolved' : 'unresolved');
         // Candidate availability includes explicit heuristic/typed-fallback outputs,
         // but never unresolved passthrough or an empty IPA result.
