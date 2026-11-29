@@ -3241,3 +3241,18 @@ The v25 multi-engine run previously recorded as 46197072152 was cancelled during
 - External UGTPHON IPA diagnostic 46245412401: 2,702 scored, 1,425 exact (52.7387%), CER 9.0130%, one unresolved token, zero engine errors. Browser Kozak Kim broad diagnostic matches these primary broad figures; separate browser-vs-original-g2pk paired report is diagnostic only. These Broad results must not be conflated with the Narrow v21/v26 baseline.
 - Comprehensive multi-engine run 46243831604 is still executing its multi-engine comparison step on the preceding code commit 987ceece6f44129e129cbeb4841faeca427fbc2e. The exact-head run 46245412394 is pending behind it because the workflow's concurrency policy intentionally does not cancel long-running benchmark work. Do not cancel the earlier run. The exact-head benchmark must finish before v27 candidate coverage/paired A-B is accepted.
 - Current status: implementation and regular regression gates DONE_VERIFIED; multi-engine Narrow paired benchmark TODO / waiting on workflow concurrency. No v27 Narrow accuracy uplift is claimed. Primary Narrow strings remain unchanged by these candidate-only additions.
+
+
+## Canonical two-mode contract — 2026-11-29 (owner-directed; supersedes three-mode terminology)
+
+This is the normative meaning of the public mode names for the next runtime contract. Do not use “Super-soft” as a current mode name; it is retired and must not appear as a selectable mode, benchmark mode, or active API value.
+
+- **Strict**: apply only rules whose required evidence and conditioning are satisfied. If no eligible rule resolves a case, abstain/return unresolved. Report rule coverage against the eligible input denominator. Strict output coverage may be below 100%; that is expected and must not be padded with heuristic guesses.
+- **Soft**: run the same Strict rule set first. For every case Strict leaves unresolved, return the nearest available rule-consistent candidate as a fallback, with an explicit fallback/provenance status. The goal is 100% output coverage for supported input classes. A fallback is not promoted to a confirmed phonological rule and must not inflate Strict rule coverage or source-resolved accuracy.
+- **Retired**: “Super-soft” is not a third mode. Remove it from active UI/API/benchmark vocabulary. Historical reports and compatibility code may retain the literal name only when clearly labelled historical/legacy and never as current behavior.
+
+Every benchmark/UI report must keep these quantities distinct: (1) Strict rule coverage, (2) Strict output coverage, (3) Soft output coverage, (4) Soft fallback count/rate, and (5) source-resolved exact match/CER. A 100% Soft output-coverage target is a completeness target, not an accuracy claim. Compare Strict and Soft on identical inputs and gold eligibility. Do not use candidate-oracle scores as accuracy.
+
+**Implementation ledger:** terminology/contract specified here — DONE_VERIFIED (this document); runtime/API/UI migration from the historical Strict/Soft/Super-soft contract — TODO; paired v27 Narrow benchmark — BLOCKED pending workflow 46243831604 completion and exact-head run 46246026425 execution. Existing v27 phonetic candidate additions remain unselected; this mode-contract change must not select them automatically.
+
+**Historical evidence warning:** PR #507 and its run 45501847669 implemented a three-mode contract in which Soft was heuristic and Super-soft targeted exhaustive grapheme coverage. Those figures are historical and do not satisfy this two-mode contract. Do not cite them as current Strict/Soft results.
