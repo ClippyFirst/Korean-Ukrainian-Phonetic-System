@@ -1,5 +1,7 @@
 # Korean–Ukrainian Phonetic System
 
+> **Mode contract for the current development line:** the canonical target contract is now exactly two modes — [Strict and Soft](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md#canonical-two-mode-contract--2026-11-29-owner-directed-supersedes-three-mode-terminology). Strict reports evidence-backed rule coverage and may abstain; Soft applies Strict first and fills unresolved outputs with explicitly marked nearest-candidate fallbacks. “Super-soft” is retired from the active contract. Runtime/UI migration and exact-head verification are still pending; historical three-mode figures are not current results.
+
  > **Current browser mode semantics (merged PR #466):** Strict is unchanged; Soft is the former broad heuristic/maximum-coverage path; Super-soft is the grapheme-only Jamo → IPA → Ukrainian fallback. Earlier benchmark figures are historical and do not score the new definitions. The Super-soft 11,172-syllable test measures candidate availability, not pronunciation accuracy. These changes are deployed to GitHub Pages from main commit `fa2998acaa0fdd154c9b4d3c1927778f77bac199`.
 
 ## Historical benchmark baseline — PR #465 (2026-11-10)
