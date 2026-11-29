@@ -192,6 +192,8 @@ def test_python_soft_fallback_matches_browser_engine_on_same_r008_fixture():
 
     assert browser["ipa"] == python["ipa"]["ipa"], json.dumps({
         "python_ipa": python["ipa"]["ipa"],
+        "python_ipa_syllables": python["ipa"]["syllables"],
+        "python_ipa_level": python["ipa"]["level"],
         "python_rules": python["rules"],
         "python_fallback_contexts": python["fallback_contexts"],
         "browser_ipa": browser["ipa"],
