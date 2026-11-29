@@ -213,7 +213,7 @@ export function summarizeNarrowVariants(rows, engine) {
         if (primaryExact) primaryExactMatches += 1;
       }
       // Narrow Exact is evaluated over the declared output set (primary plus
-      // context-licensed variants). Variants remain typed and inspectable; the
+      // evidence-tagged variants). Variants remain typed and inspectable; the
       // benchmark does not choose one from the gold label at runtime.
       const variants = (Array.isArray(extended.variants) ? extended.variants : [])
         .filter(variant => variant.layer === 'narrow');
@@ -299,7 +299,7 @@ export function summarizeNarrowVariants(rows, engine) {
     }
   }
   return {
-    interpretation: 'Narrow Exact and CER score the primary Narrow IPA plus every emitted, context-licensed Narrow variant as one set-valued output. This is not a claim that one speaker-specific realization was selected; reference labels do not select runtime output. Variant provenance remains inspectable below.',
+    interpretation: 'Narrow Exact and CER score the primary Narrow IPA plus every emitted, evidence-tagged Narrow variant as one set-valued output. This is not a claim that one speaker-specific realization was selected; reference labels do not select runtime output. Variant provenance remains inspectable below.',
     eligible_tokens: eligibleTokens,
     narrow_exact_interpretation: 'Set-valued Narrow Exact: a corpus IPA reference matches the primary Narrow form or one of the engine-emitted Narrow variants. Variants are part of the declared engine output set; the gold label is not used to select runtime output. This remains cross-layer agreement unless independent Narrow gold is supplied.',
     narrow_exact_scored_tokens: scoredGoldTokens,
@@ -593,7 +593,7 @@ function main() {
         'Standard IPA is the current strict broad profile output.',
         'Extended broad wraps that same broad output; equality is expected and asserted, not an independent model gain.',
         'Extended phonemic is a deterministic underlying Hangul inventory. Its agreement with a corpus reference is meaningful only if that reference is phonemic and uses a compatible inventory/segmentation convention.',
-        'Extended narrow is a partial research allophone profile whose declared output is the primary Narrow form plus all emitted, context-licensed Narrow variants. Narrow Exact/CER score this output set; they are set-valued agreement measures, not single-speaker realization accuracy. No independently adjudicated narrow-IPA gold is supplied by these corpora, so these remain cross-layer diagnostics.',
+        'Extended narrow is a partial research allophone profile whose declared output is the primary Narrow form plus all emitted, evidence-tagged Narrow variants. Narrow Exact/CER score this output set; they are set-valued agreement measures, not single-speaker realization accuracy. No independently adjudicated narrow-IPA gold is supplied by these corpora, so these remain cross-layer diagnostics.',
         'Narrow Exact and CER compare the reference against the complete declared Narrow output set; standard, broad and phonemic layers remain single-primary-output scores. No permissive IPA normalization is used for headline metrics.',
         'Narrow variant provenance and evidence status remain inspectable; the gold reference never selects or rewrites runtime output. The set-valued Exact metric is the primary Narrow Exact score, not a separate alternative-coverage uplift metric.',
         'Narrow error patterns are Unicode-codepoint Levenshtein diagnostics; symbol confusions are not phonological-feature judgments and remain cross-layer when no layer-matched gold exists.',
