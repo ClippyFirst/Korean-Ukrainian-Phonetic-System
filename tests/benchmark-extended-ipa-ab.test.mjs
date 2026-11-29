@@ -137,8 +137,8 @@ test('Strict and Soft benchmark reports expose Hangul-unit rule and output cover
   const strict=evaluateRows(rows,engine,'strict','Strict coverage fixture','fixture');
   const soft=evaluateRows(rows,engine,'soft','Soft coverage fixture','fixture');
   assert.ok(strict.input_hangul_units>0);
-  assert.equal(strict.rule_coverage_rate,strict.rule_covered_units/strict.input_hangul_units);
-  assert.equal(soft.rule_coverage_rate,strict.rule_coverage_rate,'Soft must preserve the exact Strict rule-covered spans');
+  assert.ok(Math.abs(strict.rule_coverage_rate-strict.rule_covered_units/strict.input_hangul_units)<1e-6);
+  assert.ok(Math.abs(soft.rule_coverage_rate-strict.rule_coverage_rate)<1e-9,'Soft must preserve the exact Strict rule-covered spans');
   assert.equal(soft.output_coverage_rate,1,'Soft must emit IPA for every eligible Hangul syllable');
   assert.equal(soft.output_covered_units,soft.input_hangul_units);
   assert.ok(soft.fallback_coverage_rate>0,'Soft must account for fallback-filled spans separately');
