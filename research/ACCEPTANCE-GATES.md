@@ -1,3 +1,17 @@
+## Canonical mode contract — 2026-11-29
+
+This section supersedes every older three-mode statement below. Historical three-mode reports and statuses are retained as archival evidence only; they do not describe the current public API.
+
+| Mode | Current meaning | Acceptance state |
+|---|---|---|
+| **Strict** | Evidence-backed phonological rules under their exact conditions and lexical/morphological licenses; unresolved spans remain unresolved. | DONE_VERIFIED as a diagnostic mode; rule coverage and accuracy remain separately measured |
+| **Soft** | Runs Strict first, preserves all Strict-resolved IPA unchanged, and fills only Strict-unresolved spans with a typed, low-confidence nearest fallback. Target: 100% IPA output coverage. | PARTIAL until exact-head benchmarks prove monotonic Strict coverage and 100% Soft output coverage on pinned compatible splits |
+| **Super-soft** | Retired; not a public mode, not a benchmark configuration, and not an acceptance target. | DEFERRED / retired |
+
+Narrow IPA is a separate transcription-profile dimension. The current Narrow Exact benchmark contract is set-valued: Exact/CER score the primary Narrow form plus every context-licensed Narrow variant emitted by the engine. This is not a single-speaker selection claim; reference labels are never used to choose runtime output. Independent audio-backed, layer-matched Narrow gold remains a separate research requirement.
+
+---
+
 ## Final follow-up — 2026-11-27 — explicit rule-sequence semantics
 
 **Latest code head:** `a4aa821b1cc16b1fa755a34f3d2c89e624538401` on `feat/kozak-kim-extended-ipa-2026-11-26`; PR #509 remains Draft/Open/Unmerged.
