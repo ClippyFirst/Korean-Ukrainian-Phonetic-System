@@ -679,3 +679,15 @@ test('Narrow layer owns an explicit set-valued output including every emitted Na
   invalid.layers.narrow.output_set = [invalid.layers.narrow.ipa];
   assert.ok(validateExtendedIpaResult(invalid).some(error => error.includes('represented in output_set')));
 });
+
+
+test('Narrow output set composes independent licensed variants in one pronunciation',()=>{
+  const result=extended('첫사회생활');
+  const composed='tɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ';
+  assert.ok(result.layers.narrow.output_set.includes(composed),'independent ㅎ+ㅚ and coda ㄹ variants must compose');
+  const variant=result.layers.narrow.variants.find(item=>item.ipa===composed);
+  assert.ok(variant);
+  assert.equal(variant.selected,false);
+  assert.ok(variant.component_variant_ids?.length>=2);
+  assert.deepEqual(validateExtendedIpaResult(result),[]);
+});
