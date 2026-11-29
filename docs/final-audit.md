@@ -1127,3 +1127,14 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - **Remaining evidence gate:** UGTPHON and SIGMORPHON are lexical IPA references, not independently adjudicated speaker-/dialect-/style-specific Narrow gold. Dominant vowel-quality mismatches (`a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, `e/e̞`) are not converted into blanket rules from the corpus labels. Need independent source/context evidence or matched audio adjudication.
 - **Still pending:** exact-head multi-engine Strict/Soft comparison [46272187601](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187601) is queued behind the earlier non-cancelling run 46269579361. No current Strict/Soft score is claimed from the pending run.
 - **Disposition:** compositional Narrow output and its benchmark are DONE_VERIFIED; independent Narrow accuracy remains BLOCKED by reference adjudication; multi-engine Strict/Soft comparison remains TODO / concurrency wait. Research prototype, not release-ready.
+
+
+## v27 final exact-head refresh — 2026-11-29 15:20 UTC
+
+- **Latest branch head:** `7a23f5cb2b10230ac71fccd91953f082387c41dd`; latest code/test head remains `004e41c0cdf2d65e9ee9454a4ee0bf42c99454ae` (subsequent commits updated the coverage matrix, handoff and this audit only).
+- **Narrow Exact/CER:** [run 46277679444](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277679444), artifact `15317076517`, PASS on latest branch head. UGTPHON 206/2,702 = **7.6240%**, CER **19.1616%**; SIGMORPHON 73/998 = **7.3146%**, CER **20.5628%**. Profile v27, set-valued Exact/CER, diacritic-preserving normalization, eojeol-local compositional closure.
+- **System Verify:** [run 46277672701](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277672701), PASS on latest branch head. Browser tests **1,542/1,542**, Python regression/data integrity, clean wheel, source redistribution rights, build and generated-page verification passed. Official NIKL metadata-only inventory was SKIPPED by policy.
+- **Master/research artifacts:** [run 46277672693](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277672693), PASS; corpus artifact uploaded.
+- **Full multi-engine Strict/Soft:** [run 46277679387](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277679387) remains pending with no jobs/artifact at last inspection; do not claim a current full-corpus paired score.
+- **External UGTPHON diagnostic:** [run 46277679329](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277679329) remains in progress at the pinned test-split step.
+- **Disposition:** the compositional Narrow Exact implementation and current software verification are DONE_VERIFIED. Full Strict/Soft multi-engine comparison and independent layer-matched Narrow gold remain PARTIAL/BLOCKED. Research prototype, not release-ready.

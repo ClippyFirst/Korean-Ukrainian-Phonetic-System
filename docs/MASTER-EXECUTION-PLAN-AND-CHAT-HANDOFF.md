@@ -3402,9 +3402,9 @@ The branch now formalizes **set-valued Narrow Exact/CER** as primary Narrow outp
 ## Continuation checkpoint — Narrow Exact v27 and two-mode verification (2026-11-29 15:18 UTC)
 
 **Branch:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`  
-**Current verified head:** `004e41c0cdf2d65e9ee9454a4ee0bf42c99454ae`  
+**Latest branch head:** `7a23f5cb2b10230ac71fccd91953f082387c41dd` (docs-only commits after verified code/test head `004e41c0cdf2d65e9ee9454a4ee0bf42c99454ae`).  
 **PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open/Unmerged, stacked on #517.  
-**Latest exact v27 Narrow benchmark:** [run 46277152223](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277152223), artifact `15316777176`.
+**Latest exact v27 Narrow benchmark:** [run 46277679444](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277679444), artifact `15317076517`.
 
 ### Correct Narrow Exact — variants are part of the one metric
 
@@ -3426,7 +3426,7 @@ Profile: `clippyfirst-korean-narrow-contextual-allophones-v27`, version 27. Both
 - **Super-soft/practical modes:** retired as public morphology modes. Exactly two public modes remain: Strict and Soft.
 - UI coverage fields distinguish Strict rule coverage, Soft IPA output coverage, Ukrainian target mapping coverage and fallback coverage.
 
-System Verify [46277335018](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277335018) on head `004e41c0cdf2d65e9ee9454a4ee0bf42c99454ae`: **PASS** — Python regression/data integrity, clean wheel installation, browser regression/build, source redistribution-rights gate and generated-page verification. Browser suite: **1,542/1,542 passed, 0 failed**. Official NIKL metadata-only inventory: **SKIPPED** by policy, not passed.
+System Verify [46277672701](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277672701) on head `004e41c0cdf2d65e9ee9454a4ee0bf42c99454ae`: **PASS** — Python regression/data integrity, clean wheel installation, browser regression/build, source redistribution-rights gate and generated-page verification. Browser suite: **1,542/1,542 passed, 0 failed**. Official NIKL metadata-only inventory: **SKIPPED** by policy, not passed.
 
 The preceding Browser G2P run [46276723594](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46276723594) exposed four test failures. Corrections:
 1. provisional Ukrainian phrase output is a candidate, not an accepted `ukrainian` field; test now checks the candidate field when accepted output is absent;
@@ -3440,10 +3440,10 @@ The next System Verify passed all 1,542 browser tests.
 |---|---|---|
 | Two public modes Strict / Soft; retire Super-soft | DONE_VERIFIED | API/UI contract tests plus current System Verify |
 | Strict-first Soft fallback and separate coverage fields | DONE_VERIFIED implementation; PARTIAL corpus matrix | Current System Verify PASS; full paired Strict/Soft multi-engine artifact still required |
-| Narrow variants integrated into one Narrow Exact/CER output set | DONE_VERIFIED | Exact-head artifact 15316777176 uses the set-valued contracts |
-| UGTPHON/SIGMORPHON v27 Narrow Exact/CER | DONE_VERIFIED | Run 46277152223; values above |
-| Browser/Python regression, clean wheel and generated pages | DONE_VERIFIED | System Verify 46277335018 PASS |
-| Full multi-engine Strict/Soft corpus matrix | PARTIAL | Run 46277541640 is queued/pending without jobs or artifacts at this checkpoint; acceptance requires completed paired Strict/Soft artifact with exact denominators, coverage, Exact and CER |
+| Narrow variants integrated into one Narrow Exact/CER output set | DONE_VERIFIED | Exact-head artifact 15317076517 uses the set-valued contracts |
+| UGTPHON/SIGMORPHON v27 Narrow Exact/CER | DONE_VERIFIED | Run 46277679444; values above |
+| Browser/Python regression, clean wheel and generated pages | DONE_VERIFIED | System Verify 46277672701 PASS |
+| Full multi-engine Strict/Soft corpus matrix | PARTIAL | Run 46277679387 is queued/pending without jobs or artifacts at this checkpoint; acceptance requires completed paired Strict/Soft artifact with exact denominators, coverage, Exact and CER |
 | Independent layer-matched Narrow gold/audio adjudication | BLOCKED | Requires licensed audio or expert-reviewed IPA with speaker, dialect, style and prosodic context |
 | Vowel-quality and length variants | BLOCKED / evidence-limited | Frequent signatures include a→a̠, ʌ→ʌ̹, o→o̞, e→e̞ and duration changes. No blanket substitutions without independently supported phone/environment/scope; corpus labels alone are insufficient |
 | Official NIKL metadata inventory | DEFERRED / SKIPPED by policy | Workflow credential/policy gate; no source-inventory pass claimed |
