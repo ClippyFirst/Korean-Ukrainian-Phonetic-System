@@ -19,6 +19,7 @@ from korean_ukrainian.phonology import parse_syllables
 from korean_ukrainian.rules import apply_ordered_rules, RuleTrace
 from korean_ukrainian.pipeline import phoneticize_korean
 from korean_ukrainian.pipeline import transliterate_korean
+from korean_ukrainian import pipeline as pipeline_module
 import json
 import shutil
 import subprocess
@@ -209,3 +210,26 @@ def test_python_soft_fallback_matches_browser_engine_on_same_r008_fixture():
     assert "__rieulGiyeokUnlicensed" in browser["fallback"][0]["unresolvedMorphologyFlags"]
     assert python["fallback_contexts"][0]["rule_id"] == "R008"
     assert python["fallback_contexts"][0]["source_span"] == {"start": 0, "end": 1}
+
+
+def test_lexicon_additions_are_loaded_only_from_the_selected_base_directory(tmp_path, monkeypatch):
+    repository_dir = tmp_path / "checkout-data"
+    installed_dir = tmp_path / "site-packages-data"
+    repository_dir.mkdir()
+    installed_dir.mkdir()
+    (repository_dir / "lexical_pronunciations.csv").write_text(
+        "input,ipa_syllables\\nrepo-base,ka\\n", encoding="utf-8"
+    )
+    (repository_dir / "lexical_additions_repo.csv").write_text(
+        "input,ipa_syllables\\nrepo-addition,ko\\n", encoding="utf-8"
+    )
+    (installed_dir / "lexical_additions_stale.csv").write_text(
+        "input,ipa_syllables\\nstale-installed-addition,k͈o\\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(pipeline_module, "_LEXICON_PATH", repository_dir / "lexical_pronunciations.csv")
+    monkeypatch.setattr(pipeline_module, "_INSTALLED_LEXICON_PATH", installed_dir / "lexical_pronunciations.csv")
+
+    lexicon = pipeline_module._load_lexicon()
+
+    assert set(lexicon) == {"repo-base", "repo-addition"}
+    assert "stale-installed-addition" not in lexicon
