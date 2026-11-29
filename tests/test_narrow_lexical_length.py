@@ -75,7 +75,7 @@ def test_wikipron_optional_length_is_not_promoted_without_an_exact_lexical_sourc
     unadjudicated = [
         "건축학", "경마", "권총", "널빤지", "명령", "명명", "범어", "변화하다",
         "별자리", "서사시", "서식지", "섣달", "성감", "성체", "성탄절", "어학",
-        "연골", "염세관", "영원하다", "전략", "전어", "정석", "처녀성", "천식",
+        "연골", "염세관", "영원하다", "전어", "정석", "처녀성", "천식",
     ]
     for word in unadjudicated:
         result = phoneticize_korean(word)
@@ -93,6 +93,7 @@ def test_new_nikl_long_readings_are_exact_lexical_entries_in_python_narrow():
         "정리하다": ("정니하다", "ɘː"),
         "대한민국": ("대한민국", None),
         "항로": ("항노", None),
+        "전략": ("절략", "ɘː"),
     }
     for word, (surface, reference_mark) in expected.items():
         result = phoneticize_korean(word)
