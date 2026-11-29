@@ -214,21 +214,6 @@ _NIKL_GENITIVE_UI_PARTICLE_FORMS={"그놈의","자신의"}
 # Exact source records below provide their complete ㅢ variant sets; do not
 # add a generic non-initial [i] alternative on top of those lexical decisions.
 _NIKL_EXACT_UI_VARIANT_FORMS={"삶의"}
-# Exact NIKL length attestations; Hangul dictionary notation licenses length only,
-# not IPA vowel quality or Ukrainian target. Keep entries word-scoped.
-# Sources: SRC-NIKL-KRDICT-70041/61526/14365/75006/15974/17200;
-# 항로 is the explicit NIKL Standard Pronunciation Rule 19 example.
-_NIKL_LEXICAL_LONG_VOWEL_FORMS={
-    "유사성":"유",
-    "대한민국":"대",
-    "다하다":"다",
-    "대형":"대",
-    "돌다":"돌",
-    "매번":"매",
-    "말씀하다":"말",
-    "항로":"항",
-}
-
 def _word_start_index(items:list[Syllable],index:int)->int:
     start=index
     while start>0 and items[start-1].boundary_after!="word":
@@ -1269,8 +1254,6 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
         genitive_particle=(s.nucleus=="ㅢ" and
                            _word_form_at(items,i) in _NIKL_GENITIVE_UI_PARTICLE_FORMS)
         nucleus=nucleus_ipa(s,phonemic=phonemic,genitive_particle=genitive_particle)
-        if i==_word_start_index(items,i) and _NIKL_LEXICAL_LONG_VOWEL_FORMS.get(_word_form_at(items,i))==s.text:
-            nucleus=[nucleus[0]+"ː"]
         rendered.append("".join(onset_ipa(s,i,items,phonemic=phonemic,level=level)+
                                  nucleus+coda_ipa(s.coda,phonemic=phonemic)))
     ipa=render_syllable_sequence(items,rendered)

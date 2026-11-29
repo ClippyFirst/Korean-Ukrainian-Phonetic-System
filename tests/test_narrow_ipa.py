@@ -651,14 +651,3 @@ def test_same_word_nasal_geminate_before_j_exposes_depalatalization_hypothesis()
     assert "nnj" in candidate["ipa"].replace(".", "")
     assert candidate["selected"] is False
 
-
-def test_nikl_lexical_long_vowels_are_exact_word_scoped_in_narrow_ipa():
-    for word in ("대한민국", "다하다", "대형", "돌다", "매번", "말씀하다", "항로"):
-        result = realize_syllables(parse_syllables(word), level="narrow")
-        assert "ː" in result["syllables"][0], word
-        assert all("ː" not in syllable for syllable in result["syllables"][1:]), word
-
-    # Negative control: the official dictionary gives short [개장], despite
-    # the SIGMORPHON reference marking length for this item.
-    negative_control = realize_syllables(parse_syllables("개장"), level="narrow")
-    assert all("ː" not in syllable for syllable in negative_control["syllables"])

@@ -30,7 +30,7 @@ test('§19 every explicit example uses the correct ordered nasalization chain', 
     '담력': ['tam.njʌk̚',['liquid-to-nasal-before-obstruent']],
     '침략': ['tɕʰim.njak̚',['liquid-to-nasal-before-obstruent']],
     '강릉': ['kaŋ.nɯŋ',['liquid-to-nasal-before-obstruent']],
-    '항로': ['haːŋ.no',['liquid-to-nasal-before-obstruent']],
+    '항로': ['haŋ.no',['liquid-to-nasal-before-obstruent']],
     '대통령': ['tɛ.tʰoŋ.njʌŋ',['liquid-to-nasal-before-obstruent']],
     '막론': ['maŋ.non',['liquid-to-nasal-before-obstruent','nasal-assimilation']],
     '백리': ['pɛŋ.ni',['liquid-to-nasal-before-obstruent','nasal-assimilation']],
@@ -95,4 +95,10 @@ test('§20 all listed lexical ㄹ→ㄴ exceptions are sourced and remain exact'
     assert.equal(result.ipa, row.ipa_syllables.split('|').join('.'), word);
     assert.ok(result.trace.some((item) => item.rules.includes('lexical-pronunciation')), word);
   }
+});
+
+
+test('§19 lexical length is supplied by the shared dictionary adapter, not generic nasalization', () => {
+  assert.equal(genericEngine.convert('항로').ipa, 'haŋ.no');
+  assert.equal(engine.convert('항로').ipa, 'haːŋ.no');
 });

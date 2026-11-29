@@ -12,30 +12,6 @@ import { lexicalResult, firstSyllableInWord, genericVowelVariants } from './engi
 import { softStatusForUnit } from './soft_morphology.js';
 
 const NIKL_GENITIVE_UI_PARTICLE_FORMS=new Set(['그놈의','자신의']);
-// Exact NIKL length attestations. Hangul dictionary notation licenses length
-// only, not IPA vowel quality or Ukrainian target; keep every entry word-scoped.
-// See matching source IDs in research/SOURCE-REGISTER.csv. 항로 is the explicit
-// NIKL Standard Pronunciation Rule 19 example.
-const NIKL_LEXICAL_LONG_VOWEL_FORMS=new Map([
-  ['유사성','유'],
-  ['대한민국','대'],
-  ['다하다','다'],
-  ['대형','대'],
-  ['돌다','돌'],
-  ['매번','매'],
-  ['말씀하다','말'],
-  ['항로','항']
-]);
-function exactWordFormAt(units,index){
-  let start=index,end=index;
-  while(start>0&&isHangulUnit(units,start-1))start--;
-  while(end+1<units.length&&isHangulUnit(units,end+1))end++;
-  return units.slice(start,end+1).map(unit=>unit.char).join('');
-}
-function firstSyllableInWord(units,index){
-  return index===0||!isHangulUnit(units,index-1);
-}
-
 function ipaSafeLiteral(value){return [...value].filter(isPreservableIpaLiteral).join('');}
 
 export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options={}){
@@ -315,7 +291,6 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
 
     const prev=prevHangul(units,i);
     const genitiveParticleUi=!graphemeFallbackOn&&u.vowel==='ㅢ'&&NIKL_GENITIVE_UI_PARTICLE_FORMS.has(exactWordFormAt(originalUnits,i));
-    const lexicalLongVowel=!graphemeFallbackOn&&firstSyllableInWord(originalUnits,i)&&NIKL_LEXICAL_LONG_VOWEL_FORMS.get(exactWordFormAt(originalUnits,i))===originalUnits[i]?.char;
     const contextualUi=!graphemeFallbackOn&&u.vowel==='ㅢ'&&u.onset!=='ㅇ'&&!u.__liaison;
     const defaultUi=!graphemeFallbackOn&&u.vowel==='ㅢ'&&u.onset==='ㅇ';
     const resyllabifiedUi=u.vowel==='ㅢ'&&Boolean(u.__liaison);
@@ -343,7 +318,6 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
     if(softFallbackOn&&u.__softHeuristic)traceRules.push('soft-morphology-heuristic');
     if(contextualUi)traceRules.push('vowel-ui-to-i');
     if(defaultUi)traceRules.push('vowel-ui-default-ɰi');
-    if(lexicalLongVowel)traceRules.push('lexical-vowel-length-nikl-dictionary');
     if(palatalYeo)traceRules.push('vowel-yeo-monophthongization-§5-exception-1');
     if(voiced)traceRules.push('contextual-voicing');
     if(fallbackSuppressesFollowingFortition)traceRules.push('soft-fallback-suppressed-following-fortition');
@@ -353,7 +327,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
 
     const o=get(map,'onset',onset),v=get(map,'vowel',vowelJamo),c=u.coda?get(map,'coda',u.coda):null;
     const baseVowelIpa=(genitiveParticleUi||defaultUi||resyllabifiedUi||(graphemeFallbackOn&&u.vowel==='ㅢ'))?'ɰi':palatalYeo?'ʌ':(v?.ipa||'');
-    const vowelIpa=lexicalLongVowel?`${baseVowelIpa}ː`:baseVowelIpa;
+    const vowelIpa=baseVowelIpa;
     const ipaOnset=useSharedBroadIpaProfile?(o?.ipa||''):
       (!graphemeFallbackOn&&J_VOWELS.has(u.vowel)&&onset==='ㅅ')?'ɕ':
       (!graphemeFallbackOn&&J_VOWELS.has(u.vowel)&&onset==='ㅆ')?'ɕ͈':(o?.ipa||'');
