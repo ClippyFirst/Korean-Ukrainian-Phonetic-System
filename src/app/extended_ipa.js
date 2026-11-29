@@ -876,17 +876,41 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       });
     };
 
-    const enumerateCompatibleCombinations = (startIndex, selected, lastEnd) => {
-      for (let index = startIndex; index < composableSites.length; index += 1) {
-        const candidate = composableSites[index];
+    const sourcePoints = [...source];
+    const ipaPoints = [...narrowIpa];
+    const sourceEojeolStart = offset => {
+      let start = Math.max(0, Math.min(sourcePoints.length, offset));
+      while (start > 0 && !/[\\s\\p{P}]/u.test(sourcePoints[start - 1])) start -= 1;
+      return start;
+    };
+    const ipaEojeolStart = offset => {
+      let start = Math.max(0, Math.min(ipaPoints.length, offset));
+      while (start > 0 && !/[\\s,!?;:()[\\]{}"'“”‘’—–-]/u.test(ipaPoints[start - 1])) start -= 1;
+      return start;
+    };
+    const sitesByEojeol = new Map();
+    for (const candidate of composableSites) {
+      const sourceStart = candidate.site.sourceSpan?.start;
+      const groupKey = Number.isInteger(sourceStart)
+        ? 'source:' + sourceEojeolStart(sourceStart)
+        : 'ipa:' + ipaEojeolStart(candidate.start);
+      if (!sitesByEojeol.has(groupKey)) sitesByEojeol.set(groupKey, []);
+      sitesByEojeol.get(groupKey).push(candidate);
+    }
+    const enumerateCompatibleCombinations = (sites, startIndex, selected, lastEnd) => {
+      for (let index = startIndex; index < sites.length; index += 1) {
+        const candidate = sites[index];
         if (candidate.start < lastEnd) continue;
         selected.push(candidate);
         emitComposition(selected);
-        enumerateCompatibleCombinations(index + 1, selected, candidate.end);
+        enumerateCompatibleCombinations(sites, index + 1, selected, candidate.end);
         selected.pop();
       }
     };
-    enumerateCompatibleCombinations(0, [], 0);
+    for (const sites of sitesByEojeol.values()) {
+      sites.sort((left, right) => left.start - right.start || left.end - right.end || left.variant.id.localeCompare(right.variant.id));
+      enumerateCompatibleCombinations(sites, 0, [], 0);
+    }
   }
   trace.sort((a, b) => {
     const left = a.source_span?.start ?? Number.MAX_SAFE_INTEGER;
@@ -942,6 +966,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       narrow: {
         ipa: narrowIpa,
         output_kind: 'set-valued',
+        output_set_scope: 'eojeol-local-compositional-closure',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
         profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v27',
