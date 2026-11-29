@@ -118,3 +118,13 @@ test('Narrow Exact normalization preserves IPA articulation diacritics ignored b
   assert.equal(boundaryScore.records[0].ipa_output_set_normalized[0],'ab');
 
 });
+
+
+test('Narrow Exact scores compatible combinations of independently licensed variants',()=>{
+  const token='첫사회생활';
+  const expected='tɕʰʌt̚s͈aβwesʰɛŋhwaɭ';
+  const report=scoreLayer([{id:'composed-narrow-variant',lang:'ko',split:'test',tokens:[{canonical:token,phoneme:expected}]}],createBrowserKozakKimEngine(),'narrow','composed Narrow fixture');
+  assert.equal(report.exact_scoring_contract,'set-valued-narrow-exact-v1');
+  assert.equal(report.exact_matches,1,'Exact must include the compatible multi-site variant composition');
+  assert.equal(report.records[0].score_variant_source,'narrow-variant');
+});
