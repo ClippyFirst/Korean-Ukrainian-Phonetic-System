@@ -234,6 +234,7 @@ const RULE_LABELS={
 function describeRule(rule){return RULE_LABELS[rule]||rule.replaceAll('-',' ');}
 const STATUS_LABELS={'canonical':'Нормативна базова форма','contextual':'Контекстне правило застосовано','lexical':'Словникова вимова','lexical-review':'Потребує перевірки','practical-transliteration':'Практична евристика','heuristic-low-confidence':'Низька впевненість','retired-grapheme-fallback':'Застарілий графемний IPA-резерв · низька впевненість','soft-orthographic-fallback':'М’який резервний запис · низька впевненість','soft-practical-heuristic':'М’який практичний резерв · низька впевненість','soft-morphology-heuristic':'М’яка морфологічна гіпотеза · низька впевненість','soft-heuristic-coverage':'М’який режим · евристичне покриття','soft-maximum-coverage':'М’який режим · широке покриття','literal-preserved':'Збережено як буквальний запис','unresolved':'Не визначено'};
 function describeStatus(status){return STATUS_LABELS[status]||status;}
+const NARROW_VARIANT_DISPLAY_LIMIT=24;
 function renderExtendedIpa(source,useG2p){
   const enabled=Boolean(extendedIpaToggle?.checked&&!useG2p);
   if(extendedIpaPanel)extendedIpaPanel.hidden=!enabled;
@@ -246,15 +247,21 @@ function renderExtendedIpa(source,useG2p){
   if(extendedIpaPhonemicStatus)extendedIpaPhonemicStatus.textContent='Профіль: '+(view.layers.phonemic.profile_id||'недоступний')+' · '+view.layers.phonemic.status+'. Це детерміноване відображення фонемних складників (початковий приголосний — голосний — кінцевий приголосний); поверхневі чергування, лексичні винятки й акустична реалізація не моделюються. Це не незалежно вивірена еталонна транскрипція.';
   if(extendedIpaBroad)extendedIpaBroad.textContent=view.layers.broad.ipa||'Немає повного результату';
   const narrowOutputSet=Array.isArray(view.layers.narrow.output_set)?view.layers.narrow.output_set:[view.layers.narrow.ipa].filter(Boolean);
-  if(extendedIpaNarrow)extendedIpaNarrow.textContent=narrowOutputSet.length?narrowOutputSet.join('  ~  '):'Невизначено: IPA не формується для цього фрагмента';
-  if(extendedIpaStatus)extendedIpaStatus.textContent='Широкий шар: '+view.layers.broad.profile_id+' · окремий строгий профіль; евристики м’якого режиму сюди не переносяться. Вузький профіль: '+view.layers.narrow.profile_id+' · v'+view.layers.narrow.profile_version+' · '+view.layers.narrow.status+'. Narrow Exact оцінює множину primary + усі зареєстровані Narrow-варіанти (показано через ~); мовцево-специфічний варіант автоматично не обирається. Український запис не перебудовується з цього часткового профілю; цільовий адаптер для нього не схвалений.';
+  if(extendedIpaNarrow)extendedIpaNarrow.textContent=view.layers.narrow.ipa?view.layers.narrow.ipa+' · Narrow Exact: '+narrowOutputSet.length+' сумісних форм у множині':'Невизначено: IPA не формується для цього фрагмента';
+  if(extendedIpaStatus)extendedIpaStatus.textContent='Широкий шар: '+view.layers.broad.profile_id+' · окремий строгий профіль; евристики м’якого режиму сюди не переносяться. Вузький профіль: '+view.layers.narrow.profile_id+' · v'+view.layers.narrow.profile_version+' · '+view.layers.narrow.status+'. Narrow Exact оцінює повну множину primary + усі джерельно позначені сумісні варіанти та їхні внутрішньослівні комбінації; автоматичний вибір мовцево-специфічної вимови не виконується. Нижче показано лише обмежений фрагмент множини. Український запис не перебудовується з цього часткового профілю; цільовий адаптер для нього не схвалений.';
   if(extendedIpaContext)extendedIpaContext.textContent='Дані про мовця, діалект, вік, стиль, темп, фокус і просодичну позицію не надані. Акустичні вимірювання не виводяться з написання; для цього текстового запиту їх немає.';
   if(extendedIpaVariants){
     extendedIpaVariants.textContent='';
-    for(const variant of view.variants){
+    const visibleVariants=view.variants.slice(0,NARROW_VARIANT_DISPLAY_LIMIT);
+    for(const variant of visibleVariants){
       const item=document.createElement('p');
       item.textContent='Варіант '+variant.id+': '+variant.ipa+' · '+(variant.environment||variant.evidence_status);
       extendedIpaVariants.append(item);
+    }
+    if(view.variants.length>visibleVariants.length){
+      const omitted=document.createElement('p');
+      omitted.textContent='Ще '+(view.variants.length-visibleVariants.length)+' варіантів і композицій входять до Narrow Exact, але не показані в цьому попередньому перегляді.';
+      extendedIpaVariants.append(omitted);
     }
     if(!view.variants.length)extendedIpaVariants.textContent='Для цього фрагмента немає окремо зареєстрованих варіантів.';
   }
