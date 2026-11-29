@@ -58,6 +58,16 @@ export function normalizeIpa(value) {
     .normalize('NFC');
 }
 
+/** Narrow scoring normalization preserves every IPA diacritic.
+ * Only orthographic separators and affricate tie bars are normalized away.
+ */
+export function normalizeIpaNarrow(value) {
+  return [...String(value ?? '').normalize('NFD').replace(/g/gu, 'ɡ').replaceAll(TIE_BAR, '')]
+    .filter(char => !/\\s/u.test(char) && char !== '.')
+    .join('')
+    .normalize('NFC');
+}
+
 const BROAD_CANDIDATE_PROFILE = JSON.parse(readProjectFile('data/korean/ipa/broad-candidate-normalization-v1.json'));
 const BROAD_OPS = BROAD_CANDIDATE_PROFILE.operations;
 
@@ -174,7 +184,7 @@ function fullSurfaceHangul(result, token) {
   return null;
 }
 
-export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkName = 'Korean canonical-token IPA diagnostic', datasetSource = null) {
+export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkName = 'Korean canonical-token IPA diagnostic', datasetSource = null, { normalizer = normalizeIpa } = {}) {
   if (!['strict', 'soft'].includes(morphologyMode)) {
     throw new TypeError('morphologyMode must be strict or soft');
   }
@@ -207,7 +217,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         skippedMissingGold += 1;
         continue;
       }
-      const goldVariants = goldRaw.split(',').map(normalizeIpa).filter(Boolean);
+      const goldVariants = goldRaw.split(',').map(normalizer).filter(Boolean);
       if (!goldVariants.length) {
         skippedEmptyGold += 1;
         continue;
@@ -281,7 +291,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         }
 
         const predictedRaw = result.ipa;
-        const primaryPredicted = normalizeIpa(predictedRaw);
+        const primaryPredicted = normalizer(predictedRaw);
         // A Narrow profile is a set-valued phonetic output: its primary form plus
         // every explicitly emitted, evidence-tagged Narrow variant. Exact and CER
         // score that declared output set, never a corpus-selected runtime rewrite.
@@ -290,7 +300,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         const seenPredictionForms = new Set();
         for (const raw of [predictedRaw, ...ipaVariantRaws]) {
           if (typeof raw !== 'string' || !raw.trim()) continue;
-          const normalized = normalizeIpa(raw);
+          const normalized = normalizer(raw);
           if (!normalized || seenPredictionForms.has(normalized)) continue;
           seenPredictionForms.add(normalized);
           predictionOptions.push({
