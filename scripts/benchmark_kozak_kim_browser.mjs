@@ -281,10 +281,33 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         }
 
         const predictedRaw = result.ipa;
-        const predicted = normalizeIpa(predictedRaw);
-        const distances = goldVariants.map(gold => ({ gold, distance: editDistance(predicted, gold) }));
-        distances.sort((a, b) => a.distance - b.distance);
+        const primaryPredicted = normalizeIpa(predictedRaw);
+        // A Narrow profile is a set-valued phonetic output: its primary form plus
+        // every explicitly emitted, context-licensed Narrow variant. Exact and CER
+        // score that declared output set, never a corpus-selected runtime rewrite.
+        const ipaVariantRaws = Array.isArray(result.ipa_variants) ? result.ipa_variants : [];
+        const predictionOptions = [...new Map(
+          [predictedRaw, ...ipaVariantRaws]
+            .filter(value => typeof value === 'string' && value.trim())
+            .map(value => [normalizeIpa(value), value])
+        ).entries()].map(([normalized, raw], index) => ({
+          normalized, raw, source: index === 0 ? 'primary' : 'narrow-variant'
+        }));
+        const distances = predictionOptions.flatMap(option => goldVariants.map(gold => ({
+          gold, distance: editDistance(option.normalized, gold),
+          normalized_predicted: option.normalized,
+          matched_ipa: option.raw,
+          score_variant_source: option.source
+        })));
+        distances.sort((a, b) => a.distance - b.distance
+          || (a.score_variant_source === 'primary' ? -1 : 1)
+          || a.normalized_predicted.localeCompare(b.normalized_predicted)
+          || a.gold.localeCompare(b.gold));
         const closest = distances[0];
+        const primaryDistances = goldVariants.map(gold => ({ gold, distance: editDistance(primaryPredicted, gold) }))
+          .sort((a, b) => a.distance - b.distance || a.gold.localeCompare(b.gold));
+        const primaryClosest = primaryDistances[0];
+        const predicted = closest.normalized_predicted;
         const broadPredictionAudit = normalizeIpaBroadCandidateWithLoss(predictedRaw);
         const broadPredicted = broadPredictionAudit.normalized;
         const broadGoldAudits = goldRaw.split(',').map(normalizeIpaBroadCandidateWithLoss).filter(item => item.normalized);
@@ -303,9 +326,15 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
           predicted: predictedRaw,
           surface_hangul: fullSurfaceHangul(result, canonical),
           normalized_predicted: predicted,
+          primary_normalized_predicted: primaryPredicted,
           closest_normalized_gold: closest.gold,
           distance: closest.distance,
           exact: closest.distance === 0,
+          primary_distance: primaryClosest.distance,
+          primary_exact: primaryClosest.distance === 0,
+          matched_ipa: closest.matched_ipa,
+          score_variant_source: closest.score_variant_source,
+          ipa_variant_count: predictionOptions.length - 1,
           broad_candidate_predicted: broadPredicted,
           broad_candidate_gold: broadClosest?.gold ?? null,
           broad_candidate_distance: broadClosest?.distance ?? null,
@@ -352,7 +381,10 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     broad_candidate_benchmark: 'broad-candidate-ipa-v2',
     broad_candidate_benchmark_version: 2,
     engine: 'Kozak Kim browser deterministic JavaScript engine',
-    purpose: 'direct browser-engine IPA diagnostic; not normative acceptance or Ukrainian orthography validation',
+    purpose: 'direct IPA diagnostic; Narrow Exact/CER score the engine-declared primary-plus-licensed-variant output set; not normative acceptance or Ukrainian orthography validation',
+    exact_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow'
+      ? 'set-valued-narrow-exact-v1'
+      : 'single-primary-output-v1',
     morphology_mode: morphologyMode,
     split: rows[0]?.split ?? null,
     ...(
@@ -372,6 +404,8 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     output_availability_rate: eligibleTokens ? Number((outputAvailableTokens / eligibleTokens).toFixed(6)) : null,
     candidate_output_availability_rate: eligibleTokens ? Number((outputAvailableTokens / eligibleTokens).toFixed(6)) : null,
     exact_matches: exactMatches,
+    primary_single_form_exact_matches: comparable.filter(item => item.primary_exact).length,
+    variant_set_exact_rescues: comparable.filter(item => item.exact && !item.primary_exact).length,
     exact_match_rate: scoredTokens ? Number((exactMatches / scoredTokens).toFixed(6)) : null,
     coverage_adjusted_exact_match_rate: eligibleTokens ? Number((exactMatches / eligibleTokens).toFixed(6)) : null,
     character_error_rate: totalGoldCharacters ? Number((totalDistance / totalGoldCharacters).toFixed(6)) : null,
