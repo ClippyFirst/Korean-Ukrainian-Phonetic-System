@@ -634,3 +634,11 @@ def test_post_sonorant_compound_tensing_candidates_are_unselected():
         result = _ipa(word, "narrow")
         candidate = next(item for item in result["variants"] if item["evidence_status"] == status)
         assert candidate["selected"] is False
+
+
+def test_word_initial_h_before_w_initial_rounded_vowel_exposes_labial_candidate():
+    result = _ipa("훨씬", "narrow")
+    candidate = next(item for item in result["variants"]
+                     if item["evidence_status"] == "source-scoped-word-initial-rounded-vowel-allophone")
+    assert candidate["ipa"].startswith("ɸw")
+    assert candidate["selected"] is False

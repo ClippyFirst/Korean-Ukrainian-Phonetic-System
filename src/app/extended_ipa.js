@@ -45,7 +45,7 @@ const EVIDENCE = {
     status: 'source-scoped-position-and-vowel-conditioned-allophones'
   },
   'narrow-h-rounded-allophone': {
-    refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://fphil.uniba.sk/fileadmin/fif/katedry_pracoviska/kvas/SOS_subory_19_1/SOS_19_1__2020_.pdf'],
+    refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://fphil.uniba.sk/fileadmin/fif/katedry_pracoviska/kvas/SOS_subory_19_1/SOS_19_1__2020_.pdf', 'https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
     status: 'source-scoped-word-initial-rounded-vowel-allophone'
   },
   'narrow-h-velar-allophone': {
@@ -743,16 +743,17 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         }
       }
       const wordInitialWaH = ['h','ɸʷ','ɸ','ç','x'].find(phone => derived.ipa.startsWith(phone));
-      if (currentSourceParsed?.onset === 'ㅎ' && currentSourceParsed?.vowel === 'ㅘ'
+      if (currentSourceParsed?.onset === 'ㅎ'
+          && ['ㅘ','ㅙ','ㅝ','ㅞ'].includes(currentSourceParsed?.vowel)
           && (!previousSourceParsed || boundarySincePrevious) && wordInitialWaH) {
         narrowVariantSites.push({
           ipaStart, sourceSpan: span, from: wordInitialWaH, to: 'ɸ',
           evidence: 'narrow-h-rounded-allophone',
-          environment: 'word-initial onset ㅎ + nucleus ㅘ; optional [ɸwa] candidate',
+          environment: 'word-initial onset ㅎ before /w/-initial rounded nuclei ㅘ/ㅙ/ㅝ/ㅞ; optional [ɸ] candidate',
           sourceConditioning: {
             preceding_segment_class: 'word_initial',
             preceding_coda: null,
-            following_nucleus: 'ㅘ',
+            following_nucleus: currentSourceParsed.vowel,
             word_position: 'word_initial', dialect: 'unknown',
             morphology: 'not_inferred', prosody: 'unknown'
           }

@@ -830,3 +830,14 @@ test('post-sonorant compound tensing is present as unselected context-conditione
   assert.equal(candidate.selected,false);
  }
 });
+
+
+test('word-initial ㅎ before /w/-initial rounded vowels exposes the source-scoped [ɸ] candidate',()=>{
+ const result=extended('훨씬');
+ const candidate=result.layers.narrow.variants.find(item=>
+   item.evidence_status==='source-scoped-word-initial-rounded-vowel-allophone'
+   && item.ipa.startsWith('ɸw')
+ );
+ assert.ok(candidate);
+ assert.equal(candidate.selected,false);
+});
