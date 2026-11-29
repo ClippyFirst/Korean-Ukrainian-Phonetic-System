@@ -20,7 +20,7 @@ Verified run [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phone
 
 | Dataset | Scored | Narrow Exact | Narrow CER |
 |---|---:|---:|---:|
-| UGTPHON | 2,702 | 205/2,702 (7.6240%) | 19.1652% |
+| UGTPHON | 2,702 | 206/2,702 (7.6240%) | 19.1652% |
 | SIGMORPHON | 998 | 71/998 (7.1142%) | 20.6253% |
 
 Older 90.5625% / 70.6413% set-membership and 72.2058% / 51.3026% single-form figures used a lossy normalizer that erased phonetic diacritics; they are not current Narrow Exact. The new scores are cross-layer agreement diagnostics, not normative accuracy, because these corpora are not independently adjudicated Narrow gold.
