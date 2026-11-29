@@ -129,3 +129,17 @@ test('Narrow Exact scores compatible combinations of independently licensed vari
   assert.equal(report.exact_matches,1,'Exact must include the compatible multi-site variant composition');
   assert.equal(report.records[0].score_variant_source,'narrow-variant');
 });
+
+
+test('Strict and Soft benchmark reports expose Hangul-unit rule and output coverage',()=>{
+  const rows=[{id:'mode-coverage-fixture',lang:'ko',split:'test',tokens:[{canonical:'칡칡이',phoneme:'test'}]}];
+  const engine=createBrowserKozakKimEngine();
+  const strict=evaluateRows(rows,engine,'strict','Strict coverage fixture','fixture');
+  const soft=evaluateRows(rows,engine,'soft','Soft coverage fixture','fixture');
+  assert.ok(strict.input_hangul_units>0);
+  assert.equal(strict.rule_coverage_rate,strict.rule_covered_units/strict.input_hangul_units);
+  assert.equal(soft.rule_coverage_rate,strict.rule_coverage_rate,'Soft must preserve the exact Strict rule-covered spans');
+  assert.equal(soft.output_coverage_rate,1,'Soft must emit IPA for every eligible Hangul syllable');
+  assert.equal(soft.output_covered_units,soft.input_hangul_units);
+  assert.ok(soft.fallback_coverage_rate>0,'Soft must account for fallback-filled spans separately');
+});
