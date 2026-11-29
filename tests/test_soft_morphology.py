@@ -233,3 +233,23 @@ def test_lexicon_additions_are_loaded_only_from_the_selected_base_directory(tmp_
 
     assert set(lexicon) == {"repo-base", "repo-addition"}
     assert "stale-installed-addition" not in lexicon
+\n\ndef test_lexicon_loader_uses_installed_data_when_checkout_base_is_absent(tmp_path, monkeypatch):
+    repository_dir = tmp_path / "checkout-data"
+    installed_dir = tmp_path / "site-packages-data"
+    repository_dir.mkdir()
+    installed_dir.mkdir()
+    (installed_dir / "lexical_pronunciations.csv").write_text(
+        "input,ipa_syllables\nwheel-base,ka\n", encoding="utf-8"
+    )
+    (installed_dir / "lexical_additions_wheel.csv").write_text(
+        "input,ipa_syllables\nwheel-addition,ko\n", encoding="utf-8"
+    )
+    (repository_dir / "lexical_additions_orphan.csv").write_text(
+        "input,ipa_syllables\norphan-checkout-addition,k͈o\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(pipeline_module, "_LEXICON_PATH", repository_dir / "lexical_pronunciations.csv")
+    monkeypatch.setattr(pipeline_module, "_INSTALLED_LEXICON_PATH", installed_dir / "lexical_pronunciations.csv")
+
+    lexicon = pipeline_module._load_lexicon()
+
+    assert set(lexicon) == {"wheel-base", "wheel-addition"}

@@ -16,28 +16,29 @@ _LEXICON_PATH=Path(__file__).resolve().parents[2]/"data"/"korean"/"lexical_pronu
 _INSTALLED_LEXICON_PATH=Path(sysconfig.get_path("data"))/"share"/"korean-ukrainian-phonetic-system"/"lexical_pronunciations.csv"
 
 def _load_lexicon():
-    # Prefer the single source file in a checkout; use the packaged data-file
-    # path for wheel installs where the repository-level data directory is absent.
-    # Dated addition batches (lexical_additions_*.csv) overlay the base lexicon.
+    # Select one data root: prefer the checkout, then the installed wheel.
+    # Never mix dated additions from site-packages into a checkout lexicon (or
+    # vice versa), because stale installed additions can override current data.
     base = {}
-    for path in (_LEXICON_PATH,_INSTALLED_LEXICON_PATH):
+    selected_data_dir = None
+    for path in (_LEXICON_PATH, _INSTALLED_LEXICON_PATH):
         try:
-            with path.open(encoding="utf-8-sig",newline="") as stream:
-                base = {row["input"]:row for row in csv.DictReader(stream) if row.get("input")}
+            with path.open(encoding="utf-8-sig", newline="") as stream:
+                base = {row["input"]: row for row in csv.DictReader(stream) if row.get("input")}
+                selected_data_dir = path.parent
                 break
         except FileNotFoundError:
             continue
-    additions_dirs = {_LEXICON_PATH.parent, _INSTALLED_LEXICON_PATH.parent}
-    for additions_dir in sorted(additions_dirs, key=str):
-        if additions_dir.is_dir():
-            for add_path in sorted(additions_dir.glob("lexical_additions_*.csv")):
-                try:
-                    with add_path.open(encoding="utf-8-sig",newline="") as stream:
-                        for row in csv.DictReader(stream):
-                            if row.get("input"):
-                                base[row["input"]] = row
-                except FileNotFoundError:
-                    continue
+
+    if selected_data_dir is not None:
+        for add_path in sorted(selected_data_dir.glob("lexical_additions_*.csv")):
+            try:
+                with add_path.open(encoding="utf-8-sig", newline="") as stream:
+                    for row in csv.DictReader(stream):
+                        if row.get("input"):
+                            base[row["input"]] = row
+            except FileNotFoundError:
+                continue
     return base
 
 LEXICAL_PRONUNCIATIONS=_load_lexicon()
