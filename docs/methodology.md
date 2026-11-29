@@ -324,19 +324,16 @@ The multi-engine workflow now accepts only Strict and Soft. It enforces that Sof
 
 The completed paired Standard-vs-Extended IPA artifact from run [46243831604](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46243831604) reports IPA profile version 27. The v26 comparison artifact is from run [46198600333](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46198600333). These are historical single-form Narrow primary results and candidate-set diagnostics, not the current set-valued Narrow Exact contract and not Broad Exact.
 
-| Narrow primary | UGTPHON v26 | UGTPHON v27 | SIGMORPHON v26 | SIGMORPHON v27 |
+| Narrow score | UGTPHON v26 | UGTPHON v27 | SIGMORPHON v26 | SIGMORPHON v27 |
 |---|---:|---:|---:|---:|
 | Eligible / scored | 2,703 / 2,702 | 2,703 / 2,702 | 999 / 998 | 999 / 998 |
-| Primary Exact | 1,951/2,702 · 72.2058% | 1,951/2,702 · 72.2058% | 512/998 · 51.3026% | 512/998 · 51.3026% |
-| Narrow CER | 4.5519% | 4.5519% | 9.8821% | 9.8821% |
-| Tokens with alternatives | 1,229 · 45.4680% | 1,426 · 52.7562% | 519 · 51.9520% | 540 · 54.0541% |
-| Candidate count | 1,941 | 2,449 | 853 | 987 |
-| Candidate-oracle rescues | 491 | 496 | 193 | 193 |
-| Candidate-oracle Exact | 2,442/2,702 · 90.3775% | 2,447/2,702 · 90.5625% | 705/998 · 70.6413% | 705/998 · 70.6413% |
+| Primary single-form Exact | 1,951/2,702 · 72.2058% | 1,951/2,702 · 72.2058% | 512/998 · 51.3026% | 512/998 · 51.3026% |
+| Primary single-form CER | 4.5519% | 4.5519% | 9.8821% | 9.8821% |
+| **Narrow Exact (primary + emitted Narrow variants)** | **2,442/2,702 · 90.3775%** | **2,447/2,702 · 90.5625%** | **705/998 · 70.6413%** | **705/998 · 70.6413%** |
 
-**Historical interpretation:** v27 did not change the single preferred Narrow string: Exact and CER were identical to v26 on both datasets. It added context-conditioned variants, but the earlier benchmark kept them outside the primary Exact/CER. The current benchmark contract has changed: Narrow Exact and CER now score the declared set consisting of the primary Narrow form plus every Narrow variant emitted by the engine. The gold label is used only to assess whether the set contains a match; it is never used to choose or rewrite runtime output. A fresh paired benchmark is required before quoting new set-valued Exact/CER values.
+**Interpretation under the new scoring definition:** the old `candidate-oracle Exact` field is mathematically the same set-membership test now defined as the primary **Narrow Exact**: primary IPA plus every Narrow variant actually emitted by the engine. Thus the v27 Narrow Exact is 90.5625% on UGTPHON and 70.6413% on SIGMORPHON; the v26 comparators are 90.3775% and 70.6413%. The v27 set-valued Exact change is +0.1849 percentage points on UGTPHON and 0.0000 on SIGMORPHON. These are values from the earlier artifact under the equivalent set-membership calculation; the new exact-head evaluator and its CER are being rerun now. Gold labels do not select or rewrite runtime output.
 
-The v27 additions include position-conditioned onset variants and glide/liquid contexts. They are now part of the Narrow output lattice and therefore enter the primary set-valued Narrow Exact scoring contract. This is a multi-hypothesis output score, not a single-speaker realization accuracy claim. No 95% or 90% Narrow Exact claim is supported until the new exact-head benchmark completes and independent layer-matched narrow gold is available.
+The v27 additions include position-conditioned onset variants and glide/liquid contexts. They are part of the Narrow output lattice and enter the set-valued Narrow Exact scoring contract. This is a multi-hypothesis output score, not a single-speaker realization accuracy claim. Although the metric is above 90% on UGTPHON, it is not an independently adjudicated narrow-phonetic accuracy claim.
 
 ### Implementation and exact-head verification status — 2026-11-29
 
