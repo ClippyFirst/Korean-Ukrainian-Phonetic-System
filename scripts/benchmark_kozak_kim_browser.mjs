@@ -386,7 +386,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     broad_candidate_benchmark: 'broad-candidate-ipa-v2',
     broad_candidate_benchmark_version: 2,
     engine: 'Kozak Kim browser deterministic JavaScript engine',
-    purpose: 'direct IPA diagnostic; Narrow Exact/CER score the engine-declared primary-plus-licensed-variant output set; not normative acceptance or Ukrainian orthography validation',
+    purpose: 'direct IPA diagnostic; Narrow Exact/CER score the engine-declared primary-plus-evidence-tagged-variant output set; not normative acceptance or Ukrainian orthography validation',
     exact_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow'
       ? 'set-valued-narrow-exact-v1'
       : 'single-primary-output-v1',
