@@ -1,5 +1,13 @@
 # Korean IPA source-convention review — 2026-10-26
 
+## 2026-11-29 — SIGMORPHON 39 long marks are optionality-collapsed WikiPron data
+
+A full source check identified the immediate source of the 39 SIGMORPHON first-syllable `ɘː` rows. All 39 word/phone pairs match the pinned 2021 [WikiPron Korean narrow TSV](https://github.com/kylebgorman/wikipron/blob/eedd3facdc121110d087e55cda936be16bbd5166/data/scrape/tsv/kor_hang_narrow.tsv). All 39 corresponding Wiktionary entries were checked and use optional `ɘ(ː)` notation. The pinned [WikiPron README](https://github.com/kylebgorman/wikipron/blob/eedd3facdc121110d087e55cda936be16bbd5166/README.md) states that default scraping removes parentheses but retains their contents; therefore optional length becomes an unqualified `ɘː` in the extracted data.
+
+This is a reference-source extraction artifact, not a productive Korean length rule. No 39-word override or blanket `/ʌ/ → /ʌː/` rule is added. The 39 source tokens remain in strict benchmark scoring; `ɘ` versus `ʌ` is a separate transcription-convention mismatch. A reproducible CI audit is implemented in `scripts/audit_sigmorphon_wikipron_optional_length.py` and documented in `research/SIGMORPHON-39-OPTIONAL-LENGTH-PIPELINE-AUDIT-2026-11-29.md`.
+
+Independent lexical length is retained only where exact NIKL or normative evidence exists. Three further exact NIKL readings (`벌이다` [버ː리다], `연예인` [여ː녜인], `정리하다` [정ː니하다]) were added to the shared lexicon. `대한민국` [대ː한민국] and `항로` [항ː노] were also integrated as exact source-backed entries. Their IPA and Ukrainian adaptations remain project-derived; Ukrainian targets remain provisional.
+
 ## Evidence-backed findings
 
 ### SIGMORPHON 2021 medium Korean

@@ -14,6 +14,8 @@ on:
       - "data/korean/lexical_pronunciations.csv"
       - "tests/narrow-lexical-length.test.mjs"
       - "tests/test_narrow_lexical_length.py"
+      - "scripts/audit_sigmorphon_wikipron_optional_length.py"
+      - "tests/test_sigmorphon_wikipron_optional_length.py"
       - "tests/benchmark-extended-ipa-ab.test.mjs"
       - "tests/benchmark_extended_ipa_ab.test.mjs"
   pull_request:
@@ -27,6 +29,8 @@ on:
       - "data/korean/lexical_pronunciations.csv"
       - "tests/narrow-lexical-length.test.mjs"
       - "tests/test_narrow_lexical_length.py"
+      - "scripts/audit_sigmorphon_wikipron_optional_length.py"
+      - "tests/test_sigmorphon_wikipron_optional_length.py"
       - "tests/benchmark-extended-ipa-ab.test.mjs"
       - "tests/benchmark_extended_ipa_ab.test.mjs"
 
@@ -104,6 +108,25 @@ jobs:
           print("Validated SIGMORPHON Korean test split: 1,000 unique pairs; CC BY-SA 3.0")
           PY
 
+      - name: Audit SIGMORPHON optional length against pinned WikiPron
+        env:
+          WIKIPRON_COMMIT: eedd3facdc121110d087e55cda936be16bbd5166
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/kylebgorman/wikipron/$WIKIPRON_COMMIT/data/scrape/tsv/kor_hang_narrow.tsv" \
+            --output "$RUNNER_TEMP/wikipron-kor-hang-narrow.tsv"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/kylebgorman/wikipron/$WIKIPRON_COMMIT/README.md" \
+            --output "$RUNNER_TEMP/wikipron-README.md"
+          grep -qi "parentheses" "$RUNNER_TEMP/wikipron-README.md"
+          grep -qi -- "no-skip-parens" "$RUNNER_TEMP/wikipron-README.md"
+          python -m unittest discover -s tests -p "test_sigmorphon_wikipron_optional_length.py" -v
+          python scripts/audit_sigmorphon_wikipron_optional_length.py \
+            --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.tsv" \
+            --wikipron "$RUNNER_TEMP/wikipron-kor-hang-narrow.tsv" \
+            --output "$RUNNER_TEMP/sigmorphon-wikipron-optional-length-audit.json"
+
       - name: Run Narrow scoring contract tests
         run: |
           set -euo pipefail
@@ -168,6 +191,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: narrow-exact-ipa-report-${{ github.run_id }}
-          path: ${{ runner.temp }}/narrow-exact-report.json
+          path: |
+            ${{ runner.temp }}/narrow-exact-report.json
+            ${{ runner.temp }}/sigmorphon-wikipron-optional-length-audit.json
           if-no-files-found: warn
           retention-days: 30

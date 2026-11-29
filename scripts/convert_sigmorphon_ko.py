@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+
+The Korean IPA column has a WikiPron/Wiktionary lineage. The pinned WikiPron
+snapshot used for the source audit (commit eedd3facdc121110d087e55cda936be16bbd5166)
+documents that its default scrape removes parentheses while retaining their
+contents. In the 39 SIGMORPHON rows containing ɘː, the corresponding Wiktionary
+entries use optional ɘ(ː) notation. The converter deliberately preserves the
+published source string; it does not promote those marks to mandatory lexical
+length or change strict benchmark scoring. The separate
+audit_sigmorphon_wikipron_optional_length.py script checks the source match.
 """Convert the pinned SIGMORPHON 2021 Korean test TSV to benchmark-driver JSON.
 
 The pinned repository copy of kor_test.tsv contains paired word/IPA rows, even
