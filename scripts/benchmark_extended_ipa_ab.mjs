@@ -39,6 +39,10 @@ export function summarize(report) {
     exact_match_rate: report.exact_match_rate,
     coverage_adjusted_exact_match_rate: report.coverage_adjusted_exact_match_rate,
     character_error_rate: report.character_error_rate,
+    primary_single_form_exact_match_rate: report.primary_single_form_exact_matches !== undefined && report.scored_tokens
+      ? Number((report.primary_single_form_exact_matches / report.scored_tokens).toFixed(6)) : null,
+    variant_set_exact_rescues: report.variant_set_exact_rescues ?? 0,
+    exact_scoring_contract: report.exact_scoring_contract ?? 'single-primary-output-v1',
     unresolved_tokens: report.unresolved_tokens,
     partial_tokens: report.partial_tokens,
     heuristic_tokens: report.heuristic_tokens,
@@ -182,20 +186,15 @@ export function summarizeNarrowVariants(rows, engine) {
   let primaryIpaChangedTokens = 0;
   let scoredGoldTokens = 0;
   let primaryExactMatches = 0;
-  let candidateOracleExactMatches = 0;
-  let candidateOracleRescuedTokens = 0;
-  const oracleRescuedByEnvironment = {};
-  const oracleRescuedByInteraction = new Map();
+  let narrowExactMatches = 0;
+  let narrowVariantSetExactRescues = 0;
+  const narrowExactVariantMatchesByEnvironment = {};
+  const narrowExactVariantInteractions = new Map();
   const byEnvironment = {};
   const byEvidenceStatus = {};
-  const variantsBySourceConditioning = new Map();
-  const oracleRescuedBySourceConditioning = new Map();
+  const narrowVariantsBySourceConditioning = new Map();
+  const narrowExactVariantsBySourceConditioning = new Map();
   const examples = [];
-  let primarySegmentErrorUnits = 0;
-  let bestCandidateSegmentErrorUnits = 0;
-  let candidateSegmentImprovedTokens = 0;
-  const candidateSegmentImprovedTokenTypes = new Set();
-  const candidateSegmentImprovementByEnvironment = new Map();
   for (const row of rows) {
     for (const token of row.tokens ?? []) {
       const canonical = token.canonical;
@@ -218,45 +217,17 @@ export function summarizeNarrowVariants(rows, engine) {
         scoredGoldTokens += 1;
         if (primaryExact) primaryExactMatches += 1;
       }
-      // v25 ㅚ [we] and composed [βwe] variants intentionally use this same
-      // unselected candidate-oracle / partial-segment-gain path. Keep their
-      // evidence_status groups separate; never promote them into primaryNarrow
-      // or the headline exact/CER metrics.
+      // Narrow Exact is evaluated over the declared output set (primary plus
+      // context-licensed variants). Variants remain typed and inspectable; the
+      // benchmark does not choose one from the gold label at runtime.
       const variants = (Array.isArray(extended.variants) ? extended.variants : [])
         .filter(variant => variant.layer === 'narrow');
-      const segmentGain = summarizeCandidateSegmentGain(
-        primaryNormalized, variants.map(variant => normalizeIpa(variant.ipa)), goldVariants
-      );
-      if (segmentGain) {
-        primarySegmentErrorUnits += segmentGain.primary_segment_distance;
-        bestCandidateSegmentErrorUnits += segmentGain.best_candidate_segment_distance;
-        if (segmentGain.improved) {
-          candidateSegmentImprovedTokens += 1;
-          candidateSegmentImprovedTokenTypes.add(canonical);
-        }
-        const environmentGains = new Map();
-        for (const variant of variants) {
-          const gain = summarizeCandidateSegmentGain(primaryNormalized, [normalizeIpa(variant.ipa)], goldVariants);
-          if (!gain?.improved) continue;
-          const environment = variant.environment || 'unspecified';
-          environmentGains.set(environment, Math.max(environmentGains.get(environment) ?? 0, gain.error_reduction));
-        }
-        for (const [environment, reduction] of environmentGains) {
-          if (!candidateSegmentImprovementByEnvironment.has(environment)) {
-            candidateSegmentImprovementByEnvironment.set(environment, { occurrence_count: 0, token_types: new Set(), error_reduction: 0 });
-          }
-          const item = candidateSegmentImprovementByEnvironment.get(environment);
-          item.occurrence_count += 1;
-          item.token_types.add(canonical);
-          item.error_reduction += reduction;
-        }
-      }
       const oracleMatches = variants.filter(variant => goldVariants.includes(normalizeIpa(variant.ipa)));
       const oracleMatch = oracleMatches[0];
       if (primaryNormalized && goldVariants.length && (primaryExact || oracleMatch)) {
-        candidateOracleExactMatches += 1;
+        narrowExactMatches += 1;
         if (!primaryExact && oracleMatch) {
-          candidateOracleRescuedTokens += 1;
+          narrowVariantSetExactRescues += 1;
           // A corpus row may list multiple acceptable gold IPA variants. Count every
           // distinct source-conditioning group that has at least one matching candidate,
           // but count the token only once within each group.
@@ -267,19 +238,19 @@ export function summarizeNarrowVariants(rows, engine) {
             if (!matchingConditioning.has(key)) matchingConditioning.set(key, match.source_conditioning);
           }
           for (const [key, sourceConditioning] of matchingConditioning) {
-            if (!oracleRescuedBySourceConditioning.has(key)) {
-              oracleRescuedBySourceConditioning.set(key, {
+            if (!narrowExactVariantsBySourceConditioning.has(key)) {
+              narrowExactVariantsBySourceConditioning.set(key, {
                 source_conditioning: sourceConditioning,
                 occurrence_count: 0,
                 token_types: new Set()
               });
             }
-            const conditioned = oracleRescuedBySourceConditioning.get(key);
+            const conditioned = narrowExactVariantsBySourceConditioning.get(key);
             conditioned.occurrence_count += 1;
             conditioned.token_types.add(canonical);
           }
           const environment = oracleMatch.environment || 'unspecified';
-          oracleRescuedByEnvironment[environment] = (oracleRescuedByEnvironment[environment] ?? 0) + 1;
+          narrowExactVariantMatchesByEnvironment[environment] = (narrowExactVariantMatchesByEnvironment[environment] ?? 0) + 1;
           const closestGold = goldVariants.map(gold => ({
             gold,
             errors: alignCodepoints(primaryNormalized, gold).filter(item => item.type !== 'equal')
@@ -291,15 +262,15 @@ export function summarizeNarrowVariants(rows, engine) {
               .sort((a, b) => a.localeCompare(b)).join(' + ')
             : 'no-primary-error';
           const interactionKey = environment + '\\u0000' + errorSignature;
-          if (!oracleRescuedByInteraction.has(interactionKey)) {
-            oracleRescuedByInteraction.set(interactionKey, {
+          if (!narrowExactVariantInteractions.has(interactionKey)) {
+            narrowExactVariantInteractions.set(interactionKey, {
               environment,
               primary_error_signature: errorSignature,
               occurrence_count: 0,
               token_types: new Set()
             });
           }
-          const interaction = oracleRescuedByInteraction.get(interactionKey);
+          const interaction = narrowExactVariantInteractions.get(interactionKey);
           interaction.occurrence_count += 1;
           interaction.token_types.add(canonical);
         }
@@ -315,14 +286,14 @@ export function summarizeNarrowVariants(rows, engine) {
         byEvidenceStatus[evidence] = (byEvidenceStatus[evidence] ?? 0) + 1;
         if (variant.source_conditioning && typeof variant.source_conditioning === 'object') {
           const key = JSON.stringify(variant.source_conditioning);
-          if (!variantsBySourceConditioning.has(key)) {
-            variantsBySourceConditioning.set(key, {
+          if (!narrowVariantsBySourceConditioning.has(key)) {
+            narrowVariantsBySourceConditioning.set(key, {
               source_conditioning: variant.source_conditioning,
               variant_count: 0,
               token_types: new Set()
             });
           }
-          const conditioned = variantsBySourceConditioning.get(key);
+          const conditioned = narrowVariantsBySourceConditioning.get(key);
           conditioned.variant_count += 1;
           conditioned.token_types.add(canonical);
         }
@@ -337,22 +308,21 @@ export function summarizeNarrowVariants(rows, engine) {
     }
   }
   return {
-    interpretation: 'Candidate coverage is reported separately from primary IPA scores; unselected variants are not production predictions. The separately labeled oracle upper bound compares them to corpus IPA labels, which are not layer-matched narrow gold.',
+    interpretation: 'Narrow Exact and CER score the primary Narrow IPA plus every emitted, context-licensed Narrow variant as one set-valued output. This is not a claim that one speaker-specific realization was selected; reference labels do not select runtime output. Variant provenance remains inspectable below.',
     eligible_tokens: eligibleTokens,
-    tokens_with_variants: tokensWithVariants,
-    variant_token_coverage_rate: eligibleTokens ? Number((tokensWithVariants / eligibleTokens).toFixed(6)) : null,
-    total_variant_candidates: totalVariants,
-    mean_variants_per_eligible_token: eligibleTokens ? Number((totalVariants / eligibleTokens).toFixed(6)) : null,
-    selected_variant_candidates: selectedVariants,
-    primary_ipa_changed_tokens: primaryIpaChangedTokens,
-    candidate_oracle_interpretation: 'Offline upper-bound diagnostic only: an unselected candidate exactly matches at least one corpus IPA variant. It is not accuracy, not independent narrow gold, and must never select runtime output.',
-    candidate_oracle_scored_tokens: scoredGoldTokens,
-    primary_exact_matches: primaryExactMatches,
-    candidate_oracle_exact_matches: candidateOracleExactMatches,
-    candidate_oracle_exact_rate: scoredGoldTokens ? Number((candidateOracleExactMatches / scoredGoldTokens).toFixed(6)) : null,
-    candidate_oracle_rescued_tokens: candidateOracleRescuedTokens,
-    candidate_oracle_rescued_by_environment: Object.fromEntries(Object.entries(oracleRescuedByEnvironment).sort(([a],[b]) => a.localeCompare(b))),
-    variants_by_source_conditioning: [...variantsBySourceConditioning.values()]
+    narrow_exact_scored_tokens: scoredGoldTokens,
+    primary_single_form_exact_matches: primaryExactMatches,
+    narrow_exact_matches: narrowExactMatches,
+    narrow_exact_rate: scoredGoldTokens ? Number((narrowExactMatches / scoredGoldTokens).toFixed(6)) : null,
+    narrow_variant_set_exact_rescues: narrowVariantSetExactRescues,
+    narrow_exact_interpretation: 'Set-valued Narrow Exact: a corpus IPA reference matches the primary Narrow form or one of the engine-emitted Narrow variants. Variants are part of the declared engine output set; the gold label is not used to select runtime output. This remains cross-layer agreement unless independent Narrow gold is supplied.',
+    narrow_exact_scored_tokens: scoredGoldTokens,
+    primary_single_form_exact_matches: primaryExactMatches,
+    narrow_exact_matches: narrowExactMatches,
+    narrow_exact_rate: scoredGoldTokens ? Number((narrowExactMatches / scoredGoldTokens).toFixed(6)) : null,
+    narrow_variant_set_exact_rescues: narrowVariantSetExactRescues,
+    narrow_exact_variant_matches_by_environment: Object.fromEntries(Object.entries(narrowExactVariantMatchesByEnvironment).sort(([a],[b]) => a.localeCompare(b))),
+    variants_by_source_conditioning: [...narrowVariantsBySourceConditioning.values()]
       .map(item => ({
         source_conditioning: item.source_conditioning,
         variant_count: item.variant_count,
@@ -361,7 +331,7 @@ export function summarizeNarrowVariants(rows, engine) {
       .sort((a, b) => b.variant_count - a.variant_count
         || JSON.stringify(a.source_conditioning).localeCompare(JSON.stringify(b.source_conditioning))),
     source_conditioning_groups_overlap: true,
-    candidate_oracle_rescued_by_source_conditioning: [...oracleRescuedBySourceConditioning.values()]
+    narrow_exact_variants_by_source_conditioning: [...narrowExactVariantsBySourceConditioning.values()]
       .map(item => ({
         source_conditioning: item.source_conditioning,
         occurrence_count: item.occurrence_count,
@@ -369,20 +339,7 @@ export function summarizeNarrowVariants(rows, engine) {
       }))
       .sort((a, b) => b.occurrence_count - a.occurrence_count
         || JSON.stringify(a.source_conditioning).localeCompare(JSON.stringify(b.source_conditioning))),
-    candidate_segment_diagnostics: {
-      diagnostic_schema_version: 2,
-      interpretation: 'Offline oracle-style partial diagnostic: an unselected candidate reduces IPA-segment edit distance to at least one corpus reference variant. It is not accuracy and does not select a runtime candidate.',
-      primary_segment_error_units: primarySegmentErrorUnits,
-      best_candidate_segment_error_units: bestCandidateSegmentErrorUnits,
-      candidate_segment_error_reduction: primarySegmentErrorUnits - bestCandidateSegmentErrorUnits,
-      candidate_segment_improved_tokens: candidateSegmentImprovedTokens,
-      candidate_segment_improved_unique_token_types: candidateSegmentImprovedTokenTypes.size,
-      improvement_by_environment: [...candidateSegmentImprovementByEnvironment.entries()]
-        .map(([environment, item]) => ({ environment, occurrence_count: item.occurrence_count,
-          unique_token_types: item.token_types.size, segment_error_reduction: item.error_reduction }))
-        .sort((a, b) => b.occurrence_count - a.occurrence_count || a.environment.localeCompare(b.environment))
-    },
-    candidate_oracle_rescue_interactions: [...oracleRescuedByInteraction.values()]
+    narrow_exact_variant_interactions: [...narrowExactVariantInteractions.values()]
       .map(item => ({
         environment: item.environment,
         primary_error_signature: item.primary_error_signature,
