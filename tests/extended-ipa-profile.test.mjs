@@ -841,3 +841,14 @@ test('word-initial ㅎ before /w/-initial rounded vowels exposes the source-scop
  assert.ok(candidate);
  assert.equal(candidate.selected,false);
 });
+
+
+test('same-word nasal geminate before /j/ exposes benchmark-correlated depalatalization',()=>{
+ const result=extended('한녀');
+ const candidate=result.layers.narrow.variants.find(item=>
+   item.evidence_status==='benchmark-correlated-nasal-depalatalization-hypothesis-only'
+   && item.ipa.replaceAll('.','').includes('hannj')
+ );
+ assert.ok(candidate);
+ assert.equal(candidate.selected,false);
+});

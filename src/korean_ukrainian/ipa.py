@@ -526,11 +526,25 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             # 2024 study finds higher rates word-finally and before /h/, with
             # strong dialect/gender/style effects; do not select [ɭ] without
             # speaker or audio evidence. Keep the canonical [l] untouched.
+            if i>0 and items[i-1].coda=="ㄴ" and items[i-1].boundary_after!="word" and source_syllable.onset=="ㄴ" and source_syllable.nucleus in {"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"} and rendered[i].startswith("ɲ"):
+                alternate=list(rendered)
+                alternate[i]="n"+rendered[i][len("ɲ"):]
+                variants.append({
+                    "layer":"narrow","syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":"Benchmark-correlated hypothesis: references repeatedly preserve [n.nj] for same-word coda ㄴ + onset ㄴ before a /j/-initial nucleus, unlike the broader /n/→[ɲ] candidate. The appendix does not specify this geminate-nasal exception.",
+                    "vowels":["nasal depalatalization after coda ㄴ"],
+                    "evidence_status":"benchmark-correlated-nasal-depalatalization-hypothesis-only",
+                    "evidence_refs":["https://github.com/sigmorphon/2021-task1","https://aclanthology.org/2026.findings-emnlp.1020/","https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052"],
+                    "environment":"same-word coda ㄴ + onset ㄴ before /j/-initial nucleus",
+                    "uncertainty":"Benchmark-correlated exception hypothesis only; no independent speaker-matched acoustic evidence.",
+                    "selected":False,
+                })
             if i>0 and items[i-1].coda in {"ㄴ","ㄹ","ㅁ","ㅇ"} and items[i-1].boundary_after!="word":
                 onset=source_syllable.onset
                 compound_tensing={
-                    "ㄱ":[("ɡ","k͈")],"ㄷ":[("d","t͈")],"ㅂ":[("b","p͈")],
-                    "ㅈ":[("dʑ","tɕ͈"),("d͡ʑ","t͡ɕ͈")],
+                    "ㄱ":[("ɡ","k͈"),("k͈","ɡ")],"ㄷ":[("d","t͈"),("t͈","d")],"ㅂ":[("b","p͈"),("p͈","b")],
+                    "ㅈ":[("dʑ","tɕ͈"),("d͡ʑ","t͡ɕ͈"),("tɕ͈","dʑ"),("t͡ɕ͈","d͡ʑ")],
                 }
                 for old,new in compound_tensing.get(onset,[]):
                     if rendered[i].startswith(old):
@@ -548,7 +562,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                             "selected":False,
                         })
                 if onset=="ㅅ":
-                    for old,new in [("sʰ","s͈"),("ɕʰ","ɕ͈")]:
+                    for old,new in [("sʰ","s͈"),("ɕʰ","ɕ͈"),("s͈","sʰ"),("ɕ͈","ɕʰ")]:
                         if rendered[i].startswith(old):
                             alternate=list(rendered)
                             alternate[i]=new+alternate[i][len(old):]

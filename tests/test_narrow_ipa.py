@@ -642,3 +642,11 @@ def test_word_initial_h_before_w_initial_rounded_vowel_exposes_labial_candidate(
                      if item["evidence_status"] == "source-scoped-word-initial-rounded-vowel-allophone")
     assert candidate["ipa"].startswith("ɸw")
     assert candidate["selected"] is False
+
+
+def test_same_word_nasal_geminate_before_j_exposes_depalatalization_hypothesis():
+    result = _ipa("한녀", "narrow")
+    candidate = next(item for item in result["variants"]
+                     if item["evidence_status"] == "benchmark-correlated-nasal-depalatalization-hypothesis-only")
+    assert "nnj" in candidate["ipa"].replace(".", "")
+    assert candidate["selected"] is False

@@ -175,6 +175,10 @@ const EVIDENCE = {
   'narrow-post-sonorant-sibilant-tensing-hypothesis': {
     refs: ['https://doi.org/10.1177/00238309221095479', 'https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/'],
     status: 'benchmark-correlated-post-sonorant-sibilant-tensing-hypothesis-only'
+  },
+  'narrow-nasal-depalatalization-after-nasal-coda-hypothesis': {
+    refs: ['https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/', 'https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
+    status: 'benchmark-correlated-nasal-depalatalization-hypothesis-only'
   }
 };
 
@@ -849,10 +853,10 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       if (!boundarySincePrevious && ['ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousParsed?.coda)) {
         const onset = currentSourceParsed?.onset;
         const compoundTensing = {
-          'ㄱ': [['ɡ','k͈']],
-          'ㄷ': [['d','t͈']],
-          'ㅂ': [['b','p͈']],
-          'ㅈ': [['dʑ','tɕ͈'],['d͡ʑ','t͡ɕ͈']]
+          'ㄱ': [['ɡ','k͈'],['k͈','ɡ']],
+          'ㄷ': [['d','t͈'],['t͈','d']],
+          'ㅂ': [['b','p͈'],['p͈','b']],
+          'ㅈ': [['dʑ','tɕ͈'],['d͡ʑ','t͡ɕ͈'],['tɕ͈','dʑ'],['t͡ɕ͈','d͡ʑ']]
         };
         for (const [from,to] of compoundTensing[onset] ?? []) {
           if (derived.ipa.startsWith(from)) {
@@ -862,7 +866,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           }
         }
         if (onset === 'ㅅ') {
-          for (const [from,to] of [['sʰ','s͈'],['ɕʰ','ɕ͈']]) {
+          for (const [from,to] of [['sʰ','s͈'],['ɕʰ','ɕ͈'],['s͈','sʰ'],['ɕ͈','ɕʰ']]) {
             if (derived.ipa.startsWith(from)) {
               narrowVariantSites.push({ ipaStart, sourceSpan: span, from, to,
                 evidence: 'narrow-post-sonorant-sibilant-tensing-hypothesis',
@@ -870,6 +874,13 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             }
           }
         }
+      }
+      if (!boundarySincePrevious && previousParsed?.coda === 'ㄴ'
+          && currentSourceParsed?.onset === 'ㄴ' && J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel)
+          && derived.ipa.startsWith('ɲ')) {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ɲ', to: 'n',
+          evidence: 'narrow-nasal-depalatalization-after-nasal-coda-hypothesis',
+          environment: 'same-word coda ㄴ + onset ㄴ before /j/-initial nucleus; benchmark references preserve [n.nj] in this nasal-geminate context' });
       }
       if (['ㅟ','ㅡ'].includes(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㄴ' && derived.ipa.startsWith('n')) {
@@ -1159,7 +1170,9 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
                  ? 'The appendix describes [cç], while the benchmark reference uses [kç] in this environment. Keep [kç] as a distinct benchmark-correlated IPA notation candidate, not as a claim that [kç] and [cç] are identical.'
                  : site.evidence === 'narrow-sibilant-rounded-vowel-palatalization-candidate'
                    ? 'Wiktionary Appendix:Korean pronunciation (note 7) describes /s,s͈/ as [ʃʰ,ʃ͈] before /y,ɥ/. [ʃ͈] is explicitly marginal; retain as unselected candidate.'
-            : site.evidence === 'narrow-post-sonorant-compound-tensing-candidate'
+            : site.evidence === 'narrow-nasal-depalatalization-after-nasal-coda-hypothesis'
+              ? 'Benchmark references repeatedly preserve [n.nj] for same-word coda ㄴ + onset ㄴ before a /j/-initial nucleus, unlike the broader /n/→[ɲ] candidate. The appendix does not specify this geminate-nasal exception; keep it as an unselected benchmark-correlated hypothesis.'
+              : site.evidence === 'narrow-post-sonorant-compound-tensing-candidate'
               ? 'Jeon (2023) finds variable lenis-onset tensification in Seoul Korean noun–noun compounds, conditioned by boundary strength, etymology, W2 length/onset, frequency and plausibility. Hangul adjacency alone does not identify a compound boundary; keep unselected.'
               : site.evidence === 'narrow-post-sonorant-sibilant-tensing-hypothesis'
                 ? 'Benchmark residuals show /sʰ,ɕʰ/→[s͈,ɕ͈] after sonorant codas. The compound-tensification study is not direct token-level evidence for every sibilant context; retain as a benchmark-correlated unselected hypothesis.'
