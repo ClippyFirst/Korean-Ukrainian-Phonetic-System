@@ -433,3 +433,15 @@ test('NIKL §27 context-restored same-eojeol forms are licensed only in Kozak Ki
     'unreviewed neighboring form must not inherit the exact-form license'
   );
 });
+
+
+test('NIKL lexical long vowels are exact-word scoped in browser IPA', () => {
+  for (const word of ['대한민국', '다하다', '대형', '돌다', '매번', '말씀하다', '항로']) {
+    const result = engine.convert(word);
+    const syllables = result.ipa.split('.');
+    assert.ok(syllables[0].includes('ː'), word);
+    assert.ok(syllables.slice(1).every(syllable => !syllable.includes('ː')), word);
+  }
+  // Negative control: do not learn a length mark from the SIGMORPHON gold.
+  assert.ok(!engine.convert('개장').ipa.includes('ː'));
+});
