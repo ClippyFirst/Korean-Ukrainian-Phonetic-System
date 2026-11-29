@@ -63,7 +63,7 @@ export function normalizeIpa(value) {
  */
 export function normalizeIpaNarrow(value) {
   return [...String(value ?? '').normalize('NFD').replace(/g/gu, 'ɡ').replaceAll(TIE_BAR, '')]
-    .filter(char => !/\\s/u.test(char) && char !== '.')
+    .filter(char => !/\s/u.test(char) && char !== '.')
     .join('')
     .normalize('NFC');
 }
