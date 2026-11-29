@@ -3443,7 +3443,7 @@ The next System Verify passed all 1,542 browser tests.
 | Narrow variants integrated into one Narrow Exact/CER output set | DONE_VERIFIED | Exact-head artifact 15316777176 uses the set-valued contracts |
 | UGTPHON/SIGMORPHON v27 Narrow Exact/CER | DONE_VERIFIED | Run 46277152223; values above |
 | Browser/Python regression, clean wheel and generated pages | DONE_VERIFIED | System Verify 46277335018 PASS |
-| Full multi-engine Strict/Soft corpus matrix | PARTIAL | Run 46277152196 had no jobs/artifact at last inspection; acceptance requires completed paired Strict/Soft artifact with exact denominators, coverage, Exact and CER |
+| Full multi-engine Strict/Soft corpus matrix | PARTIAL | Run 46277541640 is queued/pending without jobs or artifacts at this checkpoint; acceptance requires completed paired Strict/Soft artifact with exact denominators, coverage, Exact and CER |
 | Independent layer-matched Narrow gold/audio adjudication | BLOCKED | Requires licensed audio or expert-reviewed IPA with speaker, dialect, style and prosodic context |
 | Vowel-quality and length variants | BLOCKED / evidence-limited | Frequent signatures include a→a̠, ʌ→ʌ̹, o→o̞, e→e̞ and duration changes. No blanket substitutions without independently supported phone/environment/scope; corpus labels alone are insufficient |
 | Official NIKL metadata inventory | DEFERRED / SKIPPED by policy | Workflow credential/policy gate; no source-inventory pass claimed |
