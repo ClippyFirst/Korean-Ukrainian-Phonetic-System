@@ -43,6 +43,7 @@ export function summarize(report) {
       ? Number((report.primary_single_form_exact_matches / report.scored_tokens).toFixed(6)) : null,
     variant_set_exact_rescues: report.variant_set_exact_rescues ?? 0,
     exact_scoring_contract: report.exact_scoring_contract ?? 'single-primary-output-v1',
+    cer_scoring_contract: report.cer_scoring_contract ?? 'single-primary-output-v1',
     unresolved_tokens: report.unresolved_tokens,
     partial_tokens: report.partial_tokens,
     heuristic_tokens: report.heuristic_tokens,
