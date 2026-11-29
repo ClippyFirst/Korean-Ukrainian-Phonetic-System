@@ -488,7 +488,7 @@ function buildReferenceQualityVariants(source, candidates) {
         ipa,
         evidence_status: 'reference-transcription-convention-candidate-only',
         evidence_refs: [...REFERENCE_QUALITY_EVIDENCE_REFS],
-        environment: 'Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.',
+        environment: 'Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞, ɛ→ɛ̝, ø→ø̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.',
         uncertainty: 'These are reference-transcription/phonetic-quality candidates, not confirmed token-level allophones or a selected speaker realization. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication was available.',
         source_span: { start: 0, end: [...source].length },
         selected: false
@@ -672,6 +672,22 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             }
           });
         }
+      }
+      const wordInitialWaH = ['h','ɸʷ','ɸ','ç','x'].find(phone => derived.ipa.startsWith(phone));
+      if (currentSourceParsed?.onset === 'ㅎ' && currentSourceParsed?.vowel === 'ㅘ'
+          && (!previousSourceParsed || boundarySincePrevious) && wordInitialWaH) {
+        narrowVariantSites.push({
+          ipaStart, sourceSpan: span, from: wordInitialWaH, to: 'ɸ',
+          evidence: 'narrow-h-rounded-allophone',
+          environment: 'word-initial onset ㅎ + nucleus ㅘ; optional [ɸwa] candidate',
+          sourceConditioning: {
+            preceding_segment_class: 'word_initial',
+            preceding_coda: null,
+            following_nucleus: 'ㅘ',
+            word_position: 'word_initial', dialect: 'unknown',
+            morphology: 'not_inferred', prosody: 'unknown'
+          }
+        });
       }
       const roundedHContexts = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ']);
       if (currentSourceParsed?.onset === 'ㅎ' && previousSourceParsed

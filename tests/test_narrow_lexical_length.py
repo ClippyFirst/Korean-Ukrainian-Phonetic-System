@@ -1,7 +1,7 @@
 from korean_ukrainian.pipeline import phoneticize_korean
 
 def test_dictionary_lexical_length_reaches_python_narrow_layer_and_output_set():
-    words=["가능","감칠맛","강사","강수량","개념","개인","건물","게양","계획","고시원","관목","광고","교구","교도소","교회","내지","고약하다","경찰관","까다롭다","맴돌다","다하다","돌다","대형","말씀하다","매번","매달","냉면","맹렬하다","된소리","낭독","돼지고기","강좌","검증","경상북도","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전"]
+    words=["가능","감칠맛","강사","강수량","개념","개인","건물","게양","계획","고시원","관목","광고","교구","교도소","교회","내지","고약하다","경찰관","까다롭다","맴돌다","다하다","돌다","대형","말씀하다","매번","매달","냉면","맹렬하다","된소리","낭독","돼지고기","강좌","검증","경상북도","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전","부귀","비평","하야","한국어","한문","한계","한탄하다","환승하다","화면","해롭다","항목","해전","총칭","취조","취지","포기하다","파괴되다","자외선","회견","훈련","품질","응시"]
     for word in words:
         result=phoneticize_korean(word)
         narrow=result["extended_ipa"]["layers"]["narrow"]
@@ -46,3 +46,27 @@ def test_homonymous_long_vowel_readings_remain_unselected_narrow_alternatives():
         variant = next(v for v in result["extended_ipa"]["variants"] if v.get("ipa") == long_form)
         assert variant.get("selected") is False
         assert variant.get("evidence_status") == "dictionary-attested-lexical-pronunciation-variant-only"
+
+
+def test_nikl_multiple_pronunciations_are_kept_inside_narrow_output_set():
+    expected = {
+        "한계": "ɡe",
+        "파괴되다": "ɡwe",
+        "자외선": "we",
+        "회견": "ɸwe",
+    }
+    for word, marker in expected.items():
+        result = phoneticize_korean(word)
+        narrow = result["extended_ipa"]["layers"]["narrow"]
+        narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
+        assert any(marker in ipa and "ː" in ipa for ipa in narrow_set), word
+
+
+def test_word_initial_h_before_wa_has_optional_phi_candidate():
+    for word in ("화면", "환승하다"):
+        result = phoneticize_korean(word)
+        variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
+        candidate = next((v for v in variants if "ɸwa" in v["ipa"]), None)
+        assert candidate is not None, word
+        assert candidate.get("selected") is False
+        assert candidate.get("evidence_status") == "source-scoped-word-initial-rounded-vowel-allophone"

@@ -945,6 +945,29 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 })
 
 
+    # Source-scoped word-initial /h/ + ㅘ interaction: [ɸwa] is an
+    # optional Narrow candidate, not a selected or universal realization.
+    for i, syllable in enumerate(items):
+        if syllable.onset != "ㅎ" or syllable.nucleus != "ㅘ":
+            continue
+        if i > 0 and items[i - 1].boundary_after != "word":
+            continue
+        initial_h = onset_ipa(syllable, i, items, phonemic=False, level="narrow")
+        if not initial_h or not rendered[i].startswith(initial_h[0]):
+            continue
+        alternate = list(rendered)
+        alternate[i] = "ɸ" + rendered[i][len(initial_h[0]):]
+        variants.append({
+            "layer": "narrow", "syllable_indices": [i],
+            "ipa": render_syllable_sequence(items, alternate),
+            "note": "Chung (2007, ch. 2 §4) describes word-initial /h/ as [h~ɸ] before rounded vowels. For ㅘ [wa], retain [h] and expose [ɸwa] only as an unselected compositional candidate.",
+            "vowels": ["word-initial ㅎ [ɸ] + ㅘ [wa]"],
+            "evidence_status": "source-scoped-word-initial-rounded-vowel-allophone",
+            "evidence_refs": ["https://doi.org/10.1017/CBO9781139342858.006", "https://fphil.uniba.sk/fileadmin/fif/katedry_pracoviska/kvas/SOS_subory_19_1/SOS_19_1__2020_.pdf"],
+            "environment": "word-initial onset ㅎ + nucleus ㅘ; optional [ɸwa] candidate",
+            "uncertainty": "The source supports [h~ɸ] before rounded vowels but does not adjudicate these exact tokens or identify their speaker/dialect. Keep [ɸwa] unselected.",
+            "selected": False,
+        })
     return variants
 
 def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syllable]|None=None)->dict:
