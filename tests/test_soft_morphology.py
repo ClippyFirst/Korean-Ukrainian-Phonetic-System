@@ -190,7 +190,12 @@ def test_python_soft_fallback_matches_browser_engine_on_same_r008_fixture():
     python = phoneticize_korean("긁고", morphology_mode="soft")
     target = transliterate_korean("긁고", morphology_mode="soft")
 
-    assert browser["ipa"] == python["ipa"]["ipa"]
+    assert browser["ipa"] == python["ipa"]["ipa"], json.dumps({
+        "python_ipa": python["ipa"]["ipa"],
+        "python_rules": python["rules"],
+        "python_fallback_contexts": python["fallback_contexts"],
+        "browser_ipa": browser["ipa"],
+    }, ensure_ascii=False)
     assert browser["pronunciation_status"] == python["pronunciation_status"] == "heuristic"
     assert browser["phonetic_result_type"] == python["ipa"]["phonetic_result_type"]
     assert browser["status"] == "soft-orthographic-fallback"
