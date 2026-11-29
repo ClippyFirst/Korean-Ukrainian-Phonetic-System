@@ -390,6 +390,9 @@ export function validateExtendedIpaResult(result) {
   if (!Array.isArray(result.layers?.narrow?.output_set) || !Array.isArray(result.layers?.narrow?.variants)) {
     errors.push('Narrow layer must expose its set-valued output_set and variant provenance');
   } else {
+    if (result.layers.narrow.output_set_scope !== 'eojeol-local-compositional-closure') {
+      errors.push('Narrow output_set_scope must declare eojeol-local compositional closure');
+    }
     const outputSet = result.layers.narrow.output_set;
     const primary = result.layers.narrow.ipa;
     if (primary && outputSet[0] !== primary) errors.push('Narrow output_set must begin with the primary IPA form');
