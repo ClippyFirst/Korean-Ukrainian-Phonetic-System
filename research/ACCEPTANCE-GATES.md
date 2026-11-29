@@ -10,6 +10,21 @@ This section supersedes every older three-mode statement below. Historical three
 
 Narrow IPA is a separate transcription-profile dimension. The current Narrow Exact benchmark contract is set-valued: Exact/CER score the primary Narrow form plus every context-licensed Narrow variant emitted by the engine. This is not a single-speaker selection claim; reference labels are never used to choose runtime output. Independent audio-backed, layer-matched Narrow gold remains a separate research requirement.
 
+
+
+## Narrow v27 Exact/CER benchmark — 2026-11-29
+
+The Narrow Exact score is set-valued, not a primary-form-only score and not a separate alternative-coverage uplift. Schema 1.3 `layers.narrow.output_set` includes the primary IPA, emitted evidence-tagged Narrow variants and compatible non-overlapping compositions within the same eojeol. Exact matches any member; CER uses the minimum edit distance over the same set. Phonetic diacritics remain significant.
+
+Verified run [46273732586](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732586), artifact `15315326982`:
+
+| Dataset | Scored | Narrow Exact | Narrow CER |
+|---|---:|---:|---:|
+| UGTPHON | 2,702 | 205/2,702 (7.5870%) | 19.2958% |
+| SIGMORPHON | 998 | 71/998 (7.1142%) | 20.7400% |
+
+Older 90.5625% / 70.6413% set-membership and 72.2058% / 51.3026% single-form figures used a lossy normalizer that erased phonetic diacritics; they are not current Narrow Exact. The new scores are cross-layer agreement diagnostics, not normative accuracy, because these corpora are not independently adjudicated Narrow gold.
+
 ---
 
 ## Final follow-up — 2026-11-27 — explicit rule-sequence semantics
