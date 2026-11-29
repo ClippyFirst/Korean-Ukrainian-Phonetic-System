@@ -1,3 +1,6 @@
+
+
+> **Canonical Narrow scoring contract — 2026-11-29:** Narrow Exact is a set-valued score, not primary-form Exact plus a separate alternative-coverage uplift. The Extended IPA schema 1.3 `layers.narrow.output_set` contains the primary Narrow IPA and every emitted, evidence-tagged Narrow variant. Exact matches any member of that engine-declared set; CER uses the minimum edit distance over the same set. The reference never selects or rewrites engine output. Report these as `extended_ipa.narrow.exact_match_rate` and `extended_ipa.narrow.character_error_rate`; variant provenance remains available for diagnosis. UGTPHON and SIGMORPHON are not independently adjudicated Narrow gold, so these are cross-layer agreement diagnostics, not normative speaker-independent accuracy.
 > **Canonical morphology modes — 2026-11-29:** the engine has exactly two modes. **Strict** applies only rules whose phonological environment and required morphology/lexical licensing are satisfied; unresolved spans remain unresolved and determine Strict rule coverage. **Soft** runs Strict first, preserves all Strict-resolved IPA unchanged, and adds a typed, low-confidence nearest fallback only for spans Strict cannot resolve; its target is 100% IPA output coverage, not 100% accuracy. There is no Super-soft mode. Historical three-mode measurements below are retained only as historical records and must not be attributed to the current API. Narrow IPA level selection is a separate transcription-profile dimension, not a morphology mode.
 
 ## Exact-main benchmark checkpoint — 2026-11-08
@@ -21,7 +24,7 @@ The path-filtered multi-engine workflow completed successfully on main benchmark
 
 The Native path abstained on one eligible occurrence in each dataset (2,702/2,703 UGTPHON; 998/999 SIGMORPHON); all other engines scored all eligible occurrences. On UGTPHON, g2pK has a marginally higher scored-only Exact rate, while Native has lower CER. On SIGMORPHON, Native leads both Exact and CER. This is not a universal winner claim. Broad-profile sensitivity results are separately recorded in the README and full artifact; the profile is research-only and deliberately lossy.
 
-### Three Browser Kozak Kim modes — same 2,703 UGTPHON occurrences
+### Historical three-mode Browser results — superseded 2026-11-29
 
 | Mode | IPA profile | Source-resolved scored | Coverage | Exact (scored-only) | Coverage-adjusted Exact | CER | Heuristic rows | Typed fallback rows |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -35,7 +38,7 @@ Important interpretation: these are three separate runtime policies and three di
 
 The exact-head parity report matched all 2,703 occurrence identities and all 2,703 surface-Hangul outputs. On the 2,702 resolved occurrences, raw IPA and broad IPA matched 2,702/2,702 (100%); coverage/abstention states also matched. Both sides declared `clippyfirst-korean-broad-v1`, version 1, with the same profile contract. This establishes measured parity for the strict configuration on this dataset, not universal parity across every rule/input or the Soft/Super-soft modes.
 
-### Seoul Corpus: third executable dataset and word-surface benchmark
+### Historical three-mode Seoul corpus results — superseded 2026-11-29
 
 The OpenSLR SLR113 label archive was downloaded in CI and parsed without downloading audio. Archive SHA-256: `63c3f8ffa6976307a732689d6c5be7b2db4ec20f14bf276faf98c886add0d24b`. The archive is licensed CC BY-NC 2.0; no corpus labels or audio are committed or included in the benchmark artifact.
 
