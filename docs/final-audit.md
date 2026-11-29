@@ -1059,3 +1059,12 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - **[h]→[ɦ]:** existing same-word postsonorant candidates remain unselected. Morphology, dialect, speech rate and Accentual Phrase position remain unknown; cross-word sandhi was not tested by the token-level paired artifact.
 - **[y]→[i] / [ø]→[e]:** reinterpreted as diphthongal ㅟ [ɥi]/[wi] and ㅚ [we] contexts, not simple vowel replacement. v26 adds the two word-initial candidates noted above.
 - **Release disposition:** research-ready, not release-ready. v26 exact-head System Verify and paired benchmark remain pending; independent Narrow gold is still unavailable.
+
+
+## v27 contextual coronal-palatalization update — 2026-11-29
+
+- **New source-backed candidates:** Chung (2007), Chapter 2 §4, pp. 27–31 describes /s, s', n, l, r/ as alveolo-palatal before /i, y, ɨ/. Python and browser now expose unselected candidates for onset ㄴ before ㅣ/ㅟ/ㅡ ([ɲ]), onset ㄹ before ㅣ/ㅟ/ㅡ ([ɾʲ]), and ㅅ/ㅆ before ㅟ/ㅡ ([ɕʰ]/[ɕ͈]). The existing geminate-lateral candidates also include ㅟ/ㅡ.
+- **No primary output changes:** candidates remain unselected; [ɾʲ] is explicitly an IPA approximation of the source's [rʲ]. No candidate-oracle metric is presented as accuracy.
+- **Still evidence-limited:** coda ㄹ before ㅈ/ㅉ/ㅊ [ʎ] is not directly supported by the new source; lexical [ʌ]→[ɘː] cannot be inferred from word position; cross-word /h/ is outside the token-level benchmark.
+- **v26 benchmark:** exact primary Narrow score was 72.21% (UGTPHON) and 51.30% (SIGMORPHON), identical to v21; CER 4.55% and 9.88%, respectively. The v26 changes were candidate-only. Corpus references are not independently adjudicated Narrow gold.
+- **v27 disposition:** PARTIAL pending exact-head Python, browser, wheel, source-integrity and paired benchmark CI. Do not call this release-ready until v27 checks complete and the candidate expansion is reviewed for false positives and runtime parity.
