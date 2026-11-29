@@ -93,7 +93,7 @@ test('NIKL lexical long-vowel readings for 반역자 and 반영하다 compose in
 test('NIKL exact lexical length entries are present in Browser Narrow and not generalized',()=>{
  for(const [word,surface,needsReferenceCandidate,ukrainian] of [
   ['벌이다','버리다',true,'поріда'],['연예인','여녜인',true,'йонєін'],['정리하다','정니하다',true,'чоннігада'],
-  ['대한민국','대한민국',false,''],['항로','항노',false,'ганно'],['전략','절략',true,'чолляк']
+  ['대한민국','대한민국',false,''],['다하다','다하다',false,null],['대형','대형',false,null],['돌다','돌다',false,null],['매번','매번',false,null],['말씀하다','말씀하다',false,null],['항로','항노',false,'ганно'],['전략','절략',true,'чолляк']
  ]){
   const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});
   assert.equal(broad.surfaceHangul,surface,word);
@@ -106,6 +106,16 @@ test('NIKL exact lexical length entries are present in Browser Narrow and not ge
    assert.ok(candidate,word);assert.equal(candidate.selected,false);
   }
  }
+});
+
+test('NIKL lexical long vowels are exact-word scoped in Browser Narrow',()=>{
+ for(const word of ['대한민국','다하다','대형','돌다','매번','말씀하다','항로']){
+  const result=engine.convert(word);
+  const syllables=result.ipa.split('.');
+  assert.ok(syllables[0].includes('ː'),word);
+  assert.ok(syllables.slice(1).every(syllable=>!syllable.includes('ː')),word);
+ }
+ assert.ok(!engine.convert('개장').ipa.includes('ː'));
 });
 
 test('unadjudicated WikiPron optional-length entries do not create generic [ɘː] rules',()=>{

@@ -109,3 +109,13 @@ def test_new_nikl_long_readings_are_exact_lexical_entries_in_python_narrow():
             assert candidate is not None, word
             assert candidate.get("evidence_status") == "reference-transcription-convention-candidate-only"
             assert candidate.get("selected") is False
+
+
+def test_nikl_lexical_length_is_only_applied_to_the_first_syllable_of_the_exact_word():
+    for word in ("대한민국", "다하다", "대형", "돌다", "매번", "말씀하다", "항로"):
+        result = phoneticize_korean(word)
+        syllables = result["extended_ipa"]["layers"]["narrow"]["ipa"].split(".")
+        assert "ː" in syllables[0], word
+        assert all("ː" not in syllable for syllable in syllables[1:]), word
+    negative = phoneticize_korean("개장")
+    assert "ː" not in negative["extended_ipa"]["layers"]["narrow"]["ipa"]
