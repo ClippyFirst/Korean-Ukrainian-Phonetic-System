@@ -180,10 +180,6 @@ export function summarizeCandidateSegmentGain(primaryIpa, candidateIpas, goldVar
 
 export function summarizeNarrowVariants(rows, engine) {
   let eligibleTokens = 0;
-  let tokensWithVariants = 0;
-  let totalVariants = 0;
-  let selectedVariants = 0;
-  let primaryIpaChangedTokens = 0;
   let scoredGoldTokens = 0;
   let primaryExactMatches = 0;
   let narrowExactMatches = 0;
@@ -209,7 +205,6 @@ export function summarizeNarrowVariants(rows, engine) {
         canonical, base, phonemicIpaFromHangul(canonical)
       );
       const primaryNarrow = extended.layers.narrow.ipa;
-      if (primaryNarrow && primaryNarrow !== base.ipa) primaryIpaChangedTokens += 1;
       const goldVariants = String(token.phoneme).split(',').map(normalizeIpa).filter(Boolean);
       const primaryNormalized = normalizeIpa(primaryNarrow);
       const primaryExact = goldVariants.includes(primaryNormalized);
@@ -275,11 +270,7 @@ export function summarizeNarrowVariants(rows, engine) {
           interaction.token_types.add(canonical);
         }
       }
-      if (!variants.length) continue;
-      tokensWithVariants += 1;
-      totalVariants += variants.length;
       for (const variant of variants) {
-        if (variant.selected) selectedVariants += 1;
         const environment = variant.environment || 'unspecified';
         const evidence = variant.evidence_status || 'unspecified';
         byEnvironment[environment] = (byEnvironment[environment] ?? 0) + 1;
@@ -310,11 +301,6 @@ export function summarizeNarrowVariants(rows, engine) {
   return {
     interpretation: 'Narrow Exact and CER score the primary Narrow IPA plus every emitted, context-licensed Narrow variant as one set-valued output. This is not a claim that one speaker-specific realization was selected; reference labels do not select runtime output. Variant provenance remains inspectable below.',
     eligible_tokens: eligibleTokens,
-    narrow_exact_scored_tokens: scoredGoldTokens,
-    primary_single_form_exact_matches: primaryExactMatches,
-    narrow_exact_matches: narrowExactMatches,
-    narrow_exact_rate: scoredGoldTokens ? Number((narrowExactMatches / scoredGoldTokens).toFixed(6)) : null,
-    narrow_variant_set_exact_rescues: narrowVariantSetExactRescues,
     narrow_exact_interpretation: 'Set-valued Narrow Exact: a corpus IPA reference matches the primary Narrow form or one of the engine-emitted Narrow variants. Variants are part of the declared engine output set; the gold label is not used to select runtime output. This remains cross-layer agreement unless independent Narrow gold is supplied.',
     narrow_exact_scored_tokens: scoredGoldTokens,
     primary_single_form_exact_matches: primaryExactMatches,
