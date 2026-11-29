@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the pinned SIGMORPHON 2021 Korean test TSV to benchmark-driver JSON.Convert the pinned SIGMORPHON 2021 Korean test TSV to benchmark-driver JSON.
+"""Convert the pinned SIGMORPHON 2021 Korean test TSV to benchmark-driver JSON.
 
 The pinned repository copy of kor_test.tsv contains paired word/IPA rows, even
 though the SIGMORPHON README describes the shared-task test input as word-only.
