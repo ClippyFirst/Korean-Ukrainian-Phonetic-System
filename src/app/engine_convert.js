@@ -42,8 +42,8 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
   if(options.ipaProfile!==undefined&&!useSharedBroadIpaProfile){
     throw new TypeError('unsupported IPA profile: '+String(options.ipaProfile));
   }
-  if(useSharedBroadIpaProfile&&(morphologyMode!=='strict'||options.surfaceMode===true)){
-    throw new TypeError('clippyfirst-korean-broad-v1 requires strict morphology mode and surfaceMode=false');
+  if(useSharedBroadIpaProfile&&(!['strict','soft-fallback'].includes(morphologyMode)||options.surfaceMode===true)){
+    throw new TypeError('clippyfirst-korean-broad-v1 requires Strict or Soft morphology mode and surfaceMode=false');
   }
   if(!skipLexicon&&lexicon.size){
     const mixedKeys=[...lexicon.keys()].filter(key=>/[^가-힣]/u.test(key)).sort((a,b)=>b.length-a.length);
