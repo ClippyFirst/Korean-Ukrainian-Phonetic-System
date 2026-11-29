@@ -203,17 +203,20 @@ test('Soft is opt-in and leaves the strict default unchanged',()=>{
   assert.notEqual(engine.convert('짧은소리의',SOFT).status,engine.convert('짧은소리의',STRICT).status);
 });
 
-test('service exposes the opt-in control only inside research mode and labels its limitation',()=>{
+test('service exposes only the two active research modes and labels Soft fallback coverage',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(html,/id="super-soft-morphology"/u);
-  assert.match(main,/description:'Розкладає склади хангиля на графеми, формує IPA й передає його до українського адаптера\. Контекстні правила не вгадуються; це найширше графемне покриття з найнижчою впевненістю\.'/u);
+  assert.match(html,/id="soft-morphology"/u);
+  assert.match(html,/id="morphology-level"[^>]*max="1"/u);
+  assert.match(main,/mode:'strict'/u);
+  assert.match(main,/mode:'soft'/u);
+  assert.match(main,/100% покриття, а не 100% точність/u);
   assert.match(main,/morphologyDescriptions\[Number\(morphologyLevel\?\.value\)\|\|0\]\?\.mode/u);
   assert.match(main,/super-soft-low-confidence/u);
   assert.match(html,/id="morphology-level-guidance"/u);
   assert.match(main,/покриття складів Hangul/iu);
   assert.match(main,/r\.coverage\.input_covered/u);
-  assert.match(main,/if\(superSoftToggle\)superSoftToggle\.checked=level===2/u);
+  assert.doesNotMatch(html,/super-soft-morphology|Суперм’який/u);
   const methodology=readFileSync(new URL('../system.html',import.meta.url),'utf8');
   assert.match(methodology,/methodology-02a-super-soft/u);
   assert.match(methodology,/11&nbsp;172 сучасні склади хангиля/u);
