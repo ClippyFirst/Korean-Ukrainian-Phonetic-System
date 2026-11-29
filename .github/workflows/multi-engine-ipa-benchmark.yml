@@ -375,8 +375,6 @@ jobs:
           node scripts/benchmark_kozak_kim_browser.mjs \
             --corpus "$RUNNER_TEMP/ko-test.json" \
             --split test \
-            --mode super-soft \
-            --output "$RUNNER_TEMP/kozak-kim-browser-ugtphon-super-soft-report.json"
 
       - name: Run paired standard versus Extended IPA layer benchmark
         run: |
@@ -416,7 +414,7 @@ jobs:
           if expected_tokens == 0:
               raise SystemExit("SIGMORPHON Hangul eligibility filter matched zero rows; inspect the pinned corpus and regex")
           reports = {}
-          for mode in ("strict", "soft", "super-soft"):
+          for mode in ("strict", "soft"):
               path = root / f"kozak-kim-browser-ugtphon{('-' + mode) if mode != 'strict' else ''}-report.json"
               report = json.loads(path.read_text(encoding="utf-8"))
               assert report["morphology_mode"] == mode
@@ -427,9 +425,8 @@ jobs:
               assert report["engine_errors"] == 0
               reports[mode] = report
           assert reports["soft"]["output_available_tokens"] >= reports["strict"]["output_available_tokens"]
-          assert reports["super-soft"]["output_available_tokens"] >= reports["soft"]["output_available_tokens"]
-          assert reports["super-soft"]["output_available_tokens"] == reports["super-soft"]["eligible_tokens"], (
-              "Super-soft must emit a typed candidate for every eligible Hangul occurrence; "
+          assert reports["soft"]["output_available_tokens"] == reports["soft"]["eligible_tokens"], (
+              "Soft must emit a typed nearest-candidate fallback for every eligible Hangul occurrence; "
               "unresolved passthrough is not availability"
           )
           for mode, report in reports.items():
@@ -566,10 +563,10 @@ jobs:
           print("Scored independent candidates:", ", ".join(usable))
           PY
 
-      - name: Run Browser Kozak Kim Strict, Soft and Super-soft on SIGMORPHON lexical gold
+      - name: Run Browser Kozak Kim Strict and Soft on SIGMORPHON lexical gold
         run: |
           set -euo pipefail
-          for mode in strict soft super-soft; do
+          for mode in strict soft; do
             suffix="$mode"
             node scripts/benchmark_kozak_kim_browser.mjs \
               --corpus "$RUNNER_TEMP/sigmorphon-kor-test.json" \
@@ -596,7 +593,7 @@ jobs:
           if expected_tokens == 0:
               raise SystemExit("SIGMORPHON Hangul eligibility filter matched zero rows; inspect the pinned corpus and regex")
           reports = {}
-          for mode in ("strict", "soft", "super-soft"):
+          for mode in ("strict", "soft"):
               path = root / f"kozak-kim-browser-sigmorphon-{mode}-report.json"
               report = json.loads(path.read_text(encoding="utf-8"))
               assert report["benchmark"] == "SIGMORPHON 2021 Korean lexical IPA diagnostic"
@@ -607,9 +604,8 @@ jobs:
               assert report["engine_errors"] == 0, (mode, report["engine_errors"])
               reports[mode] = report
           assert reports["soft"]["output_available_tokens"] >= reports["strict"]["output_available_tokens"]
-          assert reports["super-soft"]["output_available_tokens"] >= reports["soft"]["output_available_tokens"]
-          assert reports["super-soft"]["output_available_tokens"] == reports["super-soft"]["eligible_tokens"], (
-              "Super-soft must emit a typed candidate for every eligible Hangul occurrence; "
+          assert reports["soft"]["output_available_tokens"] == reports["soft"]["eligible_tokens"], (
+              "Soft must emit a typed nearest-candidate fallback for every eligible Hangul occurrence; "
               "unresolved passthrough is not availability"
           )
           for mode, report in reports.items():
@@ -628,7 +624,7 @@ jobs:
               })
           PY
 
-      - name: Run Browser three-mode regression suite
+      - name: Run Browser two-mode regression suite
         run: node --test tests/kozak-kim-ipa-first-benchmark.test.mjs
 
       - name: Run open Korean benchmark matrix (Seoul, K-SPAN, IPA-Dict)
