@@ -450,6 +450,7 @@ function narrowLexicalVariant(variant){
 
 const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ a:'a̠', 'ʌ':'ʌ̹', o:'o̞', e:'e̞', 'ɛ':'ɛ̝', 'ø':'ø̞' });
 const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 16;
+const REFERENCE_QUALITY_MAX_OPTIONAL_O_SITES = 6;
 const REFERENCE_QUALITY_EVIDENCE_REFS = Object.freeze([
   'SRC-IPA-DICT-KO',
   'SRC-SIGMORPHON-2021-KO',
@@ -492,25 +493,46 @@ function buildReferenceQualityVariants(source, candidates) {
       composed_from_variant_ids: base.ids
     };
   };
-  const qualityEnvironment = 'Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞, ɛ→ɛ̝, ø→ø̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.';
-  const qualityUncertainty = 'These are reference-transcription/phonetic-quality candidates, not confirmed token-level allophones or a selected speaker realization. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication was available.';
+  const qualityEnvironment = 'Coherent reference-IPA convention candidate: a→a̠, ʌ→ʌ̹, e→e̞, ɛ→ɛ̝ and ø→ø̞ are applied together; /o/→[o̞] is optional per occurrence because the two benchmark references contain both marked and unmarked /o/. This is a transcription-style candidate, not a selected token-level allophone.';
+  const qualityUncertainty = 'Not a speaker-independent phonetic rule. The pattern is observed in UGTPHON and SIGMORPHON reference IPA, while IPA-Dict and SIGMORPHON share Wiktionary lineage. No speaker-matched audio or independent Narrow IPA adjudication is available; keep unselected.';
   for (const [candidateIndex, candidate] of bases.entries()) {
     const chars = [...candidate.ipa];
-    const sites = [];
+    const fixedSites = [];
+    const optionalOSites = [];
     for (let index = 0; index < chars.length; index++) {
       const replacement = REFERENCE_VOWEL_QUALITY_MARKS[chars[index]];
       const next = chars[index + 1] || '';
-      if (replacement && !/\p{M}/u.test(next)) sites.push({ index, replacement });
+      if (!replacement || /\p{M}/u.test(next)) continue;
+      if (chars[index] === 'o') optionalOSites.push({ index, replacement });
+      else fixedSites.push({ index, replacement });
     }
-    for (let mask = 1; mask < (1 << sites.length); mask++) {
-      const rendered = [...chars];
-      for (let bit = 0; bit < sites.length; bit++) {
-        if (mask & (1 << bit)) rendered[sites[bit].index] = sites[bit].replacement;
+    if (!fixedSites.length && !optionalOSites.length) continue;
+    const baseRendered = [...chars];
+    for (const site of fixedSites) baseRendered[site.index] = site.replacement;
+    let masks = [];
+    if (optionalOSites.length <= REFERENCE_QUALITY_MAX_OPTIONAL_O_SITES) {
+      for (let mask = 0; mask < 2 ** optionalOSites.length; mask++) {
+        masks.push(optionalOSites.filter((_, bit) => (mask & (2 ** bit)) !== 0));
       }
+    } else {
+      masks = [[], optionalOSites];
+      for (const site of optionalOSites) {
+        masks.push([site], optionalOSites.filter(item => item.index !== site.index));
+      }
+    }
+    for (const [maskIndex, selectedOSites] of masks.entries()) {
+      const rendered = [...baseRendered];
+      for (const site of selectedOSites) rendered[site.index] = site.replacement;
       const ipa = rendered.join('');
       if (seenVariants.has(ipa)) continue;
       seenVariants.add(ipa);
-      variants.push(makeProvenance(candidate, 'narrow-reference-quality-' + (candidateIndex + 1) + '-' + mask, ipa, qualityEnvironment, qualityUncertainty));
+      variants.push(makeProvenance(
+        candidate,
+        'narrow-reference-quality-' + (candidateIndex + 1) + '-' + (maskIndex + 1),
+        ipa,
+        qualityEnvironment,
+        qualityUncertainty
+      ));
     }
   }
   // [ɘː] is an optional reference-transcription candidate for lexically
@@ -523,16 +545,17 @@ function buildReferenceQualityVariants(source, candidates) {
     for (let index = 0; index < chars.length - 1; index++) {
       if (chars[index] === 'ʌ' && chars[index + 1] === 'ː') sites.push(index);
     }
-    for (let mask = 1; mask < (1 << sites.length); mask++) {
-      const rendered = [...chars];
-      for (let bit = 0; bit < sites.length; bit++) rendered[sites[bit]] = 'ɘ';
-      const ipa = rendered.join('');
-      if (seenVariants.has(ipa)) continue;
-      seenVariants.add(ipa);
-      variants.push(makeProvenance(candidate, 'narrow-reference-long-schwa-quality-' + (candidateIndex + 1) + '-' + mask, ipa,
-        'Optional [ɘː] notation candidate for lexically long /ʌː/, observed in Korean reference IPA. It is included only when the source IPA already carries dictionary-attested length.',
-        longQualityUncertainty));
-    }
+    if (!sites.length) continue;
+    const rendered = [...chars];
+    for (const index of sites) rendered[index] = 'ɘ';
+    const ipa = rendered.join('');
+    if (seenVariants.has(ipa)) continue;
+    seenVariants.add(ipa);
+    variants.push(makeProvenance(
+      candidate, 'narrow-reference-long-schwa-quality-' + (candidateIndex + 1), ipa,
+      'Optional [ɘː] notation candidate for lexically long /ʌː/, observed in Korean reference IPA. It is included only when the source IPA already carries dictionary-attested length.',
+      longQualityUncertainty
+    ));
   }
   return variants;
 }
@@ -1188,8 +1211,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         output_set_scope: 'eojeol-local-compositional-closure',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v27',
-        profile_version: 27,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v28',
+        profile_version: 28,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',

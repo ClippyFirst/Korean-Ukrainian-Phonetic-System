@@ -18,7 +18,7 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
     assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v27"
-    assert narrow["ipa_profile_version"] == 27
+    assert narrow["ipa_profile_version"] == 28
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -379,7 +379,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
 
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v27"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 27
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 28
 
 
 def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
