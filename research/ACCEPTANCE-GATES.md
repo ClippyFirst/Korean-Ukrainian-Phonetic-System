@@ -2824,14 +2824,14 @@ Interpretation limits:
 
 | Dataset | Scored | Narrow Exact | Narrow CER | Evidence |
 |---|---:|---:|---:|---|
-| UGTPHON | 2,702 | **7.5870%** (205) | **19.2958%** | Run 46271116130, artifact 15313398978 |
-| SIGMORPHON | 998 | **7.1142%** (71) | **20.7400%** | Run 46271116130, artifact 15313398978 |
+| UGTPHON | 2,702 | **7.5870%** (205) | **19.2958%** | Run 46272187711, artifact 15314432896 |
+| SIGMORPHON | 998 | **7.1142%** (71) | **20.7400%** | Run 46272187711, artifact 15314432896 |
 
-- Exact-head Browser G2P [46271116108](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46271116108): PASS, 1,537/1,537.
-- Exact-head System Verify [46271116072](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46271116072): PASS — Python regression/data integrity, clean wheel, Browser regression/build, rights gate and generated pages. NIKL metadata-only inventory skipped by policy.
+- Exact-head Browser G2P [46272187633](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187633): PASS, 1,537/1,537.
+- Exact-head System Verify [46272187620](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187620): PASS — Python regression/data integrity, clean wheel, Browser regression/build, rights gate and generated pages. NIKL metadata-only inventory skipped by policy.
 - Earlier 90.5625% / 70.6413% candidate-set rates and 72.2058% / 51.3026% primary rates used lossy pre-diacritic normalization; they are superseded historical diagnostics and must not be reported as current Narrow Exact.
 - The largest current discrepancies are systematic vowel-quality/diacritic mismatches (`a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, `e/e̞`). Do not promote these from gold-label coincidence. Require independent phonetic evidence with dialect, speaker, context and scope.
 - Neither lexical corpus is independently adjudicated Narrow gold. Narrow Exact/CER are strict cross-layer agreement diagnostics, not acoustic accuracy.
-- The exact-head multi-engine Strict/Soft comparison [46271116081](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46271116081) is queued behind run 46269579361; no new paired Strict/Soft result is accepted until that artifact completes and is inspected.
+- The exact-head multi-engine Strict/Soft comparison [46272187601](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187601) is queued behind run 46269579361; no new paired Strict/Soft result is accepted until that artifact completes and is inspected.
 
 **Status:** set-valued compositional Narrow Exact implementation and CI = DONE_VERIFIED; independent Narrow accuracy = BLOCKED by gold/audio adjudication; paired multi-engine Strict/Soft = TODO / concurrency wait; release readiness = research prototype, not release-ready.
