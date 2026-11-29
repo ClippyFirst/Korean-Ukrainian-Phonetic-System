@@ -656,3 +656,13 @@ test('geminate lateral palatal candidates include ㅟ and ㅡ nuclei', () => {
   assert.ok(candidates.has('kal.lʲɯŋ'));
   assert.ok(candidates.has('kaɭ.ʎɯŋ'));
 });
+
+test('medial ㅆ before ㅣ exposes Chung palatalization without selecting it', () => {
+  const result = extended('아씨');
+  assert.equal(result.layers.narrow.ipa, 'a.s͈i');
+  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'a.ɕ͈i');
+  assert.ok(candidate);
+  assert.equal(candidate.selected, false);
+  assert.equal(candidate.evidence_status, 'source-supported-coronal-palatalization-candidate-only');
+  assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
+});
