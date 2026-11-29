@@ -377,7 +377,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     )
     node = shutil.which("node")
     if not node:
-        raise RuntimeError("Node.js is required for Browser three-mode benchmarks")
+        raise RuntimeError("Node.js is required for Browser Strict/Soft benchmarks")
     for track, label, source in browser_tracks:
         mode_reports = {}
         for mode in BROWSER_MORPHOLOGY_MODES:
