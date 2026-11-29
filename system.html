@@ -63,7 +63,7 @@
     <div class="methodology-toc-heading"><h2 id="methodology-toc-title">Зміст методології</h2><a href="./index.html">← Повернутися до сервісу</a></div>
     <ol>
       <li><a href="#methodology-00a">Нормативна база</a></li><li><a href="#methodology-01">Що це</a></li><li><a href="#methodology-02">Архітектура</a></li>
-      <li><a href="#methodology-02a">Звичайний режим · g2pK</a></li><li><a href="#methodology-02c-kozak-kim">Рушій Козака Кіма · три режими</a></li><li><a href="#methodology-19">Тести й порівняння рушіїв</a></li><li><a href="#methodology-20">Романізація та ханча</a></li><li><a href="#methodology-02b">Романізація</a></li><li><a href="#methodology-03">Приголосні</a></li>
+      <li><a href="#methodology-02a">Звичайний режим · g2pK</a></li><li><a href="#methodology-02c-kozak-kim">Рушій Козака Кіма · Strict / Soft</a></li><li><a href="#methodology-19">Тести й порівняння рушіїв</a></li><li><a href="#methodology-20">Романізація та ханча</a></li><li><a href="#methodology-02b">Романізація</a></li><li><a href="#methodology-03">Приголосні</a></li>
       <li><a href="#methodology-04">Голосні</a></li><li><a href="#methodology-05">Контекстні правила</a></li><li><a href="#methodology-06">Порівняння систем</a></li>
       <li><a href="#methodology-07">Доказовість</a></li><li><a href="#methodology-08">Обмеження</a></li><li><a href="#methodology-09">Складні випадки</a></li>
       <li><a href="#methodology-10">Зв’язний текст</a></li><li><a href="#methodology-11">IPA та українська ціль</a></li><li><a href="#methodology-12">Перевірка правил</a></li>
@@ -110,7 +110,7 @@
   </section>
 
   <section class="doc-section">
-    <div class="doc-content"><h2 id="methodology-02a-super-soft"><span class="heading-index">02A</span> — М’який режим: Strict + найближчий резервний варіант</h2><p>М’який режим спочатку застосовує весь набір правил Strict без послаблення їхніх умов. Лише коли Strict не може визначити вимову, Soft повертає найближчий доступний варіант, позначений як резерв із низькою впевненістю. Ціль — 100% вихідного покриття, а не 100% фонетичної точності.</p><div class="layers">
+    <div class="doc-content"><h2 id="methodology-02a-soft"><span class="heading-index">02A</span> — М’який режим: Strict + найближчий резервний варіант</h2><p>М’який режим спочатку застосовує весь набір правил Strict без послаблення їхніх умов. Лише коли Strict не може визначити вимову, Soft повертає найближчий доступний варіант, позначений як резерв із низькою впевненістю. Ціль — 100% вихідного покриття, а не 100% фонетичної точності.</p><div class="layers">
       <article><b>01</b><strong>Джерельний рівень</strong><span>точний словниковий запис і підтверджені правила мають найвищий пріоритет</span></article>
        <article><b>02</b><strong>Найближчий fallback</strong><span>для невирішеного Strict випадку обирається найближчий доступний варіант; він зберігає статус резерву й не стає підтвердженим фонологічним правилом</span></article>
        <article><b>03</b><strong>Український адаптер</strong><span>кандидат формується лише з IPA через табличний відповідник «IPA → українська графема»; прямого хангиль → українська обходу немає</span></article>
@@ -477,15 +477,15 @@
         <div class="table-row"><b>Нейромережевий висновок</b><span>Не запускався в цьому циклі</span><strong>ПРОПУЩЕНО</strong><span>Не зараховується як перевірений результат.</span></div>
       </div>
       <h3>Три режими на п’яти наборах</h3>
-      <p>Після зміни визначень Strict / Soft / Super-soft виконано 15 браузерних звітів на п’яти діагностичних наборах: <a href="https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42858765799">benchmark run 42858765799</a>. У звітах — нуль помилок рушія. Порівнюємо exact match із поправкою на частку оцінених входжень; це не тотожне простій доступності результату.</p>
+      <p>Історичний трирівневий baseline (до вилучення Super-soft): виконано 15 браузерних звітів на п’яти діагностичних наборах: <a href="https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42858765799">benchmark run 42858765799</a>. У звітах — нуль помилок рушія. Порівнюємо exact match із поправкою на частку оцінених входжень; це не тотожне простій доступності результату.</p>
       <div class="decision-table">
-        <div class="table-row"><b>UGTPHON</b><span>Strict 52,72% · Soft 46,54%</span><strong>Super-soft: 100%</strong><span>Кандидат доступний для всіх входжень; джерельно оцінено 2,03%.</span></div>
-        <div class="table-row"><b>SIGMORPHON</b><span>Strict 35,84% · Soft 33,73%</span><strong>Super-soft: 100%</strong><span>Кандидат доступний для всіх входжень; джерельно оцінено 1,50%.</span></div>
-        <div class="table-row"><b>K-SPAN Modern</b><span>Strict 10,80% · Soft 9,60%</span><strong>Super-soft: 100%</strong><span>Кандидат доступний для всіх входжень; джерельно оцінено 0,40%.</span></div>
-        <div class="table-row"><b>K-SPAN Conservative</b><span>Strict 7,50% · Soft 5,80%</span><strong>Super-soft: 100%</strong><span>Кандидат доступний для всіх входжень; джерельно оцінено 0,30%.</span></div>
-        <div class="table-row"><b>IPA-Dict</b><span>Strict 41,10% · Soft 37,60%</span><strong>Super-soft: 100%</strong><span>Кандидат доступний для всіх входжень; джерельно оцінено 0,40%.</span></div>
+        <div class="table-row"><b>UGTPHON</b><span>Strict 52,72% · Soft 46,54%</span><strong>Legacy Super-soft: 100%</strong><span>Кандидат доступний для всіх входжень; джерельно оцінено 2,03%.</span></div>
+        <div class="table-row"><b>SIGMORPHON</b><span>Strict 35,84% · Soft 33,73%</span><strong>Legacy Super-soft: 100%</strong><span>Кандидат доступний для всіх входжень; джерельно оцінено 1,50%.</span></div>
+        <div class="table-row"><b>K-SPAN Modern</b><span>Strict 10,80% · Soft 9,60%</span><strong>Legacy Super-soft: 100%</strong><span>Кандидат доступний для всіх входжень; джерельно оцінено 0,40%.</span></div>
+        <div class="table-row"><b>K-SPAN Conservative</b><span>Strict 7,50% · Soft 5,80%</span><strong>Legacy Super-soft: 100%</strong><span>Кандидат доступний для всіх входжень; джерельно оцінено 0,30%.</span></div>
+        <div class="table-row"><b>IPA-Dict</b><span>Strict 41,10% · Soft 37,60%</span><strong>Legacy Super-soft: 100%</strong><span>Кандидат доступний для всіх входжень; джерельно оцінено 0,40%.</span></div>
       </div>
-      <p>Strict має найвищий coverage-adjusted exact match на всіх п’яти наборах. У UGTPHON Soft має вищий exact match лише серед оцінених токенів (56,19% проти 52,74%), але нижчий результат після врахування coverage (46,54% проти 52,72%). Super-soft забезпечує 100% наявності кандидата, проте лише 0,30–2,03% токенів мають джерельно оцінений результат; решта — графемно побудовані евристичні кандидати. Це режим повноти виводу, а не доказ точності вимови.</p>
+      <p>Це історичні показники трирівневого контракту, а не результати поточного інтерфейсу. Тодішній Strict мав найвищий coverage-adjusted exact match на всіх п’яти наборах. Тодішній Soft інколи підвищував exact match серед оцінених токенів, але знижував його після врахування coverage. Legacy Super-soft давав 100% наявності кандидата, проте лише 0,30–2,03% токенів мали джерельно оцінений результат. Цей третій режим вилучено; його історичні цифри не можна трактувати як поточний Soft.</p>
       <h3>Порівняння десяти рушіїв</h3>
       <p>Окремий багаторушієвий прогін охоплює шість наборів і десять рушіїв. Результати не дають одного універсального переможця:</p>
       <div class="decision-table">
