@@ -634,7 +634,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           environment: 'onset ㅅ [ɕʰ] before ㅟ/ㅡ; aspiration convention retained' });
       }
       if (palatalizationNuclei.includes(currentSourceParsed?.vowel)
-          && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈')) {
+          && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈')
+          && (currentSourceParsed.vowel !== 'ㅣ' || !boundarySincePrevious)) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
           evidence: 'narrow-coronal-palatalization-candidate',
           environment: 'onset ㅆ [ɕ͈] before ㅟ/ㅡ' });
