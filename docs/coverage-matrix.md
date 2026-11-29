@@ -1036,3 +1036,18 @@ The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The lat
 | Add categorical coda ㄹ→[ʎ] before ㅈ/ㅉ/ㅊ | BLOCKED / evidence-limited | Benchmark cluster lacks direct primary acoustic evidence in this environment |
 | Add productive [ʌ]→[ɘː] | BLOCKED / lexical | Requires lexical dictionary or audio; word-initial position alone is insufficient |
 | v27 System Verify and paired benchmark | TODO | Exact-head CI pending; inspect test logs and artifact before acceptance |
+
+
+### v27 exact-head CI correction and benchmark status — 2026-11-29
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Align Python result profile version, onset ㄴ palatalization scope, and clean-wheel check | DONE_VERIFIED | Corrected: version 27; ㄴ candidate restricted to ㅟ/ㅡ; plain 니 excluded; workflow checks v27 |
+| Python regression and data integrity | DONE_VERIFIED | Exact-head run 46245412395, job successful; pytest completed without failures |
+| Browser regression and build | DONE_VERIFIED | Exact-head run 46245412395, 1,529/1,529 tests; public-page build and generated-page checks passed |
+| Clean wheel installation | DONE_VERIFIED | Exact-head run 46245412395, successful wheel build/install and v27 profile smoke assertions |
+| Source redistribution rights gate | DONE_VERIFIED | Exact-head browser job in 46245412395, successful |
+| Pinned UGTPHON split validation | DONE_VERIFIED | Run 46245412401, 275 rows validated |
+| Native-vs-g2pk paired UGTPHON diagnostic | DONE_VERIFIED | Run 46245412405, 2,702 paired tokens; diagnostic only |
+| v27 comprehensive multi-engine / Extended IPA A-B benchmark | TODO / concurrency wait | Earlier run 46243831604 is still active; exact-head run 46245412394 is pending. Preserve the earlier run; inspect the exact-head artifact before acceptance |
+| Claim v27 Narrow accuracy uplift | BLOCKED pending benchmark and adjudication | Candidate-only additions do not alter primary Narrow output; corpus reference layers are not independent Narrow gold |
