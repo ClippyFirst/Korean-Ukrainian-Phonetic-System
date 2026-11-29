@@ -98,8 +98,8 @@ test('Narrow Exact normalization preserves IPA articulation diacritics ignored b
   }
   assert.equal(normalizeIpaNarrow('t\u0361ɕ'),'tɕ');
   assert.equal(normalizeIpaNarrow('t\u035cɕ'),'tɕ','below tie bar is a segment-joining marker too');
-  assert.equal(normalizeIpaNarrow('kʌn.mul'),'kʌn.mul','Narrow scoring must preserve syllable boundaries');
-  assert.notEqual(normalizeIpaNarrow('kʌn.mul'),normalizeIpaNarrow('kʌnmul'));
+  assert.equal(normalizeIpaNarrow('kʌn.mul'),'kʌnmul','boundary separators are normalized only for segment scoring');
+  assert.equal(normalizeIpaNarrow('aː˥'),'aː˥','length and tone marks remain significant');
   const rows=[{id:'narrow-diacritic-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'a\u031d'}]}];
   const fixtureEngine={convert:()=>({ipa:'a',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
   const broadNormalized=evaluateRows(rows,fixtureEngine,'strict','broad-normalization fixture');
@@ -107,4 +107,11 @@ test('Narrow Exact normalization preserves IPA articulation diacritics ignored b
   assert.equal(broadNormalized.exact_matches,1,'legacy broad normalization remains unchanged');
   assert.equal(narrowExact.exact_matches,0,'Narrow Exact must not erase meaningful IPA diacritics');
   assert.equal(narrowExact.cer_scoring_contract,'set-valued-narrow-cer-v1');
+  const boundaryRows=[{id:'narrow-boundary-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'ab'}]}];
+  const boundaryEngine={convert:()=>({ipa:'a.b',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
+  const boundaryScore=evaluateRows(boundaryRows,boundaryEngine,'strict','boundary fixture',null,{normalizer:normalizeIpaNarrow});
+  assert.equal(boundaryScore.exact_matches,1,'optional boundary separator does not change segment Exact');
+  assert.equal(boundaryScore.records[0].ipa_output_set[0],'a.b','raw Narrow output preserves the syllable boundary');
+  assert.equal(boundaryScore.records[0].ipa_output_set_normalized[0],'ab');
+
 });
