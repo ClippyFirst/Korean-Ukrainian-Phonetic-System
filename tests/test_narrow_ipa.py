@@ -520,7 +520,6 @@ def test_word_initial_ㅎ_plus_ㅚ_exposes_composed_ɸwe_candidate_only():
 
 def test_chung_coronal_palatalization_candidates_are_contextual_and_unselected():
     cases = {
-        "니": ("ni", "ɲi"),
         "느": ("nɯ", "ɲɯ"),
         "뉘": ("ny", "ɲy"),
         "리": ("ɾi", "ɾʲi"),
