@@ -25,16 +25,16 @@ test('ordinary and detailed modes disclose the two actual browser engines', () =
   assert.match(g2pk, /vendored JavaScript port of g2pK/u);
 });
 
-test('methodology documents all three native modes and their real constraints', () => {
-  for (const term of ['Строгий режим','М’який режим','Суперм’який режим','R002','R003','R007','графемно-фонемний резерв','11&nbsp;172','квадратних дужках','Apache-2.0','G2pBrowser','descriptive: false','engine_rules_ctx.js','engine_rules_phrase.js']) {
+test('methodology documents the two active native modes and their real constraints', () => {
+  for (const term of ['Строгий режим','М’який режим','Strict + найближчий резервний варіант','R002','R003','R007','fallback','11&nbsp;172','квадратних дужках','Apache-2.0','G2pBrowser','descriptive: false','engine_rules_ctx.js','engine_rules_phrase.js']) {
     assert.ok(system.includes(term), 'methodology must document ' + term);
   }
-  assert.match(engine, /morphologyMode==='super-soft'/u);
+  assert.match(engine, /super-soft mode has been retired; use soft/u);
   assert.match(soft, /soft never resolves substantive/u);
   assert.match(soft, /belongs to public Soft and remains lower-confidence than Strict/u);
 });
 
-test('methodology reports the current three-mode benchmark, CI evidence, and evidence limits', () => {
+test('methodology labels the old three-mode benchmark as historical and preserves its evidence limits', () => {
   for (const term of [
     '1 438 / 1 438',
     '42885341194','42885341473','42885341205','42885341317','42885341249',
@@ -43,7 +43,7 @@ test('methodology reports the current three-mode benchmark, CI evidence, and evi
     'Strict 52,72%','Soft 46,54%','Strict 35,84%','Soft 33,73%',
     'Strict 10,80%','Soft 9,60%','Strict 7,50%','Soft 5,80%',
     'Strict 41,10%','Soft 37,60%',
-    'Super-soft: 100%',
+    'Legacy Super-soft: 100%',
     '2,03%','1,50%','0,40%','0,30%',
     'не дають одного універсального переможця',
     'не доказ точності вимови',
