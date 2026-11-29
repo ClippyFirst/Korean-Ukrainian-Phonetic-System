@@ -16,7 +16,7 @@ Narrow IPA is a separate transcription-profile dimension. The current Narrow Exa
 
 The Narrow Exact score is set-valued, not a primary-form-only score and not a separate alternative-coverage uplift. Schema 1.3 `layers.narrow.output_set` includes the primary IPA, emitted evidence-tagged Narrow variants and compatible non-overlapping compositions within the same eojeol. Exact matches any member; CER uses the minimum edit distance over the same set. Phonetic diacritics remain significant.
 
-Verified run [46273732586](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732586), artifact `15315326982`:
+Verified run [46274168970](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168970), artifact `15315815455`:
 
 | Dataset | Scored | Narrow Exact | Narrow CER |
 |---|---:|---:|---:|
