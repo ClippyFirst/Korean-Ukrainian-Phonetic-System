@@ -315,7 +315,8 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
     const previousObstruent=Boolean(previousCoda)&&!previousSonorant;
     const previousOpenSyllable=Boolean(prev)&&prev.coda==='';
     const voiced=!graphemeFallbackOn&&(liaisonOnset||previousSonorant||previousOpenSyllable)&&['ㄱ','ㄷ','ㅂ','ㅈ'].includes(onset);
-    const fortis=!graphemeFallbackOn&&!options.surfaceMode&&!liaisonOnset&&previousObstruent&&['ㄱ','ㄷ','ㅂ','ㅅ','ㅈ'].includes(onset);
+    const fallbackSuppressesFollowingFortition=Boolean(prev?.__softOrthographicFallback)&&previousObstruent&&['ㄱ','ㄷ','ㅂ','ㅅ','ㅈ'].includes(onset);
+    const fortis=!graphemeFallbackOn&&!fallbackSuppressesFollowingFortition&&!options.surfaceMode&&!liaisonOnset&&previousObstruent&&['ㄱ','ㄷ','ㅂ','ㅅ','ㅈ'].includes(onset);
     const liquid=!graphemeFallbackOn&&onset==='ㄹ'&&['ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousCoda);
     const traceRules=[...applied];
     if(graphemeFallbackOn)traceRules.push('retired-grapheme-ipa-fallback');
@@ -327,6 +328,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
     if(lexicalLongVowel)traceRules.push('lexical-vowel-length-nikl-dictionary');
     if(palatalYeo)traceRules.push('vowel-yeo-monophthongization-§5-exception-1');
     if(voiced)traceRules.push('contextual-voicing');
+    if(fallbackSuppressesFollowingFortition)traceRules.push('soft-fallback-suppressed-following-fortition');
     if(fortis)traceRules.push('tensification');
     if(liquid&&!traceRules.includes('liquid-assimilation'))traceRules.push('liquid-assimilation');
     u.__effectiveCoda=u.coda;

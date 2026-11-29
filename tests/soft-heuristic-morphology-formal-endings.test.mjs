@@ -60,6 +60,7 @@ describe('soft-heuristic morphology — integrated browser engine', () => {
 
     assert.equal(strict.status, 'unresolved');
     assert.equal(soft.status, 'soft-orthographic-fallback');
+    assert.equal(soft.ipa, 'kɯk̚.ko', 'unresolved R008 must not trigger following-onset fortition');
     assert.ok(soft.ipa, 'Soft should expose the orthographic-phonemic IPA candidate');
     assert.ok(fallback.length > 0, 'expected an explicitly typed fallback trace');
     assert.ok(fallback.every(t => t.phoneticResultType === 'orthographic-phonemic-fallback'));
@@ -74,5 +75,11 @@ describe('soft-heuristic morphology — integrated browser engine', () => {
     assert.equal(strict.ipa, soft.ipa);
     assert.equal(strict.ukrainian||strict.candidate_ukrainian, soft.ukrainian||soft.candidate_ukrainian);
     assert.equal(softTrace(soft).length, 0);
+
+    const strictRieul = engine.convert('읽고', STRICT);
+    const softRieul = engine.convert('읽고', SOFT);
+    assert.equal(strictRieul.ipa, softRieul.ipa);
+    assert.ok(softRieul.ipa.includes('k͈o'), 'exact R016 license must retain its fortis onset');
+    assert.notEqual(softRieul.status, 'soft-orthographic-fallback');
   });
 });
