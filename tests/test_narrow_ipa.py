@@ -536,3 +536,11 @@ def test_chung_coronal_palatalization_candidates_are_contextual_and_unselected()
         assert candidate["selected"] is False
         assert candidate["evidence_status"] == "source-supported-coronal-palatalization-candidate-only"
         assert "ChungI-2007-Ecology-of-PF" in " ".join(candidate["evidence_refs"])
+
+def test_geminate_lateral_palatal_candidates_cover_high_front_rounded_and_high_central_nuclei():
+    result = _ipa("갈릉", "narrow")
+    assert result["ipa"] == "kal.lɯŋ"
+    candidates = {item["ipa"] for item in result["variants"]}
+    assert "kal.ʎɯŋ" in candidates
+    assert "kal.lʲɯŋ" in candidates
+    assert "kaɭ.ʎɯŋ" in candidates
