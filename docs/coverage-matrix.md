@@ -8,7 +8,7 @@
 | Acceptance item | Status | Evidence / remaining gate |
 |---|---|---|
 | Public morphology modes | DONE_VERIFIED | Exactly Strict and Soft; Super-soft rejected by API and absent from UI. Exact-head System Verify [46274827794](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827794) passed Python regression/data integrity, browser regression/build and clean wheel installation. |
-| Strict semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Evidence-backed rules execute only under exact conditions; unresolved spans remain unresolved; reports rule coverage. Multi-engine Strict/Soft benchmark [46274827760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827760) was cancelled by PR concurrency; no full paired corpus matrix is claimed. |
+| Strict semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Evidence-backed rules execute only under exact conditions; unresolved spans remain unresolved; reports rule coverage. Multi-engine Strict/Soft benchmark [46274827760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827760) is pending; no full paired corpus matrix is claimed until its artifact is inspected. |
 | Soft semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Strict-first, preserves Strict-resolved IPA, fills only unresolved spans with typed low-confidence fallback. Browser G2P [46274827776](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827776) passed, including exhaustive 11,172 modern Hangul syllable output coverage. UGTPHON/SIGMORPHON Strict-vs-Soft matrix still needs a completed multi-engine artifact. |
 | Source-scoped sibilant palatalization interactions | DONE_VERIFIED implementation | Chung (2007) supports palatal place before /i, y, ɨ/. Added unselected ㅅ/ㅆ + /j/-glide candidates and post-coda fortis+palatalization composition; regression fixtures include 쇼, 쑈 and 랍시고. Exact/CER evaluate these inside the same output set. |
 | Narrow Exact/CER output-set contract | DONE_VERIFIED | Schema 1.3 `layers.narrow.output_set` contains primary IPA, all emitted evidence-tagged Narrow variants and compatible non-overlapping within-eojeol compositions. Exact accepts any member; CER is minimum edit distance over that same set. No separate alternative-coverage headline. Per-record raw/normalized output set and source provenance are retained. |
@@ -19,7 +19,7 @@
 
 **Important scoring correction:** earlier 90.5625% / 70.6413% set-membership and 72.2058% / 51.3026% single-form figures used a lossy normalizer that erased meaningful phonetic diacritics. They are invalid as current Narrow Exact and remain historical diagnostics only. Do not restore that normalization to improve the score.
 
-The set-valued Exact/CER benchmark is complete for v27. The separate full multi-engine Strict/Soft matrix is not complete: run 46274827760 was cancelled by concurrency. No Soft corpus score is claimed from that run.
+The set-valued Exact/CER benchmark is complete for v27. The separate full multi-engine Strict/Soft matrix remains pending in run 46274827760. No Soft corpus score is claimed before its artifact is inspected.
 
 ---
 
