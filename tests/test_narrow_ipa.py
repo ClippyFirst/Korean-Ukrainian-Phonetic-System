@@ -551,3 +551,31 @@ def test_medial_fortis_sibilant_palatalization_before_i_is_a_chung_candidate():
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-supported-coronal-palatalization-candidate-only"
     assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
+
+
+def test_reference_vowel_quality_convention_candidates_are_emitted_without_selection():
+    cases = {
+        "대": ("tɛ", "tɛ̝"),
+        "범": ("pʌm", "pʌ̹m"),
+        "근데": ("kɯn.de", "kɯn.de̞"),
+        "아니라": ("a.ni.ɾa", "a̠.ni.ɾa̠"),
+        "보안관": ("po.an.ɡwan", "po̞.a̠n.ɡwa̠n"),
+        "외국": ("ø.ɡuk̚", "ø̞.ɡuk̚"),
+    }
+    for word, (primary, expected) in cases.items():
+        result = _ipa(word, "narrow")
+        assert result["ipa"] == primary, word
+        candidate = next(item for item in result["variants"] if item["ipa"] == expected)
+        assert candidate["selected"] is False
+        assert candidate["evidence_status"] == "reference-transcription-convention-candidate-only"
+        assert "SRC-SIGMORPHON-2021-KO" in candidate["evidence_refs"]
+        assert "SRC-UGTPHON-EMNLP-2026" in candidate["evidence_refs"]
+
+
+def test_reference_quality_variants_are_bounded_for_long_vowel_sequences():
+    result = _ipa("아아아아아아아아아아", "narrow")
+    candidates = [
+        item for item in result["variants"]
+        if item.get("evidence_status") == "reference-transcription-convention-candidate-only"
+    ]
+    assert [item["ipa"] for item in candidates] == ["a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠"]

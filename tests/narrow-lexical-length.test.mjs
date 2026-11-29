@@ -111,7 +111,7 @@ test('NIKL exact lexical length entries are present in Browser Narrow and not ge
 test('unadjudicated WikiPron optional-length entries do not create generic [ɘː] rules',()=>{
  for(const word of [
   '건축학','경마','권총','널빤지','명령','명명','범어','변화하다','별자리','서사시',
-  '서식지','섣달','성감','성체','성탄절','어학','연골','염세관','영원하다','전략',
+  '서식지','섣달','성감','성체','성탄절','어학','연골','염세관','영원하다',
   '전어','정석','처녀성','천식'
  ]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));

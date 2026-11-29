@@ -730,3 +730,28 @@ test('Narrow output combinations stay local to each eojeol',()=>{
   assert.ok(result.layers.narrow.output_set.includes(primary+' '+composed));
   assert.ok(!result.layers.narrow.output_set.includes(composed+' '+composed),'cross-eojeol Cartesian products must not be materialized');
 });
+
+
+test('reference vowel-quality convention is part of Narrow Exact and remains unselected', () => {
+  const cases = [
+    ['대','tɛ̝'], ['범','pʌ̹m'], ['근데','kɯn.de̞'],
+    ['아니라','a̠.ni.ɾa̠'], ['보안관','po̞.a̠n.ɡwa̠n'], ['외국','ø̞.ɡuk̚']
+  ];
+  for (const [word, expected] of cases) {
+    const result = extended(word);
+    assert.ok(result.layers.narrow.output_set.includes(expected), word);
+    const candidate = result.layers.narrow.variants.find(item => item.ipa === expected);
+    assert.ok(candidate, word);
+    assert.equal(candidate.evidence_status, 'reference-transcription-convention-candidate-only');
+    assert.equal(candidate.selected, false);
+  }
+});
+
+test('reference vowel-quality conventions use a bounded coherent output, not exponential mark subsets', () => {
+  const result = extended('아아아아아아아아아아');
+  const candidates = result.layers.narrow.variants.filter(
+    item => item.evidence_status === 'reference-transcription-convention-candidate-only'
+  );
+  assert.deepEqual(candidates.map(item => item.ipa), ['a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠']);
+  assert.ok(result.layers.narrow.output_set.length < 8);
+});
