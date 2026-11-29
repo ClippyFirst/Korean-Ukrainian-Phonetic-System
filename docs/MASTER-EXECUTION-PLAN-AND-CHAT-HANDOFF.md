@@ -3266,3 +3266,75 @@ Every benchmark/UI report must keep these quantities distinct: (1) Strict rule c
 - Added a regression test asserting the selector maximum is 1, only Strict/Soft labels exist, and no Super-soft option/toggle is present.
 - Commits on PR #518 branch: `bf06d813` (two-mode descriptions), `b4e34d22` (two-position selector), `f4cc9cb0` (UI regression), `85599557` (coverage helper naming), `b5d45989` (active UI Soft terminology), plus README and handoff updates.
 - Verification is pending, not passed: Browser G2P run 46247077573 is running npm test/build; System Verify 46247077570 is queued; exact-head multi-engine run 46247077610 is queued behind the active multi-engine run 46243831604.
+
+
+## Strict / Soft implementation and benchmark checkpoint — 2026-11-29 10:10 UTC
+
+**Scope:** owner-directed two-mode contract and Narrow v27 benchmark continuation. This checkpoint supersedes the earlier “Two-mode UI migration” ledger above.
+
+**Repository state**
+- Working branch: `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`.
+- Runtime implementation checkpoint: `1edbe2ebc92ea2296dc01078ab7d6c91cef938a4`; current branch/docs head at this checkpoint: `11aebde92728ce005fc21dc9d6c019014bd9913c`.
+- PR #518 remains Draft/Open/Unmerged, stacked on `feat/narrow-postsonorant-h-lenition-v21-verified-2026-11-28`. No merge, rebase, force-push, release or deployment was performed.
+- Concurrent commits on the same PR branch that versioned the set-valued Narrow Exact contract and updated acceptance gates were preserved and reconciled; they were not overwritten.
+
+### Implemented mode contract
+
+- **Strict:** evidence-backed rules only; unresolved spans remain unresolved. The browser result now exposes `rule_coverage`, `output_coverage` (IPA availability), `target_coverage` (Ukrainian mapping), and `fallback_coverage` separately.
+- **Soft:** executes the same Strict checks first, preserves every Strict-resolved IPA result, and applies a typed low-confidence nearest fallback only to unresolved spans. Strict and Soft use the same versioned broad IPA serialization profile. Soft targets 100% IPA output availability; it does not inflate Strict rule coverage or source-resolved accuracy.
+- **Super-soft:** retired. Removed from the research selector and benchmark matrix; public browser conversion API rejects `morphologyMode: "super-soft"`. Active trace statuses were renamed to `soft-*`; the former grapheme-only mode is not an active output path.
+- Research selector has exactly two positions, Strict and Soft. Benchmark script and workflow accept only those two modes and assert that Soft source-resolved scoring coverage is not below Strict and Soft IPA output availability is 100% on the compatible pinned splits.
+
+### Completed two-mode benchmark — run 46249299161
+
+<https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46249299161> completed successfully. The following paired browser-engine results were extracted from its job log. Exact and CER are scored only on source-resolved tokens; fallback outputs are not counted as accuracy.
+
+| UGTPHON test split | Strict | Soft |
+|---|---:|---:|
+| Eligible / source-resolved | 2,703 / 2,702 | 2,703 / 2,702 |
+| Source-resolved coverage | 99.9630% | 99.9630% |
+| IPA output availability | 99.9630% | 100.0000% |
+| Exact, scored-only | 52.7387% | 52.7387% |
+| Coverage-adjusted Exact | 52.7192% | 52.7192% |
+| CER | 9.0130% | 9.0130% |
+| Low-confidence fallback tokens | 0 | 1 |
+
+| SIGMORPHON 2021 test split | Strict | Soft |
+|---|---:|---:|
+| Eligible / source-resolved | 999 / 998 | 999 / 998 |
+| Source-resolved coverage | 99.8999% | 99.8999% |
+| IPA output availability | 99.8999% | 100.0000% |
+| Exact, scored-only | 35.8717% | 35.8717% |
+| Coverage-adjusted Exact | 35.8358% | 35.8358% |
+| CER | 14.4595% | 14.4595% |
+| Low-confidence fallback tokens | 0 | 1 |
+
+**Interpretation:** Soft fills exactly one Strict-unresolved occurrence on each pinned split. It preserves source-resolved coverage, Exact and CER unchanged, while raising IPA output availability to 100%. This verifies the intended Strict-first completeness contract on these two compatible splits. It does not claim 100% pronunciation accuracy.
+
+### Narrow v27 results
+
+Completed paired v27 artifact: run 46243831604; v26 comparator: run 46198600333. Profile metadata is v27.
+
+| Narrow primary single-form result | UGTPHON | SIGMORPHON |
+|---|---:|---:|
+| Primary Exact | 1,951/2,702 · 72.2058% | 512/998 · 51.3026% |
+| Primary CER | 4.5519% | 9.8821% |
+| Tokens with emitted alternatives | 1,426/2,703 · 52.7562% | 540/999 · 54.0541% |
+| Emitted alternative candidates | 2,449 | 987 |
+| Set-valued matches from the v27 candidate-set diagnostic | 2,447/2,702 · 90.5625% | 705/998 · 70.6413% |
+| Additional set-valued matches beyond primary | 496 | 193 |
+
+Compared with v26, primary Exact and primary CER are unchanged. Alternative-token coverage increases by 7.2882 percentage points on UGTPHON and 2.1021 points on SIGMORPHON; the declared set gains five additional matches on UGTPHON and none on SIGMORPHON.
+
+The branch now formalizes **set-valued Narrow Exact/CER** as primary Narrow output plus all context-licensed Narrow variants emitted by the engine. This is a declared-output-set agreement metric, not single-form selection accuracy and not independent audio-backed Narrow accuracy. The exact-head run below must confirm the set-valued report and its CER; do not claim a 95% result or substitute set-valued Exact for primary Exact.
+
+### Verification and current blockers
+
+- Browser G2P run 46250217721: PASS, 1,532/1,532 Node tests; Vite production build succeeded. This run predates the later status-label rename.
+- System Verify run 46249640380: PASS; Python regression/data-integrity suite passed, clean wheel installation passed with v27 profile/candidate checks, browser regression/build passed. Official NIKL source inventory was SKIPPED by metadata-only policy.
+- A later Browser G2P run 46250523809 failed on two stale assertions that still expected the retired `super-soft-*` trace status strings. The implementation now emits `soft-*` statuses and those test assertions were updated on the branch. Do not report the latest status-rename checkpoint as fully verified until the queued current-head System Verify completes.
+- Latest System Verify: run 46250655157 queued at this checkpoint.
+- Exact-head multi-engine / set-valued Narrow benchmark: run 46250523776 in progress at the multi-engine comparison step. It is the run that must validate the set-valued Narrow Exact/CER contract against the current implementation. Earlier run 46249299161 is complete and supplies the two-mode metrics above, but predates the set-valued scoring-contract version change.
+- NIKL official-source inventory remains SKIPPED by configured policy; no source-validation pass is claimed. Independent layer-matched, audio-backed Narrow IPA adjudication and independent Ukrainian target review remain BLOCKED by missing adjudicated evidence.
+
+**Disposition:** the two-mode semantics and strict-first fallback behavior are implemented; paired Strict/Soft results are verified on UGTPHON and SIGMORPHON with 100% Soft IPA output availability and unchanged source-resolved accuracy. The repository remains a research prototype, not release-ready. The exact-head set-valued Narrow benchmark and latest post-status-rename System Verify are the immediate outstanding software gates; independent Narrow gold and Ukrainian target adjudication remain the substantive research blockers.
