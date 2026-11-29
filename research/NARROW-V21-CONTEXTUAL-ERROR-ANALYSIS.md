@@ -53,30 +53,22 @@ Chung (2007), Chapter 2 §4, pp. 27–31, explicitly describes /s, s', n, l, r/ 
 - No productive [ʌ]→[ɘː] rule was added. Length remains lexical and speaker-dependent.
 - Narrow profile metadata is now v27. The source register and sources.csv scope for S057 were expanded. New Python and browser regression cases cover 니/느/뉘, 리/르, 쉬/스 and 쒸.
 
-### Benchmark baseline and interpretation
+### v27 Narrow Exact — verified set-valued score
 
-The v26 paired artifact (run 46198600333, artifact 15285217909) reports the same primary Narrow scores as v21 because v26 added candidates without changing primary selection:
+The v27 paired artifact [run 46273732586](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732586), artifact `15315326982`, uses the schema-1.3 set-valued contract. The primary Narrow form, all emitted evidence-tagged Narrow variants, and compatible non-overlapping within-eojeol compositions are scored together as the one Narrow Exact output set. Narrow CER is the minimum edit distance over the same set.
 
-| Dataset | Exact | Exact rate | CER |
+| Dataset | Scored | Narrow Exact | Narrow CER |
 |---|---:|---:|---:|
-| UGTPHON | 1,951 / 2,702 | 72.21% | 4.55% |
-| SIGMORPHON | 512 / 998 | 51.30% | 9.88% |
+| UGTPHON | 2,702 | 205/2,702 · 7.5870% | 19.2958% |
+| SIGMORPHON | 998 | 71/998 · 7.1142% | 20.7400% |
 
-These are comparisons against the supplied corpus reference strings, which are not independently adjudicated Narrow gold. Candidate-oracle results are not accuracy and must not be presented as such. The v27 contextual additions require a new exact-head paired benchmark before their candidate coverage or regression profile can be reported.
+These are diacritic-preserving Narrow scores. Earlier 72.21% / 51.30% single-form values and 90.56% / 70.64% set-membership values used a lossy normalizer and are invalid as current Narrow Exact. They remain historical diagnostics only; do not restore the feature-collapsing normalizer.
 
-
-## v27 validation correction — 2026-11-29
-
-The first v27 CI run found that the Python result payload still reported profile version 26 although the registry and browser reported 27. It also showed that adding onset ㄴ→[ɲ] before ㅣ violated the existing explicit exclusion of plain 니. The rule is now restricted to onset ㄴ before ㅟ/ㅡ; the separately supported non-word-initial 늬 [ɲi] candidate remains unchanged. The clean-wheel smoke assertion was updated from v25 to v27.
-
-Exact-head System Verify 46245412395 passed: Python regression/data integrity, browser regression/build (1,529/1,529), clean wheel installation, public-page build, generated-page checks and source-rights gate. The paired native-vs-g2pk diagnostic 46245412405 passed (2,702 paired UGTPHON tokens), but this is a Broad/native-vs-g2pk diagnostic, not the Narrow benchmark.
-
-Comprehensive multi-engine run 46243831604 remains in progress on the immediately preceding v27 implementation head; exact-head run 46245412394 is queued behind it. No v27 candidate-coverage or Narrow accuracy claim is accepted until the exact-head benchmark artifact is inspected.
-
+The v27 changes expand the engine-declared set, but the primary metric is already the set-valued Narrow Exact. There is no separate alternative-coverage uplift metric to optimize. The low current Exact scores show that the remaining work is substantive IPA correspondence, not coverage reporting. Corpus labels are not independently adjudicated speaker-/dialect-/style-matched Narrow gold, so this remains cross-layer agreement rather than normative phonetic accuracy.
 
 ## Diacritic-preserving Narrow Exact vowel mismatch review — 2026-11-29
 
-The current set-valued Narrow Exact artifact (run 46272187711) reports 7.5870% UGTPHON Exact / 19.2958% CER and 7.1142% SIGMORPHON Exact / 20.7400% CER. The dominant symbol-level mismatch families include `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝` and `e/e̞`. These are not automatically productive orthography-conditioned allophones.
+The current set-valued Narrow Exact artifact (run 46273732586, artifact 15315326982) reports 7.5870% UGTPHON Exact / 19.2958% CER and 7.1142% SIGMORPHON Exact / 20.7400% CER. The dominant symbol-level mismatch families include `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝` and `e/e̞`. These are not automatically productive orthography-conditioned allophones.
 
 New source review added S062–S065 and evidence E032–E035:
 
