@@ -55,12 +55,12 @@ Chung (2007), Chapter 2 §4, pp. 27–31, explicitly describes /s, s', n, l, r/ 
 
 ### v27 Narrow Exact — verified set-valued score
 
-The v27 paired artifact [run 46274168970](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168970), artifact `15315815455`, uses the schema-1.3 set-valued contract. The primary Narrow form, all emitted evidence-tagged Narrow variants, and compatible non-overlapping within-eojeol compositions are scored together as the one Narrow Exact output set. Narrow CER is the minimum edit distance over the same set.
+The v27 paired artifact [run 46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827808), artifact `15315771923`, uses the schema-1.3 set-valued contract. The primary Narrow form, all emitted evidence-tagged Narrow variants, and compatible non-overlapping within-eojeol compositions are scored together as the one Narrow Exact output set. Narrow CER is the minimum edit distance over the same set.
 
 | Dataset | Scored | Narrow Exact | Narrow CER |
 |---|---:|---:|---:|
-| UGTPHON | 2,702 | 205/2,702 · 7.5870% | 19.2958% |
-| SIGMORPHON | 998 | 71/998 · 7.1142% | 20.7400% |
+| UGTPHON | 2,702 | 206/2,702 · 7.6240% | 19.1652% |
+| SIGMORPHON | 998 | 71/998 · 7.1142% | 20.6253% |
 
 These are diacritic-preserving Narrow scores. Earlier 72.21% / 51.30% single-form values and 90.56% / 70.64% set-membership values used a lossy normalizer and are invalid as current Narrow Exact. They remain historical diagnostics only; do not restore the feature-collapsing normalizer.
 
@@ -68,7 +68,7 @@ The v27 changes expand the engine-declared set, but the primary metric is alread
 
 ## Diacritic-preserving Narrow Exact vowel mismatch review — 2026-11-29
 
-The current set-valued Narrow Exact artifact (run 46274168970, artifact 15315815455) reports 7.5870% UGTPHON Exact / 19.2958% CER and 7.1142% SIGMORPHON Exact / 20.7400% CER. The dominant symbol-level mismatch families include `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝` and `e/e̞`. These are not automatically productive orthography-conditioned allophones.
+The current set-valued Narrow Exact artifact (run 46274827808, artifact 15315771923) reports 7.6240% UGTPHON Exact / 19.1652% CER and 7.1142% SIGMORPHON Exact / 20.6253% CER. The dominant symbol-level mismatch families include `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝` and `e/e̞`. These are not automatically productive orthography-conditioned allophones.
 
 New source review added S062–S065 and evidence E032–E035:
 
@@ -99,3 +99,10 @@ These five substitutions alone account for 5,125 of 5,403 UGTPHON segment substi
 **Source cross-check:** Lee (2025; S063/E033) reports Seoul /o/-raising and overlap with /u/ that varies by word position, morpheme type, age and gender. This does not support a blanket `o → o̞` lowering rule; the direction in the corpus labels is opposite to the reported /o/-raising, and the study does not supply a deterministic per-Hangul narrow-phone mapping. Lee (2023; S062/E032) and Chung (2022; S065/E035) support position-/speaker-sensitive /e/–/ɛ/ variation and contextual allophony, but their surfaced evidence does not adjudicate the exact [e̞]/[ɛ̝] tokens in these corpora. No inspected primary source currently licenses a global `a̠` or `ʌ̹` mapping for the unknown speakers represented here.
 
 **Decision:** no global vowel variants or primary substitutions were added. Do not optimize Narrow Exact by copying corpus diacritics into every context. The next admissible step is token-/environment-level analysis backed by full acoustic tables or licensed audio and speaker/dialect/style metadata. Until then, these are evidence-limited transcription-convention mismatches, not productive orthography-conditioned rules.
+
+
+### v27 sibilant interaction added to Narrow Exact
+
+Chung (2007, ch. 2 §4, pp. 27–31) describes coronal non-stop palatalization before /i, y, ɨ/. The implementation now exposes source-scoped unselected candidates for ㅅ/ㅆ before /j/-initial nuclei and for a post-coda-fortis allophone of ㅅ before /i/ or a /j/-initial nucleus. This composes the already-realized fortis output with palatalization; it does not rewrite the primary IPA. The candidates are part of the same Narrow `output_set` used by Exact/CER.
+
+The regression fixtures cover 쇼 → [ɕʰjo], 쑈 → [ɕ͈jo] and 랍시고 with post-coda fortition plus [ɕ͈i]. On the paired test splits this changed UGTPHON Exact from 205 to 206 (7.6240%) and CER from 19.2958% to 19.1652%; SIGMORPHON Exact remained 71/998 (7.1142%) while CER improved from 20.7400% to 20.6253%. Latest artifact: run 46274827808, artifact 15315771923. No broad generalization or primary-form selection is made.
