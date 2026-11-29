@@ -19,6 +19,12 @@ from korean_ukrainian.phonology import parse_syllables
 from korean_ukrainian.rules import apply_ordered_rules, RuleTrace
 from korean_ukrainian.pipeline import phoneticize_korean
 from korean_ukrainian.pipeline import transliterate_korean
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
 
 
 def test_inventory_is_closed():
@@ -164,3 +170,35 @@ def test_soft_unresolved_morphology_gets_typed_candidate_only_fallback():
     assert target["candidate_orthography"]
     assert target["candidate_status"] == "soft-low-confidence"
     assert target["target_status"] == "provisional"
+
+
+def test_python_soft_fallback_matches_browser_engine_on_same_r008_fixture():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable; cross-runtime parity runs in CI")
+
+    repository_root = Path(__file__).resolve().parents[1]
+    probe = repository_root / "tests" / "soft_fallback_browser_probe.mjs"
+    completed = subprocess.run(
+        [node, str(probe), "긁고"],
+        cwd=repository_root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    browser = json.loads(completed.stdout.strip().splitlines()[-1])
+    python = phoneticize_korean("긁고", morphology_mode="soft")
+    target = transliterate_korean("긁고", morphology_mode="soft")
+
+    assert browser["ipa"] == python["ipa"]["ipa"]
+    assert browser["pronunciation_status"] == python["pronunciation_status"] == "heuristic"
+    assert browser["phonetic_result_type"] == python["ipa"]["phonetic_result_type"]
+    assert browser["status"] == "soft-orthographic-fallback"
+    assert browser["ukrainian"] == ""
+    assert browser["candidate_ukrainian"] == target["candidate_orthography"]
+    assert browser["candidate_status"] == target["candidate_status"] == "soft-low-confidence"
+    assert target["ukrainian_orthography"] is None
+    assert browser["fallback"][0]["source"] == "긁"
+    assert "__rieulGiyeokUnlicensed" in browser["fallback"][0]["unresolvedMorphologyFlags"]
+    assert python["fallback_contexts"][0]["rule_id"] == "R008"
+    assert python["fallback_contexts"][0]["source_span"] == {"start": 0, "end": 1}
