@@ -878,14 +878,16 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
 
     const sourcePoints = [...source];
     const ipaPoints = [...narrowIpa];
+    const isSourceEojeolBoundary = char => /\s/u.test(char) || /\p{P}/u.test(char);
+    const isIpaEojeolBoundary = char => /\s/u.test(char) || (/\p{P}/u.test(char) && char !== '.');
     const sourceEojeolStart = offset => {
       let start = Math.max(0, Math.min(sourcePoints.length, offset));
-      while (start > 0 && !/[\\s\\p{P}]/u.test(sourcePoints[start - 1])) start -= 1;
+      while (start > 0 && !isSourceEojeolBoundary(sourcePoints[start - 1])) start -= 1;
       return start;
     };
     const ipaEojeolStart = offset => {
       let start = Math.max(0, Math.min(ipaPoints.length, offset));
-      while (start > 0 && !/[\\s,!?;:()[\\]{}"'“”‘’—–-]/u.test(ipaPoints[start - 1])) start -= 1;
+      while (start > 0 && !isIpaEojeolBoundary(ipaPoints[start - 1])) start -= 1;
       return start;
     };
     const sitesByEojeol = new Map();
