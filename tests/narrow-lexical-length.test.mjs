@@ -121,6 +121,7 @@ test('unadjudicated WikiPron optional-length entries do not create generic [ɘː
 
 
 test('lexical [ɘː] composes with a reference vowel-quality mark inside Narrow Exact',()=>{
- const result=extended('전략');
+ const broad=engine.convert('전략',{ipaProfile:'clippyfirst-korean-broad-v1'});
+ const result=buildExtendedIpaResult('전략',broad);
  assert.ok(result.layers.narrow.output_set.includes('tɕɘːʎʎja̠k̚'));
 });
