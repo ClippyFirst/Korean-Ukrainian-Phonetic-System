@@ -1146,7 +1146,10 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
     return {
       id: layer + '-variant-' + (index + 1), layer, ipa: String(variant.ipa ?? ''),
       evidence_status: variant.evidence_status || (note.startsWith('Research-only') ? 'research-hypothesis' : 'source-or-rule-derived-variant'),
-      evidence_refs: [...new Set([...(Array.isArray(variant.evidence_refs) ? variant.evidence_refs : note.split(' ').filter(ref => ref.startsWith('http://') || ref.startsWith('https://')), ...(variant.source_url ? [variant.source_url] : [])])],
+      evidence_refs: [...new Set([
+        ...(Array.isArray(variant.evidence_refs) ? variant.evidence_refs : note.split(' ').filter(ref => ref.startsWith('http://') || ref.startsWith('https://'))),
+        ...(variant.source_url ? [variant.source_url] : [])
+      ])],
       environment: variant.environment || note || null,
       uncertainty: variant.uncertainty || 'Speaker-specific realization is not identified by this result.',
       source_span: sourceSpan, selected: variant.selected === true
