@@ -25,6 +25,7 @@ test('Narrow Exact scores the declared primary-plus-variant output set', () => {
     { signature: 'l → ɭ', occurrences: 1 }
   );
   assert.equal(report.narrow_exact_variant_matches_by_environment['same-word coda ㄴ before alveopalatal affricate ㅈ/ㅉ/ㅊ'], 1);
+  assert.equal(Object.hasOwn(report, 'narrow_variant_set_exact_rescues'), false);
   assert.equal(report.by_environment['geminate lateral before high-front vocoid /i,j/'], 1);
   assert.ok(report.by_environment['coda ㄹ before same-word consonant'] >= 1);
   assert.equal(report.by_environment['word-final coda ㄹ'], 1);
