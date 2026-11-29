@@ -3371,3 +3371,14 @@ The branch now formalizes **set-valued Narrow Exact/CER** as primary Narrow outp
 - NIKL official-source inventory remains SKIPPED by configured policy; no source-validation pass is claimed. Independent layer-matched, audio-backed Narrow IPA adjudication and independent Ukrainian target review remain BLOCKED by missing adjudicated evidence.
 
 **Disposition:** the two-mode semantics and strict-first fallback behavior are implemented; paired Strict/Soft results are verified on UGTPHON and SIGMORPHON with 100% Soft IPA output availability and unchanged source-resolved accuracy. The repository remains a research prototype, not release-ready. The exact-head set-valued Narrow benchmark and latest post-status-rename System Verify are the immediate outstanding software gates; independent Narrow gold and Ukrainian target adjudication remain the substantive research blockers.
+
+
+### Post-checkpoint verification refresh — 2026-11-29 10:16 UTC
+
+- Current PR branch head: `11dbe3a446bc1e6dcbdb93a62cf2b0629f191b5d`.
+- Browser G2P run 46251260793: **PASS**, 1,533/1,533 Node tests; Vite production build succeeded.
+- System Verify run 46251260835: **PASS**; Python regression/data-integrity suite, clean wheel installation, browser regression/build and v27 wheel candidate checks succeeded. Official NIKL inventory remains SKIPPED by policy.
+- The paired Strict/Soft benchmark run 46249299161 completed successfully and provides the UGTPHON/SIGMORPHON tables above.
+- The set-valued Narrow Exact/CER run 46250523776 is still **IN_PROGRESS** at the pinned multi-engine comparison step; no set-valued CER artifact is available yet. Its emitted-variant Exact should not be promoted to a final result until the report is uploaded and inspected.
+- A later exact-head dispatch, run 46251260855, is **CANCELLED** with no jobs/artifacts. This was not cancelled by this implementation session. The active run 46250523776 was not cancelled.
+- No new source-code changes were made after the verification checkpoint; the later commits were test/documentation and generated-artifact updates. The current head's Browser G2P and System Verify runs are green.
