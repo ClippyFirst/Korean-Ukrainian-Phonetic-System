@@ -91,16 +91,16 @@ test('NIKL lexical long-vowel readings for 반역자 and 반영하다 compose in
 });
 
 test('NIKL exact lexical length entries are present in Browser Narrow and not generalized',()=>{
- for(const [word,surface,needsReferenceCandidate] of [
-  ['벌이다','버리다',true],['연예인','여녜인',true],['정리하다','정니하다',true],
-  ['대한민국','대한민국',false],['항로','항노',false]
+ for(const [word,surface,needsReferenceCandidate,ukrainian] of [
+  ['벌이다','버리다',true,'поріда'],['연예인','여녜인',true,'йонєін'],['정리하다','정ни하다',true,'чоннігада'],
+  ['대한민국','대한민국',false,'теганмінґук'],['항로','항노',false,'ганно']
  ]){
   const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});
   assert.equal(broad.surfaceHangul,surface,word);
   assert.ok(broad.ipa.includes('ː'),word);
   const ext=buildExtendedIpaResult(word,broad);
   assert.ok(ext.layers.narrow.output_set.some(ipa=>ipa.includes('ː')),word);
-  assert.equal(broad.ukrainian,'',word);
+  assert.equal(broad.ukrainian,ukrainian,word);
   if(needsReferenceCandidate){
    const candidate=ext.layers.narrow.variants.find(v=>v.ipa.includes('ɘː')&&v.evidence_status==='reference-transcription-convention-candidate-only');
    assert.ok(candidate,word);assert.equal(candidate.selected,false);
