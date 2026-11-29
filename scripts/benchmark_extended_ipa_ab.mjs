@@ -576,8 +576,9 @@ function main() {
       };
     }
     const report = {
-      schema_version: 2,
+      schema_version: 3,
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
+      narrow_exact_scoring_contract: 'set-valued-narrow-exact-v1',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
       code_scope: 'Kozak Kim repository only; no second Korean engine',
@@ -587,9 +588,9 @@ function main() {
         'Standard IPA is the current strict broad profile output.',
         'Extended broad wraps that same broad output; equality is expected and asserted, not an independent model gain.',
         'Extended phonemic is a deterministic underlying Hangul inventory. Its agreement with a corpus reference is meaningful only if that reference is phonemic and uses a compatible inventory/segmentation convention.',
-        'Extended narrow is a partial research allophone profile. No independently adjudicated narrow-IPA gold is supplied by these corpora; its score is cross-layer string agreement only and must not be described as narrow IPA accuracy.',
-        'Exact match, CER and coverage are reported separately; no permissive normalization is used for headline metrics.',
-        'Unselected Narrow variant candidates are summarized separately by environment/evidence; candidate coverage is not accuracy and does not change the primary IPA score.',
+        'Extended narrow is a partial research allophone profile whose declared output is the primary Narrow form plus all emitted, context-licensed Narrow variants. Narrow Exact/CER score this output set; they are set-valued agreement measures, not single-speaker realization accuracy. No independently adjudicated narrow-IPA gold is supplied by these corpora, so these remain cross-layer diagnostics.',
+        'Narrow Exact and CER compare the reference against the complete declared Narrow output set; standard, broad and phonemic layers remain single-primary-output scores. No permissive IPA normalization is used for headline metrics.',
+        'Narrow variant provenance and evidence status remain inspectable; the gold reference never selects or rewrites runtime output. The set-valued Exact metric is the primary Narrow Exact score, not a separate alternative-coverage uplift metric.',
         'Narrow error patterns are Unicode-codepoint Levenshtein diagnostics; symbol confusions are not phonological-feature judgments and remain cross-layer when no layer-matched gold exists.',
         'This report does not measure Ukrainian target transcription accuracy.'
       ]
