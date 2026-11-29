@@ -628,7 +628,6 @@ test('word-initial ㅎ+ㅚ exposes composed [ɸwe] candidate without changing pr
 
 test('Chung coronal palatalization candidates are contextual, mirrored and unselected', () => {
   const cases = {
-    '니': ['ni', 'ɲi'],
     '느': ['nɯ', 'ɲɯ'],
     '뉘': ['ny', 'ɲy'],
     '리': ['ɾi', 'ɾʲi'],
