@@ -245,6 +245,8 @@ test('two research modes expose Soft fallback while retiring Super-soft',()=>{
   assert.doesNotMatch(main,/mode:'super-soft'/u);
   assert.match(main,/morphologyLevel\?\.value/u);
   assert.match(main,/Soft output coverage/u);
+  assert.match(main,/точних фонетичних і морфологічних умов/u);
+  assert.match(main,/частку складів, визначених саме правилами Strict/u);
   assert.match(main,/не змінює їхні визначені IPA-результати/u);
   assert.match(main,/100% наявності IPA-виходу/u);
   assert.match(main,/Strict rule coverage/u);
