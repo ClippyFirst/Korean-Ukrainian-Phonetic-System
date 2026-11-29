@@ -68,3 +68,19 @@ test('candidate segment gain detects partial improvements without claiming exact
   assert.equal(exact.best_candidate_segment_distance, 0);
   assert.equal(exact.error_reduction, 2);
 });
+
+
+test('Narrow Exact accepts any emitted Narrow variant as part of the engine output set', () => {
+  const rows = [{
+    id: 'narrow-set-valued-exact', lang: 'ko', split: 'test',
+    tokens: [{ canonical: '팔', phoneme: 'pʰaɭ' }]
+  }];
+  const narrow = scoreLayer(rows, createBrowserKozakKimEngine(), 'narrow', 'fixture');
+  assert.equal(narrow.scored_tokens, 1);
+  assert.equal(narrow.exact_scoring_contract, 'set-valued-narrow-exact-v1');
+  assert.equal(narrow.exact_matches, 1);
+  assert.equal(narrow.primary_single_form_exact_matches, 0);
+  assert.equal(narrow.variant_set_exact_rescues, 1);
+  assert.equal(narrow.records[0].score_variant_source, 'narrow-variant');
+  assert.equal(narrow.records[0].matched_ipa, 'pʰaɭ');
+});
