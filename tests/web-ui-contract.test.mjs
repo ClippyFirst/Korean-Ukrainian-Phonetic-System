@@ -251,7 +251,7 @@ test('two research modes expose Soft fallback while retiring Super-soft',()=>{
   assert.match(main,/100% наявності IPA-виходу/u);
   assert.match(main,/Strict rule coverage/u);
   assert.ok(main.includes('view.layers.narrow.output_set'));
-  assert.match(main,/Narrow Exact оцінює множину/u);
+  assert.match(main,/Narrow Exact оцінює повну множину/u);
 });
 
 
