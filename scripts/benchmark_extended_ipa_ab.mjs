@@ -39,9 +39,6 @@ export function summarize(report) {
     exact_match_rate: report.exact_match_rate,
     coverage_adjusted_exact_match_rate: report.coverage_adjusted_exact_match_rate,
     character_error_rate: report.character_error_rate,
-    primary_single_form_exact_match_rate: report.primary_single_form_exact_matches !== undefined && report.scored_tokens
-      ? Number((report.primary_single_form_exact_matches / report.scored_tokens).toFixed(6)) : null,
-    variant_set_exact_rescues: report.variant_set_exact_rescues ?? 0,
     exact_scoring_contract: report.exact_scoring_contract ?? 'single-primary-output-v1',
     cer_scoring_contract: report.cer_scoring_contract ?? 'single-primary-output-v1',
     ipa_normalization_contract: report.ipa_normalization_contract ?? 'legacy-ipa-normalization-v1',
@@ -186,9 +183,7 @@ export function summarizeCandidateSegmentGain(primaryIpa, candidateIpas, goldVar
 export function summarizeNarrowVariants(rows, engine) {
   let eligibleTokens = 0;
   let scoredGoldTokens = 0;
-  let primaryExactMatches = 0;
   let narrowExactMatches = 0;
-  let narrowVariantSetExactRescues = 0;
   const narrowExactVariantMatchesByEnvironment = {};
   const narrowExactVariantInteractions = new Map();
   const byEnvironment = {};
@@ -215,7 +210,6 @@ export function summarizeNarrowVariants(rows, engine) {
       const primaryExact = goldVariants.includes(primaryNormalized);
       if (goldVariants.length && primaryNormalized) {
         scoredGoldTokens += 1;
-        if (primaryExact) primaryExactMatches += 1;
       }
       // Narrow Exact is evaluated over the declared output set (primary plus
       // evidence-tagged variants). Variants remain typed and inspectable; the
@@ -226,7 +220,6 @@ export function summarizeNarrowVariants(rows, engine) {
       if (primaryNormalized && goldVariants.length && (primaryExact || oracleMatch)) {
         narrowExactMatches += 1;
         if (!primaryExact && oracleMatch) {
-          narrowVariantSetExactRescues += 1;
           // A corpus row may list multiple acceptable gold IPA variants. Count every
           // distinct source-conditioning group that has at least one matching candidate,
           // but count the token only once within each group.
@@ -307,10 +300,8 @@ export function summarizeNarrowVariants(rows, engine) {
     eligible_tokens: eligibleTokens,
     narrow_exact_interpretation: 'Set-valued Narrow Exact: a corpus IPA reference matches the primary Narrow form or one of the engine-emitted Narrow variants. Variants are part of the declared engine output set; the gold label is not used to select runtime output. This remains cross-layer agreement unless independent Narrow gold is supplied.',
     narrow_exact_scored_tokens: scoredGoldTokens,
-    primary_single_form_exact_matches: primaryExactMatches,
     narrow_exact_matches: narrowExactMatches,
     narrow_exact_rate: scoredGoldTokens ? Number((narrowExactMatches / scoredGoldTokens).toFixed(6)) : null,
-    narrow_variant_set_exact_rescues: narrowVariantSetExactRescues,
     narrow_exact_variant_matches_by_environment: Object.fromEntries(Object.entries(narrowExactVariantMatchesByEnvironment).sort(([a],[b]) => a.localeCompare(b))),
     variants_by_source_conditioning: [...narrowVariantsBySourceConditioning.values()]
       .map(item => ({
@@ -556,10 +547,15 @@ function main() {
       const narrowVariants = summarizeNarrowVariants(rows, engine);
       const narrowErrors = summarizeNarrowErrorPatterns(narrow.records);
       if (narrowVariants.narrow_exact_matches !== narrow.exact_matches
-          || narrowVariants.narrow_exact_scored_tokens !== narrow.scored_tokens
-          || narrowVariants.narrow_variant_set_exact_rescues !== narrow.variant_set_exact_rescues) {
+          || narrowVariants.narrow_exact_scored_tokens !== narrow.scored_tokens) {
         throw new Error(name + ': set-valued Narrow Exact summary disagrees with the paired layer scorer');
       }
+      const {
+        narrow_exact_matches: diagnosticExactMatches,
+        narrow_exact_scored_tokens: diagnosticScoredTokens,
+        narrow_exact_rate: diagnosticExactRate,
+        ...narrowVariantDiagnostics
+      } = narrowVariants;
       datasets[name] = {
         occurrence_policy: 'same source rows, token order, eligibility and gold strings across all four passes',
         reference_layer_status: name === 'Seoul Corpus' ? 'phonemic-word-level-reference' : 'reference-layer-not-independently-adjudicated-here',
@@ -574,7 +570,7 @@ function main() {
           narrow: { ...summarize(narrow), profile_id: narrow.ipa_profile, profile_version: narrow.ipa_profile_version }
         },
         standard_vs_extended_broad: compareRows(standard, broad),
-        narrow_variant_diagnostics: narrowVariants,
+        narrow_variant_diagnostics: narrowVariantDiagnostics,
         narrow_error_patterns: narrowErrors,
         records: {
           standard_ipa: standard.records,
