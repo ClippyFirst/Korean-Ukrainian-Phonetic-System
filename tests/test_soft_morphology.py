@@ -147,8 +147,8 @@ def test_pipeline_soft_resolves_licensed_ending_only_as_low_confidence():
 
 
 def test_soft_unresolved_morphology_gets_typed_candidate_only_fallback():
-    strict = phoneticize_korean("읽고", morphology_mode="strict")
-    soft = phoneticize_korean("읽고", morphology_mode="soft")
+    strict = phoneticize_korean("긁고", morphology_mode="strict")
+    soft = phoneticize_korean("긁고", morphology_mode="soft")
 
     assert strict["pronunciation_status"] == "unresolved"
     assert soft["pronunciation_status"] == "heuristic"
@@ -159,7 +159,7 @@ def test_soft_unresolved_morphology_gets_typed_candidate_only_fallback():
     assert soft["ipa_is_diagnostic_only"] is True
     assert soft["extended_ipa"]["target_adapter"]["status"] == "not-run-by-phoneticizer"
 
-    target = transliterate_korean("읽고", morphology_mode="soft")
+    target = transliterate_korean("긁고", morphology_mode="soft")
     assert target["ukrainian_orthography"] is None
     assert target["candidate_orthography"]
     assert target["candidate_status"] == "soft-low-confidence"
