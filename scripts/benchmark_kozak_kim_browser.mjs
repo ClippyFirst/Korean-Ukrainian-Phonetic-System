@@ -283,16 +283,21 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         const predictedRaw = result.ipa;
         const primaryPredicted = normalizeIpa(predictedRaw);
         // A Narrow profile is a set-valued phonetic output: its primary form plus
-        // every explicitly emitted, context-licensed Narrow variant. Exact and CER
+        // every explicitly emitted, evidence-tagged Narrow variant. Exact and CER
         // score that declared output set, never a corpus-selected runtime rewrite.
         const ipaVariantRaws = Array.isArray(result.ipa_variants) ? result.ipa_variants : [];
-        const predictionOptions = [...new Map(
-          [predictedRaw, ...ipaVariantRaws]
-            .filter(value => typeof value === 'string' && value.trim())
-            .map(value => [normalizeIpa(value), value])
-        ).entries()].map(([normalized, raw], index) => ({
-          normalized, raw, source: index === 0 ? 'primary' : 'narrow-variant'
-        }));
+        const predictionOptions = [];
+        const seenPredictionForms = new Set();
+        for (const raw of [predictedRaw, ...ipaVariantRaws]) {
+          if (typeof raw !== 'string' || !raw.trim()) continue;
+          const normalized = normalizeIpa(raw);
+          if (!normalized || seenPredictionForms.has(normalized)) continue;
+          seenPredictionForms.add(normalized);
+          predictionOptions.push({
+            normalized, raw,
+            source: predictionOptions.length === 0 ? 'primary' : 'narrow-variant'
+          });
+        }
         const distances = predictionOptions.flatMap(option => goldVariants.map(gold => ({
           gold, distance: editDistance(option.normalized, gold),
           normalized_predicted: option.normalized,
