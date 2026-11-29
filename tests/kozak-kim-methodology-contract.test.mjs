@@ -26,7 +26,7 @@ test('ordinary and detailed modes disclose the two actual browser engines', () =
 });
 
 test('methodology documents the two active native modes and their real constraints', () => {
-  for (const term of ['Строгий режим','М’який режим','Strict + найближчий резервний варіант','R002','R003','R007','fallback','11&nbsp;172','квадратних дужках','Apache-2.0','G2pBrowser','descriptive: false','engine_rules_ctx.js','engine_rules_phrase.js']) {
+  for (const term of ['Строгий режим','М’який режим','Strict + найближчий резервний варіант','R002','R003','R007','fallback','11&nbsp;172','квадратні дужки','Apache-2.0','G2pBrowser','descriptive: false','engine_rules_ctx.js','engine_rules_phrase.js']) {
     assert.ok(system.includes(term), 'methodology must document ' + term);
   }
   assert.match(engine, /super-soft mode has been retired; use soft/u);
@@ -46,7 +46,7 @@ test('methodology labels the old three-mode benchmark as historical and preserve
     'Legacy Super-soft: 100%',
     '2,03%','1,50%','0,40%','0,30%',
     'не дають одного універсального переможця',
-    'не доказ точності вимови',
+    'не є доказом точності вимови',
     'METHODOLOGY-CLAIMS-AND-EVIDENCE-REGISTER-2026-10-30.md',
     'METHODOLOGY-DEBATE-REVIEW-2026-10-30.md'
   ]) {
