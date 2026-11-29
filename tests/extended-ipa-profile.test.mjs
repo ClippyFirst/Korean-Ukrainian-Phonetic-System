@@ -625,3 +625,25 @@ test('word-initial ㅎ+ㅚ exposes composed [ɸwe] candidate without changing pr
   assert.equal(candidate.evidence_status, 'source-scoped-word-initial-h-oe-interaction-hypothesis-only');
   assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
 });
+
+test('Chung coronal palatalization candidates are contextual, mirrored and unselected', () => {
+  const cases = {
+    '니': ['ni', 'ɲi'],
+    '느': ['nɯ', 'ɲɯ'],
+    '뉘': ['ny', 'ɲy'],
+    '리': ['ɾi', 'ɾʲi'],
+    '르': ['ɾɯ', 'ɾʲɯ'],
+    '쉬': ['sʰy', 'ɕʰy'],
+    '스': ['sʰɯ', 'ɕʰɯ'],
+    '쒸': ['s͈y', 'ɕ͈y']
+  };
+  for (const [word, [primary, alternate]] of Object.entries(cases)) {
+    const result = extended(word);
+    assert.equal(result.layers.narrow.ipa, primary, word);
+    const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === alternate);
+    assert.ok(candidate, word + ' -> ' + alternate);
+    assert.equal(candidate.selected, false);
+    assert.equal(candidate.evidence_status, 'source-supported-coronal-palatalization-candidate-only');
+    assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
+  }
+});
