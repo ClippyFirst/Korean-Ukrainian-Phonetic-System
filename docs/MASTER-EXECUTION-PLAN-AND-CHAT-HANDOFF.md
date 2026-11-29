@@ -3397,3 +3397,62 @@ The branch now formalizes **set-valued Narrow Exact/CER** as primary Narrow outp
 - The set-valued Narrow Exact/CER run 46250523776 is still **IN_PROGRESS** at the pinned multi-engine comparison step; no set-valued CER artifact is available yet. Its emitted-variant Exact should not be promoted to a final result until the report is uploaded and inspected.
 - A later exact-head dispatch, run 46251260855, is **CANCELLED** with no jobs/artifacts. This was not cancelled by this implementation session. The active run 46250523776 was not cancelled.
 - No new source-code changes were made after the verification checkpoint; the later commits were test/documentation and generated-artifact updates. The current head's Browser G2P and System Verify runs are green.
+
+
+## Continuation checkpoint — Narrow Exact v27 and two-mode verification (2026-11-29 15:18 UTC)
+
+**Branch:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`  
+**Current verified head:** `004e41c0cdf2d65e9ee9454a4ee0bf42c99454ae`  
+**PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open/Unmerged, stacked on #517.  
+**Latest exact v27 Narrow benchmark:** [run 46277152223](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277152223), artifact `15316777176`.
+
+### Correct Narrow Exact — variants are part of the one metric
+
+The current scoring contract is `set-valued-narrow-exact-v1` / `set-valued-narrow-cer-v1`, with `narrow-diacritic-preserving-segment-normalization-v1`. The runtime exposes primary Narrow IPA plus every evidence-tagged Narrow variant and every compatible non-overlapping composition inside the same eojeol. Exact checks membership in that engine-declared set; CER is the minimum distance to the same set. Cross-eojeol Cartesian products are excluded. The gold reference does not select or rewrite runtime output.
+
+| Dataset | Scored | Narrow Exact | Narrow CER |
+|---|---:|---:|---:|
+| UGTPHON | 2,702 | **206/2,702 · 7.6240%** | **19.1616%** |
+| SIGMORPHON | 998 | **73/998 · 7.3146%** | **20.5628%** |
+
+Profile: `clippyfirst-korean-narrow-contextual-allophones-v27`, version 27. Both splits have one unresolved token and zero engine errors.
+
+**Scoring correction:** the previously circulated 90.5625% / 70.6413% set-membership figures and earlier single-form comparisons were produced under a lossy normalization that erased meaningful phonetic diacritics. They are archival diagnostics only and are not valid current Narrow Exact. Do not restore that normalization. The current result is cross-layer agreement with lexical IPA references, not independent speaker-/dialect-/style-matched Narrow accuracy.
+
+### Strict / Soft contract and current software verification
+
+- **Strict:** evidence-backed rules only under exact phonological/lexical/morphological conditions; unresolved spans remain unresolved. It reports rule coverage.
+- **Soft:** runs Strict first, preserves Strict-resolved IPA, and fills only Strict-unresolved spans with a nearest low-confidence fallback. It targets 100% IPA output availability, not 100% accuracy.
+- **Super-soft/practical modes:** retired as public morphology modes. Exactly two public modes remain: Strict and Soft.
+- UI coverage fields distinguish Strict rule coverage, Soft IPA output coverage, Ukrainian target mapping coverage and fallback coverage.
+
+System Verify [46277335018](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277335018) on head `004e41c0cdf2d65e9ee9454a4ee0bf42c99454ae`: **PASS** — Python regression/data integrity, clean wheel installation, browser regression/build, source redistribution-rights gate and generated-page verification. Browser suite: **1,542/1,542 passed, 0 failed**. Official NIKL metadata-only inventory: **SKIPPED** by policy, not passed.
+
+The preceding Browser G2P run [46276723594](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46276723594) exposed four test failures. Corrections:
+1. provisional Ukrainian phrase output is a candidate, not an accepted `ukrainian` field; test now checks the candidate field when accepted output is absent;
+2. standalone compatibility-Jamo warnings had changed wording; the stress test now recognizes both explicit forms;
+3. the source register contains 273 rows, not the stale expected 272; both assertions were updated after counting the actual CSV records.
+The next System Verify passed all 1,542 browser tests.
+
+### Current task ledger
+
+| Work item | Status | Evidence / acceptance |
+|---|---|---|
+| Two public modes Strict / Soft; retire Super-soft | DONE_VERIFIED | API/UI contract tests plus current System Verify |
+| Strict-first Soft fallback and separate coverage fields | DONE_VERIFIED implementation; PARTIAL corpus matrix | Current System Verify PASS; full paired Strict/Soft multi-engine artifact still required |
+| Narrow variants integrated into one Narrow Exact/CER output set | DONE_VERIFIED | Exact-head artifact 15316777176 uses the set-valued contracts |
+| UGTPHON/SIGMORPHON v27 Narrow Exact/CER | DONE_VERIFIED | Run 46277152223; values above |
+| Browser/Python regression, clean wheel and generated pages | DONE_VERIFIED | System Verify 46277335018 PASS |
+| Full multi-engine Strict/Soft corpus matrix | PARTIAL | Run 46277152196 had no jobs/artifact at last inspection; acceptance requires completed paired Strict/Soft artifact with exact denominators, coverage, Exact and CER |
+| Independent layer-matched Narrow gold/audio adjudication | BLOCKED | Requires licensed audio or expert-reviewed IPA with speaker, dialect, style and prosodic context |
+| Vowel-quality and length variants | BLOCKED / evidence-limited | Frequent signatures include a→a̠, ʌ→ʌ̹, o→o̞, e→e̞ and duration changes. No blanket substitutions without independently supported phone/environment/scope; corpus labels alone are insufficient |
+| Official NIKL metadata inventory | DEFERRED / SKIPPED by policy | Workflow credential/policy gate; no source-inventory pass claimed |
+
+### Repository/PR reconciliation
+
+- Default branch is `main`; current PR #518 is intentionally stacked on #517, and #517 is stacked on the v20 line. Both remain Draft/Open/Unmerged. Other earlier research PRs remain open and were not blindly merged or closed.
+- PR #518's table was corrected to the inspected artifact: SIGMORPHON is 73/998 (7.3146%), CER 20.5628%; UGTPHON is 206/2,702 (7.6240%), CER 19.1616%.
+- No release, deployment, merge, force-push, or branch deletion was performed.
+- Canonical continuation status is also recorded in `docs/coverage-matrix.md`; this section supersedes older v27 summaries in this handoff where their lossy-normalization metrics conflict.
+
+**Disposition:** software implementation and current regression/build gates are verified. Full multi-engine Strict/Soft reporting and independent Narrow adjudication remain open. The project remains a research prototype, not release-ready.
