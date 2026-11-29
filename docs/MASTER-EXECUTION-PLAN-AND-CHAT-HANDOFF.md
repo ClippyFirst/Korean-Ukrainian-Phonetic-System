@@ -1,6 +1,6 @@
 ## Continuation — 2026-11-29 — Narrow v27 Exact and Strict/Soft
 
-**Current branch/head:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead` / `93cb2e2b524733e1cb8f8132c02b843d9626a134`. **Open PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft, stacked on PR #517. Do not merge this PR independently of its base chain.
+**Current branch/head:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead` / `d30b1e1a0e13c4d6a24aeb91807b30593117fde7`. **Open PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft, stacked on PR #517. Do not merge this PR independently of its base chain.
 
 ### Canonical mode names and semantics
 
@@ -19,7 +19,7 @@ There are exactly two public morphology modes:
 
 ### Verified v27 Narrow Exact/CER
 
-Exact-head run [46273732586](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732586), artifact `15315326982`, profile `clippyfirst-korean-narrow-contextual-allophones-v27`:
+Exact-head run [46274168970](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168970), artifact `15315815455`, profile `clippyfirst-korean-narrow-contextual-allophones-v27`:
 
 | Dataset | Scored | Narrow Exact | Narrow CER |
 |---|---:|---:|---:|
@@ -32,10 +32,10 @@ These are cross-layer agreement diagnostics, not speaker-independent accuracy: n
 
 ### Verification and remaining gates
 
-- Browser G2P [46273732652](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732652): PASS; includes exhaustive Soft IPA output for all 11,172 modern Hangul syllables.
-- Narrow Exact/CER [46273732586](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732586): PASS; paired UGTPHON/SIGMORPHON artifact inspected.
-- System Verify [46273866265](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273866265): PASS — Python regression/data integrity, browser regression/build, clean wheel installation. Official NIKL metadata-only inventory SKIPPED by policy.
-- Full multi-engine Strict/Soft run [46273732553](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732553) was cancelled by PR concurrency; no full corpus Strict/Soft score is claimed. Re-run it on the latest stable branch head.
+- Browser G2P [46274168979](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168979): PASS; includes exhaustive Soft IPA output for all 11,172 modern Hangul syllables.
+- Narrow Exact/CER [46274168970](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168970): PASS; paired UGTPHON/SIGMORPHON artifact inspected.
+- System Verify [46274168978](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168978): PASS — Python regression/data integrity, browser regression/build, clean wheel installation. Official NIKL metadata-only inventory SKIPPED by policy.
+- Full multi-engine Strict/Soft run [46274169150](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274169150) was cancelled by PR concurrency; no full corpus Strict/Soft score is claimed. Re-run it on the latest stable branch head.
 - Independent Narrow gold/audio adjudication remains BLOCKED pending licensed matched audio and expert IPA review.
 - Vowel-quality pairs `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, `e/e̞` remain evidence-limited. Do not add blanket variants from reference-label coincidence.
 - PR #518 remains Draft/Open and stacked on #517. No merge, release or deployment.
