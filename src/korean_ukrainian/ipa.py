@@ -255,7 +255,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "layer":"narrow","syllable_indices":[i],
                     "ipa":render_syllable_sequence(items,alternate),
                     "note":"Chung (2007, Chapter 2 §4, pp. 27–31) describes /n/ as palatal [ɲ] before /i, y, ɨ/. This extends the project candidate to the corresponding Hangul nuclei ㅣ, ㅟ and ㅡ; it remains unselected because the corpus token has no speaker/audio adjudication. "+palatalization_ref,
-                    "vowels":["onset ㄴ [ɲ] before ㅣ/ㅟ/ㅡ"],
+                    "vowels":["onset ㄴ [ɲ] before ㅟ/ㅡ"],
                     "evidence_status":"source-supported-coronal-palatalization-candidate-only",
                     "evidence_refs":[palatalization_ref],
                     "environment":"onset ㄴ before high-front/high-central nucleus ㅣ/ㅟ/ㅡ",
