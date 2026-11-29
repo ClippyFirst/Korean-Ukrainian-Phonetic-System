@@ -517,3 +517,22 @@ def test_word_initial_ㅎ_plus_ㅚ_exposes_composed_ɸwe_candidate_only():
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-scoped-word-initial-h-oe-interaction-hypothesis-only"
     assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
+
+def test_chung_coronal_palatalization_candidates_are_contextual_and_unselected():
+    cases = {
+        "니": ("ni", "ɲi"),
+        "느": ("nɯ", "ɲɯ"),
+        "뉘": ("ny", "ɲy"),
+        "리": ("ɾi", "ɾʲi"),
+        "르": ("ɾɯ", "ɾʲɯ"),
+        "쉬": ("sʰy", "ɕʰy"),
+        "스": ("sʰɯ", "ɕʰɯ"),
+        "쒸": ("s͈y", "ɕ͈y"),
+    }
+    for word, (primary, alternate) in cases.items():
+        result = _ipa(word, "narrow")
+        assert result["ipa"] == primary
+        candidate = next(item for item in result["variants"] if item["ipa"] == alternate)
+        assert candidate["selected"] is False
+        assert candidate["evidence_status"] == "source-supported-coronal-palatalization-candidate-only"
+        assert "ChungI-2007-Ecology-of-PF" in " ".join(candidate["evidence_refs"])
