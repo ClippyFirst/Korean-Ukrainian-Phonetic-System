@@ -64,6 +64,7 @@ export function normalizeIpa(value) {
 export function normalizeIpaNarrow(value) {
   return String(value ?? '').trim().normalize('NFD').replace(/g/gu, 'ɡ')
     .replaceAll(TIE_BAR, '')
+    .replaceAll(TIE_BAR_BELOW, '')
     .normalize('NFC');
 }
 
