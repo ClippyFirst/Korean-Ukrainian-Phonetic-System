@@ -27,8 +27,8 @@ describe('soft-heuristic morphology — integrated browser engine', () => {
     const result = engine.convert('삶이', SOFT);
     const applied = softTrace(result);
     assert.ok(applied.length > 0, 'expected at least one soft trace for 삶이');
-    assert.ok(applied.every(t => t.status === 'super-soft-morphology-heuristic'));
-    assert.equal(result.status, 'super-soft-heuristic-coverage');
+    assert.ok(applied.every(t => t.status === 'soft-morphology-heuristic'));
+    assert.equal(result.status, 'soft-heuristic-coverage');
   });
 
   it('does not create a soft license across whitespace', () => {
