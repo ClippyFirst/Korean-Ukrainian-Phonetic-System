@@ -60,9 +60,8 @@ export function scoreLayer(rows, engine, layer, datasetName) {
       );
       const value = extended.layers[layer].ipa;
       const narrowVariants = layer === 'narrow'
-        ? (Array.isArray(extended.variants) ? extended.variants : [])
-          .filter(variant => variant.layer === 'narrow' && typeof variant.ipa === 'string' && variant.ipa)
-          .map(variant => variant.ipa)
+        ? (Array.isArray(extended.layers?.narrow?.output_set) ? extended.layers.narrow.output_set.slice(1) : [])
+          .filter(ipa => typeof ipa === 'string' && ipa)
         : [];
       return {
         ...base,
@@ -216,8 +215,7 @@ export function summarizeNarrowVariants(rows, engine) {
       // Narrow Exact is evaluated over the declared output set (primary plus
       // evidence-tagged variants). Variants remain typed and inspectable; the
       // benchmark does not choose one from the gold label at runtime.
-      const variants = (Array.isArray(extended.variants) ? extended.variants : [])
-        .filter(variant => variant.layer === 'narrow');
+      const variants = Array.isArray(extended.layers?.narrow?.variants) ? extended.layers.narrow.variants : [];
       const oracleMatches = variants.filter(variant => goldVariants.includes(normalizeIpa(variant.ipa)));
       const oracleMatch = oracleMatches[0];
       if (primaryNormalized && goldVariants.length && (primaryExact || oracleMatch)) {
