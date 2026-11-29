@@ -390,6 +390,9 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     exact_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow'
       ? 'set-valued-narrow-exact-v1'
       : 'single-primary-output-v1',
+    cer_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow'
+      ? 'set-valued-narrow-cer-v1'
+      : 'single-primary-output-v1',
     morphology_mode: morphologyMode,
     split: rows[0]?.split ?? null,
     ...(
