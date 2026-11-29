@@ -256,7 +256,7 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None):
 
 
 
-REFERENCE_VOWEL_QUALITY_MARKS = {"a": "a̠", "ʌ": "ʌ̹", "o": "o̞", "e": "e̞"}
+REFERENCE_VOWEL_QUALITY_MARKS = {"a": "a̠", "ʌ": "ʌ̹", "o": "o̞", "e": "e̞", "ɛ": "ɛ̝", "ø": "ø̞"}
 REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 16
 REFERENCE_QUALITY_EVIDENCE_REFS = (
     "SRC-IPA-DICT-KO",
@@ -304,6 +304,39 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result):
                 "evidence_refs": list(REFERENCE_QUALITY_EVIDENCE_REFS),
                 "environment": "Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.",
                 "uncertainty": "These are reference-transcription/phonetic-quality candidates, not confirmed token-level allophones or a selected speaker realization. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication was available.",
+                "selected": False,
+            })
+    # A separate reference-convention candidate: the SIGMORPHON/IPA-Dict
+    # reference layer sometimes writes lexically long /ʌː/ as [ɘː]. This is
+    # optional notation only, not a selected or universally asserted allophone.
+    long_quality_bases = list(bases)
+    long_quality_bases.extend(
+        variant.get("ipa", "") for variant in variants
+        if variant.get("layer") in (None, "narrow") and variant.get("ipa")
+    )
+    for candidate_index, candidate in enumerate(long_quality_bases, start=1):
+        chars = list(candidate)
+        sites = [
+            index for index in range(len(chars) - 1)
+            if chars[index] == "ʌ" and chars[index + 1] == "ː"
+        ]
+        for mask in range(1, 1 << len(sites)):
+            rendered = list(chars)
+            for bit, index in enumerate(sites):
+                if mask & (1 << bit):
+                    rendered[index] = "ɘ"
+            ipa = "".join(rendered)
+            if ipa in seen_variants:
+                continue
+            seen_variants.add(ipa)
+            variants.append({
+                "layer": "narrow",
+                "syllable_indices": list(range(len(items))),
+                "ipa": ipa,
+                "evidence_status": "reference-transcription-convention-candidate-only",
+                "evidence_refs": list(REFERENCE_QUALITY_EVIDENCE_REFS),
+                "environment": "Optional [ɘː] notation candidate for lexically long /ʌː/, observed in Korean reference IPA. It is included only when the source IPA already carries dictionary-attested length.",
+                "uncertainty": "Reference-transcription candidate only; IPA-Dict and SIGMORPHON share Wiktionary lineage. No speaker-matched audio or independent Narrow IPA adjudication is available; do not select [ɘː] as a universal realization.",
                 "selected": False,
             })
     ipa_result["variants"] = variants

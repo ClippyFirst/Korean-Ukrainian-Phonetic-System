@@ -4,16 +4,33 @@ import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_brow
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 const engine=createBrowserKozakKimEngine();
 test('NIKL lexical length is preserved in Narrow and dictionary alternatives enter Narrow output_set',()=>{
- const words=["가능","감칠맛","강사","강수량","개념","개인","건물","게양","계획","고시원","관목","광고","교구","교도소","교회","내지","고약하다","경찰관","까다롭다","맴돌다","다하다","돌다","대형","말씀하다","매번","매달","냉면","맹렬하다","된소리","낭독","돼지고기"];
+ const words=["가능","감칠맛","강사","강수량","개념","개인","건물","게양","계획","고시원","관목","광고","교구","교도소","교회","내지","고약하다","경찰관","까다롭다","맴돌다","다하다","돌다","대형","말씀하다","매번","매달","냉면","맹렬하다","된소리","낭독","돼지고기"],"강좌","검증","경상북도","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전"]];
  for(const word of words){const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});const ext=buildExtendedIpaResult(word,broad);assert.ok(ext.layers.narrow.ipa.includes('ː'),word);assert.ok(ext.layers.narrow.output_set.some(v=>v.includes('ː')),word);assert.equal(broad.ukrainian,'',word);}
  for(const [word,expected] of [['계획','keː.ɦwek̚'],['교회','kjoː.ɦwe'],['된소리','tweːn.sʰo.ɾi']]){const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));assert.ok(ext.layers.narrow.output_set.includes(expected),word);const v=ext.layers.narrow.variants.find(x=>x.ipa===expected&&x.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');assert.ok(v,word);assert.equal(v.selected,false);assert.equal(v.evidence_status,'dictionary-attested-lexical-pronunciation-variant-only');}
 });
 
 
 test('Narrow output_set includes independently composable reference vowel-quality notation candidates',()=>{
- for(const [word,mark] of [['가능','a̠'],['가볍다','ʌ̹'],['가오','o̞'],['에에','e̞']]){
+ for(const [word,mark] of [['가능','a̠'],['가볍다','ʌ̹'],['가오','o̞'],['에에','e̞'],['대','ɛ̝'],['외국','ø̞']]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
   assert.ok(ext.layers.narrow.output_set.some(ipa=>ipa.includes(mark)),word+': missing '+mark+' candidate');
   assert.ok(ext.layers.narrow.variants.some(v=>v.evidence_status==='reference-transcription-convention-candidate-only'&&v.ipa.includes(mark)),word+': candidate provenance missing');
+ }
+});
+
+
+test('lexically long /ʌː/ admits optional [ɘː] reference notation only inside Narrow output_set',()=>{
+ const ext=buildExtendedIpaResult('건물',engine.convert('건물',{ipaProfile:'clippyfirst-korean-broad-v1'}));
+ assert.ok(ext.layers.narrow.output_set.some(ipa=>ipa.includes('ɘː')));
+ const candidate=ext.layers.narrow.variants.find(v=>v.ipa.includes('ɘː')&&v.evidence_status==='reference-transcription-convention-candidate-only');
+ assert.ok(candidate);assert.equal(candidate.selected,false);
+});
+
+test('homonymous long-vowel readings remain unselected alternatives in Narrow output_set',()=>{
+ for(const [word,expected] of [['깨다','k͈ɛː.da'],['전철','tɕʌːn.tɕʰʌl'],['전사','tɕʌːn.sa']]){
+  const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
+  assert.ok(ext.layers.narrow.output_set.includes(expected),word);
+  const v=ext.layers.narrow.variants.find(x=>x.ipa===expected&&x.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
+  assert.ok(v,word);assert.equal(v.selected,false);
  }
 });

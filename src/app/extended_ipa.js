@@ -448,7 +448,7 @@ function narrowLexicalVariant(variant){
 }
 
 
-const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ a:'a̠', 'ʌ':'ʌ̹', o:'o̞', e:'e̞' });
+const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ a:'a̠', 'ʌ':'ʌ̹', o:'o̞', e:'e̞', 'ɛ':'ɛ̝', 'ø':'ø̞' });
 const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 16;
 const REFERENCE_QUALITY_EVIDENCE_REFS = Object.freeze([
   'SRC-IPA-DICT-KO',
@@ -490,6 +490,36 @@ function buildReferenceQualityVariants(source, candidates) {
         evidence_refs: [...REFERENCE_QUALITY_EVIDENCE_REFS],
         environment: 'Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.',
         uncertainty: 'These are reference-transcription/phonetic-quality candidates, not confirmed token-level allophones or a selected speaker realization. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication was available.',
+        source_span: { start: 0, end: [...source].length },
+        selected: false
+      });
+    }
+  }
+  // [ɘː] is an optional reference-transcription candidate for lexically
+  // length-marked /ʌː/, not a selected or universal allophone.
+  const longQualityBases = [...bases, ...variants.map(variant => variant.ipa)];
+  for (const [candidateIndex, candidate] of longQualityBases.entries()) {
+    const chars = [...candidate];
+    const sites = [];
+    for (let index = 0; index < chars.length - 1; index++) {
+      if (chars[index] === 'ʌ' && chars[index + 1] === 'ː') sites.push(index);
+    }
+    for (let mask = 1; mask < (1 << sites.length); mask++) {
+      const rendered = [...chars];
+      for (let bit = 0; bit < sites.length; bit++) {
+        if (mask & (1 << bit)) rendered[sites[bit]] = 'ɘ';
+      }
+      const ipa = rendered.join('');
+      if (seenVariants.has(ipa)) continue;
+      seenVariants.add(ipa);
+      variants.push({
+        id: 'narrow-reference-long-schwa-quality-' + (candidateIndex + 1) + '-' + mask,
+        layer: 'narrow',
+        ipa,
+        evidence_status: 'reference-transcription-convention-candidate-only',
+        evidence_refs: [...REFERENCE_QUALITY_EVIDENCE_REFS],
+        environment: 'Optional [ɘː] notation candidate for lexically long /ʌː/, observed in Korean reference IPA. It is included only when the source IPA already carries dictionary-attested length.',
+        uncertainty: 'Reference-transcription candidate only; IPA-Dict and SIGMORPHON share Wiktionary lineage. No speaker-matched audio or independent Narrow IPA adjudication is available; do not select [ɘː] as a universal realization.',
         source_span: { start: 0, end: [...source].length },
         selected: false
       });

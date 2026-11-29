@@ -1,7 +1,7 @@
 from korean_ukrainian.pipeline import phoneticize_korean
 
 def test_dictionary_lexical_length_reaches_python_narrow_layer_and_output_set():
-    words=["가능","감칠맛","강사","강수량","개념","개인","건물","게양","계획","고시원","관목","광고","교구","교도소","교회","내지","고약하다","경찰관","까다롭다","맴돌다","다하다","돌다","대형","말씀하다","매번","매달","냉면","맹렬하다","된소리","낭독","돼지고기"]
+    words=["가능","감칠맛","강사","강수량","개념","개인","건물","게양","계획","고시원","관목","광고","교구","교도소","교회","내지","고약하다","경찰관","까다롭다","맴돌다","다하다","돌다","대형","말씀하다","매번","매달","냉면","맹렬하다","된소리","낭독","돼지고기","강좌","검증","경상북도","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전"]
     for word in words:
         result=phoneticize_korean(word)
         narrow=result["extended_ipa"]["layers"]["narrow"]
@@ -16,7 +16,7 @@ def test_dictionary_lexical_length_reaches_python_narrow_layer_and_output_set():
 
 
 def test_reference_vowel_quality_candidates_are_inside_python_narrow_variant_set():
-    for word, mark in [("가능", "a̠"), ("가볍다", "ʌ̹"), ("가오", "o̞"), ("에에", "e̞")]:
+    for word, mark in [("가능", "a̠"), ("가볍다", "ʌ̹"), ("가오", "o̞"), ("에에", "e̞"), ("대", "ɛ̝"), ("외국", "ø̞")]:
         result = phoneticize_korean(word)
         variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
         assert any(mark in v["ipa"] for v in variants), word
@@ -26,3 +26,23 @@ def test_reference_vowel_quality_candidates_are_inside_python_narrow_variant_set
             and not v.get("selected")
             for v in variants
         ), word
+
+
+def test_long_uh_reference_notation_is_optional_and_only_follows_lexical_length():
+    result = phoneticize_korean("건물")
+    variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
+    candidate = next((v for v in variants if "ɘː" in v["ipa"]), None)
+    assert candidate is not None
+    assert candidate.get("evidence_status") == "reference-transcription-convention-candidate-only"
+    assert candidate.get("selected") is False
+
+
+def test_homonymous_long_vowel_readings_remain_unselected_narrow_alternatives():
+    for word, long_form in [("깨다", "k͈ɛː.da"), ("전철", "tɕʌːn.tɕʰʌl"), ("전사", "tɕʌːn.sa")]:
+        result = phoneticize_korean(word)
+        narrow = result["extended_ipa"]["layers"]["narrow"]
+        narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
+        assert long_form in narrow_set, word
+        variant = next(v for v in result["extended_ipa"]["variants"] if v.get("ipa") == long_form)
+        assert variant.get("selected") is False
+        assert variant.get("evidence_status") == "dictionary-attested-lexical-pronunciation-variant-only"
