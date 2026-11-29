@@ -149,6 +149,15 @@ test('Narrow Exact scores compatible combinations of independently licensed vari
 });
 
 
+
+test('Narrow Exact scores a coherent all-occurrences evidence-group profile',()=>{
+  const token='크크크크크크크크퐁퐁이햄';
+  const expected='kxɯkxɯkxɯkxɯkxɯkxɯkxɯkxɯpʰoŋpʰoŋiɦɛm';
+  const report=scoreLayer([{id:'coherent-rule-profile',lang:'ko',split:'test',tokens:[{canonical:token,phoneme:expected}]}],createBrowserKozakKimEngine(),'narrow','coherent profile fixture');
+  assert.equal(report.exact_matches,1);
+  assert.equal(report.records[0].score_variant_source,'narrow-variant');
+});
+
 test('Strict and Soft benchmark reports expose Hangul-unit rule and output coverage',()=>{
   const rows=[{id:'mode-coverage-fixture',lang:'ko',split:'test',tokens:[{canonical:'칡칡이',phoneme:'test'}]}];
   const engine=createBrowserKozakKimEngine();

@@ -725,12 +725,23 @@ test('Narrow output combinations stay local to each eojeol',()=>{
   const result=extended('첫사회생활 첫사회생활');
   const primary='tɕʰʌt̚.s͈a.ɦø.sʰɛŋ.hwal';
   const composed='tɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ';
-  assert.equal(result.layers.narrow.output_set_scope,'eojeol-local-compositional-closure');
+  assert.equal(result.layers.narrow.output_set_scope,'eojeol-local-evidence-group-composition-v1');
   assert.ok(result.layers.narrow.output_set.includes(composed+' '+primary));
   assert.ok(result.layers.narrow.output_set.includes(primary+' '+composed));
   assert.ok(!result.layers.narrow.output_set.includes(composed+' '+composed),'cross-eojeol Cartesian products must not be materialized');
 });
 
+
+
+test('Narrow output set composes coherent evidence groups without exponential site subsets',()=>{
+  const repeated=extended('크크크크크크크크퐁퐁이햄');
+  const coherent='kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.pʰoŋ.pʰoŋ.i.ɦɛm';
+  assert.ok(repeated.layers.narrow.output_set.includes(coherent),'all occurrences of one source-scoped rule must form one coherent profile');
+  assert.ok(repeated.layers.narrow.output_set.length < 500,'the output set must not enumerate every subset of repeated same-rule sites');
+  const long=extended('결혼할지안할지도모르는');
+  assert.ok(long.layers.narrow.output_set.length < 500,'long eojeols must remain bounded when several optional sites co-occur');
+  assert.equal(long.layers.narrow.output_set_scope,'eojeol-local-evidence-group-composition-v1');
+});
 
 test('reference vowel-quality convention is part of Narrow Exact and remains unselected', () => {
   const cases = [
