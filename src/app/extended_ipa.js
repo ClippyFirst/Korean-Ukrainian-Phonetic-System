@@ -1107,9 +1107,9 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
   }
   const referenceQualityVariants = buildReferenceQualityVariants(source, [
     narrowIpa,
-    ...narrowVariants.map(variant => variant.ipa),
-    ...lexicalNarrowVariants.map(variant => variant.ipa),
-    ...(Array.isArray(engineResult.variants) ? engineResult.variants.filter(variant => variant?.layer === 'narrow').map(variant => variant.ipa) : [])
+    ...narrowVariants,
+    ...lexicalNarrowVariants,
+    ...(Array.isArray(engineResult.variants) ? engineResult.variants.filter(variant => variant?.layer === 'narrow') : [])
   ]);
   const declaredVariants = (Array.isArray(engineResult.variants) ? engineResult.variants : []).map((variant, index) => {
     // Generic browser variant indices are local to a token; only map them directly when the whole source is one Hangul eojeol.
