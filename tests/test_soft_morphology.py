@@ -18,6 +18,7 @@ from korean_ukrainian.soft_morphology import (
 from korean_ukrainian.phonology import parse_syllables
 from korean_ukrainian.rules import apply_ordered_rules, RuleTrace
 from korean_ukrainian.pipeline import phoneticize_korean
+from korean_ukrainian.pipeline import transliterate_korean
 
 
 def test_inventory_is_closed():
@@ -143,3 +144,23 @@ def test_pipeline_soft_resolves_licensed_ending_only_as_low_confidence():
         for trace in soft["rules"]
     )
     assert soft["extended_ipa"]["target_adapter"]["status"] == "not-run-by-phoneticizer"
+
+
+def test_soft_unresolved_morphology_gets_typed_candidate_only_fallback():
+    strict = phoneticize_korean("읽고", morphology_mode="strict")
+    soft = phoneticize_korean("읽고", morphology_mode="soft")
+
+    assert strict["pronunciation_status"] == "unresolved"
+    assert soft["pronunciation_status"] == "heuristic"
+    assert soft["ipa"]["ipa"] == strict["ipa"]["ipa"]
+    assert soft["ipa"]["phonetic_result_type"] == "mixed-surface-ipa-and-orthographic-fallback"
+    assert soft["ipa"]["confidence"] == "low"
+    assert soft["ipa"]["fallback_contexts"][0]["rule_id"] == "R008"
+    assert soft["ipa_is_diagnostic_only"] is True
+    assert soft["extended_ipa"]["target_adapter"]["status"] == "not-run-by-phoneticizer"
+
+    target = transliterate_korean("읽고", morphology_mode="soft")
+    assert target["ukrainian_orthography"] is None
+    assert target["candidate_orthography"]
+    assert target["candidate_status"] == "soft-low-confidence"
+    assert target["target_status"] == "provisional"
