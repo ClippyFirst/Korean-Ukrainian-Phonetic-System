@@ -77,8 +77,10 @@ function attachCoverage(source,result){
     input_covered:covered.length,
     input_uncovered:hangul.length-covered.length,
     input_coverage:ratio(covered.length,hangul.length),
-    output_covered:covered.length,
-    output_coverage:ratio(covered.length,hangul.length),
+    output_covered:ipaCovered,
+    output_coverage:ratio(ipaCovered,hangul.length),
+    target_covered:covered.length,
+    target_coverage:ratio(covered.length,hangul.length),
     ipa_covered:ipaCovered,
     ipa_coverage:ratio(ipaCovered,hangul.length),
     rule_covered:ruleCovered,
@@ -101,6 +103,8 @@ function attachCoverage(source,result){
     verified_pronunciation_units:null,
     verified_pronunciation_rate:null,
     pronunciation_verification_status:'not_independently_adjudicated',
+    ipa_complete:ipaCovered===hangul.length&&traced.length===sourceUnits.length,
+    target_complete:covered.length===hangul.length&&traced.length===sourceUnits.length,
     complete:covered.length===hangul.length&&traced.length===sourceUnits.length
   };
   return result;
