@@ -95,8 +95,8 @@ test('Narrow Exact normalization preserves IPA articulation diacritics ignored b
   for(const mark of ['\u031d','\u0339','\u031e','\u0320']){
     assert.equal(normalizeIpaNarrow('a'+mark),'a'+mark);
   }
-  assert.equal(normalizeIpaNarrow('t\\u0361ɕ'),'tɕ');
-  const rows=[{id:'narrow-diacritic-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'a\\u031d'}]}];
+  assert.equal(normalizeIpaNarrow('t\u0361ɕ'),'tɕ');
+  const rows=[{id:'narrow-diacritic-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'a\u031d'}]}];
   const fixtureEngine={convert:()=>({ipa:'a',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
   const broadNormalized=evaluateRows(rows,fixtureEngine,'strict','broad-normalization fixture');
   const narrowExact=evaluateRows(rows,fixtureEngine,'strict','narrow-normalization fixture',null,{normalizer:normalizeIpaNarrow});
