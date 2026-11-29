@@ -4,6 +4,9 @@
 
  > **Historical browser mode semantics (merged PR #466; superseded 2026-11-29):** the three-tier design below records the earlier Strict/Soft/Super-soft implementation. Its scores and coverage contracts are retained only as historical evidence; the current public API rejects Super-soft and Soft now means Strict-preserving fallback.
 
+
+> **Current Narrow scoring contract (schema 1.3):** Narrow Exact and CER both score the engine-declared `layers.narrow.output_set` (primary IPA plus every emitted, evidence-tagged Narrow variant). Exact matches any member; CER takes the minimum distance over that same set. This is the main Narrow Exact score, not a separate alternative-coverage uplift. UGTPHON/SIGMORPHON are not independently adjudicated Narrow gold, so the result is cross-layer agreement, not speaker-independent accuracy. Preliminary v27 set-membership counts: UGTPHON **2,447/2,702 (90.5625%)**; SIGMORPHON **705/998 (70.6413%)**. A fresh exact-head report is required before acceptance.
+
 ## Historical benchmark baseline — PR #465 (2026-11-10)
 
 **Default branch:** `main`. **Merged PR:** [#465](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/465). **Merge commit:** `e8ebed5b9ccb67255209ccb20efa45ae0236bcbe`. **PR head tested:** `18bafbe9d998f7fe818c9b65ec84d3b5098d6dfa`.
@@ -14,7 +17,7 @@ The five-dataset benchmark implementation is integrated. Exact-head CI passed on
 - Fifteen **historical pre-refactor** Browser Strict/Soft/Super-soft reports across five datasets.
 - K-SPAN retains all 63,836 rows and has zero unmatched WordNums; its 22,843 key/WorldBet differences remain **WARN** (Modern 13,078; Conservative 9,765).
 - Browser engine errors: zero. One external `g2p-ko` error on IPA-Dict is recorded (999/1,000 scored).
-- The historical Super-soft profile had 100% candidate availability on five Browser-tested tracks; this does not measure the new grapheme-only Super-soft profile.
+- Legacy Super-soft reported 100% candidate availability on five Browser-tested tracks. That is archival evidence only; Super-soft is retired and there is no current third-mode equivalent.
 - Aggregate artifact [13766007256](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42810042908) was inspected: exactly the aggregate JSON and source SHA-256 file; no token-level examples or IPA labels. Schema validation passed in the summary-builder step.
 - Optional ByT5/CharsiuG2P inference was **SKIPPED**, not passed. Legacy artifacts remain until expiry/manual cleanup; see [artifact policy](docs/BENCHMARK-ARTIFACT-POLICY.md).
 
@@ -376,7 +379,7 @@ The reconstructed 236-row cohort is **not 236 independently confirmed phonologic
 
 Thus, **15/236 have exact standard-form runtime dispositions**. The 181 are handled as bounded profile decisions/non-promotions, not as a set of new production rules. The remaining 40 have accepted source-based engine-policy dispositions without audio (including conditional phrase-mode behavior where word boundaries are explicit), while **40/40 speaker-specific narrow IPA annotations remain optional and out of scope**. PR [#461](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/461) integrates all 17 adjudication families / 40 occurrence IDs into the browser and Python runtime metadata registry; the two normalized `ㅠ` emoticon rows remain non-matched until raw-span offsets are revalidated. The original 236/239 cohort membership is reconstructed, not proven from the original selector/member list. The 2026-11-07 source-only matrix crosswalks 17 spellings to all 40 residual occurrences. NIKL Rule 5 liaison provenance is retained through the IPA adapter: `삶의` has source-supported [살믜]/[살메] variants and `협의` has [혀븨]/[혀비]; ordinary consonant-onset `ㅢ` remains distinct. These are standard/source-backed policy variants, not speaker-specific IPA gold. See the [236-case integration record](docs/KOZAK-KIM-236-ENGINE-INTEGRATION-2026-11-06.md), [40-case policy record](docs/KOZAK-KIM-40-NO-AUDIO-ADJUDICATION-2026-11-06.md), [40-case source-only matrix](docs/KOZAK-KIM-40-SOURCE-ONLY-ADJUDICATION-2026-11-07.md), and machine-readable registers.
 
-### Kozak Kim: three modes, three separate benchmark tracks
+### Historical Kozak Kim three-mode benchmark contract — superseded 2026-11-29
 
 Kozak Kim is one deterministic engine with three operating policies—not three independent engines. They must be reported separately:
 
