@@ -110,7 +110,7 @@ test('master passage is passed through the browser engine and emits a reproducib
   const strictVisible=wholeStrict.ukrainian||wholeStrict.candidate_ukrainian||'';
   const softVisible=wholeSoft.ukrainian||wholeSoft.candidate_ukrainian||'';
   assert.match(strictVisible, /⟦[^⟧]+⟧/u, 'strict mode must visibly mark unresolved source characters in the full passage rather than silently dropping them');
-  assert.match(softVisible, /⟦[^⟧]+⟧/u, 'unsupported source notation must remain visible in Soft-mode full text too');
+  assert.doesNotMatch(softVisible, /⟦/u, 'Soft must provide an IPA/target fallback instead of leaving unresolved placeholders');
   assert.equal(report.wholeTextStrict.actionableIssueSamples.length, 13, 'strict whole-text output must retain the 13 explicitly registered morphology/structure diagnostics, in addition to standalone-Jamo warnings');
   assert.equal(report.wholeTextSoft.actionableIssueSamples.length, 0, 'all Soft whole-text issues beyond explicitly expected standalone-jamo warnings must be reviewed');
 });
