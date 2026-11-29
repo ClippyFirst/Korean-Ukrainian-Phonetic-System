@@ -63,9 +63,13 @@ export function normalizeIpa(value) {
  * Only tie-bar markers are normalized away; syllable boundaries and diacritics remain.
  */
 export function normalizeIpaNarrow(value) {
-  return String(value ?? '').trim().normalize('NFD').replace(/g/gu, 'ɡ')
+  const normalized = String(value ?? '').trim().normalize('NFD').replace(/g/gu, 'ɡ')
     .replaceAll(TIE_BAR, '')
-    .replaceAll(TIE_BAR_BELOW, '')
+    .replaceAll(TIE_BAR_BELOW, '');
+  // Dots and whitespace are boundary separators, not phonetic segments.
+  // Raw IPA output sets retain them; Exact/CER compare the segment string.
+  return [...normalized].filter(char => !/\\s/u.test(char) && char !== '.')
+    .join('')
     .normalize('NFC');
 }
 
