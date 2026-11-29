@@ -675,6 +675,9 @@ test('Narrow layer owns an explicit set-valued output including every emitted Na
   assert.deepEqual(narrow.variants, result.variants.filter(item => item.layer === 'narrow'));
   for (const variant of narrow.variants) assert.ok(narrow.output_set.includes(variant.ipa));
   assert.deepEqual(validateExtendedIpaResult(result), []);
+  const invalidScope = structuredClone(result);
+  invalidScope.layers.narrow.output_set_scope = 'global-cartesian';
+  assert.ok(validateExtendedIpaResult(invalidScope).some(error => error.includes('output_set_scope')));
   const invalid = structuredClone(result);
   invalid.layers.narrow.output_set = [invalid.layers.narrow.ipa];
   assert.ok(validateExtendedIpaResult(invalid).some(error => error.includes('represented in output_set')));
