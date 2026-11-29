@@ -80,3 +80,22 @@ New source review added S062–S065 and evidence E032–E035:
 **Implementation decision:** no global vowel diacritic substitutions were added. The reviewed studies establish variation and conditioning, but the available abstract-level evidence does not provide a deterministic mapping from Hangul position to the exact reference symbols. The UGTPHON/SIGMORPHON IPA labels are not speaker-/dialect-/style-adjudicated Narrow gold. Adding `a̠`, `ʌ̹`, `o̞`, `ɛ̝` or `e̞` everywhere would overfit corpus conventions and conflate sociophonetic variation with phonological rules.
 
 **Acceptance blocker:** to promote a vowel rule, obtain full-text primary acoustic evidence with exact segmental context and speaker metadata, or licensed matched audio with independently adjudicated IPA. Keep the current alternatives source-scoped, unselected and inside the compositional Narrow Exact output set only when independently licensed.
+
+
+### Segment-level mismatch audit on the verified v27 artifact
+
+The artifact's segment-token alignment (schema 2; affricates tokenized as units and modifiers attached to their segments) shows that the dominant Exact disagreements are vowel-quality diacritics, not missing consonant-rule coverage:
+
+| Segment substitution | UGTPHON occurrences | SIGMORPHON occurrences |
+|---|---:|---:|
+| `a → a̠` | 2,060 | 771 |
+| `ʌ → ʌ̹` | 1,267 | 364 |
+| `o → o̞` | 897 | 291 |
+| `ɛ → ɛ̝` | 465 | — |
+| `e → e̞` | 436 | 110 |
+
+These five substitutions alone account for 5,125 of 5,403 UGTPHON segment substitutions and 1,536 of 1,842 SIGMORPHON substitutions. Counts are occurrence-weighted and represent alignment differences against the supplied reference IPA, not independently validated production errors.
+
+**Source cross-check:** Lee (2025; S063/E033) reports Seoul /o/-raising and overlap with /u/ that varies by word position, morpheme type, age and gender. This does not support a blanket `o → o̞` lowering rule; the direction in the corpus labels is opposite to the reported /o/-raising, and the study does not supply a deterministic per-Hangul narrow-phone mapping. Lee (2023; S062/E032) and Chung (2022; S065/E035) support position-/speaker-sensitive /e/–/ɛ/ variation and contextual allophony, but their surfaced evidence does not adjudicate the exact [e̞]/[ɛ̝] tokens in these corpora. No inspected primary source currently licenses a global `a̠` or `ʌ̹` mapping for the unknown speakers represented here.
+
+**Decision:** no global vowel variants or primary substitutions were added. Do not optimize Narrow Exact by copying corpus diacritics into every context. The next admissible step is token-/environment-level analysis backed by full acoustic tables or licensed audio and speaker/dialect/style metadata. Until then, these are evidence-limited transcription-convention mismatches, not productive orthography-conditioned rules.
