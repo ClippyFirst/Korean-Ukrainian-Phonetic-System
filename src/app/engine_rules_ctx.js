@@ -111,14 +111,6 @@ export function applyContextualRules(units,sourceText='',{ morphologyMode = 'str
     }
 
     if(a.coda&&b.onset==='ㅇ'&&!a.__palatalizationUnlicensed){
-      if(softOn&&isSoftFormalPair(a,b)){
-        if(trySoftFormal(a,b,rules,nextRules,{COMPLEX,FINAL_REPRESENTATIVE})){
-          continue;
-        }
-      }
-      if(practicalOn&&tryPracticalHeuristic(a,b,rules,nextRules,{COMPLEX,FINAL_REPRESENTATIVE})){
-        continue;
-      }
       if(['ㅎ','ㄶ','ㅀ'].includes(a.coda)){
         let wordStart=i;
         while(wordStart>0&&units[wordStart-1].type==='hangul')wordStart--;
@@ -131,6 +123,8 @@ export function applyContextualRules(units,sourceText='',{ morphologyMode = 'str
           a.coda=a.coda==='ㅎ'?'':a.coda==='ㄶ'?'ㄴ':'ㄹ';
           rules.push('h-deletion-§12(4)-exact-form');
         }else{
+          if(softOn&&trySoftFormal(a,b,rules,nextRules,{COMPLEX,FINAL_REPRESENTATIVE}))continue;
+          if(practicalOn&&tryPracticalHeuristic(a,b,rules,nextRules,{COMPLEX,FINAL_REPRESENTATIVE}))continue;
           a.__hDeletionUnlicensed='left';
           b.__hDeletionUnlicensed='right';
           rules.push('h-deletion-requires-morphology');
@@ -155,6 +149,8 @@ export function applyContextualRules(units,sourceText='',{ morphologyMode = 'str
           rules.push('complex-coda-substantive-liaison-§15-exact-form');
           nextRules.push('complex-coda-substantive-liaison-§15-exact-form');
         }else{
+          if(softOn&&trySoftFormal(a,b,rules,nextRules,{COMPLEX,FINAL_REPRESENTATIVE}))continue;
+          if(practicalOn&&tryPracticalHeuristic(a,b,rules,nextRules,{COMPLEX,FINAL_REPRESENTATIVE}))continue;
           a.__complexLiaisonUnlicensed='left';
           b.__complexLiaisonUnlicensed='right';
           rules.push('complex-coda-liaison-requires-morphology');
@@ -176,6 +172,8 @@ export function applyContextualRules(units,sourceText='',{ morphologyMode = 'str
           rules.push('substantive-liaison-§15-exact-form');
           nextRules.push('substantive-liaison-§15-exact-form');
         }else{
+          if(softOn&&trySoftFormal(a,b,rules,nextRules,{COMPLEX,FINAL_REPRESENTATIVE}))continue;
+          if(practicalOn&&tryPracticalHeuristic(a,b,rules,nextRules,{COMPLEX,FINAL_REPRESENTATIVE}))continue;
           a.__substantiveLiaisonUnlicensed='left';
           b.__substantiveLiaisonUnlicensed='right';
           rules.push('substantive-morpheme-liaison-requires-morphology');
