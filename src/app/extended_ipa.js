@@ -435,8 +435,8 @@ export function validateExtendedIpaResult(result) {
   if (!Array.isArray(result.layers?.narrow?.output_set) || !Array.isArray(result.layers?.narrow?.variants)) {
     errors.push('Narrow layer must expose its set-valued output_set and variant provenance');
   } else {
-    if (result.layers.narrow.output_set_scope !== 'eojeol-local-compositional-closure') {
-      errors.push('Narrow output_set_scope must declare eojeol-local compositional closure');
+    if (result.layers.narrow.output_set_scope !== 'eojeol-local-evidence-group-composition-v1') {
+      errors.push('Narrow output_set_scope must declare evidence-group composition');
     }
     const outputSet = result.layers.narrow.output_set;
     const primary = result.layers.narrow.ipa;
@@ -1242,8 +1242,14 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         evidence_status: [...new Set(componentVariants.map(item => item.evidence_status))].join(';'),
         evidence_refs: refs,
         environment: componentVariants.map(item => item.environment).join(' + '),
-        uncertainty: 'Composed unselected candidate from ' + componentVariants.length
-          + ' independently scoped Narrow variants; every component remains provisional and requires speaker/audio adjudication.',
+        composition_kind: new Set(selected.map(item => evidenceGroupKey(item))).size === 1
+          ? 'coherent-evidence-group-profile'
+          : 'pairwise-evidence-group-composition',
+        composition_site_count: selected.length,
+        uncertainty: new Set(selected.map(item => evidenceGroupKey(item))).size === 1
+          ? 'Coherent same-evidence-group profile across repeated conditioned sites; every component remains provisional and requires speaker/audio adjudication.'
+          : 'Pairwise composition across ' + new Set(selected.map(item => evidenceGroupKey(item))).size
+            + ' distinct evidence groups; higher-order combinations require an explicit interaction candidate and every component remains provisional.',
         source_span: spans.length ? {
           start: Math.min(...spans.map(span => span.start)),
           end: Math.max(...spans.map(span => span.end))
@@ -1251,6 +1257,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         source_conditioning: null,
         component_variant_ids: componentVariants.map(item => item.id),
         component_evidence_statuses: componentVariants.map(item => item.evidence_status),
+        composition_evidence_groups: [...new Set(selected.map(item => item.site.evidence || item.variant.evidence_status || 'unspecified-evidence'))],
         component_source_conditioning: componentVariants.map(item => item.source_conditioning ?? null),
         selected: false
       });
@@ -1279,21 +1286,50 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       if (!sitesByEojeol.has(groupKey)) sitesByEojeol.set(groupKey, []);
       sitesByEojeol.get(groupKey).push(candidate);
     }
-    const enumerateCompatibleCombinations = (sites, startIndex, selected, lastEnd) => {
-      for (let index = startIndex; index < sites.length; index += 1) {
-        const candidate = sites[index];
-        if (candidate.start < lastEnd) continue;
-        selected.push(candidate);
-        emitComposition(selected);
-        enumerateCompatibleCombinations(sites, index + 1, selected, candidate.end);
-        selected.pop();
+    const evidenceGroupKey = candidate => [
+      candidate.site.evidence || candidate.variant.evidence_status || 'unspecified-evidence',
+      JSON.stringify(candidate.variant.source_conditioning ?? null)
+    ].join('\\u0000');
+    const spansAreCompatible = candidates => {
+      const ordered = [...candidates].sort((left, right) => left.start - right.start || left.end - right.end);
+      for (let index = 1; index < ordered.length; index += 1) {
+        if (ordered[index].start < ordered[index - 1].end) return false;
       }
+      return true;
     };
     for (const sites of sitesByEojeol.values()) {
       sites.sort((left, right) => left.start - right.start || left.end - right.end || left.variant.id.localeCompare(right.variant.id));
-      enumerateCompatibleCombinations(sites, 0, [], 0);
-    }
-  }
+      const evidenceGroups = new Map();
+      for (const candidate of sites) {
+        const key = evidenceGroupKey(candidate);
+        if (!evidenceGroups.has(key)) evidenceGroups.set(key, []);
+        evidenceGroups.get(key).push(candidate);
+      }
+      const profiles = [];
+      for (const [groupKey, groupSites] of evidenceGroups) {
+        const compatibleGroup = spansAreCompatible(groupSites) ? groupSites : [];
+        if (compatibleGroup.length > 1) {
+          // A repeated source rule is represented as one coherent profile,
+          // rather than every possible subset of independently toggled sites.
+          emitComposition(compatibleGroup);
+          profiles.push({ groupKey, sites: compatibleGroup });
+        }
+        // Keep each site-level candidate composable with a different evidence
+        // group, while never combining two partial realizations of one group.
+        for (const candidate of groupSites) profiles.push({ groupKey, sites: [candidate] });
+      }
+      // Compose at most two distinct evidence groups. Higher-order interactions
+      // must be represented by an explicit source-scoped interaction candidate.
+      for (let left = 0; left < profiles.length; left += 1) {
+        for (let right = left + 1; right < profiles.length; right += 1) {
+          const first = profiles[left];
+          const second = profiles[right];
+          if (first.groupKey === second.groupKey) continue;
+          const combined = [...first.sites, ...second.sites];
+          if (spansAreCompatible(combined)) emitComposition(combined);
+        }
+      }
+    }  }
   trace.sort((a, b) => {
     const left = a.source_span?.start ?? Number.MAX_SAFE_INTEGER;
     const right = b.source_span?.start ?? Number.MAX_SAFE_INTEGER;
@@ -1386,7 +1422,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       narrow: {
         ipa: narrowIpa,
         output_kind: 'set-valued',
-        output_set_scope: 'eojeol-local-compositional-closure',
+        output_set_scope: 'eojeol-local-evidence-group-composition-v1',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
         profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v28',
