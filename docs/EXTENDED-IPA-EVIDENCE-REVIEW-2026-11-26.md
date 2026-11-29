@@ -154,3 +154,16 @@ undefined
 The previous continuation note overstated the case when it said Lee (1993) did not support intervocalic [ɭ]. The full primary source was re-opened: p.31 explicitly says /l/ is [ɭ] intervocalically and before /i,j/ (DOI 10.1017/S0025100300004758). Crosby & Dalola (2021), by contrast, found 422/425 intervocalic liquids were taps in their 12-speaker Standard Korean sample (99.3%) and found retroflex lateral realizations strongly associated with pre-pausal and preconsonantal positions (DOI 10.3765/plsa.v6i1.5002). These findings are not identical and should not be collapsed into a universal categorical rule.
 
 The v7 policy is therefore: primary deterministic onset ㄹ = [ɾ] intervocalically; optional [ɭ] is exposed as a separate, unselected narrow-layer variant with both citations and status conflicting-source-descriptions-variant-only. The variant is not a claim about a particular speaker and is not fed into Ukrainian adaptation. The pre-correction benchmark measured [ɭ] as the primary output; it must not be reused as the v7 benchmark.
+
+## Addendum — 2026-11-29: sibilant plus glide interaction
+
+Three already-registered acoustic sources were reconciled with Chung (2007) and Kang (2010, Phonology 27):
+
+- **S019 / E037 — Kang (2010), “Coarticulation effects of Korean sibilant /s/ before a high front segment.”** The abstract reports lower spectral peaks for /s/ before /i, ye, ya/ than before open vowels, and distinct spectral patterns before /yu, yo/. This is coarticulatory evidence, not a categorical [ɕ] assignment.
+- **S027 / E038 — Kang (2010), “Korean Sibilant /s/ before a High Front and a Round Segment.”** The abstract reports a distinct labio-palatalized spectral pattern when both high-front and rounded segments occur within the same syllable. It does not identify one canonical segmental IPA symbol.
+- **S066 / E036 — Kang (2010), “The emergence of phonological adaptation from phonetic adaptation: English loanwords in Korean.”** The paper discusses Korean surface palatalization of /s/ in /sj/ loanword/derived sequences and variable postconsonantal /j/ deletion. Scope is loanword/derived sequences, not every native Hangul syllable.
+- **Chung (2007), ch. 2 §4, pp. 27–31.** Describes /s, s'/ and coronal-sonorant palatalization before high-front vocoids; retained as source-scoped optional evidence, not a speaker-independent selection rule.
+
+The engine keeps the primary Narrow IPA unchanged and adds two distinguishable members to the Narrow output set: source-scoped yod absorption (sʰj → ɕʰ, s͈j → ɕ͈) and a retained-yod cross-layer hypothesis (sʰj → ɕʰj, s͈j → ɕ͈j) explicitly marked hypothesis-only. It also composes post-coda fortition of ㅅ with palatalization before /i/ (s͈i → ɕ͈i). The retained-yod candidates exist because some lexical-corpus references preserve [j]; corpus agreement is not independent phonetic proof. No candidate is selected as the primary output, and no broad rule is inferred for every speaker/dialect.
+
+Regression fixtures cover 쇼, 쑈 and 랍시고. The paired Narrow Exact/CER benchmark is the sole score; there is no separate alternative-coverage uplift metric. The next full current-head Narrow artifact must confirm the exact-score effect of the newly added yod-absorption variants.
