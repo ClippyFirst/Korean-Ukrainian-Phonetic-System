@@ -215,9 +215,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
       eligibleTokens += 1;
       const occurrenceId = String(eligibleTokens - 1);
       try {
-        const engineOptions = morphologyMode === 'strict'
-          ? { morphologyMode, ipaProfile: 'clippyfirst-korean-broad-v1' }
-          : { morphologyMode };
+        const engineOptions = { morphologyMode, ipaProfile: 'clippyfirst-korean-broad-v1' };
         const result = engine.convert(canonical, engineOptions);
         const trace = Array.isArray(result.trace) ? result.trace : [];
         const hasTypedFallback = result.phonetic_result_type === 'mixed-surface-ipa-and-orthographic-fallback' ||
