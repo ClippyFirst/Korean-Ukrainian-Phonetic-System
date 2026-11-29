@@ -17,6 +17,7 @@ from korean_ukrainian.soft_morphology import (
 )
 from korean_ukrainian.phonology import parse_syllables
 from korean_ukrainian.rules import apply_ordered_rules, RuleTrace
+from korean_ukrainian.pipeline import phoneticize_korean
 
 
 def test_inventory_is_closed():
@@ -125,3 +126,20 @@ def test_mark_heuristic_only_allowed_rules():
     # R016 is not in SOFT_ALLOWED_RULES → unchanged
     assert tr.status == "established"
     assert tr.source == "NIKL"
+
+
+def test_pipeline_soft_resolves_licensed_ending_only_as_low_confidence():
+    strict = phoneticize_korean("칡칡이", morphology_mode="strict")
+    soft = phoneticize_korean("칡칡이", morphology_mode="soft")
+
+    assert strict["pronunciation_status"] == "unresolved"
+    assert soft["pronunciation_status"] != "unresolved"
+    assert soft["ipa"]["ipa"]
+    assert soft["ipa_status"] == "provisional"
+    assert any(
+        trace.get("rule_id") == "R002"
+        and trace.get("status") == "heuristic-low-confidence"
+        and trace.get("confidence") == "low"
+        for trace in soft["rules"]
+    )
+    assert soft["extended_ipa"]["target_adapter"]["status"] == "not-run-by-phoneticizer"
