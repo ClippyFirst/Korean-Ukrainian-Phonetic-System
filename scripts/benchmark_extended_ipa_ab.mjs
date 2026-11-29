@@ -42,6 +42,7 @@ export function summarize(report) {
     exact_scoring_contract: report.exact_scoring_contract ?? 'single-primary-output-v1',
     cer_scoring_contract: report.cer_scoring_contract ?? 'single-primary-output-v1',
     ipa_normalization_contract: report.ipa_normalization_contract ?? 'legacy-ipa-normalization-v1',
+    output_set_scope: report.output_set_scope ?? null,
     unresolved_tokens: report.unresolved_tokens,
     partial_tokens: report.partial_tokens,
     heuristic_tokens: report.heuristic_tokens,
@@ -69,6 +70,7 @@ export function scoreLayer(rows, engine, layer, datasetName) {
         ipa_profile_version: extended.layers[layer].profile_version,
         ipa_profile_level: layer,
         ipa_profile_status: extended.layers[layer].status,
+        ipa_output_set_scope: extended.layers[layer].output_set_scope ?? null,
         pronunciation_status: value ? base.pronunciation_status : 'unresolved'
       };
     }
@@ -85,6 +87,7 @@ export function scoreLayer(rows, engine, layer, datasetName) {
     ipa_profile: profileProbe.ipa_profile ?? null,
     ipa_profile_version: Number.isInteger(profileProbe.ipa_profile_version) ? profileProbe.ipa_profile_version : null,
     ipa_profile_level: layer,
+    output_set_scope: profileProbe.ipa_output_set_scope ?? null,
     ipa_normalization_contract: layer === 'narrow'
       ? 'narrow-diacritic-preserving-segment-normalization-v1'
       : 'legacy-ipa-normalization-v1'
