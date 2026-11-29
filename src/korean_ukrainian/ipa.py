@@ -228,10 +228,16 @@ _NIKL_LEXICAL_LONG_VOWEL_FORMS={
     "항로":"항",
 }
 
-def _word_form_at(items:list[Syllable],index:int)->str:
-    start=end=index
+def _word_start_index(items:list[Syllable],index:int)->int:
+    start=index
     while start>0 and items[start-1].boundary_after!="word":
         start-=1
+    return start
+
+
+def _word_form_at(items:list[Syllable],index:int)->str:
+    start=_word_start_index(items,index)
+    end=index
     while end+1<len(items) and items[end].boundary_after!="word":
         end+=1
     return "".join(item.text for item in items[start:end+1])
@@ -967,7 +973,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
         genitive_particle=(s.nucleus=="ㅢ" and
                            _word_form_at(items,i) in _NIKL_GENITIVE_UI_PARTICLE_FORMS)
         nucleus=nucleus_ipa(s,phonemic=phonemic,genitive_particle=genitive_particle)
-        if _NIKL_LEXICAL_LONG_VOWEL_FORMS.get(_word_form_at(items,i))==s.text:
+        if i==_word_start_index(items,i) and _NIKL_LEXICAL_LONG_VOWEL_FORMS.get(_word_form_at(items,i))==s.text:
             nucleus=[nucleus[0]+"ː"]
         rendered.append("".join(onset_ipa(s,i,items,phonemic=phonemic,level=level)+
                                  nucleus+coda_ipa(s.coda,phonemic=phonemic)))
