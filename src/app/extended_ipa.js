@@ -113,7 +113,7 @@ const EVIDENCE = {
     status: 'source-scoped-word-initial-h-oe-interaction-hypothesis-only'
   },
   'narrow-sibilant-rounded-glide-interaction': {
-    refs: ['https://doi.org/10.1017/9781108292351'],
+    refs: ['https://doi.org/10.1017/9781108292351', 'https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
     status: 'source-scoped-iterative-palatalization-candidate-only'
   },
   'narrow-palatal-lateral-candidate': {
@@ -146,11 +146,11 @@ const EVIDENCE = {
   },
   'narrow-kasp-velar-frication-before-eu': {
     refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
-    status: 'reference-transcription-convention-candidate-only'
+    status: 'source-scoped-velar-frication-candidate-only'
   },
   'narrow-kasp-palatalization-before-i-j': {
     refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052', 'https://doi.org/10.21248/zaspil.32.2003.184'],
-    status: 'reference-transcription-convention-candidate-only'
+    status: 'source-scoped-velar-palatalization-candidate-only'
   },
   'narrow-kasp-benchmark-kç-notation': {
     refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052', 'https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/'],
@@ -158,7 +158,7 @@ const EVIDENCE = {
   },
   'narrow-sibilant-rounded-vowel-palatalization-candidate': {
     refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
-    status: 'reference-transcription-convention-candidate-only'
+    status: 'source-scoped-postalveolar-sibilant-candidate-only'
   },
   'narrow-coda-lateral-before-affricate-palatalization-hypothesis': {
     refs: ['https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/', 'https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
@@ -696,6 +696,16 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
             narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰy', to: 'ɕʰɥi',
               evidence: 'narrow-sibilant-rounded-glide-interaction',
               environment: 'same syllable onset ㅅ + ㅟ; iterative s-palatalization and /wi/→[ɥi] glide realization' });
+            narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰy', to: 'ʃʰɥi',
+              evidence: 'narrow-sibilant-rounded-glide-interaction',
+              environment: 'same syllable onset ㅅ + ㅟ; source-described [ʃʰ] before /ɥ/ combined with [ɥi] glide realization' });
+          } else if (currentParsed.onset === 'ㅆ' && derived.ipa.startsWith('s͈y')) {
+            narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈y', to: 'ɕ͈ɥi',
+              evidence: 'narrow-sibilant-rounded-glide-interaction',
+              environment: 'same syllable onset ㅆ + ㅟ; iterative fortis s-palatalization and /wi/→[ɥi] glide realization' });
+            narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈y', to: 'ʃ͈ɥi',
+              evidence: 'narrow-sibilant-rounded-glide-interaction',
+              environment: 'same syllable onset ㅆ + ㅟ; marginal source-described [ʃ͈] combined with [ɥi] glide realization' });
           } else if (currentParsed.onset === 'ㅇ' && boundarySincePrevious) {
             narrowVariantSites.push({ ipaStart: ipaStart + yOffset, sourceSpan: span, from: 'y', to: 'wi',
               evidence: 'narrow-front-rounded-vowel-glide-variation',
@@ -1163,13 +1173,13 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
            : site.evidence === 'narrow-geminate-retroflex-lateral-candidate'
            ? 'Wiktionary Appendix:Korean pronunciation (note 8) describes /ll/ as [ɭɭ]. This is a source-specific unselected candidate; the page is community-maintained and shares lineage with SIGMORPHON/IPA-Dict, so it is not independent speaker-matched acoustic evidence.'
            : site.evidence === 'narrow-kasp-velar-frication-before-eu'
-             ? 'Wiktionary Appendix:Korean pronunciation (note 5) describes /kʰ/ before /ɯ/ as [kx]. This is an unselected reference-convention candidate, not an audio-adjudicated token realization.'
+             ? 'Wiktionary Appendix:Korean pronunciation (note 5) describes /kʰ/ before /ɯ/ as [kx]. This is a source-scoped unselected allophone candidate, not an audio-adjudicated token realization.'
              : site.evidence === 'narrow-kasp-palatalization-before-i-j'
-               ? 'Wiktionary Appendix:Korean pronunciation (note 5) describes /kʰ/ before /i,j/ as [cç]. This is an unselected reference-convention candidate; speaker-specific realization remains unknown.'
+               ? 'Wiktionary Appendix:Korean pronunciation (note 5) describes /kʰ/ before /i,j/ as [cç]. This is a source-scoped unselected allophone candidate; speaker-specific realization remains unknown.'
                : site.evidence === 'narrow-kasp-benchmark-kç-notation'
                  ? 'The appendix describes [cç], while the benchmark reference uses [kç] in this environment. Keep [kç] as a distinct benchmark-correlated IPA notation candidate, not as a claim that [kç] and [cç] are identical.'
                  : site.evidence === 'narrow-sibilant-rounded-vowel-palatalization-candidate'
-                   ? 'Wiktionary Appendix:Korean pronunciation (note 7) describes /s,s͈/ as [ʃʰ,ʃ͈] before /y,ɥ/. [ʃ͈] is explicitly marginal; retain as unselected candidate.'
+                   ? 'Wiktionary Appendix:Korean pronunciation (note 7) describes /s,s͈/ as [ʃʰ,ʃ͈] before /y,ɥ/. [ʃ͈] is explicitly marginal; retain as an unselected source-scoped allophone candidate.'
             : site.evidence === 'narrow-nasal-depalatalization-after-nasal-coda-hypothesis'
               ? 'Benchmark references repeatedly preserve [n.nj] for same-word coda ㄴ + onset ㄴ before a /j/-initial nucleus, unlike the broader /n/→[ɲ] candidate. The appendix does not specify this geminate-nasal exception; keep it as an unselected benchmark-correlated hypothesis.'
               : site.evidence === 'narrow-post-sonorant-compound-tensing-candidate'

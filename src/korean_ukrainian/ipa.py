@@ -260,7 +260,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     variants.append({
                         "layer":"narrow","syllable_indices":[i],"ipa":render_syllable_sequence(items,alternate),
                         "note":"Wiktionary Appendix:Korean pronunciation (note 5) describes /kʰ/ before /ɯ/ as [kx]. Candidate only; no speaker-matched audio.",
-                        "vowels":["ㅋ [kx] before ㅡ"],"evidence_status":"reference-transcription-convention-candidate-only",
+                        "vowels":["ㅋ [kx] before ㅡ"],"evidence_status":"source-scoped-velar-frication-candidate-only",
                         "evidence_refs":[wiktionary_korean_ipa_ref],"environment":"onset ㅋ /kʰ/ before ㅡ /ɯ/",
                         "uncertainty":"Community-maintained reference convention; no speaker-matched acoustic evidence for this token.",
                         "selected":False,
@@ -282,7 +282,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                         })
                 elif source_syllable.nucleus in {"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"} and rendered[i].startswith("kʰj"):
                     for replacement,status,refs in [
-                        ("cçj","reference-transcription-convention-candidate-only",[wiktionary_korean_ipa_ref]),
+                        ("cçj","source-scoped-velar-palatalization-candidate-only",[wiktionary_korean_ipa_ref]),
                         ("kçj","benchmark-correlated-IPA-notation-candidate-only",[wiktionary_korean_ipa_ref,"https://github.com/sigmorphon/2021-task1","https://aclanthology.org/2026.findings-emnlp.1020/"]),
                     ]:
                         alternate=list(rendered)
@@ -355,12 +355,31 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                         "ipa":render_syllable_sequence(items,alternate),
                         "note":"Wiktionary Appendix:Korean pronunciation (note 7) describes /s,s͈/ as [ʃʰ,ʃ͈] before /y,ɥ/. Candidate only; [ʃ͈] is marginal. "+wiktionary_korean_ipa_ref,
                         "vowels":["sibilant postalveolarization before ㅟ"],
-                        "evidence_status":"reference-transcription-convention-candidate-only",
+                        "evidence_status":"source-scoped-postalveolar-sibilant-candidate-only",
                         "evidence_refs":[wiktionary_korean_ipa_ref],
                         "environment":"onset ㅅ/ㅆ before ㅟ /y~ɥi/",
-                        "uncertainty":"Community-maintained reference convention; no speaker-matched audio or independent token adjudication.",
+                        "uncertainty":"Community-maintained source describes the postalveolar allophone; no speaker-matched audio or independent token adjudication.",
                         "selected":False,
                     })
+            if source_syllable.nucleus=="ㅟ" and source_syllable.onset in {"ㅅ","ㅆ"}:
+                source_prefix="sʰ" if source_syllable.onset=="ㅅ" else "s͈"
+                palatal_prefix="ɕʰ" if source_syllable.onset=="ㅅ" else "ɕ͈"
+                postalveolar_prefix="ʃʰ" if source_syllable.onset=="ㅅ" else "ʃ͈"
+                if rendered[i].startswith(source_prefix+"y"):
+                    for replacement in (palatal_prefix+"ɥi", postalveolar_prefix+"ɥi"):
+                        alternate=list(rendered)
+                        alternate[i]=replacement+alternate[i][len(source_prefix+"y"):]
+                        variants.append({
+                            "layer":"narrow","syllable_indices":[i],
+                            "ipa":render_syllable_sequence(items,alternate),
+                            "note":"This composes the source-described sibilant palatalization and rounded-front glide realization. The exact combined sequence is not independently acoustically adjudicated; candidate only.",
+                            "vowels":["sibilant + ㅟ iterative palatalization/glide interaction"],
+                            "evidence_status":"source-scoped-iterative-palatalization-candidate-only",
+                            "evidence_refs":[wiktionary_korean_ipa_ref,"https://doi.org/10.1017/9781108292351"],
+                            "environment":"onset ㅅ/ㅆ before ㅟ /y/ with optional [ɥi] glide",
+                            "uncertainty":"The two sources describe the component tendencies separately; the combined [ɕ/ʃ + ɥi] realization is not directly measured for this token. [ʃ͈] is marginal.",
+                            "selected":False,
+                        })
             if (source_syllable.onset=="ㅆ" and source_syllable.nucleus in {"ㅣ","ㅟ","ㅡ"}
                     and rendered[i].startswith("s͈")):
                 alternate=list(rendered)
