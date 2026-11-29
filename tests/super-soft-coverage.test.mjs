@@ -139,7 +139,7 @@ test('Soft covers the full adversarial NIKL master passage without dropping Hang
   assert.doesNotMatch(visible,/[⟦⟧]/u,'no Hangul span may be replaced by unresolved placeholders');
 });
 
-test('Soft preserves non-syllabic Jamo and non-Korean literals without inventing IPA',()=>{
+test('Soft preserves non-syllabic Jamo and non-Korean literals and rejects retired Super-soft',()=>{
   const source='안녕 ㄱ 가 123, 🙂!';
   const result=engine.convert(source,SOFT);
   const target=result.ukrainian||result.candidate_ukrainian||'';
@@ -272,37 +272,6 @@ test('Soft preserves the strict engine output for exact source-backed passage co
     assert.equal(superSoft.ukrainian||superSoft.candidate_ukrainian||'',strict.ukrainian||strict.candidate_ukrainian||'',source+': Soft must not change the IPA-derived target for a sourced control');
     assert.ok(superSoft.coverage.complete,source+': trace and candidate coverage remain complete');
   }
-});
-
-
-test('new Super-soft profile maps underlying Hangul graphemes to IPA without contextual rule inference',()=>{
-  const source='값이 신라 국립국어원';
-  const result=graphemeEngine.convert(source,{morphologyMode:'super-soft'});
-  assert.equal(result.status,'super-soft-grapheme-fallback');
-  assert.equal(result.coverage.complete,true,JSON.stringify(result.coverage));
-  assert.equal(result.coverage.input_coverage,1);
-  assert.ok(result.candidate_ukrainian);
-  assert.equal(result.ukrainian,'');
-  const syllables=result.trace.filter(item=>/^[가-힣]$/u.test(item.source));
-  assert.ok(syllables.length>0);
-  assert.ok(syllables.every(item=>item.phoneticResultType==='orthographic-phonemic-fallback'));
-  assert.ok(syllables.every(item=>item.confidence==='low'));
-  assert.ok(syllables.every(item=>(item.rules||[]).includes('super-soft-grapheme-ipa-fallback')));
-  assert.ok(syllables.every(item=>item.uncertainty?.strategy==='underlying-jamo-to-ipa'));
-  assert.ok(syllables.every(item=>item.ipa&&item.targetMappings?.length));
-  assert.ok(!syllables.some(item=>(item.rules||[]).some(rule=>/assimilation|palatalization|tensification|liaison/u.test(rule))));
-  assert.ok(!syllables.some(item=>(item.rules||[]).some(rule=>/vowel-ui-to-i|vowel-ui-default-ɰi|vowel-yeo-monophthongization|lexical-vowel-length|contextual-voicing|tensification|liquid-assimilation/u.test(rule))));
-});
-
-test('new Super-soft covers all modern Hangul blocks through the IPA adapter',()=>{
-  const syllables=Array.from({length:11172},(_,i)=>String.fromCodePoint(0xAC00+i));
-  const result=graphemeEngine.convert(syllables.join(' '),{morphologyMode:'super-soft'});
-  assert.equal(result.coverage.input_total,11172);
-  assert.equal(result.coverage.input_covered,11172);
-  assert.equal(result.coverage.input_coverage,1);
-  assert.equal(result.coverage.complete,true);
-  assert.ok(result.candidate_ukrainian);
-  assert.equal(result.trace.filter(item=>/^[가-힣]$/u.test(item.source)&&item.ipa).length,11172);
 });
 
 
