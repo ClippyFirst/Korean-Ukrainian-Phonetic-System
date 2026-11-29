@@ -95,14 +95,13 @@
             <label for="morphology-level">Рівень припущень</label>
             <output id="morphology-level-value" for="morphology-level">Строгий</output>
           </div>
-          <input id="morphology-level" type="range" min="0" max="2" step="1" value="0" list="morphology-levels" aria-valuetext="Строгий" aria-describedby="morphology-level-guidance">
-          <datalist id="morphology-levels"><option value="0" label="Строгий"></option><option value="1" label="М’який"></option><option value="2" label="Суперм’який"></option></datalist>
-          <div class="morphology-level-labels" aria-hidden="true"><span>Строгий</span><span>М’який</span><span>Суперм’який</span></div>
+          <input id="morphology-level" type="range" min="0" max="1" step="1" value="0" list="morphology-levels" aria-valuetext="Строгий" aria-describedby="morphology-level-guidance">
+          <datalist id="morphology-levels"><option value="0" label="Строгий"></option><option value="1" label="М’який"></option></datalist>
+          <div class="morphology-level-labels" aria-hidden="true"><span>Строгий</span><span>М’який</span></div>
           <p id="morphology-level-guidance" class="soft-morphology-hint" aria-live="polite">Лише правила з належним джерельним обґрунтуванням. Найвища обережність; невирішені випадки залишаються невизначеними.</p>
         </div>
         <div hidden aria-hidden="true">
           <input type="checkbox" id="soft-morphology" hidden>
-          <input type="checkbox" id="super-soft-morphology" hidden>
         </div>
         <p class="soft-morphology-hint">Детальні правила й межі впевненості — <a href="./system.html#methodology-02c-kozak-kim">у методології</a>.</p>
         <label class="extended-ipa-toggle" for="extended-ipa-enabled">
