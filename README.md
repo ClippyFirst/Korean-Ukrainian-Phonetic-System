@@ -887,15 +887,15 @@ The active Kozak Kim morphology-mode matrix has exactly two policies:
 
 | Benchmark | Strict | Soft | State |
 |---|---:|---:|---|
-| UGTPHON Korean test | Required | Required | Exact-head two-mode rerun pending |
-| SIGMORPHON 2021 Korean test | Required | Required | Exact-head two-mode rerun pending |
+| UGTPHON Korean test | Required | Required | Exact-head two-mode benchmark queued behind prior comparison; see current PR checks |
+| SIGMORPHON 2021 Korean test | Required | Required | Exact-head two-mode benchmark queued behind prior comparison; see current PR checks |
 | Seoul Corpus Hangul surface | Required | Required | Historical three-mode results retained; two-mode rerun pending |
 | Seoul Corpus phonemic IPA | Required | Required | Historical three-mode results retained; two-mode rerun pending |
 | External-engine comparisons | Strict-compatible baseline | Not applicable | External engines do not implement Kozak Kim Soft |
 
-**Narrow v27 set-valued Exact (historical artifact, now the primary scoring definition):** UGTPHON 90.5625% (2,447/2,702); SIGMORPHON 70.6413% (705/998). The corresponding single-preferred-form baselines were 72.2058% and 51.3026%. Narrow Exact now scores the primary Narrow IPA plus every evidence-tagged Narrow variant emitted by the engine; CER is calculated against the closest form in that declared output set. This is a multi-hypothesis agreement score, not a speaker-specific single-pronunciation accuracy claim. Exact-head rerun is pending. See [methodology](docs/methodology.md).
+**Current Narrow v27 set-valued Exact (diacritic-preserving, compositional):** UGTPHON **7.5870%** (205/2,702), CER **19.2958%**; SIGMORPHON **7.1142%** (71/998), CER **20.7400%**. Run [46271116130](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System) passed on code head `b9ffb55f017f5447703a3e0351670da5840ebc6a`. Narrow Exact scores the primary IPA plus every emitted evidence-tagged variant and every compatible combination of non-overlapping variant sites inside the same eojeol (`output_set_scope: eojeol-local-compositional-closure`). No separate alternative-coverage score is used. The 90.56%/70.64% figures shown in earlier records came from a lossy, diacritic-collapsing normalizer and are superseded; they are not valid Narrow Exact. These scores remain cross-layer agreement diagnostics because neither corpus is independently adjudicated speaker-specific Narrow gold. See [methodology](docs/methodology.md).
 
-Exact-head verification of the two-mode runtime is pending: Browser G2P [46249183756](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46249183756), System Verify [46249183764](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46249183764), and multi-engine benchmark [46249183786](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46249183786). Do not treat those runs as passed until their jobs and artifacts are inspected.
+Exact-head two-mode verification: Browser G2P [46271116108](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46271116108) and System Verify [46271116072](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46271116072) **PASS** (Browser 1,537/1,537; Python regression/data integrity, clean wheel, public build and generated-page checks passed; NIKL metadata-only inventory skipped). The exact-head multi-engine Strict/Soft benchmark [46271116081](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46271116081) remains queued behind an earlier non-cancelling comparison; no new Strict/Soft score is claimed yet.
 
 ## Historical three-tier research-mode refactor — 2026-11-10 (PR #466; superseded 2026-11-29)
 
