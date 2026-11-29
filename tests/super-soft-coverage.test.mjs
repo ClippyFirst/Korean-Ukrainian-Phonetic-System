@@ -212,7 +212,8 @@ test('service exposes only the two active research modes and labels Soft fallbac
   assert.match(main,/morphologyDescriptions\[Number\(morphologyLevel\?\.value\)\|\|0\]\?\.mode/u);
   assert.match(main,/super-soft-low-confidence/u);
   assert.match(html,/id="morphology-level-guidance"/u);
-  assert.match(main,/покриття складів Hangul/iu);
+  assert.match(main,/Strict rule coverage/u);
+  assert.match(main,/Soft output coverage/u);
   assert.match(main,/r\.coverage\.input_covered/u);
   assert.doesNotMatch(html,/super-soft-morphology|Суперм’який/u);
   const methodology=readFileSync(new URL('../system.html',import.meta.url),'utf8');
