@@ -7,7 +7,7 @@
 There are exactly two public morphology modes:
 - **Strict** — apply evidence-backed rules only under exact phonological conditions and lexical/morphological licensing. Unsupported spans remain unresolved. Report the share resolved by Strict rules as `rule_coverage`.
 - **Soft** — run Strict first, preserve every Strict-resolved IPA result unchanged, then fill only Strict-unresolved spans with a typed, low-confidence nearest fallback. Target 100% IPA `output_coverage`; this is not a claim of 100% accuracy. Ukrainian `target_coverage` and fallback coverage are separate.
-- **Super-soft** — retired; rejected by the public API and absent from the UI and benchmark. Internal `soft-fallback` is an implementation detail, not a third mode. g2pK is a separate engine choice.
+- **Super-soft** — retired; rejected by the public API and absent from the UI and benchmark. Legacy `morphologyMode: "practical"` is also retired/rejected; its fallback behavior is part of Soft. Internal `soft-fallback` is an implementation detail, not a third mode. g2pK is a separate engine choice.
 
 ### Narrow Exact is the primary set-valued score
 
