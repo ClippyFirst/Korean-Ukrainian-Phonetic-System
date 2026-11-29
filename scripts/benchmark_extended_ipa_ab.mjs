@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createBrowserKozakKimEngine, evaluateRows, normalizeIpa } from './benchmark_kozak_kim_browser.mjs';
+import { createBrowserKozakKimEngine, evaluateRows, normalizeIpa, normalizeIpaNarrow } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
 
@@ -77,7 +77,8 @@ export function scoreLayer(rows, engine, layer, datasetName) {
   };
   const report = evaluateRows(rows, wrapped, 'strict',
     datasetName + ' / ' + layer + ' IPA layer diagnostic',
-    'Pinned corpus input; identical occurrences for all IPA layers');
+    'Pinned corpus input; identical occurrences for all IPA layers',
+    { normalizer: layer === 'narrow' ? normalizeIpaNarrow : normalizeIpa });
   // Record the profile actually returned by the same wrapper used for scoring.
   // This prevents a benchmark artifact from silently inheriting a stale profile label.
   const profileProbe = wrapped.convert('가', 'strict');
@@ -206,7 +207,7 @@ export function summarizeNarrowVariants(rows, engine) {
       );
       const primaryNarrow = extended.layers.narrow.ipa;
       const goldVariants = String(token.phoneme).split(',').map(normalizeIpa).filter(Boolean);
-      const primaryNormalized = normalizeIpa(primaryNarrow);
+      const primaryNormalized = normalizeIpaNarrow(primaryNarrow);
       const primaryExact = goldVariants.includes(primaryNormalized);
       if (goldVariants.length && primaryNormalized) {
         scoredGoldTokens += 1;
@@ -216,7 +217,7 @@ export function summarizeNarrowVariants(rows, engine) {
       // evidence-tagged variants). Variants remain typed and inspectable; the
       // benchmark does not choose one from the gold label at runtime.
       const variants = Array.isArray(extended.layers?.narrow?.variants) ? extended.layers.narrow.variants : [];
-      const oracleMatches = variants.filter(variant => goldVariants.includes(normalizeIpa(variant.ipa)));
+      const oracleMatches = variants.filter(variant => goldVariants.includes(normalizeIpaNarrow(variant.ipa)));
       const oracleMatch = oracleMatches[0];
       if (primaryNormalized && goldVariants.length && (primaryExact || oracleMatch)) {
         narrowExactMatches += 1;
