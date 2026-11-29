@@ -51,6 +51,24 @@ test('fortis /s͈/ exposes only a preliminary word-initial ㅆ+ㅣ candidate', (
   assert.ok(!excluded.variants.some(item => item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'));
 });
 
+test('Narrow Exact composes coronal palatalization with /j/-glides and coda-driven fortition', () => {
+  const show = extended('쇼');
+  assert.equal(show.layers.narrow.ipa, 'sʰjo', 'primary profile remains unchanged');
+  assert.ok(show.layers.narrow.output_set.includes('ɕʰjo'));
+  assert.ok(show.variants.some(item => item.layer === 'narrow'
+    && item.ipa === 'ɕʰjo'
+    && item.evidence_status === 'source-supported-coronal-palatalization-candidate-only'));
+
+  const fortisGlide = extended('쑈');
+  assert.equal(fortisGlide.layers.narrow.ipa, 's͈jo');
+  assert.ok(fortisGlide.layers.narrow.output_set.includes('ɕ͈jo'));
+
+  const codaFortition = extended('랍시고');
+  assert.equal(codaFortition.layers.narrow.ipa, 'ɾap̚.s͈i.ɡo');
+  assert.ok(codaFortition.layers.narrow.output_set.includes('ɾap̚.ɕ͈i.ɡo'),
+    'the post-coda fortis output must compose with the source-described palatalization candidate');
+});
+
 test('narrow /s/ and /n/ retain the currently source-scoped contextual restrictions', () => {
   assert.equal(extended('사').layers.narrow.ipa, 'sʰa');
   assert.equal(extended('시').layers.narrow.ipa, 'ɕʰi');
