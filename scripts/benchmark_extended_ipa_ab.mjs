@@ -89,7 +89,7 @@ export function scoreLayer(rows, engine, layer, datasetName) {
     ipa_profile_version: Number.isInteger(profileProbe.ipa_profile_version) ? profileProbe.ipa_profile_version : null,
     ipa_profile_level: layer,
     ipa_normalization_contract: layer === 'narrow'
-      ? 'narrow-preserve-diacritics-syllable-boundaries-v1'
+      ? 'narrow-diacritic-preserving-segment-normalization-v1'
       : 'legacy-ipa-normalization-v1'
   };
 }
@@ -589,7 +589,7 @@ function main() {
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
       narrow_exact_scoring_contract: 'set-valued-narrow-exact-v1',
       narrow_cer_scoring_contract: 'set-valued-narrow-cer-v1',
-      narrow_normalization_contract: 'narrow-preserve-diacritics-syllable-boundaries-v1',
+      narrow_normalization_contract: 'narrow-diacritic-preserving-segment-normalization-v1',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
       code_scope: 'Kozak Kim repository only; no second Korean engine',
