@@ -315,5 +315,6 @@ test('Strict reports rule coverage while Soft preserves it and fills output cove
   assert.equal(soft.coverage.rule_coverage,strict.coverage.rule_coverage,'Soft cannot lower Strict rule coverage');
   assert.equal(soft.coverage.output_coverage,1,'Soft must fill every eligible output span');
   assert.equal(soft.coverage.output_covered,soft.coverage.input_total);
-  assert.ok(soft.coverage.fallback_covered>=0);
+  assert.ok(strict.coverage.rule_coverage<1,'the selected unresolved control must expose a Strict gap');
+  assert.ok(soft.coverage.fallback_covered>0,'Soft must mark the filled gap as fallback');
 });
