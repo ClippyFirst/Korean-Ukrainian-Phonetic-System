@@ -26,7 +26,8 @@ function exactWordFormAt(units,index){
 function ipaSafeLiteral(value){return [...value].filter(isPreservableIpaLiteral).join('');}
 
 export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options={}){
-  const requestedMorphologyMode=options.morphologyMode==='super-soft'?'super-soft':options.morphologyMode==='soft'?'soft':options.morphologyMode==='practical'?'practical':'strict';
+  if(options.morphologyMode==='super-soft')throw new TypeError('super-soft mode has been retired; use soft');
+  const requestedMorphologyMode=options.morphologyMode==='soft'?'soft':options.morphologyMode==='practical'?'practical':'strict';
   // Soft retains the former broad heuristic path. Super-soft is a distinct
   // grapheme-only IPA fallback with no contextual phonology inference.
   const morphologyMode=requestedMorphologyMode==='soft'?'super-soft':requestedMorphologyMode==='super-soft'?'grapheme-fallback':requestedMorphologyMode;
