@@ -353,10 +353,6 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
             self.assertTrue((output / "manifest.json").exists())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class KoreanOpenBenchmarkModeContractTests(unittest.TestCase):
     def test_browser_benchmark_runs_only_strict_and_soft_modes(self):
         self.assertEqual(BROWSER_MORPHOLOGY_MODES, ("strict", "soft"))
@@ -375,3 +371,7 @@ class NarrowBenchmarkWorkflowOrderTests(unittest.TestCase):
             workflow.index("Upload paired standard versus Extended IPA report"),
             workflow.index("Run multi-engine comparison"),
         )
+
+
+if __name__ == "__main__":
+    unittest.main()
