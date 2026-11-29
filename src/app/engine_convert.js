@@ -27,7 +27,8 @@ function ipaSafeLiteral(value){return [...value].filter(isPreservableIpaLiteral)
 
 export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options={}){
   if(options.morphologyMode==='super-soft')throw new TypeError('super-soft mode has been retired; use soft');
-  const requestedMorphologyMode=options.morphologyMode==='soft'?'soft':options.morphologyMode==='practical'?'practical':'strict';
+  if(options.morphologyMode==='practical')throw new TypeError('practical morphology mode has been retired; use soft');
+  const requestedMorphologyMode=options.morphologyMode==='soft'?'soft':'strict';
   // Soft runs the complete Strict rule set first. Only cases left unresolved
   // by their exact conditions can enter the low-confidence nearest fallback.
   const morphologyMode=requestedMorphologyMode==='soft'?'soft-fallback':requestedMorphologyMode;
