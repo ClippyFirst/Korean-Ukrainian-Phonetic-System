@@ -4,7 +4,7 @@
 
 This is a **metadata audit**, not a claim that these records lack normative support. It identifies lexical rows whose `rule_notes` do not explicitly name a numbered article (for example, `§18`) or cite the Standard Pronunciation Rules by title. Many notes already describe a sound process and point to an official National Institute of Korean Language (NIKL) source; the gap is that the mapping from that evidence to a numbered rule is not normalized.
 
-Snapshot: `data/korean/lexical_pronunciations.csv` contains **736** rows; **0** rows meet the audit filter.
+Snapshot: `data/korean/lexical_pronunciations.csv` contains **737** rows; **0** rows meet the audit filter.
 
 ## Source-type counts
 
@@ -121,4 +121,4 @@ The FAQ explicitly names `한글맞춤법` §§13/17, not `표준 발음법`. Le
 
 ## 2026-11-29: lexical length controls
 
-The inventory now contains 34 additional exact NIKL Korean Basic Dictionary headword records. They are explicitly marked `Lexical-source control` because each row records a dictionary-listed Hangul pronunciation for one exact lexical item; the 2026-11-29 additions include `벌이다` [버ː리다], `연예인` [여ː녜인], and `정리하다` [정ː니하다]. They do not claim a productive phonological rule or infer length from spelling. The Hangul length mark is source-attested; IPA is project-derived, and Ukrainian target candidates remain provisional. These controls therefore do not enter the article-mapping review queue. No audio or independent expert adjudication was available or used; item-level reuse markings remain unverified.
+The inventory now contains 35 additional exact NIKL Korean Basic Dictionary headword records. They are explicitly marked `Lexical-source control` because each row records a dictionary-listed Hangul pronunciation for one exact lexical item; the 2026-11-29 additions include `벌이다` [버ː리다], `연예인` [여ː녜인], `정리하다` [정ː니하다], and `전략` [절ː략]. They do not claim a productive phonological rule or infer length from spelling. The Hangul length mark is source-attested; IPA is project-derived, and Ukrainian target candidates remain provisional. These controls therefore do not enter the article-mapping review queue. No audio or independent expert adjudication was available or used; item-level reuse markings remain unverified.
