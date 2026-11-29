@@ -808,52 +808,72 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "selected":False,
                 })
         # Mirror the browser's bounded reference-IPA convention candidates.
-        # These candidates are part of the Narrow result set, but are never
-        # selected as speaker-specific phones without matched audio.
+        # These candidates are part of Narrow Exact but never selected as
+        # speaker-specific phones without matched audio.
         quality_marks={"a":"a̠","ʌ":"ʌ̹","o":"o̞","e":"e̞","ɛ":"ɛ̝","ø":"ø̞"}
         quality_refs=["SRC-IPA-DICT-KO","SRC-SIGMORPHON-2021-KO","SRC-UGTPHON-EMNLP-2026"]
         quality_bases=[render_syllable_sequence(items,rendered)]
         quality_bases.extend(
-            item.get("ipa") for item in variants[:15]
+            item.get("ipa") for item in variants[:23]
             if isinstance(item,dict) and isinstance(item.get("ipa"),str) and item.get("ipa")
         )
-        seen_quality_bases=set()
+        quality_bases=list(dict.fromkeys(quality_bases))[:24]
         seen_quality_variants={item.get("ipa") for item in variants if isinstance(item,dict)}
-        for candidate_index,candidate_ipa in enumerate(quality_bases):
-            if candidate_ipa in seen_quality_bases:
+        # Build lexically length-licensed [ɘː] candidates before quality marks,
+        # so the long-vowel and the other segmental/vowel features can compose.
+        long_quality_bases=list(quality_bases)
+        for candidate_ipa in quality_bases:
+            if "ʌː" not in candidate_ipa:
                 continue
-            seen_quality_bases.add(candidate_ipa)
+            long_candidate=candidate_ipa.replace("ʌː","ɘː")
+            if long_candidate==candidate_ipa:
+                continue
+            if long_candidate not in seen_quality_variants:
+                seen_quality_variants.add(long_candidate)
+                variants.append({
+                    "layer":"narrow","syllable_indices":list(range(len(items))),
+                    "ipa":long_candidate,
+                    "note":"Optional [ɘː] notation candidate only where the source IPA already carries dictionary-attested lexical length.",
+                    "vowels":["lexically long /ʌː/ → reference [ɘː] notation"],
+                    "evidence_status":"reference-transcription-convention-candidate-only",
+                    "evidence_refs":quality_refs,
+                    "environment":"Lexically attested long /ʌː/; optional reference [ɘː] notation, not a universal allophone.",
+                    "uncertainty":"IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication is available.",
+                    "selected":False,
+                })
+            long_quality_bases.append(long_candidate)
+        for candidate_index,candidate_ipa in enumerate(dict.fromkeys(long_quality_bases)):
             chars=list(candidate_ipa)
             fixed_sites=[]
-            optional_o_sites=[]
+            optional_sites=[]
             for index,char in enumerate(chars):
                 replacement=quality_marks.get(char)
                 next_char=chars[index+1] if index+1<len(chars) else ""
                 if not replacement or (next_char and unicodedata.combining(next_char)):
                     continue
                 site=(index,replacement)
-                if char=="o":
-                    optional_o_sites.append(site)
+                if char in {"o","ɛ"}:
+                    optional_sites.append(site)
                 else:
                     fixed_sites.append(site)
-            if not fixed_sites and not optional_o_sites:
+            if not fixed_sites and not optional_sites:
                 continue
             base_rendered=list(chars)
             for index,replacement in fixed_sites:
                 base_rendered[index]=replacement
-            if len(optional_o_sites)<=6:
+            if len(optional_sites)<=6:
                 masks=[
-                    [site for bit,site in enumerate(optional_o_sites) if mask & (1<<bit)]
-                    for mask in range(1<<len(optional_o_sites))
+                    [site for bit,site in enumerate(optional_sites) if mask & (1<<bit)]
+                    for mask in range(1<<len(optional_sites))
                 ]
             else:
-                masks=[[],optional_o_sites]
-                for site in optional_o_sites:
+                masks=[[],optional_sites]
+                for site in optional_sites:
                     masks.append([site])
-                    masks.append([item for item in optional_o_sites if item[0]!=site[0]])
-            for mask_index,selected_o_sites in enumerate(masks):
+                    masks.append([item for item in optional_sites if item[0]!=site[0]])
+            for mask_index,selected_sites in enumerate(masks):
                 rendered_candidate=list(base_rendered)
-                for index,replacement in selected_o_sites:
+                for index,replacement in selected_sites:
                     rendered_candidate[index]=replacement
                 candidate="".join(rendered_candidate)
                 if candidate==candidate_ipa or candidate in seen_quality_variants:
@@ -863,13 +883,11 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "layer":"narrow",
                     "syllable_indices":list(range(len(items))),
                     "ipa":candidate,
-                    "note":("Coherent reference-IPA transcription convention candidate: a→a̠, ʌ→ʌ̹, e→e̞, ɛ→ɛ̝ and ø→ø̞ are applied together; /o/→[o̞] is optional per occurrence because the benchmark references contain both marked and unmarked /o/. This is not a selected token-level allophone."),
+                    "note":"Coherent reference-IPA transcription convention candidate: a→a̠, ʌ→ʌ̹, e→e̞ and ø→ø̞ are applied together; /o/→[o̞] and /ɛ/→[ɛ̝] are optional per occurrence because the benchmark references differ in their marking of these vowels. Lexically attested /ʌː/ may additionally use [ɘː]. This is not a selected token-level allophone.",
                     "vowels":["coherent reference-transcription vowel-quality convention"],
                     "evidence_status":"reference-transcription-convention-candidate-only",
-                    "evidence_refs":list(dict.fromkeys(quality_refs+[
-                        ref for item in variants[:15] for ref in item.get("evidence_refs",[])
-                    ])),
-                    "environment":"All supported non-/o/ vowel marks are applied together; optional /o/ marks vary independently per occurrence. Candidate is included in Narrow output, not selected as a speaker realization.",
+                    "evidence_refs":quality_refs,
+                    "environment":"All supported fixed marks are applied together; /o/ and /ɛ/ vary independently per occurrence; lexical [ɘː] candidates are created only from source length.",
                     "uncertainty":"This is a cross-corpus transcription convention, not a speaker-independent phonetic rule. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication is available.",
                     "selected":False,
                     "base_candidate_index":candidate_index,

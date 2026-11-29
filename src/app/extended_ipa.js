@@ -449,8 +449,8 @@ function narrowLexicalVariant(variant){
 
 
 const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ a:'a̠', 'ʌ':'ʌ̹', o:'o̞', e:'e̞', 'ɛ':'ɛ̝', 'ø':'ø̞' });
-const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 16;
-const REFERENCE_QUALITY_MAX_OPTIONAL_O_SITES = 6;
+const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24;
+const REFERENCE_QUALITY_MAX_OPTIONAL_SITES = 6;
 const REFERENCE_QUALITY_EVIDENCE_REFS = Object.freeze([
   'SRC-IPA-DICT-KO',
   'SRC-SIGMORPHON-2021-KO',
@@ -493,53 +493,12 @@ function buildReferenceQualityVariants(source, candidates) {
       composed_from_variant_ids: base.ids
     };
   };
-  const qualityEnvironment = 'Coherent reference-IPA convention candidate: a→a̠, ʌ→ʌ̹, e→e̞, ɛ→ɛ̝ and ø→ø̞ are applied together; /o/→[o̞] is optional per occurrence because the two benchmark references contain both marked and unmarked /o/. This is a transcription-style candidate, not a selected token-level allophone.';
+  const qualityEnvironment = 'Coherent reference-IPA convention candidate: a→a̠, ʌ→ʌ̹, e→e̞ and ø→ø̞ are applied together; /o/→[o̞] and /ɛ/→[ɛ̝] are optional per occurrence because the two benchmark references differ in their marking of these vowels. Lexically attested /ʌː/ also exposes an optional [ɘː] convention. These are transcription-style candidates, not selected token-level allophones.';
   const qualityUncertainty = 'Not a speaker-independent phonetic rule. The pattern is observed in UGTPHON and SIGMORPHON reference IPA, while IPA-Dict and SIGMORPHON share Wiktionary lineage. No speaker-matched audio or independent Narrow IPA adjudication is available; keep unselected.';
+  const qualityBases = [...bases];
+  // Preserve a separately attested [ɘː] transcription candidate before applying
+  // the other vowel marks, so forms such as [tɕɘː...a̠] remain composable.
   for (const [candidateIndex, candidate] of bases.entries()) {
-    const chars = [...candidate.ipa];
-    const fixedSites = [];
-    const optionalOSites = [];
-    for (let index = 0; index < chars.length; index++) {
-      const replacement = REFERENCE_VOWEL_QUALITY_MARKS[chars[index]];
-      const next = chars[index + 1] || '';
-      if (!replacement || /\p{M}/u.test(next)) continue;
-      if (chars[index] === 'o') optionalOSites.push({ index, replacement });
-      else fixedSites.push({ index, replacement });
-    }
-    if (!fixedSites.length && !optionalOSites.length) continue;
-    const baseRendered = [...chars];
-    for (const site of fixedSites) baseRendered[site.index] = site.replacement;
-    let masks = [];
-    if (optionalOSites.length <= REFERENCE_QUALITY_MAX_OPTIONAL_O_SITES) {
-      for (let mask = 0; mask < 2 ** optionalOSites.length; mask++) {
-        masks.push(optionalOSites.filter((_, bit) => (mask & (2 ** bit)) !== 0));
-      }
-    } else {
-      masks = [[], optionalOSites];
-      for (const site of optionalOSites) {
-        masks.push([site], optionalOSites.filter(item => item.index !== site.index));
-      }
-    }
-    for (const [maskIndex, selectedOSites] of masks.entries()) {
-      const rendered = [...baseRendered];
-      for (const site of selectedOSites) rendered[site.index] = site.replacement;
-      const ipa = rendered.join('');
-      if (seenVariants.has(ipa)) continue;
-      seenVariants.add(ipa);
-      variants.push(makeProvenance(
-        candidate,
-        'narrow-reference-quality-' + (candidateIndex + 1) + '-' + (maskIndex + 1),
-        ipa,
-        qualityEnvironment,
-        qualityUncertainty
-      ));
-    }
-  }
-  // [ɘː] is an optional reference-transcription candidate for lexically
-  // length-marked /ʌː/, not a selected or universal allophone.
-  const longQualityBases = [...bases, ...variants.map(variant => ({ ipa: variant.ipa, provenance: variant }))];
-  const longQualityUncertainty = 'Reference-transcription candidate only; IPA-Dict and SIGMORPHON share Wiktionary lineage. No speaker-matched audio or independent Narrow IPA adjudication is available; do not select [ɘː] as a universal realization.';
-  for (const [candidateIndex, candidate] of longQualityBases.entries()) {
     const chars = [...candidate.ipa];
     const sites = [];
     for (let index = 0; index < chars.length - 1; index++) {
@@ -551,11 +510,53 @@ function buildReferenceQualityVariants(source, candidates) {
     const ipa = rendered.join('');
     if (seenVariants.has(ipa)) continue;
     seenVariants.add(ipa);
-    variants.push(makeProvenance(
+    const longCandidate = makeProvenance(
       candidate, 'narrow-reference-long-schwa-quality-' + (candidateIndex + 1), ipa,
-      'Optional [ɘː] notation candidate for lexically long /ʌː/, observed in Korean reference IPA. It is included only when the source IPA already carries dictionary-attested length.',
-      longQualityUncertainty
-    ));
+      'Optional [ɘː] notation candidate only where the source IPA already carries dictionary-attested lexical length.',
+      'IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication is available.'
+    );
+    variants.push(longCandidate);
+    qualityBases.push({ ipa, provenance: longCandidate });
+  }
+  for (const [candidateIndex, candidate] of qualityBases.entries()) {
+    const chars = [...candidate.ipa];
+    const fixedSites = [];
+    const optionalSites = [];
+    for (let index = 0; index < chars.length; index++) {
+      const replacement = REFERENCE_VOWEL_QUALITY_MARKS[chars[index]];
+      const next = chars[index + 1] || '';
+      if (!replacement || /\p{M}/u.test(next)) continue;
+      if (chars[index] === 'o' || chars[index] === 'ɛ') optionalSites.push({ index, replacement });
+      else fixedSites.push({ index, replacement });
+    }
+    if (!fixedSites.length && !optionalSites.length) continue;
+    const baseRendered = [...chars];
+    for (const site of fixedSites) baseRendered[site.index] = site.replacement;
+    let masks = [];
+    if (optionalSites.length <= REFERENCE_QUALITY_MAX_OPTIONAL_SITES) {
+      for (let mask = 0; mask < 2 ** optionalSites.length; mask++) {
+        masks.push(optionalSites.filter((_, bit) => (mask & (2 ** bit)) !== 0));
+      }
+    } else {
+      masks = [[], optionalSites];
+      for (const site of optionalSites) {
+        masks.push([site], optionalSites.filter(item => item.index !== site.index));
+      }
+    }
+    for (const [maskIndex, selectedSites] of masks.entries()) {
+      const rendered = [...baseRendered];
+      for (const site of selectedSites) rendered[site.index] = site.replacement;
+      const ipa = rendered.join('');
+      if (seenVariants.has(ipa)) continue;
+      seenVariants.add(ipa);
+      variants.push(makeProvenance(
+        candidate,
+        'narrow-reference-quality-' + (candidateIndex + 1) + '-' + (maskIndex + 1),
+        ipa,
+        qualityEnvironment,
+        qualityUncertainty
+      ));
+    }
   }
   return variants;
 }
