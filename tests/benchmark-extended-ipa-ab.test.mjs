@@ -5,7 +5,7 @@ import {
   summarizeCandidateSegmentGain, tokenizeIpaSegments
 } from '../scripts/benchmark_extended_ipa_ab.mjs';
 import {
-  createBrowserKozakKimEngine, evaluateRows
+  createBrowserKozakKimEngine, evaluateRows, normalizeIpaNarrow
 } from '../scripts/benchmark_kozak_kim_browser.mjs';
 
 const rows = [{
@@ -88,4 +88,19 @@ test('Narrow Exact accepts any emitted Narrow variant as part of the engine outp
   assert.ok(narrow.records[0].ipa_output_set.includes('pʰaɭ'));
   assert.equal(narrow.character_error_rate, 0);
   assert.equal(narrow.coverage_adjusted_exact_match_rate, 1);
+});
+
+
+test('Narrow Exact normalization preserves IPA articulation diacritics ignored by broad normalization',()=>{
+  for(const mark of ['\\u031d','\\u0339','\\u031e','\\u0320']){
+    assert.equal(normalizeIpaNarrow('a'+mark),'a'+mark);
+  }
+  assert.equal(normalizeIpaNarrow('t\\u0361ɕ'),'tɕ');
+  const rows=[{id:'narrow-diacritic-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'a\\u031d'}]}];
+  const fixtureEngine={convert:()=>({ipa:'a',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
+  const broadNormalized=evaluateRows(rows,fixtureEngine,'strict','broad-normalization fixture');
+  const narrowExact=evaluateRows(rows,fixtureEngine,'strict','narrow-normalization fixture',null,{normalizer:normalizeIpaNarrow});
+  assert.equal(broadNormalized.exact_matches,1,'legacy broad normalization remains unchanged');
+  assert.equal(narrowExact.exact_matches,0,'Narrow Exact must not erase meaningful IPA diacritics');
+  assert.equal(narrowExact.cer_scoring_contract,'set-valued-narrow-cer-v1');
 });
