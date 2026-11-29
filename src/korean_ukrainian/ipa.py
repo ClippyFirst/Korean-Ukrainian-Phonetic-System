@@ -526,6 +526,23 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             # 2024 study finds higher rates word-finally and before /h/, with
             # strong dialect/gender/style effects; do not select [ɭ] without
             # speaker or audio evidence. Keep the canonical [l] untouched.
+            if syllable.coda in {"ㄱ","ㄲ","ㅋ","ㄳ","ㄺ","ㄷ","ㅅ","ㅆ","ㅈ","ㅉ","ㅊ","ㅌ","ㅂ","ㅍ","ㄿ","ㅄ"} and rendered[i].endswith("̚"):
+                next_is_sibilant = i+1<len(items) and items[i].boundary_after!="word" and items[i+1].onset in {"ㅅ","ㅆ"}
+                resyllabified_ㅄ = syllable.coda=="ㅄ" and i+1<len(items) and items[i].boundary_after!="word" and items[i+1].onset=="ㅇ" and rendered[i+1].startswith("s")
+                if next_is_sibilant or resyllabified_ㅄ:
+                    alternate=list(rendered)
+                    alternate[i]=alternate[i][:-1]
+                    variants.append({
+                        "layer":"narrow","syllable_indices":[i],
+                        "ipa":render_syllable_sequence(items,alternate),
+                        "note":"Benchmark-correlated notation candidate: SIGMORPHON/UGTPHON references often omit the unreleased diacritic on coda stops before sibilants, including resyllabified ㅄ. The Korean pronunciation appendix describes these stops as unreleased; this candidate changes notation only, not the phonetic claim.",
+                        "vowels":["coda stop unreleased-mark omission before sibilant"],
+                        "evidence_status":"benchmark-correlated-coda-stop-release-notation-candidate-only",
+                        "evidence_refs":["https://github.com/sigmorphon/2021-task1","https://aclanthology.org/2026.findings-emnlp.1020/","https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052"],
+                        "environment":"same-word coda stop before ㅅ/ㅆ or resyllabified ㅄ before vowel-initial syllable",
+                        "uncertainty":"Notation-only candidate; source appendix says coda stops are unreleased when not followed by a vowel. No claim of actual release.",
+                        "selected":False,
+                    })
             if syllable.coda=="ㄹ" and rendered[i].endswith("l"):
                 if i+1<len(items) and items[i].boundary_after!="word" and items[i+1].onset in {"ㅈ","ㅉ","ㅊ"}:
                     alternate=list(rendered)

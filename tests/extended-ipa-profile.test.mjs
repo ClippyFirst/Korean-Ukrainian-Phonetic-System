@@ -806,3 +806,16 @@ test('benchmark-correlated coda ㄹ before alveolopalatal affricates remains an 
  assert.equal(candidate.selected,false);
  assert.ok(candidate.evidence_refs.some(ref=>ref.includes('sigmorphon')));
 });
+
+
+test('benchmark coda-stop unreleased-mark omission before sibilants is a notation-only Narrow candidate',()=>{
+ for(const word of ['목숨','국수','없음','없어도']){
+  const result=extended(word);
+  const candidate=result.layers.narrow.variants.find(item=>
+   item.evidence_status==='benchmark-correlated-coda-stop-release-notation-candidate-only'
+   && !item.ipa.includes('̚') && item.ipa.includes('s͈')
+  );
+  assert.ok(candidate,word);
+  assert.equal(candidate.selected,false);
+ }
+});

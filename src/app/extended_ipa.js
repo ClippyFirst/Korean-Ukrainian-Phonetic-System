@@ -163,6 +163,10 @@ const EVIDENCE = {
   'narrow-coda-lateral-before-affricate-palatalization-hypothesis': {
     refs: ['https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/', 'https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
     status: 'benchmark-correlated-coda-lateral-palatalization-hypothesis-only'
+  },
+  'narrow-coda-stop-release-before-sibilant-notation-candidate': {
+    refs: ['https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/', 'https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
+    status: 'benchmark-correlated-coda-stop-release-notation-candidate-only'
   }
 };
 
@@ -1016,6 +1020,21 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       const nextItem = sourceTrace[sourceIndex + 1];
       const nextValue = String(nextItem?.source ?? '');
       const wordFinalCoda = !nextItem || nextItem.status === 'literal' && /^[\s\p{P}]+$/u.test(nextValue);
+      const nextParsedForStop = !wordFinalCoda && /^[가-힣]$/u.test(nextValue)
+        ? decompose(nextItem.surface ?? nextValue)
+        : null;
+      const sameWordSibilant = ['ㅅ','ㅆ'].includes(nextParsedForStop?.onset);
+      const resyllabifiedSibilantCluster = currentSourceParsed?.coda === 'ㅄ'
+        && nextParsedForStop?.onset === 'ㅇ';
+      if (codaStopPlace && (sameWordSibilant || resyllabifiedSibilantCluster)
+          && derived.ipa.endsWith(codaStopPlace + '̚')) {
+        narrowVariantSites.push({ ipaStart: ipaStart + [...derived.ipa].length - 1, sourceSpan: span,
+          from: '̚', to: '',
+          evidence: 'narrow-coda-stop-release-before-sibilant-notation-candidate',
+          environment: sameWordSibilant
+            ? 'same-word coda stop immediately before onset ㅅ/ㅆ; benchmark IPA often omits the unreleased diacritic'
+            : 'coda ㅄ with resyllabified sibilant before a vowel-initial following syllable; benchmark IPA omits the unreleased diacritic on [p]' });
+      }
       if (codaStopPlace && wordFinalCoda) {
         if (derived.ipa.endsWith(codaStopPlace + '̚')) {
           narrowVariantSites.push({
@@ -1104,6 +1123,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
                    ? 'Wiktionary Appendix:Korean pronunciation (note 7) describes /s,s͈/ as [ʃʰ,ʃ͈] before /y,ɥ/. [ʃ͈] is explicitly marginal; retain as unselected candidate.'
            : site.evidence === 'narrow-coda-lateral-before-affricate-palatalization-hypothesis'
              ? 'Repeated SIGMORPHON/UGTPHON reference tokens show coda ㄹ before ㅈ/ㅉ/ㅊ transcribed [ʎ]. The Wiktionary appendix only describes [ɭ]→[ʎ] before /i,j/, not before affricates; retain this as a benchmark-correlated, unselected coarticulation hypothesis, not an established rule.'
+           : site.evidence === 'narrow-coda-stop-release-before-sibilant-notation-candidate'
+             ? 'Benchmark references sometimes omit the unreleased diacritic on coda stops before ㅅ/ㅆ, including resyllabified ㅄ. The Korean appendix describes coda stops as unreleased when not followed by a vowel; this candidate changes transcription notation only and does not claim actual release.'
              : site.evidence === 'narrow-coda-retroflex-lateral-candidate'
           ? 'Coda retroflexion is sociophonetic and depends on speaker, dialect, style, preceding vowel and whether the token is realized as a lateral; text-only input cannot select it.'
           : site.evidence === 'narrow-lateral-palatalization-candidate'

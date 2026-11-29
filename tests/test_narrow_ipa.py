@@ -612,3 +612,13 @@ def test_benchmark_correlated_coda_lateral_palatalization_is_hypothesis_only():
     assert "ʎ" in candidate["ipa"]
     assert candidate["selected"] is False
     assert "sigmorphon" in " ".join(candidate["evidence_refs"]).lower()
+
+
+def test_benchmark_coda_stop_unreleased_mark_omission_is_notation_only():
+    for word in ("목숨", "국수", "없음", "없어도"):
+        result = _ipa(word, "narrow")
+        candidate = next(item for item in result["variants"]
+                         if item["evidence_status"] == "benchmark-correlated-coda-stop-release-notation-candidate-only")
+        assert "̚" not in candidate["ipa"]
+        assert "s͈" in candidate["ipa"]
+        assert candidate["selected"] is False
