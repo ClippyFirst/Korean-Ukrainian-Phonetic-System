@@ -208,7 +208,7 @@ test('service exposes only the two active research modes and labels Soft fallbac
   assert.match(html,/id="morphology-level"[^>]*max="1"/u);
   assert.match(main,/mode:'strict'/u);
   assert.match(main,/mode:'soft'/u);
-  assert.match(main,/100% покриття, а не 100% точність/u);
+  assert.match(main,/100% наявності IPA-виходу, а не 100% точність/u);
   assert.match(main,/morphologyDescriptions\[Number\(morphologyLevel\?\.value\)\|\|0\]\?\.mode/u);
   assert.match(main,/soft-low-confidence/u);
   assert.match(html,/id="morphology-level-guidance"/u);
