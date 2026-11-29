@@ -50,7 +50,6 @@ def build_summary(runner_temp: Path) -> dict:
             raise AssertionError(f"{dataset}: expected exactly Strict and Soft Browser modes")
         strict = modes["strict"]
         soft = modes["soft"]
-        soft_output_rate = soft.get("output_availability_rate")
         strict_rule_rate = strict.get("rule_coverage_rate")
         soft_rule_rate = soft.get("rule_coverage_rate")
         soft_output_rate = soft.get("output_coverage_rate")
