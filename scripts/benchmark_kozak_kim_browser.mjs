@@ -339,6 +339,11 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
           primary_exact: primaryClosest.distance === 0,
           matched_ipa: closest.matched_ipa,
           score_variant_source: closest.score_variant_source,
+          // Preserve the exact engine-declared IPA set that determined Exact/CER.
+          // This is an auditable output trace, not a separate candidate-coverage score.
+          ipa_output_set: predictionOptions.map(option => option.raw),
+          ipa_output_set_normalized: predictionOptions.map(option => option.normalized),
+          ipa_output_set_sources: predictionOptions.map(option => option.source),
           ipa_variant_count: predictionOptions.length - 1,
           broad_candidate_predicted: broadPredicted,
           broad_candidate_gold: broadClosest?.gold ?? null,
