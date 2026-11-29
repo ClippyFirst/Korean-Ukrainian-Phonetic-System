@@ -1,6 +1,6 @@
 ## Continuation — 2026-11-29 — Narrow v27 Exact and Strict/Soft
 
-**Current branch/head:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead` / `3b41b6c26a387069040d459684f440c9e8d691ac`. **Open PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft, stacked on PR #517. Do not merge this PR independently of its base chain.
+**Current branch/head:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead` / `9255b15439af4fd505f60ad8ce8a9fb24ac913b0`. **Open PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft, stacked on PR #517. Do not merge this PR independently of its base chain.
 
 ### Canonical mode names and semantics
 
@@ -32,10 +32,10 @@ These are cross-layer agreement diagnostics, not speaker-independent accuracy: n
 
 ### Verification and remaining gates
 
-- Browser G2P [46274168979](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168979): PASS; includes exhaustive Soft IPA output for all 11,172 modern Hangul syllables.
+- Browser G2P [46274827776](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827776): PASS; includes exhaustive Soft IPA output for all 11,172 modern Hangul syllables.
 - Narrow Exact/CER [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827808): PASS; paired UGTPHON/SIGMORPHON artifact inspected.
-- System Verify [46274168978](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168978): PASS — Python regression/data integrity, browser regression/build, clean wheel installation. Official NIKL metadata-only inventory SKIPPED by policy.
-- Full multi-engine Strict/Soft run [46274169150](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274169150) was cancelled by PR concurrency; no full corpus Strict/Soft score is claimed. Re-run it on the latest stable branch head.
+- System Verify [46274827794](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827794): PASS — Python regression/data integrity, browser regression/build, clean wheel installation. Official NIKL metadata-only inventory SKIPPED by policy.
+- Full multi-engine Strict/Soft run [46274827760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827760) was cancelled by PR concurrency; no full corpus Strict/Soft score is claimed. Re-run it on the latest stable branch head.
 - Independent Narrow gold/audio adjudication remains BLOCKED pending licensed matched audio and expert IPA review.
 - Vowel-quality pairs `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, `e/e̞` remain evidence-limited. Do not add blanket variants from reference-label coincidence.
 - PR #518 remains Draft/Open and stacked on #517. No merge, release or deployment.
