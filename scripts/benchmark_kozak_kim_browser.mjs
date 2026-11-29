@@ -68,7 +68,7 @@ export function normalizeIpaNarrow(value) {
     .replaceAll(TIE_BAR_BELOW, '');
   // Dots and whitespace are boundary separators, not phonetic segments.
   // Raw IPA output sets retain them; Exact/CER compare the segment string.
-  return [...normalized].filter(char => !/\\s/u.test(char) && char !== '.')
+  return [...normalized].filter(char => !/\s/u.test(char) && char !== '.')
     .join('')
     .normalize('NFC');
 }
