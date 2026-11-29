@@ -27,7 +27,7 @@ test('lexically long /ʌː/ admits optional [ɘː] reference notation only insid
 });
 
 test('homonymous long-vowel readings remain unselected alternatives in Narrow output_set',()=>{
- for(const [word,expected] of [['깨다','k͈ɛː.da'],['전철','tɕʌːn.tɕʰʌl'],['전사','tɕʌːn.sa']]){
+ for(const [word,expected] of [['깨다','k͈ɛː.da'],['전철','tɕʌːn.tɕʰʌl'],['전사','tɕʌːn.sʰa']]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
   assert.ok(ext.layers.narrow.output_set.includes(expected),word);
   const v=ext.layers.narrow.variants.find(x=>x.ipa===expected&&x.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
