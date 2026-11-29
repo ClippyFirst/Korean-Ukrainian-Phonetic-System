@@ -551,6 +551,11 @@ function main() {
       const standardProfile = engine.convert('가', 'strict');
       const narrowVariants = summarizeNarrowVariants(rows, engine);
       const narrowErrors = summarizeNarrowErrorPatterns(narrow.records);
+      if (narrowVariants.narrow_exact_matches !== narrow.exact_matches
+          || narrowVariants.narrow_exact_scored_tokens !== narrow.scored_tokens
+          || narrowVariants.narrow_variant_set_exact_rescues !== narrow.variant_set_exact_rescues) {
+        throw new Error(name + ': set-valued Narrow Exact summary disagrees with the paired layer scorer');
+      }
       datasets[name] = {
         occurrence_policy: 'same source rows, token order, eligibility and gold strings across all four passes',
         reference_layer_status: name === 'Seoul Corpus' ? 'phonemic-word-level-reference' : 'reference-layer-not-independently-adjudicated-here',
