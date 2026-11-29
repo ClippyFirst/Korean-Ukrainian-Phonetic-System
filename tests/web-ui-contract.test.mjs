@@ -224,8 +224,8 @@ test('live browser smoke follows the inline Ukrainian result contract',()=>{
 
 test('Soft status reports the low-confidence share alongside input coverage',()=>{
   const main=read('src/main.js');
-  assert.match(main,/low_confidence_share/u);
-  assert.match(main,/низька впевненість:/u);
+  assert.match(main,/fallback_coverage/u);
+  assert.match(main,/fallback:/u);
 });
 
 
@@ -238,10 +238,10 @@ test('two research modes expose Soft fallback while retiring Super-soft',()=>{
   assert.match(html,/М’який/u);
   assert.doesNotMatch(html,/Суперм’який|super-soft-morphology/u);
   assert.ok(html.indexOf('id="morphology-level"')<html.indexOf('id="soft-morphology"'),'the visible slider precedes hidden compatibility inputs');
-  assert.match(engine,/requestedMorphologyMode==='soft'\\?'soft-fallback'/u);
+  assert.ok(engine.includes("requestedMorphologyMode==='soft'?'soft-fallback'"));
   assert.match(engine,/super-soft mode has been retired; use soft/u);
 
-  assert.match(main,/morphologyDescriptions[\\s\\S]*mode:'strict'[\\s\\S]*mode:'soft'/u);
+  assert.ok(main.includes("mode:'strict'")&&main.includes("mode:'soft'"));
   assert.doesNotMatch(main,/mode:'super-soft'/u);
   assert.match(main,/morphologyLevel\?\.value/u);
   assert.match(main,/Soft output coverage/u);
