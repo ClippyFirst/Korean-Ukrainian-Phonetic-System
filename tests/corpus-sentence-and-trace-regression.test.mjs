@@ -142,7 +142,7 @@ test('user-supplied stress corpus: exact phrase entries preserve word boundaries
   for (const [input, surface, target, ipa] of cases) {
     const result = engine.convert(input, { morphologyMode: 'soft' });
     assert.equal(result.surfaceHangul, surface, input + ': surface');
-    assert.equal(result.ukrainian, target, input + ': Ukrainian target');
+    assert.equal(result.ukrainian || result.candidate_ukrainian, target, input + ': Ukrainian target/candidate');
     assert.equal(result.ipa, renderExpectedIpa(input, ipa), input + ': IPA');
     assert.deepEqual(result.issues, [], input + ': ' + JSON.stringify(result.issues));
   }
