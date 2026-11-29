@@ -35,10 +35,11 @@ class FullAggregateArtifactTests(unittest.TestCase):
                 path.write_text(json.dumps(multi_report()),encoding="utf-8")
             for track,relative in BROWSER_REPORTS:
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
-                path.write_text(json.dumps(browser_report("super-soft" if track.endswith("-super-soft") else track.rsplit("-",1)[-1])),encoding="utf-8")
+                path.write_text(json.dumps(browser_report(track.rsplit("-",1)[-1])),encoding="utf-8")
             result=build_summary(root); rendered=json.dumps(result,ensure_ascii=False)
             self.assertEqual(len(result["multi_engine_tracks"]),6)
-            self.assertEqual(len(result["browser_mode_tracks"]),15)
+            self.assertEqual(len(result["browser_mode_tracks"]),10)
+            self.assertEqual({row["morphology_mode"] for row in result["browser_mode_tracks"]},{"strict","soft"})
             self.assertEqual(result["manifest"]["kspan"]["key_worldbet_integrity_status"],"WARN")
             self.assertNotIn("per_engine_occurrences",rendered)
             self.assertNotIn('"token"',rendered); self.assertNotIn('"gold"',rendered)
