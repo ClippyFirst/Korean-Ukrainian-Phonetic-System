@@ -348,7 +348,7 @@ The completed paired Standard-vs-Extended IPA artifact from run [46243831604](ht
 
 ### Current diacritic-preserving, compositional Narrow Exact — 2026-11-29
 
-- **Exact code head:** `b9ffb55f017f5447703a3e0351670da5840ebc6a`; paired Narrow benchmark run [46271116130](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46271116130), artifact `15313398978`, PASS.
+- **Exact code head:** `fb3117cbe1b89f6ecdf62ae37a507f14aa5cac27`; paired Narrow benchmark run [46272187711](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187711), artifact `15314432896`, PASS.
 - **Set-valued output semantics:** `layers.narrow.output_set_scope = "eojeol-local-compositional-closure"`. Narrow Exact scores the primary form plus every source-tagged candidate and all compatible combinations of non-overlapping variant sites inside the same eojeol. It does not calculate or publish a separate alternative-coverage score. Cross-eojeol Cartesian products are deliberately omitted.
 - **Narrow Exact / CER:** UGTPHON 205/2,702 = **7.5870%**, CER **19.2958%**; SIGMORPHON 71/998 = **7.1142%**, CER **20.7400%**. The benchmark preserves diacritics and only normalizes tie-bars and syllable/whitespace boundaries for segment comparison.
 - **Reference limitation:** both corpora are lexical IPA references without independent speaker-/dialect-/style-adjudicated Narrow gold. These are strict cross-layer agreement diagnostics, not a direct measure of acoustic transcription accuracy.
