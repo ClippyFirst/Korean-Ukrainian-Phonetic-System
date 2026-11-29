@@ -38,3 +38,28 @@ Scope: the paired v21 UGTPHON/SIGMORPHON artifact (run 46185200181; artifact 152
 - Lee (1996), as summarized by Kim (2011), provides secondary support for [nj]/[ɲ] before /i,j,tɕ,tɕ͈,tɕʰ/; the current coda-before-affricate variant remains optional pending primary acoustic review.
 
 Acceptance for the next benchmark: report exact and partial segment gain separately for each corpus, split by the environments above, and show regressions as well as rescues. Do not score candidate-oracle matches as Narrow accuracy.
+
+
+## v27: expanded coronal palatalization environments — 2026-11-29
+
+Chung (2007), Chapter 2 §4, pp. 27–31, explicitly describes /s, s', n, l, r/ as alveolo-palatal before /i, y, ɨ/, giving [ɕ, ɕ', ɲ, ʎ, rʲ]. The same passage distinguishes onset rhoticization of /l/ and coda [l], and the following page describes /h/ allophones by vowel context. This is a more direct basis for the segmental palatalization candidates than the earlier narrow onset-/j/ and secondary coda-before-affricate descriptions.
+
+### v27 engine additions
+
+- Python and browser runtimes now expose unselected, source-linked variants for onset ㄴ before ㅣ/ㅟ/ㅡ ([ɲ]), onset ㄹ before ㅣ/ㅟ/ㅡ ([ɾʲ]), and ㅅ/ㅆ before ㅟ/ㅡ ([ɕʰ]/[ɕ͈]).
+- The existing liquid-geminate [lʲ]/[ʎ] candidate now also recognizes ㅟ and ㅡ, the source-described /y, ɨ/ nuclei.
+- Primary Narrow strings remain unchanged. This is deliberate: Chung's phonological generalization is not token-level acoustic adjudication for these corpus examples, and the current data lack speaker/dialect/style metadata.
+- No new coda ㄹ→[ʎ] rule before ㅈ/ㅉ/ㅊ was added: the corpus cluster is real in the diagnostic alignment, but this source does not directly establish that environment.
+- No productive [ʌ]→[ɘː] rule was added. Length remains lexical and speaker-dependent.
+- Narrow profile metadata is now v27. The source register and sources.csv scope for S057 were expanded. New Python and browser regression cases cover 니/느/뉘, 리/르, 쉬/스 and 쒸.
+
+### Benchmark baseline and interpretation
+
+The v26 paired artifact (run 46198600333, artifact 15285217909) reports the same primary Narrow scores as v21 because v26 added candidates without changing primary selection:
+
+| Dataset | Exact | Exact rate | CER |
+|---|---:|---:|---:|
+| UGTPHON | 1,951 / 2,702 | 72.21% | 4.55% |
+| SIGMORPHON | 512 / 998 | 51.30% | 9.88% |
+
+These are comparisons against the supplied corpus reference strings, which are not independently adjudicated Narrow gold. Candidate-oracle results are not accuracy and must not be presented as such. The v27 contextual additions require a new exact-head paired benchmark before their candidate coverage or regression profile can be reported.
