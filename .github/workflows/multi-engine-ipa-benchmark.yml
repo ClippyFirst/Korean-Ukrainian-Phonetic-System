@@ -227,6 +227,24 @@ jobs:
             --manifest data/korean/benchmarks/ipa-holdout-24-manifest.json \
             --output-dir "$RUNNER_TEMP/ipa-holdout-review-packets"
 
+      - name: Run paired standard versus Extended IPA layer benchmark
+        run: |
+          set -euo pipefail
+          node --check scripts/benchmark_extended_ipa_ab.mjs
+          node --test tests/benchmark-extended-ipa-ab.test.mjs
+          node scripts/benchmark_extended_ipa_ab.mjs \
+            --ugtphon "$RUNNER_TEMP/ko-test.json" \
+            --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.json" \
+            --output "$RUNNER_TEMP/standard-vs-extended-ipa-ab.json"
+
+      - name: Upload paired standard versus Extended IPA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: standard-vs-extended-ipa-ab-${{ github.run_id }}
+          path: ${{ runner.temp }}/standard-vs-extended-ipa-ab.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Run multi-engine comparison
         env:
           KOG2P_ROOT: ${{ runner.temp }}/KoG2P
@@ -375,24 +393,6 @@ jobs:
           node scripts/benchmark_kozak_kim_browser.mjs \
             --corpus "$RUNNER_TEMP/ko-test.json" \
             --split test \
-
-      - name: Run paired standard versus Extended IPA layer benchmark
-        run: |
-          set -euo pipefail
-          node --check scripts/benchmark_extended_ipa_ab.mjs
-          node --test tests/benchmark-extended-ipa-ab.test.mjs
-          node scripts/benchmark_extended_ipa_ab.mjs \
-            --ugtphon "$RUNNER_TEMP/ko-test.json" \
-            --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.json" \
-            --output "$RUNNER_TEMP/standard-vs-extended-ipa-ab.json"
-
-      - name: Upload paired standard versus Extended IPA report
-        uses: actions/upload-artifact@v4
-        with:
-          name: standard-vs-extended-ipa-ab-${{ github.run_id }}
-          path: ${{ runner.temp }}/standard-vs-extended-ipa-ab.json
-          if-no-files-found: error
-          retention-days: 30
 
       - name: Validate UGTPHON mode availability separately from IPA accuracy
         run: |
