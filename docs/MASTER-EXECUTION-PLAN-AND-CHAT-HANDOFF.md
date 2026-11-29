@@ -1,3 +1,36 @@
+## Continuation — 2026-11-29 — two morphology modes and set-valued Narrow Exact
+
+**Current branch/head:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead` / `11dbe3a446bc1e6dcbdb93a62cf2b0629f191b5d`. **Open PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft, stacked on PR #517; do not merge independently of its base chain.
+
+### Canonical mode names
+
+There are exactly two morphology modes:
+- **Strict** — apply only rules whose phonological environment and lexical/morphological licensing are satisfied. Unresolved spans remain unresolved. Report Strict rule coverage.
+- **Soft** — run the complete Strict sequence first, preserve every Strict-resolved IPA and target unchanged, then use a typed low-confidence nearest fallback only for Strict-unresolved spans. Target 100% IPA output coverage; this is not a claim of 100% accuracy.
+- **Super-soft** — retired. Public API rejects `morphologyMode: "super-soft"`; it is not a selectable mode or benchmark configuration. Runtime fallback status identifiers have been renamed from the old `super-soft-*` prefix to `soft-*` (the old option name remains rejected for a clear migration error).
+
+### Narrow Exact contract
+
+- Extended IPA schema is now **1.3**. `layers.narrow` explicitly declares `output_kind: "set-valued"`, `output_set: [primary IPA, ...Narrow variants]`, and the matching provenance-bearing `variants` array.
+- The paired Narrow benchmark scores Exact and CER against this layer-owned output set. It no longer reports candidate coverage as a separate headline. Each occurrence is an Exact match if the reference matches the primary Narrow form or any IPA form actually emitted in `layers.narrow.output_set`. CER is the minimum distance over that same declared set. The gold reference never selects or rewrites runtime output.
+- This is **set-valued agreement**, not a claim to select the one speaker-specific realization. UGTPHON/SIGMORPHON are not independently adjudicated Narrow gold, so the score remains a cross-layer diagnostic.
+- Equivalent v27 set-membership values from the preceding artifact: UGTPHON **2,447/2,702 (90.5625%)**, SIGMORPHON **705/998 (70.6413%)**. The prior single-primary baselines were 72.2058% and 51.3026%. The exact-head evaluator is queued for a fresh run; do not treat the old CER values as set-valued.
+
+### Work and verification at this checkpoint
+
+- Strict-first Soft fallback is applied only after failed Strict morphology licenses; UI now reports Strict rule coverage, Soft IPA output coverage, target mapping coverage and fallback coverage separately.
+- Narrow set-valued scoring is implemented in `scripts/benchmark_kozak_kim_browser.mjs` and `scripts/benchmark_extended_ipa_ab.mjs`; the paired script asserts its main scorer and variant-provenance summary agree on numerator, denominator and rescues.
+- Exact-head [Verify run 46251260835](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46251260835) **PASS**: Python regression/data integrity, browser regression tests/build, clean wheel install. Official NIKL metadata-only inventory **SKIPPED** by policy.
+- Exact-head [Browser G2P run 46251260793](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46251260793) **PASS**.
+- Exact-head multi-engine benchmark [46251260855](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46251260855) is **PENDING** behind earlier non-cancelling run [46250523776](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46250523776), which is still in its multi-engine comparison step. The current run must be inspected for the paired Standard/Extended IPA artifact, UGTPHON and SIGMORPHON Strict/Soft metrics, and output-coverage gates before marking this batch DONE_VERIFIED.
+- Earlier transient failures were diagnosed and fixed: stale three-mode methodology test; old Soft status assertions after renaming to `soft-*`; Extended IPA schema-validator dangling `else`; and a UI test regex that over-escaped property separators. The current exact-head Verify and Browser G2P runs pass after those fixes.
+
+### Remaining acceptance work
+
+1. **TODO / benchmark pending:** inspect exact-head multi-engine run 46251260855 and its paired Standard-vs-Extended IPA artifact. Acceptance: Narrow Exact/CER on the explicit schema-1.3 output set; Strict/Soft UGTPHON and SIGMORPHON mode table; Soft output coverage 100% and no loss of Strict-resolved results.
+2. **PARTIAL / evidence-limited:** obtain independent audio-backed, layer-matched Narrow gold. Acceptance: speaker-/dialect-/style-conditioned human adjudication with source provenance; until then, set-valued Narrow Exact is a diagnostic, not a universal pronunciation-accuracy claim.
+3. **DEFERRED:** Super-soft is retired; no third-mode implementation or benchmark should be restored.
+
 ## Final follow-up — 2026-11-27 — explicit rule-sequence semantics
 
 **Latest code head:** `a4aa821b1cc16b1fa755a34f3d2c89e624538401` on `feat/kozak-kim-extended-ipa-2026-11-26`; PR #509 remains Draft/Open/Unmerged.
