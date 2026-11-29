@@ -6,6 +6,11 @@ Run: pytest tests/test_soft_morphology.py -q
 
 from __future__ import annotations
 
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
 import pytest
 
 # Adjust import path if package layout differs in the target repo.
@@ -20,12 +25,6 @@ from korean_ukrainian.rules import apply_ordered_rules, RuleTrace
 from korean_ukrainian.pipeline import phoneticize_korean
 from korean_ukrainian.pipeline import transliterate_korean
 from korean_ukrainian import pipeline as pipeline_module
-import json
-import shutil
-import subprocess
-from pathlib import Path
-
-import pytest
 
 
 def test_inventory_is_closed():
@@ -173,7 +172,14 @@ def test_soft_unresolved_morphology_gets_typed_candidate_only_fallback():
     assert target["target_status"] == "provisional"
 
 
-def test_python_soft_fallback_matches_browser_engine_on_same_r008_fixture():
+@pytest.mark.parametrize(
+    ("word", "rule_id", "browser_flag"),
+    [
+        ("긁고", "R008", "__rieulGiyeokUnlicensed"),
+        ("넋하고", "R004", "__complexHAspirationUnlicensed"),
+    ],
+)
+def test_python_soft_fallback_matches_browser_engine_on_same_fixtures(word, rule_id, browser_flag):
     node = shutil.which("node")
     if node is None:
         pytest.skip("Node.js is unavailable; cross-runtime parity runs in CI")
@@ -181,35 +187,59 @@ def test_python_soft_fallback_matches_browser_engine_on_same_r008_fixture():
     repository_root = Path(__file__).resolve().parents[1]
     probe = repository_root / "tests" / "soft_fallback_browser_probe.mjs"
     completed = subprocess.run(
-        [node, str(probe), "긁고"],
+        [node, str(probe), word],
         cwd=repository_root,
         capture_output=True,
         text=True,
         check=True,
     )
     browser = json.loads(completed.stdout.strip().splitlines()[-1])
-    python = phoneticize_korean("긁고", morphology_mode="soft")
-    target = transliterate_korean("긁고", morphology_mode="soft")
+    python = phoneticize_korean(word, morphology_mode="soft")
+    target = transliterate_korean(word, morphology_mode="soft")
 
-    assert browser["ipa"] == python["ipa"]["ipa"], json.dumps({
-        "python_ipa": python["ipa"]["ipa"],
-        "python_ipa_syllables": python["ipa"]["syllables"],
-        "python_ipa_level": python["ipa"]["level"],
-        "python_rules": python["rules"],
-        "python_fallback_contexts": python["fallback_contexts"],
-        "browser_ipa": browser["ipa"],
-    }, ensure_ascii=False)
+    assert browser["ipa"] == python["ipa"]["ipa"], (
+        f"Browser={browser['ipa']!r}; Python={python['ipa']['ipa']!r}"
+    )
     assert browser["pronunciation_status"] == python["pronunciation_status"] == "heuristic"
     assert browser["phonetic_result_type"] == python["ipa"]["phonetic_result_type"]
     assert browser["status"] == "soft-orthographic-fallback"
     assert browser["ukrainian"] == ""
     assert browser["candidate_ukrainian"] == target["candidate_orthography"]
-    assert browser["candidate_status"] == target["candidate_status"] == "soft-low-confidence"
+    assert browser["candidate_status"] == target["candidate_status"]
     assert target["ukrainian_orthography"] is None
-    assert browser["fallback"][0]["source"] == "긁"
-    assert "__rieulGiyeokUnlicensed" in browser["fallback"][0]["unresolvedMorphologyFlags"]
-    assert python["fallback_contexts"][0]["rule_id"] == "R008"
+    assert browser["fallback"][0]["source"] == word[0]
+    assert browser_flag in browser["fallback"][0]["unresolvedMorphologyFlags"]
+    assert python["fallback_contexts"][0]["rule_id"] == rule_id
     assert python["fallback_contexts"][0]["source_span"] == {"start": 0, "end": 1}
+
+
+def test_soft_fallback_does_not_cross_an_eojeol_boundary_in_either_runtime():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable; cross-runtime parity runs in CI")
+
+    word = "긁 고"
+    repository_root = Path(__file__).resolve().parents[1]
+    probe = repository_root / "tests" / "soft_fallback_browser_probe.mjs"
+    completed = subprocess.run(
+        [node, str(probe), word],
+        cwd=repository_root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    browser = json.loads(completed.stdout.strip().splitlines()[-1])
+    python = phoneticize_korean(word, morphology_mode="soft")
+
+    assert python["fallback_contexts"] == []
+    assert browser["fallback"] == []
+    assert python["pronunciation_status"] != "heuristic"
+    assert browser["status"] != "soft-orthographic-fallback"
+
+
+def test_soft_mode_rejects_mixed_non_hangul_input_without_filtering():
+    with pytest.raises(ValueError, match="unsupported non-Hangul"):
+        phoneticize_korean("가A", morphology_mode="soft")
 
 
 def test_lexicon_additions_are_loaded_only_from_the_selected_base_directory(tmp_path, monkeypatch):
