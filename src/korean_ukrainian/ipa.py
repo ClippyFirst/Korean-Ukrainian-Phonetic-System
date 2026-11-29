@@ -242,6 +242,68 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         for i,syllable in enumerate(items):
             # Preserve source orthography: ordered rules can rewrite ㅢ to ㅣ before IPA candidates are generated.
             source_syllable=source_items[i] if i<len(source_items) else syllable
+            # Chung (2007, pp. 27–31) describes source-conditioned palatal
+            # place for /s, s', n, l, r/ before /i, y, ɨ/. Keep these additional
+            # segmental realizations as explicit candidates; the primary
+            # narrow string is not changed without speaker/token adjudication.
+            palatalization_ref="https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf"
+            palatalization_nuclei={"ㅣ","ㅟ","ㅡ"}
+            if source_syllable.onset=="ㄴ" and source_syllable.nucleus in palatalization_nuclei and rendered[i].startswith("n"):
+                alternate=list(rendered)
+                alternate[i]="ɲ"+alternate[i][1:]
+                variants.append({
+                    "layer":"narrow","syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":"Chung (2007, Chapter 2 §4, pp. 27–31) describes /n/ as palatal [ɲ] before /i, y, ɨ/. This extends the project candidate to the corresponding Hangul nuclei ㅣ, ㅟ and ㅡ; it remains unselected because the corpus token has no speaker/audio adjudication. "+palatalization_ref,
+                    "vowels":["onset ㄴ [ɲ] before ㅣ/ㅟ/ㅡ"],
+                    "evidence_status":"source-supported-coronal-palatalization-candidate-only",
+                    "evidence_refs":[palatalization_ref],
+                    "environment":"onset ㄴ before high-front/high-central nucleus ㅣ/ㅟ/ㅡ",
+                    "uncertainty":"The dissertation gives a general phonological description, but speaker, dialect, age and style are not identified for this token. Candidate only; primary [n] is preserved.",
+                    "selected":False,
+                })
+            if source_syllable.onset=="ㄹ" and source_syllable.nucleus in palatalization_nuclei and rendered[i].startswith("ɾ"):
+                alternate=list(rendered)
+                alternate[i]="ɾʲ"+alternate[i][1:]
+                variants.append({
+                    "layer":"narrow","syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":"Chung (2007, Chapter 2 §4, pp. 27–31) describes the onset flap /r/ as lamino-palatal [rʲ] before /i, y, ɨ/. [ɾʲ] is the project's explicit IPA approximation; it is exposed as an unselected candidate only. "+palatalization_ref,
+                    "vowels":["onset ㄹ [ɾʲ] before ㅣ/ㅟ/ㅡ"],
+                    "evidence_status":"source-supported-coronal-palatalization-candidate-only",
+                    "evidence_refs":[palatalization_ref],
+                    "environment":"intervocalic/onset ㄹ before high-front/high-central nucleus ㅣ/ㅟ/ㅡ",
+                    "uncertainty":"The source describes a palatalized flap but does not identify this token's speaker or dialect. [ɾʲ] is a notation mapping, not an acoustic measurement.",
+                    "selected":False,
+                })
+            if source_syllable.onset=="ㅅ" and source_syllable.nucleus in {"ㅟ","ㅡ"} and rendered[i].startswith("s"):
+                alternate=list(rendered)
+                alternate[i]="ɕʰ"+alternate[i][len("sʰ"):] if alternate[i].startswith("sʰ") else "ɕ"+alternate[i][1:]
+                variants.append({
+                    "layer":"narrow","syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":"Chung (2007, Chapter 2 §4, pp. 27–31) describes /s/ as alveolo-palatal [ɕ] before /i, y, ɨ/. The project retains its existing aspiration convention and exposes [ɕʰ] before ㅟ/ㅡ as an unselected candidate. "+palatalization_ref,
+                    "vowels":["onset ㅅ [ɕʰ] before ㅟ/ㅡ"],
+                    "evidence_status":"source-supported-coronal-palatalization-candidate-only",
+                    "evidence_refs":[palatalization_ref],
+                    "environment":"onset ㅅ before ㅟ/ㅡ",
+                    "uncertainty":"The source's transcription does not independently settle aspiration in the project's narrow convention; candidate only.",
+                    "selected":False,
+                })
+            if source_syllable.onset=="ㅆ" and source_syllable.nucleus in {"ㅟ","ㅡ"} and rendered[i].startswith("s͈"):
+                alternate=list(rendered)
+                alternate[i]="ɕ͈"+alternate[i][len("s͈"):]
+                variants.append({
+                    "layer":"narrow","syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":"Chung (2007, Chapter 2 §4, pp. 27–31) describes tense /s'/ as alveolo-palatal [ɕ'] before /i, y, ɨ/. [ɕ͈] is the project's IPA mapping and remains an unselected candidate. "+palatalization_ref,
+                    "vowels":["onset ㅆ [ɕ͈] before ㅟ/ㅡ"],
+                    "evidence_status":"source-supported-coronal-palatalization-candidate-only",
+                    "evidence_refs":[palatalization_ref],
+                    "environment":"onset ㅆ before ㅟ/ㅡ",
+                    "uncertainty":"The source uses a different laryngeal notation; this project mapping is approximate and unselected.",
+                    "selected":False,
+                })
             if i>0 and syllable.onset=="ㄹ" and rendered[i].startswith("ɾ"):
                 previous=items[i-1]
                 if previous.boundary_after!="word" and previous.coda=="":
