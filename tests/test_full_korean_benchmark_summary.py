@@ -16,7 +16,7 @@ def browser_report(mode):
     return {"benchmark":"fixture","dataset_source":"fixture source","split":"test",
       "morphology_mode":mode,"ipa_profile":"fixture","ipa_profile_version":1,
       "eligible_tokens":2,"scored_tokens":2,"coverage_rate":1.0,
-      "source_resolved_coverage_rate":1.0,"output_available_tokens":2,
+      "source_resolved_coverage_rate":1.0,"input_hangul_units":10,"rule_covered_units":8,"rule_coverage_rate":0.8,\n      "output_covered_units":10 if mode == "soft" else 8,"output_coverage_rate":1.0 if mode == "soft" else 0.8,\n      "fallback_covered_units":2 if mode == "soft" else 0,"fallback_coverage_rate":0.2 if mode == "soft" else 0.0,"output_available_tokens":2,
       "output_availability_rate":1.0,"exact_matches":1,"exact_match_rate":0.5,
       "coverage_adjusted_exact_match_rate":0.5,"character_error_rate":0.1,
       "records":[{"token":"приватний","gold":"secret"}]}
@@ -39,7 +39,7 @@ class FullAggregateArtifactTests(unittest.TestCase):
             result=build_summary(root); rendered=json.dumps(result,ensure_ascii=False)
             self.assertEqual(len(result["multi_engine_tracks"]),6)
             self.assertEqual(len(result["browser_mode_tracks"]),10)
-            self.assertEqual({row["morphology_mode"] for row in result["browser_mode_tracks"]},{"strict","soft"})
+            self.assertEqual({row["morphology_mode"] for row in result["browser_mode_tracks"]},{"strict","soft"})\n            for dataset in {row["benchmark"] for row in result["browser_mode_tracks"]}:\n                modes={row["morphology_mode"]:row for row in result["browser_mode_tracks"] if row["benchmark"]==dataset}\n                self.assertEqual(modes["strict"]["rule_coverage_rate"],0.8)\n                self.assertEqual(modes["soft"]["rule_coverage_rate"],0.8)\n                self.assertEqual(modes["soft"]["output_coverage_rate"],1.0)
             self.assertEqual(result["manifest"]["kspan"]["key_worldbet_integrity_status"],"WARN")
             self.assertNotIn("per_engine_occurrences",rendered)
             self.assertNotIn('"token"',rendered); self.assertNotIn('"gold"',rendered)
