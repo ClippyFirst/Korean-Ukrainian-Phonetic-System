@@ -72,3 +72,19 @@ The first v27 CI run found that the Python result payload still reported profile
 Exact-head System Verify 46245412395 passed: Python regression/data integrity, browser regression/build (1,529/1,529), clean wheel installation, public-page build, generated-page checks and source-rights gate. The paired native-vs-g2pk diagnostic 46245412405 passed (2,702 paired UGTPHON tokens), but this is a Broad/native-vs-g2pk diagnostic, not the Narrow benchmark.
 
 Comprehensive multi-engine run 46243831604 remains in progress on the immediately preceding v27 implementation head; exact-head run 46245412394 is queued behind it. No v27 candidate-coverage or Narrow accuracy claim is accepted until the exact-head benchmark artifact is inspected.
+
+
+## Diacritic-preserving Narrow Exact vowel mismatch review — 2026-11-29
+
+The current set-valued Narrow Exact artifact (run 46271116130) reports 7.5870% UGTPHON Exact / 19.2958% CER and 7.1142% SIGMORPHON Exact / 20.7400% CER. The dominant symbol-level mismatch families include `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝` and `e/e̞`. These are not automatically productive orthography-conditioned allophones.
+
+New source review added S062–S065 and evidence E032–E035:
+
+- Lee (2023), S062/E032, finds /e/–/ɛ/ realization differences by syllable position and speaker group; word-final position shows the greatest confusion, while F2 differences remain. This supports position-/speaker-aware analysis, not a universal [e̞] or [ɛ̝] rewrite.
+- Lee (2025), S063/E033, reports /o/–/u/ overlap conditioned by word position, morpheme type, age and gender; younger speakers show more overlap, and female speakers show /o/-raising. This is not evidence for a blanket [o̞] output.
+- Lee & Cho (2021), S064/E034, report an age-/gender-conditioned /e/–/ɛ/ merger across 66 speakers and 1,056 vowel tokens; the merger diffused across gender groups over generations.
+- Chung (2022), S065/E035, argues the modern Seoul /e/–/ɛ/ merger remains incomplete and discusses contextual allophony and neutralization; the abstract does not supply an exact narrow-phone rule.
+
+**Implementation decision:** no global vowel diacritic substitutions were added. The reviewed studies establish variation and conditioning, but the available abstract-level evidence does not provide a deterministic mapping from Hangul position to the exact reference symbols. The UGTPHON/SIGMORPHON IPA labels are not speaker-/dialect-/style-adjudicated Narrow gold. Adding `a̠`, `ʌ̹`, `o̞`, `ɛ̝` or `e̞` everywhere would overfit corpus conventions and conflate sociophonetic variation with phonological rules.
+
+**Acceptance blocker:** to promote a vowel rule, obtain full-text primary acoustic evidence with exact segmental context and speaker metadata, or licensed matched audio with independently adjudicated IPA. Keep the current alternatives source-scoped, unselected and inside the compositional Narrow Exact output set only when independently licensed.
