@@ -55,13 +55,18 @@ test('Narrow Exact composes coronal palatalization with /j/-glides and coda-driv
   const show = extended('쇼');
   assert.equal(show.layers.narrow.ipa, 'sʰjo', 'primary profile remains unchanged');
   assert.ok(show.layers.narrow.output_set.includes('ɕʰjo'));
+  assert.ok(show.layers.narrow.output_set.includes('ɕʰo'), 'source-backed yod absorption must also be in the set');
+  assert.ok(show.variants.some(item => item.layer === 'narrow'
+    && item.ipa === 'ɕʰo'
+    && item.evidence_status === 'source-supported-coronal-palatalization-candidate-only'));
   assert.ok(show.variants.some(item => item.layer === 'narrow'
     && item.ipa === 'ɕʰjo'
-    && item.evidence_status === 'source-supported-coronal-palatalization-candidate-only'));
+    && item.evidence_status === 'source-scoped-interaction-hypothesis-only'));
 
   const fortisGlide = extended('쑈');
   assert.equal(fortisGlide.layers.narrow.ipa, 's͈jo');
   assert.ok(fortisGlide.layers.narrow.output_set.includes('ɕ͈jo'));
+  assert.ok(fortisGlide.layers.narrow.output_set.includes('ɕ͈o'));
 
   const codaFortition = extended('랍시고');
   assert.equal(codaFortition.layers.narrow.ipa, 'ɾap̚.s͈i.ɡo');
