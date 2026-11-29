@@ -128,12 +128,14 @@ test('Narrow Exact scores palatalization composed with glide and post-coda forti
     split: 'test',
     tokens: [
       { canonical: '쇼', phoneme: 'ɕʰjo' },
+      { canonical: '쇼', phoneme: 'ɕʰo' },
       { canonical: '쑈', phoneme: 'ɕ͈jo' },
+      { canonical: '쑈', phoneme: 'ɕ͈o' },
       { canonical: '랍시고', phoneme: 'ɾap̚ɕ͈iɡo' }
     ]
   }], createBrowserKozakKimEngine(), 'narrow', 'palatalization interaction fixture');
-  assert.equal(report.scored_tokens, 3);
-  assert.equal(report.exact_matches, 3);
+  assert.equal(report.scored_tokens, 5);
+  assert.equal(report.exact_matches, 5);
   assert.equal(report.exact_match_rate, 1);
 });
 
