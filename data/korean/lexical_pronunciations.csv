@@ -244,7 +244,7 @@ input,surface_hangul,target_syllables,ipa_syllables,source_url,rule_notes,confid
 박물관,방물관,пан|мул|ґван,paŋ|mul|ɡwan,https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002,§18; [방물관].,high,provisional,,,,,
 한국말,한궁말,ган|кун|мал,han|kuŋ|mal,https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002,§18; [한궁말].,high,provisional,,,,,
 한국어,한구거,ган|ґу|ґо,han|ɡu|ɡʌ,https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002,§13 liaison; [한구거].,high,provisional,,,,,
-대한민국,대한민국,те|ган|мін|ґук,teː|han|min|ɡuk̚,https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=70041,"NIKL Basic Dictionary entry 70041 [대ː한민국]; preserve first-syllable length only. IPA vowel quality and Ukrainian target remain provisional.",high,provisional,,,,,
+대한민국,대한민국,те|ган|мін|ґук,teː|han|min|ɡuk̚,https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002,"Baseline control — unchanged Korean surface form 대한민국. NIKL Basic Dictionary entry 70041 also attests first-syllable length [대ː한민국]; IPA vowel quality and Ukrainian target remain provisional. The generic rules URL is background only, not a lexical citation.",high,provisional,,,,,
 꽃이,꼬치,кко|ч'і,k͈o|tɕʰi,https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002,제13항 연음 및 제9항 받침 중화: 꽃이 [꼬치]. 우크라이나어 표기는 잠정적.,high,provisional,,,,,
 밝고,발꼬,пал|кко,pal|k͈o,https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002,제11항: 용언 어간 ㄺ은 ㄱ 앞에서 ㄹ로 발음; 제23항 된소리되기 [발꼬]. 우크라이나어 표기는 잠정적.,high,provisional,,,,,
 읽습니다,익씀니다,ік|ссим|ні|да,ik̚|s͈ɯm|ni|da,https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002,"제11항 받침 단순화, 제23항 된소리되기, 제18항 비음화: 읽습니다 [익씀니다]. 우크라이나어 표기는 잠정적.",high,provisional,,,,,
