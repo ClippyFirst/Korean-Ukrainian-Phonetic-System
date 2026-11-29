@@ -615,7 +615,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       // place for /s, s', n, l, r/ before /i, y, ɨ/. Preserve the primary
       // profile and expose token-unselected, position-scoped candidates.
       const palatalizationNuclei = ['ㅣ','ㅟ','ㅡ'];
-      if (['ㅣ','ㅟ','ㅡ'].includes(currentSourceParsed?.vowel)
+      if (['ㅟ','ㅡ'].includes(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㄴ' && derived.ipa.startsWith('n')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'n', to: 'ɲ',
           evidence: 'narrow-coronal-palatalization-candidate',
