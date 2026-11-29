@@ -78,6 +78,7 @@ test('Narrow Exact accepts any emitted Narrow variant as part of the engine outp
   const narrow = scoreLayer(rows, createBrowserKozakKimEngine(), 'narrow', 'fixture');
   assert.equal(narrow.scored_tokens, 1);
   assert.equal(narrow.exact_scoring_contract, 'set-valued-narrow-exact-v1');
+  assert.equal(narrow.cer_scoring_contract, 'set-valued-narrow-cer-v1');
   assert.equal(narrow.exact_matches, 1);
   assert.equal(narrow.primary_single_form_exact_matches, 0);
   assert.equal(narrow.variant_set_exact_rescues, 1);
