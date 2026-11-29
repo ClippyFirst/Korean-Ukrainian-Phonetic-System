@@ -647,3 +647,12 @@ test('Chung coronal palatalization candidates are contextual, mirrored and unsel
     assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
   }
 });
+
+test('geminate lateral palatal candidates include ㅟ and ㅡ nuclei', () => {
+  const result = extended('갈릉');
+  assert.equal(result.layers.narrow.ipa, 'kal.lɯŋ');
+  const candidates = new Set(result.variants.filter(item => item.layer === 'narrow').map(item => item.ipa));
+  assert.ok(candidates.has('kal.ʎɯŋ'));
+  assert.ok(candidates.has('kal.lʲɯŋ'));
+  assert.ok(candidates.has('kaɭ.ʎɯŋ'));
+});
