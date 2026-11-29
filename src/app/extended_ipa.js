@@ -824,6 +824,69 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         source_span: site.sourceSpan, source_conditioning: site.sourceConditioning, selected: false
       });
     }
+
+    // Build the complete set of compatible combinations, not just one-site
+    // alternatives. Two edits can compose only when their source-IPA spans do
+    // not overlap; this prevents contradictory phones for the same segment and
+    // preserves explicitly modelled multi-segment interactions as atomic edits.
+    const composableSites = narrowVariantSites.flatMap((site, index) => {
+      const variantId = 'narrow-variant-' + (index + 1);
+      const variant = narrowVariants.find(item => item.id === variantId);
+      if (!variant || !Number.isInteger(site.ipaStart)) return [];
+      const start = site.ipaStart;
+      const end = start + [...site.from].length;
+      const points = [...narrowIpa];
+      if (points.slice(start, end).join('') !== site.from || end <= start) return [];
+      return [{ site, variant, start, end }];
+    }).sort((left, right) => left.start - right.start || left.end - right.end || left.variant.id.localeCompare(right.variant.id));
+
+    const emittedForms = new Set(narrowVariants.map(item => item.ipa));
+    let composedIndex = 0;
+    const emitComposition = selected => {
+      if (selected.length < 2) return;
+      const points = [...narrowIpa];
+      for (const item of [...selected].sort((left, right) => right.start - left.start || right.end - left.end)) {
+        points.splice(item.start, item.end - item.start, ...[...item.site.to]);
+      }
+      const ipa = points.join('');
+      if (!ipa || ipa === narrowIpa || emittedForms.has(ipa)) return;
+      emittedForms.add(ipa);
+      composedIndex += 1;
+      const componentVariants = selected.map(item => item.variant);
+      const refs = [...new Set(componentVariants.flatMap(item => item.evidence_refs))];
+      const spans = componentVariants.map(item => item.source_span).filter(Boolean);
+      narrowVariants.push({
+        id: 'narrow-variant-composed-' + String(composedIndex).padStart(4, '0'),
+        layer: 'narrow',
+        ipa,
+        evidence_status: [...new Set(componentVariants.map(item => item.evidence_status))].join(';'),
+        evidence_refs: refs,
+        environment: componentVariants.map(item => item.environment).join(' + '),
+        uncertainty: 'Composed unselected candidate from ' + componentVariants.length
+          + ' independently scoped Narrow variants; every component remains provisional and requires speaker/audio adjudication.',
+        source_span: spans.length ? {
+          start: Math.min(...spans.map(span => span.start)),
+          end: Math.max(...spans.map(span => span.end))
+        } : null,
+        source_conditioning: null,
+        component_variant_ids: componentVariants.map(item => item.id),
+        component_evidence_statuses: componentVariants.map(item => item.evidence_status),
+        component_source_conditioning: componentVariants.map(item => item.source_conditioning ?? null),
+        selected: false
+      });
+    };
+
+    const enumerateCompatibleCombinations = (startIndex, selected, lastEnd) => {
+      for (let index = startIndex; index < composableSites.length; index += 1) {
+        const candidate = composableSites[index];
+        if (candidate.start < lastEnd) continue;
+        selected.push(candidate);
+        emitComposition(selected);
+        enumerateCompatibleCombinations(index + 1, selected, candidate.end);
+        selected.pop();
+      }
+    };
+    enumerateCompatibleCombinations(0, [], 0);
   }
   trace.sort((a, b) => {
     const left = a.source_span?.start ?? Number.MAX_SAFE_INTEGER;
