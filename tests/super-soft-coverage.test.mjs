@@ -291,3 +291,16 @@ test('the retired Super-soft mode is rejected by both public conversion entry po
   assert.throws(()=>engine.convert('가',{morphologyMode:'super-soft'}),/retired; use soft/u);
   assert.throws(()=>convertText('가',canonicalMap,new Map(),true,{morphologyMode:'super-soft'}),/retired; use soft/u);
 });
+
+
+test('Soft preserves Strict-resolved IPA and uses fallback only for Strict-unresolved spans',()=>{
+  for(const source of ['가나다라','국립국어원','신라','읽고','밟다']){
+    const strict=engine.convert(source,STRICT);
+    const soft=engine.convert(source,SOFT);
+    if(strict.pronunciation_status==='resolved'){
+      assert.equal(soft.ipa,strict.ipa,source+': Soft must preserve every Strict-resolved IPA token');
+      assert.equal(soft.surfaceHangul,strict.surfaceHangul,source+': Soft must preserve the Strict surface form');
+    }
+    assert.equal(soft.coverage.input_coverage,1,source+': Soft must provide output coverage');
+  }
+});
