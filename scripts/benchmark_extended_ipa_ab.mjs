@@ -550,12 +550,10 @@ function main() {
           || narrowVariants.narrow_exact_scored_tokens !== narrow.scored_tokens) {
         throw new Error(name + ': set-valued Narrow Exact summary disagrees with the paired layer scorer');
       }
-      const {
-        narrow_exact_matches: diagnosticExactMatches,
-        narrow_exact_scored_tokens: diagnosticScoredTokens,
-        narrow_exact_rate: diagnosticExactRate,
-        ...narrowVariantDiagnostics
-      } = narrowVariants;
+      const narrowVariantDiagnostics = { ...narrowVariants };
+      delete narrowVariantDiagnostics.narrow_exact_matches;
+      delete narrowVariantDiagnostics.narrow_exact_scored_tokens;
+      delete narrowVariantDiagnostics.narrow_exact_rate;
       datasets[name] = {
         occurrence_policy: 'same source rows, token order, eligibility and gold strings across all four passes',
         reference_layer_status: name === 'Seoul Corpus' ? 'phonemic-word-level-reference' : 'reference-layer-not-independently-adjudicated-here',
