@@ -60,7 +60,8 @@ export function normalizeIpa(value) {
 }
 
 /** Narrow scoring normalization preserves every IPA diacritic.
- * Only tie-bar markers are normalized away; syllable boundaries and diacritics remain.
+ * Preserve all phonetic diacritics; normalize tie-bars and boundary separators for segment scoring.
+ * The raw engine output set retains syllable-boundary notation for inspection.
  */
 export function normalizeIpaNarrow(value) {
   const normalized = String(value ?? '').trim().normalize('NFD').replace(/g/gu, 'ɡ')
