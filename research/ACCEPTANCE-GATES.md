@@ -2816,3 +2816,22 @@ Interpretation limits:
 - Exact code/test head `cf1d7a1e8e34401b452c0a58146b1db06265d35e`, system verification run [46127584454](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46127584454): Python regression/data integrity **PASS** (including the new end-to-end test); Browser regression, source redistribution-rights gate, production build and generated-page verification **PASS**. Official NIKL metadata-only inventory **SKIPPED by policy**.
 - The multi-engine benchmark rerun on this test-only head was queued behind the prior long-running comparison. The benchmark itself already completed successfully on source-identical head `9ea66677e1a70ddf87d7dbcc43a770e1e18d0622` (run 46081938091). No engine source changed in `cf1d7a1`; it adds test coverage only.
 - Current branch status: implementation/tests verified; supplemental K-SPAN key-vs-WorldBet audit remains evidence-limited as described above; audio-backed Narrow IPA adjudication remains blocked.
+
+
+## Current compositional Narrow Exact acceptance — 2026-11-29
+
+**Active scoring contract:** `set-valued-narrow-exact-v1` and `set-valued-narrow-cer-v1`, with `narrow-diacritic-preserving-segment-normalization-v1`. The score is computed over the primary IPA plus every emitted Narrow variant and every compatible composition of non-overlapping variant sites inside the same eojeol. `output_set_scope` is `eojeol-local-compositional-closure`. There is no separate alternative-coverage acceptance metric; all such forms are part of Narrow Exact/CER.
+
+| Dataset | Scored | Narrow Exact | Narrow CER | Evidence |
+|---|---:|---:|---:|---|
+| UGTPHON | 2,702 | **7.5870%** (205) | **19.2958%** | Run 46271116130, artifact 15313398978 |
+| SIGMORPHON | 998 | **7.1142%** (71) | **20.7400%** | Run 46271116130, artifact 15313398978 |
+
+- Exact-head Browser G2P [46271116108](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46271116108): PASS, 1,537/1,537.
+- Exact-head System Verify [46271116072](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46271116072): PASS — Python regression/data integrity, clean wheel, Browser regression/build, rights gate and generated pages. NIKL metadata-only inventory skipped by policy.
+- Earlier 90.5625% / 70.6413% candidate-set rates and 72.2058% / 51.3026% primary rates used lossy pre-diacritic normalization; they are superseded historical diagnostics and must not be reported as current Narrow Exact.
+- The largest current discrepancies are systematic vowel-quality/diacritic mismatches (`a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, `e/e̞`). Do not promote these from gold-label coincidence. Require independent phonetic evidence with dialect, speaker, context and scope.
+- Neither lexical corpus is independently adjudicated Narrow gold. Narrow Exact/CER are strict cross-layer agreement diagnostics, not acoustic accuracy.
+- The exact-head multi-engine Strict/Soft comparison [46271116081](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46271116081) is queued behind run 46269579361; no new paired Strict/Soft result is accepted until that artifact completes and is inspected.
+
+**Status:** set-valued compositional Narrow Exact implementation and CI = DONE_VERIFIED; independent Narrow accuracy = BLOCKED by gold/audio adjudication; paired multi-engine Strict/Soft = TODO / concurrency wait; release readiness = research prototype, not release-ready.
