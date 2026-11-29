@@ -4,7 +4,7 @@
 
 This is a **metadata audit**, not a claim that these records lack normative support. It identifies lexical rows whose `rule_notes` do not explicitly name a numbered article (for example, `§18`) or cite the Standard Pronunciation Rules by title. Many notes already describe a sound process and point to an official National Institute of Korean Language (NIKL) source; the gap is that the mapping from that evidence to a numbered rule is not normalized.
 
-Snapshot: `data/korean/lexical_pronunciations.csv` contains **644** rows; **0** rows meet the audit filter.
+Snapshot: `data/korean/lexical_pronunciations.csv` contains **675** rows; **0** rows meet the audit filter.
 
 ## Source-type counts
 
@@ -117,3 +117,8 @@ The FAQ explicitly names `한글맞춤법` §§13/17, not `표준 발음법`. Le
 - Q&A `qna_seq=312381` (answer 2025-04-05) directly attests `좋아[조ː아]` and cites Standard Pronunciation Rules §12(4) for ㅎ deletion.
 - Updated both source-register records and three lexical notes; added regression tests for exact forms, direct-source scope, and the §29 negative-control interpretation.
 - **Current inventory:** 16/60 newly inventoried pages content-checked: 9 direct for target forms, 2 partial, 5 contextual-example-only; 44 remain citation-only/unreviewed. Item-level KOGL marks and independent IPA/Ukrainian validation remain unresolved.
+
+
+## 2026-11-29: lexical length controls
+
+The inventory now contains 31 additional exact NIKL Korean Basic Dictionary headword records. They are explicitly marked `Lexical-source control` because each row records a dictionary-listed Hangul pronunciation for one exact lexical item; it does not claim a productive phonological rule or infer length from spelling. The Hangul length mark is source-attested; IPA is project-derived, and Ukrainian target candidates remain provisional. These controls therefore do not enter the article-mapping review queue. No audio or independent expert adjudication was available or used; item-level reuse markings remain unverified.

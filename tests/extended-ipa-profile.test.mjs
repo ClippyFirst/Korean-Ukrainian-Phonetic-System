@@ -604,15 +604,15 @@ test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => 
 
 test('browser Narrow exposes source-scoped ㅚ [we] and composed [βwe] candidates', () => {
   const result = extended('교회');
-  assert.equal(result.layers.narrow.ipa, 'kjo.ɦø');
+  assert.equal(result.layers.narrow.ipa, 'kjoː.ɦø');
   assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v27');
   assert.equal(result.layers.narrow.profile_version, 27);
-  const oe = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjo.ɦwe');
+  const oe = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjoː.ɦwe' && item.evidence_status === 'source-scoped-oe-diphthong-variant-only');
   assert.ok(oe);
   assert.equal(oe.selected, false);
   assert.equal(oe.evidence_status, 'source-scoped-oe-diphthong-variant-only');
   assert.ok(oe.evidence_refs.some(ref => ref.includes('ART001635566')));
-  const combined = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjo.βwe');
+  const combined = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjoː.βwe' && item.evidence_status === 'source-scoped-h-oe-interaction-hypothesis-only');
   assert.ok(combined);
   assert.equal(combined.selected, false);
   assert.equal(combined.evidence_status, 'source-scoped-h-oe-interaction-hypothesis-only');
@@ -620,10 +620,12 @@ test('browser Narrow exposes source-scoped ㅚ [we] and composed [βwe] candidat
 });
 
 
-test('Narrow does not infer lexical [ɘː] length from ㅓ spelling alone', () => {
-  const result = extended('건물');
-  assert.equal(result.layers.narrow.ipa.includes('ː'), false);
-  assert.equal(result.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɘː')), false);
+test('Narrow preserves dictionary-attested length but does not infer length from ㅓ spelling alone', () => {
+  const lexical = extended('건물');
+  assert.equal(lexical.layers.narrow.ipa.includes('ː'), true);
+  const unlisted = extended('거거');
+  assert.equal(unlisted.layers.narrow.ipa.includes('ː'), false);
+  assert.equal(unlisted.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɘː')), false);
 });
 
 
