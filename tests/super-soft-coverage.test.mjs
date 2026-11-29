@@ -216,7 +216,7 @@ test('service exposes only the two active research modes and labels Soft fallbac
   assert.match(main,/r\.coverage\.input_covered/u);
   assert.doesNotMatch(html,/super-soft-morphology|Суперм’який/u);
   const methodology=readFileSync(new URL('../system.html',import.meta.url),'utf8');
-  assert.match(methodology,/methodology-02a-super-soft/u);
+  assert.match(methodology,/methodology-02a-soft/u);
   assert.match(methodology,/11&nbsp;172 сучасні склади хангиля/u);
   assert.match(methodology,/не 100% фонетичної правильності/u);
 });
