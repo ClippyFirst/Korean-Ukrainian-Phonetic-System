@@ -75,6 +75,10 @@ test('word-initial lenis and affricate targets follow the declared Ukrainian map
       assert.equal(result.ukrainian, '', 'source-derived ɰi target remains candidate-only');
       assert.equal(result.candidate_ukrainian, 'гьобий');
       assert.equal(result.target_status, 'provisional');
+    } else if (word === '한국어') {
+      assert.equal(result.ukrainian, '', 'NIKL-derived target remains provisional');
+      assert.equal(result.candidate_ukrainian, target.replaceAll('|', ''), 'IPA-derived target remains inspectable');
+      assert.equal(result.target_status, 'provisional');
     } else {
       assert.equal(result.ukrainian, target.replaceAll('|', ''), word + ': runtime target');
     }
@@ -318,7 +322,7 @@ function oracleIpaSyllableToUkrainian(ipa) {
 }
 
 test('all lexical Ukrainian targets are mechanically reproducible from their IPA, including variants', () => {
-  assert.equal(rows.length, 675, 'update the reviewed corpus snapshot deliberately when lexical rows change');
+  assert.equal(rows.length, 731, 'update the reviewed corpus snapshot deliberately when lexical rows change');
   for (const row of rows) {
     const ipa = row.ipa_syllables.split('|');
     const target = row.target_syllables.split('|');
