@@ -12,6 +12,8 @@ from scripts.run_open_korean_benchmark_ci import (
     ExternalSourceUnavailable,
     KSPAN_EXPECTED_MD5,
     KSPAN_FILE_URLS,
+    KSPAN_METADATA_URL,
+    _validate_kspan_metadata,
     _download_kspan_sources,
     main as run_open_benchmark_main,
     _extract_kspan_dataset_bundle,
@@ -79,6 +81,38 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
             ]):
                 with self.assertRaisesRegex(RuntimeError, "invalid pinned file payload"):
                     _download_kspan_sources(Path(directory))
+
+
+    def test_kspan_metadata_verifies_official_doi_version_and_spdx_cc0(self):
+        payload = {
+            "data": {
+                "attributes": {
+                    "doi": "10.18710/twm79f",
+                    "titles": [{"title": "K-SPAN (Korean Surface Phones and Neighborhoods)"}],
+                    "publisher": "DataverseNO",
+                    "version": "2.1",
+                    "types": {"resourceTypeGeneral": "Dataset"},
+                    "rightsList": [{
+                        "rights": "Creative Commons Zero v1.0 Universal",
+                        "rightsUri": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+                        "rightsIdentifier": "cc0-1.0",
+                        "rightsIdentifierScheme": "SPDX",
+                    }],
+                }
+            }
+        }
+        self.assertTrue(KSPAN_METADATA_URL.startswith("https://api.datacite.org/dois/"))
+        self.assertTrue(KSPAN_FILE_URLS["kspan_doc.pdf"].endswith("?gbrecs=true"))
+        _validate_kspan_metadata(payload)
+
+        payload["data"]["attributes"]["version"] = "2.2"
+        with self.assertRaisesRegex(ValueError, "version 2.1"):
+            _validate_kspan_metadata(payload)
+
+        payload["data"]["attributes"]["version"] = "2.1"
+        payload["data"]["attributes"]["rightsList"] = []
+        with self.assertRaisesRegex(ValueError, "SPDX CC0-1.0"):
+            _validate_kspan_metadata(payload)
 
     def test_kspan_v2_1_md5_pins_match_published_dataverse_metadata(self):
         self.assertEqual(

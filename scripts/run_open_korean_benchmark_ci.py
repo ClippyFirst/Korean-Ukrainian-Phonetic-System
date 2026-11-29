@@ -25,10 +25,10 @@ KSPAN_BUNDLE_URL = (
     "https://dataverse.no/api/access/dataset/:persistentId/versions/2.1"
     "?persistentId=doi:10.18710/TWM79F&format=original"
 )
-KSPAN_METADATA_URL = "https://dataverse.no/dataset.xhtml?persistentId=doi:10.18710/TWM79F"
+KSPAN_METADATA_URL = "https://api.datacite.org/dois/10.18710/TWM79F"
 KSPAN_FILE_URLS = {
     "kspan_base.csv": "https://dataverse.no/api/access/datafile/1010?format=original",
-    "kspan_doc.pdf": "https://dataverse.no/api/access/datafile/1009",
+    "kspan_doc.pdf": "https://dataverse.no/api/access/datafile/1009?gbrecs=true",
 }
 KSPAN_EXPECTED_MD5 = {
     "kspan_base.csv": "a0753c4f2421eb071d76b730eb87cbeb",
@@ -117,6 +117,30 @@ def _extract_kspan_dataset_bundle(bundle_path: Path, destination: Path) -> tuple
             target.write_bytes(archive.read(matches[0]))
             extracted[filename] = target
     return extracted["kspan_base.csv"], extracted["kspan_doc.pdf"]
+
+
+def _validate_kspan_metadata(payload: dict[str, Any]) -> None:
+    """Require the official DOI record, exact v2.1 version and SPDX CC0 license."""
+    attributes = payload.get("data", {}).get("attributes", {})
+    titles = [str(item.get("title", "")) for item in attributes.get("titles", [])]
+    has_cc0 = any(
+        str(item.get("rightsIdentifier", "")).casefold() == "cc0-1.0"
+        and str(item.get("rightsIdentifierScheme", "")).casefold() == "spdx"
+        and item.get("rightsUri") == "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+        for item in attributes.get("rightsList", [])
+    )
+    if (
+        str(attributes.get("doi", "")).casefold() != "10.18710/twm79f"
+        or "K-SPAN (Korean Surface Phones and Neighborhoods)" not in titles
+        or str(attributes.get("version", "")) != "2.1"
+        or attributes.get("publisher") != "DataverseNO"
+        or attributes.get("types", {}).get("resourceTypeGeneral") != "Dataset"
+        or not has_cc0
+    ):
+        raise ValueError(
+            "K-SPAN DataCite DOI metadata no longer confirms the official dataset, "
+            "version 2.1 and SPDX CC0-1.0 license"
+        )
 
 
 def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
@@ -208,12 +232,15 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     workdir.mkdir(parents=True, exist_ok=True)
 
     # Verify the source license statements before downloading/reusing the datasets.
-    kspan_metadata = workdir / "kspan-dataverse.html"
+    kspan_metadata = workdir / "kspan-datacite.json"
     nikl_license = workdir / "nikl-license.html"
     ipa_readme = workdir / "ipa-dict-README.md"
     _download(KSPAN_METADATA_URL, kspan_metadata)
-    if "CC0 1.0" not in kspan_metadata.read_text(encoding="utf-8", errors="replace"):
-        raise ValueError("K-SPAN Dataverse metadata no longer declares CC0 1.0")
+    try:
+        kspan_metadata_payload = json.loads(kspan_metadata.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError("K-SPAN DataCite DOI endpoint did not return valid JSON metadata") from exc
+    _validate_kspan_metadata(kspan_metadata_payload)
     _download(NIKL_LICENSE_URL, nikl_license)
     nikl_html = nikl_license.read_text(encoding="utf-8", errors="replace")
     if "제1유형" not in nikl_html or "출처표시" not in nikl_html:
