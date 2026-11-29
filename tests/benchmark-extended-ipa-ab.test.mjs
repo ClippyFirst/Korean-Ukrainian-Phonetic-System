@@ -96,6 +96,8 @@ test('Narrow Exact normalization preserves IPA articulation diacritics ignored b
     assert.equal(normalizeIpaNarrow('a'+mark),'a'+mark);
   }
   assert.equal(normalizeIpaNarrow('t\u0361ɕ'),'tɕ');
+  assert.equal(normalizeIpaNarrow('kʌn.mul'),'kʌn.mul','Narrow scoring must preserve syllable boundaries');
+  assert.notEqual(normalizeIpaNarrow('kʌn.mul'),normalizeIpaNarrow('kʌnmul'));
   const rows=[{id:'narrow-diacritic-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'a\u031d'}]}];
   const fixtureEngine={convert:()=>({ipa:'a',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
   const broadNormalized=evaluateRows(rows,fixtureEngine,'strict','broad-normalization fixture');
