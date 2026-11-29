@@ -54,7 +54,8 @@ test('Soft returns IPA and an IPA-adapted Ukrainian candidate for all 11,172 mod
   const candidate=result.ukrainian||result.candidate_ukrainian||'';
   assert.equal(result.coverage?.scope,'modern-hangul-syllable-blocks');
   assert.equal(result.coverage?.input_total,11172);
-  assert.equal(result.coverage?.input_covered,11172);
+  assert.match(main,/rule_coverage/u);
+  assert.match(main,/output_coverage/u);
   assert.equal(result.coverage?.input_uncovered,0);
   assert.equal(result.coverage?.input_coverage,1);
   assert.equal(result.coverage?.trace_coverage,1);
@@ -181,7 +182,8 @@ test('Soft preserves archaic Jamo and malformed Unicode as explicit literal span
   const source='힣 ᄓᅟᇹ\uD800';
   const result=engine.convert(source,SOFT);
   assert.equal(result.coverage.input_total,1);
-  assert.equal(result.coverage.input_covered,1);
+  assert.match(main,/rule_coverage/u);
+  assert.match(main,/output_coverage/u);
   assert.equal(result.coverage.input_coverage,1);
   assert.equal(result.coverage.trace_coverage,1);
   assert.equal(result.coverage.complete,true,JSON.stringify(result.coverage));
@@ -214,7 +216,8 @@ test('service exposes only the two active research modes and labels Soft fallbac
   assert.match(html,/id="morphology-level-guidance"/u);
   assert.match(main,/Strict rule coverage/u);
   assert.match(main,/Soft output coverage/u);
-  assert.match(main,/r\.coverage\.input_covered/u);
+  assert.match(main,/rule_coverage/u);
+  assert.match(main,/output_coverage/u);
   assert.doesNotMatch(html,/super-soft-morphology|Суперм’який/u);
   const methodology=readFileSync(new URL('../system.html',import.meta.url),'utf8');
   assert.match(methodology,/methodology-02a-soft/u);
