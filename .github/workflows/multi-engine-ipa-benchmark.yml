@@ -607,6 +607,9 @@ jobs:
               assert report["engine_errors"] == 0, (mode, report["engine_errors"])
               reports[mode] = report
           assert reports["soft"]["output_available_tokens"] >= reports["strict"]["output_available_tokens"]
+          assert reports["soft"]["scored_tokens"] >= reports["strict"]["scored_tokens"], (
+              "Soft must preserve all Strict-resolved tokens before adding fallback coverage"
+          )
           assert reports["soft"]["output_available_tokens"] == reports["soft"]["eligible_tokens"], (
               "Soft must emit a typed nearest-candidate fallback for every eligible Hangul occurrence; "
               "unresolved passthrough is not availability"
