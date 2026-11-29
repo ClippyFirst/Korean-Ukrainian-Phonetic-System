@@ -665,3 +665,17 @@ test('medial ㅆ before ㅣ exposes Chung palatalization without selecting it', 
   assert.equal(candidate.evidence_status, 'source-supported-coronal-palatalization-candidate-only');
   assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
 });
+
+
+test('Narrow layer owns an explicit set-valued output including every emitted Narrow variant', () => {
+  const result = extended('팔');
+  const narrow = result.layers.narrow;
+  assert.equal(narrow.output_kind, 'set-valued');
+  assert.equal(narrow.output_set[0], narrow.ipa);
+  assert.deepEqual(narrow.variants, result.variants.filter(item => item.layer === 'narrow'));
+  for (const variant of narrow.variants) assert.ok(narrow.output_set.includes(variant.ipa));
+  assert.deepEqual(validateExtendedIpaResult(result), []);
+  const invalid = structuredClone(result);
+  invalid.layers.narrow.output_set = [invalid.layers.narrow.ipa];
+  assert.ok(validateExtendedIpaResult(invalid).some(error => error.includes('represented in output_set')));
+});
