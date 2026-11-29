@@ -252,18 +252,19 @@ function renderExtendedIpa(source,useG2p){
   if(extendedIpaContext)extendedIpaContext.textContent='Дані про мовця, діалект, вік, стиль, темп, фокус і просодичну позицію не надані. Акустичні вимірювання не виводяться з написання; для цього текстового запиту їх немає.';
   if(extendedIpaVariants){
     extendedIpaVariants.textContent='';
-    const visibleVariants=view.variants.slice(0,NARROW_VARIANT_DISPLAY_LIMIT);
+    const narrowVariants=[...new Map(view.layers.narrow.variants.map(variant=>[variant.ipa,variant])).values()];
+    const visibleVariants=narrowVariants.slice(0,NARROW_VARIANT_DISPLAY_LIMIT);
     for(const variant of visibleVariants){
       const item=document.createElement('p');
       item.textContent='Варіант '+variant.id+': '+variant.ipa+' · '+(variant.environment||variant.evidence_status);
       extendedIpaVariants.append(item);
     }
-    if(view.variants.length>visibleVariants.length){
+    if(narrowVariants.length>visibleVariants.length){
       const omitted=document.createElement('p');
-      omitted.textContent='Ще '+(view.variants.length-visibleVariants.length)+' варіантів і композицій входять до Narrow Exact, але не показані в цьому попередньому перегляді.';
+      omitted.textContent='Ще '+(narrowOutputSet.length-1-visibleVariants.length)+' унікальних Narrow-форм і композицій входять до Narrow Exact, але не показані в цьому попередньому перегляді.';
       extendedIpaVariants.append(omitted);
     }
-    if(!view.variants.length)extendedIpaVariants.textContent='Для цього фрагмента немає окремо зареєстрованих варіантів.';
+    if(!narrowVariants.length)extendedIpaVariants.textContent='Для цього фрагмента немає окремо зареєстрованих Narrow-варіантів.';
   }
   if(extendedIpaTrace){
     extendedIpaTrace.textContent='';
