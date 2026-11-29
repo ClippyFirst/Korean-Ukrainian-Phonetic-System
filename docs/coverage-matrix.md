@@ -1022,3 +1022,17 @@ The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The lat
 | [ʌ]→[ɘː] lexical length | BLOCKED / lexical evidence | 39 SIGMORPHON tokens; initial position is correlation, not sufficient rule; require dictionary/audio adjudication |
 | Cross-word sandhi for /h/ | DEFERRED from this benchmark | v21 artifact is token/eojeol-level; requires phrase-level input with boundary/prosody |
 | v26 System Verify and paired benchmark | TODO | Wait for exact-head CI and inspect artifact; report exact/partial gain and regressions by environment |
+
+
+### Narrow v27 contextual coronal-palatalization follow-up — 2026-11-29
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Inspect Chung (2007) §4 and reconcile /s,s',n,l,r/ before /i,y,ɨ/ | DONE_VERIFIED | UConn dissertation pp. 27–31; exact page passage recorded in source register |
+| Add onset ㄴ [ɲ] candidates before ㅣ/ㅟ/ㅡ | PARTIAL pending exact-head CI | Python/browser implementation and regression tests authored; primary unchanged |
+| Add onset ㄹ [ɾʲ] candidates before ㅣ/ㅟ/ㅡ | PARTIAL pending exact-head CI | Source's [rʲ] mapped explicitly to project [ɾʲ]; candidate only |
+| Add ㅅ/ㅆ palatal candidates before ㅟ/ㅡ | PARTIAL pending exact-head CI | Aspiration/fortis mapping documented as project approximation; candidate only |
+| Extend geminate lateral candidates to ㅟ/ㅡ | PARTIAL pending exact-head CI | Context expanded in both runtimes; regression coverage to be verified |
+| Add categorical coda ㄹ→[ʎ] before ㅈ/ㅉ/ㅊ | BLOCKED / evidence-limited | Benchmark cluster lacks direct primary acoustic evidence in this environment |
+| Add productive [ʌ]→[ɘː] | BLOCKED / lexical | Requires lexical dictionary or audio; word-initial position alone is insufficient |
+| v27 System Verify and paired benchmark | TODO | Exact-head CI pending; inspect test logs and artifact before acceptance |
