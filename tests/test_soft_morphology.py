@@ -218,13 +218,13 @@ def test_lexicon_additions_are_loaded_only_from_the_selected_base_directory(tmp_
     repository_dir.mkdir()
     installed_dir.mkdir()
     (repository_dir / "lexical_pronunciations.csv").write_text(
-        "input,ipa_syllables\\nrepo-base,ka\\n", encoding="utf-8"
+        "input,ipa_syllables\nrepo-base,ka\n", encoding="utf-8"
     )
     (repository_dir / "lexical_additions_repo.csv").write_text(
-        "input,ipa_syllables\\nrepo-addition,ko\\n", encoding="utf-8"
+        "input,ipa_syllables\nrepo-addition,ko\n", encoding="utf-8"
     )
     (installed_dir / "lexical_additions_stale.csv").write_text(
-        "input,ipa_syllables\\nstale-installed-addition,k͈o\\n", encoding="utf-8"
+        "input,ipa_syllables\nstale-installed-addition,k͈o\n", encoding="utf-8"
     )
     monkeypatch.setattr(pipeline_module, "_LEXICON_PATH", repository_dir / "lexical_pronunciations.csv")
     monkeypatch.setattr(pipeline_module, "_INSTALLED_LEXICON_PATH", installed_dir / "lexical_pronunciations.csv")
