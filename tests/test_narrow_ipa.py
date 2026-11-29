@@ -544,3 +544,11 @@ def test_geminate_lateral_palatal_candidates_cover_high_front_rounded_and_high_c
     assert "kal.ʎɯŋ" in candidates
     assert "kal.lʲɯŋ" in candidates
     assert "kaɭ.ʎɯŋ" in candidates
+
+def test_medial_fortis_sibilant_palatalization_before_i_is_a_chung_candidate():
+    result = _ipa("아씨", "narrow")
+    assert result["ipa"] == "a.s͈i"
+    candidate = next(item for item in result["variants"] if item["ipa"] == "a.ɕ͈i")
+    assert candidate["selected"] is False
+    assert candidate["evidence_status"] == "source-supported-coronal-palatalization-candidate-only"
+    assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
