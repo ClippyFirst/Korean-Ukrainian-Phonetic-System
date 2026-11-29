@@ -3,22 +3,22 @@
 **Branch:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`  
 **Open PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open, stacked on #517.  
 **Runtime code head benchmarked:** `b9ffb55f017f5447703a3e0351670da5840ebc6a`.  
-**Latest docs/test head at this checkpoint:** `93cb2e2b524733e1cb8f8132c02b843d9626a134`.
+**Latest docs/test head at this checkpoint:** `d30b1e1a0e13c4d6a24aeb91807b30593117fde7`.
 
 | Acceptance item | Status | Evidence / remaining gate |
 |---|---|---|
-| Public morphology modes | DONE_VERIFIED | Exactly Strict and Soft; Super-soft rejected by API and absent from UI. Exact-head System Verify [46273866265](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273866265) passed Python regression/data integrity, browser regression/build and clean wheel installation. |
-| Strict semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Evidence-backed rules execute only under exact conditions; unresolved spans remain unresolved; reports rule coverage. Multi-engine Strict/Soft benchmark [46273732553](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732553) was cancelled by PR concurrency; no full paired corpus matrix is claimed. |
-| Soft semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Strict-first, preserves Strict-resolved IPA, fills only unresolved spans with typed low-confidence fallback. Browser G2P [46273732652](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732652) passed, including exhaustive 11,172 modern Hangul syllable output coverage. UGTPHON/SIGMORPHON Strict-vs-Soft matrix still needs a completed multi-engine artifact. |
+| Public morphology modes | DONE_VERIFIED | Exactly Strict and Soft; Super-soft rejected by API and absent from UI. Exact-head System Verify [46274168978](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168978) passed Python regression/data integrity, browser regression/build and clean wheel installation. |
+| Strict semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Evidence-backed rules execute only under exact conditions; unresolved spans remain unresolved; reports rule coverage. Multi-engine Strict/Soft benchmark [46274169150](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274169150) was cancelled by PR concurrency; no full paired corpus matrix is claimed. |
+| Soft semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Strict-first, preserves Strict-resolved IPA, fills only unresolved spans with typed low-confidence fallback. Browser G2P [46274168979](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168979) passed, including exhaustive 11,172 modern Hangul syllable output coverage. UGTPHON/SIGMORPHON Strict-vs-Soft matrix still needs a completed multi-engine artifact. |
 | Narrow Exact/CER output-set contract | DONE_VERIFIED | Schema 1.3 `layers.narrow.output_set` contains primary IPA, all emitted evidence-tagged Narrow variants and compatible non-overlapping within-eojeol compositions. Exact accepts any member; CER is minimum edit distance over that same set. No separate alternative-coverage headline. Per-record raw/normalized output set and source provenance are retained. |
-| UGTPHON/SIGMORPHON Narrow Exact/CER v27 | DONE_VERIFIED benchmark | Exact-head set-valued run [46273732586](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732586), artifact `15315326982`: UGTPHON 205/2,702 = **7.5870% Exact**, **19.2958% CER**; SIGMORPHON 71/998 = **7.1142% Exact**, **20.7400% CER**. Diacritic-preserving Narrow normalizer; engine profile v27; zero engine errors, one unresolved per dataset. |
+| UGTPHON/SIGMORPHON Narrow Exact/CER v27 | DONE_VERIFIED benchmark | Exact-head set-valued run [46274168970](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168970), artifact `15315815455`: UGTPHON 205/2,702 = **7.5870% Exact**, **19.2958% CER**; SIGMORPHON 71/998 = **7.1142% Exact**, **20.7400% CER**. Diacritic-preserving Narrow normalizer; engine profile v27; zero engine errors, one unresolved per dataset. |
 | Independent layer-matched Narrow gold | BLOCKED / evidence-limited | UGTPHON/SIGMORPHON references are not independently adjudicated speaker-/dialect-/style-matched Narrow gold. Normative accuracy requires licensed audio and expert IPA adjudication. |
 | Vowel-quality allophones | BLOCKED / evidence-limited | Do not add blanket `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, or `e/e̞` alternatives from corpus-label coincidence. Need source evidence that specifies phone, conditioning environment and scope, or matched audio review. |
 | Super-soft | DEFERRED / retired | Not a public mode, benchmark mode or acceptance target. Historical three-mode results below are archival only. |
 
 **Important scoring correction:** earlier 90.5625% / 70.6413% set-membership and 72.2058% / 51.3026% single-form figures used a lossy normalizer that erased meaningful phonetic diacritics. They are invalid as current Narrow Exact and remain historical diagnostics only. Do not restore that normalization to improve the score.
 
-The set-valued Exact/CER benchmark is complete for v27. The separate full multi-engine Strict/Soft matrix is not complete: run 46273732553 was cancelled by concurrency. No Soft corpus score is claimed from that run.
+The set-valued Exact/CER benchmark is complete for v27. The separate full multi-engine Strict/Soft matrix is not complete: run 46274169150 was cancelled by concurrency. No Soft corpus score is claimed from that run.
 
 ---
 
