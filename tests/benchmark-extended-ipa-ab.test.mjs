@@ -121,6 +121,22 @@ test('Narrow Exact normalization preserves IPA articulation diacritics ignored b
 });
 
 
+test('Narrow Exact scores palatalization composed with glide and post-coda fortition', () => {
+  const report = scoreLayer([{
+    id: 'narrow-palatalization-interaction',
+    lang: 'ko',
+    split: 'test',
+    tokens: [
+      { canonical: '쇼', phoneme: 'ɕʰjo' },
+      { canonical: '쑈', phoneme: 'ɕ͈jo' },
+      { canonical: '랍시고', phoneme: 'ɾap̚ɕ͈iɡo' }
+    ]
+  }], createBrowserKozakKimEngine(), 'narrow', 'palatalization interaction fixture');
+  assert.equal(report.scored_tokens, 3);
+  assert.equal(report.exact_matches, 3);
+  assert.equal(report.exact_match_rate, 1);
+});
+
 test('Narrow Exact scores compatible combinations of independently licensed variants',()=>{
   const token='첫사회생활';
   const expected='tɕʰʌt̚s͈aβwesʰɛŋhwaɭ';
