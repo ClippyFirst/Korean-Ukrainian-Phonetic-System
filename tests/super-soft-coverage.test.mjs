@@ -289,8 +289,9 @@ test('the active research UI exposes exactly Strict and Soft; Super-soft is not 
 });
 
 
-test('the retired Super-soft mode is rejected by both public conversion entry points',()=>{
+test('only Strict and Soft are accepted by the public engine API',()=>{
   assert.throws(()=>engine.convert('가',{morphologyMode:'super-soft'}),/retired; use soft/u);
+  assert.throws(()=>engine.convert('가',{morphologyMode:'practical'}),/morphologyMode must be strict or soft/u);
   assert.throws(()=>convertText('가',canonicalMap,new Map(),true,{morphologyMode:'super-soft'}),/retired; use soft/u);
 });
 
