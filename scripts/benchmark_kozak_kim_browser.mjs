@@ -175,8 +175,8 @@ function fullSurfaceHangul(result, token) {
 }
 
 export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkName = 'Korean canonical-token IPA diagnostic', datasetSource = null) {
-  if (!['strict', 'soft', 'super-soft'].includes(morphologyMode)) {
-    throw new TypeError('morphologyMode must be strict, soft, or super-soft');
+  if (!['strict', 'soft'].includes(morphologyMode)) {
+    throw new TypeError('morphologyMode must be strict or soft');
   }
   const records = [];
   const unresolvedExamples = [];
@@ -418,14 +418,14 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
       'IPA is scored whenever pronunciation_status is resolved, even if the Ukrainian target adapter reports unavailable; target status is reported separately.',
       morphologyMode === 'strict'
         ? 'Strict explicitly selects clippyfirst-korean-broad-v1, the same IPA profile as the Python Native runtime.'
-        : 'Soft and Super-soft use their runtime-declared IPA profiles; profile metadata is reported and must not be assumed identical to Strict.',
+        : 'Soft applies Strict first and uses explicitly typed low-confidence fallback only for unresolved cases; its profile metadata is reported separately.',
       'The selected broad IPA profile remains unadjudicated-cross-runtime. A high benchmark score does not establish normative IPA correctness.',
       'The broad_candidate_* metrics use the shared versioned korean-broad-candidate-sensitivity-v1 profile; they are research-only and do not replace strict headline metrics.',
       'The report exposes prediction and selected-reference feature-loss counts. The profile collapses lateral place/retroflexion, palatal nasality, several h-like realizations, fricative aspiration, stress and selected quality diacritics.',
       'Stop aspiration, fortisness, vowel length, unreleased codas and the s/ɕ/ʃ place distinctions are retained. Sibilant-profile disagreements therefore remain visible and require independent adjudication.',
       'This is a dataset-specific diagnostic; verify split provenance and training overlap before describing it as an untouched independent holdout.',
       'Only resolved pronunciation records are scored. Partial, heuristic, unresolved, typed fallback, and engine-error records are counted separately.',
-      'Super-soft orthographic-phonemic fallback and low-confidence heuristic outputs are coverage only; they are never counted as source-resolved IPA accuracy.'
+      'Soft fallback and low-confidence heuristic outputs are coverage only; they are never counted as source-resolved IPA accuracy.'
     ]
   };
 }
@@ -460,7 +460,7 @@ function main() {
   const benchmarkName = value('--benchmark-name') ?? 'Korean canonical-token IPA diagnostic';
   const datasetSource = value('--dataset-source');
   if (!corpusPath) {
-    process.stderr.write('Usage: node scripts/benchmark_kozak_kim_browser.mjs --corpus ko-test.json [--split test] [--mode strict|soft|super-soft] [--benchmark-name name] [--dataset-source source] [--output report.json]\n');
+    process.stderr.write('Usage: node scripts/benchmark_kozak_kim_browser.mjs --corpus ko-test.json [--split test] [--mode strict|soft] [--benchmark-name name] [--dataset-source source] [--output report.json]\n');
     process.exitCode = 2;
     return;
   }
