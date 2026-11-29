@@ -23,3 +23,12 @@ test('Extended IPA responsive layout stacks layers on narrow screens', () => {
   assert.match(css, /\.extended-ipa-layers\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /@media\(max-width:760px\)\{\.extended-ipa-layers\{grid-template-columns:1fr\}\}/);
 });
+
+
+test('Extended IPA displays a bounded variant preview while retaining the full Exact set',()=>{
+  assert.match(main,/NARROW_VARIANT_DISPLAY_LIMIT\\s*=\\s*24/u);
+  assert.match(main,/view\\.variants\\.slice\\(0,NARROW_VARIANT_DISPLAY_LIMIT\\)/u);
+  assert.match(main,/narrowOutputSet\\.length/u);
+  assert.match(main,/ще .* варіантів/u);
+  assert.match(main,/output_set\\.length/);
+});
