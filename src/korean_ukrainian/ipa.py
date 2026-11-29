@@ -258,7 +258,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "vowels":["onset ㄴ [ɲ] before ㅟ/ㅡ"],
                     "evidence_status":"source-supported-coronal-palatalization-candidate-only",
                     "evidence_refs":[palatalization_ref],
-                    "environment":"onset ㄴ before high-front/high-central nucleus ㅣ/ㅟ/ㅡ",
+                    "environment":"onset ㄴ before high-front/high-central nucleus ㅟ/ㅡ",
                     "uncertainty":"The dissertation gives a general phonological description, but speaker, dialect, age and style are not identified for this token. Candidate only; primary [n] is preserved.",
                     "selected":False,
                 })
