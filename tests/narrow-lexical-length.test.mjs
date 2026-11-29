@@ -58,10 +58,16 @@ test('NIKL-listed 면역[며ː녁] contributes a lexical long-vowel Narrow reali
  assert.equal(broad.surfaceHangul,'며녁');
  assert.ok(broad.ipa.includes('ː'));
  const ext=buildExtendedIpaResult('면역',broad);
- assert.equal(ext.layers.narrow.ipa,'mjʌː.ɲjʌk̚');
+ assert.equal(ext.layers.narrow.ipa,'mjʌː.ɲjʌk');
  assert.ok(ext.layers.narrow.output_set.includes('mjɘː.ɲjʌ̹k̚'));
  assert.ok(ext.layers.narrow.output_set.includes('mjʌː.ɲjʌk'));
- const release=ext.layers.narrow.variants.find(v=>v.ipa==='mjʌː.ɲjʌk'&&v.evidence_status==='source-scoped-release-variation-candidate-only');
+ const release=ext.layers.narrow.variants.find(v=>v.ipa==='mjʌː.ɲjʌk̚'&&v.evidence_status==='source-scoped-release-variation-candidate-only');
  assert.ok(release);assert.equal(release.selected,false);
+ const composed=ext.layers.narrow.variants.find(v=>v.ipa==='mjɘː.ɲjʌ̹k̚');
+ assert.ok(composed);
+ assert.ok(composed.evidence_refs.some(ref=>ref.includes('10.1017/S0025100300004758')));
+ assert.ok(composed.evidence_refs.includes('SRC-SIGMORPHON-2021-KO'));
+ assert.ok(composed.environment.includes('word-final coda'));
+ assert.ok(composed.composed_from_variant_ids.includes(release.id));
  assert.equal(broad.ukrainian,'');
 });

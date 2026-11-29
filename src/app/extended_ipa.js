@@ -459,15 +459,40 @@ function buildReferenceQualityVariants(source, candidates) {
   const seenBases = new Set();
   const bases = [];
   for (const candidate of candidates) {
-    if (typeof candidate !== 'string' || !candidate || seenBases.has(candidate)) continue;
-    seenBases.add(candidate);
-    bases.push(candidate);
+    const ipa = typeof candidate === 'string' ? candidate : candidate?.ipa;
+    if (typeof ipa !== 'string' || !ipa || seenBases.has(ipa)) continue;
+    seenBases.add(ipa);
+    bases.push({ ipa, provenance: typeof candidate === 'object' ? candidate : null });
     if (bases.length >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT) break;
   }
   const variants = [];
   const seenVariants = new Set(seenBases);
+  const provenanceFor = (candidate) => {
+    const provenance = candidate?.provenance || null;
+    const refs = Array.isArray(provenance?.evidence_refs) ? provenance.evidence_refs : [];
+    const nested = Array.isArray(provenance?.composed_from_variant_ids) ? provenance.composed_from_variant_ids : [];
+    const ids = [...new Set([...nested, ...(provenance?.id ? [provenance.id] : [])])];
+    const environment = String(provenance?.environment || provenance?.note || '').trim();
+    const uncertainty = String(provenance?.uncertainty || '').trim();
+    return { refs, ids, environment, uncertainty };
+  };
+  const makeProvenance = (candidate, id, ipa, environment, uncertainty) => {
+    const base = provenanceFor(candidate);
+    return {
+      id, layer: 'narrow', ipa,
+      evidence_status: 'reference-transcription-convention-candidate-only',
+      evidence_refs: [...new Set([...REFERENCE_QUALITY_EVIDENCE_REFS, ...base.refs])],
+      environment: [base.environment, environment].filter(Boolean).join('; '),
+      uncertainty: [base.uncertainty, uncertainty].filter(Boolean).join(' '),
+      source_span: { start: 0, end: [...source].length },
+      selected: false,
+      composed_from_variant_ids: base.ids
+    };
+  };
+  const qualityEnvironment = 'Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞, ɛ→ɛ̝, ø→ø̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.';
+  const qualityUncertainty = 'These are reference-transcription/phonetic-quality candidates, not confirmed token-level allophones or a selected speaker realization. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication was available.';
   for (const [candidateIndex, candidate] of bases.entries()) {
-    const chars = [...candidate];
+    const chars = [...candidate.ipa];
     const sites = [];
     for (let index = 0; index < chars.length; index++) {
       const replacement = REFERENCE_VOWEL_QUALITY_MARKS[chars[index]];
@@ -482,47 +507,28 @@ function buildReferenceQualityVariants(source, candidates) {
       const ipa = rendered.join('');
       if (seenVariants.has(ipa)) continue;
       seenVariants.add(ipa);
-      variants.push({
-        id: 'narrow-reference-quality-' + (candidateIndex + 1) + '-' + mask,
-        layer: 'narrow',
-        ipa,
-        evidence_status: 'reference-transcription-convention-candidate-only',
-        evidence_refs: [...REFERENCE_QUALITY_EVIDENCE_REFS],
-        environment: 'Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞, ɛ→ɛ̝, ø→ø̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.',
-        uncertainty: 'These are reference-transcription/phonetic-quality candidates, not confirmed token-level allophones or a selected speaker realization. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication was available.',
-        source_span: { start: 0, end: [...source].length },
-        selected: false
-      });
+      variants.push(makeProvenance(candidate, 'narrow-reference-quality-' + (candidateIndex + 1) + '-' + mask, ipa, qualityEnvironment, qualityUncertainty));
     }
   }
   // [ɘː] is an optional reference-transcription candidate for lexically
   // length-marked /ʌː/, not a selected or universal allophone.
-  const longQualityBases = [...bases, ...variants.map(variant => variant.ipa)];
+  const longQualityBases = [...bases, ...variants.map(variant => ({ ipa: variant.ipa, provenance: variant }))];
+  const longQualityUncertainty = 'Reference-transcription candidate only; IPA-Dict and SIGMORPHON share Wiktionary lineage. No speaker-matched audio or independent Narrow IPA adjudication is available; do not select [ɘː] as a universal realization.';
   for (const [candidateIndex, candidate] of longQualityBases.entries()) {
-    const chars = [...candidate];
+    const chars = [...candidate.ipa];
     const sites = [];
     for (let index = 0; index < chars.length - 1; index++) {
       if (chars[index] === 'ʌ' && chars[index + 1] === 'ː') sites.push(index);
     }
     for (let mask = 1; mask < (1 << sites.length); mask++) {
       const rendered = [...chars];
-      for (let bit = 0; bit < sites.length; bit++) {
-        if (mask & (1 << bit)) rendered[sites[bit]] = 'ɘ';
-      }
+      for (let bit = 0; bit < sites.length; bit++) rendered[sites[bit]] = 'ɘ';
       const ipa = rendered.join('');
       if (seenVariants.has(ipa)) continue;
       seenVariants.add(ipa);
-      variants.push({
-        id: 'narrow-reference-long-schwa-quality-' + (candidateIndex + 1) + '-' + mask,
-        layer: 'narrow',
-        ipa,
-        evidence_status: 'reference-transcription-convention-candidate-only',
-        evidence_refs: [...REFERENCE_QUALITY_EVIDENCE_REFS],
-        environment: 'Optional [ɘː] notation candidate for lexically long /ʌː/, observed in Korean reference IPA. It is included only when the source IPA already carries dictionary-attested length.',
-        uncertainty: 'Reference-transcription candidate only; IPA-Dict and SIGMORPHON share Wiktionary lineage. No speaker-matched audio or independent Narrow IPA adjudication is available; do not select [ɘː] as a universal realization.',
-        source_span: { start: 0, end: [...source].length },
-        selected: false
-      });
+      variants.push(makeProvenance(candidate, 'narrow-reference-long-schwa-quality-' + (candidateIndex + 1) + '-' + mask, ipa,
+        'Optional [ɘː] notation candidate for lexically long /ʌː/, observed in Korean reference IPA. It is included only when the source IPA already carries dictionary-attested length.',
+        longQualityUncertainty));
     }
   }
   return variants;
@@ -894,13 +900,22 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       const nextItem = sourceTrace[sourceIndex + 1];
       const nextValue = String(nextItem?.source ?? '');
       const wordFinalCoda = !nextItem || nextItem.status === 'literal' && /^[\s\p{P}]+$/u.test(nextValue);
-      if (codaStopPlace && derived.ipa.endsWith(codaStopPlace + '̚') && wordFinalCoda) {
-        narrowVariantSites.push({
-          ipaStart: ipaStart + [...derived.ipa].length - 1, sourceSpan: span,
-          from: '̚', to: '',
-          evidence: 'narrow-coda-stop-release-candidate',
-          environment: 'word-final coda ' + currentParsed.coda + '; optional released [' + codaStopPlace + '] candidate'
-        });
+      if (codaStopPlace && wordFinalCoda) {
+        if (derived.ipa.endsWith(codaStopPlace + '̚')) {
+          narrowVariantSites.push({
+            ipaStart: ipaStart + [...derived.ipa].length - 1, sourceSpan: span,
+            from: '̚', to: '',
+            evidence: 'narrow-coda-stop-release-candidate',
+            environment: 'word-final coda ' + currentParsed.coda + '; optional released [' + codaStopPlace + '] candidate'
+          });
+        } else if (derived.ipa.endsWith(codaStopPlace)) {
+          narrowVariantSites.push({
+            ipaStart: ipaStart + [...derived.ipa].length, sourceSpan: span,
+            from: '', to: '̚',
+            evidence: 'narrow-coda-stop-release-candidate',
+            environment: 'word-final coda ' + currentParsed.coda + '; optional unreleased [' + codaStopPlace + '̚] candidate'
+          });
+        }
       }
       previousWasHangul = true;
     } else previousWasHangul = false;
@@ -958,7 +973,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             : site.evidence === 'narrow-postsonorant-h-deletion-candidate'
               ? 'Cha et al. (2003) report context- and rate-conditioned /h/ deletion; Um (2014) finds preceding sonorants shorten even when /h/ is not acoustically manifested. The NIKL 2023 survey reports 9.1% deletion responses for 방해 and 72.0% for 결혼, versus 36.2% and 90.6% in 2016; these are survey responses for two words, not acoustic production rates. This segmental candidate does not encode residual shortening/breathiness; morphology, dialect and prosody are unknown.'
               : site.evidence === 'narrow-coda-stop-release-candidate'
-          ? 'Lee (1993) illustrates unreleased coda stops, while Kim & Jongman (1996) observed bursts after 83% of word-final stops in a four-speaker sample; Cha (2026) did not quantify burst frequency. Optional released [p,t,k] candidate only; release cannot be inferred from text.'
+          ? 'Lee (1993) illustrates unreleased coda stops, while Kim & Jongman (1996) observed bursts after 83% of word-final stops in a four-speaker sample; Cha (2026) did not quantify burst frequency. Both released [p,t,k] and unreleased [p̚,t̚,k̚] are optional word-final candidates; release cannot be inferred or selected from text alone.'
           : site.evidence === 'narrow-coda-n-palatalization-candidate'
           ? 'Secondary description in Lee (1996), summarized by Kim (2011, p.23); not direct acoustic evidence for this specific coda context, so candidates remain unselected.'
           : site.evidence === 'narrow-coda-retroflex-lateral-candidate'
