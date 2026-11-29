@@ -5,7 +5,7 @@ from pathlib import Path
 from .hangul import decompose_hangul, compose_hangul
 from .phonology import parse_syllables, L_JAMO, V_JAMO, T_JAMO
 from .rules import apply_ordered_rules
-from .ipa import generate_vowel_variants, realize_syllables
+from .ipa import generate_vowel_variants, realize_syllables, nucleus_ipa, render_syllable_sequence
 from .ipa_profiles import PROFILE_REGISTRY, build_extended_ipa_result
 from .ukrainian_adapter import UkrainianTargetAdapter
 from .orthography import render_sequence
@@ -195,6 +195,64 @@ def _apply_lexical_ipa(items,ipa_result, *, lexicon=None):
     # and segment detail, so variants inherit the exact primary syllables.
     ipa_result["variants"]=generate_vowel_variants(items,syllable_ipa,level=ipa_result.get("level","broad"))
     return ipa_result
+
+
+def _apply_lexical_length_to_narrow(items, ipa_result, *, lexicon=None, source_items=None):
+    """Carry only dictionary-attested vowel length into Narrow; keep allophones engine-derived."""
+    lexicon = LEXICAL_PRONUNCIATIONS if lexicon is None else lexicon
+    syllable_ipa = list(ipa_result.get("syllables", []))
+    applied = []
+    i = 0
+    while i < len(items):
+        j = i + 1
+        while j < len(items) and items[j - 1].boundary_after != "word":
+            j += 1
+        word = "".join(item.text for item in items[i:j])
+        entry = lexicon.get(word)
+        if entry:
+            source_ipa = (entry.get("ipa_syllables") or "").split("|")
+            if len(source_ipa) == j - i and all(source_ipa):
+                for offset, source_syllable_ipa in enumerate(source_ipa):
+                    index = i + offset
+                    if "ː" not in source_syllable_ipa or "ː" in syllable_ipa[index]:
+                        continue
+                    nucleus = "".join(nucleus_ipa(items[index], phonemic=False))
+                    if nucleus and nucleus in syllable_ipa[index]:
+                        syllable_ipa[index] = syllable_ipa[index].replace(nucleus, nucleus + "ː", 1)
+                        applied.append({"input":word,"syllable_index":index,"source_ipa":source_syllable_ipa,"narrow_ipa":syllable_ipa[index],"source_url":entry.get("source_url",""),"status":"dictionary-attested-length-project-narrow-realization"})
+        i = j
+    if applied:
+        ipa_result["syllables"] = syllable_ipa
+        ipa_result["ipa"] = render_syllable_sequence(items, syllable_ipa)
+        ipa_result["variants"] = generate_vowel_variants(items, syllable_ipa, level="narrow", source_items=source_items)
+    ipa_result["lexical_length_provenance"] = applied
+    return ipa_result
+
+
+def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None):
+    """Expose exact dictionary-listed lexical alternatives inside Narrow's own output set."""
+    lexicon = LEXICAL_PRONUNCIATIONS if lexicon is None else lexicon
+    variants = list(ipa_result.get("variants", []))
+    i = 0
+    while i < len(items):
+        j = i + 1
+        while j < len(items) and items[j - 1].boundary_after != "word":
+            j += 1
+        word = "".join(item.text for item in items[i:j])
+        entry = lexicon.get(word)
+        alt_surface = (entry or {}).get("alternate_surface_hangul", "")
+        alt_ipa = (entry or {}).get("alternate_ipa_syllables", "").split("|")
+        if alt_surface and len(alt_ipa) == j - i and all(alt_ipa):
+            alt_items = parse_syllables(alt_surface)
+            if len(alt_items) == j - i:
+                alt_result = realize_syllables(alt_items, level="narrow")
+                alt_lexicon = {alt_surface: {"ipa_syllables":"|".join(alt_ipa)}}
+                alt_result = _apply_lexical_length_to_narrow(alt_items, alt_result, lexicon=alt_lexicon, source_items=alt_items)
+                variants.append({"layer":"narrow","syllable_indices":list(range(i,j)),"ipa":render_syllable_sequence(items[i:j],alt_result["syllables"]),"evidence_status":"dictionary-attested-lexical-pronunciation-variant-only","evidence_refs":[entry.get("source_url","")] if entry.get("source_url") else [],"environment":entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.","uncertainty":"The dictionary supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.","selected":False})
+        i = j
+    ipa_result["variants"] = variants
+    return ipa_result
+
 
 def _unlicensed_ambiguous_pronunciation_contexts(traces, final_items, *, lexicon=None):
     lexicon = LEXICAL_PRONUNCIATIONS if lexicon is None else lexicon
@@ -404,6 +462,8 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         items, realize_syllables(items, level="broad", source_items=underlying_items), lexicon=active_lexicon
     )
     narrow_layer = realize_syllables(items, level="narrow", source_items=underlying_items)
+    narrow_layer = _apply_lexical_length_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_items=underlying_items)
+    narrow_layer = _apply_lexical_alternatives_to_narrow(items, narrow_layer, lexicon=active_lexicon)
     layer_payloads = {}
     for level, layer_result in (
         ("phonemic", phonemic_layer), ("broad", broad_layer), ("narrow", narrow_layer)

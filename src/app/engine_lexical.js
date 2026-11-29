@@ -97,6 +97,7 @@ export function lexicalResult(text,entry,options={}){
     };
   }
   const syllables=[...text];
+  const surfaceSyllables=[...(entry.surface_hangul||text)];
   const analysis=syllables.map(ch=>{
     const d=decompose(ch);
     return d?`${ch}[${d.onset}+${d.vowel}${d.coda?'+'+d.coda:''}]`:ch;
@@ -150,12 +151,14 @@ export function lexicalResult(text,entry,options={}){
         ipa:renderLexicalIpa(text,alternateIpas),
         note:entry.variant_note||entry.rule_notes||'NIKL-listed alternate pronunciation; Ukrainian rendering remains provisional.',
         status:targetReview?'lexical-review':'lexical',
-        target_status:targetReview?'provisional':'model-selected'
+        target_status:targetReview?'provisional':'model-selected',
+        source_url:entry.source_url||''
       }];
       return [...variants,...researchVowelVariants];
     })(),
     trace:syllables.map((ch,i)=>({
       source:ch,
+      surface:surfaceSyllables[i]||ch,
       status:mappedTargets[i]?.unknown?'unresolved':targetReview?'lexical-review':'lexical',
       rules:mappedTargets[i]?.unknown
         ?['lexical-pronunciation','ipa-to-ukrainian-unmapped-segment']

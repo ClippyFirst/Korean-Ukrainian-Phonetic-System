@@ -432,6 +432,21 @@ export function validateExtendedIpaResult(result) {
   return errors;
 }
 
+
+function narrowLexicalVariant(variant){
+  const surface=[...String(variant?.surface||'')].filter(value=>/^[가-힣]$/u.test(value));
+  const syllables=String(variant?.ipa||'').split(/[.\s]+/u).filter(Boolean);
+  if(!surface.length||surface.length!==syllables.length)return null;
+  let previous=null;const rendered=[];
+  for(let index=0;index<surface.length;index++){
+    const current={source:surface[index],surface:surface[index],ipa:syllables[index]};
+    const derived=narrowSyllable(current,previous,index>0);
+    if(!derived?.ipa)return null;
+    rendered.push(derived.ipa);previous=current;
+  }
+  return rendered.join('.');
+}
+
 export function buildExtendedIpaResult(source, engineResult, phonemicResult = null) {
   if (typeof source !== 'string' || !engineResult || typeof engineResult !== 'object') throw new TypeError('source and engine result are required');
   const sourceTrace = Array.isArray(engineResult.trace) ? engineResult.trace : [];
@@ -969,6 +984,15 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
     const order = { phonemic: 0, broad: 1, narrow: 2 };
     return left - right || (order[a.layer] ?? 3) - (order[b.layer] ?? 3);
   });
+  const lexicalNarrowVariants = [];
+  if (/^[가-힣]+$/u.test(source)) {
+    for (const [index, variant] of (Array.isArray(engineResult.variants) ? engineResult.variants : []).entries()) {
+      if (!['lexical','lexical-review'].includes(variant?.status) || variant.source !== source || !variant.source_url || !variant.surface) continue;
+      const ipa = narrowLexicalVariant(variant);
+      if (!ipa) continue;
+      lexicalNarrowVariants.push({id:'narrow-lexical-variant-'+(index+1),layer:'narrow',ipa,evidence_status:'dictionary-attested-lexical-pronunciation-variant-only',evidence_refs:[variant.source_url],environment:variant.note||'Exact NIKL dictionary-listed alternate Hangul pronunciation; IPA is project-derived.',uncertainty:'NIKL supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.',source_span:{start:0,end:[...source].length},selected:false});
+    }
+  }
   const declaredVariants = (Array.isArray(engineResult.variants) ? engineResult.variants : []).map((variant, index) => {
     // Generic browser variant indices are local to a token; only map them directly when the whole source is one Hangul eojeol.
     const indices = /^[가-힣]+$/u.test(source) && Array.isArray(variant.syllable_indices) ? variant.syllable_indices.filter(value => Number.isInteger(value) && syllableSpans[value]) : [];
@@ -986,7 +1010,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       uncertainty: variant.uncertainty || 'Speaker-specific realization is not identified by this result.',
       source_span: sourceSpan, selected: variant.selected === true
     };
-  }).concat(narrowVariants);
+  }).concat(narrowVariants, lexicalNarrowVariants);
   const narrowLayerVariants = declaredVariants.filter(variant => variant.layer === 'narrow');
   const narrowOutputSet = [...new Set([narrowIpa, ...narrowLayerVariants.map(variant => variant.ipa)]
     .filter(value => typeof value === 'string' && value.length))];
