@@ -1,0 +1,164 @@
+name: Narrow IPA Exact/CER benchmark (set-valued)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - ".github/workflows/narrow-exact-ipa-benchmark.yml"
+      - "scripts/benchmark_extended_ipa_ab.mjs"
+      - "scripts/benchmark_kozak_kim_browser.mjs"
+      - "src/app/extended_ipa.js"
+      - "src/app/engine*.js"
+      - "tests/benchmark-extended-ipa-ab.test.mjs"
+      - "tests/benchmark_extended_ipa_ab.test.mjs"
+  pull_request:
+    paths:
+      - ".github/workflows/narrow-exact-ipa-benchmark.yml"
+      - "scripts/benchmark_extended_ipa_ab.mjs"
+      - "scripts/benchmark_kozak_kim_browser.mjs"
+      - "src/app/extended_ipa.js"
+      - "src/app/engine*.js"
+      - "tests/benchmark-extended-ipa-ab.test.mjs"
+      - "tests/benchmark_extended_ipa_ab.test.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: narrow-exact-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  narrow-exact:
+    name: Paired UGTPHON/SIGMORPHON Narrow Exact and CER
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch and validate pinned UGTPHON Korean test split
+        env:
+          UGT_PHON_COMMIT: ef0d5a09c2ea1874c7206020f875cbd9cfea2f54
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/naver-ai/UGTPHON/$UGT_PHON_COMMIT/ko/test.json" \
+            --output "$RUNNER_TEMP/ko-test.json"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/naver-ai/UGTPHON/$UGT_PHON_COMMIT/ko/LICENSE" \
+            --output "$RUNNER_TEMP/ko-LICENSE"
+          grep -q "Apache License, Version 2.0" "$RUNNER_TEMP/ko-LICENSE"
+          python - "$RUNNER_TEMP/ko-test.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          rows = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert len(rows) == 275, f"pinned UGTPHON row-count drift: {len(rows)}"
+          assert all(row.get("lang") == "ko" and row.get("split") == "test" for row in rows)
+          assert len({row["id"] for row in rows}) == len(rows), "duplicate UGTPHON row IDs"
+          print(f"Validated UGTPHON Korean test split: {len(rows)} rows; Apache-2.0")
+          PY
+
+      - name: Fetch and validate pinned SIGMORPHON 2021 Korean test split
+        env:
+          SIGMORPHON_COMMIT: 821bcdece5a47820872215969f275004b0abe80c
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/sigmorphon/2021-task1/$SIGMORPHON_COMMIT/data/medium/kor_test.tsv" \
+            --output "$RUNNER_TEMP/sigmorphon-kor-test.tsv"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/sigmorphon/2021-task1/$SIGMORPHON_COMMIT/README.md" \
+            --output "$RUNNER_TEMP/sigmorphon-README.md"
+          grep -qi "Creative Commons Attribution-ShareAlike 3.0" "$RUNNER_TEMP/sigmorphon-README.md"
+          python scripts/convert_sigmorphon_ko.py \
+            --input "$RUNNER_TEMP/sigmorphon-kor-test.tsv" \
+            --output "$RUNNER_TEMP/sigmorphon-kor-test.json" \
+            --expected-rows 1000
+          python - "$RUNNER_TEMP/sigmorphon-kor-test.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          rows = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert len(rows) == 1000, f"SIGMORPHON row-count drift: {len(rows)}"
+          assert all(row.get("lang") == "ko" and row.get("split") == "test" for row in rows)
+          assert len({row["tokens"][0]["canonical"] for row in rows}) == 1000
+          print("Validated SIGMORPHON Korean test split: 1,000 unique pairs; CC BY-SA 3.0")
+          PY
+
+      - name: Run Narrow scoring contract tests
+        run: |
+          set -euo pipefail
+          node --check scripts/benchmark_kozak_kim_browser.mjs
+          node --check scripts/benchmark_extended_ipa_ab.mjs
+          node --test tests/benchmark-extended-ipa-ab.test.mjs
+          node --test tests/benchmark_extended_ipa_ab.test.mjs
+
+      - name: Run paired Narrow Exact and CER benchmark
+        run: |
+          set -euo pipefail
+          node scripts/benchmark_extended_ipa_ab.mjs \
+            --ugtphon "$RUNNER_TEMP/ko-test.json" \
+            --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.json" \
+            --output "$RUNNER_TEMP/narrow-exact-report.json"
+
+      - name: Validate and print the primary Narrow Exact/CER scores
+        run: |
+          node - "$RUNNER_TEMP/narrow-exact-report.json" <<'JS'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (!report.datasets || Object.keys(report.datasets).length !== 2) {
+            throw new Error('Expected exactly UGTPHON and SIGMORPHON datasets');
+          }
+          for (const [name, dataset] of Object.entries(report.datasets)) {
+            const narrow = dataset.extended_ipa?.narrow;
+            if (!narrow) throw new Error(name + ': missing extended_ipa.narrow summary');
+            if (narrow.exact_scoring_contract !== 'set-valued-narrow-exact-v1') {
+              throw new Error(name + ': Narrow Exact is not set-valued');
+            }
+            if (narrow.cer_scoring_contract !== 'set-valued-narrow-cer-v1') {
+              throw new Error(name + ': Narrow CER is not set-valued');
+            }
+            if (narrow.ipa_normalization_contract !== 'narrow-diacritic-preserving-segment-normalization-v1') {
+              throw new Error(name + ': wrong Narrow normalization contract');
+            }
+            if (!narrow.eligible_tokens || !narrow.scored_tokens || narrow.engine_errors !== 0) {
+              throw new Error(name + ': invalid denominator or engine errors');
+            }
+            const scored = dataset.records.extended_narrow.filter(row => row.pronunciation_status === 'resolved');
+            if (scored.some(row => !Array.isArray(row.ipa_output_set) || !Array.isArray(row.ipa_output_set_normalized))) {
+              throw new Error(name + ': scored record missing the engine-declared IPA output set');
+            }
+            console.log(JSON.stringify({
+              dataset: name,
+              eligible_tokens: narrow.eligible_tokens,
+              scored_tokens: narrow.scored_tokens,
+              exact_matches: narrow.exact_matches,
+              exact_match_rate: narrow.exact_match_rate,
+              coverage_adjusted_exact_match_rate: narrow.coverage_adjusted_exact_match_rate,
+              character_error_rate: narrow.character_error_rate,
+              exact_scoring_contract: narrow.exact_scoring_contract,
+              cer_scoring_contract: narrow.cer_scoring_contract,
+              ipa_normalization_contract: narrow.ipa_normalization_contract
+            }));
+          }
+          JS
+
+      - name: Upload paired Narrow Exact/CER report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: narrow-exact-ipa-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/narrow-exact-report.json
+          if-no-files-found: warn
+          retention-days: 30
