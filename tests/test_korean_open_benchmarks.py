@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.run_open_korean_benchmark_ci import (
+    BROWSER_MORPHOLOGY_MODES,
     ExternalSourceUnavailable,
     KSPAN_EXPECTED_MD5,
     KSPAN_FILE_URLS,
@@ -354,3 +355,9 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KoreanOpenBenchmarkModeContractTests(unittest.TestCase):
+    def test_browser_benchmark_runs_only_strict_and_soft_modes(self):
+        self.assertEqual(BROWSER_MORPHOLOGY_MODES, ("strict", "soft"))
+        self.assertNotIn("super-soft", BROWSER_MORPHOLOGY_MODES)
