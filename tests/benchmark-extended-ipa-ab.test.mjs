@@ -92,7 +92,7 @@ test('Narrow Exact accepts any emitted Narrow variant as part of the engine outp
 
 
 test('Narrow Exact normalization preserves IPA articulation diacritics ignored by broad normalization',()=>{
-  for(const mark of ['\\u031d','\\u0339','\\u031e','\\u0320']){
+  for(const mark of ['\u031d','\u0339','\u031e','\u0320']){
     assert.equal(normalizeIpaNarrow('a'+mark),'a'+mark);
   }
   assert.equal(normalizeIpaNarrow('t\\u0361ɕ'),'tɕ');
