@@ -222,14 +222,14 @@ test('live browser smoke follows the inline Ukrainian result contract',()=>{
   assert.doesNotMatch(smoke,/candidate-copy-button|Показано попередній кандидат.*окрем/u);
 });
 
-test('Super-soft status reports the low-confidence share alongside input coverage',()=>{
+test('Soft status reports the low-confidence share alongside input coverage',()=>{
   const main=read('src/main.js');
   assert.match(main,/low_confidence_share/u);
   assert.match(main,/низька впевненість:/u);
 });
 
 
-test('three research profiles distinguish heuristic Soft from grapheme-only Super-soft',()=>{
+test('two research modes expose Soft fallback while retiring Super-soft',()=>{
   const html=read('index.html');
   const engine=read('src/app/engine_convert.js');
   const main=read('src/main.js');
