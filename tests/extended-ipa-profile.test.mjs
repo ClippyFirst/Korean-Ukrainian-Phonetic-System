@@ -755,3 +755,42 @@ test('reference vowel-quality conventions use a bounded coherent output, not exp
   assert.deepEqual(candidates.map(item => item.ipa), ['a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠']);
   assert.ok(result.layers.narrow.output_set.length < 8);
 });
+
+
+test('source-scoped Korean narrow allophones cover geminate ㄹㄹ and aspirated ㅋ release contexts', () => {
+  const geminate = extended('달러');
+  const retroflexGeminate = geminate.layers.narrow.variants.find(
+    item => item.ipa.replaceAll('.', '').includes('ɭɭ')
+      && item.evidence_status === 'source-scoped-geminate-retroflex-lateral-candidate-only'
+  );
+  assert.ok(retroflexGeminate);
+  assert.equal(retroflexGeminate.selected, false);
+  assert.ok(retroflexGeminate.evidence_refs.some(ref => ref.includes('Appendix:Korean_pronunciation')));
+
+  const velarBeforeEu = extended('크다');
+  const velarFricative = velarBeforeEu.layers.narrow.variants.find(item => item.ipa.startsWith('kxɯ.'));
+  assert.ok(velarFricative);
+  assert.equal(velarFricative.evidence_status, 'reference-transcription-convention-candidate-only');
+  assert.equal(velarFricative.selected, false);
+
+  const velarBeforeI = extended('키');
+  assert.ok(velarBeforeI.layers.narrow.output_set.includes('cçi'));
+  assert.ok(velarBeforeI.layers.narrow.output_set.includes('kçi'));
+  const velarBeforeJ = extended('큐');
+  assert.ok(velarBeforeJ.layers.narrow.output_set.includes('cçju'));
+  assert.ok(velarBeforeJ.layers.narrow.output_set.includes('kçju'));
+});
+
+test('source-scoped sibilant palatalization includes rounded front-vowel allophones', () => {
+  const lenis = extended('쉬');
+  assert.ok(lenis.layers.narrow.output_set.includes('ʃʰɥi'));
+  const fortis = extended('쒸');
+  assert.ok(fortis.layers.narrow.output_set.includes('ʃ͈ɥi'));
+  for (const result of [lenis, fortis]) {
+    const candidate = result.layers.narrow.variants.find(item => item.ipa.startsWith('ʃ'));
+    assert.ok(candidate);
+    assert.equal(candidate.selected, false);
+    assert.equal(candidate.evidence_status, 'reference-transcription-convention-candidate-only');
+    assert.ok(candidate.evidence_refs.some(ref => ref.includes('Appendix:Korean_pronunciation')));
+  }
+});
