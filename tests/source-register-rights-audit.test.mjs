@@ -66,7 +66,7 @@ test('real source register is structurally valid and unresolved rights remain vi
   const csv = readFileSync(new URL('../research/SOURCE-REGISTER.csv', import.meta.url), 'utf8');
   const report = auditSourceRegister(csv);
   assert.equal(report.structuralErrorCount, 0, JSON.stringify(report.structuralErrors));
-  assert.equal(report.sourceRegisterRows, 369);
+  assert.equal(report.sourceRegisterRows, 370);
   assert.equal(report.rightsClassificationCounts.ITEM_LEVEL_LICENSE_RECORDED, 13);
   assert.equal(report.rightsClassificationCounts.NOT_APPLICABLE_RECORDED, 1);
   assert.ok(report.rightsClassificationCounts.CITATION_ONLY_NO_REUSE > 0);
@@ -96,6 +96,9 @@ test('real source register is structurally valid and unresolved rights remain vi
   assert.ok(c12AcousticSource, 'the newly registered C12 primary acoustic source must be present');
   assert.equal(c12AcousticSource.rightsReviewStatus, 'ITEM_LEVEL_LICENSE_RECORDED');
   assert.match(c12AcousticSource.currentLicenseStatus, /^CC-BY-4\.0 verified/u);
+  const compoundTensification = report.records.find(record => record.sourceId === 'SRC-JEON-2023-COMPOUND-TENSIFICATION');
+  assert.ok(compoundTensification, 'compound tensification study must be registered');
+  assert.equal(compoundTensification.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE');
   const wiktionaryAppendix = report.records.find(record => record.sourceId === 'SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX');
   assert.ok(wiktionaryAppendix, 'the pinned Korean pronunciation appendix must be registered');
   assert.equal(wiktionaryAppendix.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE');
@@ -141,7 +144,7 @@ test('CLI reports structure by default and strict rights gate checks redistribut
   assert.equal(normal.status, 0, normal.stderr);
   const report = JSON.parse(normal.stdout);
   const sourceRows = parseCsv(readFileSync(new URL('../research/SOURCE-REGISTER.csv', import.meta.url), 'utf8'));
-  assert.equal(report.sourceRegisterRows, 369);
+  assert.equal(report.sourceRegisterRows, 370);
   assert.equal(report.structuralErrorCount, 0);
   assert.ok(report.itemLevelRightsNotClosed.length > 0);
   assert.equal(report.redistributionRightsNotClosed.length, 0);
