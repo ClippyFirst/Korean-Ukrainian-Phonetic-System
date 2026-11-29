@@ -302,3 +302,12 @@ test('jogakbo hero keeps all three specimen labels and values visible without ov
   assert.match(css,/\.specimen-flow \.specimen-label\{[\s\S]*display:block/);
   assert.match(css,/\.specimen-flow \.specimen-ua\{[\s\S]*white-space:normal/);
 });
+
+
+test('Extended IPA bounds the visible variant preview without truncating the Narrow Exact set',()=>{
+  const main=read('src/main.js');
+  assert.ok(main.includes('const NARROW_VARIANT_DISPLAY_LIMIT=24;'));
+  assert.ok(main.includes('view.variants.slice(0,NARROW_VARIANT_DISPLAY_LIMIT)'));
+  assert.ok(main.includes('narrowOutputSet.length'));
+  assert.ok(main.includes('варіантів і композицій входять до Narrow Exact'));
+});
