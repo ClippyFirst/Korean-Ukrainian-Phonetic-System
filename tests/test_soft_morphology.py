@@ -233,7 +233,9 @@ def test_lexicon_additions_are_loaded_only_from_the_selected_base_directory(tmp_
 
     assert set(lexicon) == {"repo-base", "repo-addition"}
     assert "stale-installed-addition" not in lexicon
-\n\ndef test_lexicon_loader_uses_installed_data_when_checkout_base_is_absent(tmp_path, monkeypatch):
+
+
+def test_lexicon_loader_uses_installed_data_when_checkout_base_is_absent(tmp_path, monkeypatch):
     repository_dir = tmp_path / "checkout-data"
     installed_dir = tmp_path / "site-packages-data"
     repository_dir.mkdir()
