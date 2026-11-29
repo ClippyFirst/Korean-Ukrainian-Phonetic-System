@@ -361,3 +361,17 @@ class KoreanOpenBenchmarkModeContractTests(unittest.TestCase):
     def test_browser_benchmark_runs_only_strict_and_soft_modes(self):
         self.assertEqual(BROWSER_MORPHOLOGY_MODES, ("strict", "soft"))
         self.assertNotIn("super-soft", BROWSER_MORPHOLOGY_MODES)
+
+
+class NarrowBenchmarkWorkflowOrderTests(unittest.TestCase):
+    def test_paired_narrow_exact_runs_before_slow_multi_engine_comparison(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/multi-engine-ipa-benchmark.yml").read_text(encoding="utf-8")
+        self.assertLess(
+            workflow.index("Run paired standard versus Extended IPA layer benchmark"),
+            workflow.index("Run multi-engine comparison"),
+            "Narrow Exact/CER must not wait behind the unrelated broad multi-engine comparison",
+        )
+        self.assertLess(
+            workflow.index("Upload paired standard versus Extended IPA report"),
+            workflow.index("Run multi-engine comparison"),
+        )
