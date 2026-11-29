@@ -16,6 +16,7 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const HANGUL_TOKEN = /^[\uac00-\ud7a3]+$/u;
 const IGNORABLE_DIACRITICS = new Set(['\u031d', '\u0339', '\u031e', '\u0320']);
 const TIE_BAR = '\u0361';
+const TIE_BAR_BELOW = String.fromCharCode(0x035c);
 
 function readProjectFile(path) {
   return readFileSync(resolve(ROOT, path), 'utf8');
@@ -59,7 +60,7 @@ export function normalizeIpa(value) {
 }
 
 /** Narrow scoring normalization preserves every IPA diacritic.
- * Only orthographic separators and affricate tie bars are normalized away.
+ * Only tie-bar markers are normalized away; syllable boundaries and diacritics remain.
  */
 export function normalizeIpaNarrow(value) {
   return String(value ?? '').trim().normalize('NFD').replace(/g/gu, 'ɡ')
