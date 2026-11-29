@@ -4,7 +4,7 @@ import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_brow
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 const engine=createBrowserKozakKimEngine();
 test('NIKL lexical length is preserved in Narrow and dictionary alternatives enter Narrow output_set',()=>{
- const words=["강좌","검증","경상북도","면역","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전","부귀","비평","하야","한국어","한문","한계","한탄하다","환승하다","화면","해롭다","항목","해전","총칭","취조","취지","포기하다","파괴되다","자외선","회견","훈련","품질","응시"];
+ const words=["강좌","검증","경상북도","면역","반역자","반영하다","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전","부귀","비평","하야","한국어","한문","한계","한탄하다","환승하다","화면","해롭다","항목","해전","총칭","취조","취지","포기하다","파괴되다","자외선","회견","훈련","품질","응시"];
  for(const word of words){const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});const ext=buildExtendedIpaResult(word,broad);assert.ok(ext.layers.narrow.ipa.includes('ː'),word);assert.ok(ext.layers.narrow.output_set.some(v=>v.includes('ː')),word);assert.equal(broad.ukrainian,'',word);}
  for(const [word,expected] of [['계획','keː.ɦwek̚'],['교회','kjoː.ɦwe'],['된소리','tweːn.sʰo.ɾi']]){const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));assert.ok(ext.layers.narrow.output_set.includes(expected),word);const v=ext.layers.narrow.variants.find(x=>x.ipa===expected&&x.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');assert.ok(v,word);assert.equal(v.selected,false);assert.equal(v.evidence_status,'dictionary-attested-lexical-pronunciation-variant-only');}
 });
@@ -70,4 +70,17 @@ test('NIKL-listed 면역[며ː녁] contributes a lexical long-vowel Narrow reali
  assert.ok(composed.environment.includes('word-final coda'));
  assert.ok(composed.composed_from_variant_ids.includes(release.id));
  assert.equal(broad.ukrainian,'');
+});
+
+
+test('NIKL lexical long-vowel readings for 반역자 and 반영하다 compose into Narrow Exact candidates',()=>{
+ const traitor=engine.convert('반역자',{ipaProfile:'clippyfirst-korean-broad-v1'});
+ assert.equal(traitor.surfaceHangul,'바녁짜');assert.ok(traitor.ipa.includes('ː'));
+ const traitorNarrow=buildExtendedIpaResult('반역자',traitor).layers.narrow;
+ assert.ok(traitorNarrow.output_set.includes('pa̠ː.ɲjʌ̹k̚.tɕ͈a̠'));
+ const reflect=engine.convert('반영하다',{ipaProfile:'clippyfirst-korean-broad-v1'});
+ assert.equal(reflect.surfaceHangul,'바녕하다');assert.ok(reflect.ipa.includes('ː'));
+ const reflectNarrow=buildExtendedIpaResult('반영하다',reflect).layers.narrow;
+ assert.ok(reflectNarrow.output_set.includes('pa̠ː.ɲjʌ̹ŋ.ɦa̠.da̠'));
+ assert.equal(traitor.ukrainian,'');assert.equal(reflect.ukrainian,'');
 });
