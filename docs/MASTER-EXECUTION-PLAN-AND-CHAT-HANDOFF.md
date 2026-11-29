@@ -1,6 +1,6 @@
 ## Continuation — 2026-11-29 — Narrow v27 Exact and Strict/Soft
 
-**Current branch/head:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead` / `d30b1e1a0e13c4d6a24aeb91807b30593117fde7`. **Open PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft, stacked on PR #517. Do not merge this PR independently of its base chain.
+**Current branch/head:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead` / `3b41b6c26a387069040d459684f440c9e8d691ac`. **Open PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft, stacked on PR #517. Do not merge this PR independently of its base chain.
 
 ### Canonical mode names and semantics
 
