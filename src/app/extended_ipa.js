@@ -93,8 +93,12 @@ const EVIDENCE = {
     status: 'speaker-conditioned-sociophonetic-variant-only'
   },
   'narrow-coronal-palatalization-candidate': {
-    refs: ['https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf'],
+    refs: ['https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf', 'https://doi.org/10.17959/sppm.2010.16.1.3', 'https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001509195', 'https://doi.org/10.1017/S0952675710000114'],
     status: 'source-supported-coronal-palatalization-candidate-only'
+  },
+  'narrow-coronal-yod-retention-hypothesis': {
+    refs: ['https://doi.org/10.1017/S0952675710000114', 'https://doi.org/10.17959/sppm.2010.16.1.3'],
+    status: 'source-scoped-interaction-hypothesis-only'
   },
   'narrow-lateral-palatalization-candidate': {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002'],
@@ -650,14 +654,16 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           evidence: 'narrow-coronal-palatalization-candidate',
           environment: 'onset ㅅ [ɕʰ] before ㅟ/ㅡ; aspiration convention retained' });
       }
-      // Chung (2007) also describes palatal place before the palatal glide /y/.
-      // Keep the primary surface form unchanged and expose the glide-conditioned
-      // realization as an unselected member of the Narrow Exact output set.
+      // The source-backed /j/-absorption candidate and the corpus-observed
+      // retained-yod variant are distinct outputs. Do not conflate them.
       if (J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel)
-          && currentSourceParsed?.onset === 'ㅅ' && derived.ipa.startsWith('sʰ')) {
-        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰ', to: 'ɕʰ',
+          && currentSourceParsed?.onset === 'ㅅ' && derived.ipa.startsWith('sʰj')) {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰj', to: 'ɕʰ',
           evidence: 'narrow-coronal-palatalization-candidate',
-          environment: 'onset ㅅ before a same-syllable /j/-initial vowel (ㅑ/ㅕ/ㅛ/ㅠ/ㅖ/ㅒ)' });
+          environment: 'onset ㅅ + /j/-initial vowel; source-scoped palatalization with yod absorption' });
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰ', to: 'ɕʰ',
+          evidence: 'narrow-coronal-yod-retention-hypothesis',
+          environment: 'onset ㅅ + /j/-initial vowel; cross-layer hypothesis retaining a separate [j]' });
       }
       // An underlying ㅅ can be fortis after the preceding coda. Palatalization
       // composes with that already-realized fortis output; it must not be
@@ -665,9 +671,18 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       if (currentSourceParsed?.onset === 'ㅅ' && derived.ipa.startsWith('s͈')
           && (currentSourceParsed?.vowel === 'ㅣ' || J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel))
           && !boundarySincePrevious) {
-        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
-          evidence: 'narrow-coronal-palatalization-candidate',
-          environment: 'post-coda-fortis allophone of onset ㅅ before /i/ or a same-syllable /j/-initial vowel' });
+        if (J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel) && derived.ipa.startsWith('s͈j')) {
+          narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈j', to: 'ɕ͈',
+            evidence: 'narrow-coronal-palatalization-candidate',
+            environment: 'post-coda fortis allophone of onset ㅅ before /j/; source-scoped palatalization with yod absorption' });
+          narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
+            evidence: 'narrow-coronal-yod-retention-hypothesis',
+            environment: 'post-coda fortis allophone of onset ㅅ before /j/; cross-layer hypothesis retaining [j]' });
+        } else {
+          narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
+            evidence: 'narrow-coronal-palatalization-candidate',
+            environment: 'post-coda fortis allophone of onset ㅅ before /i/; composed with source-described palatalization' });
+        }
       }
       if (palatalizationNuclei.includes(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈')
@@ -677,10 +692,13 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           environment: 'onset ㅆ [ɕ͈] before ㅟ/ㅡ and medial ㅣ' });
       }
       if (J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel)
-          && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈')) {
-        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
+          && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈j')) {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈j', to: 'ɕ͈',
           evidence: 'narrow-coronal-palatalization-candidate',
-          environment: 'onset ㅆ [ɕ͈] before a same-syllable /j/-initial vowel (ㅑ/ㅕ/ㅛ/ㅠ/ㅖ/ㅒ)' });
+          environment: 'onset ㅆ + /j/-initial vowel; source-scoped palatalization with yod absorption' });
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
+          evidence: 'narrow-coronal-yod-retention-hypothesis',
+          environment: 'onset ㅆ + /j/-initial vowel; cross-layer hypothesis retaining a separate [j]' });
       }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === '' && derived.ipa.startsWith('ɾ')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ɾ', to: 'ɭ',
@@ -804,8 +822,10 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         evidence_refs: evidence.refs,
         environment: site.environment,
         uncertainty: site.evidence === 'narrow-coronal-palatalization-candidate'
-          ? 'Chung (2007, Chapter 2 §4, pp. 27–31) describes the coronal/sonorant palatalization environment, but this token has no speaker/audio adjudication. [ɾʲ] is a project IPA approximation; aspiration is retained from the existing profile. Candidate only.'
-          : site.evidence === 'narrow-oe-diphthong-variant'
+          ? 'Chung (2007, Chapter 2 §4, pp. 27–31) describes /s, s\u0027/ and coronal-sonorant palatalization before high-front vocoids; Kang (2010) reports palatalized /s/ acoustics and loanword /sj/ adaptation. These sources support unselected, context-scoped candidates, not token-level selection; [ɾʲ] remains a project IPA approximation.'
+          : site.evidence === 'narrow-coronal-yod-retention-hypothesis'
+           ? 'The references describe palatalization and variable postconsonantal /j/ deletion; this candidate deliberately retains [j] because some lexical-corpus references preserve it. That cross-layer retention is a hypothesis, not a source-established universal phone.'
+           : site.evidence === 'narrow-oe-diphthong-variant'
           ? 'Oh (2012) presents [ø]/[we] alternatives and Eychenne & Jang (2015) note the modern /we/ description; speaker, dialect, age and style remain unknown, so [we] is unselected.'
           : site.evidence === 'narrow-h-oe-interaction-hypothesis'
             ? 'This composes separately described word-medial voiced /h/ and diphthongal ㅚ [we] realizations. The exact [βwe] sequence is not directly adjudicated by the cited sources; candidate only.'
