@@ -17,6 +17,10 @@ There are exactly two public morphology modes:
 - Narrow normalization preserves phonetic diacritics; only tie-bar and syllable/whitespace boundary conventions are normalized. Broad feature-collapsing normalization is prohibited for Narrow Exact/CER.
 - Per-occurrence raw/normalized `ipa_output_set`, matched IPA and source labels remain inspectable.
 
+### Source-scoped sibilant interaction included in Narrow Exact
+
+Chung (2007, ch. 2 §4, pp. 27–31) describes coronal non-stop palatalization before /i, y, ɨ/. The v27 implementation exposes unselected ㅅ/ㅆ candidates before /j/-initial nuclei and composes palatalization with a post-coda fortis allophone of ㅅ. Regression examples include 쇼, 쑈 and 랍시고. Primary IPA is unchanged; candidates enter the same set-valued Exact/CER output set.
+
 ### Verified v27 Narrow Exact/CER
 
 Exact-head run [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827808), artifact `15315771923`, profile `clippyfirst-korean-narrow-contextual-allophones-v27`:
@@ -35,7 +39,7 @@ These are cross-layer agreement diagnostics, not speaker-independent accuracy: n
 - Browser G2P [46274827776](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827776): PASS; includes exhaustive Soft IPA output for all 11,172 modern Hangul syllables.
 - Narrow Exact/CER [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827808): PASS; paired UGTPHON/SIGMORPHON artifact inspected.
 - System Verify [46274827794](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827794): PASS — Python regression/data integrity, browser regression/build, clean wheel installation. Official NIKL metadata-only inventory SKIPPED by policy.
-- Full multi-engine Strict/Soft run [46274827760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827760) was cancelled by PR concurrency; no full corpus Strict/Soft score is claimed. Re-run it on the latest stable branch head.
+- Full multi-engine Strict/Soft benchmark is pending in the [current workflow](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/workflows/multi-engine-ipa-benchmark.yml); no full corpus Strict/Soft score is claimed until its artifact is inspected.
 - Independent Narrow gold/audio adjudication remains BLOCKED pending licensed matched audio and expert IPA review.
 - Vowel-quality pairs `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, `e/e̞` remain evidence-limited. Do not add blanket variants from reference-label coincidence.
 - PR #518 remains Draft/Open and stacked on #517. No merge, release or deployment.
