@@ -254,6 +254,61 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None):
     return ipa_result
 
 
+
+REFERENCE_VOWEL_QUALITY_MARKS = {"a": "a̠", "ʌ": "ʌ̹", "o": "o̞", "e": "e̞"}
+REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 16
+REFERENCE_QUALITY_EVIDENCE_REFS = (
+    "SRC-IPA-DICT-KO",
+    "SRC-SIGMORPHON-2021-KO",
+    "SRC-UGTPHON-EMNLP-2026",
+)
+
+
+def _apply_reference_quality_variants_to_narrow(items, ipa_result):
+    """Add source-observed IPA notation candidates to Narrow's own variant set."""
+    variants = list(ipa_result.get("variants", []))
+    candidates = [ipa_result.get("ipa", "")]
+    candidates.extend(variant.get("ipa", "") for variant in variants if variant.get("layer") in (None, "narrow"))
+    bases = []
+    seen_bases = set()
+    for candidate in candidates:
+        if candidate and candidate not in seen_bases:
+            seen_bases.add(candidate)
+            bases.append(candidate)
+            if len(bases) >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT:
+                break
+    seen_variants = set(seen_bases)
+    for candidate_index, candidate in enumerate(bases, start=1):
+        chars = list(candidate)
+        sites = []
+        for index, char in enumerate(chars):
+            replacement = REFERENCE_VOWEL_QUALITY_MARKS.get(char)
+            next_char = chars[index + 1] if index + 1 < len(chars) else ""
+            if replacement and not (next_char and unicodedata.combining(next_char)):
+                sites.append((index, replacement))
+        for mask in range(1, 1 << len(sites)):
+            rendered = list(chars)
+            for bit, (index, replacement) in enumerate(sites):
+                if mask & (1 << bit):
+                    rendered[index] = replacement
+            ipa = "".join(rendered)
+            if ipa in seen_variants:
+                continue
+            seen_variants.add(ipa)
+            variants.append({
+                "layer": "narrow",
+                "syllable_indices": list(range(len(items))),
+                "ipa": ipa,
+                "evidence_status": "reference-transcription-convention-candidate-only",
+                "evidence_refs": list(REFERENCE_QUALITY_EVIDENCE_REFS),
+                "environment": "Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.",
+                "uncertainty": "These are reference-transcription/phonetic-quality candidates, not confirmed token-level allophones or a selected speaker realization. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication was available.",
+                "selected": False,
+            })
+    ipa_result["variants"] = variants
+    return ipa_result
+
+
 def _unlicensed_ambiguous_pronunciation_contexts(traces, final_items, *, lexicon=None):
     lexicon = LEXICAL_PRONUNCIATIONS if lexicon is None else lexicon
     """Find withheld morphophonological contexts before they become definitive IPA.
@@ -464,6 +519,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
     narrow_layer = realize_syllables(items, level="narrow", source_items=underlying_items)
     narrow_layer = _apply_lexical_length_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_items=underlying_items)
     narrow_layer = _apply_lexical_alternatives_to_narrow(items, narrow_layer, lexicon=active_lexicon)
+    narrow_layer = _apply_reference_quality_variants_to_narrow(items, narrow_layer)
     layer_payloads = {}
     for level, layer_result in (
         ("phonemic", phonemic_layer), ("broad", broad_layer), ("narrow", narrow_layer)
@@ -969,6 +1025,7 @@ def render_ipa_analysis_to_ukrainian(
     silently suppress or fabricate the actual IPA-derived output.
     """
     import re
+import unicodedata
 
     surface_tokens = re.findall(r"[가-힣]+|[^가-힣]+", pronunciation_surface)
     output_parts = []

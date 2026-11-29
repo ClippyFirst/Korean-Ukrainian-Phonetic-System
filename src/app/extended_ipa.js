@@ -447,6 +447,57 @@ function narrowLexicalVariant(variant){
   return rendered.join('.');
 }
 
+
+const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ a:'a̠', 'ʌ':'ʌ̹', o:'o̞', e:'e̞' });
+const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 16;
+const REFERENCE_QUALITY_EVIDENCE_REFS = Object.freeze([
+  'SRC-IPA-DICT-KO',
+  'SRC-SIGMORPHON-2021-KO',
+  'SRC-UGTPHON-EMNLP-2026'
+]);
+function buildReferenceQualityVariants(source, candidates) {
+  const seenBases = new Set();
+  const bases = [];
+  for (const candidate of candidates) {
+    if (typeof candidate !== 'string' || !candidate || seenBases.has(candidate)) continue;
+    seenBases.add(candidate);
+    bases.push(candidate);
+    if (bases.length >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT) break;
+  }
+  const variants = [];
+  const seenVariants = new Set(seenBases);
+  for (const [candidateIndex, candidate] of bases.entries()) {
+    const chars = [...candidate];
+    const sites = [];
+    for (let index = 0; index < chars.length; index++) {
+      const replacement = REFERENCE_VOWEL_QUALITY_MARKS[chars[index]];
+      const next = chars[index + 1] || '';
+      if (replacement && !/\p{M}/u.test(next)) sites.push({ index, replacement });
+    }
+    for (let mask = 1; mask < (1 << sites.length); mask++) {
+      const rendered = [...chars];
+      for (let bit = 0; bit < sites.length; bit++) {
+        if (mask & (1 << bit)) rendered[sites[bit].index] = sites[bit].replacement;
+      }
+      const ipa = rendered.join('');
+      if (seenVariants.has(ipa)) continue;
+      seenVariants.add(ipa);
+      variants.push({
+        id: 'narrow-reference-quality-' + (candidateIndex + 1) + '-' + mask,
+        layer: 'narrow',
+        ipa,
+        evidence_status: 'reference-transcription-convention-candidate-only',
+        evidence_refs: [...REFERENCE_QUALITY_EVIDENCE_REFS],
+        environment: 'Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.',
+        uncertainty: 'These are reference-transcription/phonetic-quality candidates, not confirmed token-level allophones or a selected speaker realization. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication was available.',
+        source_span: { start: 0, end: [...source].length },
+        selected: false
+      });
+    }
+  }
+  return variants;
+}
+
 export function buildExtendedIpaResult(source, engineResult, phonemicResult = null) {
   if (typeof source !== 'string' || !engineResult || typeof engineResult !== 'object') throw new TypeError('source and engine result are required');
   const sourceTrace = Array.isArray(engineResult.trace) ? engineResult.trace : [];
@@ -993,6 +1044,12 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       lexicalNarrowVariants.push({id:'narrow-lexical-variant-'+(index+1),layer:'narrow',ipa,evidence_status:'dictionary-attested-lexical-pronunciation-variant-only',evidence_refs:[variant.source_url],environment:variant.note||'Exact NIKL dictionary-listed alternate Hangul pronunciation; IPA is project-derived.',uncertainty:'NIKL supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.',source_span:{start:0,end:[...source].length},selected:false});
     }
   }
+  const referenceQualityVariants = buildReferenceQualityVariants(source, [
+    narrowIpa,
+    ...narrowVariants.map(variant => variant.ipa),
+    ...lexicalNarrowVariants.map(variant => variant.ipa),
+    ...(Array.isArray(engineResult.variants) ? engineResult.variants.filter(variant => variant?.layer === 'narrow').map(variant => variant.ipa) : [])
+  ]);
   const declaredVariants = (Array.isArray(engineResult.variants) ? engineResult.variants : []).map((variant, index) => {
     // Generic browser variant indices are local to a token; only map them directly when the whole source is one Hangul eojeol.
     const indices = /^[가-힣]+$/u.test(source) && Array.isArray(variant.syllable_indices) ? variant.syllable_indices.filter(value => Number.isInteger(value) && syllableSpans[value]) : [];
@@ -1010,7 +1067,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       uncertainty: variant.uncertainty || 'Speaker-specific realization is not identified by this result.',
       source_span: sourceSpan, selected: variant.selected === true
     };
-  }).concat(narrowVariants, lexicalNarrowVariants);
+  }).concat(narrowVariants, lexicalNarrowVariants, referenceQualityVariants);
   const narrowLayerVariants = declaredVariants.filter(variant => variant.layer === 'narrow');
   const narrowOutputSet = [...new Set([narrowIpa, ...narrowLayerVariants.map(variant => variant.ipa)]
     .filter(value => typeof value === 'string' && value.length))];

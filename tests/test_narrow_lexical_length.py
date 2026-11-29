@@ -13,3 +13,16 @@ def test_dictionary_lexical_length_reaches_python_narrow_layer_and_output_set():
         narrow = result["extended_ipa"]["layers"]["narrow"]
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
         assert ipa in narrow_set, word
+
+
+def test_reference_vowel_quality_candidates_are_inside_python_narrow_variant_set():
+    for word, mark in [("가능", "a̠"), ("가볍다", "ʌ̹"), ("가오", "o̞"), ("에에", "e̞")]:
+        result = phoneticize_korean(word)
+        variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
+        assert any(mark in v["ipa"] for v in variants), word
+        assert any(
+            v.get("evidence_status") == "reference-transcription-convention-candidate-only"
+            and mark in v["ipa"]
+            and not v.get("selected")
+            for v in variants
+        ), word
