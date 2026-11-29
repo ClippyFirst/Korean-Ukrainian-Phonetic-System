@@ -63,3 +63,12 @@ The v26 paired artifact (run 46198600333, artifact 15285217909) reports the same
 | SIGMORPHON | 512 / 998 | 51.30% | 9.88% |
 
 These are comparisons against the supplied corpus reference strings, which are not independently adjudicated Narrow gold. Candidate-oracle results are not accuracy and must not be presented as such. The v27 contextual additions require a new exact-head paired benchmark before their candidate coverage or regression profile can be reported.
+
+
+## v27 validation correction — 2026-11-29
+
+The first v27 CI run found that the Python result payload still reported profile version 26 although the registry and browser reported 27. It also showed that adding onset ㄴ→[ɲ] before ㅣ violated the existing explicit exclusion of plain 니. The rule is now restricted to onset ㄴ before ㅟ/ㅡ; the separately supported non-word-initial 늬 [ɲi] candidate remains unchanged. The clean-wheel smoke assertion was updated from v25 to v27.
+
+Exact-head System Verify 46245412395 passed: Python regression/data integrity, browser regression/build (1,529/1,529), clean wheel installation, public-page build, generated-page checks and source-rights gate. The paired native-vs-g2pk diagnostic 46245412405 passed (2,702 paired UGTPHON tokens), but this is a Broad/native-vs-g2pk diagnostic, not the Narrow benchmark.
+
+Comprehensive multi-engine run 46243831604 remains in progress on the immediately preceding v27 implementation head; exact-head run 46245412394 is queued behind it. No v27 candidate-coverage or Narrow accuracy claim is accepted until the exact-head benchmark artifact is inspected.
