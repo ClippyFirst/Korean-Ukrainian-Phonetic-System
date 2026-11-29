@@ -382,11 +382,24 @@ function validateSegmentTokens(segments, ipa, sourceText, path) {
 export function validateExtendedIpaResult(result) {
   const errors = [];
   if (!result || typeof result !== 'object' || Array.isArray(result)) return ['result must be an object'];
-  if (result.schema_version !== '1.2' || result.mode !== 'extended-ipa') errors.push('unsupported schema or mode');
+  if (result.schema_version !== '1.3' || result.mode !== 'extended-ipa') errors.push('unsupported schema or mode');
   if (!result.source || typeof result.source.text !== 'string' || result.source.offset_unit !== 'unicode-code-points') errors.push('invalid source metadata');
   if (!result.layers || !['phonemic','broad','narrow'].every(level => result.layers[level]?.level === level)) errors.push('all three IPA layers are required');
   else for (const level of ['phonemic','broad','narrow']) errors.push(...validateSegmentTokens(result.layers[level].segments, result.layers[level].ipa, typeof result.source?.text === 'string' ? result.source.text : '', 'layers.' + level));
   if (!Array.isArray(result.variants) || !Array.isArray(result.boundaries) || !Array.isArray(result.trace)) errors.push('variants, boundaries and trace must be arrays');
+  if (!Array.isArray(result.layers?.narrow?.output_set) || !Array.isArray(result.layers?.narrow?.variants)) {
+    errors.push('Narrow layer must expose its set-valued output_set and variant provenance');
+  } else {
+    const outputSet = result.layers.narrow.output_set;
+    const primary = result.layers.narrow.ipa;
+    if (primary && outputSet[0] !== primary) errors.push('Narrow output_set must begin with the primary IPA form');
+    if (!primary && outputSet.length) errors.push('unresolved Narrow primary cannot expose variant-only output');
+    for (const variant of result.layers.narrow.variants) {
+      if (!variant || variant.layer !== 'narrow' || !outputSet.includes(variant.ipa)) {
+        errors.push('every Narrow layer variant must be represented in output_set');
+      }
+    }
+  }
   else for (const item of result.trace) if (!item || !['phonemic','broad','narrow'].includes(item.layer)) errors.push('every trace item requires a valid IPA layer');
   const contextKeys = ['speaker_id','dialect','age_group','speech_style','speech_rate_syllables_per_second','focus','prosodic_position','recording_conditions'];
   if (!result.context || contextKeys.some(key => !(key in result.context))) errors.push('speaker and prosody context fields are required, even when unknown');
@@ -818,8 +831,29 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
     const order = { phonemic: 0, broad: 1, narrow: 2 };
     return left - right || (order[a.layer] ?? 3) - (order[b.layer] ?? 3);
   });
+  const declaredVariants = (Array.isArray(engineResult.variants) ? engineResult.variants : []).map((variant, index) => {
+    // Generic browser variant indices are local to a token; only map them directly when the whole source is one Hangul eojeol.
+    const indices = /^[가-힣]+$/u.test(source) && Array.isArray(variant.syllable_indices) ? variant.syllable_indices.filter(value => Number.isInteger(value) && syllableSpans[value]) : [];
+    const sourceSpan = indices.length ? {
+      start: Math.min(...indices.map(value => syllableSpans[value].start)),
+      end: Math.max(...indices.map(value => syllableSpans[value].end))
+    } : null;
+    const layer = variant.layer || 'broad';
+    const note = String(variant.note || '');
+    return {
+      id: layer + '-variant-' + (index + 1), layer, ipa: String(variant.ipa ?? ''),
+      evidence_status: variant.evidence_status || (note.startsWith('Research-only') ? 'research-hypothesis' : 'source-or-rule-derived-variant'),
+      evidence_refs: Array.isArray(variant.evidence_refs) ? variant.evidence_refs : note.split(' ').filter(ref => ref.startsWith('http://') || ref.startsWith('https://')),
+      environment: variant.environment || note || null,
+      uncertainty: variant.uncertainty || 'Speaker-specific realization is not identified by this result.',
+      source_span: sourceSpan, selected: variant.selected === true
+    };
+  }).concat(narrowVariants);
+  const narrowLayerVariants = declaredVariants.filter(variant => variant.layer === 'narrow');
+  const narrowOutputSet = [...new Set([narrowIpa, ...narrowLayerVariants.map(variant => variant.ipa)]
+    .filter(value => typeof value === 'string' && value.length))];
   const result = {
-    schema_version: '1.2',
+    schema_version: '1.3',
     mode: 'extended-ipa',
     source: { text: source, offset_unit: 'unicode-code-points' },
     layers: {
@@ -844,6 +878,9 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       },
       narrow: {
         ipa: narrowIpa,
+        output_kind: 'set-valued',
+        output_set: narrowOutputSet,
+        variants: narrowLayerVariants,
         profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v27',
         profile_version: 27,
         level: 'narrow',
@@ -858,24 +895,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       prosodic_position: null, recording_conditions: null
     },
     acoustic_annotations: [],
-    variants: (Array.isArray(engineResult.variants) ? engineResult.variants : []).map((variant, index) => {
-      // Generic browser variant indices are local to a token; only map them directly when the whole source is one Hangul eojeol.
-      const indices = /^[가-힣]+$/u.test(source) && Array.isArray(variant.syllable_indices) ? variant.syllable_indices.filter(value => Number.isInteger(value) && syllableSpans[value]) : [];
-      const sourceSpan = indices.length ? {
-        start: Math.min(...indices.map(value => syllableSpans[value].start)),
-        end: Math.max(...indices.map(value => syllableSpans[value].end))
-      } : null;
-      const layer = variant.layer || 'broad';
-      const note = String(variant.note || '');
-      return {
-        id: layer + '-variant-' + (index + 1), layer, ipa: String(variant.ipa ?? ''),
-        evidence_status: variant.evidence_status || (note.startsWith('Research-only') ? 'research-hypothesis' : 'source-or-rule-derived-variant'),
-        evidence_refs: Array.isArray(variant.evidence_refs) ? variant.evidence_refs : note.split(' ').filter(ref => ref.startsWith('http://') || ref.startsWith('https://')),
-        environment: variant.environment || note || null,
-        uncertainty: variant.uncertainty || 'Speaker-specific realization is not identified by this result.',
-        source_span: sourceSpan, selected: variant.selected === true
-      };
-    }).concat(narrowVariants),
+    variants: declaredVariants,
     boundaries: [...new Map(boundaries.map(item => [item.offset + ':' + item.kind, item])).values()],
     trace,
     target_adapter: {
