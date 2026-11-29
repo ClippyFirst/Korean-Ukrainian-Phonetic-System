@@ -55,7 +55,10 @@ test('segment IR preserves syllable source spans and rule provenance explicitly'
 test('browser Extended IPA attaches segment IR and source spans to every layer', () => {
   const source = '녀';
   const result = buildExtendedIpaResult(source, engine.convert(source, { morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1' }), phonemicIpaFromHangul(source));
-  assert.equal(result.schema_version, '1.2');
+  assert.equal(result.schema_version, '1.3');
+  assert.equal(result.layers.narrow.output_kind, 'set-valued');
+  assert.equal(result.layers.narrow.output_set[0], result.layers.narrow.ipa);
+  assert.ok(result.layers.narrow.output_set.includes('na.ɭa'));
   assert.ok(result.layers.phonemic.segments.length > 0);
   assert.ok(result.layers.broad.segments.length > 0);
   assert.ok(result.layers.narrow.segments.length > 0);
