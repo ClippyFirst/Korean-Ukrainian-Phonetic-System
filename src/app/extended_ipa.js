@@ -1197,7 +1197,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             : site.evidence === 'narrow-front-rounded-vowel-glide-variation'
               ? 'Kim-Renaud (2022) synthesizes position-conditioned [wi]/[ɥi] and monophthongal [y] variation; the token speaker, dialect, age and style are unknown, so no variant is selected.'
               : site.evidence === 'narrow-sibilant-rounded-glide-interaction'
-                ? 'Kim-Renaud (2022) describes iterative /s/ palatalization with /wi/→[ɥi]. The [ʰ] element is inherited from the existing partial profile, not newly established by this source; candidate remains unselected.'
+                ? 'Kim-Renaud (2022) describes iterative /s/ palatalization with /wi/→[ɥi], while the Wiktionary appendix describes [ʃʰ,ʃ͈] before /y,ɥ/. Their combined [ɕ/ʃ + ɥi] sequences are explicit interaction candidates, not independently acoustically adjudicated; [ʃ͈] remains marginal.'
                 : site.evidence === 'narrow-palatal-lateral-candidate'
                   ? 'Kang (2017), as summarized by Crosby & Dalola (2021), describes [ʎ] before /i,j/; the 2021 study independently supports gradient F2 palatalization, not categorical [ʎ]. Candidate only.'
                   : site.evidence === 'narrow-geminate-lateral-interaction-hypothesis'

@@ -267,7 +267,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     })
                 elif source_syllable.nucleus=="ㅣ":
                     for replacement,status,refs,note in [
-                        ("cç","reference-transcription-convention-candidate-only",[wiktionary_korean_ipa_ref],"Source describes [cç] before /i/."),
+                        ("cç","source-scoped-velar-palatalization-candidate-only",[wiktionary_korean_ipa_ref],"Source describes [cç] before /i/."),
                         ("kç","benchmark-correlated-IPA-notation-candidate-only",[wiktionary_korean_ipa_ref,"https://github.com/sigmorphon/2021-task1","https://aclanthology.org/2026.findings-emnlp.1020/"],"Benchmark references use [kç] as a notation candidate distinct from the source's [cç]."),
                     ]:
                         alternate=list(rendered)
