@@ -37,7 +37,7 @@ The new `scripts/audit_sigmorphon_wikipron_optional_length.py` performs the mach
 - Four further exact NIKL entries are now encoded in the shared lexicon: `벌이다` [버ː리다], `연예인` [여ː녜인], `정리하다` [정ː니하다], and `전략` [절ː략]. The source Hangul is directly attested; IPA and Ukrainian adaptation are project-derived. Ukrainian targets remain provisional.
 - The two additional source-backed entries `대한민국` [대ː한민국] and `항로` [항ː노] are also encoded; `항로` is directly given as an example in Korean Standard Pronunciation Rule §19.
 
-The remaining 24 words are not promoted from WikiPron alone: `건축학`, `경마`, `권총`, `널빤지`, `명령`, `명명`, `범어`, `변화하다`, `별자리`, `서사시`, `서식지`, `섣달`, `성감`, `성체`, `성탄절`, `어학`, `연골`, `염세관`, `영원하다`, `전어`, `정석`, `처녀성`, `천식`. Some have derivative, compound, or homonymous evidence, but no exact unambiguous NIKL entry was verified in this pass. Their acceptance criterion is an exact dictionary entry, a source-scoped derivational analysis, or speaker/audio evidence—not similarity to a Wiktionary optional-length form.
+The remaining 23 words are not promoted from WikiPron alone: `건축학`, `경마`, `권총`, `널빤지`, `명령`, `명명`, `범어`, `변화하다`, `별자리`, `서사시`, `서식지`, `섣달`, `성감`, `성체`, `성탄절`, `어학`, `연골`, `염세관`, `영원하다`, `전어`, `정석`, `처녀성`, `천식`. Some have derivative, compound, or homonymous evidence, but no exact unambiguous NIKL entry was verified in this pass. Their acceptance criterion is an exact dictionary entry, a source-scoped derivational analysis, or speaker/audio evidence—not similarity to a Wiktionary optional-length form.
 
 ## Rights and reproducibility
 
