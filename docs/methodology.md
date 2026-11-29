@@ -1,4 +1,4 @@
-> **Mode-definition change — 2026-11-10, PR #466:** The browser profiles are now Strict (unchanged), Soft (the former Super-soft broad heuristic/maximum-coverage path), and Super-soft (new grapheme-only underlying IPA fallback). All benchmark figures in this document below were produced under the *previous* Soft/Super-soft definitions. They remain valid historical measurements for that earlier code snapshot, but **must not be attributed to the new mode definitions**. A fresh three-mode benchmark run against the merged code is required before publishing comparative scores. The new Super-soft 11,172-syllable test is a technical candidate-availability test, not an accuracy benchmark.
+> **Canonical morphology modes — 2026-11-29:** the engine has exactly two modes. **Strict** applies only rules whose phonological environment and required morphology/lexical licensing are satisfied; unresolved spans remain unresolved and determine Strict rule coverage. **Soft** runs Strict first, preserves all Strict-resolved IPA unchanged, and adds a typed, low-confidence nearest fallback only for spans Strict cannot resolve; its target is 100% IPA output coverage, not 100% accuracy. There is no Super-soft mode. Historical three-mode measurements below are retained only as historical records and must not be attributed to the current API. Narrow IPA level selection is a separate transcription-profile dimension, not a morphology mode.
 
 ## Exact-main benchmark checkpoint — 2026-11-08
 
@@ -320,9 +320,9 @@ A 100% Soft IPA output-coverage result must not be described as 100% source-reso
 
 The multi-engine workflow now accepts only Strict and Soft. It enforces that Soft source-resolved scoring coverage is not lower than Strict, and that Soft emits IPA for every eligible Hangul occurrence on the compatible UGTPHON and SIGMORPHON test splits. The benchmark script runs both modes on the same versioned broad IPA profile so mode comparisons do not silently change IPA serialization.
 
-### Narrow v27 paired result — run 46243831604
+### Historical single-form Narrow v27 baseline — run 46243831604 (superseded scoring contract)
 
-The completed paired Standard-vs-Extended IPA artifact from run [46243831604](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46243831604) reports IPA profile version 27. The v26 comparison artifact is from run [46198600333](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46198600333). These are Narrow primary results and candidate-set diagnostics, not Broad Exact.
+The completed paired Standard-vs-Extended IPA artifact from run [46243831604](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46243831604) reports IPA profile version 27. The v26 comparison artifact is from run [46198600333](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46198600333). These are historical single-form Narrow primary results and candidate-set diagnostics, not the current set-valued Narrow Exact contract and not Broad Exact.
 
 | Narrow primary | UGTPHON v26 | UGTPHON v27 | SIGMORPHON v26 | SIGMORPHON v27 |
 |---|---:|---:|---:|---:|
@@ -334,9 +334,9 @@ The completed paired Standard-vs-Extended IPA artifact from run [46243831604](ht
 | Candidate-oracle rescues | 491 | 496 | 193 | 193 |
 | Candidate-oracle Exact | 2,442/2,702 · 90.3775% | 2,447/2,702 · 90.5625% | 705/998 · 70.6413% | 705/998 · 70.6413% |
 
-**Interpretation:** v27 does not change the primary Narrow output: Exact and CER are identical to v26 on both datasets. It expands the alternative candidate set by 508 candidates on UGTPHON and 134 on SIGMORPHON; alternative-token coverage increases by 7.2882 and 2.1021 percentage points respectively. Only five additional UGTPHON occurrences gain a candidate-oracle rescue; SIGMORPHON gains none. Candidate-oracle values are not engine accuracy and must not be presented as such.
+**Historical interpretation:** v27 did not change the single preferred Narrow string: Exact and CER were identical to v26 on both datasets. It added context-conditioned variants, but the earlier benchmark kept them outside the primary Exact/CER. The current benchmark contract has changed: Narrow Exact and CER now score the declared set consisting of the primary Narrow form plus every Narrow variant emitted by the engine. The gold label is used only to assess whether the set contains a match; it is never used to choose or rewrite runtime output. A fresh paired benchmark is required before quoting new set-valued Exact/CER values.
 
-The v27 candidate additions include position-conditioned onset variants and glide/liquid contexts. Their broader candidate coverage is useful for further adjudication, but the primary Narrow engine has not yet earned an accuracy-uplift claim. No 95% or 90% Narrow Exact claim is supported by these results.
+The v27 additions include position-conditioned onset variants and glide/liquid contexts. They are now part of the Narrow output lattice and therefore enter the primary set-valued Narrow Exact scoring contract. This is a multi-hypothesis output score, not a single-speaker realization accuracy claim. No 95% or 90% Narrow Exact claim is supported until the new exact-head benchmark completes and independent layer-matched narrow gold is available.
 
 ### Implementation and exact-head verification status — 2026-11-29
 
