@@ -137,3 +137,25 @@ An IPA placement audit found 18 rows where `ː` followed a coda consonant rather
 ### Verification state
 
 Targeted composition and source-audit evidence exists, but the full post-v28 Browser/Python regressions and paired benchmark are not yet verified. Latest run `46315198939` is queued without a started job. The earlier `46314682534` run failed on a duplicate local helper declaration; the duplicate was removed and the shared imported helper retained. Do not record the new benchmark as passed until a run on the current head completes.
+
+
+### Primary-to-reference base-phone error families (pre-v28 artifact)
+
+The following counts align the **primary** Narrow IPA against corpus gold, retaining base-phone substitutions while ignoring modifier-only differences. They are not Exact rescues and should not be read as independent acoustic error counts; alignment can reflect reference segmentation and transcription conventions.
+
+| Primary → reference base | UGTPHON | SIGMORPHON | Existing engine family / interpretation |
+|---|---:|---:|---|
+| `l → ɭ` | 540 | 192 | Coda lateral retroflexion; already represented as source-scoped unselected candidates |
+| `h → ɦ` | 95 | 33 | Post-sonorant /h/ voicing/weakening; keep variable and unselected |
+| `s → ɕ` | 62 | 8 | Sibilant palatalization before front/glide nuclei; source-scoped |
+| `n → ɲ` | — | 43 | Nasal palatalization; position- and nucleus-conditioned candidate |
+| `y → i` | 37 | 23 | /ㅟ/ realization/transcription variation; do not apply as a blanket vowel substitution |
+| `k → x` | 24 | 11 | K-SPAN/Korean narrow velar-frication family; source-scoped `[kx]` candidate |
+| `h → β` | 16 | 10 | Rounded-vowel-conditioned word-initial /h/ labialization candidate |
+| `h → ɸ` | 11 | 11 | Rounded-vowel-conditioned word-initial /h/ labialization candidate |
+| `dʑ → tɕ` | 7 | 5 | Fortis/lenis affricate voicing convention; not globally selected |
+| `ø → e` | — | 23 | /ㅚ/ monophthongization/transcription variant; source-scoped and unselected |
+
+Primary-output insertions also concentrate in glide families: `ɥ` (33 UGTPHON / 18 SIGMORPHON), `w` (13 SIGMORPHON), and `ʝ` (12 / 5). These patterns reinforce the existing contextual /ㅟ/, /j/-glide and /h/-glide candidates rather than licensing a general insertion rule.
+
+**Implementation consequence:** prioritize source-scoped context rules and coherent repeated-site profiles for lateral, /h/, sibilant, nasal and rounded-glide families. Do not promote `l→ɭ`, `h→ɦ`, `s→ɕ`, `y→i`, or `ø→e` globally. The v28 rounded-glide/sibilant interaction is an explicit pairwise candidate; its combined realization remains unselected.
