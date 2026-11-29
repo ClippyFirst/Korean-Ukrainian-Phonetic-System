@@ -579,3 +579,27 @@ def test_reference_quality_variants_are_bounded_for_long_vowel_sequences():
         if item.get("evidence_status") == "reference-transcription-convention-candidate-only"
     ]
     assert [item["ipa"] for item in candidates] == ["a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠"]
+
+
+def test_wiktionary_korean_narrow_allophones_are_contextual_and_unselected():
+    cases = {
+        "크다": ("kʰɯ.ta", {"kxɯ.ta"}),
+        "키": ("kʰi", {"cçi", "kçi"}),
+        "큐": ("kʰju", {"cçju", "kçju"}),
+        "쉬": ("sʰy", {"ɕʰy", "ʃʰy"}),
+        "쒸": ("s͈y", {"ɕ͈y", "ʃ͈y"}),
+    }
+    for word, (primary, expected) in cases.items():
+        result = _ipa(word, "narrow")
+        assert result["ipa"] == primary, word
+        candidates = {item["ipa"]: item for item in result["variants"]}
+        for ipa in expected:
+            assert ipa in candidates, (word, ipa)
+            assert candidates[ipa]["selected"] is False
+            assert "Appendix:Korean_pronunciation" in " ".join(candidates[ipa]["evidence_refs"])
+
+    geminate = _ipa("달러", "narrow")
+    assert geminate["ipa"] == "tal.lʌ"
+    pair = next(item for item in geminate["variants"] if item["ipa"] == "taɭ.ɭʌ")
+    assert pair["selected"] is False
+    assert pair["evidence_status"] == "source-scoped-geminate-retroflex-lateral-candidate-only"
