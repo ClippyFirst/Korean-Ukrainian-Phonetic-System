@@ -290,7 +290,9 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "uncertainty":"The source's transcription does not independently settle aspiration in the project's narrow convention; candidate only.",
                     "selected":False,
                 })
-            if source_syllable.onset=="ㅆ" and source_syllable.nucleus in {"ㅟ","ㅡ"} and rendered[i].startswith("s͈"):
+            if (source_syllable.onset=="ㅆ" and source_syllable.nucleus in {"ㅣ","ㅟ","ㅡ"}
+                    and (source_syllable.nucleus!="ㅣ" or (i>0 and items[i-1].boundary_after!="word"))
+                    and rendered[i].startswith("s͈")):
                 alternate=list(rendered)
                 alternate[i]="ɕ͈"+alternate[i][len("s͈"):]
                 variants.append({
