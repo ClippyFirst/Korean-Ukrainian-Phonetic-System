@@ -1057,8 +1057,8 @@ The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The lat
 | Extend geminate lateral candidates to ㅟ/ㅡ | PARTIAL pending exact-head CI | Context expanded in both runtimes; regression coverage to be verified |
 | Add categorical coda ㄹ→[ʎ] before ㅈ/ㅉ/ㅊ | BLOCKED / evidence-limited | Benchmark cluster lacks direct primary acoustic evidence in this environment |
 | Add productive [ʌ]→[ɘː] | BLOCKED / lexical | Requires lexical dictionary or audio; word-initial position alone is insufficient |
-| v27 System Verify and Narrow Exact | DONE_VERIFIED | System Verify 46271116072 PASS; Browser 1,537/1,537; Narrow set-valued benchmark 46271116130 PASS |
-| v27 multi-engine Strict/Soft comparison | TODO / concurrency wait | Exact-head run 46271116081 pending behind 46269579361; do not infer results from the queued run |
+| v27 System Verify and Narrow Exact | DONE_VERIFIED | System Verify 46272187620 PASS; Browser 1,537/1,537; Narrow set-valued benchmark 46272187711 PASS |
+| v27 multi-engine Strict/Soft comparison | TODO / concurrency wait | Exact-head run 46272187601 pending behind 46269579361; do not infer results from the queued run |
 
 
 ### v27 exact-head CI correction and benchmark status — 2026-11-29
@@ -1080,9 +1080,9 @@ The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The lat
 
 | Item | Result | Status / evidence |
 |---|---:|---|
-| Set-valued Narrow Exact — UGTPHON | 205/2,702 = **7.5870%** | DONE_VERIFIED; run 46271116130, artifact 15313398978 |
+| Set-valued Narrow Exact — UGTPHON | 205/2,702 = **7.5870%** | DONE_VERIFIED; run 46272187711, artifact 15314432896 |
 | Set-valued Narrow CER — UGTPHON | **19.2958%** | DONE_VERIFIED; diacritic-preserving normalizer |
-| Set-valued Narrow Exact — SIGMORPHON | 71/998 = **7.1142%** | DONE_VERIFIED; run 46271116130, artifact 15313398978 |
+| Set-valued Narrow Exact — SIGMORPHON | 71/998 = **7.1142%** | DONE_VERIFIED; run 46272187711, artifact 15314432896 |
 | Set-valued Narrow CER — SIGMORPHON | **20.7400%** | DONE_VERIFIED; diacritic-preserving normalizer |
 | Compatible within-eojeol composition | All non-overlapping variant-site combinations included in `layers.narrow.output_set` | DONE_VERIFIED; tests assert `첫사회생활` composite and prohibit cross-eojeol Cartesian products |
 | Narrow Exact scoring | Primary + emitted evidence-tagged variants + compatible within-eojeol combinations | DONE_VERIFIED; same output set drives Exact and CER; no separate alternative-coverage metric |
@@ -1091,4 +1091,4 @@ The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The lat
 
 **Scoring correction:** the previously documented 90.5625% UGTPHON / 70.6413% SIGMORPHON set-membership values and 72.2058% / 51.3026% single-form values used a lossy, pre-diacritic-preserving normalization path. They are historical candidate-normalized diagnostics, not current Narrow Exact. Current exact comparison preserves phonetic diacritics and normalizes only tie-bar and boundary notation. Do not restore lossy normalization to recover the old headline.
 
-**Runtime scope:** output-set composition is local to one eojeol. This is deliberate: benchmark scoring is lexical/token-level, and cross-word Cartesian products would add no token-level evidence while growing exponentially. Browser regression 46271116108 and System Verify 46271116072 passed on head `b9ffb55f017f5447703a3e0351670da5840ebc6a`; Browser 1,537/1,537; Python/data integrity, clean wheel and public build passed. NIKL metadata-only inventory was skipped by policy.
+**Runtime scope:** output-set composition is local to one eojeol. This is deliberate: benchmark scoring is lexical/token-level, and cross-word Cartesian products would add no token-level evidence while growing exponentially. Browser regression 46272187633 and System Verify 46272187620 passed on head `fb3117cbe1b89f6ecdf62ae37a507f14aa5cac27`; Browser 1,537/1,537; Python/data integrity, clean wheel and public build passed. NIKL metadata-only inventory was skipped by policy.
