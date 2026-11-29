@@ -1068,3 +1068,14 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - **Still evidence-limited:** coda ㄹ before ㅈ/ㅉ/ㅊ [ʎ] is not directly supported by the new source; lexical [ʌ]→[ɘː] cannot be inferred from word position; cross-word /h/ is outside the token-level benchmark.
 - **v26 benchmark:** exact primary Narrow score was 72.21% (UGTPHON) and 51.30% (SIGMORPHON), identical to v21; CER 4.55% and 9.88%, respectively. The v26 changes were candidate-only. Corpus references are not independently adjudicated Narrow gold.
 - **v27 disposition:** PARTIAL pending exact-head Python, browser, wheel, source-integrity and paired benchmark CI. Do not call this release-ready until v27 checks complete and the candidate expansion is reviewed for false positives and runtime parity.
+
+
+## v27 exact-head verification result — 2026-11-29
+
+- Exact code head verified: f2e67c91deb10bbcf21b73c8eb994b708f5d4ca5.
+- Initial v27 CI exposed a stale Python result version (26), an overbroad onset ㄴ→[ɲ] candidate for 니, and a clean-wheel script pinned to v25. These were corrected. The onset ㄴ candidate is now limited to ㅟ/ㅡ; the existing non-word-initial 늬 candidate remains distinct.
+- System Verify 46245412395: PASS. Python regression/data integrity PASS; browser regression/build PASS with 1,529/1,529 tests; clean wheel installation PASS; public-page build and generated-page verification PASS; source redistribution rights gate PASS.
+- UGTPHON validation 46245412401: PASS, 275 rows. Native-vs-g2pk diagnostic 46245412405: PASS, 2,702 paired tokens; native exact 52.7387%, CER 9.0130%; g2pk exact 53.1088%, CER 9.2337%. This is a broad diagnostic and is not the Narrow benchmark.
+- External broad IPA diagnostic: 2,702 scored, exact 52.7387%, CER 9.0130%, one unresolved, zero engine errors. Browser broad output matches. This does not establish Narrow accuracy.
+- Comprehensive v27 Narrow benchmark remains pending. Run 46243831604 is executing the multi-engine comparison on a preceding code head; exact-head run 46245412394 is queued behind it under non-cancelling workflow concurrency. Do not cancel the active run or claim v27 benchmark uplift until exact-head A/B artifacts are inspected.
+- Disposition: code/test/build acceptance gates are DONE_VERIFIED; comprehensive benchmark is TODO / concurrency wait; release readiness remains blocked on paired multi-engine evidence and independent Narrow adjudication.
