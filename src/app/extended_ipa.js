@@ -139,6 +139,7 @@ const EVIDENCE = {
 };
 
 
+const J_GLIDE_NUCLEI = new Set(['ㅑ','ㅕ','ㅛ','ㅠ','ㅖ','ㅒ']);
 const CODA_LATERAL_BACK_VOWELS = new Set(['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ']);
 const CODA_LATERAL_FRONT_VOWELS = new Set(['ㅐ','ㅔ','ㅣ']);
 const CODA_LATERAL_LABIAL_ONSETS = new Set(['ㅂ','ㅃ','ㅍ','ㅁ']);
@@ -649,12 +650,37 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           evidence: 'narrow-coronal-palatalization-candidate',
           environment: 'onset ㅅ [ɕʰ] before ㅟ/ㅡ; aspiration convention retained' });
       }
+      // Chung (2007) also describes palatal place before the palatal glide /y/.
+      // Keep the primary surface form unchanged and expose the glide-conditioned
+      // realization as an unselected member of the Narrow Exact output set.
+      if (J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel)
+          && currentSourceParsed?.onset === 'ㅅ' && derived.ipa.startsWith('sʰ')) {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰ', to: 'ɕʰ',
+          evidence: 'narrow-coronal-palatalization-candidate',
+          environment: 'onset ㅅ before a same-syllable /j/-initial vowel (ㅑ/ㅕ/ㅛ/ㅠ/ㅖ/ㅒ)' });
+      }
+      // An underlying ㅅ can be fortis after the preceding coda. Palatalization
+      // composes with that already-realized fortis output; it must not be
+      // mistaken for an underlying ㅆ-only rule.
+      if (currentSourceParsed?.onset === 'ㅅ' && derived.ipa.startsWith('s͈')
+          && (currentSourceParsed?.vowel === 'ㅣ' || J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel))
+          && !boundarySincePrevious) {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
+          evidence: 'narrow-coronal-palatalization-candidate',
+          environment: 'post-coda-fortis allophone of onset ㅅ before /i/ or a same-syllable /j/-initial vowel' });
+      }
       if (palatalizationNuclei.includes(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈')
           && (currentSourceParsed.vowel !== 'ㅣ' || !boundarySincePrevious)) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
           evidence: 'narrow-coronal-palatalization-candidate',
-          environment: 'onset ㅆ [ɕ͈] before ㅟ/ㅡ' });
+          environment: 'onset ㅆ [ɕ͈] before ㅟ/ㅡ and medial ㅣ' });
+      }
+      if (J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel)
+          && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈')) {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
+          evidence: 'narrow-coronal-palatalization-candidate',
+          environment: 'onset ㅆ [ɕ͈] before a same-syllable /j/-initial vowel (ㅑ/ㅕ/ㅛ/ㅠ/ㅖ/ㅒ)' });
       }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === '' && derived.ipa.startsWith('ɾ')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ɾ', to: 'ɭ',
