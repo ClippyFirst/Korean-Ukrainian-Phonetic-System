@@ -6,7 +6,8 @@
  * browser engine. Extended broad is expected to equal standard broad because
  * the Extended IPA contract wraps the same broad renderer. Phonemic and narrow
  * scores are cross-layer agreement diagnostics unless the reference layer is
- * independently documented as matching that layer.
+ * independently documented as matching that layer. Narrow Exact is set-valued:
+ * it scores the primary Narrow form and all emitted Narrow variants together.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -53,9 +54,15 @@ export function scoreLayer(rows, engine, layer, datasetName) {
         source, base, phonemicIpaFromHangul(source)
       );
       const value = extended.layers[layer].ipa;
+      const narrowVariants = layer === 'narrow'
+        ? (Array.isArray(extended.variants) ? extended.variants : [])
+          .filter(variant => variant.layer === 'narrow' && typeof variant.ipa === 'string' && variant.ipa)
+          .map(variant => variant.ipa)
+        : [];
       return {
         ...base,
         ipa: typeof value === 'string' ? value : '',
+        ipa_variants: narrowVariants,
         ipa_profile: extended.layers[layer].profile_id,
         ipa_profile_version: extended.layers[layer].profile_version,
         ipa_profile_level: layer,
