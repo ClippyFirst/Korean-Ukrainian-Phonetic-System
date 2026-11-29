@@ -81,8 +81,11 @@ test('Narrow Exact accepts any emitted Narrow variant as part of the engine outp
   assert.equal(narrow.cer_scoring_contract, 'set-valued-narrow-cer-v1');
   assert.equal(narrow.ipa_normalization_contract,'narrow-diacritic-preserving-segment-normalization-v1');
   assert.equal(narrow.exact_matches, 1);
-  assert.equal(narrow.primary_single_form_exact_matches, 0);
-  assert.equal(narrow.variant_set_exact_rescues, 1);
+  const narrowSummary = summarize(narrow);
+  assert.equal(narrowSummary.exact_match_rate, 1);
+  assert.equal(narrowSummary.character_error_rate, 0);
+  assert.equal(Object.hasOwn(narrowSummary, 'primary_single_form_exact_match_rate'), false);
+  assert.equal(Object.hasOwn(narrowSummary, 'variant_set_exact_rescues'), false);
   assert.equal(narrow.records[0].score_variant_source, 'narrow-variant');
   assert.equal(narrow.records[0].matched_ipa, 'pʰaɭ');
   assert.ok(narrow.records[0].ipa_output_set.includes(narrow.records[0].predicted));
