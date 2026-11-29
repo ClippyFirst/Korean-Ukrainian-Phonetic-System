@@ -304,3 +304,16 @@ test('Soft preserves Strict-resolved IPA and uses fallback only for Strict-unres
     assert.equal(soft.coverage.input_coverage,1,source+': Soft must provide output coverage');
   }
 });
+
+
+test('Strict reports rule coverage while Soft preserves it and fills output coverage',()=>{
+  const source='칡칡이';
+  const strict=engine.convert(source,STRICT);
+  const soft=engine.convert(source,SOFT);
+  assert.ok(strict.coverage,'Strict must expose coverage metrics');
+  assert.ok(soft.coverage,'Soft must expose coverage metrics');
+  assert.equal(soft.coverage.rule_coverage,strict.coverage.rule_coverage,'Soft cannot lower Strict rule coverage');
+  assert.equal(soft.coverage.output_coverage,1,'Soft must fill every eligible output span');
+  assert.equal(soft.coverage.output_covered,soft.coverage.input_total);
+  assert.ok(soft.coverage.fallback_covered>=0);
+});
