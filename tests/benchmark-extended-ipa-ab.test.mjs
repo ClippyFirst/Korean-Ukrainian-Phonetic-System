@@ -96,7 +96,7 @@ test('Narrow Exact normalization preserves IPA articulation diacritics ignored b
     assert.equal(normalizeIpaNarrow('a'+mark),'a'+mark);
   }
   assert.equal(normalizeIpaNarrow('t\u0361ɕ'),'tɕ');
-  assert.equal(normalizeIpaNarrow('t\\u035cɕ'),'tɕ','below tie bar is a segment-joining marker too');
+  assert.equal(normalizeIpaNarrow('t\u035cɕ'),'tɕ','below tie bar is a segment-joining marker too');
   assert.equal(normalizeIpaNarrow('kʌn.mul'),'kʌn.mul','Narrow scoring must preserve syllable boundaries');
   assert.notEqual(normalizeIpaNarrow('kʌn.mul'),normalizeIpaNarrow('kʌnmul'));
   const rows=[{id:'narrow-diacritic-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'a\u031d'}]}];
