@@ -46,8 +46,8 @@ const modePractical=document.querySelector('#mode-practical');
 const modeResearch=document.querySelector('#mode-research');
 const researchOptions=document.querySelector('#research-options');
 const morphologyDescriptions=[
-  {name:'Строгий',mode:'strict',description:'Лише правила з належним джерельним обґрунтуванням. Найвища обережність; невирішені випадки залишаються невизначеними.'},
-  {name:'М’який',mode:'soft',description:'Спочатку застосовує всі правила Strict. Для невирішених випадків повертає найближчий доступний варіант із явною позначкою резерву. Ціль — 100% покриття, а не 100% точність.'}
+  {name:'Строгий',mode:'strict',description:'Лише джерельно обґрунтовані правила за точних фонетичних і морфологічних умов. Невирішені випадки залишаються невизначеними; покриття показує частку складів, визначених саме правилами Strict.'},
+  {name:'М’який',mode:'soft',description:'Спочатку застосовує всі правила Strict і не змінює їхні визначені IPA-результати. Лише для невирішених фрагментів додає найближчий доступний варіант із низькою впевненістю. Ціль — 100% наявності IPA-виходу, а не 100% точність.'}
 ];
 function currentMorphologyMode(){
   if(modeResearch&&modeResearch.checked){
