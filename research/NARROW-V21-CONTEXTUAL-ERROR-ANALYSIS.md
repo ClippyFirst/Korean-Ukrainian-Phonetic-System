@@ -76,7 +76,7 @@ Comprehensive multi-engine run 46243831604 remains in progress on the immediatel
 
 ## Diacritic-preserving Narrow Exact vowel mismatch review — 2026-11-29
 
-The current set-valued Narrow Exact artifact (run 46271116130) reports 7.5870% UGTPHON Exact / 19.2958% CER and 7.1142% SIGMORPHON Exact / 20.7400% CER. The dominant symbol-level mismatch families include `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝` and `e/e̞`. These are not automatically productive orthography-conditioned allophones.
+The current set-valued Narrow Exact artifact (run 46272187711) reports 7.5870% UGTPHON Exact / 19.2958% CER and 7.1142% SIGMORPHON Exact / 20.7400% CER. The dominant symbol-level mismatch families include `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝` and `e/e̞`. These are not automatically productive orthography-conditioned allophones.
 
 New source review added S062–S065 and evidence E032–E035:
 
