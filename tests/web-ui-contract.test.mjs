@@ -246,6 +246,8 @@ test('two research modes expose Soft fallback while retiring Super-soft',()=>{
   assert.match(main,/morphologyLevel\?\.value/u);
   assert.match(main,/Soft output coverage/u);
   assert.match(main,/Strict rule coverage/u);
+  assert.match(main,/view\\.layers\\.narrow\\.output_set/u);
+  assert.match(main,/Narrow Exact оцінює множину/u);
 });
 
 
