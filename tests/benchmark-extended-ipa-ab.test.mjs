@@ -84,4 +84,8 @@ test('Narrow Exact accepts any emitted Narrow variant as part of the engine outp
   assert.equal(narrow.variant_set_exact_rescues, 1);
   assert.equal(narrow.records[0].score_variant_source, 'narrow-variant');
   assert.equal(narrow.records[0].matched_ipa, 'pʰaɭ');
+  assert.ok(narrow.records[0].ipa_output_set.includes(narrow.records[0].predicted));
+  assert.ok(narrow.records[0].ipa_output_set.includes('pʰaɭ'));
+  assert.equal(narrow.character_error_rate, 0);
+  assert.equal(narrow.coverage_adjusted_exact_match_rate, 1);
 });
