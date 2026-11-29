@@ -300,7 +300,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
           score_variant_source: option.source
         })));
         distances.sort((a, b) => a.distance - b.distance
-          || (a.score_variant_source === 'primary' ? -1 : 1)
+          || Number(b.score_variant_source === 'primary') - Number(a.score_variant_source === 'primary')
           || a.normalized_predicted.localeCompare(b.normalized_predicted)
           || a.gold.localeCompare(b.gold));
         const closest = distances[0];
