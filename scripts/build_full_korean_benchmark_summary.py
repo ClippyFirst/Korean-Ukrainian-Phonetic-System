@@ -22,12 +22,11 @@ MULTI_ENGINE_REPORTS = (
 BROWSER_REPORTS = (
     ("ugtphon-strict", "kozak-kim-browser-ugtphon-report.json"),
     ("ugtphon-soft", "kozak-kim-browser-ugtphon-soft-report.json"),
-    ("ugtphon-super-soft", "kozak-kim-browser-ugtphon-super-soft-report.json"),
     *tuple((f"sigmorphon-{mode}", f"kozak-kim-browser-sigmorphon-{mode}-report.json")
-           for mode in ("strict", "soft", "super-soft")),
+           for mode in ("strict", "soft")),
     *tuple((f"{dataset}-{mode}", f"open-korean-benchmarks-work/prepared/{dataset}-browser-{mode}-report.json")
            for dataset in ("kspan-modern", "kspan-conservative", "ipa-dict-ko")
-           for mode in ("strict", "soft", "super-soft")),
+           for mode in ("strict", "soft")),
 )
 
 def build_summary(runner_temp: Path) -> dict:
@@ -35,8 +34,8 @@ def build_summary(runner_temp: Path) -> dict:
     browser = [f"{name}={runner_temp / path}" for name, path in BROWSER_REPORTS]
     manifest = runner_temp / "open-korean-benchmarks-work/prepared/manifest.json"
     result = summarize(multi, browser, manifest)
-    if len(result["multi_engine_tracks"]) != 6 or len(result["browser_mode_tracks"]) != 15:
-        raise AssertionError("Expected six multi-engine tracks and fifteen Browser mode reports")
+    if len(result["multi_engine_tracks"]) != 6 or len(result["browser_mode_tracks"]) != 10:
+        raise AssertionError("Expected six multi-engine tracks and ten Strict/Soft Browser mode reports")
     kspan = result["manifest"].get("kspan", {})
     if kspan.get("key_worldbet_integrity_status") != "WARN":
         raise AssertionError("K-SPAN key/WorldBet discrepancy warning must remain visible")
@@ -47,11 +46,17 @@ def build_summary(runner_temp: Path) -> dict:
     for dataset in ("ugtphon", "sigmorphon", "kspan-modern", "kspan-conservative", "ipa-dict-ko"):
         modes = {row["morphology_mode"]: row for row in result["browser_mode_tracks"]
                  if row["track"].startswith(dataset + "-")}
-        if set(modes) != {"strict", "soft", "super-soft"}:
-            raise AssertionError(f"{dataset}: missing one or more Browser modes")
-        rates = [modes[mode].get("output_availability_rate") for mode in ("strict", "soft", "super-soft")]
-        if any(rate is None for rate in rates) or rates != sorted(rates) or rates[-1] != 1.0:
-            raise AssertionError(f"{dataset}: Browser candidate availability contract failed: {rates}")
+        if set(modes) != {"strict", "soft"}:
+            raise AssertionError(f"{dataset}: expected exactly Strict and Soft Browser modes")
+        strict = modes["strict"]
+        soft = modes["soft"]
+        soft_output_rate = soft.get("output_availability_rate")
+        strict_resolved_rate = strict.get("source_resolved_coverage_rate")
+        soft_resolved_rate = soft.get("source_resolved_coverage_rate")
+        if soft_output_rate != 1.0:
+            raise AssertionError(f"{dataset}: Soft must emit IPA for every eligible occurrence, got {soft_output_rate}")
+        if strict_resolved_rate is None or soft_resolved_rate is None or soft_resolved_rate < strict_resolved_rate:
+            raise AssertionError(f"{dataset}: Soft source-resolved coverage must not be lower than Strict: {strict_resolved_rate} -> {soft_resolved_rate}")
     return result
 
 def main() -> int:
@@ -62,7 +67,7 @@ def main() -> int:
     output = args.runner_temp / "korean-benchmark-aggregate-summary.json"
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"output": str(output), "multi_engine_tracks": 6,
-                      "browser_mode_reports": 15, "artifact_scope": "aggregate-only"}))
+                      "browser_mode_reports": 10, "artifact_scope": "aggregate-only"}))
     return 0
 
 if __name__ == "__main__":
