@@ -565,59 +565,38 @@ test('Browser keeps ordinary consonant-onset ㅢ → [i] as a negative control',
 });
 
 
-test('browser benchmark runs Strict, Soft and Super-soft separately and excludes typed fallbacks from IPA accuracy', () => {
+test('browser benchmark exposes only Strict and Soft and excludes Soft fallbacks from IPA accuracy', () => {
   const row = { id: 'mode-row', split: 'test', tokens: [{ canonical: '가', phoneme: 'ka' }] };
   const calls = [];
   const engine = {
     convert(_word, options) {
       calls.push(options);
-      if (options.morphologyMode === 'super-soft') {
-        return {
-          ipa: 'ka',
-          pronunciation_status: 'heuristic',
-          phonetic_result_type: 'mixed-surface-ipa-and-orthographic-fallback',
-          ipa_profile: 'browser-super-soft-maximum-coverage-v1',
-          trace: [{
-            source: '가',
-            status: 'super-soft-orthographic-fallback',
-            phoneticResultType: 'orthographic-phonemic-fallback'
-          }]
-        };
-      }
       return {
         ipa: 'ka',
-        pronunciation_status: 'resolved',
-        phonetic_result_type: 'surface-ipa',
+        pronunciation_status: options.morphologyMode === 'soft' ? 'heuristic' : 'resolved',
+        phonetic_result_type: options.morphologyMode === 'soft' ? 'mixed-surface-ipa-and-heuristic' : 'surface-ipa',
         ipa_profile: options.ipaProfile ?? 'browser-soft-profile',
         ipa_profile_status: 'unadjudicated-cross-runtime',
-        trace: []
+        trace: options.morphologyMode === 'soft' ? [{ source: '가', status: 'super-soft-practical-heuristic' }] : []
       };
     }
   };
 
   const strict = evaluateRows([row], engine, 'strict');
   const soft = evaluateRows([row], engine, 'soft');
-  const superSoft = evaluateRows([row], engine, 'super-soft');
 
   assert.equal(strict.morphology_mode, 'strict');
   assert.equal(soft.morphology_mode, 'soft');
-  assert.equal(superSoft.morphology_mode, 'super-soft');
   assert.equal(calls[0].ipaProfile, 'clippyfirst-korean-broad-v1');
   assert.equal(calls[1].ipaProfile, undefined);
-  assert.equal(calls[2].ipaProfile, undefined);
   assert.equal(strict.scored_tokens, 1);
-  assert.equal(soft.scored_tokens, 1);
-  assert.equal(superSoft.scored_tokens, 0);
-  assert.equal(superSoft.heuristic_tokens, 1);
-  assert.equal(superSoft.typed_fallback_tokens, 1);
-  assert.equal(superSoft.source_resolved_scored_tokens, 0);
+  assert.equal(soft.scored_tokens, 0);
+  assert.equal(soft.heuristic_tokens, 1);
+  assert.equal(soft.source_resolved_scored_tokens, 0);
   assert.equal(strict.output_available_tokens, 1);
   assert.equal(soft.output_available_tokens, 1);
-  assert.equal(superSoft.output_available_tokens, 1);
-  assert.equal(superSoft.output_availability_rate, 1);
   assert.equal(strict.source_resolved_coverage_rate, strict.coverage_rate);
-  assert.equal(superSoft.candidate_output_availability_rate, 1);
-  assert.equal(superSoft.records[0].typed_fallback, true);
+  assert.throws(() => evaluateRows([row], engine, 'super-soft'), /morphologyMode/u);
   assert.throws(() => evaluateRows([row], engine, 'unknown'), /morphologyMode/u);
 });
 
