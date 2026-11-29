@@ -30,10 +30,9 @@ test('browser can explicitly select the shared Python broad IPA profile without 
     () => engine.convert('시파', { morphologyMode: 'strict', ipaProfile: 'unknown-profile' }),
     TypeError
   );
-  assert.throws(
-    () => engine.convert('시파', { morphologyMode: 'soft', ipaProfile: 'clippyfirst-korean-broad-v1' }),
-    TypeError
-  );
+  const soft = engine.convert('시파', { morphologyMode: 'soft', ipaProfile: 'clippyfirst-korean-broad-v1' });
+  assert.equal(soft.ipa_profile, 'clippyfirst-korean-broad-v1');
+  assert.equal(soft.ipa_profile_level, 'broad');
 });
 
 test('IPA normalization and edit distance match the Python benchmark contract', () => {
@@ -588,7 +587,7 @@ test('browser benchmark exposes only Strict and Soft and excludes Soft fallbacks
   assert.equal(strict.morphology_mode, 'strict');
   assert.equal(soft.morphology_mode, 'soft');
   assert.equal(calls[0].ipaProfile, 'clippyfirst-korean-broad-v1');
-  assert.equal(calls[1].ipaProfile, undefined);
+  assert.equal(calls[1].ipaProfile, 'clippyfirst-korean-broad-v1');
   assert.equal(strict.scored_tokens, 1);
   assert.equal(soft.scored_tokens, 0);
   assert.equal(soft.heuristic_tokens, 1);
