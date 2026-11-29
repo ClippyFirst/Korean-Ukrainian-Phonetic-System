@@ -691,3 +691,14 @@ test('Narrow output set composes independent licensed variants in one pronunciat
   assert.ok(variant.component_variant_ids?.length>=2);
   assert.deepEqual(validateExtendedIpaResult(result),[]);
 });
+
+
+test('Narrow output combinations stay local to each eojeol',()=>{
+  const result=extended('첫사회생활 첫사회생활');
+  const primary='tɕʰʌt̚.s͈a.ɦø.sʰɛŋ.hwal';
+  const composed='tɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ';
+  assert.equal(result.layers.narrow.output_set_scope,'eojeol-local-compositional-closure');
+  assert.ok(result.layers.narrow.output_set.includes(composed+' '+primary));
+  assert.ok(result.layers.narrow.output_set.includes(primary+' '+composed));
+  assert.ok(!result.layers.narrow.output_set.includes(composed+' '+composed),'cross-eojeol Cartesian products must not be materialized');
+});
