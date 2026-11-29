@@ -234,12 +234,14 @@ test('two research modes expose Soft fallback while retiring Super-soft',()=>{
   const engine=read('src/app/engine_convert.js');
   const main=read('src/main.js');
   assert.match(html,/id="morphology-level" type="range"/u);
-  assert.match(html,/Строгий[\s\S]*М’який[\s\S]*Суперм’який/u);
+  assert.match(html,/Строгий[\\s\\S]*М’який/u);
+  assert.doesNotMatch(html,/Суперм’який|super-soft-morphology/u);
   assert.ok(html.indexOf('id="morphology-level"')<html.indexOf('id="soft-morphology"'),'the visible slider precedes hidden compatibility inputs');
-  assert.match(engine,/requestedMorphologyMode==='soft'\?'super-soft'/u);
-  assert.match(engine,/requestedMorphologyMode==='super-soft'\?'grapheme-fallback'/u);
-  assert.match(engine,/super-soft-grapheme-ipa-fallback/u);
-  assert.match(main,/morphologyDescriptions[\s\S]*mode:'strict'[\s\S]*mode:'soft'[\s\S]*mode:'super-soft'/u);
+  assert.match(engine,/requestedMorphologyMode==='soft'\\?'soft-fallback'/u);
+  assert.match(engine,/super-soft mode has been retired; use soft/u);
+
+  assert.match(main,/morphologyDescriptions[\\s\\S]*mode:'strict'[\\s\\S]*mode:'soft'/u);
+  assert.doesNotMatch(main,/mode:'super-soft'/u);
   assert.match(main,/morphologyLevel\?\.value/u);
 });
 
