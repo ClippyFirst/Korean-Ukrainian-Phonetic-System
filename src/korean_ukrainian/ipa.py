@@ -248,7 +248,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             # narrow string is not changed without speaker/token adjudication.
             palatalization_ref="https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf"
             palatalization_nuclei={"ㅣ","ㅟ","ㅡ"}
-            if source_syllable.onset=="ㄴ" and source_syllable.nucleus in palatalization_nuclei and rendered[i].startswith("n"):
+            if source_syllable.onset=="ㄴ" and source_syllable.nucleus in {"ㅟ","ㅡ"} and rendered[i].startswith("n"):
                 alternate=list(rendered)
                 alternate[i]="ɲ"+alternate[i][1:]
                 variants.append({
@@ -968,7 +968,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":26 if level=="narrow" else 1,
+        "ipa_profile_version":27 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
