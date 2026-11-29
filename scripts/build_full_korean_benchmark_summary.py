@@ -51,12 +51,13 @@ def build_summary(runner_temp: Path) -> dict:
         strict = modes["strict"]
         soft = modes["soft"]
         soft_output_rate = soft.get("output_availability_rate")
-        strict_resolved_rate = strict.get("source_resolved_coverage_rate")
-        soft_resolved_rate = soft.get("source_resolved_coverage_rate")
+        strict_rule_rate = strict.get("rule_coverage_rate")
+        soft_rule_rate = soft.get("rule_coverage_rate")
+        soft_output_rate = soft.get("output_coverage_rate")
         if soft_output_rate != 1.0:
-            raise AssertionError(f"{dataset}: Soft must emit IPA for every eligible occurrence, got {soft_output_rate}")
-        if strict_resolved_rate is None or soft_resolved_rate is None or soft_resolved_rate < strict_resolved_rate:
-            raise AssertionError(f"{dataset}: Soft source-resolved coverage must not be lower than Strict: {strict_resolved_rate} -> {soft_resolved_rate}")
+            raise AssertionError(f"{dataset}: Soft must emit IPA for every eligible Hangul syllable, got {soft_output_rate}")
+        if strict_rule_rate is None or soft_rule_rate is None or soft_rule_rate != strict_rule_rate:
+            raise AssertionError(f"{dataset}: Soft must preserve Strict rule coverage exactly: {strict_rule_rate} -> {soft_rule_rate}")
     return result
 
 def main() -> int:
