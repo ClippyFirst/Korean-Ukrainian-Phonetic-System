@@ -3218,3 +3218,14 @@ The v25 multi-engine run previously recorded as 46197072152 was cancelled during
 - **Narrow v26 implementation:** added an unselected word-initial ㅟ [ɥi] candidate alongside [wi], and an unselected word-initial ㅎ+ㅚ [ɸwe] composed candidate. Python and browser implementations and regression tests updated in parity.
 - Primary outputs remain unchanged: ㅟ [y], ㅚ [ø], and word-initial ㅎ [h] remain primary. All new forms are candidates only.
 - Full System Verify and paired benchmark for v26 are pending on the current PR head; no accuracy uplift is claimed until the new artifacts are inspected.
+
+
+## v27 contextual coronal-palatalization continuation — 2026-11-29
+
+- **New primary source inspected:** Chung (2007), Chapter 2 §4, pp. 27–31 (UConn-hosted PhD dissertation). It describes /s, s', n, l, r/ as alveolo-palatal before /i, y, ɨ/ ([ɕ, ɕ', ɲ, ʎ, rʲ]), and distinguishes onset [r] from coda [l]. Source details and copyright limits are recorded in SOURCE-REGISTER.csv and S057 in sources.csv.
+- **Engine additions:** Python and browser expose unselected, source-linked candidates for onset ㄴ before ㅣ/ㅟ/ㅡ ([ɲ]); onset ㄹ before ㅣ/ㅟ/ㅡ ([ɾʲ], an explicit project approximation of [rʲ]); and ㅅ/ㅆ before ㅟ/ㅡ ([ɕʰ]/[ɕ͈]). The existing geminate lateral candidates now include ㅟ and ㅡ.
+- **Primary output contract:** unchanged. No variant is selected from orthography alone. The source describes a phonological generalization, but the benchmark tokens have no speaker/audio adjudication. Do not infer token-level certainty.
+- **Explicit non-additions:** no coda ㄹ→[ʎ] before affricates without direct evidence; no grapheme-wide [ʌ]→[ɘː] lengthening; no cross-word /h/ sandhi from eojeol-only data.
+- **Profile metadata:** v27 in Python and browser. Regression cases added for 니, 느, 뉘, 리, 르, 쉬, 스 and 쒸.
+- **v26 paired benchmark:** run 46198600333 / artifact 15285217909 completed successfully. Narrow primary exact: UGTPHON 1,951/2,702 (72.21%, CER 4.55%); SIGMORPHON 512/998 (51.30%, CER 9.88%). The paired v21 artifact yields the same primary scores; v26 additions were candidate-only. Reference layers are not independently adjudicated Narrow gold.
+- **Current acceptance:** v27 System Verify, browser/Python parity, and paired benchmark must complete on the final exact head. The v26 System Verify failed only because ipa_profiles.PROFILE_REGISTRY remained at v25 while tests expected v26; that registry was corrected, then profile advanced to v27 with the new rules. The v27 run is pending; do not claim tests passed until its logs are inspected.
