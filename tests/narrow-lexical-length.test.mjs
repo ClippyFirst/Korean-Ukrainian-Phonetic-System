@@ -66,6 +66,7 @@ test('NIKL-listed 면역[며ː녁] contributes a lexical long-vowel Narrow reali
  const composed=ext.layers.narrow.variants.find(v=>v.ipa==='mjɘː.ɲjʌ̹k̚');
  assert.ok(composed);
  assert.ok(composed.evidence_refs.some(ref=>ref.includes('10.1017/S0025100300004758')));
+ assert.ok(composed.evidence_refs.includes('https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=54865&nation=eng'));
  assert.ok(composed.evidence_refs.includes('SRC-SIGMORPHON-2021-KO'));
  assert.ok(composed.environment.includes('word-final coda'));
  assert.ok(composed.composed_from_variant_ids.includes(release.id));
@@ -78,9 +79,13 @@ test('NIKL lexical long-vowel readings for 반역자 and 반영하다 compose in
  assert.equal(traitor.surfaceHangul,'바녁짜');assert.ok(traitor.ipa.includes('ː'));
  const traitorNarrow=buildExtendedIpaResult('반역자',traitor).layers.narrow;
  assert.ok(traitorNarrow.output_set.includes('pa̠ː.ɲjʌ̹k̚.tɕ͈a̠'));
+ const traitorCandidate=traitorNarrow.variants.find(v=>v.ipa==='pa̠ː.ɲjʌ̹k̚.tɕ͈a̠');
+ assert.ok(traitorCandidate.evidence_refs.includes('https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=57163&nation=eng'));
  const reflect=engine.convert('반영하다',{ipaProfile:'clippyfirst-korean-broad-v1'});
  assert.equal(reflect.surfaceHangul,'바녕하다');assert.ok(reflect.ipa.includes('ː'));
  const reflectNarrow=buildExtendedIpaResult('반영하다',reflect).layers.narrow;
  assert.ok(reflectNarrow.output_set.includes('pa̠ː.ɲjʌ̹ŋ.ɦa̠.da̠'));
+ const reflectCandidate=reflectNarrow.variants.find(v=>v.ipa==='pa̠ː.ɲjʌ̹ŋ.ɦa̠.da̠');
+ assert.ok(reflectCandidate.evidence_refs.includes('https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=15848&nation=eng'));
  assert.equal(traitor.ukrainian,'');assert.equal(reflect.ukrainian,'');
 });

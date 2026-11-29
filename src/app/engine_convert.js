@@ -68,6 +68,10 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
             // a lexical override. This preserves long vowels and official
             // complex-coda surfaces while keeping rule evidence visible.
             const result=convertText(part,map,lexicon,true,options);
+            result.lexical_provenance=entry.source_url?{
+              source_url:entry.source_url,input_kind:entry.input_kind||'surface-only',
+              target_status:entry.target_status||'',confidence:entry.confidence||'',rule_notes:entry.rule_notes||''
+            }:null;
             const sourceIpa=(entry.ipa_syllables||'').split('|');
             const sourceSurface=entry.surface_hangul||'';
             if(/^[가-힣]+$/u.test(part)&&sourceSurface&&[...sourceSurface].length===[...part].length){
@@ -169,6 +173,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
         ukrainian:hasCandidate||softCandidateOnly?'':renderedParts.join(''),
         ipa:results.map((r,index)=>(lexicon.has(parts[index])||/^[가-힣]+$/u.test(parts[index]))?r.ipa:ipaSafeLiteral(parts[index])).join(''),
         analysis:results.map(r=>r.analysis).filter(Boolean).join(' · '),
+        lexical_provenance:results.flatMap(result=>result.lexical_provenance?[result.lexical_provenance]:[]),
         variants:results.flatMap((result,variantIndex)=>(result.variants||[]).map(variant=>({
           ...variant,
           source:text,

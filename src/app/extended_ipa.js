@@ -469,7 +469,10 @@ function buildReferenceQualityVariants(source, candidates) {
   const seenVariants = new Set(seenBases);
   const provenanceFor = (candidate) => {
     const provenance = candidate?.provenance || null;
-    const refs = Array.isArray(provenance?.evidence_refs) ? provenance.evidence_refs : [];
+    const refs = [...new Set([
+      ...(Array.isArray(provenance?.evidence_refs) ? provenance.evidence_refs : []),
+      ...(provenance?.source_url ? [provenance.source_url] : [])
+    ])];
     const nested = Array.isArray(provenance?.composed_from_variant_ids) ? provenance.composed_from_variant_ids : [];
     const ids = [...new Set([...nested, ...(provenance?.id ? [provenance.id] : [])])];
     const environment = String(provenance?.environment || provenance?.note || '').trim();
@@ -1105,11 +1108,31 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       lexicalNarrowVariants.push({id:'narrow-lexical-variant-'+(index+1),layer:'narrow',ipa,evidence_status:'dictionary-attested-lexical-pronunciation-variant-only',evidence_refs:[variant.source_url],environment:variant.note||'Exact NIKL dictionary-listed alternate Hangul pronunciation; IPA is project-derived.',uncertainty:'NIKL supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.',source_span:{start:0,end:[...source].length},selected:false});
     }
   }
+  const lexicalProvenance = Array.isArray(engineResult.lexical_provenance)
+    ? engineResult.lexical_provenance.filter(item => item?.source_url)
+    : engineResult.lexical_provenance?.source_url ? [engineResult.lexical_provenance] : [];
+  const lexicalSourceRefs = [...new Set(lexicalProvenance.map(item => item.source_url).filter(Boolean))];
+  const lexicalSourceNotes = lexicalProvenance.map(item => item.rule_notes).filter(Boolean);
+  const lexicalSourceUncertainty = 'Lexical source attests Hangul pronunciation; IPA and Narrow realization are project-derived; no audio or independent expert adjudication was used.';
+  const primaryQualityBase = lexicalSourceRefs.length ? {
+    ipa: narrowIpa, id: 'narrow-primary-lexical-source',
+    evidence_refs: lexicalSourceRefs,
+    environment: lexicalSourceNotes.join('; '),
+    uncertainty: lexicalSourceUncertainty
+  } : narrowIpa;
+  const attachLexicalProvenance = variant => lexicalSourceRefs.length ? ({
+    ...variant,
+    evidence_refs: [...new Set([...(Array.isArray(variant.evidence_refs) ? variant.evidence_refs : []), ...lexicalSourceRefs])],
+    environment: [lexicalSourceNotes.join('; '), variant.environment].filter(Boolean).join('; '),
+    uncertainty: [lexicalSourceUncertainty, variant.uncertainty].filter(Boolean).join(' ')
+  }) : variant;
+  const narrowVariantsWithLexicalProvenance = narrowVariants.map(attachLexicalProvenance);
+  const lexicalNarrowVariantsWithLexicalProvenance = lexicalNarrowVariants.map(attachLexicalProvenance);
   const referenceQualityVariants = buildReferenceQualityVariants(source, [
-    narrowIpa,
-    ...narrowVariants,
-    ...lexicalNarrowVariants,
-    ...(Array.isArray(engineResult.variants) ? engineResult.variants.filter(variant => variant?.layer === 'narrow') : [])
+    primaryQualityBase,
+    ...narrowVariantsWithLexicalProvenance,
+    ...lexicalNarrowVariantsWithLexicalProvenance,
+    ...(Array.isArray(engineResult.variants) ? engineResult.variants.filter(variant => variant?.layer === 'narrow').map(attachLexicalProvenance) : [])
   ]);
   const declaredVariants = (Array.isArray(engineResult.variants) ? engineResult.variants : []).map((variant, index) => {
     // Generic browser variant indices are local to a token; only map them directly when the whole source is one Hangul eojeol.
@@ -1123,12 +1146,12 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
     return {
       id: layer + '-variant-' + (index + 1), layer, ipa: String(variant.ipa ?? ''),
       evidence_status: variant.evidence_status || (note.startsWith('Research-only') ? 'research-hypothesis' : 'source-or-rule-derived-variant'),
-      evidence_refs: Array.isArray(variant.evidence_refs) ? variant.evidence_refs : note.split(' ').filter(ref => ref.startsWith('http://') || ref.startsWith('https://')),
+      evidence_refs: [...new Set([...(Array.isArray(variant.evidence_refs) ? variant.evidence_refs : note.split(' ').filter(ref => ref.startsWith('http://') || ref.startsWith('https://')), ...(variant.source_url ? [variant.source_url] : [])])],
       environment: variant.environment || note || null,
       uncertainty: variant.uncertainty || 'Speaker-specific realization is not identified by this result.',
       source_span: sourceSpan, selected: variant.selected === true
     };
-  }).concat(narrowVariants, lexicalNarrowVariants, referenceQualityVariants);
+  }).concat(narrowVariantsWithLexicalProvenance, lexicalNarrowVariantsWithLexicalProvenance, referenceQualityVariants);
   const narrowLayerVariants = declaredVariants.filter(variant => variant.layer === 'narrow');
   const narrowOutputSet = [...new Set([narrowIpa, ...narrowLayerVariants.map(variant => variant.ipa)]
     .filter(value => typeof value === 'string' && value.length))];

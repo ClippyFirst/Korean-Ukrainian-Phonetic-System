@@ -135,6 +135,13 @@ export function lexicalResult(text,entry,options={}){
     candidate_ukrainian:candidateOnly?targets.join(''):null,
     candidate_status:candidateOnly?'provisional':null,
     ipa:renderLexicalIpa(text,ipas),
+    lexical_provenance: entry.source_url ? {
+      source_url: entry.source_url,
+      input_kind: entry.input_kind || '',
+      target_status: entry.target_status || '',
+      confidence: entry.confidence || '',
+      rule_notes: entry.rule_notes || ''
+    } : null,
     analysis:analysis+' → lexical',
     variants:(()=>{
       const alternateIpas=(entry.alternate_ipa_syllables||'').split('|');
