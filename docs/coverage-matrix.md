@@ -2,8 +2,8 @@
 
 **Branch:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`  
 **Open PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open, stacked on #517.  
-**Runtime code head benchmarked:** `ed184dadffc44da6623bc07b2d5a7898bdcbc36c`.  
-**Latest docs/test head at this checkpoint:** `9255b15439af4fd505f60ad8ce8a9fb24ac913b0`.
+**Runtime scoring profile:** `clippyfirst-korean-narrow-contextual-allophones-v27` (profile version 27).  
+**Latest verified test head:** `004e41c0cdf2d65e9ee9454a4ee0bf42c99454ae`.
 
 | Acceptance item | Status | Evidence / remaining gate |
 |---|---|---|
@@ -12,7 +12,7 @@
 | Soft semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Strict-first, preserves Strict-resolved IPA, fills only unresolved spans with typed low-confidence fallback. Browser G2P [46274827776](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827776) passed, including exhaustive 11,172 modern Hangul syllable output coverage. UGTPHON/SIGMORPHON Strict-vs-Soft matrix still needs a completed multi-engine artifact. |
 | Source-scoped sibilant palatalization interactions | DONE_VERIFIED implementation | Chung (2007) supports palatal place before /i, y, ɨ/. Added unselected ㅅ/ㅆ + /j/-glide candidates and post-coda fortis+palatalization composition; regression fixtures include 쇼, 쑈 and 랍시고. Exact/CER evaluate these inside the same output set. |
 | Narrow Exact/CER output-set contract | DONE_VERIFIED | Schema 1.3 `layers.narrow.output_set` contains primary IPA, all emitted evidence-tagged Narrow variants and compatible non-overlapping within-eojeol compositions. Exact accepts any member; CER is minimum edit distance over that same set. No separate alternative-coverage headline. Per-record raw/normalized output set and source provenance are retained. |
-| UGTPHON/SIGMORPHON Narrow Exact/CER v27 | DONE_VERIFIED benchmark | Exact-head set-valued run [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827808), artifact `15315771923`: UGTPHON 206/2,702 = **7.6240% Exact**, **19.1652% CER**; SIGMORPHON 71/998 = **7.1142% Exact**, **20.6253% CER**. Diacritic-preserving Narrow normalizer; engine profile v27; zero engine errors, one unresolved per dataset. |
+| UGTPHON/SIGMORPHON Narrow Exact/CER v27 | DONE_VERIFIED benchmark | Exact-head set-valued run [46277152223](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277152223), artifact `15316777176`: UGTPHON 206/2,702 = **7.6240% Exact**, **19.1616% CER**; SIGMORPHON 73/998 = **7.3146% Exact**, **20.5628% CER**. Diacritic-preserving Narrow normalizer; engine profile v27; zero engine errors, one unresolved per dataset. |
 | Independent layer-matched Narrow gold | BLOCKED / evidence-limited | UGTPHON/SIGMORPHON references are not independently adjudicated speaker-/dialect-/style-matched Narrow gold. Normative accuracy requires licensed audio and expert IPA adjudication. |
 | Vowel-quality allophones | BLOCKED / evidence-limited | Do not add blanket `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, or `e/e̞` alternatives from corpus-label coincidence. Need source evidence that specifies phone, conditioning environment and scope, or matched audio review. |
 | Super-soft | DEFERRED / retired | Not a public mode, benchmark mode or acceptance target. Historical three-mode results below are archival only. |
@@ -1095,3 +1095,26 @@ The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The lat
 **Scoring correction:** the previously documented 90.5625% UGTPHON / 70.6413% SIGMORPHON set-membership values and 72.2058% / 51.3026% single-form values used a lossy, pre-diacritic-preserving normalization path. They are historical candidate-normalized diagnostics, not current Narrow Exact. Current exact comparison preserves phonetic diacritics and normalizes only tie-bar and boundary notation. Do not restore lossy normalization to recover the old headline.
 
 **Runtime scope:** output-set composition is local to one eojeol. This is deliberate: benchmark scoring is lexical/token-level, and cross-word Cartesian products would add no token-level evidence while growing exponentially. Browser regression 46272187633 and System Verify 46272187620 passed on head `fb3117cbe1b89f6ecdf62ae37a507f14aa5cac27`; Browser 1,537/1,537; Python/data integrity, clean wheel and public build passed. NIKL metadata-only inventory was skipped by policy.
+
+
+## Verification refresh — 2026-11-29 15:18 UTC
+
+**Current branch head:** `004e41c0cdf2d65e9ee9454a4ee0bf42c99454ae`  
+**PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open/Unmerged; stacked on PR #517.  
+**Narrow benchmark:** [46277152223](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277152223), artifact `15316777176`, completed PASS. The artifact explicitly reports set-valued Narrow Exact/CER v1, eojeol-local compositional closure and diacritic-preserving normalization.
+
+| Acceptance item | Status | Evidence / remaining gate |
+|---|---|---|
+| Narrow Exact includes all emitted evidence-tagged variants and compatible within-eojeol compositions | DONE_VERIFIED | Same engine-declared `layers.narrow.output_set` is scored by Exact (membership) and CER (minimum edit distance); gold never chooses or rewrites runtime output. |
+| Corrected v27 Narrow Exact/CER | DONE_VERIFIED | UGTPHON 206/2,702 = 7.6240%, CER 19.1616%; SIGMORPHON 73/998 = 7.3146%, CER 20.5628%. Exact profile v27, zero engine errors, one unresolved per split. |
+| Two public modes Strict / Soft | DONE_VERIFIED implementation | Public UI/API and benchmark workflow use only Strict and Soft; legacy Super-soft/practical morphology values are retired. |
+| Strict-first Soft fallback | DONE_VERIFIED on current browser/system gate; full corpus matrix PARTIAL | System Verify [46277335018](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277335018) PASS: Python regression/data integrity, clean wheel, browser tests/build, rights gate and generated pages. Browser: 1,542/1,542 pass, 0 fail. Official NIKL metadata-only inventory SKIPPED by policy. |
+| Full paired Strict/Soft UGTPHON + SIGMORPHON report | PARTIAL | Multi-engine run [46277152196](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277152196) had no jobs/artifact at last inspection; rerun/inspect the completed paired report before claiming full-corpus metrics. |
+| Independent layer-matched Narrow gold/audio adjudication | BLOCKED | UGTPHON/SIGMORPHON labels are not independently adjudicated speaker-/dialect-/style-matched Narrow gold. Acceptance requires licensed audio or expert-reviewed IPA with speaker, dialect, style and prosodic context. |
+| Vowel-quality differences | BLOCKED / evidence-limited | Error clusters include `a→a̠`, `ʌ→ʌ̹`, `o→o̞`, `e→e̞` and other duration/quality differences. Do not add blanket candidates from corpus-label coincidence; require source evidence with exact phone/environment/scope or matched audio. |
+
+**CI repair record:** Browser G2P run [46276723594](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46276723594) had four failures: a provisional Ukrainian candidate was asserted as an accepted target, a standalone-Jamo diagnostic wording had changed, and two source-register row-count assertions were stale (272 vs the verified 273 records). The tests were corrected to check the candidate field, recognize both explicit Jamo warning phrasings and expect the current 273-row register. System Verify [46277335018](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277335018) then passed all 1,542 browser tests and the Python/wheel/build/rights checks.
+
+**Scoring correction:** older 90.5625% / 70.6413% set-membership figures used a lossy normalizer that removed meaningful phonetic diacritics. They are historical diagnostics only, not current Narrow Exact. No alternative-coverage-only metric is the acceptance headline; all declared alternatives are already scored inside the single Narrow Exact/CER output-set contract.
+
+**Disposition:** software implementation is verified, but full multi-engine Strict/Soft corpus reporting and independent layer-matched Narrow validation remain open. Research prototype; not release-ready.
