@@ -106,3 +106,55 @@ These five substitutions alone account for 5,125 of 5,403 UGTPHON segment substi
 Chung (2007, ch. 2 §4, pp. 27–31) describes coronal non-stop palatalization before /i, y, ɨ/. The implementation now exposes source-scoped unselected candidates for ㅅ/ㅆ before /j/-initial nuclei and for a post-coda-fortis allophone of ㅅ before /i/ or a /j/-initial nucleus. This composes the already-realized fortis output with palatalization; it does not rewrite the primary IPA. The candidates are part of the same Narrow `output_set` used by Exact/CER.
 
 The regression fixtures cover 쇼 → [ɕʰjo], 쑈 → [ɕ͈jo] and 랍시고 with post-coda fortition plus [ɕ͈i]. On the paired test splits this changed UGTPHON Exact from 205 to 206 (7.6240%) and CER from 19.2958% to 19.1652%; SIGMORPHON Exact remained 71/998 (7.1142%) while CER improved from 20.7400% to 20.6253%. Latest artifact: run 46274827808, artifact 15315771923. No broad generalization or primary-form selection is made.
+
+## Latest Narrow reference-layer audit and NIKL length correction — 2026-11-29
+
+The latest verified set-valued Narrow artifact is run 46283854547 (artifact 15319471155). The primary metric remains diacritic-preserving and set-valued:
+
+| Dataset | Scored | Narrow Exact | Narrow CER |
+|---|---:|---:|---:|
+| UGTPHON | 2,702 | 206/2,702 · 7.6240% | 19.1616% |
+| SIGMORPHON | 998 | 73/998 · 7.3146% | 20.5003% |
+
+The exact counts did not change. SIGMORPHON CER improved from 20.5628% to 20.5003% after exact lexical length was restored for NIKL-attested forms. UGTPHON CER remained 19.1616%.
+
+### Reference convention decomposition (diagnostic only)
+
+The current artifact has the following high-frequency substitutions:
+
+| Reference difference | UGTPHON | SIGMORPHON |
+|---|---:|---:|
+| a → a̠ | 2,061 | 771 |
+| ʌ → ʌ̹ | 1,267 | 364 |
+| o → o̞ | 897 | 292 |
+| ɛ → ɛ̝ | 464 | — |
+| e → e̞ | 436 | 110 |
+
+These five families account for 5,125/5,366 (95.5%) of UGTPHON segment substitutions and 1,537/1,830 (84.0%) of SIGMORPHON segment substitutions.
+
+A counterfactual diagnostic removes only the four vowel-quality marks ̠, ̹, ̞, ̝ from vowel symbols and compares the result against the same engine-declared Narrow output set. It produces 2,517/2,702 (93.15%) for UGTPHON and 729/998 (73.05%) for SIGMORPHON. It preserves length and consonant distinctions. This is not an accuracy metric, not the public Exact score, and not a normalization applied by the engine. It demonstrates that much of the low strict Exact score is due to mismatched vowel-quality transcription conventions.
+
+After this quality-mark-only neutralization, 185/2,702 UGTPHON tokens and 269/998 SIGMORPHON tokens still differ. The most frequent remaining SIGMORPHON edits include missing ː (134), missing ɘ (39), ʌ → ː (39), l → ɭ (24), unreleased-stop mark loss (15), aspirated-to-fortis marking (14), l → ʎ (11) and h → ɸ (11). These are character-alignment diagnostics, not phonological event counts.
+
+### Evidence-backed engine correction
+
+NIKL dictionary entries and the NIKL Standard Pronunciation Rule 19 example support exact lexical length for:
+
+- 대한민국 [대ː한민국]
+- 다하다 [다ː하다]
+- 대형 [대ː형]
+- 돌다 [돌ː다]
+- 매번 [매ː번]
+- 말씀하다 [말ː씀하다]
+- 항로 [항ː노]
+
+The Python and Browser runtimes now apply these only to the first syllable of the exact lexical item. A regression exposed and fixed a previous repeated-syllable bug in which a later identical syllable could also be lengthened. 개장 is a deliberate negative control: NIKL gives [개장], so no long-vowel override is applied despite the SIGMORPHON label.
+
+No generic a̠, ʌ̹, o̞, e̞, ɘː, ɭ or ɸ rule was promoted. The corpus labels do not establish speaker-, dialect-, style- and context-matched narrow phones. Without licensed matched audio or independent IPA adjudication, these remain reference-convention or evidence-limited differences. No audio or expert IPA labels were required for the NIKL lexical-length software correction.
+
+### Verification
+
+- Narrow Exact/CER: run 46283854547, artifact 15319471155 — PASS.
+- System Verify: run 46283854662 — Python regression/data integrity PASS; clean wheel PASS; Browser 1,544/1,544 PASS; rights gate and production build PASS.
+- Official NIKL metadata-only inventory was skipped by workflow policy; no pass claimed.
+- Full multi-engine run 46283854608 remained pending/no jobs at last inspection.

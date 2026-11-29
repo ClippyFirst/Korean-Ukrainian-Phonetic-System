@@ -1,4 +1,57 @@
-## Continuation audit — 2026-11-29 — exact-head multi-engine and Strict/Soft results
+## Latest checkpoint — 2026-11-29 — Narrow reference diagnosis and NIKL lexical length
+
+**Implementation commit:** 72bf34469d8b2f17de47dbe57f8d25c4abbd46ec
+**Branch / PR:** feat/narrow-nikl-lexical-length-2026-11-29; [PR #520](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/520), Draft/Open, stacked on PR #518.
+**Narrow benchmark:** [run 46283854547](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46283854547), artifact 15319471155, SUCCESS.
+
+| Dataset | Scored | Narrow Exact | Narrow CER |
+|---|---:|---:|---:|
+| UGTPHON | 2,702 | **206/2,702 · 7.6240%** | **19.1616%** |
+| SIGMORPHON | 998 | **73/998 · 7.3146%** | **20.5003%** |
+
+The exact counts are unchanged from the previous v27 run. SIGMORPHON CER improved from 20.5628% to 20.5003% (0.0625 percentage points); UGTPHON CER remained 19.1616%. This is a source-backed lexical-length improvement, not a claim that the strict Narrow Exact headline improved.
+
+### Why Exact is low
+
+The supplied IPA references contain dense vowel-quality diacritics that are not independently adjudicated as matched Narrow targets. In the latest artifact, the dominant segment substitutions are:
+
+- UGTPHON: a → a̠ 2,061; ʌ → ʌ̹ 1,267; o → o̞ 897; ɛ → ɛ̝ 464; e → e̞ 436.
+- SIGMORPHON: a → a̠ 771; ʌ → ʌ̹ 364; o → o̞ 292; e → e̞ 110.
+
+A diagnostic-only counterfactual that removes only vowel-quality marks ̠, ̹, ̞, ̝ (while retaining length, consonant distinctions and other features) yields 2,517/2,702 (93.15%) for UGTPHON and 729/998 (73.05%) for SIGMORPHON. This is not Narrow Exact, not accuracy, and not a runtime normalization. It only measures sensitivity to this reference-layer convention difference.
+
+### Engine changes verified
+
+- Added exact-word, first-syllable-only NIKL length for 대한민국, 다하다, 대형, 돌다, 매번, 말씀하다, and 항로 in Python and Browser.
+- Corrected the 항로 lexical IPA to haːŋ|no, matching the explicit Rule 19 example.
+- Fixed a repeated-syllable bug: lexical length now applies only to the first syllable of the exact word (so 다하다 does not lengthen the final 다).
+- Added a negative control: 개장 remains short because NIKL gives [개장], even though the SIGMORPHON reference marks length. No corpus-driven override was added.
+- Exact NIKL entry/source IDs and evidence rows are recorded in research/SOURCE-REGISTER.csv, data/korean/sources.csv, and data/korean/evidence.csv. No dictionary text or audio is redistributed; item-level KOGL marking remains unverified.
+
+### Verification on this head
+
+- System Verify [46283854662](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46283854662): PASS — Python regression/data integrity, clean wheel installation, Browser regression/build and source redistribution rights gate. Browser tests: 1,544/1,544 PASS.
+- Narrow Exact/CER [46283854547](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46283854547): PASS.
+- Master/research artifacts [46283850428](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46283850428): PASS.
+- Official NIKL metadata-only inventory: SKIPPED by workflow policy, not counted as PASS.
+- Full multi-engine run [46283854608](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46283854608): pending/no jobs at last inspection; no full-corpus multi-engine conclusion claimed.
+
+### Current task ledger
+
+| Work item | Status | Evidence / blocker |
+|---|---|---|
+| Set-valued Narrow Exact/CER on pinned corpora | DONE_VERIFIED | Run 46283854547; artifact 15319471155 |
+| NIKL exact lexical-length overrides and first-syllable scoping | DONE_VERIFIED | Python + Browser regressions and Narrow benchmark pass |
+| Python/Browser Soft fallback R008 parity fixture | DONE_VERIFIED for the pinned adversarial fixture | System Verify 46283854662; full-corpus Soft parity remains PARTIAL pending multi-engine run |
+| Vowel-quality rule promotion | BLOCKED / evidence-limited | Corpus marks are not speaker-/dialect-/style-matched Narrow gold; no blanket substitutions added |
+| Independent Narrow phonetic accuracy | BLOCKED | No licensed matched audio or independent expert IPA labels are available; not required for the dictionary-backed software fixes |
+| Official NIKL metadata inventory | DEFERRED / SKIPPED | Workflow policy gate; no inventory pass claimed |
+| Release readiness | TODO | Research prototype; full multi-engine matrix and independent Narrow validation remain open |
+
+**Disposition:** the engine now preserves additional NIKL-attested lexical length without learning from the corpus gold. The low strict Exact headline is predominantly a cross-layer reference mismatch, not evidence that the engine is only 7% accurate. Keep all phonetic diacritics in the primary scoring contract.
+
+---
+## Historical continuation audit — 2026-11-29 — exact-head multi-engine and Strict/Soft baseline (superseded by the latest checkpoint)
 
 **Runtime code head:** `e38a1deba7a38815f3554b9c7a58a28f6002d107`  
 **Branch / PR:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`; [PR #518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open, stacked on #517.  

@@ -551,3 +551,16 @@ def test_medial_fortis_sibilant_palatalization_before_i_is_a_chung_candidate():
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-supported-coronal-palatalization-candidate-only"
     assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
+
+
+
+def test_nikl_lexical_long_vowels_are_exact_word_scoped_in_narrow_ipa():
+    for word in ("대한민국", "다하다", "대형", "돌다", "매번", "말씀하다", "항로"):
+        result = realize_syllables(parse_syllables(word), level="narrow")
+        assert "ː" in result["syllables"][0], word
+        assert all("ː" not in syllable for syllable in result["syllables"][1:]), word
+
+    # Negative control: the official dictionary gives short [개장], despite
+    # the SIGMORPHON reference marking length for this item.
+    negative_control = realize_syllables(parse_syllables("개장"), level="narrow")
+    assert all("ː" not in syllable for syllable in negative_control["syllables"])
