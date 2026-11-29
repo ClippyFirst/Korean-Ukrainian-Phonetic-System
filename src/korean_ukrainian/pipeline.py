@@ -1,5 +1,6 @@
 from __future__ import annotations
 import csv
+import unicodedata
 import sysconfig
 from pathlib import Path
 from .hangul import decompose_hangul, compose_hangul
@@ -1025,7 +1026,6 @@ def render_ipa_analysis_to_ukrainian(
     silently suppress or fabricate the actual IPA-derived output.
     """
     import re
-import unicodedata
 
     surface_tokens = re.findall(r"[가-힣]+|[^가-힣]+", pronunciation_surface)
     output_parts = []
