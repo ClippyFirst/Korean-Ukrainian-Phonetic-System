@@ -3253,6 +3253,16 @@ This is the normative meaning of the public mode names for the next runtime cont
 
 Every benchmark/UI report must keep these quantities distinct: (1) Strict rule coverage, (2) Strict output coverage, (3) Soft output coverage, (4) Soft fallback count/rate, and (5) source-resolved exact match/CER. A 100% Soft output-coverage target is a completeness target, not an accuracy claim. Compare Strict and Soft on identical inputs and gold eligibility. Do not use candidate-oracle scores as accuracy.
 
-**Implementation ledger:** terminology/contract specified here — DONE_VERIFIED (this document); runtime/API/UI migration from the historical Strict/Soft/Super-soft contract — TODO; paired v27 Narrow benchmark — BLOCKED pending workflow 46243831604 completion and exact-head run 46246026425 execution. Existing v27 phonetic candidate additions remain unselected; this mode-contract change must not select them automatically.
+**Implementation ledger at this checkpoint:** terminology/contract — DONE_VERIFIED; research selector/README migrated to exactly two selectable modes — PARTIAL (UI test added; exact-head CI pending); browser engine still accepts the old `super-soft` value as a legacy compatibility path and retains old internal status identifiers — TODO for full API deprecation/cleanup; paired v27 Narrow benchmark — BLOCKED pending workflow 46243831604 completion and exact-head benchmark queued as run 46247077610. Existing v27 phonetic candidate additions remain unselected; this mode-contract change must not select them automatically.
 
 **Historical evidence warning:** PR #507 and its run 45501847669 implemented a three-mode contract in which Soft was heuristic and Super-soft targeted exhaustive grapheme coverage. Those figures are historical and do not satisfy this two-mode contract. Do not cite them as current Strict/Soft results.
+
+
+## Two-mode UI migration — 2026-11-29
+
+- Research-mode slider now has exactly two positions: Strict (0) and Soft (1); removed the third selectable “Super-soft” option and hidden toggle from `index.html`.
+- Soft UI guidance now states the intended contract: apply Strict rules first, then return the nearest available fallback for unresolved cases, explicitly marked low-confidence; 100% is an output-coverage target, not an accuracy claim.
+- Coverage accounting helper is named for Soft mode; active UI imports it under Soft terminology. Legacy fallback status identifiers and the old `morphologyMode: "super-soft"` compatibility path remain in engine internals for existing tests/consumers and are not selectable in the UI.
+- Added a regression test asserting the selector maximum is 1, only Strict/Soft labels exist, and no Super-soft option/toggle is present.
+- Commits on PR #518 branch: `bf06d813` (two-mode descriptions), `b4e34d22` (two-position selector), `f4cc9cb0` (UI regression), `85599557` (coverage helper naming), `b5d45989` (active UI Soft terminology), plus README and handoff updates.
+- Verification is pending, not passed: Browser G2P run 46247077573 is running npm test/build; System Verify 46247077570 is queued; exact-head multi-engine run 46247077610 is queued behind the active multi-engine run 46243831604.
