@@ -206,7 +206,7 @@ export function summarizeNarrowVariants(rows, engine) {
         canonical, base, phonemicIpaFromHangul(canonical)
       );
       const primaryNarrow = extended.layers.narrow.ipa;
-      const goldVariants = String(token.phoneme).split(',').map(normalizeIpa).filter(Boolean);
+      const goldVariants = String(token.phoneme).split(',').map(normalizeIpaNarrow).filter(Boolean);
       const primaryNormalized = normalizeIpaNarrow(primaryNarrow);
       const primaryExact = goldVariants.includes(primaryNormalized);
       if (goldVariants.length && primaryNormalized) {
