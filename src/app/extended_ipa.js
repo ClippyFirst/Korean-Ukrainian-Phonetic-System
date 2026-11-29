@@ -822,7 +822,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         evidence_refs: evidence.refs,
         environment: site.environment,
         uncertainty: site.evidence === 'narrow-coronal-palatalization-candidate'
-          ? 'Chung (2007, Chapter 2 §4, pp. 27–31) describes /s, s\u0027/ and coronal-sonorant palatalization before high-front vocoids; Kang (2010) reports palatalized /s/ acoustics and loanword /sj/ adaptation. These sources support unselected, context-scoped candidates, not token-level selection; [ɾʲ] remains a project IPA approximation.'
+          ? 'Chung (2007, Chapter 2 §4, pp. 27–31) describes /s, s\u0027/ and coronal-sonorant palatalization before high-front vocoids; Kang (2010) reports palatalized /s/ acoustics and loanword /sj/ adaptation. These sources support unselected, context-scoped candidates, not token-level selection. The exact phone, aspiration and yod realization remain unadjudicated without matched audio/speaker metadata; [ɾʲ] is a project IPA approximation.'
           : site.evidence === 'narrow-coronal-yod-retention-hypothesis'
            ? 'The references describe palatalization and variable postconsonantal /j/ deletion; this candidate deliberately retains [j] because some lexical-corpus references preserve it. That cross-layer retention is a hypothesis, not a source-established universal phone.'
            : site.evidence === 'narrow-oe-diphthong-variant'
