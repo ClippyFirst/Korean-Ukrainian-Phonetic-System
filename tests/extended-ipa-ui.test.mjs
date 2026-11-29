@@ -26,9 +26,8 @@ test('Extended IPA responsive layout stacks layers on narrow screens', () => {
 
 
 test('Extended IPA displays a bounded variant preview while retaining the full Exact set',()=>{
-  assert.match(main,/NARROW_VARIANT_DISPLAY_LIMIT\\s*=\\s*24/u);
-  assert.match(main,/view\\.variants\\.slice\\(0,NARROW_VARIANT_DISPLAY_LIMIT\\)/u);
-  assert.match(main,/narrowOutputSet\\.length/u);
-  assert.match(main,/ще .* варіантів/u);
-  assert.match(main,/output_set\\.length/);
+  assert.ok(main.includes('const NARROW_VARIANT_DISPLAY_LIMIT=24;'));
+  assert.ok(main.includes('narrowVariants.slice(0,NARROW_VARIANT_DISPLAY_LIMIT)'));
+  assert.ok(main.includes('narrowOutputSet.length'));
+  assert.ok(main.includes('унікальних Narrow-форм і композицій входять до Narrow Exact'));
 });
