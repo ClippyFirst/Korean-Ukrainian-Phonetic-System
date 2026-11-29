@@ -1,6 +1,6 @@
 ## Canonical mode contract — 2026-11-29
 
-This section supersedes every older three-mode statement below. Historical three-mode reports and statuses are retained as archival evidence only; they do not describe the current public API.
+This section supersedes every older three-mode statement below. Historical three-mode reports and statuses are retained as archival evidence only; they do not describe the current public API. The API accepts only `morphologyMode: "strict"` and `"soft"`; legacy `super-soft` and `practical` values are rejected. Practical fallback is part of Soft.
 
 | Mode | Current meaning | Acceptance state |
 |---|---|---|
