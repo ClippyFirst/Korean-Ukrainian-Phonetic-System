@@ -272,45 +272,78 @@ The [methodology claims-and-evidence register](METHODOLOGY-CLAIMS-AND-EVIDENCE-R
 The review record is a record of analytical procedures, not independent human expert review. Independent Korean IPA adjudication and independent Ukrainian target review remain separate blocked acceptance gates.
 
 
-## Mode coverage and output availability contract — 2026-11-08
+## Canonical Strict / Soft contract — 2026-11-29
 
-### Scope: run all three Kozak Kim policies on every compatible benchmark
+This section supersedes the three-mode contract and acceptance language formerly documented here. There are exactly **two active morphology modes** in the Kozak Kim research engine. The ordinary g2pK service selection is a separate engine choice, not a third morphology-confidence mode.
 
-Strict, Soft and Super-soft are three Kozak Kim runtime policies with different acceptance/fallback behavior and separate declared IPA profiles. They are not three interchangeable IPA normalizers, and they are not configuration flags for unrelated third-party engines.
+### Strict
 
-| Benchmark input / reference layer | Strict | Soft | Super-soft | Current state |
-|---|---:|---:|---:|---|
-| UGTPHON Korean test, canonical token → IPA | Required | Required | Required | Three Browser reports already exist; explicit availability gate added |
-| SIGMORPHON 2021 Korean test, lexical token → IPA | Required | Required | Required | Newly wired into the multi-engine workflow; exact-main CI pending |
-| Seoul Corpus, word-level Hangul surface | Required | Required | Required | Three-mode report exists; monotonic/100% availability gate added |
-| Seoul Corpus, word-level phonemic IPA | Required | Required | Required | Three-mode report exists; monotonic/100% availability gate added |
-| UGTPHON and SIGMORPHON external-engine comparison | Strict-compatible baseline | Not applicable | Not applicable | These are independent engines, not Kozak modes |
-| 236-case reconstructed candidate cohort | Candidate diagnostics only | Candidate diagnostics only | Candidate diagnostics only | Not an independently adjudicated gold set; no accuracy score is licensed |
+Strict applies only phonological/morphological rules whose evidence, conditioning environment and required lexical/morpheme licensing are satisfied. When no eligible rule resolves a span, Strict abstains or leaves that span unresolved. It must not insert a heuristic merely to increase coverage.
 
-The 10-engine UGTPHON/SIGMORPHON comparisons remain useful and must be preserved. Their Strict-only status is not a missing Soft/Super-soft setting: the third-party engines do not implement the Kozak Kim operating policies. The Kozak Kim engine itself must nevertheless be run in all three modes against both compatible IPA datasets, and in all three modes against both Seoul reference layers.
+Strict reports **rule coverage** over the fixed eligible Hangul input denominator. A rule-resolved IPA span counts; an unresolved span does not. Ukrainian target mapping availability is reported separately from phonological rule coverage.
 
-### Two distinct coverage metrics
+### Soft
 
-Let N be the fixed set of eligible source occurrences for one benchmark track and let all three modes use exactly the same occurrence IDs and denominator.
+Soft executes the complete Strict rule sequence first. It preserves every Strict-resolved IPA result and target mapping unchanged. Only spans left unresolved by the Strict rule sequence may receive the nearest available rule-consistent fallback candidate. Every fallback is explicitly marked low-confidence in trace/provenance and is excluded from source-resolved Exact/CER scoring.
 
-1. **Candidate output availability** (candidate_output_availability_rate): the number of occurrences for which the mode emits a non-empty, explicitly typed pronunciation candidate divided by N. It includes resolved outputs and actual heuristic/typed-fallback candidates. It excludes unresolved/empty results, unresolved identity passthrough and engine errors. It is an output-availability metric, not accuracy.
-2. **Source-resolved scoring coverage** (source_resolved_coverage_rate): the number of source-resolved IPA outputs eligible for Exact/CER divided by N. Heuristic, partial, typed orthographic fallback, unresolved and engine-error cases remain outside the Exact/CER numerator and source-resolved denominator.
-3. **Exact, scored-only**: exact matches divided by source-resolved scored occurrences.
-4. **Exact, coverage-adjusted**: exact matches divided by all eligible occurrences. This prevents a mode from appearing better merely by abstaining on difficult rows.
-5. **CER, scored-only**: edit distance over source-resolved predictions and references. Where supported, also report CER with abstentions as deletions; never relabel fallback as an IPA prediction.
+Soft's goal is **100% IPA output coverage** for supported input classes. This is an output-completeness target, not an accuracy target. Soft must never lower Strict rule coverage. Its source-resolved coverage must be at least Strict's, and normally equal it when the only additions are fallback outputs for Strict abstentions.
 
-The acceptance ordering is availability(Strict) ≤ availability(Soft) ≤ availability(Super-soft). Super-soft is the maximum-coverage tier and must emit an actual typed candidate for **100% of eligible occurrences** on every compatible benchmark. A result copied through unchanged from the source because the engine could not resolve it is not a candidate. This requirement does not mean 100% Exact, does not promote heuristic/fallback outputs into gold, and does not lower the denominator.
+### Retired mode
 
-Source-resolved scoring coverage is allowed to be lower in Soft/Super-soft than in Strict when more outputs are explicitly classified as heuristic or typed fallback. That is not a contradiction: candidate availability and source-resolved accuracy answer different questions. Always publish both, alongside heuristic, partial, typed-fallback, unresolved and error counts.
+“Super-soft” is not an active mode. It has been removed from the research selector and benchmark matrix; the public conversion API rejects `morphologyMode: "super-soft"`. Historical three-mode benchmark artifacts and old trace/status identifiers may remain in the repository for provenance, but must be labelled legacy and must not be reported as current behavior.
 
-### Implementation and gates added on 2026-11-08
+### Coverage and accuracy metrics
 
-- scripts/benchmark_kozak_kim_browser.mjs now accepts an explicit benchmark name and source citation, labels non-UGTPHON inputs correctly, and emits both source_resolved_coverage_rate and candidate_output_availability_rate without changing the legacy metric fields.
-- .github/workflows/multi-engine-ipa-benchmark.yml now runs Kozak Kim Browser Strict/Soft/Super-soft on the pinned SIGMORPHON test file, in addition to the existing UGTPHON three-mode runs. It validates identical 1,000-occurrence denominators, zero engine errors, monotonic candidate availability and 100% Super-soft candidate availability.
-- The same workflow now validates the UGTPHON three-mode reports under the same metric contract.
-- scripts/benchmark_kozak_kim_seoul_browser.mjs and scripts/benchmark_kozak_kim_seoul_ipa.mjs expose explicit source-resolved/candidate-availability aliases and fail if availability is non-monotonic or Super-soft is below 100%.
-- Node regressions verify that heuristic/typed fallback candidates count as available but not as source-resolved IPA accuracy, and that unresolved passthrough does not count as available.
+All modes in a paired benchmark must use identical occurrence IDs, gold eligibility, IPA normalization and denominator.
 
-### Verification status
+1. **Strict rule coverage** (`rule_coverage`): eligible Hangul spans with IPA produced by evidence-backed Strict rules divided by all eligible Hangul spans. In Soft, this metric must remain unchanged from Strict.
+2. **IPA output coverage** (`output_coverage`): eligible Hangul spans for which the mode emits an IPA output, including explicitly marked fallback IPA. Strict may be below 100%; Soft targets 100%.
+3. **Ukrainian target coverage** (`target_coverage`): eligible Hangul spans with an IPA-derived Ukrainian mapping. This is separate from IPA output coverage because a phonological result may exist while its target mapping remains unavailable or provisional.
+4. **Fallback coverage** (`fallback_coverage`): low-confidence fallback spans divided by eligible Hangul spans. Report fallback count and provenance, not just the percentage.
+5. **Source-resolved scoring coverage** (`source_resolved_coverage_rate`): occurrences eligible for Exact/CER after excluding heuristic/fallback, partial, unresolved and engine-error outputs.
+6. **Exact, scored-only**: exact matches divided by source-resolved scored occurrences.
+7. **Exact, coverage-adjusted**: exact matches divided by all eligible occurrences. This prevents abstention from artificially improving a mode's score.
+8. **CER, scored-only**: edit distance over source-resolved predictions and references. If a fallback-as-deletion CER is also reported, label it separately.
 
-The implementation changes are committed directly to main, as requested. The GitHub connector in this session did not expose Actions check-run listings or a manual workflow-dispatch action; the exact-main push workflow's result therefore remains **PENDING_VERIFICATION** here. Do not mark these new gates DONE_VERIFIED until the exact-head workflow run is inspected and all tests pass. No local npm test, browser test or pytest run is claimed from this connector-only session. The previously recorded Seoul results (including 100% Super-soft candidate availability on both reference layers) remain the last measured values; no new SIGMORPHON mode scores are asserted.
+A 100% Soft IPA output-coverage result must not be described as 100% source-resolved coverage or 100% pronunciation accuracy. Candidate-oracle coverage is a diagnostic about whether a matching variant exists somewhere in a candidate set; it is not the engine's selected output and is not accuracy.
+
+### Compatible benchmark matrix
+
+| Benchmark input / reference layer | Strict | Soft | Evidence boundary |
+|---|---:|---:|---|
+| UGTPHON Korean test, canonical token → IPA | Required | Required | Public reference convention; not independent narrow human adjudication |
+| SIGMORPHON 2021 Korean test, lexical token → IPA | Required | Required | Public lexical reference convention; not independent narrow human adjudication |
+| Seoul Corpus, word-level Hangul surface | Required | Required | Corpus transcription conventions differ from canonical NIKL |
+| Seoul Corpus, word-level phonemic IPA | Required | Required | Phonemic reference is not narrow-IPA gold |
+| External-engine comparisons | Strict-compatible baseline | Not applicable | Other engines do not implement Kozak Kim's Soft fallback policy |
+| 236-case reconstructed candidate cohort | Candidate diagnostics only | Candidate diagnostics only | Not an independently adjudicated gold set; no accuracy score is licensed |
+
+The multi-engine workflow now accepts only Strict and Soft. It enforces that Soft source-resolved scoring coverage is not lower than Strict, and that Soft emits IPA for every eligible Hangul occurrence on the compatible UGTPHON and SIGMORPHON test splits. The benchmark script runs both modes on the same versioned broad IPA profile so mode comparisons do not silently change IPA serialization.
+
+### Narrow v27 paired result — run 46243831604
+
+The completed paired Standard-vs-Extended IPA artifact from run [46243831604](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46243831604) reports IPA profile version 27. The v26 comparison artifact is from run [46198600333](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46198600333). These are Narrow primary results and candidate-set diagnostics, not Broad Exact.
+
+| Narrow primary | UGTPHON v26 | UGTPHON v27 | SIGMORPHON v26 | SIGMORPHON v27 |
+|---|---:|---:|---:|---:|
+| Eligible / scored | 2,703 / 2,702 | 2,703 / 2,702 | 999 / 998 | 999 / 998 |
+| Primary Exact | 1,951/2,702 · 72.2058% | 1,951/2,702 · 72.2058% | 512/998 · 51.3026% | 512/998 · 51.3026% |
+| Narrow CER | 4.5519% | 4.5519% | 9.8821% | 9.8821% |
+| Tokens with alternatives | 1,229 · 45.4680% | 1,426 · 52.7562% | 519 · 51.9520% | 540 · 54.0541% |
+| Candidate count | 1,941 | 2,449 | 853 | 987 |
+| Candidate-oracle rescues | 491 | 496 | 193 | 193 |
+| Candidate-oracle Exact | 2,442/2,702 · 90.3775% | 2,447/2,702 · 90.5625% | 705/998 · 70.6413% | 705/998 · 70.6413% |
+
+**Interpretation:** v27 does not change the primary Narrow output: Exact and CER are identical to v26 on both datasets. It expands the alternative candidate set by 508 candidates on UGTPHON and 134 on SIGMORPHON; alternative-token coverage increases by 7.2882 and 2.1021 percentage points respectively. Only five additional UGTPHON occurrences gain a candidate-oracle rescue; SIGMORPHON gains none. Candidate-oracle values are not engine accuracy and must not be presented as such.
+
+The v27 candidate additions include position-conditioned onset variants and glide/liquid contexts. Their broader candidate coverage is useful for further adjudication, but the primary Narrow engine has not yet earned an accuracy-uplift claim. No 95% or 90% Narrow Exact claim is supported by these results.
+
+### Implementation and exact-head verification status — 2026-11-29
+
+- The visible research selector has exactly two positions (Strict, Soft); the Super-soft selector and hidden toggle are removed.
+- The public browser API rejects `morphologyMode: "super-soft"`. The Soft execution path is internally named `soft-fallback` and invokes fallback only after the exact Strict checks in the contextual morphology pass.
+- Strict and Soft use the same versioned broad IPA serialization profile. Soft preserves Strict-resolved results; fallback spans are separately tagged low-confidence.
+- The browser result now reports Strict rule coverage, Soft IPA output coverage, Ukrainian target coverage, fallback coverage and trace coverage as separate quantities.
+- The benchmark script and workflow expose only Strict and Soft and enforce Soft source-resolved coverage ≥ Strict plus 100% Soft IPA output availability on compatible datasets.
+- Exact-head CI for the latest mode implementation is still running: Browser G2P [46249183756](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46249183756), System Verify [46249183764](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46249183764), and exact-head multi-engine benchmark [46249183786](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46249183786). Do not mark the two-mode migration DONE_VERIFIED until those runs complete and their logs/artifacts are inspected.
+- Official NIKL source inventory remains SKIPPED by configured metadata-only policy; it is not a source-validation pass. Independent Korean IPA adjudication and independent Ukrainian target review remain separate evidence-limited acceptance gates.
