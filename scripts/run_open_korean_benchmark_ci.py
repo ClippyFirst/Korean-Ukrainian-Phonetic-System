@@ -40,6 +40,9 @@ NIKL_ZIP_URL = (
     "&file_path=reportData&o_file_name=%ED%98%84%EB%8C%80+%EA%B5%AD%EC%96%B4+%EC%82%AC%EC%9A%A9+%EB%B9%88%EB%8F%84+%EC%A1%B0%EC%82%AC+2.zip"
 )
 IPA_DICT_COMMIT = "972cd67dd5f96bc5660e28070cde26e3928abcd7"
+
+# The public benchmark contract has exactly two morphology modes.
+BROWSER_MORPHOLOGY_MODES = ("strict", "soft")
 IPA_DICT_URL = f"https://raw.githubusercontent.com/open-dict-data/ipa-dict/{IPA_DICT_COMMIT}/data/ko.txt"
 IPA_DICT_README_URL = f"https://raw.githubusercontent.com/open-dict-data/ipa-dict/{IPA_DICT_COMMIT}/README.md"
 SEOUL_URLS = (
@@ -377,7 +380,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
         raise RuntimeError("Node.js is required for Browser three-mode benchmarks")
     for track, label, source in browser_tracks:
         mode_reports = {}
-        for mode in ("strict", "soft", "super-soft"):
+        for mode in BROWSER_MORPHOLOGY_MODES:
             report = open_root / f"{track}-browser-{mode}-report.json"
             _run([
                 node, str(ROOT / "scripts/benchmark_kozak_kim_browser.mjs"),
@@ -395,12 +398,10 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
                 raise AssertionError(f"{track}/{mode}: Browser engine errors: {result['engine_errors']}")
             mode_reports[mode] = result
             browser_paths.append(f"{track}-{mode}={report}")
-        if mode_reports["soft"]["output_available_tokens"] < mode_reports["strict"]["output_available_tokens"]:
-            raise AssertionError(f"{track}: Soft candidate availability regressed below Strict")
-        if mode_reports["super-soft"]["output_available_tokens"] < mode_reports["soft"]["output_available_tokens"]:
-            raise AssertionError(f"{track}: Super-soft candidate availability regressed below Soft")
-        if mode_reports["super-soft"]["output_available_tokens"] != sample_size:
-            raise AssertionError(f"{track}: Super-soft did not emit a typed candidate for every eligible word")
+        if mode_reports["soft"]["scored_tokens"] < mode_reports["strict"]["scored_tokens"]:
+            raise AssertionError(f"{track}: Soft lost Strict-resolved source-scored outputs")
+        if mode_reports["soft"]["output_available_tokens"] != sample_size:
+            raise AssertionError(f"{track}: Soft did not emit an IPA candidate for every eligible word")
         for mode, result in mode_reports.items():
             print("BROWSER", track, mode, {
                 "eligible": result["eligible_tokens"],
