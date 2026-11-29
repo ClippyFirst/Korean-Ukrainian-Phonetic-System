@@ -159,6 +159,10 @@ const EVIDENCE = {
   'narrow-sibilant-rounded-vowel-palatalization-candidate': {
     refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
     status: 'reference-transcription-convention-candidate-only'
+  },
+  'narrow-coda-lateral-before-affricate-palatalization-hypothesis': {
+    refs: ['https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/', 'https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
+    status: 'benchmark-correlated-coda-lateral-palatalization-hypothesis-only'
   }
 };
 
@@ -972,6 +976,14 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           environment: 'same-word coda ㄴ before alveopalatal affricate ㅈ/ㅉ/ㅊ'
         });
       }
+      if (previousParsed?.coda === 'ㄹ' && !boundarySincePrevious
+          && ['ㅈ','ㅉ','ㅊ'].includes(currentParsed?.onset)
+          && ipaStart >= 2 && narrowIpa[ipaStart - 2] === 'l' && narrowIpa[ipaStart - 1] === '.') {
+        const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
+        narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: previousSpan, from: 'l', to: 'ʎ',
+          evidence: 'narrow-coda-lateral-before-affricate-palatalization-hypothesis',
+          environment: 'same-word coda ㄹ immediately before alveolopalatal affricate onset ㅈ/ㅉ/ㅊ; repeated [ʎ] notation in benchmark references, hypothesis only' });
+      }
       if (currentParsed?.coda === 'ㄹ' && derived.ipa.endsWith('l')) {
         const nextItem = sourceTrace[sourceIndex + 1];
         const nextValue = String(nextItem?.source ?? '');
@@ -1090,7 +1102,9 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
                  ? 'The appendix describes [cç], while the benchmark reference uses [kç] in this environment. Keep [kç] as a distinct benchmark-correlated IPA notation candidate, not as a claim that [kç] and [cç] are identical.'
                  : site.evidence === 'narrow-sibilant-rounded-vowel-palatalization-candidate'
                    ? 'Wiktionary Appendix:Korean pronunciation (note 7) describes /s,s͈/ as [ʃʰ,ʃ͈] before /y,ɥ/. [ʃ͈] is explicitly marginal; retain as unselected candidate.'
-                   :           : site.evidence === 'narrow-coda-retroflex-lateral-candidate'
+           : site.evidence === 'narrow-coda-lateral-before-affricate-palatalization-hypothesis'
+             ? 'Repeated SIGMORPHON/UGTPHON reference tokens show coda ㄹ before ㅈ/ㅉ/ㅊ transcribed [ʎ]. The Wiktionary appendix only describes [ɭ]→[ʎ] before /i,j/, not before affricates; retain this as a benchmark-correlated, unselected coarticulation hypothesis, not an established rule.'
+             :                    :           : site.evidence === 'narrow-coda-retroflex-lateral-candidate'
           ? 'Coda retroflexion is sociophonetic and depends on speaker, dialect, style, preceding vowel and whether the token is realized as a lateral; text-only input cannot select it.'
           : site.evidence === 'narrow-lateral-palatalization-candidate'
             ? 'F2 elevation is a gradient acoustic correlate; [lʲ] is an optional project candidate, not an independently adjudicated phone or selected output.'

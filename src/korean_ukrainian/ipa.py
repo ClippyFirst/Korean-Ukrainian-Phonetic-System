@@ -527,6 +527,20 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             # strong dialect/gender/style effects; do not select [ɭ] without
             # speaker or audio evidence. Keep the canonical [l] untouched.
             if syllable.coda=="ㄹ" and rendered[i].endswith("l"):
+                if i+1<len(items) and items[i].boundary_after!="word" and items[i+1].onset in {"ㅈ","ㅉ","ㅊ"}:
+                    alternate=list(rendered)
+                    alternate[i]=alternate[i][:-1]+"ʎ"
+                    variants.append({
+                        "layer":"narrow","syllable_indices":[i],
+                        "ipa":render_syllable_sequence(items,alternate),
+                        "note":"Benchmark-correlated candidate: repeated SIGMORPHON/UGTPHON references use [ʎ] for coda ㄹ before ㅈ/ㅉ/ㅊ. No independent source establishes this exact environment; keep unselected.",
+                        "vowels":["coda ㄹ before alveolopalatal affricate [ʎ]"],
+                        "evidence_status":"benchmark-correlated-coda-lateral-palatalization-hypothesis-only",
+                        "evidence_refs":["https://github.com/sigmorphon/2021-task1","https://aclanthology.org/2026.findings-emnlp.1020/"],
+                        "environment":"same-word coda ㄹ immediately before onset ㅈ/ㅉ/ㅊ",
+                        "uncertainty":"Benchmark-correlated hypothesis only; Wiktionary's [ɭ]→[ʎ] description is before /i,j/, not before affricates.",
+                        "selected":False,
+                    })
                 next_same_word = i+1<len(items) and syllable.boundary_after!="word"
                 next_onset = items[i+1].onset if next_same_word else None
                 pre_h = next_same_word and next_onset=="ㅎ"

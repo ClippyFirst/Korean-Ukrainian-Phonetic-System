@@ -794,3 +794,15 @@ test('source-scoped sibilant palatalization includes rounded front-vowel allopho
     assert.ok(candidate.evidence_refs.some(ref => ref.includes('Appendix:Korean_pronunciation')));
   }
 });
+
+
+test('benchmark-correlated coda ㄹ before alveolopalatal affricates remains an unselected hypothesis',()=>{
+ const result=extended('길잡이');
+ const candidate=result.layers.narrow.variants.find(item=>
+   item.evidence_status==='benchmark-correlated-coda-lateral-palatalization-hypothesis-only'
+   && item.ipa.replaceAll('.','').includes('kiʎ')
+ );
+ assert.ok(candidate);
+ assert.equal(candidate.selected,false);
+ assert.ok(candidate.evidence_refs.some(ref=>ref.includes('sigmorphon')));
+});

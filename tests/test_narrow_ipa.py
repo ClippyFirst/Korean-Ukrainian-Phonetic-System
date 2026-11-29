@@ -603,3 +603,12 @@ def test_wiktionary_korean_narrow_allophones_are_contextual_and_unselected():
     pair = next(item for item in geminate["variants"] if item["ipa"] == "taɭ.ɭʌ")
     assert pair["selected"] is False
     assert pair["evidence_status"] == "source-scoped-geminate-retroflex-lateral-candidate-only"
+
+
+def test_benchmark_correlated_coda_lateral_palatalization_is_hypothesis_only():
+    result = _ipa("길잡이", "narrow")
+    candidate = next(item for item in result["variants"]
+                     if item["evidence_status"] == "benchmark-correlated-coda-lateral-palatalization-hypothesis-only")
+    assert "ʎ" in candidate["ipa"]
+    assert candidate["selected"] is False
+    assert "sigmorphon" in " ".join(candidate["evidence_refs"]).lower()
