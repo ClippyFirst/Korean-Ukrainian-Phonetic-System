@@ -11,7 +11,7 @@ export { decompose, parseCsv } from './engine_shared.js';
 export { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource };
 
 
-// Coverage accounting for the active Soft fallback path. The old super-soft
+// Coverage accounting for the active Soft fallback path. The retired third-mode
 // API remains only as a legacy compatibility alias and is not exposed in UI.
 function attachCoverage(source,result){
   const text=String(source??'');
@@ -55,11 +55,11 @@ function attachCoverage(source,result){
   });
   const lowConfidenceUnits=hangulItems.filter(item=>item&&item.ipa&&(
     item.confidence==='low'||
-    ['super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(item.status)
+    ['soft-orthographic-fallback','soft-practical-heuristic','soft-morphology-heuristic'].includes(item.status)
   )).length;
   const ipaCovered=hangulItems.filter(item=>item&&String(item.ipa||'').trim()).length;
   const ruleCovered=hangulItems.filter(item=>item&&String(item.ipa||'').trim()&&item.confidence!=='low'&&
-    !['super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(item.status)
+    !['soft-orthographic-fallback','soft-practical-heuristic','soft-morphology-heuristic'].includes(item.status)
   ).length;
   const provisionalTargetUnits=hangulItems.filter(item=>item&&(
     item.candidateStatus==='provisional'||item.targetStatus==='provisional'||
