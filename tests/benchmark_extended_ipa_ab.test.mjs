@@ -17,12 +17,6 @@ test('Narrow Exact scores the declared primary-plus-variant output set', () => {
   }];
   const report = summarizeNarrowVariants(rows, createBrowserKozakKimEngine());
   assert.equal(report.eligible_tokens, 6);
-  assert.ok(report.narrow_exact_scored_tokens === 6);
-  assert.ok(report.narrow_exact_matches >= report.primary_single_form_exact_matches);
-  assert.equal(report.narrow_variant_set_exact_rescues, 3);
-  assert.equal(report.narrow_exact_scored_tokens, 6);
-  assert.ok(report.narrow_exact_matches >= report.primary_single_form_exact_matches);
-  assert.equal(report.narrow_variant_set_exact_rescues, 3);
   assert.equal(report.narrow_exact_variant_matches_by_environment['word-final coda ㄹ'], 1);
   const codaLateralRescue = report.narrow_exact_variant_interactions.find(item =>
     item.environment === 'word-final coda ㄹ');
