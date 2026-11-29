@@ -53,6 +53,21 @@ describe('soft-heuristic morphology — integrated browser engine', () => {
     assert.equal(softTrace(result).length, 0);
   });
 
+  it('types unresolved ㄺ-before-ㄱ as low-confidence orthographic fallback without accepted Ukrainian output', () => {
+    const strict = engine.convert('긁고', STRICT);
+    const soft = engine.convert('긁고', SOFT);
+    const fallback = soft.trace.filter(t => t.status === 'soft-orthographic-fallback');
+
+    assert.equal(strict.status, 'unresolved');
+    assert.equal(soft.status, 'soft-orthographic-fallback');
+    assert.ok(soft.ipa, 'Soft should expose the orthographic-phonemic IPA candidate');
+    assert.ok(fallback.length > 0, 'expected an explicitly typed fallback trace');
+    assert.ok(fallback.every(t => t.phoneticResultType === 'orthographic-phonemic-fallback'));
+    assert.ok(fallback.every(t => t.confidence === 'low'));
+    assert.ok(fallback.some(t => (t.unresolvedMorphologyFlags || []).includes('__rieulGiyeokUnlicensed')));
+    assert.equal(soft.ukrainian, '', 'fallback IPA must not be promoted to accepted Ukrainian orthography');
+  });
+
   it('keeps exact-lexical readings authoritative in both modes', () => {
     const strict = engine.convert('넋이', STRICT);
     const soft = engine.convert('넋이', SOFT);
