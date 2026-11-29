@@ -586,8 +586,8 @@ def test_wiktionary_korean_narrow_allophones_are_contextual_and_unselected():
         "크다": ("kʰɯ.ta", {"kxɯ.ta"}),
         "키": ("kʰi", {"cçi", "kçi"}),
         "큐": ("kʰju", {"cçju", "kçju"}),
-        "쉬": ("sʰy", {"ɕʰy", "ʃʰy"}),
-        "쒸": ("s͈y", {"ɕ͈y", "ʃ͈y"}),
+        "쉬": ("sʰy", {"ɕʰy", "ʃʰy", "ɕʰɥi", "ʃʰɥi"}),
+        "쒸": ("s͈y", {"ɕ͈y", "ʃ͈y", "ɕ͈ɥi", "ʃ͈ɥi"}),
     }
     for word, (primary, expected) in cases.items():
         result = _ipa(word, "narrow")

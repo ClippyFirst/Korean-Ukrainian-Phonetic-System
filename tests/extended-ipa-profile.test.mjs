@@ -781,7 +781,7 @@ test('source-scoped Korean narrow allophones cover geminate ㄹㄹ and aspirated
   const velarBeforeEu = extended('크다');
   const velarFricative = velarBeforeEu.layers.narrow.variants.find(item => item.ipa.startsWith('kxɯ.'));
   assert.ok(velarFricative);
-  assert.equal(velarFricative.evidence_status, 'reference-transcription-convention-candidate-only');
+  assert.equal(velarFricative.evidence_status, 'source-scoped-velar-frication-candidate-only');
   assert.equal(velarFricative.selected, false);
 
   const velarBeforeI = extended('키');
@@ -792,17 +792,27 @@ test('source-scoped Korean narrow allophones cover geminate ㄹㄹ and aspirated
   assert.ok(velarBeforeJ.layers.narrow.output_set.includes('kçju'));
 });
 
-test('source-scoped sibilant palatalization includes rounded front-vowel allophones', () => {
+test('source-scoped sibilant palatalization composes with the rounded-vowel glide', () => {
   const lenis = extended('쉬');
+  assert.ok(lenis.layers.narrow.output_set.includes('ʃʰy'));
   assert.ok(lenis.layers.narrow.output_set.includes('ʃʰɥi'));
   const fortis = extended('쒸');
+  assert.ok(fortis.layers.narrow.output_set.includes('ʃ͈y'));
   assert.ok(fortis.layers.narrow.output_set.includes('ʃ͈ɥi'));
-  for (const result of [lenis, fortis]) {
-    const candidate = result.layers.narrow.variants.find(item => item.ipa.startsWith('ʃ'));
+  for (const [result, postalveolar, combined] of [
+    [lenis, 'ʃʰy', 'ʃʰɥi'], [fortis, 'ʃ͈y', 'ʃ͈ɥi']
+  ]) {
+    const candidate = result.layers.narrow.variants.find(item => item.ipa === postalveolar);
     assert.ok(candidate);
     assert.equal(candidate.selected, false);
-    assert.equal(candidate.evidence_status, 'reference-transcription-convention-candidate-only');
+    assert.equal(candidate.evidence_status, 'source-scoped-postalveolar-sibilant-candidate-only');
     assert.ok(candidate.evidence_refs.some(ref => ref.includes('Appendix:Korean_pronunciation')));
+    const interaction = result.layers.narrow.variants.find(item => item.ipa === combined);
+    assert.ok(interaction);
+    assert.equal(interaction.selected, false);
+    assert.equal(interaction.evidence_status, 'source-scoped-iterative-palatalization-candidate-only');
+    assert.ok(interaction.evidence_refs.some(ref => ref.includes('Appendix:Korean_pronunciation')));
+    assert.ok(interaction.evidence_refs.some(ref => ref.includes('10.1017/9781108292351')));
   }
 });
 
