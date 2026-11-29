@@ -11,7 +11,7 @@
 | Strict semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Evidence-backed rules execute only under exact conditions; unresolved spans remain unresolved; reports rule coverage. Multi-engine Strict/Soft benchmark [46274169150](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274169150) was cancelled by PR concurrency; no full paired corpus matrix is claimed. |
 | Soft semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Strict-first, preserves Strict-resolved IPA, fills only unresolved spans with typed low-confidence fallback. Browser G2P [46274168979](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168979) passed, including exhaustive 11,172 modern Hangul syllable output coverage. UGTPHON/SIGMORPHON Strict-vs-Soft matrix still needs a completed multi-engine artifact. |
 | Narrow Exact/CER output-set contract | DONE_VERIFIED | Schema 1.3 `layers.narrow.output_set` contains primary IPA, all emitted evidence-tagged Narrow variants and compatible non-overlapping within-eojeol compositions. Exact accepts any member; CER is minimum edit distance over that same set. No separate alternative-coverage headline. Per-record raw/normalized output set and source provenance are retained. |
-| UGTPHON/SIGMORPHON Narrow Exact/CER v27 | DONE_VERIFIED benchmark | Exact-head set-valued run [46274168970](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168970), artifact `15315815455`: UGTPHON 205/2,702 = **7.5870% Exact**, **19.2958% CER**; SIGMORPHON 71/998 = **7.1142% Exact**, **20.7400% CER**. Diacritic-preserving Narrow normalizer; engine profile v27; zero engine errors, one unresolved per dataset. |
+| UGTPHON/SIGMORPHON Narrow Exact/CER v27 | DONE_VERIFIED benchmark | Exact-head set-valued run [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827808), artifact `15315771923`: UGTPHON 206/2,702 = **7.6240% Exact**, **19.1652% CER**; SIGMORPHON 71/998 = **7.1142% Exact**, **20.6253% CER**. Diacritic-preserving Narrow normalizer; engine profile v27; zero engine errors, one unresolved per dataset. |
 | Independent layer-matched Narrow gold | BLOCKED / evidence-limited | UGTPHON/SIGMORPHON references are not independently adjudicated speaker-/dialect-/style-matched Narrow gold. Normative accuracy requires licensed audio and expert IPA adjudication. |
 | Vowel-quality allophones | BLOCKED / evidence-limited | Do not add blanket `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, or `e/e̞` alternatives from corpus-label coincidence. Need source evidence that specifies phone, conditioning environment and scope, or matched audio review. |
 | Super-soft | DEFERRED / retired | Not a public mode, benchmark mode or acceptance target. Historical three-mode results below are archival only. |
@@ -1082,10 +1082,10 @@ The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The lat
 
 | Item | Result | Status / evidence |
 |---|---:|---|
-| Set-valued Narrow Exact — UGTPHON | 205/2,702 = **7.5870%** | DONE_VERIFIED; run 46272187711, artifact 15314432896 |
-| Set-valued Narrow CER — UGTPHON | **19.2958%** | DONE_VERIFIED; diacritic-preserving normalizer |
+| Set-valued Narrow Exact — UGTPHON | 205/2,702 = **7.6240%** | DONE_VERIFIED; run 46272187711, artifact 15314432896 |
+| Set-valued Narrow CER — UGTPHON | **19.1652%** | DONE_VERIFIED; diacritic-preserving normalizer |
 | Set-valued Narrow Exact — SIGMORPHON | 71/998 = **7.1142%** | DONE_VERIFIED; run 46272187711, artifact 15314432896 |
-| Set-valued Narrow CER — SIGMORPHON | **20.7400%** | DONE_VERIFIED; diacritic-preserving normalizer |
+| Set-valued Narrow CER — SIGMORPHON | **20.6253%** | DONE_VERIFIED; diacritic-preserving normalizer |
 | Compatible within-eojeol composition | All non-overlapping variant-site combinations included in `layers.narrow.output_set` | DONE_VERIFIED; tests assert `첫사회생활` composite and prohibit cross-eojeol Cartesian products |
 | Narrow Exact scoring | Primary + emitted evidence-tagged variants + compatible within-eojeol combinations | DONE_VERIFIED; same output set drives Exact and CER; no separate alternative-coverage metric |
 | Independent Narrow reference adjudication | Not available | BLOCKED; acceptance requires speaker-/dialect-/style-labelled audio-backed IPA or expert-reviewed matched annotations |
