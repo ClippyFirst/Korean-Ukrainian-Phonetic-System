@@ -29,11 +29,49 @@ BROWSER_REPORTS = (
            for mode in ("strict", "soft")),
 )
 
+def assert_soft_preserves_strict_outputs(runner_temp: Path) -> None:
+    """Soft may add fallback outputs, but must not rewrite any Strict-resolved IPA."""
+    browser_paths = {name: runner_temp / relative for name, relative in BROWSER_REPORTS}
+    for dataset in ("ugtphon", "sigmorphon", "kspan-modern", "kspan-conservative", "ipa-dict-ko"):
+        strict_path = browser_paths[f"{dataset}-strict"]
+        soft_path = browser_paths[f"{dataset}-soft"]
+        strict_report = json.loads(strict_path.read_text(encoding="utf-8"))
+        soft_report = json.loads(soft_path.read_text(encoding="utf-8"))
+        strict_records = strict_report.get("records")
+        soft_records = soft_report.get("records")
+        if not isinstance(strict_records, list) or not isinstance(soft_records, list):
+            raise AssertionError(f"{dataset}: Strict/Soft reports must retain per-occurrence IPA records for preservation validation")
+        strict_resolved = {
+            str(record.get("occurrence_id")): record
+            for record in strict_records
+            if record.get("pronunciation_status") == "resolved"
+        }
+        soft_by_occurrence = {
+            str(record.get("occurrence_id")): record
+            for record in soft_records
+        }
+        mismatches = []
+        for occurrence_id, strict_record in strict_resolved.items():
+            strict_ipa = strict_record.get("predicted")
+            soft_record = soft_by_occurrence.get(occurrence_id)
+            soft_ipa = soft_record.get("predicted") if soft_record else None
+            if not isinstance(strict_ipa, str) or not strict_ipa:
+                mismatches.append((occurrence_id, "Strict-resolved record has no IPA", strict_ipa, soft_ipa))
+            elif soft_ipa != strict_ipa:
+                mismatches.append((occurrence_id, "Soft changed or dropped Strict-resolved IPA", strict_ipa, soft_ipa))
+        if mismatches:
+            raise AssertionError(
+                f"{dataset}: Soft must preserve all {len(strict_resolved)} Strict-resolved IPA outputs unchanged; "
+                f"{len(mismatches)} violations; examples={mismatches[:10]}"
+            )
+
+
 def build_summary(runner_temp: Path) -> dict:
     multi = [f"{name}={runner_temp / path}" for name, path in MULTI_ENGINE_REPORTS]
     browser = [f"{name}={runner_temp / path}" for name, path in BROWSER_REPORTS]
     manifest = runner_temp / "open-korean-benchmarks-work/prepared/manifest.json"
     result = summarize(multi, browser, manifest)
+    assert_soft_preserves_strict_outputs(runner_temp)
     if len(result["multi_engine_tracks"]) != 6 or len(result["browser_mode_tracks"]) != 10:
         raise AssertionError("Expected six multi-engine tracks and ten Strict/Soft Browser mode reports")
     kspan = result["manifest"].get("kspan", {})
