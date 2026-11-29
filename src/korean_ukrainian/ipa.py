@@ -526,6 +526,43 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             # 2024 study finds higher rates word-finally and before /h/, with
             # strong dialect/gender/style effects; do not select [ɭ] without
             # speaker or audio evidence. Keep the canonical [l] untouched.
+            if i>0 and items[i-1].coda in {"ㄴ","ㄹ","ㅁ","ㅇ"} and items[i-1].boundary_after!="word":
+                onset=source_syllable.onset
+                compound_tensing={
+                    "ㄱ":[("ɡ","k͈")],"ㄷ":[("d","t͈")],"ㅂ":[("b","p͈")],
+                    "ㅈ":[("dʑ","tɕ͈"),("d͡ʑ","t͡ɕ͈")],
+                }
+                for old,new in compound_tensing.get(onset,[]):
+                    if rendered[i].startswith(old):
+                        alternate=list(rendered)
+                        alternate[i]=new+alternate[i][len(old):]
+                        variants.append({
+                            "layer":"narrow","syllable_indices":[i],
+                            "ipa":render_syllable_sequence(items,alternate),
+                            "note":"Jeon (2023) reports variable lenis-onset tensification in Seoul Korean noun–noun compounds, conditioned by boundary strength, etymology, W2 length/onset, frequency and plausibility. Hangul adjacency alone does not prove a compound boundary.",
+                            "vowels":["post-sonorant compound tensification"],
+                            "evidence_status":"source-scoped-compound-tensification-candidate-only",
+                            "evidence_refs":["https://doi.org/10.1177/00238309221095479","https://pmc.ncbi.nlm.nih.gov/articles/PMC9975896/","https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001754659"],
+                            "environment":f"same-word sonorant coda {items[i-1].coda} + lenis onset {onset}; possible compound boundary",
+                            "uncertainty":"Morphological/prosodic boundary is unknown from orthographic adjacency; variable candidate only.",
+                            "selected":False,
+                        })
+                if onset=="ㅅ":
+                    for old,new in [("sʰ","s͈"),("ɕʰ","ɕ͈")]:
+                        if rendered[i].startswith(old):
+                            alternate=list(rendered)
+                            alternate[i]=new+alternate[i][len(old):]
+                            variants.append({
+                                "layer":"narrow","syllable_indices":[i],
+                                "ipa":render_syllable_sequence(items,alternate),
+                                "note":"Benchmark-correlated hypothesis for sibilant tensification after a sonorant coda; compound boundary is unknown and the cited compound study does not independently adjudicate this sibilant token.",
+                                "vowels":["post-sonorant sibilant tensification"],
+                                "evidence_status":"benchmark-correlated-post-sonorant-sibilant-tensing-hypothesis-only",
+                                "evidence_refs":["https://doi.org/10.1177/00238309221095479","https://github.com/sigmorphon/2021-task1","https://aclanthology.org/2026.findings-emnlp.1020/"],
+                                "environment":f"same-word sonorant coda {items[i-1].coda} + lenis sibilant ㅅ",
+                                "uncertainty":"Benchmark-correlated hypothesis only; morphology and compound boundary are unavailable.",
+                                "selected":False,
+                            })
             if syllable.coda in {"ㄱ","ㄲ","ㅋ","ㄳ","ㄺ","ㄷ","ㅅ","ㅆ","ㅈ","ㅉ","ㅊ","ㅌ","ㅂ","ㅍ","ㄿ","ㅄ"} and rendered[i].endswith("̚"):
                 next_is_sibilant = i+1<len(items) and items[i].boundary_after!="word" and items[i+1].onset in {"ㅅ","ㅆ"}
                 resyllabified_ㅄ = syllable.coda=="ㅄ" and i+1<len(items) and items[i].boundary_after!="word" and items[i+1].onset=="ㅇ" and rendered[i+1].startswith("s")

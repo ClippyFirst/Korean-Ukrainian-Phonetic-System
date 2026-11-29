@@ -819,3 +819,14 @@ test('benchmark coda-stop unreleased-mark omission before sibilants is a notatio
   assert.equal(candidate.selected,false);
  }
 });
+
+
+test('post-sonorant compound tensing is present as unselected context-conditioned candidates',()=>{
+ const cases=[['걸작','source-scoped-compound-tensification-candidate-only'],['산과','source-scoped-compound-tensification-candidate-only'],['맞춤법','source-scoped-compound-tensification-candidate-only'],['결석','benchmark-correlated-post-sonorant-sibilant-tensing-hypothesis-only']];
+ for(const [word,status] of cases){
+  const result=extended(word);
+  const candidate=result.layers.narrow.variants.find(item=>item.evidence_status===status);
+  assert.ok(candidate,word);
+  assert.equal(candidate.selected,false);
+ }
+});

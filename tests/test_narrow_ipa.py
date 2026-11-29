@@ -622,3 +622,15 @@ def test_benchmark_coda_stop_unreleased_mark_omission_is_notation_only():
         assert "̚" not in candidate["ipa"]
         assert "s͈" in candidate["ipa"]
         assert candidate["selected"] is False
+
+
+def test_post_sonorant_compound_tensing_candidates_are_unselected():
+    for word, status in (
+        ("걸작", "source-scoped-compound-tensification-candidate-only"),
+        ("산과", "source-scoped-compound-tensification-candidate-only"),
+        ("맞춤법", "source-scoped-compound-tensification-candidate-only"),
+        ("결석", "benchmark-correlated-post-sonorant-sibilant-tensing-hypothesis-only"),
+    ):
+        result = _ipa(word, "narrow")
+        candidate = next(item for item in result["variants"] if item["evidence_status"] == status)
+        assert candidate["selected"] is False

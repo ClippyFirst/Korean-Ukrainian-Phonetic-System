@@ -167,6 +167,14 @@ const EVIDENCE = {
   'narrow-coda-stop-release-before-sibilant-notation-candidate': {
     refs: ['https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/', 'https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
     status: 'benchmark-correlated-coda-stop-release-notation-candidate-only'
+  },
+  'narrow-post-sonorant-compound-tensing-candidate': {
+    refs: ['https://doi.org/10.1177/00238309221095479', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9975896/', 'https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001754659'],
+    status: 'source-scoped-compound-tensification-candidate-only'
+  },
+  'narrow-post-sonorant-sibilant-tensing-hypothesis': {
+    refs: ['https://doi.org/10.1177/00238309221095479', 'https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/'],
+    status: 'benchmark-correlated-post-sonorant-sibilant-tensing-hypothesis-only'
   }
 };
 
@@ -833,6 +841,35 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           evidence: 'narrow-kasp-benchmark-kç-notation',
           environment: 'benchmark IPA [kç] notation for /kʰ/ before /j/; retained yod candidate' });
       }
+      // Compound tensification after a sonorant coda is variable and depends
+      // on morphological/prosodic boundary strength. Keep it in the Narrow
+      // set as an unselected candidate; orthographic adjacency is not proof
+      // that a compound boundary is present.
+      if (!boundarySincePrevious && ['ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousParsed?.coda)) {
+        const onset = currentSourceParsed?.onset;
+        const compoundTensing = {
+          'ㄱ': [['ɡ','k͈']],
+          'ㄷ': [['d','t͈']],
+          'ㅂ': [['b','p͈']],
+          'ㅈ': [['dʑ','tɕ͈'],['d͡ʑ','t͡ɕ͈']]
+        };
+        for (const [from,to] of compoundTensing[onset] ?? []) {
+          if (derived.ipa.startsWith(from)) {
+            narrowVariantSites.push({ ipaStart, sourceSpan: span, from, to,
+              evidence: 'narrow-post-sonorant-compound-tensing-candidate',
+              environment: `same-word sonorant coda ${previousParsed.coda} + lenis onset ${onset}; possible compound boundary, morphology unavailable` });
+          }
+        }
+        if (onset === 'ㅅ') {
+          for (const [from,to] of [['sʰ','s͈'],['ɕʰ','ɕ͈']]) {
+            if (derived.ipa.startsWith(from)) {
+              narrowVariantSites.push({ ipaStart, sourceSpan: span, from, to,
+                evidence: 'narrow-post-sonorant-sibilant-tensing-hypothesis',
+                environment: `same-word sonorant coda ${previousParsed.coda} + lenis sibilant ㅅ; benchmark-correlated, compound boundary unknown` });
+            }
+          }
+        }
+      }
       if (['ㅟ','ㅡ'].includes(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㄴ' && derived.ipa.startsWith('n')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'n', to: 'ɲ',
@@ -1121,7 +1158,11 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
                  ? 'The appendix describes [cç], while the benchmark reference uses [kç] in this environment. Keep [kç] as a distinct benchmark-correlated IPA notation candidate, not as a claim that [kç] and [cç] are identical.'
                  : site.evidence === 'narrow-sibilant-rounded-vowel-palatalization-candidate'
                    ? 'Wiktionary Appendix:Korean pronunciation (note 7) describes /s,s͈/ as [ʃʰ,ʃ͈] before /y,ɥ/. [ʃ͈] is explicitly marginal; retain as unselected candidate.'
-           : site.evidence === 'narrow-coda-lateral-before-affricate-palatalization-hypothesis'
+            : site.evidence === 'narrow-post-sonorant-compound-tensing-candidate'
+              ? 'Jeon (2023) finds variable lenis-onset tensification in Seoul Korean noun–noun compounds, conditioned by boundary strength, etymology, W2 length/onset, frequency and plausibility. Hangul adjacency alone does not identify a compound boundary; keep unselected.'
+              : site.evidence === 'narrow-post-sonorant-sibilant-tensing-hypothesis'
+                ? 'Benchmark residuals show /sʰ,ɕʰ/→[s͈,ɕ͈] after sonorant codas. The compound-tensification study is not direct token-level evidence for every sibilant context; retain as a benchmark-correlated unselected hypothesis.'
+                : site.evidence === 'narrow-coda-lateral-before-affricate-palatalization-hypothesis'
              ? 'Repeated SIGMORPHON/UGTPHON reference tokens show coda ㄹ before ㅈ/ㅉ/ㅊ transcribed [ʎ]. The Wiktionary appendix only describes [ɭ]→[ʎ] before /i,j/, not before affricates; retain this as a benchmark-correlated, unselected coarticulation hypothesis, not an established rule.'
            : site.evidence === 'narrow-coda-stop-release-before-sibilant-notation-candidate'
              ? 'Benchmark references sometimes omit the unreleased diacritic on coda stops before ㅅ/ㅆ, including resyllabified ㅄ. The Korean appendix describes coda stops as unreleased when not followed by a vowel; this candidate changes transcription notation only and does not claim actual release.'
