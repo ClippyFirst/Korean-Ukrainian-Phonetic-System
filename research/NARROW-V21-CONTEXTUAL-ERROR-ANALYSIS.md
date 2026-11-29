@@ -55,7 +55,7 @@ Chung (2007), Chapter 2 §4, pp. 27–31, explicitly describes /s, s', n, l, r/ 
 
 ### v27 Narrow Exact — verified set-valued score
 
-The v27 paired artifact [run 46273732586](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732586), artifact `15315326982`, uses the schema-1.3 set-valued contract. The primary Narrow form, all emitted evidence-tagged Narrow variants, and compatible non-overlapping within-eojeol compositions are scored together as the one Narrow Exact output set. Narrow CER is the minimum edit distance over the same set.
+The v27 paired artifact [run 46274168970](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168970), artifact `15315815455`, uses the schema-1.3 set-valued contract. The primary Narrow form, all emitted evidence-tagged Narrow variants, and compatible non-overlapping within-eojeol compositions are scored together as the one Narrow Exact output set. Narrow CER is the minimum edit distance over the same set.
 
 | Dataset | Scored | Narrow Exact | Narrow CER |
 |---|---:|---:|---:|
@@ -68,7 +68,7 @@ The v27 changes expand the engine-declared set, but the primary metric is alread
 
 ## Diacritic-preserving Narrow Exact vowel mismatch review — 2026-11-29
 
-The current set-valued Narrow Exact artifact (run 46273732586, artifact 15315326982) reports 7.5870% UGTPHON Exact / 19.2958% CER and 7.1142% SIGMORPHON Exact / 20.7400% CER. The dominant symbol-level mismatch families include `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝` and `e/e̞`. These are not automatically productive orthography-conditioned allophones.
+The current set-valued Narrow Exact artifact (run 46274168970, artifact 15315815455) reports 7.5870% UGTPHON Exact / 19.2958% CER and 7.1142% SIGMORPHON Exact / 20.7400% CER. The dominant symbol-level mismatch families include `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝` and `e/e̞`. These are not automatically productive orthography-conditioned allophones.
 
 New source review added S062–S065 and evidence E032–E035:
 
