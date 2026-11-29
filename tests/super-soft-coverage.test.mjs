@@ -269,6 +269,8 @@ test('Soft preserves the strict engine output for exact source-backed passage co
   for(const source of controls){
     const strict=engine.convert(source,STRICT);
     const soft=engine.convert(source,SOFT);
+    assert.equal(soft.ipa_profile,'browser-soft-strict-first-fallback-v1');
+    assert.equal(soft.ipa_profile_level,'strict-first-soft-fallback');
     assert.equal(soft.ipa,strict.ipa,source+': Soft must not replace exact/source-backed IPA');
     assert.equal(soft.surfaceHangul,strict.surfaceHangul,source+': Soft must preserve the sourced surface form');
     assert.equal(soft.ukrainian||soft.candidate_ukrainian||'',strict.ukrainian||strict.candidate_ukrainian||'',source+': Soft must not change the IPA-derived target for a sourced control');
