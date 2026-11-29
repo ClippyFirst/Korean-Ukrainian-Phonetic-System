@@ -2,7 +2,7 @@
 
 **Branch:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`  
 **Runtime code benchmarked:** `b9ffb55f017f5447703a3e0351670da5840ebc6a`  
-**Latest docs/test head:** `d30b1e1a0e13c4d6a24aeb91807b30593117fde7`  
+**Latest docs/test head:** `3b41b6c26a387069040d459684f440c9e8d691ac`  
 **PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open, stacked on #517. No merge, release or deployment.
 
 ### Task ledger
