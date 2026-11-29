@@ -44,6 +44,7 @@ export function summarize(report) {
     variant_set_exact_rescues: report.variant_set_exact_rescues ?? 0,
     exact_scoring_contract: report.exact_scoring_contract ?? 'single-primary-output-v1',
     cer_scoring_contract: report.cer_scoring_contract ?? 'single-primary-output-v1',
+    ipa_normalization_contract: report.ipa_normalization_contract ?? 'legacy-ipa-normalization-v1',
     unresolved_tokens: report.unresolved_tokens,
     partial_tokens: report.partial_tokens,
     heuristic_tokens: report.heuristic_tokens,
@@ -86,7 +87,10 @@ export function scoreLayer(rows, engine, layer, datasetName) {
     ...report,
     ipa_profile: profileProbe.ipa_profile ?? null,
     ipa_profile_version: Number.isInteger(profileProbe.ipa_profile_version) ? profileProbe.ipa_profile_version : null,
-    ipa_profile_level: layer
+    ipa_profile_level: layer,
+    ipa_normalization_contract: layer === 'narrow'
+      ? 'narrow-preserve-diacritics-syllable-boundaries-v1'
+      : 'legacy-ipa-normalization-v1'
   };
 }
 
@@ -584,6 +588,8 @@ function main() {
       schema_version: 3,
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
       narrow_exact_scoring_contract: 'set-valued-narrow-exact-v1',
+      narrow_cer_scoring_contract: 'set-valued-narrow-cer-v1',
+      narrow_normalization_contract: 'narrow-preserve-diacritics-syllable-boundaries-v1',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
       code_scope: 'Kozak Kim repository only; no second Korean engine',
