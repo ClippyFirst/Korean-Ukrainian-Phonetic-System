@@ -44,3 +44,6 @@ The remaining 23 words are not promoted from WikiPron alone: `건축학`, `경�
 The 39-word list is a small Wiktionary-derived extract and is attributed under CC BY-SA 3.0. The repository does not vendor the WikiPron TSV or redistribute the IPA rows. The WikiPron code and pinned source snapshot are cited separately; source rights are recorded in `research/SOURCE-REGISTER.csv`.
 
 **Benchmark note:** the starting PR #518 branch baseline recorded 73/998 SIGMORPHON Narrow Exact matches (7.3146%) and 20.5628% CER. Post-change benchmark results are recorded in the PR workflow artifact and the master handoff; this audit itself does not alter the scoring contract.
+
+
+The pinned Korean pronunciation appendix (revision 80470052, notes 5–8 and 14) independently documents the source transcription conventions used for contextual /kʰ/, sibilant and lateral candidates. Its note 14 also cautions that Seoul vowel length is no longer realized by most speakers, except some older speakers. This supports keeping all length-derived variants unselected unless exact lexical or speaker evidence is available.
