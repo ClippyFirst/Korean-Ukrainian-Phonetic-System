@@ -62,9 +62,8 @@ export function normalizeIpa(value) {
  * Only orthographic separators and affricate tie bars are normalized away.
  */
 export function normalizeIpaNarrow(value) {
-  return [...String(value ?? '').normalize('NFD').replace(/g/gu, 'ɡ').replaceAll(TIE_BAR, '')]
-    .filter(char => !/\s/u.test(char) && char !== '.')
-    .join('')
+  return String(value ?? '').trim().normalize('NFD').replace(/g/gu, 'ɡ')
+    .replaceAll(TIE_BAR, '')
     .normalize('NFC');
 }
 
