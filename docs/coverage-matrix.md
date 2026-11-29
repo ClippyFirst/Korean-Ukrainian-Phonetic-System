@@ -1,22 +1,24 @@
-## Continuation — 2026-11-29 — current Strict/Soft and Narrow Exact acceptance
+## Continuation — 2026-11-29 — Strict/Soft and Narrow Exact v27
 
-**Branch:** feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead  
-**Current docs head at this checkpoint:** 2054ed414b82c9452976849993290059e2e775bc  
-**PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open, stacked on #517.
+**Branch:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`  
+**Open PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open, stacked on #517.  
+**Runtime code head benchmarked:** `b9ffb55f017f5447703a3e0351670da5840ebc6a`.  
+**Latest docs/test head at this checkpoint:** `93cb2e2b524733e1cb8f8132c02b843d9626a134`.
 
 | Acceptance item | Status | Evidence / remaining gate |
 |---|---|---|
-| Public morphology modes | DONE_VERIFIED | Exactly Strict and Soft in the research selector/API; Super-soft rejected. Two-mode contract regression RED→GREEN; Verify run [46267559091](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46267559091) passed Python, Browser regression/build and clean wheel installation. |
-| Strict semantics | DONE_VERIFIED implementation; benchmark PARTIAL | Only evidence-backed rules under exact phonological and lexical/morphological conditions; unresolved spans remain unresolved; UI reports rule_coverage. |
-| Soft semantics | PARTIAL pending full benchmark matrix | Strict-first; preserves Strict-resolved outputs; typed low-confidence nearest fallback only for Strict-unresolved spans; target 100% IPA output availability. Runner now asserts Soft source-scored outputs do not fall below Strict and output availability equals eligible count. |
-| Narrow Exact/CER scoring contract | DONE_VERIFIED implementation; benchmark TODO | Schema 1.3 layers.narrow.output_set (primary plus emitted evidence-tagged variants) is scored as one set. Exact accepts any member; CER uses minimum edit distance over the same set. Per-record ipa_output_set, normalized set and source labels are retained. Regression RED→GREEN; exact-code Verify [46267559091](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46267559091) passed. |
-| UGTPHON/SIGMORPHON Narrow Exact/CER | TODO / in progress | Historical v27 set-membership diagnostics: UGTPHON 2,447/2,702 (90.5625%); SIGMORPHON 705/998 (70.6413%). Fresh paired Standard/Extended report and current CER values must be inspected from run [46267558994](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46267558994); do not substitute historical single-primary CER. |
-| Independent Narrow gold | PARTIAL / evidence-limited | Neither corpus supplies independently adjudicated speaker-/dialect-/style-matched Narrow IPA gold. Requires audio-backed expert adjudication and provenance before normative accuracy claims. |
-| Super-soft | DEFERRED / retired | Not a mode, not a benchmark configuration and not an acceptance target. Historical three-mode records below are archival only. |
+| Public morphology modes | DONE_VERIFIED | Exactly Strict and Soft; Super-soft rejected by API and absent from UI. Exact-head System Verify [46273866265](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273866265) passed Python regression/data integrity, browser regression/build and clean wheel installation. |
+| Strict semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Evidence-backed rules execute only under exact conditions; unresolved spans remain unresolved; reports rule coverage. Multi-engine Strict/Soft benchmark [46273732553](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732553) was cancelled by PR concurrency; no full paired corpus matrix is claimed. |
+| Soft semantics | DONE_VERIFIED implementation; full corpus matrix PARTIAL | Strict-first, preserves Strict-resolved IPA, fills only unresolved spans with typed low-confidence fallback. Browser G2P [46273732652](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732652) passed, including exhaustive 11,172 modern Hangul syllable output coverage. UGTPHON/SIGMORPHON Strict-vs-Soft matrix still needs a completed multi-engine artifact. |
+| Narrow Exact/CER output-set contract | DONE_VERIFIED | Schema 1.3 `layers.narrow.output_set` contains primary IPA, all emitted evidence-tagged Narrow variants and compatible non-overlapping within-eojeol compositions. Exact accepts any member; CER is minimum edit distance over that same set. No separate alternative-coverage headline. Per-record raw/normalized output set and source provenance are retained. |
+| UGTPHON/SIGMORPHON Narrow Exact/CER v27 | DONE_VERIFIED benchmark | Exact-head set-valued run [46273732586](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46273732586), artifact `15315326982`: UGTPHON 205/2,702 = **7.5870% Exact**, **19.2958% CER**; SIGMORPHON 71/998 = **7.1142% Exact**, **20.7400% CER**. Diacritic-preserving Narrow normalizer; engine profile v27; zero engine errors, one unresolved per dataset. |
+| Independent layer-matched Narrow gold | BLOCKED / evidence-limited | UGTPHON/SIGMORPHON references are not independently adjudicated speaker-/dialect-/style-matched Narrow gold. Normative accuracy requires licensed audio and expert IPA adjudication. |
+| Vowel-quality allophones | BLOCKED / evidence-limited | Do not add blanket `a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, or `e/e̞` alternatives from corpus-label coincidence. Need source evidence that specifies phone, conditioning environment and scope, or matched audio review. |
+| Super-soft | DEFERRED / retired | Not a public mode, benchmark mode or acceptance target. Historical three-mode results below are archival only. |
 
-**Root-cause correction:** the supplemental open Korean runner still invoked the retired super-soft option and failed at K-SPAN with TypeError: morphologyMode must be strict or soft in run [46250523776](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46250523776). The runner now iterates the canonical BROWSER_MORPHOLOGY_MODES = (strict, soft) constant and enforces 100% Soft output availability plus preservation of Strict-scored outputs. Run [46267558994](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46267558994) is the first full multi-engine run containing that correction; it was still running at this checkpoint.
+**Important scoring correction:** earlier 90.5625% / 70.6413% set-membership and 72.2058% / 51.3026% single-form figures used a lossy normalizer that erased meaningful phonetic diacritics. They are invalid as current Narrow Exact and remain historical diagnostics only. Do not restore that normalization to improve the score.
 
-Historical three-mode matrices and results below are retained for provenance and must not be read as current behavior.
+The set-valued Exact/CER benchmark is complete for v27. The separate full multi-engine Strict/Soft matrix is not complete: run 46273732553 was cancelled by concurrency. No Soft corpus score is claimed from that run.
 
 ---
 
