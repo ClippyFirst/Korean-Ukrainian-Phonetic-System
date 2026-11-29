@@ -1,19 +1,19 @@
 ## Continuation audit — 2026-11-29 — Strict/Soft and Narrow v27 Exact
 
 **Branch:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`  
-**Runtime code benchmarked:** `b9ffb55f017f5447703a3e0351670da5840ebc6a`  
-**Latest docs/test head:** `3b41b6c26a387069040d459684f440c9e8d691ac`  
+**Runtime code benchmarked:** `ed184dadffc44da6623bc07b2d5a7898bdcbc36c`  
+**Latest docs/test head:** `9255b15439af4fd505f60ad8ce8a9fb24ac913b0`  
 **PR:** [#518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open, stacked on #517. No merge, release or deployment.
 
 ### Task ledger
 
 | Task | Status | Evidence / acceptance |
 |---|---|---|
-| Exactly two public morphology modes | DONE_VERIFIED | Strict and Soft only; Super-soft rejected. System Verify [46274168978](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168978) passed Python regression/data integrity, Browser regression/build and clean wheel installation. |
-| Strict-first Soft fallback | DONE_VERIFIED implementation; full paired corpus benchmark PARTIAL | Browser G2P [46274168979](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168979) passed; exhaustive 11,172 modern Hangul syllable coverage test passed. The full UGTPHON/SIGMORPHON Strict/Soft matrix is not yet verified; multi-engine run [46274169150](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274169150) was cancelled. |
+| Exactly two public morphology modes | DONE_VERIFIED | Strict and Soft only; Super-soft rejected. System Verify [46274827794](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827794) passed Python regression/data integrity, Browser regression/build and clean wheel installation. |
+| Strict-first Soft fallback | DONE_VERIFIED implementation; full paired corpus benchmark PARTIAL | Browser G2P [46274827776](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827776) passed; exhaustive 11,172 modern Hangul syllable coverage test passed. The full UGTPHON/SIGMORPHON Strict/Soft matrix is not yet verified; multi-engine run [46274827760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827760) was cancelled. |
 | Narrow Exact/CER output-set scorer | DONE_VERIFIED | Schema 1.3 scores primary Narrow IPA, evidence-tagged variants and compatible non-overlapping within-eojeol compositions as one set. Exact matches any member; CER is minimum distance over that set. The reference never selects or rewrites runtime output. |
 | v27 paired Narrow Exact/CER | DONE_VERIFIED benchmark | Run [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827808), artifact `15315771923`: UGTPHON 206/2,702 (7.6240%) / CER 19.1652%; SIGMORPHON 71/998 (7.1142%) / CER 20.6253%. Profile `clippyfirst-korean-narrow-contextual-allophones-v27`; diacritic-preserving normalizer; zero engine errors. |
-| Exact-head system verification | DONE_VERIFIED | [46274168978](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274168978): Python regression/data integrity PASS; Browser regression/build PASS; clean wheel installation PASS; NIKL metadata-only inventory SKIPPED by policy. |
+| Exact-head system verification | DONE_VERIFIED | [46274827794](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827794): Python regression/data integrity PASS; Browser regression/build PASS; clean wheel installation PASS; NIKL metadata-only inventory SKIPPED by policy. |
 | Independent Narrow gold | BLOCKED | Requires licensed, matched audio and expert IPA adjudication with speaker, dialect, style and prosody. Current lexical corpus references are cross-layer diagnostics, not normative Narrow gold. |
 | Vowel-quality allophone promotion | BLOCKED / evidence-limited | No global diacritic substitutions. Exact phone and conditioning scope are not established by the available reviewed evidence. |
 | Super-soft | DEFERRED / retired | Not a mode or acceptance target. |
@@ -24,10 +24,10 @@ Narrow Exact now includes the full engine-declared output set; there is no separ
 
 ### Remaining work
 
-1. **PARTIAL:** complete a fresh full multi-engine Strict/Soft run. Previous run 46274169150 was cancelled by PR concurrency before jobs started; acceptance requires pinned UGTPHON/SIGMORPHON and the configured open tracks, stable denominators, 100% Soft IPA output availability, preservation of all Strict-resolved outputs and zero engine errors.
+1. **PARTIAL:** complete a fresh full multi-engine Strict/Soft run. Previous run 46274827760 was cancelled by PR concurrency before jobs started; acceptance requires pinned UGTPHON/SIGMORPHON and the configured open tracks, stable denominators, 100% Soft IPA output availability, preservation of all Strict-resolved outputs and zero engine errors.
 2. **BLOCKED:** independent layer-matched Narrow gold/audio adjudication.
 3. **BLOCKED:** primary-source or audio-backed resolution of vowel-quality/diacritic clusters. No blanket substitutions.
-4. **PARTIAL:** reconcile the final handoff and all current docs to these exact scores; preserve historical three-mode tables as explicitly archival.
+4. **DONE_VERIFIED:** update the master matrix, final audit, README, acceptance gates and handoff to the current set-valued scores and source-scoped palatalization interaction; preserve historical three-mode tables as explicitly archival.
 
 **Disposition:** software and set-valued benchmark are verified for this research increment; the Korean phonetic system remains a research prototype, not release-ready or independently research-certified.
 
