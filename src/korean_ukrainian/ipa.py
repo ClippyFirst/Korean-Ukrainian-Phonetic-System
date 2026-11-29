@@ -961,7 +961,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v26",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v27",
     }
     result={
         "level":level,
