@@ -1515,3 +1515,22 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - Visual review passed 10 page/viewport combinations; the service UI was checked at 1440, 1024, 768, 390 and 320 CSS px. Geometry assertions confirm pronunciation provenance is inside the IPA panel and target status is inside the Ukrainian panel.
 - NIKL metadata-only inventory was skipped per repository policy.
 - PR #492 remains open and unmerged pending explicit merge instruction. No Pages deployment/publication is claimed.
+
+
+## 2026-11-30 — Surface Phonemic IPA transducer continuation
+
+**Status: IN PROGRESS on `feat/surface-phonemic-transducer-design-2026-11-30`. Design approved; Tasks 1–2 verified; morphology/transducer/parity/benchmark mining remain.**
+
+- Starting `main`: `1f5784c5c026df94ebc6e8e116b9aff18b4bf149`.
+- Branch head at this handoff update: `b070ef3654186c601d0f2ffd9c3117818960940a`.
+- Approved design: `docs/superpowers/specs/2026-11-30-surface-phonemic-transducer-design.md`.
+- Implementation plan: `docs/superpowers/plans/2026-11-30-surface-phonemic-transducer.md`.
+- Cross-chat execution ledger: `docs/SURFACE-PHONEMIC-IPA-EXECUTION-LOG.md`.
+- **Task 1 DONE_VERIFIED (scorer/contract only):** versioned `korean-surface-phonemic-ipa-v1`, NFC-only exact scorer, explicit resolved/unresolved/excluded denominators and rejection of candidate sets. The original claimed Phonemic IPA Exact metric was not found by exact-term search; its historic source remains unverified. The Seoul Corpus JSON in-repo is an inventory, not a word-level gold corpus.
+- **Task 2 DONE_VERIFIED:** typed underlying IR added in `src/korean_ukrainian/phonemic_ir.py`, retaining source spans, word boundaries, complex coda components, silent ㅇ, ambiguous vowel alternatives and immutable segment records. Existing underlying layer contracts were not changed.
+- Exact-head verification at `b3b137ef292a0b047aef02ceb94044edddbe2c86`: Python regression/data integrity SUCCESS and browser regression/build SUCCESS — workflow [46421761765](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46421761765). Master table/research artifact workflow [46421761888](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46421761888) SUCCESS. NIKL metadata-only inventory was skipped by policy.
+- Existing NIKL rule engine and morphology infrastructure should be reused. Current optional morphology adapters are in `research_morphology.py`; two-analyzer consensus currently emits low-confidence diagnostic-only candidate licenses, not adjudicated normative morphology.
+- A stale `tests/extended-ipa-ui.test.mjs` contract was removed after confirming the expected UI controls and renderer no longer exist in the current app; see the persistent log for the ruling.
+- Local checkout/test execution is blocked by runner DNS resolving `github.com`; remote exact-head CI is available and has been used. Do not claim local pytest/npm execution.
+- Open PRs #518/#520/#521 and all other existing PRs were left untouched; no merge or release was performed.
+- Next task: build an evidence-gated adapter over existing morphology results, preserving analyzer disagreement and diagnostic-only status; then implement the typed surface transducer on top of the existing NIKL rule engine.
