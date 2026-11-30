@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Audit the 39 SIGMORPHON Korean ɘː rows against the pinned WikiPron source.
+"""Audit SIGMORPHON Korean length-mark lineage and the 39 optional ɘ(ː) rows.
 
 This is a provenance diagnostic, not a scoring normalizer or an engine rule.
-It checks that the test-set phones match WikiPron's Korean narrow TSV exactly.
-The 39-word list is Wiktionary-derived and attributed under CC BY-SA 3.0.
+It checks all 183 length-marked test rows against pinned WikiPron, then checks
+optional Wiktionary ɘ(ː) notation for the independently reviewed 39-word subset.
+The source-derived word list is attributed under CC BY-SA 3.0.
 """
 from __future__ import annotations
 
@@ -52,6 +53,7 @@ def audit(
     *,
     expected_words: Iterable[str] = EXPECTED_WORDS,
     expected_sig_rows: int | None = 1000,
+    expected_length_rows: int | None = 183,
 ) -> dict:
     sig = _read_tsv(sigmorphon_path, reject_duplicate_words=True)
     wiki = _read_tsv(wikipron_path, reject_duplicate_words=False)
@@ -60,6 +62,26 @@ def audit(
         raise ValueError("expected word set must not be empty")
     if expected_sig_rows is not None and len(sig) != expected_sig_rows:
         raise ValueError(f"SIGMORPHON row-count drift: expected {expected_sig_rows}, found {len(sig)}")
+
+    length_rows = {
+        word: phones[0]
+        for word, phones in sig.items()
+        if any("ː" in value for value in phones)
+    }
+    if expected_length_rows is not None and len(length_rows) != expected_length_rows:
+        raise ValueError(
+            f"SIGMORPHON length-row count drift: expected {expected_length_rows}, "
+            f"found {len(length_rows)}"
+        )
+    unmatched_length_words = sorted(
+        word for word, phones in length_rows.items()
+        if phones not in wiki.get(word, [])
+    )
+    if unmatched_length_words:
+        raise ValueError(
+            "SIGMORPHON length-marked rows missing exact pinned WikiPron matches: "
+            + ", ".join(unmatched_length_words)
+        )
 
     observed = {word for word, phones in sig.items() if any("ɘː" in value for value in phones)}
     if observed != expected:
@@ -91,6 +113,16 @@ def audit(
         "wikipron_rows": sum(len(values) for values in wiki.values()),
         "expected_optional_length_rows": len(expected),
         "matched_wikipron_rows": len(expected),
+        "wikipron_length_lineage": {
+            "sigmorphon_length_marked_rows": len(length_rows),
+            "exact_wikipron_matches": len(length_rows) - len(unmatched_length_words),
+            "unmatched_words": unmatched_length_words,
+            "interpretation": (
+                "All length-bearing SIGMORPHON IPA strings are reproduced in the pinned WikiPron TSV. "
+                "This establishes source lineage only; it does not prove that every length mark is "
+                "obligatory or that every corresponding Wiktionary entry used optional parentheses."
+            ),
+        },
         "words": sorted(expected),
         "parenthesis_policy": PARENTHESIS_POLICY,
         "interpretation": (
@@ -112,6 +144,12 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Verified {report['matched_wikipron_rows']}/{report['expected_optional_length_rows']} SIGMORPHON ɘː rows against pinned WikiPron.")
+    print(
+        "Verified "
+        f"{report['wikipron_length_lineage']['exact_wikipron_matches']}/"
+        f"{report['wikipron_length_lineage']['sigmorphon_length_marked_rows']} "
+        "length-marked SIGMORPHON rows against pinned WikiPron."
+    )
     return 0
 
 
