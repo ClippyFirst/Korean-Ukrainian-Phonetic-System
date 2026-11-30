@@ -1055,6 +1055,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             "EV-WIKIPRON-OPTIONAL-LENGTH-39",
         ]
         target_words=[]
+        long_quality_bases=list(quality_bases)
         for source_index,source_syllable in enumerate(source_items):
             if source_index and source_items[source_index-1].boundary_after!="word":
                 continue
@@ -1067,7 +1068,6 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 target_words.append((source_index,word_number,exact_lexeme))
         for candidate_index,candidate_ipa in enumerate(quality_bases):
             words=candidate_ipa.split(" ")
-            changed=False
             for syllable_index,word_number,exact_lexeme in target_words:
                 if word_number>=len(words):
                     continue
@@ -1087,7 +1087,6 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     first_syllable.insert(after,"ː")
                 syllables[0]="".join(first_syllable)
                 words[word_number]=".".join(syllables)
-                changed=True
                 long_candidate=" ".join(words)
                 if long_candidate in seen_quality_variants:
                     continue
@@ -1112,9 +1111,8 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "selected":False,
                 })
                 long_quality_bases.append(long_candidate)
-        # Build lexically length-licensed [ɘː] candidates before quality marks,
-        # so the long-vowel and the other segmental/vowel features can compose.
-        long_quality_bases=list(quality_bases)
+        # Build separately lexically length-licensed [ɘː] candidates before
+        # quality marks, so these can compose with the reference conventions.
         for candidate_ipa in quality_bases:
             if "ʌː" not in candidate_ipa:
                 continue
