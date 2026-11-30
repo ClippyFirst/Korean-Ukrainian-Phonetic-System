@@ -183,3 +183,43 @@ def test_frozen_holdout_scoring_requires_timezone_aware_freeze_timestamp():
             manifest=manifest,
             actual_component_hashes=hashes,
         )
+
+
+def test_error_mining_attaches_source_position_grapheme_and_word_length_context():
+    rows = [
+        _row("fortition-error", "국밥", "kuk.pap"),
+        _row("nasal-control", "국민", "kuŋ.min"),
+    ]
+    evaluated = evaluate_surface_phonemic_rows(rows)
+    error = next(row for row in evaluated["rows"] if row["id"] == "fortition-error")
+
+    assert error["phoneme_edits"][0]["prediction_position"] == 3
+    context = error["phoneme_error_contexts"][0]
+    assert context["phoneme_position"] == 3
+    assert context["source_grapheme"] == "밥"
+    assert context["source_span"] == [1, 2]
+    assert context["segment_role"] == "onset"
+    assert context["source_jamo"] == "ㅂ"
+    assert context["word_length_syllables"] == 2
+    assert context["morphology_status"] == "not_provided"
+    assert context["phoneme_before"] == "k"
+    assert context["phoneme_after"] == "a"
+
+
+def test_error_mining_groups_errors_by_phoneme_position_source_and_morphology_context():
+    rows = [
+        _row("fortition-error", "국밥", "kuk.pap"),
+        _row("nasal-control", "국민", "kuŋ.min"),
+    ]
+    evaluated = evaluate_surface_phonemic_rows(rows)
+    mining = mine_error_clusters(evaluated["rows"])
+
+    assert mining["context_clusters"]
+    cluster = next(
+        item for item in mining["context_clusters"]
+        if item["segment_role"] == "onset" and item["source_grapheme"] == "밥"
+    )
+    assert cluster["word_length_syllables"] == 2
+    assert cluster["morphology_status"] == "not_provided"
+    assert cluster["count"] == 1
+    assert mining["contrast_pairs"][0]["feature_dimensions"]
