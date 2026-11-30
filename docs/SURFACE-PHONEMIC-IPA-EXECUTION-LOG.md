@@ -105,3 +105,6 @@ At the start of every future chat/session:
 - Mirrored the component-level provenance fields in `src/app/phonemic_ipa.js`: resyllabified onsets identify the moved second coda component; residual codas identify the retained first component. The browser keeps the same source cluster and original Hangul span as Python.
 - The existing shared typed-segment parity test now exercises the browser adapter against the updated fixture, so this is not a Python-only metadata enhancement.
 - Implementation commit: `e22b2e905e19cc7867cd20347b43752c848ec9cf`. Exact-head Verify [46445469592](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46445469592) and master artifact workflow [46445469493](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46445469493) were queued at the time of recording; browser/Python parity is pending their completion.
+
+
+- Browser review correction: do not assign a source-component identity to a merely neutralized complex coda. Only the residual component of a liaison split has an unambiguous first-component mapping; an unresyllabified coda may have undergone neutralization and must not be mislabeled as the first written component. Tightened the JS condition accordingly. Fix commit: `9ebeed0e0ac720e6e6a0b7a5956ba0e30bf8feee`.
