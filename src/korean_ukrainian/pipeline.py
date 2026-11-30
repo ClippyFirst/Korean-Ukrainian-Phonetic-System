@@ -326,11 +326,12 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             if ipa in seen_variants:
                 continue
             seen_variants.add(ipa)
-            base_variant = next(
-                (variant for variant in variants
+            base_variant_index = next(
+                (index for index, variant in enumerate(variants, start=1)
                  if isinstance(variant, dict) and variant.get("ipa") == candidate),
                 None,
             )
+            base_variant = variants[base_variant_index - 1] if base_variant_index is not None else None
             base_refs = list(base_variant.get("evidence_refs", [])) if base_variant else []
             base_statuses = []
             base_conditioning = []
@@ -359,6 +360,8 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                     base_ids.extend(existing_ids)
                 if base_variant.get("id"):
                     base_ids.append(base_variant["id"])
+                elif base_variant_index is not None:
+                    base_ids.append(f"narrow-variant-{base_variant_index}")
                 for field, target in (
                     ("syllable_indices", base_syllable_indices),
                     ("vowels", base_vowels),
