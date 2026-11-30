@@ -270,7 +270,6 @@ export function genericVowelVariants(text,units,originalUnits,ipa,output,status,
       });
       const sections=[...new Set(changed.map(site=>site.section))].join('/');
       const researchMerger=changed.some(site=>site.section==='research /ɛ–e/ merger');
-      const researchMerger=changed.some(site=>site.section==='research /ɛ–e/ merger');
       const benchmarkReference=changed.some(site=>site.section==='UGTPHON reference IPA convention');
       const note=researchMerger
         ?'Research-only optional [ɛ]~[e] realization of ㅐ; group-level Korean mid-front-vowel merger/weak-distinction evidence (Lee & Cho 2021; Eychenne & Jang 2015; Lee 2023, SRC-LEE-2023-SEOUL-MID-FRONT-VOWEL-POSITION). Lee (2023) finds the merger incomplete and position-sensitive. Speaker-specific quality is unknown; canonical broad output is unchanged.'
