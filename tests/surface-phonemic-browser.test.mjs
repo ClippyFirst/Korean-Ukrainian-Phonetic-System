@@ -18,6 +18,7 @@ test('browser surface phonemic adapter matches Python golden cases', () => {
     ['국밥', 'kuk.p͈ap'],
     ['놓아', 'no.a'],
     ['굳이', 'ku.tɕi'],
+    ['같이', 'ka.tɕʰi'],
     ['밭이', 'pa.tɕʰi'],
     ['땀받이', 't͈am.pa.tɕi'],
     ['벼훑이', 'pjʌ.huɾ.tɕʰi'],
