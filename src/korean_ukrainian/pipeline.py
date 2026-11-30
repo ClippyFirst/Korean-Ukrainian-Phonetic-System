@@ -252,121 +252,6 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None):
                 alt_result = _apply_lexical_length_to_narrow(alt_items, alt_result, lexicon=alt_lexicon, source_items=alt_items)
                 variants.append({"layer":"narrow","syllable_indices":list(range(i,j)),"ipa":render_syllable_sequence(items[i:j],alt_result["syllables"]),"evidence_status":"dictionary-attested-lexical-pronunciation-variant-only","evidence_refs":[entry.get("source_url","")] if entry.get("source_url") else [],"environment":entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.","uncertainty":"The dictionary supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.","selected":False})
         i = j
-    optional_profile = SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.get(source_text.strip())
-    if optional_profile:
-        vowel_bases = frozenset("aeiouʌɘɛøæɯɨɐɑɒɜɤɞɵʉyɪʊɚɝ")
-        candidate_sources = [str(ipa_result.get("ipa") or "")]
-        candidate_sources.extend(
-            variant.get("ipa", "") for variant in variants
-            if variant.get("layer") in (None, "narrow") and variant.get("ipa")
-        )
-        matched_bases, seen_candidate_sources = [], set()
-        for candidate_ipa in candidate_sources:
-            if not candidate_ipa or candidate_ipa in seen_candidate_sources:
-                continue
-            seen_candidate_sources.add(candidate_ipa)
-            chars = list(candidate_ipa)
-            first_syllable_end = next(
-                (index for index, char in enumerate(chars) if char == "." or char.isspace()),
-                len(chars),
-            )
-            vowel_index = next(
-                (index for index, char in enumerate(chars[:first_syllable_end]) if char in vowel_bases),
-                None,
-            )
-            if vowel_index is None:
-                continue
-            after = vowel_index + 1
-            while after < first_syllable_end and unicodedata.combining(chars[after]):
-                after += 1
-            if "".join(chars[vowel_index:after]) != optional_profile["vowel"]:
-                continue
-            if after < len(chars) and chars[after] == "ː":
-                continue
-            matched_bases.append(candidate_ipa)
-            if len(matched_bases) >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT:
-                break
-        for candidate_index, candidate_ipa in enumerate(matched_bases, start=1):
-            chars = list(candidate_ipa)
-            first_syllable_end = next(
-                (index for index, char in enumerate(chars) if char == "." or char.isspace()),
-                len(chars),
-            )
-            vowel_index = next(
-                (index for index, char in enumerate(chars[:first_syllable_end]) if char in vowel_bases),
-                None,
-            )
-            if vowel_index is None:
-                continue
-            after = vowel_index + 1
-            while after < first_syllable_end and unicodedata.combining(chars[after]):
-                after += 1
-            if "".join(chars[vowel_index:after]) != optional_profile["vowel"]:
-                continue
-            if after < len(chars) and chars[after] == "ː":
-                continue
-            ipa = "".join(chars[:after] + ["ː"] + chars[after:])
-            exact_conditioning = {
-                "exact_lexeme": source_text.strip(),
-                "first_syllable": True,
-                "vowel": optional_profile["vowel"],
-                "notation": f"optional-{optional_profile['vowel']}(ː)",
-                "wiktionary_revision": optional_profile["wiktionary_revision"],
-                "reference_corpus": "SIGMORPHON-2021/WikiPron-pinned-2021",
-                "selection": "unselected",
-            }
-            base_meta = collect_base_provenance(candidate_ipa)
-            optional_environment = (
-                f"Exact 11-word SIGMORPHON/WikiPron subset; Wiktionary headword "
-                f"{source_text.strip()} (oldid={optional_profile['wiktionary_revision']}) "
-                f"marks first-syllable [{optional_profile['vowel']}(ː)] length as optional. "
-                "The pinned WikiPron narrow form retains the long realization."
-            )
-            optional_uncertainty = (
-                "Reference-serialization candidate only, not obligatory contemporary Seoul "
-                "vowel length. The Wiktionary, WikiPron and SIGMORPHON records share a "
-                "reference lineage; no speaker-matched audio or independent Narrow IPA "
-                "adjudication is available. Keep unselected and do not generalize to unlisted words."
-            )
-            optional_refs = [
-                "SRC-SIGMORPHON-2021-KO",
-                "SRC-WIKIPRON-KOR-NARROW-2021",
-                "SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX",
-                "SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11",
-                "EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11",
-            ]
-            optional_candidate = {
-                "id": f"narrow-wiktionary-optional-first-syllable-length-{candidate_index}",
-                "layer": "narrow",
-                "syllable_indices": sorted(set(base_meta["syllable_indices"] + [0])),
-                "ipa": ipa,
-                "evidence_status": "reference-transcription-convention-candidate-only",
-                "evidence_refs": list(dict.fromkeys(base_meta["refs"] + optional_refs)),
-                "environment": "; ".join(base_meta["environments"] + [optional_environment]),
-                "uncertainty": " ".join(base_meta["uncertainties"] + [optional_uncertainty]),
-                "note": "; ".join(base_meta["notes"] + [optional_environment]),
-                "vowels": list(dict.fromkeys(
-                    base_meta["vowels"] + [f"optional first-syllable [{optional_profile['vowel']}(ː)] notation"]
-                )),
-                "source_span": {"start": 0, "end": len(source_text.strip())},
-                "source_conditioning": exact_conditioning,
-                "component_source_conditioning": list({
-                    json.dumps(item, sort_keys=True, ensure_ascii=False): item
-                    for item in base_meta["conditioning"] + [exact_conditioning]
-                }.values()),
-                "component_evidence_statuses": list(dict.fromkeys(
-                    base_meta["statuses"] + ["reference-transcription-convention-candidate-only"]
-                )),
-                "composed_from_variant_ids": base_meta["ids"],
-                "selected": False,
-            }
-            if ipa in seen_variants:
-                existing = next((variant for variant in variants if variant.get("ipa") == ipa), None)
-                if existing:
-                    merge_variant_provenance(existing, optional_candidate)
-                continue
-            seen_variants.add(ipa)
-            variants.append(optional_candidate)
     ipa_result["variants"] = variants
     return ipa_result
 
@@ -657,6 +542,57 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
         "No speaker-matched audio or independent Narrow IPA adjudication is available; keep unselected."
     )
 
+    # Preserve the same all-occurrences [ɘː] convention as Browser Narrow,
+    # and do so before vowel-quality variants so the two can compose.
+    long_quality_environment = (
+        "Optional [ɘː] notation candidate for lexically long /ʌː/, observed in Korean reference IPA. "
+        "It is included only when the source IPA already carries dictionary-attested length."
+    )
+    long_quality_uncertainty = (
+        "Reference-transcription candidate only; IPA-Dict and SIGMORPHON share Wiktionary lineage. "
+        "No speaker-matched audio or independent Narrow IPA adjudication is available; do not select [ɘː] as a universal realization."
+    )
+    for candidate_index, candidate in enumerate(bases, start=1):
+        chars = list(candidate)
+        sites = [
+            index for index in range(len(chars) - 1)
+            if chars[index] == "ʌ" and chars[index + 1] == "ː"
+        ]
+        if not sites:
+            continue
+        rendered = list(chars)
+        for index in sites:
+            rendered[index] = "ɘ"
+        ipa = "".join(rendered)
+        base_meta = collect_base_provenance(candidate)
+        long_candidate = {
+            "id": f"narrow-reference-long-schwa-quality-{candidate_index}",
+            "layer": "narrow",
+            "syllable_indices": sorted(set(base_meta["syllable_indices"] + list(range(len(items))))),
+            "ipa": ipa,
+            "evidence_status": "reference-transcription-convention-candidate-only",
+            "evidence_refs": list(dict.fromkeys(base_meta["refs"] + list(REFERENCE_QUALITY_EVIDENCE_REFS))),
+            "component_evidence_statuses": list(dict.fromkeys(
+                base_meta["statuses"] + ["reference-transcription-convention-candidate-only"]
+            )),
+            "component_source_conditioning": base_meta["conditioning"],
+            "composed_from_variant_ids": base_meta["ids"],
+            "environment": "; ".join(base_meta["environments"] + [long_quality_environment]),
+            "uncertainty": " ".join(base_meta["uncertainties"] + [long_quality_uncertainty]),
+            "note": "; ".join(base_meta["notes"] + [long_quality_environment]),
+            "vowels": list(dict.fromkeys(base_meta["vowels"] + ["optional [ɘː] transcription convention"])),
+            "source_span": {"start": 0, "end": len(source_text.strip())},
+            "selected": False,
+        }
+        if ipa in seen_variants:
+            existing = next((variant for variant in variants if variant.get("ipa") == ipa), None)
+            if existing:
+                merge_variant_provenance(existing, long_candidate)
+            continue
+        seen_variants.add(ipa)
+        variants.append(long_candidate)
+        quality_bases.append(ipa)
+
     # Match Browser Narrow: a, ʌ, e and ø quality marks are coherent/fixed;
     # only o and ɛ are per-occurrence optional. Bound optional combinations
     # to avoid an exponential cross-product on long eojeol inputs.
@@ -766,6 +702,121 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 },
                 "selected": False,
             })
+    optional_profile = SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.get(source_text.strip())
+    if optional_profile:
+        vowel_bases = frozenset("aeiouʌɘɛøæɯɨɐɑɒɜɤɞɵʉyɪʊɚɝ")
+        candidate_sources = [str(ipa_result.get("ipa") or "")]
+        candidate_sources.extend(
+            variant.get("ipa", "") for variant in variants
+            if variant.get("layer") in (None, "narrow") and variant.get("ipa")
+        )
+        matched_bases, seen_candidate_sources = [], set()
+        for candidate_ipa in candidate_sources:
+            if not candidate_ipa or candidate_ipa in seen_candidate_sources:
+                continue
+            seen_candidate_sources.add(candidate_ipa)
+            chars = list(candidate_ipa)
+            first_syllable_end = next(
+                (index for index, char in enumerate(chars) if char == "." or char.isspace()),
+                len(chars),
+            )
+            vowel_index = next(
+                (index for index, char in enumerate(chars[:first_syllable_end]) if char in vowel_bases),
+                None,
+            )
+            if vowel_index is None:
+                continue
+            after = vowel_index + 1
+            while after < first_syllable_end and unicodedata.combining(chars[after]):
+                after += 1
+            if "".join(chars[vowel_index:after]) != optional_profile["vowel"]:
+                continue
+            if after < len(chars) and chars[after] == "ː":
+                continue
+            matched_bases.append(candidate_ipa)
+            if len(matched_bases) >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT:
+                break
+        for candidate_index, candidate_ipa in enumerate(matched_bases, start=1):
+            chars = list(candidate_ipa)
+            first_syllable_end = next(
+                (index for index, char in enumerate(chars) if char == "." or char.isspace()),
+                len(chars),
+            )
+            vowel_index = next(
+                (index for index, char in enumerate(chars[:first_syllable_end]) if char in vowel_bases),
+                None,
+            )
+            if vowel_index is None:
+                continue
+            after = vowel_index + 1
+            while after < first_syllable_end and unicodedata.combining(chars[after]):
+                after += 1
+            if "".join(chars[vowel_index:after]) != optional_profile["vowel"]:
+                continue
+            if after < len(chars) and chars[after] == "ː":
+                continue
+            ipa = "".join(chars[:after] + ["ː"] + chars[after:])
+            exact_conditioning = {
+                "exact_lexeme": source_text.strip(),
+                "first_syllable": True,
+                "vowel": optional_profile["vowel"],
+                "notation": f"optional-{optional_profile['vowel']}(ː)",
+                "wiktionary_revision": optional_profile["wiktionary_revision"],
+                "reference_corpus": "SIGMORPHON-2021/WikiPron-pinned-2021",
+                "selection": "unselected",
+            }
+            base_meta = collect_base_provenance(candidate_ipa)
+            optional_environment = (
+                f"Exact 11-word SIGMORPHON/WikiPron subset; Wiktionary headword "
+                f"{source_text.strip()} (oldid={optional_profile['wiktionary_revision']}) "
+                f"marks first-syllable [{optional_profile['vowel']}(ː)] length as optional. "
+                "The pinned WikiPron narrow form retains the long realization."
+            )
+            optional_uncertainty = (
+                "Reference-serialization candidate only, not obligatory contemporary Seoul "
+                "vowel length. The Wiktionary, WikiPron and SIGMORPHON records share a "
+                "reference lineage; no speaker-matched audio or independent Narrow IPA "
+                "adjudication is available. Keep unselected and do not generalize to unlisted words."
+            )
+            optional_refs = [
+                "SRC-SIGMORPHON-2021-KO",
+                "SRC-WIKIPRON-KOR-NARROW-2021",
+                "SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX",
+                "SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11",
+                "EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11",
+            ]
+            optional_candidate = {
+                "id": f"narrow-wiktionary-optional-first-syllable-length-{candidate_index}",
+                "layer": "narrow",
+                "syllable_indices": sorted(set(base_meta["syllable_indices"] + [0])),
+                "ipa": ipa,
+                "evidence_status": "reference-transcription-convention-candidate-only",
+                "evidence_refs": list(dict.fromkeys(base_meta["refs"] + optional_refs)),
+                "environment": "; ".join(base_meta["environments"] + [optional_environment]),
+                "uncertainty": " ".join(base_meta["uncertainties"] + [optional_uncertainty]),
+                "note": "; ".join(base_meta["notes"] + [optional_environment]),
+                "vowels": list(dict.fromkeys(
+                    base_meta["vowels"] + [f"optional first-syllable [{optional_profile['vowel']}(ː)] notation"]
+                )),
+                "source_span": {"start": 0, "end": len(source_text.strip())},
+                "source_conditioning": exact_conditioning,
+                "component_source_conditioning": list({
+                    json.dumps(item, sort_keys=True, ensure_ascii=False): item
+                    for item in base_meta["conditioning"] + [exact_conditioning]
+                }.values()),
+                "component_evidence_statuses": list(dict.fromkeys(
+                    base_meta["statuses"] + ["reference-transcription-convention-candidate-only"]
+                )),
+                "composed_from_variant_ids": base_meta["ids"],
+                "selected": False,
+            }
+            if ipa in seen_variants:
+                existing = next((variant for variant in variants if variant.get("ipa") == ipa), None)
+                if existing:
+                    merge_variant_provenance(existing, optional_candidate)
+                continue
+            seen_variants.add(ipa)
+            variants.append(optional_candidate)
     ipa_result["variants"] = variants
     return ipa_result
 
