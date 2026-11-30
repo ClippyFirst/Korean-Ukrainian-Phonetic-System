@@ -271,6 +271,13 @@ POST_CODA_UI_REFERENCE_FORMS = {
     "대한민국의": "ㄱ",
     "삶의": "ㄻ",
 }
+SIGMORPHON_OPTIONAL_LENGTH_WORDS = frozenset({
+    "건물", "건축학", "검증", "경마", "경상북도", "경찰관", "권총", "널빤지",
+    "면역", "명령", "명명", "벌이다", "범어", "변화하다", "별자리", "서사시",
+    "서식지", "섣달", "성감", "성자", "성체", "성탄절", "어른", "어학",
+    "연골", "연예인", "연출", "염세관", "영원", "영원하다", "전당포", "전략",
+    "전사", "전어", "전철", "정리하다", "정석", "처녀성", "천식",
+})
 
 
 def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_text=""):
@@ -296,7 +303,62 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             if len(bases) >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT:
                 break
     seen_variants = set(seen_bases)
-    for candidate_index, candidate in enumerate(bases, start=1):
+    quality_bases = list(bases)
+    if source_text.strip() in SIGMORPHON_OPTIONAL_LENGTH_WORDS:
+        for candidate_index, candidate in enumerate(bases, start=1):
+            chars = list(candidate)
+            first_syllable_end = next(
+                (index for index, char in enumerate(chars) if char == "." or char.isspace()),
+                len(chars),
+            )
+            index = next(
+                (index for index, char in enumerate(chars[:first_syllable_end]) if char == "ʌ"),
+                None,
+            )
+            if index is None:
+                continue
+            after = index + 1
+            while after < first_syllable_end and unicodedata.combining(chars[after]):
+                after += 1
+            already_long = after < len(chars) and chars[after] == "ː"
+            replacement = ["ɘ"] if already_long else ["ɘ", "ː"]
+            ipa = "".join(chars[:index] + replacement + chars[after:])
+            if ipa in seen_variants:
+                continue
+            seen_variants.add(ipa)
+            optional_length_candidate = {
+                "layer": "narrow",
+                "syllable_indices": list(range(len(items))),
+                "ipa": ipa,
+                "evidence_status": "reference-transcription-convention-candidate-only",
+                "evidence_refs": [
+                    "SRC-SIGMORPHON-2021-KO",
+                    "SRC-WIKIPRON-KOR-NARROW-2021",
+                    "SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX",
+                    "EV-WIKIPRON-OPTIONAL-LENGTH-39",
+                ],
+                "environment": (
+                    "Exact 39-word SIGMORPHON/WikiPron subset; the corresponding "
+                    "Wiktionary headword marks first-syllable [ɘ(ː)] length as optional "
+                    "and the WikiPron scrape retains the parenthesized content."
+                ),
+                "uncertainty": (
+                    "Reference-serialization candidate only, not obligatory contemporary "
+                    "Seoul vowel length. SIGMORPHON and IPA-Dict share Wiktionary lineage; "
+                    "no speaker-matched audio or independent Narrow IPA adjudication is available."
+                ),
+                "source_conditioning": {
+                    "exact_lexeme": source_text.strip(),
+                    "first_syllable": True,
+                    "notation": "optional-ɘ(ː)",
+                    "reference_corpus": "SIGMORPHON-2021/WikiPron-pinned-2021",
+                    "selection": "unselected",
+                },
+                "selected": False,
+            }
+            variants.append(optional_length_candidate)
+            quality_bases.append(ipa)
+    for candidate_index, candidate in enumerate(quality_bases, start=1):
         chars = list(candidate)
         sites = []
         for index, char in enumerate(chars):
