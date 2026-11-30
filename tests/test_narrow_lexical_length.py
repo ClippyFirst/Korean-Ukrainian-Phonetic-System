@@ -71,6 +71,34 @@ def test_word_initial_h_before_wa_has_optional_phi_candidate():
         assert candidate.get("selected") is False
         assert candidate.get("evidence_status") == "source-scoped-word-initial-rounded-vowel-allophone"
 
+def test_all_39_wikipron_optional_length_words_have_exact_lexeme_candidates():
+    words = [
+        "건물", "건축학", "검증", "경마", "경상북도", "경찰관", "권총", "널빤지",
+        "면역", "명령", "명명", "벌이다", "범어", "변화하다", "별자리", "서사시",
+        "서식지", "섣달", "성감", "성자", "성체", "성탄절", "어른", "어학",
+        "연골", "연예인", "연출", "염세관", "영원", "영원하다", "전당포", "전략",
+        "전사", "전어", "전철", "정리하다", "정석", "처녀성", "천식",
+    ]
+    assert len(words) == 39
+    assert len(set(words)) == 39
+    for word in words:
+        result = phoneticize_korean(word)
+        variants = [
+            variant for variant in result["extended_ipa"]["variants"]
+            if variant.get("layer") == "narrow"
+        ]
+        candidate = next((
+            variant for variant in variants
+            if "ɘː" in variant.get("ipa", "")
+            and variant.get("evidence_status") == "reference-transcription-convention-candidate-only"
+            and variant.get("source_conditioning", {}).get("exact_lexeme") == word
+            and variant.get("source_conditioning", {}).get("first_syllable") is True
+        ), None)
+        assert candidate is not None, word
+        assert candidate.get("selected") is False
+        assert "EV-WIKIPRON-OPTIONAL-LENGTH-39" in candidate.get("evidence_refs", [])
+
+
 def test_wikipron_optional_length_is_an_unselected_reference_candidate_not_a_lexical_override():
     unadjudicated = [
         "건축학", "경마", "널빤지", "명령", "명명", "범어", "변화하다",
