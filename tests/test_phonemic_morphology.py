@@ -78,11 +78,18 @@ def test_noun_noun_homograph_does_not_create_stem_ending_fortition_license():
     assert result.approved_licenses == ()
 
 
-def test_malformed_or_misaligned_analyzer_spans_are_rejected():
+def test_malformed_or_misaligned_analyzer_spans_are_preserved_but_rejected():
     malformed = _analysis("kiwi", "감고", [("감", "VV", 0, 1), ("고", "EC", 1, 2)])
     malformed["morphemes"][0]["surface"] = "고"
-    with pytest.raises(ValueError, match="surface alignment"):
-        analyze_phonemic_morphemes("감고", analyzer_results=[malformed])
+    result = analyze_phonemic_morphemes("감고", analyzer_results=[malformed])
+
+    assert result.status == "invalid_analyzer_alignment"
+    assert result.hypotheses[0].status == "rejected_invalid_alignment"
+    assert result.hypotheses[0].morphemes == ()
+    assert result.hypotheses[0].raw_morphemes[0]["surface"] == "고"
+    assert result.hypotheses[0].errors
+    assert result.candidate_licenses == ()
+    assert result.approved_licenses == ()
 
 
 def test_zero_width_morpheme_is_preserved_but_blocks_boundary_licensing():
@@ -120,4 +127,24 @@ def test_morphology_consensus_does_not_cross_an_orthographic_word_boundary():
 
     assert result.status == "consensus_diagnostic_only"
     assert result.candidate_licenses == ()
+    assert result.approved_licenses == ()
+
+
+def test_overlapping_analyzer_spans_are_retained_as_raw_diagnostic_not_licensed():
+    malformed = {
+        "text": "넓어졌다",
+        "analyzer": "kiwi",
+        "morphemes": [
+            {"form": "넓", "tag": "VA", "start": 0, "end": 1, "surface": "넓"},
+            {"form": "어", "tag": "EC", "start": 1, "end": 2, "surface": "어"},
+            {"form": "지", "tag": "VX", "start": 2, "end": 3, "surface": "졌"},
+            {"form": "었", "tag": "EP", "start": 2, "end": 3, "surface": "졌"},
+            {"form": "다", "tag": "EF", "start": 3, "end": 4, "surface": "다"},
+        ],
+    }
+    result = analyze_phonemic_morphemes("넓어졌다", analyzer_results=[malformed])
+
+    assert result.status == "invalid_analyzer_alignment"
+    assert result.hypotheses[0].raw_morphemes
+    assert any("overlaps" in error for error in result.hypotheses[0].errors)
     assert result.approved_licenses == ()
