@@ -108,6 +108,15 @@ test('NIKL exact lexical length entries are present in Browser Narrow and not ge
  }
 });
 
+test('NIKL long ㅠ in 유사성 remains an unselected lexical alternative',()=>{
+ const broad=engine.convert('유사성',{ipaProfile:'clippyfirst-korean-broad-v1'});
+ assert.ok(!broad.ipa.includes('ː'));
+ const narrow=buildExtendedIpaResult('유사성',broad).layers.narrow;
+ assert.ok(narrow.output_set.includes('juː.sʰa.s͈ʌŋ')||narrow.output_set.some(ipa=>ipa.includes('juː')&&ipa.includes('s͈ʌŋ')));
+ const candidate=narrow.variants.find(v=>v.ipa.includes('juː')&&v.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
+ assert.ok(candidate);assert.equal(candidate.selected,false);
+});
+
 test('NIKL Q&A lexical length enters Narrow Exact as an unselected sense-scoped alternative',()=>{
  const broad=engine.convert('개장',{ipaProfile:'clippyfirst-korean-broad-v1'});
  assert.ok(!broad.ipa.includes('ː'));
