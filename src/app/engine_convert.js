@@ -132,9 +132,10 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
         :pronunciationStatuses.includes('resolved')?'resolved':'not_applicable';
       const hasCandidate=results.some(r=>r.candidate_ukrainian);
       const hasProvisionalTarget=results.some(r=>r.target_status==='provisional'||r.status==='lexical-review');
+      const hasPartialInput=results.some(r=>r.pronunciation_status==='partial');
       const hasSuperSoftFallback=results.some(r=>['super-soft-grapheme-fallback','super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(r.status)||(r.trace||[]).some(item=>['super-soft-grapheme-fallback','super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(item.status)));
       const coverageModeOn=superSoftOn||superSoftFallbackOn;
-      const superSoftCandidateOnly=coverageModeOn&&(hasProvisionalTarget||hasSuperSoftFallback);
+      const superSoftCandidateOnly=coverageModeOn&&(hasProvisionalTarget||hasSuperSoftFallback||hasPartialInput);
       const candidateParts=results.map((r,index)=>{
         const value=r.candidate_ukrainian??r.ukrainian??'';
         // In Super-soft mode, retain standalone jamo and non-Korean literals
@@ -184,7 +185,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
         candidate_ukrainian:hasCandidate||superSoftCandidateOnly?candidateText:null,
         status:graphemeFallbackOn?(hasSuperSoftFallback?'super-soft-orthographic-fallback':hasHangulSyllables?'super-soft-maximum-coverage':'non-korean-input'):superSoftOn?(results.some(r=>r.status==='super-soft-orthographic-fallback'||(r.trace||[]).some(item=>item.status==='super-soft-orthographic-fallback'))?'super-soft-orthographic-fallback':hasSuperSoftFallback?'super-soft-heuristic-coverage':results.some(r=>r.status==='unresolved')?'unresolved':'super-soft-maximum-coverage'):issues.length?'unresolved':results.some(r=>r.status==='lexical-review')?'lexical-review':results.some(r=>r.status==='lexical')?'lexical':results.some(r=>r.status==='practical-transliteration')?'practical-transliteration':results.some(r=>r.status==='heuristic-low-confidence')?'heuristic-low-confidence':results.some(r=>r.status==='contextual')?'contextual':'canonical',
         phonetic_result_type:hasSuperSoftFallback?(results.some(r=>r.status==='super-soft-orthographic-fallback'||(r.trace||[]).some(item=>item.status==='super-soft-orthographic-fallback'))?'mixed-surface-ipa-and-orthographic-fallback':'mixed-surface-ipa-and-heuristic'):'surface-ipa',
-        candidate_status:hasSuperSoftFallback?'super-soft-low-confidence':coverageModeOn&&hasProvisionalTarget?'provisional':hasCandidate?'provisional':null
+        candidate_status:hasSuperSoftFallback?'super-soft-low-confidence':coverageModeOn&&hasProvisionalTarget?'provisional':coverageModeOn&&hasPartialInput?'partial':hasCandidate?'provisional':null
       };
     }
   }
@@ -488,6 +489,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
   );
   const provisionalCandidateAvailable=/[가-힣]/u.test(text)&&pronunciation_status!=='unresolved'&&provisionalTargetAvailable;
   const superSoftCandidateAvailable=(superSoftOn||superSoftFallbackOn)&&trace.some(item=>['super-soft-grapheme-fallback','super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(item?.status));
+  const superSoftLiteralCandidateAvailable=superSoftFallbackOn&&hasJamo;
   const target_status=unresolvedWholeHangulToken||pronunciation_status==='partial'||
     !hasHangulSyllables||targetMappingUnavailable||hasUnresolvedKoreanMorphology
     ? 'unavailable'
@@ -501,9 +503,9 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
     ipa_profile_level:useSharedBroadIpaProfile?'broad':graphemeFallbackOn?'mixed-surface-and-orthographic-fallback':superSoftOn?'heuristic-maximum-coverage':options.surfaceMode?'surface-mode':'surface-contextual',
     ipa_profile_status:'unadjudicated-cross-runtime',
     surfaceHangul:recomposed===originalHangul?'':recomposed,
-    ukrainian:unresolvedWholeHangulToken||targetMappingUnavailable||(pronunciation_status==='partial'&&!superSoftOn)||provisionalCandidateAvailable||superSoftCandidateAvailable?'':output.join(''),
-    candidate_ukrainian:superSoftCandidateAvailable?trace.map(item=>item?.candidateOutput??item?.output??'').join(''):provisionalCandidateAvailable?trace.map(item=>item?.candidateOutput??item?.output??'').join(''):null,
-    candidate_status:superSoftCandidateAvailable?'super-soft-low-confidence':provisionalCandidateAvailable?'provisional':null,
+    ukrainian:unresolvedWholeHangulToken||targetMappingUnavailable||(pronunciation_status==='partial'&&!superSoftOn)||provisionalCandidateAvailable||superSoftCandidateAvailable||superSoftLiteralCandidateAvailable?'':output.join(''),
+    candidate_ukrainian:superSoftCandidateAvailable||superSoftLiteralCandidateAvailable?trace.map(item=>item?.candidateOutput??item?.output??'').join(''):provisionalCandidateAvailable?trace.map(item=>item?.candidateOutput??item?.output??'').join(''):null,
+    candidate_status:superSoftCandidateAvailable?'super-soft-low-confidence':superSoftLiteralCandidateAvailable?'partial':provisionalCandidateAvailable?'provisional':null,
     ipa:unresolvedWholeHangulToken||pronunciation_status==='not_applicable'?'':renderStructured(units,ipa,'.'),
     phonetic_result_type:superSoftCandidateAvailable?(trace.some(item=>item?.status==='super-soft-orthographic-fallback')?'mixed-surface-ipa-and-orthographic-fallback':'mixed-surface-ipa-and-heuristic'):'surface-ipa',
     analysis:renderStructured(units,analysis,' · '),
