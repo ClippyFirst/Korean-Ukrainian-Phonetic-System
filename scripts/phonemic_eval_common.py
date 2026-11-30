@@ -6,6 +6,8 @@ rows and does not synthesize references or normalize phonemic contrasts away.
 from __future__ import annotations
 
 import unicodedata
+from datetime import datetime
+import string
 from urllib.parse import urlsplit
 from collections import defaultdict
 from typing import Any, Iterable, Sequence
@@ -228,8 +230,13 @@ def score_frozen_surface_phonemic_holdout(
         raise ValueError("holdout scoring requires an explicitly frozen manifest")
     if manifest.get("profile_id") != PROFILE_ID:
         raise ValueError("freeze manifest profile mismatch")
-    if not manifest.get("freeze_record_id") or not manifest.get("convention_review_id"):
-        raise ValueError("freeze manifest requires freeze and convention review IDs")
+    if not manifest.get("freeze_record_id") or not manifest.get("convention_review_id") or not manifest.get("source_licensing_review_id"):
+        raise ValueError("freeze manifest requires freeze, convention and source-licensing review IDs")
+    frozen_at = manifest.get("frozen_at")
+    try:
+        datetime.fromisoformat(str(frozen_at).replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("freeze manifest frozen_at must be an ISO timestamp") from exc
     evaluation_split = manifest.get("evaluation_split")
     if evaluation_split not in {"test", "holdout"}:
         raise ValueError("freeze manifest evaluation_split must be test or holdout")
@@ -241,11 +248,19 @@ def score_frozen_surface_phonemic_holdout(
     for component in sorted(required_components):
         expected = expected_hashes[component]
         actual = actual_component_hashes[component]
-        if not isinstance(expected, str) or len(expected) != 64 or expected.lower() != actual.lower():
+        if (
+            not isinstance(expected, str) or len(expected) != 64
+            or any(char not in string.hexdigits for char in expected)
+            or not isinstance(actual, str) or len(actual) != 64
+            or any(char not in string.hexdigits for char in actual)
+            or expected.lower() != actual.lower()
+        ):
             raise ValueError(f"frozen component hash mismatch: {component}")
     frozen_rows = list(rows)
     if any(row.get("split") != evaluation_split for row in frozen_rows):
         raise ValueError("row split does not match frozen manifest evaluation_split")
+    if any(row.get("adjudication_status") not in {"independently_adjudicated", "source_attested"} for row in frozen_rows):
+        raise ValueError("frozen holdout rows must be independently adjudicated or source-attested")
     report = _evaluate_surface_phonemic_rows(
         frozen_rows, allowed_splits=frozenset({evaluation_split}), include_rows=False,
     )
