@@ -96,7 +96,7 @@
       "input": "곧이듣다",
       "status": "resolved",
       "underlying_phonemic": "kot.i.tɯt.ta",
-      "surface_phonemic": "ko.tɕi.tɯt͈.ta",
+      "surface_phonemic": "ko.tɕi.tɯt.t͈a",
       "expected_rule_ids": [
         "R007",
         "R008"
