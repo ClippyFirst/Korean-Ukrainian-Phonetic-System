@@ -638,3 +638,14 @@ Revised blocker: obtain a new speaker-separated profile-matched frozen holdout (
 - Phonemic-IPA diagnostic on the same archive: Strict Exact 14.1166% scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft Exact 15.3788% / 12.8402%, CER 40.4053%. Old all-grapheme Super-soft Exact 7.9488% scored-only / 0.3005% coverage-adjusted, CER 37.7675% scored-only / 98.0222% with abstentions.
 - These are old-profile diagnostic metrics, not current code results or gold acceptance. The new v2 Super-soft span-fallback implementation is designed to preserve Strict-resolved spans and fallback only unresolved morphology; it must be rerun before claiming any coverage or Exact improvement.
 - Artifact: run 46463496351, artifact 15399287976; the workflow artifact was inspected. The raw word/IPA pair data remained ephemeral in CI and was not committed.
+
+
+## Super-soft mode audit correction (2026-11-30)
+
+The user-facing mode contract is confirmed by system.html, src/main.js, and tests/super-soft-coverage.test.mjs: Strict uses source-backed contextual rules; Soft adds opt-in morphology/practical heuristics and typed fallback for unresolved transitions; Super-soft is the separate global grapheme-only IPA candidate mode. It deliberately suppresses contextual assimilation, palatalization, liaison and fortition, and aims for full candidate availability rather than source-resolved accuracy.
+
+A temporary strict-preserving span-fallback refactor was rejected and reverted. engine_convert.js and tests/super-soft-coverage.test.mjs were restored to the verified pre-refactor revision. No browser-super-soft-span-fallback-ipa-v2 profile is shipped. The target-layer doc was corrected so its unresolved-transition fallback describes Browser Soft; legacy internal trace status super-soft-orthographic-fallback is not the user-facing Super-soft mode.
+
+The successful Seoul v1 diagnostic (run 46463496351, artifact 15399287976) showed 100% Super-soft candidate availability, 3.7802% source-resolved surface coverage and 222,870 typed fallbacks. This is expected for the candidate-only mode; the tiny scored subset is not an accuracy target. Soft—not Super-soft—had 83.4924% source-resolved coverage. These are earlier-head diagnostics, not current-head scores or normative gold.
+
+Latest restored runtime commit 1fd773a653266b763931f0130b6caeb4e4556713; restored Super-soft tests 2270e5ebb51e74e034585646f9b16eadb5b0daa7; branch head 820aca445362183391dd3066387ab064de233c04. Verify 46465646738 and full Tests 46465646713 queued; no pass claimed. The temporary v2 benchmark run 46464986906 was cancelled and is obsolete.
