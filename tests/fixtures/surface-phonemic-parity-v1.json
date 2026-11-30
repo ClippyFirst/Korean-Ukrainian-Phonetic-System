@@ -72,14 +72,13 @@
       "expected_rule_ids": []
     },
     {
-      "id": "unlicensed-palatalization",
+      "id": "palatalization-gudi",
       "input": "굳이",
-      "status": "unresolved",
+      "status": "resolved",
       "underlying_phonemic": "kut.i",
-      "surface_phonemic": null,
+      "surface_phonemic": "ku.tɕi",
       "expected_rule_ids": [
-        "R007",
-        "R009"
+        "R007"
       ]
     },
     {
