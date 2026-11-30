@@ -218,10 +218,27 @@ def _apply_lexical_length_to_narrow(items, ipa_result, *, lexicon=None, source_i
                     index = i + offset
                     if "ː" not in source_syllable_ipa or "ː" in syllable_ipa[index]:
                         continue
-                    nucleus = "".join(nucleus_ipa(items[index], phonemic=False))
-                    if nucleus and nucleus in syllable_ipa[index]:
-                        syllable_ipa[index] = syllable_ipa[index].replace(nucleus, nucleus + "ː", 1)
-                        applied.append({"input":word,"syllable_index":index,"source_ipa":source_syllable_ipa,"narrow_ipa":syllable_ipa[index],"source_url":entry.get("source_url",""),"status":"dictionary-attested-length-project-narrow-realization"})
+                    # Match the nucleus vowel, not the complete Hangul nucleus:
+                    # compound glide nuclei such as ㅠ are rendered /ju/, so
+                    # matching "ju" against the output would miss the length
+                    # position after the vowel (/juː/), or attach it after /j/.
+                    vowel_bases = frozenset("aeiouʌɘɛøæɯɨɐɑɒɜɤɞɵʉyɪʊɚɝ")
+                    target_chars = list(syllable_ipa[index])
+                    vowel_positions = [
+                        position for position, char in enumerate(target_chars)
+                        if char in vowel_bases
+                    ]
+                    if not vowel_positions:
+                        continue
+                    vowel_position = vowel_positions[-1]
+                    while (
+                        vowel_position + 1 < len(target_chars)
+                        and unicodedata.combining(target_chars[vowel_position + 1])
+                    ):
+                        vowel_position += 1
+                    target_chars.insert(vowel_position + 1, "ː")
+                    syllable_ipa[index] = "".join(target_chars)
+                    applied.append({"input":word,"syllable_index":index,"source_ipa":source_syllable_ipa,"narrow_ipa":syllable_ipa[index],"source_url":entry.get("source_url",""),"status":"dictionary-attested-length-project-narrow-realization"})
         i = j
     if applied:
         ipa_result["syllables"] = syllable_ipa
