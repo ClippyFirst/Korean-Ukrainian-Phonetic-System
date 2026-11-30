@@ -4,7 +4,7 @@
 - Design: [Surface Phonemic IPA Transducer](superpowers/specs/2026-11-30-surface-phonemic-transducer-design.md)
 - Branch: `feat/surface-phonemic-transducer-design-2026-11-30`
 - Base: `main` @ `1f5784c5c026df94ebc6e8e116b9aff18b4bf149`
-- Current state: **ACTIVE IMPLEMENTATION; Python/browser runtime and diagnostics implemented. Corpus-level score remains blocked.**
+- Current state: **SOFTWARE IMPLEMENTATION VERIFIED for the current scope; corpus-level Surface Phonemic Exact and independent research certification remain blocked by missing licensed/adjudicated gold data.**
 
 ## Task ledger
 
@@ -19,7 +19,7 @@
 | SPH-07 | Morphological evidence adapter and uncertainty representation | DONE_VERIFIED | `phonemic_morphology.py` preserves single/conflicting parses, checks exact source spans, and emits only diagnostic candidate licenses; zero-width morphology and analyzer independence tested. Full Python + browser CI pass at `632a2175` / run `46422951793` |
 | SPH-08 | Ordered surface phonological transducer | DONE_VERIFIED (implemented subset) | `surface_phonemic.py` reuses `apply_ordered_rules`; positive/negative tests cover coda neutralization, liaison, nasalization, liquidization, aspiration, fortition, H deletion, ambiguity and word boundaries. Exact lexical quantity for `유사성` is retained from NIKL Basic Dictionary entry 70710; no productive length guess. Python/browser CI pass at `992dd0b4` / run `46426685860` |
 | SPH-09 | Python/browser parity | DONE_VERIFIED (output contract) / PARTIAL (trace parity) | `phonemicize_korean()` and `phonemicizeBrowser()` expose separate underlying/surface layers; shared fixture `tests/fixtures/surface-phonemic-parity-v1.json` passes Python + Node regression/build at `992dd0b4` / run `46426685860`. Remaining: compare complete typed provenance and stable rule IDs across runtimes |
-| SPH-10 | Layer-matched benchmark + error/contrast mining | PARTIAL | Exact scorer/profile, phoneme tokenizer, PER/CER, train/dev error clusters and contrast-control miner implemented. Fixed malformed single-analyzer status precedence and explicit train/dev discovery gate at `c0bf7ffa`; exact-head CI queued at `c0bf7ffa`. Corpus benchmark remains BLOCKED pending a licensed/adjudicated word-level phonemic gold source. Source investigation recorded in `SURFACE-PHONEMIC-IPA-BENCHMARK-CONTRACT.md` |
+| SPH-10 | Layer-matched benchmark + error/contrast mining | PARTIAL | Exact scorer/profile, phoneme tokenizer, PER/CER, train/dev error clusters, source/phoneme-position/neighbor/word-length/morphology-context clusters, feature-matched contrast controls, optional analyzer-context injection and rule ablation implemented. Exact-head Verify + Tests pass at `ff49f065`. Corpus Exact remains BLOCKED pending licensed/adjudicated word-level phonemic gold |
 | SPH-11 | Rule ablation + frozen holdout | PARTIAL | Single-rule removal, predeclared interaction ablation and hash-gated aggregate-only frozen scorer implemented and tested. Frozen manifest is scaffolding only; no holdout was scored. BLOCKED pending lawful, independently reviewed word-level phonemic gold and frozen split |
 | SPH-12 | Final review, CI, handoff, readiness decision | DONE_VERIFIED (software scope) | Exact-head `ff49f065` Verify and Tests pass; 3.11/3.12/3.13, Browser, wheel and teacher audit pass; master/research artifacts and test register pass; master handoff updated; draft PR #522 open. Release/research certification remains BLOCKED by missing gold and frozen holdout |
 
