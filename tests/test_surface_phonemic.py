@@ -156,6 +156,19 @@ def test_surface_phonemic_h_deletion_requires_the_existing_exact_form_license():
     assert render_surface_phonemic_ipa(analysis) == "no.a"
     assert any(trace["rule_id"] == "R003" and trace["changed"] for trace in analysis.rule_trace)
 
+def test_nikl_rule_17_godieuddeuda_composes_with_exact_tensification():
+    analysis = surface_phonemicize("곧이듣다")
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "ko.tɕi.tɯt͈.ta"
+    applied = {
+        trace["rule_id"]
+        for trace in analysis.rule_trace
+        if trace["changed"]
+    }
+    assert {"R007", "R008"} <= applied
+
+
 def test_surface_phonemic_preserves_nikl_midadi_length_and_palatalization():
     analysis = surface_phonemicize("미닫이")
 
