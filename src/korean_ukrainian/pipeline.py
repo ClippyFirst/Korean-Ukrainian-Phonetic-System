@@ -528,6 +528,8 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             existing[field] = "; ".join(dict.fromkeys(
                 value for value in values if isinstance(value, str) and value
             ))
+        if not existing.get("source_conditioning") and isinstance(extra.get("source_conditioning"), dict):
+            existing["source_conditioning"] = extra["source_conditioning"]
 
     quality_environment = (
         "Coherent reference-IPA convention candidate: a→a̠, ʌ→ʌ̹, e→e̞ and ø→ø̞ "
@@ -670,38 +672,6 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 "source_span": {"start": 0, "end": len(source_text.strip())},
                 "selected": False,
             })
-    # UGTPHON repeatedly writes [i] for post-coda non-initial ㅢ in four
-    # exact eojeol types. This is a benchmark-reference convention only, not
-    # a productive pronunciation rule. NIKL's explicit 협의 exception remains
-    # excluded; no other words are generalized from this small cohort.
-    preceding_coda = POST_CODA_UI_REFERENCE_FORMS.get(source_text.strip())
-    base_ipa = str(ipa_result.get("ipa") or "")
-    if preceding_coda and "ɰi" in base_ipa:
-        candidate_ipa = base_ipa.replace("ɰi", "i", 1)
-        if candidate_ipa not in seen_variants:
-            seen_variants.add(candidate_ipa)
-            variants.append({
-                "layer": "narrow",
-                "syllable_indices": list(range(len(items))),
-                "ipa": candidate_ipa,
-                "evidence_status": "benchmark-correlated-IPA-notation-candidate-only",
-                "evidence_refs": [
-                    "https://github.com/naver-ai/UGTPHON",
-                    "https://aclanthology.org/2026.findings-emnlp.1020/",
-                    "EV-UGTPHON-POST-CODA-UI-I",
-                ],
-                "environment": "Benchmark-observed post-coda ㅢ [ɰi]→[i] reference notation; exact UGTPHON eojeol cohort only. Preceding coda: " + preceding_coda + ". Not selected as a normative NIKL realization.",
-                "uncertainty": "This candidate reproduces a repeated UGTPHON reference transcription convention only. It does not override NIKL §5, establish speaker realization, or generalize to 협의 or unobserved words.",
-                "source_conditioning": {
-                    "word_position": "non_word_initial",
-                    "nucleus": "ㅢ",
-                    "preceding_syllable_same_word": True,
-                    "preceding_coda": preceding_coda,
-                    "reference_corpus": "UGTPHON",
-                    "standard_rule_selection": "not_selected",
-                },
-                "selected": False,
-            })
     optional_profile = SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.get(source_text.strip())
     if optional_profile:
         vowel_bases = frozenset("aeiouʌɘɛøæɯɨɐɑɒɜɤɞɵʉyɪʊɚɝ")
@@ -817,6 +787,38 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 continue
             seen_variants.add(ipa)
             variants.append(optional_candidate)
+    # UGTPHON repeatedly writes [i] for post-coda non-initial ㅢ in four
+    # exact eojeol types. This is a benchmark-reference convention only, not
+    # a productive pronunciation rule. NIKL's explicit 협의 exception remains
+    # excluded; no other words are generalized from this small cohort.
+    preceding_coda = POST_CODA_UI_REFERENCE_FORMS.get(source_text.strip())
+    base_ipa = str(ipa_result.get("ipa") or "")
+    if preceding_coda and "ɰi" in base_ipa:
+        candidate_ipa = base_ipa.replace("ɰi", "i", 1)
+        if candidate_ipa not in seen_variants:
+            seen_variants.add(candidate_ipa)
+            variants.append({
+                "layer": "narrow",
+                "syllable_indices": list(range(len(items))),
+                "ipa": candidate_ipa,
+                "evidence_status": "benchmark-correlated-IPA-notation-candidate-only",
+                "evidence_refs": [
+                    "https://github.com/naver-ai/UGTPHON",
+                    "https://aclanthology.org/2026.findings-emnlp.1020/",
+                    "EV-UGTPHON-POST-CODA-UI-I",
+                ],
+                "environment": "Benchmark-observed post-coda ㅢ [ɰi]→[i] reference notation; exact UGTPHON eojeol cohort only. Preceding coda: " + preceding_coda + ". Not selected as a normative NIKL realization.",
+                "uncertainty": "This candidate reproduces a repeated UGTPHON reference transcription convention only. It does not override NIKL §5, establish speaker realization, or generalize to 협의 or unobserved words.",
+                "source_conditioning": {
+                    "word_position": "non_word_initial",
+                    "nucleus": "ㅢ",
+                    "preceding_syllable_same_word": True,
+                    "preceding_coda": preceding_coda,
+                    "reference_corpus": "UGTPHON",
+                    "standard_rule_selection": "not_selected",
+                },
+                "selected": False,
+            })
     ipa_result["variants"] = variants
     return ipa_result
 
