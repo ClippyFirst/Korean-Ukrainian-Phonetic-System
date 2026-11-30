@@ -3488,3 +3488,12 @@ These are measured v1 diagnostics at commit c184085661c482bb52afc8f6599e2ebe3145
 - Exact restored code/test head Verify 46465646738 and full Tests 46465646713 are queued; NIKL metadata-only inventory skipped. No current-head pass is claimed.
 - Successful Seoul v1 diagnostic remains run 46463496351 / artifact 15399287976: 100% candidate availability, 3.7802% source-resolved surface coverage, 222,870 typed fallbacks. This is expected for the output-availability mode; it is not an accuracy score. Soft's 83.4924% source-resolved coverage must not be attributed to Super-soft.
 - Temporary v2 benchmark run 46464986906 was cancelled and is obsolete. A current-head Seoul rerun has not yet been obtained; the workflow is present, but the available GitHub action interface did not expose workflow_dispatch.
+
+
+## Super-soft verification gates — 2026-11-30
+
+The 11,172-syllable test now verifies each Super-soft trace against the IPA-only Ukrainian target renderer: every syllable has typed low-confidence fallback IPA; no contextual assimilation, palatalization, liaison, fortition or tensification is applied; no IPA is unmapped; mapping IDs match between trace and target renderer; all 11,172 displayed candidate spans are bracketed.
+
+Both Seoul benchmark scripts now guard the profile contract: browser-super-soft-grapheme-ipa-v1/version 1, 100% candidate output availability, nonzero typed grapheme fallback, and zero Soft morphology heuristics in Super-soft. Test commit 312363bc1755b041c5e243fdccaef93275b061c7; benchmark commits cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55.
+
+Current branch head at this checkpoint: 6d62dd1c7761af563ba245988eddde33ccb5dd55. Full Tests 46466154005 and Verify 46466154422 are queued; Seoul benchmark 46466323841 is queued. No pass/current-head metric is claimed.
