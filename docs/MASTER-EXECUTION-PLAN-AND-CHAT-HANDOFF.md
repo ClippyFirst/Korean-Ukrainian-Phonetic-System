@@ -3590,7 +3590,7 @@ The branch remains a research feature branch / PR, not release-ready. Do not pro
 - Starting default-branch commit: `1f5784c5c026df94ebc6e8e116b9aff18b4bf149`.
 - Reused feature base: `17d8f710acb1fda82117ad65389f4010dfe6a3c2` (`feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`, PR #518).
 - Dedicated continuation branch: `fix/narrow-v29-python-optional-length-parity-2026-11-30`.
-- Latest code/test head before this handoff refresh: `df6c96b8389d7a122cfb4151398bdf491b0b235b`.
+- Latest code/test head before this handoff refresh: `9ec9d313cf974a5581e7a731b7b86e4de4816a8d`.
 - Draft PR: [#521](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/521), stacked on PR #518. No existing PR or branch was merged, rebased, closed, force-pushed or deleted.
 
 ### Verified discrepancy and implementation
@@ -3629,8 +3629,9 @@ This calculation edits the **gold strings**, not the engine predictions. It ther
 
 - GitHub tree, commit, branch, PR, file and diff inspections completed.
 - Static source inspection confirmed Browser's exact 39-word set, existing evidence record `EV-WIKIPRON-OPTIONAL-LENGTH-39`, and the missing Python implementation.
-- GitHub Actions on the earlier superseded PR head were queued; the latest exact-head System Verify run is [46397840573](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46397840573), with Python regression, Browser regression/build and clean-wheel jobs queued. A prior Verify run [46397832193](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46397832193) is also queued on a superseded head.
-- Narrow Exact/CER runs [46397840586](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46397840586) and [46397832237](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46397832237) are pending without jobs at this inspection; no paired artifact or Exact/CER uplift is claimed.
+- Latest exact-head System Verify run [46398134394](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46398134394) is queued; its Python regression, Browser regression/build and clean-wheel jobs have not started. A prior Verify run [46398123298](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46398123298) is also queued on a superseded head.
+- Latest Narrow Exact/CER run [46398134307](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46398134307) is pending without jobs; the previous run [46398123615](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46398123615) is likewise pending without jobs. Earlier queued benchmark attempts were cancelled as superseded. No paired artifact or Exact/CER uplift is claimed.
+- Multi-engine comparison [46398134472](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46398134472) and exhaustive test-register extraction [46398134346](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46398134346) remain queued/pending; no results are claimed.
 - The metadata-only NIKL inventory and Charsiu/G2P comparative-only jobs were skipped by configured policy; they are not counted as passes.
 - No local `pytest`, `node --test`, wheel build or benchmark command was executed in this environment.
 
