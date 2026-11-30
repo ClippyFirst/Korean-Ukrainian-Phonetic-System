@@ -29,8 +29,16 @@ def main() -> int:
         "phonemic_morphology": root / "src/korean_ukrainian/phonemic_morphology.py",
         "morphology_rule_licenses": root / "src/korean_ukrainian/morphology_rule_licenses.py",
         "surface_phonemic": root / "src/korean_ukrainian/surface_phonemic.py",
+        "pipeline": root / "src/korean_ukrainian/pipeline.py",
+        "phonology": root / "src/korean_ukrainian/phonology.py",
+        "ipa": root / "src/korean_ukrainian/ipa.py",
+        "hangul": root / "src/korean_ukrainian/hangul.py",
         "browser_phonemic": root / "src/app/phonemic_ipa.js",
+        "browser_rules": root / "src/app/engine_rules_ctx.js",
+        "browser_shared": root / "src/app/engine_shared.js",
         "profile": root / "data/korean/ipa/surface-phonemic-ipa-profile-v1.json",
+        "evaluator": root / "scripts/phonemic_eval_common.py",
+        "holdout_scorer": root / "scripts/score_frozen_surface_phonemic_holdout.py",
         "dataset_split": args.rows_json,
     }
     actual_hashes = {name: sha256_file(path) for name, path in paths.items()}
