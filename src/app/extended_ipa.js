@@ -5,6 +5,7 @@ import { decompose } from './engine_shared.js';
 import { parseIpaSegments } from './ipa_segments.js';
 
 const GLIDE_NUCLEI = new Set(['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ']);
+const SIBILANT_PALATALIZATION_NUCLEI = new Set(['ㅣ','ㅟ','ㅡ','ㅢ']);
 const SONORANT_CODAS = new Set(['ㄴ','ㄹ','ㅁ','ㅇ','ㄵ','ㄶ','ㄻ','ㄼ','ㄽ','ㄾ','ㅀ']);
 const EVIDENCE = {
   'narrow-nasal-palatalization': {
@@ -975,7 +976,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           evidence: 'narrow-coronal-palatalization-candidate',
           environment: 'intervocalic/onset ㄹ [ɾʲ] before ㅣ/ㅟ/ㅡ' });
       }
-      if (palatalizationNuclei.includes(currentSourceParsed?.vowel)
+      if (SIBILANT_PALATALIZATION_NUCLEI.has(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㅅ' && derived.ipa.startsWith('sʰ')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰ', to: 'ɕʰ',
           evidence: 'narrow-coronal-palatalization-candidate',
@@ -996,7 +997,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       // composes with that already-realized fortis output; it must not be
       // mistaken for an underlying ㅆ-only rule.
       if (currentSourceParsed?.onset === 'ㅅ' && derived.ipa.startsWith('s͈')
-          && (currentSourceParsed?.vowel === 'ㅣ' || J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel))
+          && (currentSourceParsed?.vowel === 'ㅣ' || currentSourceParsed?.vowel === 'ㅢ' || J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel))
           && !boundarySincePrevious) {
         if (J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel) && derived.ipa.startsWith('s͈j')) {
           narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈j', to: 'ɕ͈',
@@ -1011,7 +1012,17 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             environment: 'post-coda fortis allophone of onset ㅅ before /i/; composed with source-described palatalization' });
         }
       }
-      if (palatalizationNuclei.includes(currentSourceParsed?.vowel)
+      // ㅢ after a consonantal onset is eligible for the [i] reading under
+      // NIKL §5; the source-described sibilant palatalization before [i]
+      // therefore also applies to this exact segmental environment.
+      if (!boundarySincePrevious && previousParsed?.coda === 'ㅄ'
+          && currentSourceParsed?.onset === 'ㅇ' && currentSourceParsed?.vowel === 'ㅣ'
+          && derived.ipa.startsWith('s͈')) {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
+          evidence: 'narrow-coronal-palatalization-candidate',
+          environment: 'resyllabified ㅅ component of coda ㅄ before vowel-initial ㅣ; unselected sibilant palatalization candidate' });
+      }
+      if (SIBILANT_PALATALIZATION_NUCLEI.has(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
           evidence: 'narrow-coronal-palatalization-candidate',
