@@ -271,7 +271,6 @@ POST_CODA_UI_REFERENCE_FORMS = {
     "대황본의": "ㄴ",
     "염전의": "ㄴ",
     "대한민국의": "ㄱ",
-    "삶의": "ㄻ",
 }
 SIGMORPHON_OPTIONAL_LENGTH_WORDS = frozenset({
     "건물", "건축학", "검증", "경마", "경상북도", "경찰관", "권총", "널빤지",
@@ -832,7 +831,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 continue
             seen_variants.add(ipa)
             variants.append(optional_candidate)
-    # UGTPHON repeatedly writes [i] for post-coda non-initial ㅢ in four
+    # UGTPHON repeatedly writes [i] for post-coda non-initial ㅢ in three
     # exact eojeol types. This is a benchmark-reference convention only, not
     # a productive pronunciation rule. NIKL's explicit 협의 exception remains
     # excluded; no other words are generalized from this small cohort.
