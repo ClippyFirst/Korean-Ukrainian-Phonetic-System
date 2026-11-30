@@ -113,7 +113,5 @@ def test_freeze_manifest_schema_requires_hashes_and_review_ids():
     }.issubset(required)
     hashes = schema["properties"]["component_sha256"]["required"]
     assert set(hashes) == {
-        "rules", "phonemic_ir", "phonemic_morphology",
-        "morphology_rule_licenses", "surface_phonemic",
-        "browser_phonemic", "profile", "dataset_split",
+        "rules", "phonemic_ir", "phonemic_morphology", "morphology_rule_licenses", "surface_phonemic", "pipeline", "phonology", "ipa", "hangul", "browser_phonemic", "browser_rules", "browser_shared", "profile", "evaluator", "holdout_scorer", "dataset_split"
     }
