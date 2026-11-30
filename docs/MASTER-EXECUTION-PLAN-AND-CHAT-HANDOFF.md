@@ -3504,3 +3504,12 @@ Current branch head at this checkpoint: 6d62dd1c7761af563ba245988eddde33ccb5dd55
 The expanded exhaustive Browser test verifies all 11,172 Hangul syllables individually: low-confidence orthographic-phonemic-fallback IPA; explicit super-soft-grapheme-ipa-fallback trace; no contextual assimilation/palatalization/liaison/fortition/tensification; no unmapped IPA; exact mapping-ID parity between trace targetMappings and traceIpaMappingDetailed; and 11,172 opening/closing brackets in the rendered candidate. This verifies the IPA→Ukrainian target boundary and uncertainty display, not accuracy uplift.
 
 Test commit 312363bc1755b041c5e243fdccaef93275b061c7. Benchmark gate commits cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55. Full Tests 46466154005 queued; Verify 46466154422 queued (NIKL metadata job skipped); Seoul benchmark 46466323841 queued. No current-head pass/score is claimed.
+
+
+## Final evidence update — provisional IPA targets and 같이 source
+
+S029 now uses source type normative_online_qna and the verified NIKL Q&A 327454 URL. Its answer dated 2026-02-19 explicitly states that adverb/particle 같이 is [가치] under Standard Pronunciation Rule 17. The exact 같이>이 license is source-scoped; no productive ㄷ/ㅌ+ㅣ rule was added.
+
+The Super-soft target-control test now covers all four provisional IPA target overrides and requires them to remain candidate-only: KUA-IPA-015 kʰjʌ→к'хьо; KUA-IPA-025 ɰi→ий; KUA-IPA-026 ø→ве; KUA-IPA-027 y→ві. Test commit 3f531cb74500d1679810bdd5ebefc8a793c0bc6b; source URL correction commit 1510fd176781b8aac6d6350edc56456cbdf1dc42.
+
+Current Verify 46467298945 (head 1510fd1) and full Tests 46467209857 (head b418c08, includes latest provisional-target tests) are queued. Seoul benchmark 46466323841 remains queued. No pass/current-head score is claimed.
