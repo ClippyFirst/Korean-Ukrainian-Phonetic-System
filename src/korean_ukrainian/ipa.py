@@ -1092,23 +1092,64 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 if long_candidate in seen_quality_variants:
                     continue
                 seen_quality_variants.add(long_candidate)
+                base_variant=next(
+                    (item for item in variants
+                     if isinstance(item,dict) and item.get("ipa")==candidate_ipa),
+                    None,
+                )
+                base_refs=(base_variant.get("evidence_refs",[])
+                           if isinstance(base_variant,dict) else [])
+                base_statuses=[]
+                base_conditioning=[]
+                base_ids=[]
+                base_vowels=[]
+                base_syllable_indices=[]
+                base_notes=[]
+                base_environments=[]
+                base_uncertainties=[]
+                if isinstance(base_variant,dict):
+                    base_statuses.extend(base_variant.get("component_evidence_statuses",[]))
+                    if base_variant.get("evidence_status"):
+                        base_statuses.append(base_variant["evidence_status"])
+                    existing_conditioning=base_variant.get("component_source_conditioning",[])
+                    if isinstance(existing_conditioning,list):
+                        base_conditioning.extend(item for item in existing_conditioning if isinstance(item,dict))
+                    direct_conditioning=base_variant.get("source_conditioning")
+                    if isinstance(direct_conditioning,dict):
+                        base_conditioning.append(direct_conditioning)
+                    base_ids.extend(base_variant.get("composed_from_variant_ids",[]))
+                    if base_variant.get("id"):
+                        base_ids.append(base_variant["id"])
+                    base_vowels.extend(base_variant.get("vowels",[]))
+                    base_syllable_indices.extend(base_variant.get("syllable_indices",[]))
+                    for field,output in (
+                        ("note",base_notes),
+                        ("environment",base_environments),
+                        ("uncertainty",base_uncertainties),
+                    ):
+                        if isinstance(base_variant.get(field),str) and base_variant[field]:
+                            output.append(base_variant[field])
+                exact_conditioning={
+                    "exact_lexeme":exact_lexeme,
+                    "first_syllable":True,
+                    "notation":"optional-ɘ(ː)",
+                    "reference_corpus":"SIGMORPHON-2021/WikiPron-pinned-2021",
+                    "selection":"unselected",
+                }
                 variants.append({
                     "layer":"narrow",
-                    "syllable_indices":[syllable_index],
+                    "syllable_indices":sorted(set(base_syllable_indices+[syllable_index])),
                     "ipa":long_candidate,
-                    "note":"Optional [ɘ(ː)] reference-serialization candidate for the exact audited SIGMORPHON/WikiPron lexeme; not obligatory contemporary Seoul vowel length.",
-                    "vowels":["optional first-syllable [ɘ(ː)] notation"],
+                    "note":"; ".join(base_notes+["Optional [ɘ(ː)] reference-serialization candidate for the exact audited SIGMORPHON/WikiPron lexeme; not obligatory contemporary Seoul vowel length."]),
+                    "vowels":list(dict.fromkeys(base_vowels+["optional first-syllable [ɘ(ː)] notation"])),
                     "evidence_status":"reference-transcription-convention-candidate-only",
-                    "evidence_refs":optional_length_refs,
-                    "environment":"Exact 39-word SIGMORPHON/WikiPron subset; first syllable only.",
-                    "source_conditioning":{
-                        "exact_lexeme":exact_lexeme,
-                        "first_syllable":True,
-                        "notation":"optional-ɘ(ː)",
-                        "reference_corpus":"SIGMORPHON-2021/WikiPron-pinned-2021",
-                        "selection":"unselected",
-                    },
-                    "uncertainty":"Reference-serialization candidate only. Wiktionary optional notation and the SIGMORPHON/WikiPron lineage do not establish obligatory length in contemporary Seoul speech; no speaker-matched audio or independent Narrow IPA adjudication is available.",
+                    "evidence_refs":list(dict.fromkeys(base_refs+optional_length_refs)),
+                    "environment":"; ".join(base_environments+["Exact 39-word SIGMORPHON/WikiPron subset; first syllable only."]),
+                    "source_conditioning":exact_conditioning,
+                    "component_source_conditioning":base_conditioning+[exact_conditioning],
+                    "component_evidence_statuses":list(dict.fromkeys(base_statuses+["reference-transcription-convention-candidate-only"])),
+                    "composed_from_variant_ids":list(dict.fromkeys(base_ids)),
+                    "uncertainty":" ".join(base_uncertainties+["Reference-serialization candidate only. Wiktionary optional notation and the SIGMORPHON/WikiPron lineage do not establish obligatory length in contemporary Seoul speech; no speaker-matched audio or independent Narrow IPA adjudication is available."]),
                     "selected":False,
                 })
                 long_quality_bases.append(long_candidate)
