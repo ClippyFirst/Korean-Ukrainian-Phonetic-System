@@ -21,11 +21,11 @@ The existing `data/korean/ipa/seoul-corpus-phonemic-ipa-v1.json` identifies a ph
 
 ## Scorer
 
-`scripts/benchmark_surface_phonemic_ko.py` exposes `load_phonemic_profile()`, `validate_phonemic_profile(profile)`, and `score_surface_phonemic_rows(rows, profile=None)`. It is usable for deterministic fixtures now; it does not claim a corpus benchmark until a word-level phonemic gold split with verified licensing and split provenance is integrated.
+`scripts/benchmark_surface_phonemic_ko.py` exposes `load_phonemic_profile()`, `validate_phonemic_profile(profile)`, and `score_surface_phonemic_rows(rows, profile=None)`. Discovery diagnostics live in `scripts/phonemic_eval_common.py`, `scripts/mine_surface_phonemic_errors.py`, and `scripts/ablate_surface_phonemic_rules.py`; these report one-result Exact, PER, CER, unresolved/ambiguous counts, error clusters, contrast controls and rule ablations. They refuse test/holdout rows. The gold-row provenance gate is `data/korean/ipa/surface-phonemic-gold-row-v1.schema.json`. No corpus benchmark is claimed until a word-level phonemic gold split with verified licensing and split provenance is integrated.
 
 ## Current acceptance state
 
-- Contract/profile/scorer: implementation in progress on the feature branch.
+- Contract/profile/scorer and diagnostic tooling: implemented; exact-head CI for the latest diagnostics is being rerun.
 - Fixture tests: exact one-result semantics, denominator handling, profile mismatch, duplicate IDs, unknown status, and preservation of phonemic contrasts.
 - Corpus benchmark: **BLOCKED** pending a licensed, word-level, phonemic gold dataset with explicit train/dev/test splits and reference convention review.
 - Historical reported Phonemic IPA Exact values: **UNVERIFIED** until their original run/artifact and scoring contract are located.
