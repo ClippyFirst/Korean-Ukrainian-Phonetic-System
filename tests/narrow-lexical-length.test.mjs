@@ -108,6 +108,15 @@ test('NIKL exact lexical length entries are present in Browser Narrow and not ge
  }
 });
 
+test('NIKL Q&A lexical length enters Narrow Exact as an unselected sense-scoped alternative',()=>{
+ const broad=engine.convert('개장',{ipaProfile:'clippyfirst-korean-broad-v1'});
+ assert.ok(!broad.ipa.includes('ː'));
+ const narrow=buildExtendedIpaResult('개장',broad).layers.narrow;
+ assert.ok(narrow.output_set.includes('kɛː.dʑaŋ'));
+ const candidate=narrow.variants.find(v=>v.ipa==='kɛː.dʑaŋ'&&v.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
+ assert.ok(candidate);assert.equal(candidate.selected,false);
+});
+
 test('NIKL lexical long vowels are exact-word scoped in Browser Narrow',()=>{
  for(const word of ['대한민국','다하다','대형','돌다','매번','말씀하다','항로']){
   const result=engine.convert(word);
