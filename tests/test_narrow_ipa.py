@@ -514,6 +514,12 @@ def test_wikipron_optional_length_candidate_is_exact_word_scoped_and_unselected(
     extended = realize_syllables(parse_syllables("건물들"), level="narrow")
     assert all("ɘː" not in item["ipa"] for item in extended["variants"])
 
+    phrase = realize_syllables(parse_syllables("건물 경마"), level="narrow")
+    phrase_candidates = {item["ipa"] for item in phrase["variants"]}
+    assert "kɘːn.mul kʌŋ.ma" in phrase_candidates
+    assert "kʌn.mul kɘːŋ.ma" in phrase_candidates
+    assert "kɘːn.mul kɘːŋ.ma" not in phrase_candidates
+
 
 def test_word_initial_ㅟ_exposes_both_wi_and_ɥi_without_selecting_either():
     result = _ipa("위", "narrow")
