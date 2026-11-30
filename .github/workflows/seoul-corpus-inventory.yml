@@ -3,7 +3,7 @@ name: Seoul Corpus label archive preflight
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feat/surface-phonemic-transducer-design-2026-11-30]
     paths:
       - "scripts/inspect_seoul_corpus_textgrids.py"
       - "scripts/benchmark_kozak_kim_seoul_browser.mjs"
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: seoul-corpus-inventory
+  group: seoul-corpus-inventory-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
