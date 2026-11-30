@@ -141,7 +141,7 @@ def test_surface_phonemic_preserves_source_attested_lexical_vowel_length():
     long_form = surface_phonemicize("유사성")
     short_control = surface_phonemicize("유사")
 
-    assert render_surface_phonemic_ipa(long_form) == "juː.sa.sʌŋ"
+    assert render_surface_phonemic_ipa(long_form) == "juː.sa.s͈ʌŋ"
     assert render_surface_phonemic_ipa(short_control) == "ju.sa"
     long_vowel = next(
         segment for segment in long_form.surface_segments
