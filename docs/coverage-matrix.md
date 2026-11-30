@@ -1300,3 +1300,17 @@ Applying only these changes to the completed v28 output sets would produce 23 ad
 | Other 133 length-bearing WikiPron rows | TODO / evidence-limited | Exact WikiPron lineage is known, but page-level optionality is not verified for all 133. |
 
 Do not replace the v28 verified scores with the counterfactual. v29 becomes DONE_VERIFIED only after the current-head paired artifact, regression/build, data-integrity and rights checks pass.
+## 2026-11-30 Narrow v29 exact-head acceptance update
+
+| Work item | Status | Evidence / acceptance boundary |
+|---|---|---|
+| Browser/Python regression, data integrity, build and clean wheel | **DONE_VERIFIED** | PR #521 exact-head System Verify [46521622162](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622162) PASS; NIKL live metadata inventory SKIPPED by policy |
+| Paired Narrow Exact/CER v29 | **DONE_VERIFIED** | Run [46521622454](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622454), artifact 15426389314: UGTPHON 2,648/2,702 = **98.0015%**, CER **0.3037%**; SIGMORPHON 933/998 = **93.4870%**, CER **0.7608%**; zero engine errors |
+| Length-source audit | **DONE_VERIFIED** | 183/183 length-bearing SIGMORPHON rows match pinned WikiPron; 39 exact optional ɘ(ː) and 11 exact optional first-syllable [V(ː)] headwords checked; no generic length inference |
+| Multi-engine Python/Browser parity | **PARTIAL** | Run [46521621828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521621828) pending, no jobs/artifact at inspection |
+| Long-token Narrow output-set cardinality | **TODO** | UGTPHON max 801, 15 tokens >100; diagnose evidence-group compositions before considering a boundedness policy; no score-driven candidate pruning |
+| Other 133 length-bearing WikiPron rows | **TODO / evidence-limited** | Exact lineage is known; page-level optionality remains unverified |
+| Remaining 22 optional ɘ(ː) words | **BLOCKED / evidence-limited** | Need exact independent lexical evidence or speaker-matched data |
+| Independent Narrow acoustic accuracy | **BLOCKED** | Need rights-cleared matched audio or expert IPA with speaker/dialect/style/prosody context |
+
+**Interpretation:** the v29 paired benchmark is cross-layer reference agreement, not independent acoustic accuracy. Reference-convention-only matches account for 1,891/2,648 UGTPHON and 598/933 SIGMORPHON exact matches. Candidate-set cardinality and the pending multi-engine report remain explicit acceptance boundaries.
