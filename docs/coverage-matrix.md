@@ -609,3 +609,12 @@ Run `41870455614` was cancelled twice: attempt 1 while `Run multi-engine compari
 - Python/browser parity for the new cases: PARTIAL pending exact-head Verify.
 - Layer-matched, legally admissible surface-phonemic gold + frozen holdout: BLOCKED; no Exact/PER/CER uplift can be claimed.
 - Release readiness: research prototype; not release-ready or independently research-certified.
+ 
+
+### Evidence-gate correction — Seoul Corpus word-level diagnostic (2026-11-30)
+
+The current blocker is **not** absence of any word-level phonemic corpus. Seoul Corpus / OpenSLR SLR113 has a verified TextGrid extraction yielding 231,625 Hangul→broad-phonemic IPA pairs. Its historical Browser diagnostic (run 42496539257; artifact 13623457737) reported Strict Exact 14.1166% scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft 14.7969% / 12.8734%, CER 40.8696%; Super-soft 15.3788% / 12.8402%, CER 40.4053%. These are historical results from an earlier code/profile, not current-head scores.
+
+The corpus is human-labelled (40 Seoul speakers; nine trained labelers), but the reported 98.1% agreement is from a separate 5,152-phoneme consistency sample, not per-row adjudication. Its 36-symbol broad inventory merges distinctions (e.g. ㅔ/ㅐ and ㅚ/ㅙ/ㅞ), requires a source-specific affricate/fortis notation adapter, contains spontaneous/speaker-conditioned forms, and the full corpus has already been observed. OpenSLR's CC BY-NC 2.0 permits attributed non-commercial research, not unrestricted commercial use or raw-data redistribution.
+
+**Revised task status:** external broad-phonemic diagnostic available; acceptance-grade frozen profile-matched holdout remains BLOCKED. Required acceptance evidence: a new speaker-separated frozen split or separate matched source, exact convention adapter, per-row provenance/adjudication state, and predeclared hashes. Do not present the historical score as current-head Exact or release acceptance.
