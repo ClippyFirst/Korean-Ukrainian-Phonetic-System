@@ -212,7 +212,6 @@ def render_syllable_sequence(items:list[Syllable],rendered:list[str])->str:
 
 _NIKL_GENITIVE_UI_PARTICLE_FORMS={"그놈의","자신의"}
 # Exact NIKL readings remain separate from benchmark-correlated IPA candidates.
-_NIKL_EXACT_UI_VARIANT_FORMS={"삶의"}
 _NIKL_STANDARD_PRONUNCIATION_URL="https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002"
 _NIKL_GENITIVE_UI_QNA_URLS={
     "그놈의":"https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=90&pageIndex=1&qna_seq=334585",
@@ -1144,7 +1143,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             primary="ɰi"
             if genitive_particle:
                 alternate,section="e","§5"
-            elif previous_has_coda or word_form in _NIKL_EXACT_UI_VARIANT_FORMS:
+            elif previous_has_coda:
                 alternate,section="i","UGTPHON reference IPA convention"
             else:
                 alternate,section="i","§5"
@@ -1325,7 +1324,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v28",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v29",
     }
     result={
         "level":level,
