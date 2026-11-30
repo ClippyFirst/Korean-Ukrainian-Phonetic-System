@@ -146,6 +146,7 @@ def test_surface_phonemic_preserves_exact_dictionary_attested_vowel_length():
         segment for segment in analysis.surface_segments
         if segment.role == "nucleus" and segment.syllable_index == 0
     )
+    assert long_vowel.symbol == "ju"
     assert long_vowel.features["length"] == "long"
     assert long_vowel.features["length_source"] == "NIKL-BASIC-DICTIONARY-70710"
     assert long_vowel.provenance == "nikl-basic-dictionary-phonemic-length-v1"
