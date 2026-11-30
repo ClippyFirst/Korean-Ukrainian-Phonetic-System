@@ -57,10 +57,15 @@ class MorphemeSpan:
     source: str
     confidence: float | None
     status: str
+    form: str = ""
+    tag: str = ""
+    lemma: str | None = None
+    surface: str = ""
+    analyzer: str = ""
 
     def __post_init__(self) -> None:
-        if self.start < 0 or self.end <= self.start:
-            raise ValueError("morpheme span must be a non-empty source span")
+        if self.start < 0 or self.end < self.start or (self.end == self.start and self.status != "zero_width_morph"):
+            raise ValueError("morpheme span must be a non-empty source span unless explicitly zero-width")
         if not self.morpheme_type or not self.source or not self.status:
             raise ValueError("morpheme type, source, and status must be non-empty")
         if self.confidence is not None and not 0.0 <= self.confidence <= 1.0:
