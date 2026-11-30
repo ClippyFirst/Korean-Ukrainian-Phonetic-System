@@ -1285,3 +1285,11 @@ The corpus is human-labelled (40 Seoul speakers; nine trained labelers), but the
 - Both Seoul benchmark scripts now enforce the approved profile contract: Super-soft profile ID browser-super-soft-grapheme-ipa-v1/version 1, 100% candidate output availability, typed grapheme fallback present, and no Soft morphology heuristics counted as Super-soft.
 - Test commit: 312363bc1755b041c5e243fdccaef93275b061c7. Benchmark gate commits: cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55.
 - Current branch head: 6d62dd1c7761af563ba245988eddde33ccb5dd55. Full Tests run 46466154005 and Verify run 46466154422 are queued; Seoul benchmark run 46466323841 is queued. No pass or current-head metric is claimed.
+
+
+### Super-soft v1 trace-to-table acceptance status (2026-11-30)
+
+- The exhaustive Browser test now checks all 11,172 Hangul syllables individually: each must emit orthographic-phonemic-fallback IPA, carry low confidence and the super-soft-grapheme-ipa-fallback trace rule, avoid contextual rule IDs, map fully through traceIpaMappingDetailed, and expose exactly the same mapping IDs as the per-syllable targetMappings. The rendered candidate must contain 11,172 opening and 11,172 closing uncertainty brackets.
+- This is a verification-strengthening change, not a claim that source-resolved accuracy improved. Candidate availability and target mapping coverage are the Super-soft contract; scored-only Exact/CER remain separate diagnostics.
+- Test commit 312363bc1755b041c5e243fdccaef93275b061c7. Benchmark contract commits cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55.
+- Full Tests run 46466154005: all jobs queued. Verify run 46466154422: Python and Browser jobs queued; NIKL metadata-only job skipped by policy. Seoul v1 benchmark run 46466323841: archive inspection queued. No pass or current-head benchmark score is claimed.
