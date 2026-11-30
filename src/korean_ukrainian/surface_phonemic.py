@@ -18,6 +18,7 @@ from .phonemic_ir import (
     build_underlying_phonemic_analysis,
 )
 from .phonemic_morphology import MorphologyAnalysis, analyze_phonemic_morphemes
+from .ipa import _NIKL_LEXICAL_LONG_VOWEL_FORMS, _word_form_at
 from .phonology import (
     CONSONANT_PHONEMES,
     L_JAMO,
@@ -78,11 +79,15 @@ def _surface_segments(items, source_positions: Sequence[int]) -> tuple[PhonemeSe
             ))
 
         vowel_candidates = tuple(VOWEL_IPA[item.nucleus])
+        lexical_long_vowel = _NIKL_LEXICAL_LONG_VOWEL_FORMS.get(_word_form_at(items, index)) == item.text
+        vowel_features = {"segment_class": "vowel", "syllable_role": "nucleus"}
+        if lexical_long_vowel:
+            vowel_features["length"] = "long"
         segments.append(PhonemeSegment(
             segment_id=f"s{item.index}:nucleus",
             symbol=vowel_candidates[0] if len(vowel_candidates) == 1 else None,
             phoneme_id=f"ko.vowel.{item.nucleus}",
-            features={"segment_class": "vowel", "syllable_role": "nucleus"},
+            features=vowel_features,
             source_jamo=origin["nucleus"],
             source_span=origin["span"],
             syllable_index=item.index,
@@ -252,6 +257,12 @@ def render_surface_phonemic_ipa(analysis: PhonemicAnalysis) -> str:
     for syllable_index in sorted(grouped):
         if previous_index is not None:
             output.append(" " if syllable_index in word_boundaries else ".")
-        output.append("".join(grouped[syllable_index]))
+        rendered_segments = []
+        for segment in (item for item in analysis.surface_segments if item.syllable_index == syllable_index):
+            symbol = segment.symbol or ""
+            if segment.role == "nucleus" and segment.features.get("length") == "long":
+                symbol += "ː"
+            rendered_segments.append(symbol)
+        output.append("".join(rendered_segments))
         previous_index = syllable_index
     return "".join(output)
