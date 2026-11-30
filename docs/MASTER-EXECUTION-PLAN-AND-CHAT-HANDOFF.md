@@ -1614,3 +1614,11 @@ Unresolved:
 
 
 - Provenance safeguard: browser serialization assigns a source-component label to a complex-coda residual only when liaison actually resyllabifies the second component. It deliberately does not claim that a neutralized, unresyllabified coda corresponds to a particular written component. See `9ebeed0e0ac720e6e6a0b7a5956ba0e30bf8feee`; CI is still pending.
+
+
+### 2026-11-30 — Exact-head CI repair follow-up
+
+- Latest diagnosis: tests run [46445732636](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46445732636) and System Verify [46445732616](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46445732616) failed only in the Browser typed-segment parity test for `값이`: the residual coda lacked `source_component_jamo: ㅂ`. Python regression passed; Python 3.11–3.13, wheel-install and teacher-corpus audit passed. Browser was 1,473/1,474, one failure.
+- Root cause and fix are recorded in `docs/SURFACE-PHONEMIC-IPA-EXECUTION-LOG.md`. Commit `0f29c8e99644b37968ac3f88aba844d1067f3fc3` now passes the following syllable's liaison state into the residual-coda provenance serializer. No pronunciation output or unresolved acceptance gate changed.
+- Documentation-only follow-up commit: `211311df72088afd4cd6b593c2b78a8e51e5945e`. Exact-head reruns for the final documentation head are pending; do not call this repair verified until Browser/Verify and full tests pass.
+- PR #522 remains draft/open on `feat/surface-phonemic-transducer-design-2026-11-30`; `main` remains untouched. The phonemic gold split remains BLOCKED, so no Surface Phonemic Exact/PER/CER score or release-readiness claim is justified.
