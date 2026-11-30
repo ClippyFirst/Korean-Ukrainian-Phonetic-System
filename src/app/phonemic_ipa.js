@@ -119,8 +119,9 @@ export function phonemicizeBrowser(text){
     unit.syllableIndex=syllableIndex++;
     let end=i+1;
     while(end<units.length&&units[end].type==='hangul')end++;
-    unit.wordForm=units.slice(i,end).map(x=>x.char).join('');
-    if(end<units.length)wordBoundaries.push(unit.syllableIndex+1);
+    const wordForm=units.slice(i,end).map(x=>x.char).join('');
+    for(let j=i;j<end;j++)units[j].wordForm=wordForm;
+    if(end<units.length)wordBoundaries.push(units[end-1].syllableIndex+1);
   }
   const underlyingUnits=units.map(unit=>({...unit}));
   const ruleSets=applyContextualRules(units,text,{morphologyMode:'strict'});
