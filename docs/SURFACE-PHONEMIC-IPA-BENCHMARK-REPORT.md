@@ -10,6 +10,7 @@
 - Diagnostic evaluator: `scripts/phonemic_eval_common.py` reports Exact, phoneme error rate (PER), character error rate (CER), unresolved and ambiguous counts.
 - Error/contrast miner: `scripts/mine_surface_phonemic_errors.py` groups substitutions, insertions and deletions with applied-rule signatures and selects reviewable correct controls.
 - Rule ablation: `scripts/ablate_surface_phonemic_rules.py` removes each ordered rule individually and accepts predeclared interaction groups. It reports Exact/PER deltas, regressions, improvements and changes in unresolved/ambiguous counts.
+- Frozen scorer: `scripts/score_frozen_surface_phonemic_holdout.py` accepts only one declared test/holdout split, verifies SHA-256 hashes for rules, IR, morphology adapter/licenses, Python/browser adapters, profile and dataset split, requires convention and source-licensing review IDs, requires independently adjudicated/source-attested rows, and emits aggregate metrics only. Its manifest schema is `data/korean/ipa/surface-phonemic-freeze-manifest-v1.schema.json`.
 - Discovery scripts accept **train/dev only** and reject test/holdout rows. This is a code-level guardrail, not evidence that a real holdout split exists.
 - Gold-row provenance schema: `data/korean/ipa/surface-phonemic-gold-row-v1.schema.json`. It requires reference level/profile, source ID/URL/license, convention ID, adjudication status, annotator ID and split.
 
