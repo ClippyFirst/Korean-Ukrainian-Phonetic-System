@@ -222,9 +222,7 @@ def score_frozen_surface_phonemic_holdout(
 ) -> dict[str, Any]:
     """Aggregate-only scoring for a frozen test/holdout with exact component hashes."""
     required_components = {
-        "rules", "phonemic_ir", "phonemic_morphology",
-        "morphology_rule_licenses", "surface_phonemic",
-        "browser_phonemic", "profile", "dataset_split",
+        "rules", "phonemic_ir", "phonemic_morphology", "morphology_rule_licenses", "surface_phonemic", "pipeline", "phonology", "ipa", "hangul", "browser_phonemic", "browser_rules", "browser_shared", "profile", "evaluator", "holdout_scorer", "dataset_split"
     }
     if manifest.get("frozen") is not True:
         raise ValueError("holdout scoring requires an explicitly frozen manifest")
