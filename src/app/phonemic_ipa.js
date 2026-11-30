@@ -184,6 +184,14 @@ export function phonemicizeBrowser(text){
   let unresolved=false;
   let ambiguous=false;
   for(let i=0;i<current.length;i++){
+    const unit=current[i];
+    const previous=current[i-1];
+    if(previous && previous.wordForm===unit.wordForm && previous.coda && unit.onset==='ㅇ' && ['ㅣ','ㅑ','ㅕ','ㅛ','ㅠ','ㅖ','ㅒ'].includes(unit.vowel)){
+      unresolved=true;
+      ruleTrace.push({rule_id:'R009',source_rule:'n-insertion-context-requires-exact-word-license',syllable_index:i-1,status:'unresolved-no-approved-license'});
+    }
+  }
+  for(let i=0;i<current.length;i++){
     const unit=current[i], source=original[i];
     if(UNRESOLVED_FLAGS.some(flag=>unit[flag])){
       unresolved=true;
