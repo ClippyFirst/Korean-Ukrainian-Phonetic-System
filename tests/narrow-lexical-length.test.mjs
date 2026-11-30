@@ -1,8 +1,5 @@
 import test from 'node:test';
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_browser.mjs';
-import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 const engine=createBrowserKozakKimEngine();
