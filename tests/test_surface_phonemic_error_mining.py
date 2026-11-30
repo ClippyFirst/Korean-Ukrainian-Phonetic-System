@@ -34,7 +34,7 @@ def test_evaluator_reports_one_result_exact_per_cer_and_unresolved_separately():
     rows = [
         _row("correct", "국민", "kuŋ.min"),
         _row("wrong", "국밥", "kuk.pap"),
-        _row("withheld", "굳이", "ku.dʑi"),
+        _row("withheld", "남고", "nam.ko"),
         _row("ambiguous", "외", "ø"),
     ]
     report = evaluate_surface_phonemic_rows(rows)
