@@ -111,7 +111,7 @@ function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer,
   const candidates=VOWEL_IPA[unit.vowel]||[];
   const long=LEXICAL_LENGTH[unit.wordForm]?.syllableIndex===index;
   const vowel=candidates.length===1?candidates[0]:null;
-  const symbol=vowel===null?null:(long?vowel+'ː':vowel);
+  const symbol=vowel;
   const features={segment_class:'vowel',syllable_role:'nucleus'};
   if(long){
     features.length='long';
@@ -149,7 +149,8 @@ function renderSegments(segments,wordBoundaries){
   const grouped=new Map();
   for(const item of segments){
     if(!grouped.has(item.syllable_index))grouped.set(item.syllable_index,[]);
-    grouped.get(item.syllable_index).push(item.symbol);
+    const lengthMark=item.role==='nucleus' && item.features?.length==='long'?'ː':'';
+    grouped.get(item.syllable_index).push(item.symbol+lengthMark);
   }
   const indices=[...grouped.keys()].sort((a,b)=>a-b);
   return indices.map((index,position)=>{
