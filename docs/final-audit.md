@@ -618,3 +618,12 @@ No production code change was justified by this drill-down. The next legitimate 
 - No independent word-level surface-phonemic gold corpus, legally admitted train/dev/frozen holdout, or acoustic/expert adjudication was created. No Phonemic Exact/PER/CER result or accuracy uplift is asserted.
 - PR #520 has overlapping Narrow lexical-length edits in shared ipa.py/sources.csv files but is stacked and unmerged; PR #521 is stacked on #520 and concerns Extended IPA candidate provenance; PR #518 is a broader open draft based on main. All remain untouched. PR #522 remains a separate draft based on unchanged main.
 - Release status remains research prototype, not release-ready or independently research-certified.
+
+
+## Correction — external word-level phonemic diagnostic exists (2026-11-30)
+
+A word-level human-labelled broad-phonemic Seoul Corpus reference is now established through the TextGrid extraction workflow: 231,625 Hangul→IPA pairs. Historical Browser diagnostic run 42496539257 reports Strict Exact 14.1166% scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft Exact 14.7969% / 12.8734%, CER 40.8696%; Super-soft Exact 15.3788% / 12.8402%, CER 40.4053%. These values are from an earlier code/profile head and are not current-head results.
+
+This source is a broad phonemic diagnostic, not a frozen acceptance holdout: 36-symbol inventory mergers, source-specific notation adaptation, spontaneous speaker-conditioned speech, no per-row adjudication metadata, and prior full-corpus observation preclude blind profile-aligned acceptance. The paper's 98.1% inter-labeler figure applies to a separate 5,152-phoneme sample, not all extracted rows. OpenSLR CC BY-NC 2.0 permits attributed non-commercial research, not unrestricted commercial use or raw-data redistribution.
+
+Revised blocker: obtain a new speaker-separated profile-matched frozen holdout (or a separate matched source), freeze the exact adapter/profile/rule hashes, and retain per-row provenance/adjudication status. The historical Seoul diagnostic is useful comparative evidence but does not establish current-head accuracy, narrow-IPA gold, Ukrainian target correctness, or release readiness.
