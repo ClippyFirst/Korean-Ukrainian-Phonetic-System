@@ -19,8 +19,8 @@ test('browser surface phonemic adapter matches Python golden cases', () => {
     ['놓아', 'no.a'],
     ['굳이', 'ku.tɕi'],
     ['밭이', 'pa.tɕʰi'],
-    ['땀받이', 't͈am.ba.tɕi'],
-    ['벼훑이', 'pjʌɾ.tɕʰi'],
+    ['땀받이', 't͈am.pa.tɕi'],
+    ['벼훑이', 'pjʌ.huɾ.tɕʰi'],
   ];
   for (const [input, expected] of cases) {
     const result = phonemicizeBrowser(input);
