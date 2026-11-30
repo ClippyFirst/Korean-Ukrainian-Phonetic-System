@@ -186,3 +186,13 @@ At the start of every future chat/session:
 - Exact-head CI on prior head 61e723de exposed stale test expectations: the test treated normative 밭이, 굳이 as unlicensed after exact NIKL §17 entries had been added; the new 곧이듣다 expected syllabification also placed the fortis onset in the wrong syllable. Corrected the nonce/unlicensed controls to 낟이 and 훑이, and corrected 곧이듣다 to ko.tɕi.tɯt.t͈a.
 - Added standalone 같이 as a separate exact R007 license, grounded in NIKL Online Q&A 327454 (2026-02-19: adverb/particle 같이 [가치]); registered source S029. Python and browser inventories plus regression tests now include 같이 → ka.tɕʰi.
 - Latest code/data/test head: 6a01198e4107850ce0b16afedfc739dccdac0599. Exact-head Verify run 46463203594 and full Tests run 46463203525 were queued at last inspection. No pass is claimed yet.
+
+
+### Super-soft semantic correction — strict-preserving span fallback (2026-11-30)
+
+- Reconciled the runtime with the existing user-approved target-layer contract: Super-soft is not a global grapheme-only mode. It runs Strict/source-backed rules first and uses grapheme→IPA→Ukrainian fallback only on syllables flagged with unresolved morphology.
+- Resolved spans retain established contextual processes (e.g. liquidization in 신라). Only unresolved spans are restored to source onset/nucleus/coda, tagged low-confidence as super-soft-orthographic-fallback, and routed through the candidate channel. A phrase containing any fallback is withheld from accepted ukrainian and emitted as a complete candidate.
+- Versioned the Browser fallback profile as browser-super-soft-span-fallback-ipa-v2. Strict and Soft semantics are not changed; Python remains without this Browser-only fallback mode.
+- Replaced the former all-grapheme Super-soft regression with tests asserting resolved-span preservation, unresolved 값어 fallback, and unchanged output for 신라/굳이/같이.
+- Implementation commits: d16b824f6c1517029c832a413252490075fe5007, 1e71e853d44834a74310e35030778033c4901392, 97a6c533b5325085ef5419380308b05d22934756, b024fba6e27a17cf1b51000cfd8f9f9b74d9b4e6.
+- Exact-head CI is pending; no test pass is claimed yet.
