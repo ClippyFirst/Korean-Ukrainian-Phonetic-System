@@ -3497,3 +3497,10 @@ The 11,172-syllable test now verifies each Super-soft trace against the IPA-only
 Both Seoul benchmark scripts now guard the profile contract: browser-super-soft-grapheme-ipa-v1/version 1, 100% candidate output availability, nonzero typed grapheme fallback, and zero Soft morphology heuristics in Super-soft. Test commit 312363bc1755b041c5e243fdccaef93275b061c7; benchmark commits cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55.
 
 Current branch head at this checkpoint: 6d62dd1c7761af563ba245988eddde33ccb5dd55. Full Tests 46466154005 and Verify 46466154422 are queued; Seoul benchmark 46466323841 is queued. No pass/current-head metric is claimed.
+
+
+## Super-soft trace-to-table acceptance status
+
+The expanded exhaustive Browser test verifies all 11,172 Hangul syllables individually: low-confidence orthographic-phonemic-fallback IPA; explicit super-soft-grapheme-ipa-fallback trace; no contextual assimilation/palatalization/liaison/fortition/tensification; no unmapped IPA; exact mapping-ID parity between trace targetMappings and traceIpaMappingDetailed; and 11,172 opening/closing brackets in the rendered candidate. This verifies the IPA→Ukrainian target boundary and uncertainty display, not accuracy uplift.
+
+Test commit 312363bc1755b041c5e243fdccaef93275b061c7. Benchmark gate commits cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55. Full Tests 46466154005 queued; Verify 46466154422 queued (NIKL metadata job skipped); Seoul benchmark 46466323841 queued. No current-head pass/score is claimed.
