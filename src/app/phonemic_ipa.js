@@ -54,7 +54,25 @@ const RULE_ID_BY_NAME = {
   'liaison-exact-form-formal':'R002',
   'complex-coda-liaison-exact-form-formal':'R002',
   'substantive-liaison-§15-exact-form':'R002',
-  'complex-coda-substantive-liaison-§15-exact-form':'R002'
+  'complex-coda-substantive-liaison-§15-exact-form':'R002',
+  'complex-coda-liaison-requires-morphology':'R002',
+  'substantive-morpheme-liaison-requires-morphology':'R002',
+  'cross-word-vowel-liaison-requires-morphology':'R002',
+  'complex-coda-h-aspiration-exact-form':'R004',
+  'complex-coda-h-aspiration-requires-morphology':'R004',
+  'h-deletion-requires-morphology':'R003',
+  'palatalization-requires-lexical-morphology':'R007',
+  'saisiot-n-insertion-§30(3)-requires-lexical-compound':'R015',
+  'rieul-giyeok-exception-requires-morphology':'R016',
+  'h-coda-sibilant-fortition':'R008',
+  'complex-coda-liaison':'R002',
+  'liaison':'R002'
+};
+const RULE_ID_BY_FLAG = {
+  '__palatalizationUnlicensed':'R007', '__hDeletionUnlicensed':'R003',
+  '__saisiotInsertionUnlicensed':'R015', '__crossWordLiaisonUnlicensed':'R002',
+  '__complexLiaisonUnlicensed':'R002', '__complexHAspirationUnlicensed':'R004',
+  '__substantiveLiaisonUnlicensed':'R002', '__rieulGiyeokUnlicensed':'R016'
 };
 
 const UNRESOLVED_FLAGS = [
@@ -169,7 +187,7 @@ export function phonemicizeBrowser(text){
     const unit=current[i], source=original[i];
     if(UNRESOLVED_FLAGS.some(flag=>unit[flag])){
       unresolved=true;
-      UNRESOLVED_FLAGS.forEach(flag=>{if(unit[flag])ruleTrace.push({rule_id:flag.includes('palatalization')?'R007':flag.includes('hDeletion')?'R003':flag.includes('rieulGiyeok')?'R016':'UNRESOLVED',source_rule:flag,syllable_index:i,status:'unresolved-no-approved-license'});});
+      UNRESOLVED_FLAGS.forEach(flag=>{if(unit[flag])ruleTrace.push({rule_id:RULE_ID_BY_FLAG[flag]||'UNRESOLVED',source_rule:flag,syllable_index:i,status:'unresolved-no-approved-license'});});
     }
     const base=syllableSegments({
       ...source,wordForm:unit.wordForm,sourceVowel:source.vowel,sourceCoda:source.coda,
