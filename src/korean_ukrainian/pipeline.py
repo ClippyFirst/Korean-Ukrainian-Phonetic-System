@@ -332,7 +332,6 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 for index, variant in enumerate(variants, start=1)
                 if isinstance(variant, dict) and variant.get("ipa") == candidate
             ]
-            base_variant_index = matching_base_variants[0][0] if matching_base_variants else None
             base_refs = []
             base_statuses = []
             base_conditioning = []
