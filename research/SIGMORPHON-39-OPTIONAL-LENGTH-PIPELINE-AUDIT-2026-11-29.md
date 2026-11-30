@@ -72,7 +72,7 @@ The immutable page revisions and citation-only use are registered as `SRC-WIKTIO
 
 The audit script `scripts/audit_sigmorphon_wikipron_optional_length.py` now checks three layers: exact WikiPron lineage for all 183 length-bearing rows, optional Wiktionary notation for the independently reviewed 39 `ɘ(ː)` rows, and the 11 additional exact first-syllable [V(ː)] headword revisions. It emits the matching IPA strings in the aggregate report but does not vendor or redistribute the source TSVs. Lineage alone is not treated as proof of optionality.
 
-**Engine decision:** do not insert length generically and do not create 144 lexical overrides from the benchmark gold. Add length only when an exact independent lexical source or a page/revision-level optionality record supports the exact item. The remaining 144 rows are an evidence-review queue, not a rule.
+**Engine decision:** do not insert length generically and do not create 133 lexical overrides from the benchmark gold. Add length only when an exact independent lexical source or a page/revision-level optionality record supports the exact item. The remaining 133 rows are an evidence-review queue, not a rule.
 
 
 ## 2026-11-30 v29 engine decision — optional source notation inside Narrow Exact
