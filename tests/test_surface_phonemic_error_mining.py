@@ -27,6 +27,7 @@ def test_evaluator_reports_one_result_exact_per_cer_and_unresolved_separately():
         _row("correct", "국민", "kuŋ.min"),
         _row("wrong", "국밥", "kuk.pap"),
         _row("withheld", "굳이", "ku.dʑi"),
+        _row("ambiguous", "외", "ø"),
     ]
     report = evaluate_surface_phonemic_rows(rows)
 
@@ -34,6 +35,7 @@ def test_evaluator_reports_one_result_exact_per_cer_and_unresolved_separately():
     assert report["scored_count"] == 2
     assert report["exact_matches"] == 1
     assert report["unresolved_count"] == 1
+    assert report["ambiguous_count"] == 1
     assert report["prediction_cardinality"] == "one"
     assert report["phoneme_error_rate"] is not None
     assert report["character_error_rate"] is not None
