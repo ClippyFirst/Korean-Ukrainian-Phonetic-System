@@ -15,6 +15,13 @@ def _row(row_id, text, reference, split="dev"):
         "reference": reference,
         "reference_profile_id": "korean-surface-phonemic-ipa-v1",
         "split": split,
+        "reference_level": "phonemic",
+        "source_id": "project-fixture:surface-phonemic-parity-v1",
+        "source_url": "https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System",
+        "source_license": "project-fixture-not-for-redistribution",
+        "reference_convention_id": "korean-surface-phonemic-ipa-v1",
+        "adjudication_status": "project_fixture",
+        "annotator_id": "project-test-fixture",
     }
 
 
@@ -78,3 +85,10 @@ def test_rule_ablation_reports_nasalization_contribution_and_regression():
     assert nasal["exact_delta"] == -1.0
     assert nasal["regressions"] == 1
     assert report["holdout_used"] is False
+
+
+def test_evaluator_rejects_rows_without_source_and_license_provenance():
+    row = _row("unproven", "국민", "kuŋ.min")
+    row.pop("source_license")
+    with pytest.raises(ValueError, match="source/license provenance"):
+        evaluate_surface_phonemic_rows([row])
