@@ -1258,7 +1258,7 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 **DONE_VERIFIED**
 - The paired benchmark above completed and produced artifact `15354698856`.
 - Direct comparison of the pinned SIGMORPHON test split and pinned WikiPron Korean narrow TSV found exact sequence matches for all 183 length-marked rows.
-- The 39 `ɘː` rows have separate item-level Wiktionary optional `ɘ(ː)` review; the other 144 are not asserted optional.
+- The 39 `ɘː` rows have separate item-level Wiktionary optional `ɘ(ː)` review; the other 133 are not asserted optional.
 - UGTPHON contains a repeated post-coda, non-initial ㅢ reference pattern. The evidence record separates 15 [i] benchmark-style cases from the one [e] NIKL-supported case.
 
 **PARTIAL — awaiting current-head CI**
@@ -1271,7 +1271,7 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 **TODO / BLOCKED**
 - Re-run paired UGTPHON/SIGMORPHON Narrow Exact and CER on the latest branch head; acceptance: both benchmark jobs green, artifact available, no regressions in primary IPA, and the new candidate memberships visible in the report.
 - Complete Python/browser parity and full regression suites; acceptance: all relevant CI jobs green and no schema/generated-artifact drift.
-- Review the remaining 144 SIGMORPHON length entries against exact Wiktionary page revisions before adding optional-length candidates; acceptance: item-level optionality evidence and attribution, not merely exact WikiPron lineage.
+- Review the remaining 133 SIGMORPHON length entries against exact Wiktionary page revisions before adding optional-length candidates; acceptance: item-level optionality evidence and attribution, not merely exact WikiPron lineage.
 - Obtain speaker-matched audio or specialist adjudication for the residual allophone/reference-style cases; until then, keep hypotheses and reference conventions unselected.
 
 **Readiness:** still a research prototype. The prior completed benchmark is strong set-valued coverage, but the newest engine changes are not yet benchmark-verified and source-style candidates must not be represented as independently validated pronunciation rules.
