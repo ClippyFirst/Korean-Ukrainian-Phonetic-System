@@ -262,10 +262,20 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None, so
         alt_surface = (entry or {}).get("alternate_surface_hangul", "")
         alt_ipa = (entry or {}).get("alternate_ipa_syllables", "").split("|")
         if entry and alt_surface and len(alt_ipa) == len(items) and all(alt_ipa):
+            alt_items = parse_syllables(alt_surface)
+            if len(alt_items) == len(items):
+                alt_result = realize_syllables(alt_items, level="narrow")
+                alt_lexicon = {alt_surface: {"ipa_syllables": "|".join(alt_ipa)}}
+                alt_result = _apply_lexical_length_to_narrow(
+                    alt_items, alt_result, lexicon=alt_lexicon, source_items=alt_items
+                )
+                narrow_alternative = render_syllable_sequence(items, alt_result["syllables"])
+            else:
+                narrow_alternative = render_syllable_sequence(items, alt_ipa)
             variants.append({
                 "layer": "narrow",
                 "syllable_indices": list(range(len(items))),
-                "ipa": render_syllable_sequence(items, alt_ipa),
+                "ipa": narrow_alternative,
                 "evidence_status": "dictionary-attested-lexical-pronunciation-variant-only",
                 "evidence_refs": [entry.get("source_url", "")] if entry.get("source_url") else [],
                 "environment": entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.",
