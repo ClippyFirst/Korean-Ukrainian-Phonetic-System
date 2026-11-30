@@ -994,6 +994,7 @@ def phonemicize_korean(text, *, morphology_mode="strict"):
     return {
         "input": text,
         "profile_id": analysis.profile_id,
+        "underlying_profile_id": "korean-underlying-phonemic-grapheme-v1",
         "status": analysis.status,
         "underlying_phonemic": render_layer(analysis.underlying_segments),
         "surface_phonemic": (
@@ -1020,7 +1021,8 @@ def phonemicize_korean(text, *, morphology_mode="strict"):
         "unresolved_reasons": [dict(reason) for reason in analysis.unresolved_reasons],
         "word_boundaries": list(analysis.word_boundaries),
         "alternatives": [
-            [segment_record(segment) for segment in hypothesis]
-            for hypothesis in analysis.hypotheses
+            segment_record(segment)
+            for segment in analysis.surface_segments
+            if segment.alternatives
         ],
     }
