@@ -601,3 +601,20 @@ A secondary Wiktionary entry decomposes `중심닮음` as `중심 + 닮- + -음`
 On the 1,907 unique UGTPHON words, Kiwi and MeCab-Ko have 80.5978% exact boundary-set agreement. Across 217 common observed rule events their boundary-presence agreement is 94.0092%. The two-analyzer consensus changes three unique words versus strict, newly resolves one (`칡칡이`), and withholds 24 unspaced phrase-boundary cases. It does not improve the diagnostic gold score: strict 53.0393% exact / 8.9920% CER; consensus 53.0196% exact / 9.0086% CER. Treat this as diagnostic morphology evidence, not production accuracy or gold segmentation. Keep exact licenses fail-closed.
 
 No production code change was justified by this drill-down. The next legitimate acceptance step is independent Korean morphological/IPA adjudication for the exact abstention and for the residual queue, not an engine-specific guess.
+
+
+## Final audit continuation — 2026-11-30 — surface-phonemic Rule 17 evidence gate
+
+### Code and evidence reviewed
+- R007 exact-form inventory now covers all six NIKL Q&A 313717 examples; R008 additionally covers the exact 듣>다 pair in 곧이듣다. Python and browser inventories are synchronized.
+- NIKL Q&A 313717 is registered as S028. Its [미ː다지] notation directly attests first-syllable lexical length for 미닫이; exact-word source-scoped length metadata is represented in the underlying/surface phonemic IR and browser adapter.
+- The new rules remain exact-form/pair scoped. No generalized ㄷ/ㅌ-before-ㅣ palatalization, generic coda fortition, or analyzer-consensus production license was added.
+- IPA outputs used in regression tests are phonemic-layer outputs, not narrow phonetic readings and not Ukrainian target gold.
+
+### Verification and limitations
+- A test-first red run confirmed the first four missing R007 forms were previously unresolved. The implementation run then exposed stale assertions and invalid/incorrect synthetic expected strings; these were repaired.
+- Latest runtime/test code head f38c596e930134413f7dc52f17021e3d70b15370: Verify 46456448114 and full Tests 46456463992 queued at last check. Latest documentation head e00b125799321026b977256484b4db6b1971ab37: exact-head Verify and Tests remain queued. No current-head pass is claimed.
+- The NIKL metadata-only source inventory and Charsiu comparison jobs are skipped by workflow policy. The local environment could not clone GitHub due DNS resolution failure; repository CI is the only available full test path.
+- No independent word-level surface-phonemic gold corpus, legally admitted train/dev/frozen holdout, or acoustic/expert adjudication was created. No Phonemic Exact/PER/CER result or accuracy uplift is asserted.
+- PR #520 has overlapping Narrow lexical-length edits in shared ipa.py/sources.csv files but is stacked and unmerged; PR #521 is stacked on #520 and concerns Extended IPA candidate provenance; PR #518 is a broader open draft based on main. All remain untouched. PR #522 remains a separate draft based on unchanged main.
+- Release status remains research prototype, not release-ready or independently research-certified.
