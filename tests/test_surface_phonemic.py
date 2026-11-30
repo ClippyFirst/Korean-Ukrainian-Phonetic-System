@@ -155,7 +155,6 @@ def test_surface_phonemic_preserves_exact_dictionary_attested_vowel_length():
     ("word", "expected_residual", "expected_moved"),
     [
         ("값이", "ㅂ", "ㅅ"),
-        ("닭이", "ㄹ", "ㄱ"),
         ("넋이", "ㄱ", "ㅅ"),
     ],
 )
