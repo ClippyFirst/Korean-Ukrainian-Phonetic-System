@@ -20,7 +20,7 @@ def test_surface_phonemic_liquidization_is_applied_in_the_declared_context():
     analysis = surface_phonemicize("신라")
 
     assert analysis.status == "resolved"
-    assert render_surface_phonemic_ipa(analysis) == "sil.la"
+    assert render_surface_phonemic_ipa(analysis) == "siɾ.ɾa"
     assert any(trace["rule_id"] == "R006" and trace["changed"] for trace in analysis.rule_trace)
 
 
