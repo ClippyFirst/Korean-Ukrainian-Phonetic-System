@@ -194,7 +194,7 @@ test('unadjudicated WikiPron optional-length entries do not create generic [ɘː
   const optional=ext.layers.narrow.variants.find(variant=>
    variant.ipa.includes('ɘː')
    && variant.evidence_status==='reference-transcription-convention-candidate-only'
-   && variant.source_conditioning?.exact_lexeme===word
+   && variant.component_source_conditioning?.some(condition=>condition.exact_lexeme===word)
   );
   assert.ok(optional,word);
   assert.equal(optional.selected,false);
