@@ -634,6 +634,14 @@ test('Narrow exposes optional Wiktionary [ɘ(ː)] only for the exact audited 39-
   ));
   assert.ok(optional.evidence_refs.includes('EV-WIKIPRON-OPTIONAL-LENGTH-39'));
 
+  const composed = lexical.variants.find(item => item.layer === 'narrow' && item.ipa === 'kɘːn.muɭ');
+  assert.ok(composed);
+  assert.equal(composed.selected, false);
+  assert.ok(composed.component_evidence_statuses.includes('speaker-conditioned-sociophonetic-variant-only'));
+  assert.ok(composed.component_evidence_statuses.includes('reference-transcription-convention-candidate-only'));
+  assert.ok(composed.component_source_conditioning.some(condition => condition.exact_lexeme === '건물'));
+  assert.ok(composed.composed_from_variant_ids.length > 0);
+
   const unlisted = extended('거거');
   assert.equal(unlisted.layers.narrow.ipa.includes('ː'), false);
   assert.equal(unlisted.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɘː')), false);
