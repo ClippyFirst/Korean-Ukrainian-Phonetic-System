@@ -248,10 +248,32 @@ def _apply_lexical_length_to_narrow(items, ipa_result, *, lexicon=None, source_i
     return ipa_result
 
 
-def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None):
+def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None, source_text=None):
     """Expose exact dictionary-listed lexical alternatives inside Narrow's own output set."""
     lexicon = LEXICAL_PRONUNCIATIONS if lexicon is None else lexicon
     variants = list(ipa_result.get("variants", []))
+    # Exact whole-token lookup is authoritative for unspaced lexical input.
+    # It also avoids relying on mutable surface-boundary metadata after the
+    # rule engine has transformed syllables. The CSV IPA is project-derived
+    # from the dictionary's Hangul alternative and remains explicitly unselected.
+    exact_word = source_text.strip() if isinstance(source_text, str) else ""
+    if exact_word and not any(char.isspace() for char in exact_word):
+        entry = lexicon.get(exact_word)
+        alt_surface = (entry or {}).get("alternate_surface_hangul", "")
+        alt_ipa = (entry or {}).get("alternate_ipa_syllables", "").split("|")
+        if entry and alt_surface and len(alt_ipa) == len(items) and all(alt_ipa):
+            variants.append({
+                "layer": "narrow",
+                "syllable_indices": list(range(len(items))),
+                "ipa": render_syllable_sequence(items, alt_ipa),
+                "evidence_status": "dictionary-attested-lexical-pronunciation-variant-only",
+                "evidence_refs": [entry.get("source_url", "")] if entry.get("source_url") else [],
+                "environment": entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.",
+                "uncertainty": "The dictionary supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.",
+                "selected": False,
+            })
+            ipa_result["variants"] = variants
+            return ipa_result
     i = 0
     while i < len(items):
         j = i + 1
@@ -1103,7 +1125,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
     )
     narrow_layer = realize_syllables(items, level="narrow", source_items=underlying_items)
     narrow_layer = _apply_lexical_length_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_items=underlying_items)
-    narrow_layer = _apply_lexical_alternatives_to_narrow(items, narrow_layer, lexicon=active_lexicon)
+    narrow_layer = _apply_lexical_alternatives_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_text=text)
     narrow_layer = _apply_reference_quality_variants_to_narrow(items, narrow_layer, source_text=text)
     layer_payloads = {}
     for level, layer_result in (
