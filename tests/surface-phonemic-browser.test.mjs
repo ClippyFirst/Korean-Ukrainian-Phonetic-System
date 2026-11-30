@@ -7,6 +7,7 @@ import { phonemicizeBrowser } from '../src/app/phonemic_ipa.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const parity = JSON.parse(readFileSync(resolve(here, 'fixtures/surface-phonemic-parity-v1.json'), 'utf8'));
+const segmentParity = JSON.parse(readFileSync(resolve(here, 'fixtures/surface-phonemic-segment-parity-v1.json'), 'utf8'));
 
 test('browser surface phonemic adapter matches Python golden cases', () => {
   const cases = [
@@ -72,5 +73,14 @@ test('browser adapter matches the shared versioned Python/browser fixture', () =
     const applied = new Set(result.rules.filter(rule => rule.changed).map(rule => rule.rule_id));
     const unresolved = new Set(result.unresolved_reasons.map(reason => reason.rule_id));
     assert.deepEqual([...new Set([...applied, ...unresolved])].sort(), item.expected_rule_ids, item.id);
+  }
+});
+
+
+test('browser typed segments match shared provenance fixtures', () => {
+  for (const item of segmentParity.cases) {
+    const result = phonemicizeBrowser(item.input);
+    assert.deepEqual(result.underlying_segments, item.underlying_segments, item.id + ' underlying');
+    assert.deepEqual(result.surface_segments, item.surface_segments, item.id + ' surface');
   }
 });
