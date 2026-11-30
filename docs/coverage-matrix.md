@@ -637,7 +637,7 @@ The corpus is human-labelled (40 Seoul speakers; nine trained labelers), but the
 - Soft (not Super-soft): candidate availability 100%; source-resolved coverage 83.4924%; 38,207 heuristic outputs + 29 typed fallbacks; Exact 56.8509% scored-only / 47.4662% coverage-adjusted; CER 26.3118%.
 - Strict surface: source-resolved coverage 97.0375%; Exact 57.1537% scored-only / 55.4605% coverage-adjusted; CER 24.5421%.
 - Phonemic IPA: Strict Exact 14.1166% / 13.6984% coverage-adjusted, CER 39.9210%; Soft 15.3788% / 12.8402%, CER 40.4053%; Super-soft v1 7.9488% / 0.3005%, CER 37.7675% scored-only / 98.0222% with abstentions.
-- This is the measured v1 baseline on commit c184085661c482bb52afc8f6599e2ebe31458060, not a current-head result or gold acceptance. Current code has restored the same global grapheme-only semantics; rerun at final head to verify no regression. No v2 span-fallback profile is shipped. Artifact 15399287976 was inspected; no raw data was committed.
+- This is the measured v1 baseline on commit c184085661c482bb52afc8f6599e2ebe31458060, not a current-head result or gold acceptance. Current code retains the same global grapheme-only semantics; rerun at final head to verify no regression. No v2 span-fallback profile is shipped. Artifact 15399287976 was inspected; no raw data was committed.
 ## 2026-11-08 closure — documentation and source-register reconciliation
 
 - Main before this matrix refresh: `54c50b819f0d18188626f1407373d5de21960ddf`; benchmark/runtime snapshot remains `668dbad14568e8472594937558500500102b3f95`.
@@ -1275,5 +1275,5 @@ The corpus is human-labelled (40 Seoul speakers; nine trained labelers), but the
 - Soft mode (not Super-soft): candidate availability 100%; source-resolved coverage 83.4924%; 38,207 heuristic outputs + 29 typed fallbacks; Exact 56.8509% scored-only / 47.4662% coverage-adjusted; CER 26.3118% scored-only. This corrects earlier notes that accidentally assigned 83.49% to Super-soft.
 - Strict surface diagnostic: source-resolved coverage 97.0375%; Exact 57.1537% scored-only / 55.4605% coverage-adjusted; CER 24.5421%.
 - Phonemic-IPA diagnostic on the same archive: Strict Exact 14.1166% scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft Exact 15.3788% / 12.8402%, CER 40.4053%. Old all-grapheme Super-soft Exact 7.9488% scored-only / 0.3005% coverage-adjusted, CER 37.7675% scored-only / 98.0222% with abstentions.
-- These are old-profile diagnostic metrics, not current code results or gold acceptance. The new v2 Super-soft span-fallback implementation is designed to preserve Strict-resolved spans and fallback only unresolved morphology; it must be rerun before claiming any coverage or Exact improvement.
+- These are measured v1 diagnostics at the recorded commit, not current-head results or gold acceptance. The active mode remains global grapheme-only Super-soft v1; rerun at the final head to verify no regression. No v2 span-fallback profile is shipped.
 - Artifact: run 46463496351, artifact 15399287976; the workflow artifact was inspected. The raw word/IPA pair data remained ephemeral in CI and was not committed.
