@@ -117,11 +117,12 @@ export function phonemicizeBrowser(text){
     const unit=units[i];
     if(unit.type!=='hangul')continue;
     unit.syllableIndex=syllableIndex++;
+    let start=i;
+    while(start>0&&units[start-1].type==='hangul')start--;
     let end=i+1;
     while(end<units.length&&units[end].type==='hangul')end++;
-    const wordForm=units.slice(i,end).map(x=>x.char).join('');
-    for(let j=i;j<end;j++)units[j].wordForm=wordForm;
-    if(end<units.length)wordBoundaries.push(units[end-1].syllableIndex+1);
+    unit.wordForm=units.slice(start,end).map(x=>x.char).join('');
+    if(i===end-1&&end<units.length)wordBoundaries.push(syllableIndex);
   }
   const underlyingUnits=units.map(unit=>({...unit}));
   const ruleSets=applyContextualRules(units,text,{morphologyMode:'strict'});
