@@ -108,6 +108,20 @@ test('NIKL exact lexical length entries are present in Browser Narrow and not ge
  }
 });
 
+test('repeated coda-n palatalization composes across an eojeol and with independent vowel/lateral profiles',()=>{
+ const compact=ipa=>ipa.replaceAll('.','').replaceAll('͡','');
+ const fridge=buildExtendedIpaResult('전자레인지',engine.convert('전자레인지',{ipaProfile:'clippyfirst-korean-broad-v1'})).layers.narrow;
+ const fridgeTarget='tɕʌ̹ɲdʑa̠ɾe̞iɲdʑi';
+ assert.ok(fridge.output_set.some(ipa=>compact(ipa)===fridgeTarget));
+ const fridgeCandidate=fridge.variants.find(v=>compact(v.ipa)===fridgeTarget);
+ assert.ok(fridgeCandidate);assert.equal(fridgeCandidate.selected,false);
+ const rail=buildExtendedIpaResult('전철',engine.convert('전철',{ipaProfile:'clippyfirst-korean-broad-v1'})).layers.narrow;
+ const railTarget='tɕɘːɲtɕʰʌ̹ɭ';
+ assert.ok(rail.output_set.some(ipa=>compact(ipa)===railTarget));
+ const railCandidate=rail.variants.find(v=>compact(v.ipa)===railTarget);
+ assert.ok(railCandidate);assert.equal(railCandidate.selected,false);
+});
+
 test('NIKL long ㅠ in 유사성 remains an unselected lexical alternative',()=>{
  const broad=engine.convert('유사성',{ipaProfile:'clippyfirst-korean-broad-v1'});
  assert.ok(!broad.ipa.includes('ː'));
