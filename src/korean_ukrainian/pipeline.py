@@ -336,7 +336,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             while after < first_syllable_end and unicodedata.combining(chars[after]):
                 after += 1
             already_long = after < len(chars) and chars[after] == "ː"
-            replacement = ["ɘ"] if already_long else ["ɘ", "ː"]
+            replacement = ["ɘ", "ː"]
             ipa = "".join(chars[:index] + replacement + chars[after:])
             if ipa in seen_variants:
                 continue
@@ -449,7 +449,41 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 "composed_from_variant_ids": list(dict.fromkeys(base_ids)),
                 "selected": False,
             }
-            variants.append(optional_length_candidate)
+            existing = next((
+                variant for variant in variants
+                if isinstance(variant, dict) and variant.get("ipa") == ipa
+            ), None)
+            if existing is None:
+                variants.append(optional_length_candidate)
+            else:
+                existing["evidence_status"] = "reference-transcription-convention-candidate-only"
+                existing["evidence_refs"] = list(dict.fromkeys(
+                    list(existing.get("evidence_refs", [])) + optional_length_candidate["evidence_refs"]
+                ))
+                existing["component_evidence_statuses"] = list(dict.fromkeys(
+                    list(existing.get("component_evidence_statuses", []))
+                    + optional_length_candidate["component_evidence_statuses"]
+                    + ["reference-transcription-convention-candidate-only"]
+                ))
+                existing["component_source_conditioning"] = list({
+                    json.dumps(item, sort_keys=True, ensure_ascii=False): item
+                    for item in (
+                        list(existing.get("component_source_conditioning", []))
+                        + ([existing["source_conditioning"]] if isinstance(existing.get("source_conditioning"), dict) else [])
+                        + optional_length_candidate["component_source_conditioning"]
+                    ) if isinstance(item, dict)
+                }.values())
+                existing["source_conditioning"] = exact_conditioning
+                existing["composed_from_variant_ids"] = list(dict.fromkeys(
+                    list(existing.get("composed_from_variant_ids", []))
+                    + optional_length_candidate["composed_from_variant_ids"]
+                ))
+                for field in ("environment", "uncertainty", "note"):
+                    values = [existing.get(field), optional_length_candidate.get(field)]
+                    existing[field] = "; ".join(dict.fromkeys(
+                        value for value in values if isinstance(value, str) and value
+                    ))
+                existing["selected"] = False
             quality_bases.append(ipa)
     def collect_base_provenance(candidate_ipa):
         matching = [
