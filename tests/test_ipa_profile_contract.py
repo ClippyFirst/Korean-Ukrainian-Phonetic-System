@@ -154,7 +154,7 @@ def test_extended_phonemic_layer_keeps_source_attested_vowel_length():
     assert result["layers"]["phonemic"]["ipa"] == "ju.sa.sʌŋ"
     narrow_variants = [variant for variant in result["variants"] if variant.get("layer") == "narrow"]
     assert any(
-        variant.get("ipa") == "juː.sa.sʌŋ"
+        variant.get("ipa") == "juː.sa.s͈ʌŋ"
         and variant.get("selected") is False
         and variant.get("evidence_status") == "dictionary-attested-lexical-pronunciation-variant-only"
         for variant in narrow_variants
