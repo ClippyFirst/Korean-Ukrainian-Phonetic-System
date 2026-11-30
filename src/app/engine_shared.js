@@ -140,7 +140,12 @@ const NIKL_12_H_DELETION_FORMS=new Map([
 ]);
 
 const NIKL_17_FORMAL_I_FORMS=new Map([
-  ['많을거같이','같>이'], // NIKL §17; exact form only.
+  // Exact examples listed in National Institute of Korean Language Standard Pronunciation Rule 17.
+  ['굳이','굳>이'],
+  ['밭이','밭>이'],
+  ['땀받이','받>이'],
+  ['벼훑이','훑>이'],
+  ['많을거같이','같>이'],
   ['개같이못하고','같>이'], // NIKL Q&A 327454 confirms 같이 [가치]; exact token/pair only.
 ]);
 
