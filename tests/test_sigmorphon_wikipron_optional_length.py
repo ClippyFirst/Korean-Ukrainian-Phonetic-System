@@ -30,7 +30,7 @@ class WikiPronOptionalLengthAuditTests(unittest.TestCase):
             "건물\tk ɘː n m u ɭ\n경마\tk ɘː ŋ m a\n고양이\tk o j a ŋ i\n",
             "건물\tk ɘː n m u ɭ\n경마\tk ɘː ŋ m a\n",
         )
-        report = audit(sig, wiki, expected_words={"건물", "경마"}, expected_sig_rows=None)
+        report = audit(sig, wiki, expected_words={"건물", "경마"}, expected_sig_rows=None, expected_length_rows=None)
         self.assertEqual(report["status"], "PASS")
         self.assertEqual(report["matched_wikipron_rows"], 2)
         self.assertEqual(report["words"], ["건물", "경마"])
@@ -38,12 +38,12 @@ class WikiPronOptionalLengthAuditTests(unittest.TestCase):
     def test_audit_rejects_a_phone_mismatch(self):
         sig, wiki = self._files("건물\tk ɘː n m u ɭ\n", "건물\tk ɘ n m u ɭ\n")
         with self.assertRaisesRegex(ValueError, "phone mismatch"):
-            audit(sig, wiki, expected_words={"건물"}, expected_sig_rows=None)
+            audit(sig, wiki, expected_words={"건물"}, expected_sig_rows=None, expected_length_rows=None)
 
     def test_audit_rejects_missing_wikipron_word(self):
         sig, wiki = self._files("건물\tk ɘː n m u ɭ\n", "경마\tk ɘː ŋ m a\n")
         with self.assertRaisesRegex(ValueError, "missing from pinned WikiPron"):
-            audit(sig, wiki, expected_words={"건물"}, expected_sig_rows=None)
+            audit(sig, wiki, expected_words={"건물"}, expected_sig_rows=None, expected_length_rows=None)
 
     def test_audit_rejects_unexpected_optional_length_word(self):
         sig, wiki = self._files(
@@ -51,7 +51,7 @@ class WikiPronOptionalLengthAuditTests(unittest.TestCase):
             "건물\tk ɘː n m u ɭ\n",
         )
         with self.assertRaisesRegex(ValueError, "word-set drift"):
-            audit(sig, wiki, expected_words={"건물"}, expected_sig_rows=None)
+            audit(sig, wiki, expected_words={"건물"}, expected_sig_rows=None, expected_length_rows=None)
 
 
 if __name__ == "__main__":

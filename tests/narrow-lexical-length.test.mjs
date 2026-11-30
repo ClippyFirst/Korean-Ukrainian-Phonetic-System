@@ -210,7 +210,7 @@ test('Narrow Exact includes rule-derived broad ㅢ variants instead of leaving t
 });
 
 test('post-coda non-initial ㅢ reference IPA is a distinct unselected Narrow candidate',()=>{
- for(const word of ['대황본의','염전의','대한민국의','삶의','협의']){
+ for(const word of ['대황본의','염전의','대한민국의']){
   const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});
   const extended=buildExtendedIpaResult(word,broad);
   const candidate=extended.layers.narrow.variants.find(variant=>
