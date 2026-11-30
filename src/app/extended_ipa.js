@@ -1057,8 +1057,12 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         while (end < points.length && !boundary(points[end])) end += 1;
         return points.slice(start, end).join('');
       };
-      if (currentSourceParsed?.vowel === 'ㅢ' && previousSourceParsed?.coda
-          && !boundarySincePrevious && POST_CODA_UI_REFERENCE_FORMS.has(sourceEojeolAt(span?.start ?? 0))) {
+      const sourceEojeol = sourceEojeolAt(span?.start ?? 0);
+      const sourcePoints = [...source];
+      const precedingSourceSyllable = Number.isInteger(span?.start) && span.start > 0
+        ? decompose(sourcePoints[span.start - 1]) : null;
+      if (currentSourceParsed?.vowel === 'ㅢ' && precedingSourceSyllable?.coda
+          && POST_CODA_UI_REFERENCE_FORMS.has(sourceEojeol)) {
         const uiOffset = [...derived.ipa].indexOf('ɰi');
         if (uiOffset >= 0) {
           narrowVariantSites.push({
@@ -1068,7 +1072,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             sourceConditioning: {
               word_position: 'non_word_initial', nucleus: 'ㅢ',
               preceding_syllable_same_word: true,
-              preceding_coda: previousSourceParsed.coda,
+              preceding_coda: precedingSourceSyllable.coda,
               reference_corpus: 'UGTPHON',
               morphology: 'not_inferred', speaker_dialect: 'unknown',
               standard_rule_selection: 'not_selected'
