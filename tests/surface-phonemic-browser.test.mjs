@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import { phonemicizeBrowser } from '../src/app/phonemic_ipa.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const parity = JSON.parse(readFileSync(resolve(here, 'fixtures/surface-phonemic-parity-v1.json'), 'utf8'));
 
 test('browser surface phonemic adapter matches Python golden cases', () => {
   const cases = [
@@ -52,4 +58,16 @@ test('browser adapter preserves dictionary-attested lexical vowel length', () =>
   );
   assert.equal(longVowel.features.length, 'long');
   assert.equal(longVowel.features.length_source, 'NIKL-BASIC-DICTIONARY-70710');
+});
+
+
+test('browser adapter matches the shared versioned Python/browser fixture', () => {
+  for (const item of parity.cases) {
+    const result = phonemicizeBrowser(item.input);
+    assert.equal(result.profile_id, parity.profile_id, item.id);
+    assert.equal(result.underlying_profile_id, parity.underlying_profile_id, item.id);
+    assert.equal(result.status, item.status, item.id);
+    assert.equal(result.underlying_phonemic, item.underlying_phonemic, item.id);
+    assert.equal(result.surface_phonemic, item.surface_phonemic, item.id);
+  }
 });
