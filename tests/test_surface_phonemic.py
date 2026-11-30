@@ -113,3 +113,26 @@ def test_surface_phonemic_keeps_ambiguous_vowels_unresolved():
     assert analysis.status == "ambiguous"
     with pytest.raises(ValueError, match="ambiguous"):
         render_surface_phonemic_ipa(analysis)
+
+def test_surface_phonemic_coda_neutralization_uses_the_final_representative():
+    analysis = surface_phonemicize("낫")
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "nat"
+    assert any(trace["rule_id"] == "R001" and trace["changed"] for trace in analysis.rule_trace)
+
+
+def test_surface_phonemic_fortition_uses_the_existing_ordered_rule_engine():
+    analysis = surface_phonemicize("국밥")
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "kuk.p͈ap"
+    assert any(trace["rule_id"] == "R008" and trace["changed"] for trace in analysis.rule_trace)
+
+
+def test_surface_phonemic_h_deletion_requires_the_existing_exact_form_license():
+    analysis = surface_phonemicize("놓아")
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "no.a"
+    assert any(trace["rule_id"] == "R003" and trace["changed"] for trace in analysis.rule_trace)
