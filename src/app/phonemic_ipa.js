@@ -211,7 +211,7 @@ export function phonemicizeBrowser(text){
     },i,source.sourceIndex,source.coda,source.onset,'underlying');
     const surface=syllableSegments({
       ...unit,wordForm:unit.wordForm,sourceVowel:source.vowel,sourceCoda:source.coda
-    },i,source.sourceIndex,(unit.__liaison&&i>0)?original[i-1].coda:source.coda,source.onset,'surface');
+    },i,source.sourceIndex,(unit.__liaison&&i>0)?original[i-1].coda:source.coda,source.onset,'surface',Boolean(current[i+1]?.__liaison));
     underlyingSegments.push(...base);
     surfaceSegments.push(...surface);
     if(surface.some(item=>item.symbol===null))ambiguous=true;
