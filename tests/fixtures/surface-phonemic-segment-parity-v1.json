@@ -364,7 +364,8 @@
           "phoneme_id": "ko.consonant.ㅂ",
           "features": {
             "segment_class": "consonant",
-            "syllable_role": "coda"
+            "syllable_role": "coda",
+            "source_component_jamo": "ㅂ"
           },
           "source_jamo": "ㅄ",
           "source_span": [
@@ -382,7 +383,8 @@
           "phoneme_id": "ko.consonant.ㅆ",
           "features": {
             "segment_class": "consonant",
-            "syllable_role": "onset"
+            "syllable_role": "onset",
+            "source_component_jamo": "ㅅ"
           },
           "source_jamo": "ㅄ",
           "source_span": [
