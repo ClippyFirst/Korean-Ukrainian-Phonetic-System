@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v28"
-    assert narrow["ipa_profile_version"] == 28
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v29"
+    assert narrow["ipa_profile_version"] == 29
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -378,7 +378,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
     assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v28"
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v29"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 28
 
 
@@ -461,7 +461,7 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     assert liquid["ipa"] == "mal.ha"
     assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
                    for item in liquid["variants"])
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v28"
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v29"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 28
 
 
@@ -491,14 +491,28 @@ def test_narrow_oe_has_diphthong_and_medial_h_interaction_candidates():
     assert combined["evidence_status"] == "source-scoped-h-oe-interaction-hypothesis-only"
     assert "CBO9781139342858.006" in " ".join(combined["evidence_refs"])
     assert combined["syllable_indices"] == [1]
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v28"
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v29"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 28
 
 
-def test_lexical_vowel_length_errors_do_not_create_a_grapheme_wide_automatic_rule():
+def test_wikipron_optional_length_candidate_is_exact_word_scoped_and_unselected():
     result = realize_syllables(parse_syllables("건물"), level="narrow")
-    assert "ː" not in result["ipa"]
-    assert all("ɘː" not in item["ipa"] for item in result["variants"])
+    assert result["ipa"] == "kʌn.mul"
+    candidate = next(item for item in result["variants"] if item["ipa"] == "kɘːn.mul")
+    assert candidate["selected"] is False
+    assert candidate["evidence_status"] == "reference-transcription-convention-candidate-only"
+    assert candidate["source_conditioning"] == {
+        "exact_lexeme": "건물",
+        "first_syllable": True,
+        "notation": "optional-ɘ(ː)",
+        "reference_corpus": "SIGMORPHON-2021/WikiPron-pinned-2021",
+        "selection": "unselected",
+    }
+    assert "EV-WIKIPRON-OPTIONAL-LENGTH-39" in candidate["evidence_refs"]
+
+    # Exact-lexeme conditioning must not leak to inflected/extended spellings.
+    extended = realize_syllables(parse_syllables("건물들"), level="narrow")
+    assert all("ɘː" not in item["ipa"] for item in extended["variants"])
 
 
 def test_word_initial_ㅟ_exposes_both_wi_and_ɥi_without_selecting_either():
