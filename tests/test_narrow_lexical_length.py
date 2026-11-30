@@ -163,3 +163,18 @@ def test_post_coda_noninitial_ui_reference_style_is_unselected_narrow_candidate(
         v.get("evidence_status") == "benchmark-correlated-IPA-notation-candidate-only"
         for v in control["extended_ipa"]["variants"]
     )
+
+
+def test_sibilant_palatalization_candidates_cover_ㅢ_and_resyllabified_ㅄ_plus_ㅣ():
+    for word in ("씌우기", "씌우더만", "뒤집어씌운", "없이"):
+        result = phoneticize_korean(word)
+        narrow = result["extended_ipa"]["layers"]["narrow"]
+        assert any("ɕ͈i" in ipa for ipa in narrow["output_set"]), word
+        candidate = next((
+            variant for variant in result["extended_ipa"]["variants"]
+            if variant.get("layer") == "narrow"
+            and "ɕ͈i" in variant.get("ipa", "")
+            and variant.get("evidence_status") == "source-supported-coronal-palatalization-candidate-only"
+        ), None)
+        assert candidate is not None, word
+        assert candidate.get("selected") is False
