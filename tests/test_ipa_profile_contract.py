@@ -158,7 +158,7 @@ def test_extended_phonemic_layer_keeps_source_attested_vowel_length():
         and variant.get("selected") is False
         and variant.get("evidence_status") == "dictionary-attested-lexical-pronunciation-variant-only"
         for variant in narrow_variants
-    )
+    ), [(variant.get("ipa"), variant.get("evidence_status"), variant.get("evidence_refs")) for variant in narrow_variants]
 
 
 def test_extended_result_layers_include_typed_segments():
