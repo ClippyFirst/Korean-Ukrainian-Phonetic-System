@@ -230,6 +230,9 @@ def score_frozen_surface_phonemic_holdout(
         raise ValueError("freeze manifest profile mismatch")
     if not manifest.get("freeze_record_id") or not manifest.get("convention_review_id"):
         raise ValueError("freeze manifest requires freeze and convention review IDs")
+    evaluation_split = manifest.get("evaluation_split")
+    if evaluation_split not in {"test", "holdout"}:
+        raise ValueError("freeze manifest evaluation_split must be test or holdout")
     expected_hashes = manifest.get("component_sha256")
     if not isinstance(expected_hashes, dict) or set(expected_hashes) != required_components:
         raise ValueError("freeze manifest component hash set is incomplete")
@@ -240,8 +243,11 @@ def score_frozen_surface_phonemic_holdout(
         actual = actual_component_hashes[component]
         if not isinstance(expected, str) or len(expected) != 64 or expected.lower() != actual.lower():
             raise ValueError(f"frozen component hash mismatch: {component}")
+    frozen_rows = list(rows)
+    if any(row.get("split") != evaluation_split for row in frozen_rows):
+        raise ValueError("row split does not match frozen manifest evaluation_split")
     report = _evaluate_surface_phonemic_rows(
-        rows, allowed_splits=frozenset({"test", "holdout"}), include_rows=False,
+        frozen_rows, allowed_splits=frozenset({evaluation_split}), include_rows=False,
     )
     report["evaluation_mode"] = "frozen_holdout_aggregate_only"
     report["holdout_used"] = True
