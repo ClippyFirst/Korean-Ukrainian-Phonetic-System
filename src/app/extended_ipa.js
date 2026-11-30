@@ -1350,18 +1350,15 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
               emitComposition(profile);
               profiles.push({ groupKey, sites: profile });
             }
-            // Triple composition selects one coherent profile per evidence
-            // group; it must not combine two partial alternatives from one group.
-            tripleProfiles.push({ groupKey, sites: profile });
           }
-        } else {
-          // If a rule has no consistent whole-eojeol realization across its
-          // repeated sites, retain its individual sites as unselected choices.
-          for (const candidate of groupSites) tripleProfiles.push({ groupKey, sites: [candidate] });
         }
+        // Keep the existing higher-order policy: repeated sites form a
+        // coherent pairwise profile, while three-way combinations remain
+        // limited to the pre-existing explicitly sparse profile path.
+        if (groupSites.length === 1) tripleProfiles.push({ groupKey, sites: [groupSites[0]] });
       }
       // Pairwise composition preserves partial single-site combinations and
-      // whole-group profiles, while never combining two profiles of one group.
+      // whole-group repeated-site profiles, while never combining two profiles of one group.
       for (let left = 0; left < profiles.length; left += 1) {
         for (let right = left + 1; right < profiles.length; right += 1) {
           const first = profiles[left];
@@ -1371,6 +1368,22 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           if (spansAreCompatible(combined)) emitComposition(combined);
         }
       }
+      const MAX_THREE_GROUP_EVIDENCE_GROUPS = 5;
+      if (tripleProfiles.length >= 3 && tripleProfiles.length <= MAX_THREE_GROUP_EVIDENCE_GROUPS) {
+        for (let first = 0; first < tripleProfiles.length; first += 1) {
+          for (let second = first + 1; second < tripleProfiles.length; second += 1) {
+            for (let third = second + 1; third < tripleProfiles.length; third += 1) {
+              const combined = [
+                ...tripleProfiles[first].sites,
+                ...tripleProfiles[second].sites,
+                ...tripleProfiles[third].sites
+              ];
+              if (spansAreCompatible(combined)) emitComposition(combined);
+            }
+          }
+        }
+      }
+    }
       // The cap applies to distinct evidence groups, not the number of
       // alternative sites within a group. The old check accidentally disabled
       // three-process composition for words with repeated candidate sites.
