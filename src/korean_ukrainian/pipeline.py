@@ -789,6 +789,14 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 "source_span": span,
                 "selected": variant.get("selected") is True,
                 **({"source_conditioning": variant["source_conditioning"]} if isinstance(variant.get("source_conditioning"), dict) else {}),
+                **({"component_source_conditioning": variant["component_source_conditioning"]}
+                   if isinstance(variant.get("component_source_conditioning"), list) else {}),
+                **({"component_evidence_statuses": variant["component_evidence_statuses"]}
+                   if isinstance(variant.get("component_evidence_statuses"), list) else {}),
+                **({"composed_from_variant_ids": variant["composed_from_variant_ids"]}
+                   if isinstance(variant.get("composed_from_variant_ids"), list) else {}),
+                **({"note": variant["note"]} if isinstance(variant.get("note"), str) else {}),
+                **({"vowels": variant["vowels"]} if isinstance(variant.get("vowels"), list) else {}),
             })
 
     extended_trace = []
