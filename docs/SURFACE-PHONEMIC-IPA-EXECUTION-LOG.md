@@ -207,3 +207,12 @@ At the start of every future chat/session:
 - These are measured diagnostics for v1 at commit c184085661c482bb52afc8f6599e2ebe31458060, not current-head results or gold acceptance. The current branch has restored the same global grapheme-only semantics; rerun the benchmark at the final head to verify no regression. No Super-soft v2 span-fallback profile is shipped.
 - Artifact: run 46463496351, artifact 15399287976; inspected. Raw word/IPA pair data remained ephemeral in CI and was not committed.
 
+
+
+### Final Super-soft v1 restoration checkpoint (2026-11-30)
+
+- Restored engine_convert.js and super-soft-coverage.test.mjs to the pre-refactor global grapheme-only Super-soft implementation from verified branch revision 6a01198e4107850ce0b16afedfc739dccdac0599. This preserves the user-facing contract in system.html and the exhaustive tests.
+- Latest restored runtime commit: 1fd773a653266b763931f0130b6caeb4e4556713. Restored Super-soft test commit: 2270e5ebb51e74e034585646f9b16eadb5b0daa7. Latest branch head: 820aca445362183391dd3066387ab064de233c04.
+- Exact code/test head Verify run 46465646738 and full Tests run 46465646713 are queued. NIKL metadata-only inventory is skipped. No pass is claimed.
+- Temporary strict-preserving span-fallback Seoul run 46464986906 was cancelled and is obsolete; do not use it. No new Seoul run was created for restored v1. The successful v1 baseline remains run 46463496351 / artifact 15399287976; current-head rerun is still pending.
+- main remains 1f5784c5c026df94ebc6e8e116b9aff18b4bf149; PR #522 remains Draft/Open/Unmerged.
