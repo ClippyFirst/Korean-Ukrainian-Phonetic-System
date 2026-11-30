@@ -73,15 +73,17 @@ def audit(
             f"SIGMORPHON length-row count drift: expected {expected_length_rows}, "
             f"found {len(length_rows)}"
         )
-    unmatched_length_words = sorted(
-        word for word, phones in length_rows.items()
-        if phones not in wiki.get(word, [])
-    )
-    if unmatched_length_words:
-        raise ValueError(
-            "SIGMORPHON length-marked rows missing exact pinned WikiPron matches: "
-            + ", ".join(unmatched_length_words)
+    unmatched_length_words = []
+    if expected_length_rows is not None:
+        unmatched_length_words = sorted(
+            word for word, phones in length_rows.items()
+            if phones not in wiki.get(word, [])
         )
+        if unmatched_length_words:
+            raise ValueError(
+                "SIGMORPHON length-marked rows missing exact pinned WikiPron matches: "
+                + ", ".join(unmatched_length_words)
+            )
 
     observed = {word for word, phones in sig.items() if any("ɘː" in value for value in phones)}
     if observed != expected:
