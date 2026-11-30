@@ -95,8 +95,8 @@ function renderSegments(segments,wordBoundaries){
   }
   const indices=[...grouped.keys()].sort((a,b)=>a-b);
   return indices.map((index,position)=>{
-    const separator=position===0?'':(wordBoundaries.includes(index)?' ':' .');
-    return separator.trim()==='.'?'.':separator+grouped.get(index).join('');
+    const separator=position===0?'':(wordBoundaries.includes(index)?' ':'.');
+    return separator+grouped.get(index).join('');
   }).join('');
 }
 
