@@ -86,3 +86,11 @@ At the start of every future chat/session:
 - Commits: implementation `baa71c005320118f78355f799b9e3e95719e3306`; regression tests `2c093c1573f7fc5814748e5d196ed588fbc72799`.
 - Exact-head CI at `2c093c1573f7fc5814748e5d196ed588fbc72799`: Verify run [46444354232](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46444354232) queued when recorded. Earlier implementation-head tests run [46444338829](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46444338829) queued; do not count either as passed until completion.
 - No Phonemic Exact score is claimed: the licensed/adjudicated word-level phonemic gold blocker remains unchanged. This batch improves algorithm traceability, not measured corpus accuracy.
+
+
+### Verification correction — 2026-11-30
+
+- The first CI run after adding the new provenance assertions exposed two expected integration gaps: (1) the new parameterized test included `닭이`, which this phonemic adapter conservatively leaves unresolved despite the underlying NIKL pronunciation rule fixture; that case was removed from the "resolved provenance" test rather than weakening abstention, and (2) the shared typed-segment parity fixture still reflected the previous segment schema; it was updated to include the new component feature.
+- The production implementation was not relaxed to force `닭이` into a resolved output. This preserves the distinction between an engine rule's source-backed surface transformation and the complete acceptance status of the new phonemic adapter.
+- Corrected test/fixture head: `4837a74a2b5094ee0935b9202a7615ffd5663188`. Exact-head Verify run [46444790650](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46444790650) and artifact workflow [46444790530](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46444790530) were queued at the time of this update. The intermediate test run [46444759105](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46444759105) also remained queued. Final test status is pending; no pass is claimed.
+- Follow-up acceptance: exact-head Python suite and Browser regression/build must pass; component provenance parity fixture must be green; then recheck draft PR #522's final head and all required checks.
