@@ -56,3 +56,6 @@ def test_python_public_api_matches_shared_surface_phonemic_fixtures():
         assert result["status"] == case["status"], case["id"]
         assert result["underlying_phonemic"] == case["underlying_phonemic"], case["id"]
         assert result["surface_phonemic"] == case["surface_phonemic"], case["id"]
+        applied = {rule["rule_id"] for rule in result["rules"] if rule.get("changed")}
+        unresolved = {reason["rule_id"] for reason in result["unresolved_reasons"]}
+        assert sorted(applied | unresolved) == case["expected_rule_ids"], case["id"]
