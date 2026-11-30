@@ -59,3 +59,12 @@ def test_python_public_api_matches_shared_surface_phonemic_fixtures():
         applied = {rule["rule_id"] for rule in result["rules"] if rule.get("changed")}
         unresolved = {reason["rule_id"] for reason in result["unresolved_reasons"]}
         assert sorted(applied | unresolved) == case["expected_rule_ids"], case["id"]
+
+
+def test_python_typed_segments_match_shared_provenance_fixture():
+    fixture_path = Path(__file__).parent / "fixtures" / "surface-phonemic-segment-parity-v1.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    for case in fixture["cases"]:
+        result = phonemicize_korean(case["input"])
+        assert result["underlying_segments"] == case["underlying_segments"], case["id"]
+        assert result["surface_segments"] == case["surface_segments"], case["id"]
