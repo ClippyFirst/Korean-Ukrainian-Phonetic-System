@@ -203,3 +203,9 @@ The v22 segment-token alignment reports `s͈ → ɕ͈` in UGTPHON (32 operations
 Holliday & Reidy (2016) mention that /s*/ is sometimes palatalized before /i/, but their preliminary production subset is only six female speakers and 18 word-initial CV tokens; the poster does not provide a quantified token-level fortis result. Kong & Kang (2021), with 39 Seoul adults, report age/gender-conditioned spectral fronting of young female word-initial /s*i/, but describe it as closer to alveolar [s] than post-alveolar [ɕ]. Thus the benchmark's [ɕ͈] references cannot be generalized to all medial or tensified contexts.
 
 **Bounded implementation decision (v24):** expose an optional, unselected `[ɕ͈]` candidate only for word-initial ㅆ+ㅣ. Primary `[s͈]` remains unchanged. No candidate is generated for medial ㅆ+ㅣ, ㅆ+ㅢ, ㅆ+ㅛ, or ㅅ made fortis by coda tensification. This is a research-only candidate, not a selected output or a claim of narrow IPA accuracy.
+
+## 2026-11-30: post-coda ㅢ is a reference-style pattern, not a new phonological rule
+
+The v28.1 UGTPHON residuals show a compact position-conditioned cluster: 20 tokens have non-initial ㅢ after a preceding coda; 16 are not matched by the current Narrow output set. Fifteen references use [i] in four lexical forms (`대황본의`, `염전의`, `대한민국의`, `삶의`); one uses [e] in `그놈의`. The [e] case is supported separately by NIKL Rule 5 / Q&A. The [i] pattern is a benchmark-correlated reference transcription convention, not an independently established allophone and not a blanket application of NIKL Rule 5.
+
+The engine now exposes the post-coda [i] as a **candidate-only** Narrow variant with UGTPHON provenance, keeps the NIKL [e] variant separately rule-tagged, and does not select either automatically. This positional candidate is intended to bring the reference convention into the one Narrow Exact output set; it must not be described as a new mandatory pronunciation rule. Exact-head CI and paired benchmark are pending.

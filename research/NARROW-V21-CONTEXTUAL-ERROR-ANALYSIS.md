@@ -159,3 +159,36 @@ The following counts align the **primary** Narrow IPA against corpus gold, retai
 Primary-output insertions also concentrate in glide families: `ɥ` (33 UGTPHON / 18 SIGMORPHON), `w` (13 SIGMORPHON), and `ʝ` (12 / 5). These patterns reinforce the existing contextual /ㅟ/, /j/-glide and /h/-glide candidates rather than licensing a general insertion rule.
 
 **Implementation consequence:** prioritize source-scoped context rules and coherent repeated-site profiles for lateral, /h/, sibilant, nasal and rounded-glide families. Do not promote `l→ɭ`, `h→ɦ`, `s→ɕ`, `y→i`, or `ø→e` globally. The v28 rounded-glide/sibilant interaction is an explicit pairwise candidate; its combined realization remains unselected.
+
+
+## 2026-11-30 v28.1 benchmark result and residual structure
+
+**Last completed paired Narrow Exact/CER run:** [46372472238](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46372472238), artifact `15354698856`, code head `8c7f50cc3189032dd9aec12a552427f60ccc8041`. This is the last fully completed benchmark before the broad-to-Narrow projection change described below.
+
+| Dataset | Narrow Exact | Narrow CER | Primary Exact |
+|---|---:|---:|---:|
+| UGTPHON | **2,626/2,702 · 97.1873%** | **0.3885%** | 165/2,702 |
+| SIGMORPHON | **899/998 · 90.0802%** | **1.3757%** | 54/998 |
+
+The Exact provenance breakdown is:
+
+| Match provenance | UGTPHON | SIGMORPHON |
+|---|---:|---:|
+| Primary Narrow | 165 | 54 |
+| Source-backed phonetic candidates | 576 | 266 |
+| Reference-transcription convention only | 1,878 | 576 |
+| Research hypotheses | 7 | 3 |
+
+These are set-valued output-set results, not independent acoustic accuracy. In particular, most matches still come from reference-transcription conventions. The source-backed phonetic candidate matches increased substantially compared with the preceding v28 run (40→576 UGTPHON; 33→266 SIGMORPHON); this reflects better source/evidence classification and additional candidate composition, not 576 independently adjudicated acoustic facts.
+
+Output-set cardinality on this completed run: median 4 for both datasets; p95 34 UGTPHON / 24 SIGMORPHON; maximum 794 / 90; 14 UGTPHON tokens and no SIGMORPHON tokens exceeded 100 candidates. The previous 15,744-form repeated-site explosion is bounded, but the 794-form maximum remains a performance/precision review item. Do not cap it silently; any cap must be measured against Exact/CER and evidence provenance.
+
+### New post-coda non-initial ㅢ pattern
+
+In the UGTPHON test split, 20 tokens contain non-initial ㅢ after a preceding coda. Sixteen are residual Narrow mismatches: 15 references use [i] across `대황본의`, `염전의`, `대한민국의`, and `삶의`; one uses [e] in `그놈의`. The [e] reading has separate NIKL Rule 5 / online-Q&A support. The post-coda [i] pattern is **not** a normative NIKL Rule 5 rule: it is retained as an unselected, benchmark-correlated reference-IPA candidate only. The source and caveat are registered as `S080 / EV-UGTPHON-POST-CODA-UI-I`.
+
+### Broad IPA variants were missing from Narrow Exact
+
+The browser builder previously defaulted `engineResult.variants` to layer `broad` and then filtered the Narrow output set to `layer === 'narrow'`. As a result, rule-derived §4/§5 variants such as non-initial ㅢ [i]/[e] could exist in the engine's broad variant list but never enter `layers.narrow.output_set`. The latest code now explicitly projects evidence-tagged broad vowel variants into Narrow as unselected candidates, keeps NIKL Rule 4/5, UGTPHON-correlated reference notation and research hypotheses distinct, and applies the same promotion in Python. Tests now assert that these forms are present in the single Narrow Exact output set.
+
+**Verification boundary:** the 97.1873% / 90.0802% result above predates that broad-to-Narrow projection and the post-coda ㅢ candidate. The new tests and engine changes are committed on the PR branch, but their exact-head System Verify, Python/browser parity and paired Narrow benchmark are still pending. No uplift from the new projection is claimed until those jobs complete.

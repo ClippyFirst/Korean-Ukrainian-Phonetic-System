@@ -47,3 +47,13 @@ The 39-word list is a small Wiktionary-derived extract and is attributed under C
 
 
 The pinned Korean pronunciation appendix (revision 80470052, notes 5–8 and 14) independently documents the source transcription conventions used for contextual /kʰ/, sibilant and lateral candidates. Its note 14 also cautions that Seoul vowel length is no longer realized by most speakers, except some older speakers. This supports keeping all length-derived variants unselected unless exact lexical or speaker evidence is available.
+
+## 2026-11-30 full length-mark lineage audit: 183 rows
+
+A second, broader source check found **183** SIGMORPHON test rows containing a length mark. All **183/183** word/phone sequences exactly match a row in the pinned WikiPron Korean narrow TSV. The distribution by vowel base is: `a̠ː` 46, `ɘː` 39, `ɛː` 22, `o̞ː` 21, `iː` 18, `e̞ː` 15, `uː` 13, `oː` 5, and `ɯː` 4.
+
+This establishes a shared source lineage for all 183 length-bearing rows. It does **not** establish that all 183 marks were optional in the corresponding Wiktionary revision or that they represent obligatory contemporary speaker length. The original 39 `ɘː` entries remain the only subset for which every Wiktionary entry was individually checked for optional `ɘ(ː)` notation. A cross-vowel sample of current Wiktionary pages (including `개소리`, `곰쥐`, `미신`, `구전`, `반주`, `대동소이`, `모국어`, `세모`, `문의`, `조심스럽다`, and `회계`) also shows optional first-syllable length, but this sample is not a substitute for all 144 remaining page/revision checks; some current pages have changed since the pinned WikiPron snapshot.
+
+The audit script `scripts/audit_sigmorphon_wikipron_optional_length.py` now checks both layers: exact WikiPron lineage for all 183 length-bearing rows, and optional Wiktionary notation for the independently reviewed 39 `ɘ(ː)` rows. It explicitly states that lineage is not proof of optionality. The full script is committed; exact-head CI is pending.
+
+**Engine decision:** do not insert length generically and do not create 144 lexical overrides from the benchmark gold. Add length only when an exact independent lexical source or a page/revision-level optionality record supports the exact item. The remaining 144 rows are an evidence-review queue, not a rule.
