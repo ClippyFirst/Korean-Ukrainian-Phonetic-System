@@ -129,9 +129,9 @@ function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer,
   );
   coda.forEach((jamo,part)=>{
     const sourceComponents=CODA_COMPONENTS[unit.sourceCoda]|| (unit.sourceCoda?[unit.sourceCoda]:[]);
-    const componentFeature=layer==='surface' && sourceComponents.length>1 && (
-      (unit.coda===unit.sourceCoda) || (nextResyllabified && part===0)
-    ) ? {source_component_jamo:sourceComponents[part]} : {};
+    const componentFeature=layer==='surface' && sourceComponents.length>1
+      && nextResyllabified && part===0
+      ? {source_component_jamo:sourceComponents[0]} : {};
     out.push(segment({
       id:`s${index}:coda:${part}`,symbol:CONSONANT_IPA[jamo],
       phonemeId:`ko.consonant.${jamo}`,
