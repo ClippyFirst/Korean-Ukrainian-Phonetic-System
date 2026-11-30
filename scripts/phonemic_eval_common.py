@@ -101,7 +101,7 @@ def evaluate_surface_phonemic_rows(
 ) -> dict[str, Any]:
     seen: set[str] = set()
     output_rows: list[dict[str, Any]] = []
-    eligible = scored = unresolved = exact = total_per_edits = total_reference_phonemes = total_cer_edits = total_reference_chars = 0
+    eligible = scored = unresolved = ambiguous = exact = total_per_edits = total_reference_phonemes = total_cer_edits = total_reference_chars = 0
     for index, row in enumerate(rows):
         if not isinstance(row, dict):
             raise ValueError(f"row {index} must be an object")
@@ -142,7 +142,10 @@ def evaluate_surface_phonemic_rows(
             "phoneme_edits": [],
         }
         if prediction is None:
-            unresolved += 1
+            if analysis.status == "ambiguous":
+                ambiguous += 1
+            else:
+                unresolved += 1
             output_rows.append(item)
             continue
         scored += 1
@@ -176,6 +179,8 @@ def evaluate_surface_phonemic_rows(
         "character_error_rate": total_cer_edits / total_reference_chars if total_reference_chars else None,
         "unresolved_count": unresolved,
         "unresolved_rate": unresolved / eligible if eligible else None,
+        "ambiguous_count": ambiguous,
+        "ambiguous_rate": ambiguous / eligible if eligible else None,
         "prediction_cardinality": "one",
         "rows": output_rows,
     }
@@ -250,14 +255,15 @@ def run_rule_ablation(
         active = [rule for rule in DEFAULT_RULE_IDS if rule not in set(removed)]
         report = evaluate_surface_phonemic_rows(rows, active_rule_ids=active)
         by_id = {row["id"]: row for row in report["rows"]}
-        regressions = improvements = unresolved_delta = 0
+        regressions = improvements = unresolved_delta = ambiguous_delta = 0
         for row_id, original in baseline_by_id.items():
             candidate = by_id[row_id]
             if original["exact"] is True and candidate["exact"] is False:
                 regressions += 1
             elif original["exact"] is False and candidate["exact"] is True:
                 improvements += 1
-            unresolved_delta += int(candidate["status"] != "resolved") - int(original["status"] != "resolved")
+            unresolved_delta += int(candidate["status"] == "unresolved") - int(original["status"] == "unresolved")
+            ambiguous_delta += int(candidate["status"] == "ambiguous") - int(original["status"] == "ambiguous")
         return {
             "label": label,
             "removed_rule_ids": list(removed),
@@ -275,6 +281,8 @@ def run_rule_ablation(
             ),
             "unresolved_count": report["unresolved_count"],
             "unresolved_count_delta": unresolved_delta,
+            "ambiguous_count": report["ambiguous_count"],
+            "ambiguous_count_delta": ambiguous_delta,
             "regressions": regressions,
             "improvements": improvements,
         }
