@@ -17,7 +17,7 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v28"
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v29"
     assert narrow["ipa_profile_version"] == 29
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
@@ -637,9 +637,10 @@ def test_post_sonorant_compound_tensing_candidates_are_unselected():
 
 
 def test_word_initial_h_before_w_initial_rounded_vowel_exposes_labial_candidate():
-    result = _ipa("훨씬", "narrow")
+    result = phoneticize_korean("훨씬")["extended_ipa"]
     candidate = next(item for item in result["variants"]
-                     if item["evidence_status"] == "source-scoped-word-initial-rounded-vowel-allophone")
+                     if item.get("layer") == "narrow"
+                     and item["evidence_status"] == "source-scoped-word-initial-rounded-vowel-allophone")
     assert candidate["ipa"].startswith("ɸw")
     assert candidate["selected"] is False
 
