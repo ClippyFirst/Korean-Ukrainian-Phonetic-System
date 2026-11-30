@@ -19,10 +19,10 @@ def test_public_phonemic_api_exposes_distinct_underlying_and_surface_layers():
 
 
 def test_public_phonemic_api_withholds_unresolved_surface_string_but_keeps_underlying():
-    result = phonemicize_korean("굳이")
+    result = phonemicize_korean("남고")
 
     assert result["status"] == "unresolved"
-    assert result["underlying_phonemic"] == "kut.i"
+    assert result["underlying_phonemic"] == "nam.ko"
     assert result["surface_phonemic"] is None
     assert result["unresolved_reasons"]
 
