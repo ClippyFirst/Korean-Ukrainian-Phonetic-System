@@ -1384,37 +1384,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         }
       }
     }
-      // The cap applies to distinct evidence groups, not the number of
-      // alternative sites within a group. The old check accidentally disabled
-      // three-process composition for words with repeated candidate sites.
-      const tripleProfilesByGroup = new Map();
-      for (const profile of tripleProfiles) {
-        if (!tripleProfilesByGroup.has(profile.groupKey)) tripleProfilesByGroup.set(profile.groupKey, []);
-        tripleProfilesByGroup.get(profile.groupKey).push(profile);
-      }
-      const tripleGroups = [...tripleProfilesByGroup.entries()];
-      const MAX_THREE_GROUP_EVIDENCE_GROUPS = 5;
-      if (tripleGroups.length >= 3 && tripleGroups.length <= MAX_THREE_GROUP_EVIDENCE_GROUPS) {
-        for (let first = 0; first < tripleGroups.length; first += 1) {
-          for (let second = first + 1; second < tripleGroups.length; second += 1) {
-            for (let third = second + 1; third < tripleGroups.length; third += 1) {
-              for (const firstProfile of tripleGroups[first][1]) {
-                for (const secondProfile of tripleGroups[second][1]) {
-                  for (const thirdProfile of tripleGroups[third][1]) {
-                    const combined = [
-                      ...firstProfile.sites,
-                      ...secondProfile.sites,
-                      ...thirdProfile.sites
-                    ];
-                    if (spansAreCompatible(combined)) emitComposition(combined);
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
+  }
     trace.sort((a, b) => {
     const left = a.source_span?.start ?? Number.MAX_SAFE_INTEGER;
     const right = b.source_span?.start ?? Number.MAX_SAFE_INTEGER;
