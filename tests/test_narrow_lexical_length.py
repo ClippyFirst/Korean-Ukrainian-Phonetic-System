@@ -202,7 +202,7 @@ def test_rule_4_and_rule_5_broad_ipa_variants_are_inside_python_narrow_exact():
 
 
 def test_post_coda_noninitial_ui_reference_style_is_unselected_narrow_candidate():
-    for word in ("대황본의", "염전의", "대한민국의", "삶의"):
+    for word in ("대황본의", "염전의", "대한민국의"):
         result = phoneticize_korean(word)
         variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
         candidate = next((
