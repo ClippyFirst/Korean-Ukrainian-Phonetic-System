@@ -300,7 +300,7 @@ def run_rule_ablation(
             key: baseline[key]
             for key in (
                 "eligible_count", "scored_count", "surface_phonemic_exact",
-                "phoneme_error_rate", "character_error_rate", "unresolved_count",
+                "phoneme_error_rate", "character_error_rate", "unresolved_count", "ambiguous_count",
             )
         },
         "single_rule_removals": single,
