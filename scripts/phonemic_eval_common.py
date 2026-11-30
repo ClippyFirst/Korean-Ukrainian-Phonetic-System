@@ -235,3 +235,67 @@ def mine_error_clusters(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "clusters": rendered,
         "contrast_pairs": contrast_pairs,
     }
+
+
+def run_rule_ablation(
+    rows: Sequence[dict[str, Any]],
+    *,
+    interaction_sets: Sequence[Sequence[str]] = (),
+) -> dict[str, Any]:
+    """Measure single-rule removal and predeclared interaction removals."""
+    baseline = evaluate_surface_phonemic_rows(rows)
+    baseline_by_id = {row["id"]: row for row in baseline["rows"]}
+
+    def compare(label: str, removed: Sequence[str]) -> dict[str, Any]:
+        active = [rule for rule in DEFAULT_RULE_IDS if rule not in set(removed)]
+        report = evaluate_surface_phonemic_rows(rows, active_rule_ids=active)
+        by_id = {row["id"]: row for row in report["rows"]}
+        regressions = improvements = unresolved_delta = 0
+        for row_id, original in baseline_by_id.items():
+            candidate = by_id[row_id]
+            if original["exact"] is True and candidate["exact"] is False:
+                regressions += 1
+            elif original["exact"] is False and candidate["exact"] is True:
+                improvements += 1
+            unresolved_delta += int(candidate["status"] != "resolved") - int(original["status"] != "resolved")
+        return {
+            "label": label,
+            "removed_rule_ids": list(removed),
+            "surface_phonemic_exact": report["surface_phonemic_exact"],
+            "exact_delta": (
+                report["surface_phonemic_exact"] - baseline["surface_phonemic_exact"]
+                if report["surface_phonemic_exact"] is not None and baseline["surface_phonemic_exact"] is not None
+                else None
+            ),
+            "phoneme_error_rate": report["phoneme_error_rate"],
+            "phoneme_error_rate_delta": (
+                report["phoneme_error_rate"] - baseline["phoneme_error_rate"]
+                if report["phoneme_error_rate"] is not None and baseline["phoneme_error_rate"] is not None
+                else None
+            ),
+            "unresolved_count": report["unresolved_count"],
+            "unresolved_count_delta": unresolved_delta,
+            "regressions": regressions,
+            "improvements": improvements,
+        }
+
+    single = [compare(rule, [rule]) for rule in DEFAULT_RULE_IDS]
+    interactions = [
+        compare("+".join(group), group)
+        for group in interaction_sets
+        if group and set(group).issubset(DEFAULT_RULE_IDS)
+    ]
+    return {
+        "profile_id": PROFILE_ID,
+        "split_scope": "train/dev",
+        "baseline": {
+            key: baseline[key]
+            for key in (
+                "eligible_count", "scored_count", "surface_phonemic_exact",
+                "phoneme_error_rate", "character_error_rate", "unresolved_count",
+            )
+        },
+        "single_rule_removals": single,
+        "interaction_removals": interactions,
+        "holdout_used": False,
+    }
