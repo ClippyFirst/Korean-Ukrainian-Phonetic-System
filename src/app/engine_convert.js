@@ -256,7 +256,6 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
         delete u.__rieulGiyeokUnlicensed;
       }
     }
-    const applied=u.__graphemeFallback?[]:(ruleSets[i]||[]);
     const unresolvedMorphologyFlags=['__palatalizationUnlicensed','__hDeletionUnlicensed','__saisiotInsertionUnlicensed','__crossWordLiaisonUnlicensed','__complexLiaisonUnlicensed','__complexHAspirationUnlicensed','__substantiveLiaisonUnlicensed','__rieulGiyeokUnlicensed'];
     if((superSoftOn||superSoftFallbackOn)&&unresolvedMorphologyFlags.some(flag=>u[flag])){
       u.__superSoftUnresolvedFlags=unresolvedMorphologyFlags.filter(flag=>u[flag]);
@@ -272,6 +271,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
       }
       for(const flag of unresolvedMorphologyFlags)delete u[flag];
     }
+    const applied=u.__graphemeFallback?[]:(ruleSets[i]||[]);
     if(u.__palatalizationUnlicensed){
       if(u.__palatalizationUnlicensed==='left')issues.push(u.char+': §17 palatalization requires a verified formal-morpheme boundary; add a sourced lexical pronunciation entry.');
       output[i]=preserveUnresolvedSource?'⟦'+u.char+'⟧':'';ipa[i]='';
