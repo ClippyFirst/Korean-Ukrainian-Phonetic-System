@@ -1050,16 +1050,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       const POST_CODA_UI_REFERENCE_FORMS = new Map([
         ['대황본의','ㄴ'], ['염전의','ㄴ'], ['대한민국의','ㄱ'], ['삶의','ㄻ']
       ]);
-      const sourceEojeolAt = offset => {
-        const points = [...source];
-        let start = Math.max(0, Math.min(points.length, offset));
-        let end = start;
-        const boundary = value => /[\s\p{P}]/u.test(value);
-        while (start > 0 && !boundary(points[start - 1])) start -= 1;
-        while (end < points.length && !boundary(points[end])) end += 1;
-        return points.slice(start, end).join('');
-      };
-      const sourceEojeol = sourceEojeolAt(span?.start ?? 0);
+      const sourceEojeol = source.trim();
       const benchmarkPrecedingCoda = POST_CODA_UI_REFERENCE_FORMS.get(sourceEojeol);
       if (benchmarkPrecedingCoda) {
         const uiOffset = [...derived.ipa].indexOf('ɰi');
