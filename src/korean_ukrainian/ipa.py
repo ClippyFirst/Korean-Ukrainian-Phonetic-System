@@ -335,17 +335,17 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "uncertainty":"The source describes a palatalized flap but does not identify this token's speaker or dialect. [ɾʲ] is a notation mapping, not an acoustic measurement.",
                     "selected":False,
                 })
-            if source_syllable.onset=="ㅅ" and source_syllable.nucleus in {"ㅟ","ㅡ"} and rendered[i].startswith("s"):
+            if source_syllable.onset=="ㅅ" and source_syllable.nucleus in {"ㅟ","ㅡ","ㅢ"} and rendered[i].startswith("s"):
                 alternate=list(rendered)
                 alternate[i]="ɕʰ"+alternate[i][len("sʰ"):] if alternate[i].startswith("sʰ") else "ɕ"+alternate[i][1:]
                 variants.append({
                     "layer":"narrow","syllable_indices":[i],
                     "ipa":render_syllable_sequence(items,alternate),
-                    "note":"Chung (2007, Chapter 2 §4, pp. 27–31) describes /s/ as alveolo-palatal [ɕ] before /i, y, ɨ/. The project retains its existing aspiration convention and exposes [ɕʰ] before ㅟ/ㅡ as an unselected candidate. "+palatalization_ref,
-                    "vowels":["onset ㅅ [ɕʰ] before ㅟ/ㅡ"],
+                    "note":"Chung (2007, Chapter 2 §4, pp. 27–31) describes /s/ as alveolo-palatal [ɕ] before /i, y, ɨ/. The project retains its existing aspiration convention and exposes [ɕʰ]/[ɕ͈] before ㅟ/ㅡ and post-consonantal ㅢ (read [i]) as unselected candidates. "+palatalization_ref,
+                    "vowels":["onset ㅅ [ɕʰ]/[ɕ͈] before ㅟ/ㅡ/ㅢ"],
                     "evidence_status":"source-supported-coronal-palatalization-candidate-only",
                     "evidence_refs":[palatalization_ref],
-                    "environment":"onset ㅅ before ㅟ/ㅡ",
+                    "environment":"onset ㅅ before ㅟ/ㅡ/ㅢ",
                     "uncertainty":"The source's transcription does not independently settle aspiration in the project's narrow convention; candidate only.",
                     "selected":False,
                 })
@@ -392,7 +392,25 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                             "uncertainty":"The two sources describe the component tendencies separately; the combined [ɕ/ʃ + ɥi] realization is not directly measured for this token. [ʃ͈] is marginal.",
                             "selected":False,
                         })
-            if (source_syllable.onset=="ㅆ" and source_syllable.nucleus in {"ㅣ","ㅟ","ㅡ"}
+            # Resyllabified ㅅ from coda ㅄ also palatalizes before vowel-initial ㅣ.
+            if (i>0 and source_syllable.onset=="ㅇ" and source_syllable.nucleus=="ㅣ"
+                    and source_items[i-1].coda=="ㅄ" and source_items[i-1].boundary_after!="word"
+                    and rendered[i].startswith("s͈")):
+                alternate=list(rendered)
+                alternate[i]="ɕ͈"+alternate[i][len("s͈"):]
+                variants.append({
+                    "layer":"narrow","syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":"The ㅅ component of coda ㅄ is resyllabified before vowel-initial ㅣ; expose the source-described [ɕ͈] palatalized sibilant as an unselected candidate.",
+                    "vowels":["resyllabified ㅄ [ɕ͈] before ㅣ"],
+                    "evidence_status":"source-supported-coronal-palatalization-candidate-only",
+                    "evidence_refs":[palatalization_ref],
+                    "environment":"same-word coda ㅄ + vowel-initial ㅣ; resyllabified fortis sibilant",
+                    "uncertainty":"The general sibilant palatalization description is source-supported, but this token's speaker/dialect realization is not independently adjudicated.",
+                    "source_conditioning":{"previous_coda":"ㅄ","current_onset":"ㅇ","current_nucleus":"ㅣ","same_word":True},
+                    "selected":False,
+                })
+            if (source_syllable.onset=="ㅆ" and source_syllable.nucleus in {"ㅣ","ㅟ","ㅡ","ㅢ"}
                     and rendered[i].startswith("s͈")):
                 alternate=list(rendered)
                 alternate[i]="ɕ͈"+alternate[i][len("s͈"):]
@@ -400,10 +418,10 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "layer":"narrow","syllable_indices":[i],
                     "ipa":render_syllable_sequence(items,alternate),
                     "note":"Chung (2007, Chapter 2 §4, pp. 27–31) describes tense /s'/ as alveolo-palatal [ɕ'] before /i, y, ɨ/. [ɕ͈] is the project's IPA mapping and remains an unselected candidate. "+palatalization_ref,
-                    "vowels":["onset ㅆ [ɕ͈] before ㅟ/ㅡ"],
+                    "vowels":["onset ㅆ [ɕ͈] before ㅣ/ㅟ/ㅡ/ㅢ"],
                     "evidence_status":"source-supported-coronal-palatalization-candidate-only",
                     "evidence_refs":[palatalization_ref],
-                    "environment":"onset ㅆ before ㅟ/ㅡ",
+                    "environment":"onset ㅆ before ㅣ/ㅟ/ㅡ/ㅢ",
                     "uncertainty":"The source uses a different laryngeal notation; this project mapping is approximate and unselected.",
                     "selected":False,
                 })
