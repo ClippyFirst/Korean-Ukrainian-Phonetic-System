@@ -3659,3 +3659,34 @@ A separate historical Browser artifact, [run 46386867063](https://github.com/Cli
 - Latest exact-head GitHub Actions state at checkpoint: System Verify queued; Narrow Exact/CER pending without jobs. No CI pass is claimed.
 
 **Disposition:** PR #521 fixes provenance/serialization parity, not the full Narrow Exact problem. Keep it draft until the exact-head Python, Browser, clean-wheel and paired Exact/CER jobs complete and the artifact is inspected. Overall project remains a research prototype, not release-ready.
+
+
+---
+
+## Execution continuation — 2026-11-30 — v29 scoring-contract test correction
+
+After the first exact-head workflow started, the paired Narrow Exact/CER job failed before benchmark execution. Inspection of the actual GitHub Actions log identified a stale test expectation, not an engine or data failure:
+
+- `tests/benchmark-extended-ipa-ab.test.mjs` still asserted `clippyfirst-korean-narrow-contextual-allophones-v28` and profile version `28`.
+- The active Browser engine in `src/app/extended_ipa.js` explicitly declares profile ID `clippyfirst-korean-narrow-contextual-allophones-v29` and version `29`.
+- The failing Node test therefore compared a v29 implementation against a v28 fixture contract. The same stale assertion also stopped the multi-engine workflow at its paired standard-vs-Extended benchmark step.
+- Updated both assertions to v29 in commit `3acfb88128c454ddee7287951c9481795f8ed34e`. No production code was changed for this correction.
+
+### Exact evidence from the failed attempt
+
+- Narrow Exact/CER run [46400830354](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46400830354): data fetch, pinned UGTPHON 275-row validation, SIGMORPHON 1,000-row validation, and optional-length audit passed. Audit verified 39/39 [ɘː] rows and 183/183 total length-marked rows. The scoring-contract step ran 11 tests: 10 passed, one failed solely on the stale v28 profile ID/version assertion. Benchmark and score-validation steps were skipped as a consequence.
+- Multi-engine run [46401183105](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46401183105): pinned dependency/license checks, data validation, adapter tests, training-readiness/holdout-overlap audit, and reviewer-packet generation passed. The paired standard-vs-Extended benchmark stopped at the same stale v28 assertion; downstream comparisons were skipped.
+- Separate paired native-vs-g2pk diagnostic [46401183159](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46401183159) completed successfully.
+- Exhaustive test-case register extraction [46401183170](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46401183170) completed successfully.
+- Optional g2pk integration [46401183013](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46401183013) completed successfully on Python 3.11 and 3.12, including targeted pytest, wheel builds and sourced lexical-data inclusion.
+
+### Reverification after correction
+
+The corrected head is `3acfb88128c454ddee7287951c9481795f8ed34e`.
+
+- [Narrow Exact/CER run 46406336470](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46406336470): queued at last check; no benchmark result yet.
+- [System Verify run 46406336570](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46406336570): Browser regression/build, Python regression/data integrity and clean wheel jobs queued at last check.
+- Previous run 46401183173 on the documentation-only head remained queued and is superseded by the corrected-head run; do not count it as verification.
+- No current-head Narrow Exact/CER score, CER, clean-wheel result or full regression pass is claimed until the corrected-head jobs complete and artifacts are inspected.
+
+**Task ledger update:** stale v28 test contract is FIXED in source; its acceptance status remains PARTIAL pending corrected-head CI. Exact 39-word candidate generation and its provenance behavior remain unchanged. Project disposition remains research prototype, not release-ready.
