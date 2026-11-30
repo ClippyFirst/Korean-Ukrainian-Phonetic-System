@@ -574,3 +574,38 @@ Run `41870455614` was cancelled twice: attempt 1 while `Run multi-engine compari
 - Surface candidate availability: Strict 97.0375%, Soft 98.2502%, Super-soft 100%. Phonemic-IPA candidate availability: Strict 97.0375%, Soft 98.2502%, Super-soft 100%.
 - Source-resolved coverage remains surface 97.0375% / 87.0006% / 83.4924%, IPA 97.0375% / 87.0005% / 83.4923% (Strict / Soft / Super-soft). Do not infer accuracy improvement from output availability.
 - Seoul run [42496539257](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42496539257), artifact `13623457737`: **PASS**. Tests [42496551366](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42496551366): **PASS**. System Verify [42496551350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42496551350): **PASS** (NIKL metadata-only inventory skipped).
+
+
+## 2026-11-30 — surface-phonemic R007/R008 and lexical-length continuation
+
+**Repository state**
+- Default branch main: 1f5784c5c026df94ebc6e8e116b9aff18b4bf149 (unchanged).
+- Feature branch: feat/surface-phonemic-transducer-design-2026-11-30.
+- Latest branch head after documentation: 4f1e3f11f1a34618d440482ce8ba1523807860f7.
+- Latest runtime/test code head: f38c596e930134413f7dc52f17021e3d70b15370.
+- PR #522: Draft/Open/Unmerged; base main; mergeable at last check.
+
+**Implementation**
+- R007 now has exact eojeol/pair licenses for all six examples in NIKL Online Q&A 313717: 곧이듣다, 굳이, 미닫이, 땀받이, 밭이, 벼훑이. Existing exact 같이-containing licenses remain separate.
+- 곧이듣다 also has a distinct R008 pair license 듣>다, matching the attested [고지듣따] output. No productive R007 or R008 generalization was introduced.
+- Source S028 records NIKL Q&A 313717. The attested [미ː다지] supports exact-word lexical length on 미닫이; Python underlying/surface IR and browser serialization now preserve it with sourceRef NIKL-ONLINE-QNA-313717 and generic normative-length provenance.
+- Regression tests and shared Python/browser fixtures cover the six §17 forms, the R007+R008 interaction, length preservation, unlicensed contexts, and word boundaries.
+
+**Verification**
+- Earlier TDD red for the first four omitted forms was observed at commit 3a3120ab1494f6caf5f4ebc63bbef09aa831ea49. Subsequent CI exposed stale assumptions and incorrect synthetic expected values; those tests were corrected.
+- The latest code head f38c596e930134413f7dc52f17021e3d70b15370 has Verify run 46456448114 and full Tests run 46456463992 queued at last check. The current docs head 4f1e3f11f1a34618d440482ce8ba1523807860f7 has exact-head Verify run 46456572838 and full Tests run 46456572429 queued. No current-head pass is claimed.
+- NIKL metadata-only inventory is skipped by workflow policy; Charsiu inference is also skipped. These are not passes.
+- Local clone/testing is unavailable because GitHub DNS resolution failed in the execution environment; GitHub Actions is the verification path.
+
+**PR/branch reconciliation**
+- PR #521 remains stacked on #520 and changes Extended IPA optional-candidate provenance; no surface-phonemic engine changes were ported.
+- PR #520 remains stacked on #518 and changes Narrow lexical-length data/runtime in shared files including ipa.py and sources.csv. It is not merged. This branch retains the independently evidenced 미닫이 surface-phonemic length support; a future merge of #520 will require deliberate reconciliation of shared length inventories rather than blind cherry-picking.
+- PR #518 remains an open draft based on main with a broad Narrow/Strict/Soft change set. It was not merged or copied into this separate surface-phonemic PR.
+- Recently merged #504/#502/#500/#499/#498/#497 were reviewed at a high level; they concern UI/output contracts and documentation, not this phonological rule layer. No changes were needed.
+- No user branches or other PRs were modified.
+
+**Task ledger**
+- R007/R008 exact source-backed examples and lexical-length preservation: PARTIAL pending exact-head CI.
+- Python/browser parity for the new cases: PARTIAL pending exact-head Verify.
+- Layer-matched, legally admissible surface-phonemic gold + frozen holdout: BLOCKED; no Exact/PER/CER uplift can be claimed.
+- Release readiness: research prototype; not release-ready or independently research-certified.
