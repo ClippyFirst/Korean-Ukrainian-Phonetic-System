@@ -148,7 +148,7 @@ export function phonemicizeBrowser(text){
     underlyingSegments.push(...base);
     surfaceSegments.push(...surface);
     if(surface.some(item=>item.symbol===null))ambiguous=true;
-    for(const rule of ruleSets[i]||[]){
+    for(const rule of ruleSets[unit.sourceIndex]||[]){
       ruleTrace.push({rule_id:rule,syllable_index:i,changed:true,status:'applied'});
     }
   }
