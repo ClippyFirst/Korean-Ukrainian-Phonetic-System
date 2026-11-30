@@ -761,7 +761,9 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 "syllable_indices": sorted(set(base_meta["syllable_indices"] + [0])),
                 "ipa": ipa,
                 "evidence_status": "reference-transcription-convention-candidate-only",
-                "evidence_refs": list(dict.fromkeys(base_meta["refs"] + optional_refs)),
+                "evidence_refs": list(dict.fromkeys(
+                    base_meta["refs"] + list(REFERENCE_QUALITY_EVIDENCE_REFS) + optional_refs
+                )),
                 "environment": "; ".join(base_meta["environments"] + [optional_environment]),
                 "uncertainty": " ".join(base_meta["uncertainties"] + [optional_uncertainty]),
                 "note": "; ".join(base_meta["notes"] + [optional_environment]),
