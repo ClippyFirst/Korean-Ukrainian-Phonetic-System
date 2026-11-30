@@ -326,34 +326,91 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             if ipa in seen_variants:
                 continue
             seen_variants.add(ipa)
+            base_variant = next(
+                (variant for variant in variants
+                 if isinstance(variant, dict) and variant.get("ipa") == candidate),
+                None,
+            )
+            base_refs = list(base_variant.get("evidence_refs", [])) if base_variant else []
+            base_statuses = []
+            base_conditioning = []
+            base_ids = []
+            base_syllable_indices = []
+            base_vowels = []
+            base_notes = []
+            base_environments = []
+            base_uncertainties = []
+            if base_variant:
+                existing_statuses = base_variant.get("component_evidence_statuses", [])
+                if isinstance(existing_statuses, list):
+                    base_statuses.extend(existing_statuses)
+                if base_variant.get("evidence_status"):
+                    base_statuses.append(base_variant["evidence_status"])
+                existing_conditioning = base_variant.get("component_source_conditioning", [])
+                if isinstance(existing_conditioning, list):
+                    base_conditioning.extend(
+                        item for item in existing_conditioning if isinstance(item, dict)
+                    )
+                direct_conditioning = base_variant.get("source_conditioning")
+                if isinstance(direct_conditioning, dict):
+                    base_conditioning.append(direct_conditioning)
+                existing_ids = base_variant.get("composed_from_variant_ids", [])
+                if isinstance(existing_ids, list):
+                    base_ids.extend(existing_ids)
+                if base_variant.get("id"):
+                    base_ids.append(base_variant["id"])
+                for field, target in (
+                    ("syllable_indices", base_syllable_indices),
+                    ("vowels", base_vowels),
+                    ("note", base_notes),
+                    ("environment", base_environments),
+                    ("uncertainty", base_uncertainties),
+                ):
+                    value = base_variant.get(field)
+                    if isinstance(value, list) and field in {"syllable_indices", "vowels"}:
+                        target.extend(value)
+                    elif isinstance(value, str) and value:
+                        target.append(value)
+            exact_conditioning = {
+                "exact_lexeme": source_text.strip(),
+                "first_syllable": True,
+                "notation": "optional-ɘ(ː)",
+                "reference_corpus": "SIGMORPHON-2021/WikiPron-pinned-2021",
+                "selection": "unselected",
+            }
+            optional_length_refs = [
+                "SRC-SIGMORPHON-2021-KO",
+                "SRC-WIKIPRON-KOR-NARROW-2021",
+                "SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX",
+                "EV-WIKIPRON-OPTIONAL-LENGTH-39",
+            ]
+            optional_environment = (
+                "Exact 39-word SIGMORPHON/WikiPron subset; the corresponding "
+                "Wiktionary headword marks first-syllable [ɘ(ː)] length as optional "
+                "and the WikiPron scrape retains the parenthesized content."
+            )
+            optional_uncertainty = (
+                "Reference-serialization candidate only, not obligatory contemporary "
+                "Seoul vowel length. SIGMORPHON and IPA-Dict share Wiktionary lineage; "
+                "no speaker-matched audio or independent Narrow IPA adjudication is available."
+            )
             optional_length_candidate = {
                 "layer": "narrow",
-                "syllable_indices": list(range(len(items))),
+                "syllable_indices": sorted(set(base_syllable_indices + [0])),
                 "ipa": ipa,
                 "evidence_status": "reference-transcription-convention-candidate-only",
-                "evidence_refs": [
-                    "SRC-SIGMORPHON-2021-KO",
-                    "SRC-WIKIPRON-KOR-NARROW-2021",
-                    "SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX",
-                    "EV-WIKIPRON-OPTIONAL-LENGTH-39",
-                ],
-                "environment": (
-                    "Exact 39-word SIGMORPHON/WikiPron subset; the corresponding "
-                    "Wiktionary headword marks first-syllable [ɘ(ː)] length as optional "
-                    "and the WikiPron scrape retains the parenthesized content."
-                ),
-                "uncertainty": (
-                    "Reference-serialization candidate only, not obligatory contemporary "
-                    "Seoul vowel length. SIGMORPHON and IPA-Dict share Wiktionary lineage; "
-                    "no speaker-matched audio or independent Narrow IPA adjudication is available."
-                ),
-                "source_conditioning": {
-                    "exact_lexeme": source_text.strip(),
-                    "first_syllable": True,
-                    "notation": "optional-ɘ(ː)",
-                    "reference_corpus": "SIGMORPHON-2021/WikiPron-pinned-2021",
-                    "selection": "unselected",
-                },
+                "evidence_refs": list(dict.fromkeys(base_refs + optional_length_refs)),
+                "environment": "; ".join(base_environments + [optional_environment]),
+                "uncertainty": " ".join(base_uncertainties + [optional_uncertainty]),
+                "note": "; ".join(base_notes + [optional_environment]),
+                "vowels": list(dict.fromkeys(base_vowels + ["optional first-syllable [ɘ(ː)] notation"])),
+                "source_span": {"start": 0, "end": len(source_text.strip())},
+                "source_conditioning": exact_conditioning,
+                "component_source_conditioning": base_conditioning + [exact_conditioning],
+                "component_evidence_statuses": list(dict.fromkeys(
+                    base_statuses + ["reference-transcription-convention-candidate-only"]
+                )),
+                "composed_from_variant_ids": list(dict.fromkeys(base_ids)),
                 "selected": False,
             }
             variants.append(optional_length_candidate)
