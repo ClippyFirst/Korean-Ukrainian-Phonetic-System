@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createEngine } from '../src/app/engine.js';
+import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import {
   createBrowserKozakKimEngine,
   editDistance,
@@ -497,7 +498,19 @@ test('236-candidate standard-rule cases are integrated as exact runtime licenses
     assert.equal(result.surfaceHangul, surface, word);
     assert.ok(result.ipa.includes(ipaPart), word + ': ' + result.ipa);
   }
-  assert.ok(convert('유사성').ipa.includes('juː'), 'NIKL dictionary long ㅠ is retained in IPA');
+  const yusaseong = convert('유사성');
+  assert.ok(!yusaseong.ipa.includes('juː'), 'short dictionary-attested reading remains primary');
+  const yusaseongNarrow = buildExtendedIpaResult('유사성', yusaseong);
+  assert.ok(
+    yusaseongNarrow.layers.narrow.output_set.some(ipa => ipa.includes('juː')),
+    'NIKL dictionary long ㅠ alternative is part of Narrow Exact output_set'
+  );
+  const longYusaseong = yusaseongNarrow.layers.narrow.variants.find(
+    variant => variant.ipa.includes('juː') &&
+      variant.evidence_status === 'dictionary-attested-lexical-pronunciation-variant-only'
+  );
+  assert.ok(longYusaseong, 'long ㅠ candidate keeps exact NIKL provenance');
+  assert.equal(longYusaseong.selected, false, 'dictionary length does not silently replace primary');
 
   for (const word of ['그놈의', '자신의']) {
     const result = convert(word);
