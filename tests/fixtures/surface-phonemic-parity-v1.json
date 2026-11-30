@@ -103,7 +103,7 @@
       "id": "coda-neutralization-nat",
       "input": "낫",
       "status": "resolved",
-      "underlying_phonemic": "nat",
+      "underlying_phonemic": "nas",
       "surface_phonemic": "nat",
       "expected_rule_ids": [
         "R001"
