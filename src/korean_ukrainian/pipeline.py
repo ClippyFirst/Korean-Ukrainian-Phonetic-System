@@ -456,15 +456,17 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             if existing is None:
                 variants.append(optional_length_candidate)
             else:
-                existing["evidence_status"] = "reference-transcription-convention-candidate-only"
+                previous_status = existing.get("evidence_status")
                 existing["evidence_refs"] = list(dict.fromkeys(
                     list(existing.get("evidence_refs", [])) + optional_length_candidate["evidence_refs"]
                 ))
                 existing["component_evidence_statuses"] = list(dict.fromkeys(
                     list(existing.get("component_evidence_statuses", []))
+                    + ([previous_status] if isinstance(previous_status, str) and previous_status else [])
                     + optional_length_candidate["component_evidence_statuses"]
                     + ["reference-transcription-convention-candidate-only"]
                 ))
+                existing["evidence_status"] = "reference-transcription-convention-candidate-only"
                 existing["component_source_conditioning"] = list({
                     json.dumps(item, sort_keys=True, ensure_ascii=False): item
                     for item in (
@@ -476,6 +478,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 existing["source_conditioning"] = exact_conditioning
                 existing["composed_from_variant_ids"] = list(dict.fromkeys(
                     list(existing.get("composed_from_variant_ids", []))
+                    + ([existing["id"]] if existing.get("id") else [])
                     + optional_length_candidate["composed_from_variant_ids"]
                 ))
                 for field in ("environment", "uncertainty", "note"):
