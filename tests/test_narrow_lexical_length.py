@@ -285,7 +285,7 @@ def test_python_reference_vowel_quality_applies_fixed_marks_as_a_group():
         variant for variant in result["extended_ipa"]["variants"]
         if variant.get("layer") == "narrow"
         and variant.get("evidence_status") == "reference-transcription-convention-candidate-only"
-        and "vowel-quality notation observed in Korean reference IPA" in variant.get("environment", "")
+        and "Coherent reference-IPA convention candidate" in variant.get("environment", "")
     ]
     assert quality_variants
     counts = [variant["ipa"].count("a̠") for variant in quality_variants]
