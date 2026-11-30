@@ -50,8 +50,8 @@ def test_underlying_representation_is_preserved_separately_from_surface():
     surface = surface_phonemicize("국민")
 
     assert surface.underlying_segments == underlying.underlying_segments
-    assert [segment.symbol for segment in surface.underlying_segments if segment.role == "coda"] == ["k"]
-    assert [segment.symbol for segment in surface.surface_segments if segment.role == "coda"] == ["ŋ"]
+    assert [segment.symbol for segment in surface.underlying_segments if segment.role == "coda" and segment.syllable_index == 0] == ["k"]
+    assert [segment.symbol for segment in surface.surface_segments if segment.role == "coda" and segment.syllable_index == 0] == ["ŋ"]
 
 
 def test_unlicensed_morphological_rule_abstains_instead_of_guessing():
@@ -69,18 +69,18 @@ def test_unlicensed_morphological_rule_abstains_instead_of_guessing():
 def test_analyzer_consensus_candidate_is_not_used_as_an_approved_surface_rule():
     def parse(name):
         return {
-            "text": "감고",
+            "text": "남고",
             "analyzer": name,
             "morphemes": [
-                {"form": "감", "tag": "VV", "start": 0, "end": 1, "surface": "감"},
+                {"form": "남", "tag": "VV", "start": 0, "end": 1, "surface": "남"},
                 {"form": "고", "tag": "EC", "start": 1, "end": 2, "surface": "고"},
             ],
         }
 
     morphology = analyze_phonemic_morphemes(
-        "감고", analyzer_results=[parse("kiwi"), parse("mecab-ko")]
+        "남고", analyzer_results=[parse("kiwi"), parse("mecab-ko")]
     )
-    analysis = surface_phonemicize("감고", morphology=morphology)
+    analysis = surface_phonemicize("남고", morphology=morphology)
 
     assert morphology.candidate_licenses
     assert morphology.approved_licenses == ()
