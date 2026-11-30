@@ -268,6 +268,15 @@ REFERENCE_QUALITY_EVIDENCE_REFS = (
 def _apply_reference_quality_variants_to_narrow(items, ipa_result):
     """Add source-observed IPA notation candidates to Narrow's own variant set."""
     variants = list(ipa_result.get("variants", []))
+    broad_candidates = generate_vowel_variants(
+        items, ipa_result.get("syllables", []), level="broad", source_items=items
+    )
+    promoted_broad_candidates = [
+        {**candidate, "layer": "narrow", "selected": False}
+        for candidate in broad_candidates
+        if candidate.get("narrow_candidate") and candidate.get("ipa")
+    ]
+    variants.extend(promoted_broad_candidates)
     candidates = [ipa_result.get("ipa", "")]
     candidates.extend(variant.get("ipa", "") for variant in variants if variant.get("layer") in (None, "narrow"))
     bases = []

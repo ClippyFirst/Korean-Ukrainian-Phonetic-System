@@ -211,9 +211,18 @@ def render_syllable_sequence(items:list[Syllable],rendered:list[str])->str:
     return ipa
 
 _NIKL_GENITIVE_UI_PARTICLE_FORMS={"그놈의","자신의"}
-# Exact source records below provide their complete ㅢ variant sets; do not
-# add a generic non-initial [i] alternative on top of those lexical decisions.
+# Exact NIKL readings remain separate from benchmark-correlated IPA candidates.
 _NIKL_EXACT_UI_VARIANT_FORMS={"삶의"}
+_NIKL_STANDARD_PRONUNCIATION_URL="https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002"
+_NIKL_GENITIVE_UI_QNA_URLS={
+    "그놈의":"https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=90&pageIndex=1&qna_seq=334585",
+    "자신의":"https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=90&pageIndex=1&qna_seq=335190",
+}
+_UGTPHON_REFERENCE_IPA_URLS=[
+    "https://github.com/naver-ai/UGTPHON",
+    "https://aclanthology.org/2026.findings-emnlp.1020/",
+]
+_LEE_2023_MID_FRONT_VOWEL_URL="https://doi.org/10.17959/sppm.2023.29.2.193"
 def _word_start_index(items:list[Syllable],index:int)->int:
     start=index
     while start>0 and items[start-1].boundary_after!="word":
@@ -1108,11 +1117,17 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 continue
             section="research /ɛ–e/ merger"
         elif (syllable.nucleus=="ㅢ" and i>0
-              and items[i-1].boundary_after!="word"
-              and _word_form_at(items,i) not in _NIKL_EXACT_UI_VARIANT_FORMS):
-            genitive_particle=_word_form_at(items,i) in _NIKL_GENITIVE_UI_PARTICLE_FORMS
-            primary,alternate="ɰi","e" if genitive_particle else "i"
-            section="§5"
+              and items[i-1].boundary_after!="word"):
+            word_form=_word_form_at(items,i)
+            genitive_particle=word_form in _NIKL_GENITIVE_UI_PARTICLE_FORMS
+            previous_has_coda=bool(items[i-1].coda)
+            primary="ɰi"
+            if genitive_particle:
+                alternate,section="e","§5"
+            elif previous_has_coda or word_form in _NIKL_EXACT_UI_VARIANT_FORMS:
+                alternate,section="i","UGTPHON reference IPA convention"
+            else:
+                alternate,section="i","§5"
         else:
             continue
         if primary in rendered[i]:
@@ -1129,7 +1144,11 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 alternate[index]=alternate[index].replace(primary,form,1)
             labels=[f"{vowel} [{form}]" for _,vowel,_,form,_ in changed]
             sections="/".join(dict.fromkeys(section for *_,section in changed))
-            if any(site[4]=="research /ɛ–e/ merger" for site in changed):
+            benchmark_reference=any(site[4]=="UGTPHON reference IPA convention" for site in changed)
+            research_merger=any(site[4]=="research /ɛ–e/ merger" for site in changed)
+            if benchmark_reference:
+                note=(f"{sections}: UGTPHON-correlated reference IPA convention only; non-initial ㅢ after a coda may be written [i]. This is not a normative NIKL Rule 5 claim and is never selected automatically.")
+            elif research_merger:
                 note=("Research-only optional [ɛ]~[e] realization of ㅐ; group-level Korean mid-front-vowel merger/weak-distinction evidence (Lee & Cho 2021; Eychenne & Jang 2015; Lee 2023, SRC-LEE-2023-SEOUL-MID-FRONT-VOWEL-POSITION). Lee (2023) finds the merger incomplete and position-sensitive. Speaker-specific quality is unknown; canonical broad output is unchanged."
                       if len(sites)<=3 else
                       "Research-only local [ɛ]~[e] candidate for ㅐ, supported at group level (Lee & Cho 2021; Eychenne & Jang 2015; Lee 2023, SRC-LEE-2023-SEOUL-MID-FRONT-VOWEL-POSITION); Lee (2023) finds the merger incomplete and position-sensitive; other optional vowels retain their primary readings.")
@@ -1137,11 +1156,37 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 note=(f"NIKL {sections} permits this alternate; Korean spelling is unchanged."
                       if len(sites)<=3 else
                       f"NIKL {sections} permits this local alternate; other optional vowels keep the primary reading.")
+            evidence_status=(
+                "research-hypothesis" if research_merger else
+                "benchmark-correlated-IPA-notation-candidate-only" if benchmark_reference else
+                "standard-pronunciation-rule-4/5-variant-only"
+            )
+            if research_merger:
+                evidence_refs=[_LEE_2023_MID_FRONT_VOWEL_URL]
+                uncertainty="Research hypothesis only; the merger is incomplete and position-sensitive, with no speaker-matched audio."
+            elif benchmark_reference:
+                evidence_refs=list(_UGTPHON_REFERENCE_IPA_URLS)
+                uncertainty="Benchmark-correlated transcription convention only; it is not a normative or speaker-general phonological rule."
+            else:
+                evidence_refs=[_NIKL_STANDARD_PRONUNCIATION_URL]
+                for index,_,_,_,_ in changed:
+                    word_form=_word_form_at(items,index)
+                    qna=_NIKL_GENITIVE_UI_QNA_URLS.get(word_form)
+                    if qna and qna not in evidence_refs:
+                        evidence_refs.append(qna)
+                uncertainty="NIKL Standard Pronunciation Rule 4/5 permits the variant, but this does not select a token-level or speaker-specific realization."
             variants.append({
+                "layer":"broad",
+                "narrow_candidate":True,
                 "syllable_indices":[index for index,_,_,_,_ in changed],
                 "ipa":render_syllable_sequence(items,alternate),
                 "note":note,
                 "vowels":labels,
+                "evidence_status":evidence_status,
+                "evidence_refs":evidence_refs,
+                "environment":note,
+                "uncertainty":uncertainty,
+                "selected":False,
             })
 
     # Exact loanword variant: NIKL's 2005 usage column records both 게임[게임]
