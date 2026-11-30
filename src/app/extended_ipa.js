@@ -1072,16 +1072,26 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           let wordEndIndex = sourceIndex;
           while (wordEndIndex + 1 < sourceTrace.length && /^[가-힣]$/u.test(String(sourceTrace[wordEndIndex + 1]?.source ?? ''))) wordEndIndex++;
           const wordSyllableCount = wordEndIndex - wordStartIndex + 1;
+          const sourceConditioning = codaLateralSourceConditioning(currentParsed, nextParsed, {
+            sameWordH, preConsonantal, wordFinal, wordSyllableCount,
+            geminate: preConsonantal && nextParsed?.onset === 'ㄹ'
+          });
+          // The cited coda-lateral study reports place-dependent COG differences,
+          // but the same [ɭ] candidate applies across back-vowel, polysyllabic,
+          // preconsonantal sites. Preserve each detailed condition on the
+          // component while allowing that narrowly defined profile to compose.
+          const compositionGroup = sourceConditioning.preceding_vowel_class === 'back'
+            && sourceConditioning.word_position === 'polysyllabic_word_medial'
+            && sourceConditioning.segmental_context === 'preconsonantal'
+            ? 'coda-lateral-retroflexion:back-polysyllabic-preconsonantal'
+            : undefined;
           narrowVariantSites.push({
             ipaStart: ipaStart + [...derived.ipa].length - 1, sourceSpan: span, from: 'l', to: 'ɭ',
             evidence: 'narrow-coda-retroflex-lateral-candidate',
-            compositionGroup: 'coda-lateral-retroflexion',
+            compositionGroup,
             environment: sameWordH ? 'coda ㄹ before same-word onset ㅎ'
               : preConsonantal ? 'coda ㄹ before same-word consonant' : 'word-final coda ㄹ',
-            sourceConditioning: codaLateralSourceConditioning(currentParsed, nextParsed, {
-              sameWordH, preConsonantal, wordFinal, wordSyllableCount,
-              geminate: preConsonantal && nextParsed?.onset === 'ㄹ'
-            })
+            sourceConditioning
           });
         }
       }

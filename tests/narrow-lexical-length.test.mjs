@@ -115,7 +115,12 @@ test('coda-lateral profiles compose across distinct place conditions without dis
  assert.ok(narrow.output_set.some(ipa=>compact(ipa)===target));
  const candidate=narrow.variants.find(v=>compact(v.ipa)===target);
  assert.ok(candidate);assert.equal(candidate.selected,false);
- const places=(candidate.component_source_conditioning||[]).map(x=>x?.following_consonant_place).filter(Boolean);
+ const conditions=(candidate.component_source_conditioning||[]).filter(Boolean);
+ const places=conditions.map(x=>x.following_consonant_place).filter(Boolean);
+ assert.ok(conditions.length>=3);
+ assert.ok(conditions.every(x=>x.preceding_vowel_class==='back'));
+ assert.ok(conditions.every(x=>x.word_position==='polysyllabic_word_medial'));
+ assert.ok(conditions.every(x=>x.segmental_context==='preconsonantal'));
  assert.ok(new Set(places).size>=2,'the composed profile must retain distinct place conditioning for each coda lateral');
 });
 
