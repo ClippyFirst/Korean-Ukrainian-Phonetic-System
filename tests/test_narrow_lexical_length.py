@@ -68,6 +68,7 @@ def test_word_initial_h_before_wa_has_optional_phi_candidate():
         variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
         candidate = next((v for v in variants if "ɸwa" in v["ipa"]), None)
         assert candidate is not None, word
+        assert "SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11" in candidate.get("evidence_refs", [])
         assert candidate.get("selected") is False
         assert candidate.get("evidence_status") == "source-scoped-word-initial-rounded-vowel-allophone"
 
