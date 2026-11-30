@@ -620,12 +620,23 @@ test('browser Narrow exposes source-scoped ㅚ [we] and composed [βwe] candidat
 });
 
 
-test('Narrow preserves dictionary-attested length but does not infer length from ㅓ spelling alone', () => {
+test('Narrow exposes optional Wiktionary [ɘ(ː)] only for the exact audited 39-word subset', () => {
   const lexical = extended('건물');
   assert.equal(lexical.layers.narrow.ipa.includes('ː'), true);
+  const optional = lexical.variants.find(item => item.layer === 'narrow' && item.ipa === 'kɘːn.mul');
+  assert.ok(optional);
+  assert.equal(optional.selected, false);
+  assert.equal(optional.evidence_status, 'reference-transcription-convention-candidate-only');
+  assert.equal(optional.source_conditioning.exact_lexeme, '건물');
+  assert.equal(optional.source_conditioning.first_syllable, true);
+  assert.equal(optional.source_conditioning.notation, 'optional-ɘ(ː)');
+  assert.ok(optional.evidence_refs.includes('EV-WIKIPRON-OPTIONAL-LENGTH-39'));
+
   const unlisted = extended('거거');
   assert.equal(unlisted.layers.narrow.ipa.includes('ː'), false);
   assert.equal(unlisted.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɘː')), false);
+  const extendedLexeme = extended('건물들');
+  assert.equal(extendedLexeme.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɘː')), false);
 });
 
 
