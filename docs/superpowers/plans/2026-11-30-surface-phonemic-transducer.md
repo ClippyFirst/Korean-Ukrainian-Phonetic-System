@@ -97,6 +97,8 @@
 
 ### Task 4: Implement the ordered Surface Phonemic transducer
 
+**Status: DONE_VERIFIED for the implemented rule subset on exact head `4d43666e818baab8ef6cb37abd363b4395b5bc9e`; Python regression and browser regression/build passed in workflow `46424313661`. The existing NIKL engine supplies the ordered rule sequence; ambiguous contexts are detected from actual rule environments, not from globally disabled rule-pass statuses.**
+
 **Files:**
 - Create: `src/korean_ukrainian/surface_phonemic.py`
 - Reuse: `src/korean_ukrainian/rules.py`, `src/korean_ukrainian/phonology.py`, `src/korean_ukrainian/phonemic_ir.py`
@@ -108,13 +110,13 @@
 - Rule trace entries include stable rule ID, phase/order, before/after segment IDs, exact environment, morpheme condition, evidence/source, status, and reason for abstention.
 - Renderer: `render_surface_phonemic_ipa(analysis, *, profile_id="korean-surface-phonemic-ipa-v1") -> str`.
 
-- [ ] **Step 1: Write failing positive/negative/exception tests** for coda neutralization, liaison, nasalization, liquidization, fortition, aspiration, palatalization, ㅎ deletion, and vowel/glide alternatives.
-- [ ] **Step 2: Add interaction tests** for ordered chains and ensure each rule runs at most in its declared phase; verify no cross-word leakage.
-- [ ] **Step 3: Run focused tests** and verify failures reflect missing surface-phonemic API/behavior.
-- [ ] **Step 4: Implement the transducer** by adapting existing licensed rule outputs into typed segments; preserve original underlying segments and source provenance. Do not reuse narrow allophone mappings or broad phonetic length/voicing detail.
-- [ ] **Step 5: Implement profile-specific phonemic serialization** with explicit symbol inventory and no lossy normalization of phonemic contrasts.
-- [ ] **Step 6: Add bounded hypothesis handling** for genuinely documented variants; return unresolved when morphology or source evidence cannot choose safely.
-- [ ] **Step 7: Run transducer, rule-order, and existing pipeline tests** and commit as `feat(phonology): add ordered surface phonemic transducer`.
+- [x] **Step 1: Write failing positive/negative/exception tests** for coda neutralization, liaison, nasalization, liquidization, fortition, aspiration, palatalization, ㅎ deletion, and vowel/glide alternatives.
+- [x] **Step 2: Add interaction tests** for ordered chains and ensure each rule runs at most in its declared phase; verify no cross-word leakage.
+- [x] **Step 3: Run focused tests** and verify failures reflect missing surface-phonemic API/behavior.
+- [x] **Step 4: Implement the transducer** by adapting existing licensed rule outputs into typed segments; preserve original underlying segments and source provenance. Do not reuse narrow allophone mappings or broad phonetic length/voicing detail.
+- [x] **Step 5: Implement profile-specific phonemic serialization** with explicit symbol inventory and no lossy normalization of phonemic contrasts.
+- [x] **Step 6: Add bounded hypothesis handling** for genuinely documented variants; return unresolved when morphology or source evidence cannot choose safely.
+- [x] **Step 7: Run transducer, rule-order, and existing pipeline tests** and commit as `feat(phonology): add ordered surface phonemic transducer`.
 
 ### Task 5: Expose the new layer in Python and browser runtimes
 
