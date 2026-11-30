@@ -3750,7 +3750,7 @@ The next source-of-truth step is to wait for the latest branch-head CI, inspect 
 ## Execution continuation — 2026-11-30 — Narrow optional first-syllable length and Python/Browser parity
 
 **Starting head for this continuation:** `061bcf524b5f6d64975f0e9c511eec2033dfd03c`.  
-**Current documentation head:** `50d1405854a5849fe3fcc50f3f682c5397693eb2`.  
+**Head immediately before this handoff append:** `50d1405854a5849fe3fcc50f3f682c5397693eb2`.  
 **Working branch:** `fix/narrow-v29-python-optional-length-parity-2026-11-30`.  
 **PR:** [#521](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/521), draft/open/unmerged, stacked on the existing v25 Narrow feature base. No merge or release was performed.
 
