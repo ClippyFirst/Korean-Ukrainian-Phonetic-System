@@ -649,3 +649,11 @@ A temporary strict-preserving span-fallback refactor was rejected and reverted. 
 The successful Seoul v1 diagnostic (run 46463496351, artifact 15399287976) showed 100% Super-soft candidate availability, 3.7802% source-resolved surface coverage and 222,870 typed fallbacks. This is expected for the candidate-only mode; the tiny scored subset is not an accuracy target. Soft—not Super-soft—had 83.4924% source-resolved coverage. These are earlier-head diagnostics, not current-head scores or normative gold.
 
 Latest restored runtime commit 1fd773a653266b763931f0130b6caeb4e4556713; restored Super-soft tests 2270e5ebb51e74e034585646f9b16eadb5b0daa7; branch head 820aca445362183391dd3066387ab064de233c04. Verify 46465646738 and full Tests 46465646713 queued; no pass claimed. The temporary v2 benchmark run 46464986906 was cancelled and is obsolete.
+
+
+### Super-soft v1 trace-to-table acceptance status (2026-11-30)
+
+- The exhaustive Browser test now checks all 11,172 Hangul syllables individually: each must emit orthographic-phonemic-fallback IPA, carry low confidence and the super-soft-grapheme-ipa-fallback trace rule, avoid contextual rule IDs, map fully through traceIpaMappingDetailed, and expose exactly the same mapping IDs as the per-syllable targetMappings. The rendered candidate must contain 11,172 opening and 11,172 closing uncertainty brackets.
+- This is a verification-strengthening change, not a claim that source-resolved accuracy improved. Candidate availability and target mapping coverage are the Super-soft contract; scored-only Exact/CER remain separate diagnostics.
+- Test commit 312363bc1755b041c5e243fdccaef93275b061c7. Benchmark contract commits cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55.
+- Full Tests run 46466154005: all jobs queued. Verify run 46466154422: Python and Browser jobs queued; NIKL metadata-only job skipped by policy. Seoul v1 benchmark run 46466323841: archive inspection queued. No pass or current-head benchmark score is claimed.
