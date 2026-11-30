@@ -485,6 +485,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                         value for value in values if isinstance(value, str) and value
                     ))
                 existing["selected"] = False
+            seen_variants.add(ipa)
             quality_bases.append(ipa)
     def collect_base_provenance(candidate_ipa):
         matching = [
