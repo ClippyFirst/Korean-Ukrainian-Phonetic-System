@@ -1,0 +1,102 @@
+import pytest
+
+from korean_ukrainian.phonemic_morphology import analyze_phonemic_morphemes
+
+
+def _analysis(name, text, pieces):
+    return {
+        "text": text,
+        "analyzer": name,
+        "status": "analyzed_not_adjudicated",
+        "morphemes": [
+            {
+                "form": form,
+                "tag": tag,
+                "start": start,
+                "end": end,
+                "lemma": None,
+                "analyzer": name,
+                "confidence": "unscored",
+                "surface": text[start:end],
+                "span_status": "surface_aligned",
+            }
+            for form, tag, start, end in pieces
+        ],
+    }
+
+
+def test_single_analyzer_parse_is_preserved_but_never_promoted_to_rule_license():
+    result = analyze_phonemic_morphemes(
+        "감고",
+        analyzer_results=[
+            _analysis("kiwi", "감고", [("감", "VV", 0, 1), ("고", "EC", 1, 2)])
+        ],
+    )
+
+    assert result.status == "single_analyzer_unconfirmed"
+    assert len(result.hypotheses) == 1
+    assert [span.morpheme_type for span in result.hypotheses[0].morphemes] == ["stem", "ending"]
+    assert result.candidate_licenses == ()
+    assert result.approved_licenses == ()
+
+
+def test_two_analyzer_agreement_produces_diagnostic_candidate_not_approved_license():
+    analyses = [
+        _analysis("kiwi", "감고", [("감", "VV", 0, 1), ("고", "EC", 1, 2)]),
+        _analysis("mecab-ko", "감고", [("감", "VV", 0, 1), ("고", "EC", 1, 2)]),
+    ]
+    result = analyze_phonemic_morphemes("감고", analyzer_results=analyses)
+
+    assert result.status == "consensus_diagnostic_only"
+    assert result.candidate_licenses == ("R010:stem_n_m+suffix:감고:감>고",)
+    assert result.approved_licenses == ()
+    assert len(result.morpheme_spans) == 2
+
+
+def test_conflicting_analyzer_boundaries_preserve_both_hypotheses_and_abstain():
+    analyses = [
+        _analysis("kiwi", "감고", [("감", "VV", 0, 1), ("고", "EC", 1, 2)]),
+        _analysis("mecab-ko", "감고", [("감고", "NNG", 0, 2)]),
+    ]
+    result = analyze_phonemic_morphemes("감고", analyzer_results=analyses)
+
+    assert result.status == "conflicting"
+    assert len(result.hypotheses) == 2
+    assert result.morpheme_spans == ()
+    assert result.candidate_licenses == ()
+
+
+def test_noun_noun_homograph_does_not_create_stem_ending_fortition_license():
+    analyses = [
+        _analysis("kiwi", "신고", [("신", "NNG", 0, 1), ("고", "NNG", 1, 2)]),
+        _analysis("mecab-ko", "신고", [("신", "NNG", 0, 1), ("고", "NNG", 1, 2)]),
+    ]
+    result = analyze_phonemic_morphemes("신고", analyzer_results=analyses)
+
+    assert result.status == "consensus_diagnostic_only"
+    assert result.candidate_licenses == ()
+    assert result.approved_licenses == ()
+
+
+def test_malformed_or_misaligned_analyzer_spans_are_rejected():
+    malformed = _analysis("kiwi", "감고", [("감", "VV", 0, 2), ("고", "EC", 1, 2)])
+    with pytest.raises(ValueError, match="surface alignment"):
+        analyze_phonemic_morphemes("감고", analyzer_results=[malformed])
+
+
+def test_zero_width_morpheme_is_preserved_but_blocks_boundary_licensing():
+    result_data = _analysis("kiwi", "감고", [("감", "VV", 0, 1), ("", "EP", 1, 1), ("고", "EC", 1, 2)])
+    result_data["morphemes"][1]["span_status"] = "zero_width_morph"
+    result = analyze_phonemic_morphemes("감고", analyzer_results=[result_data])
+
+    assert any(span.status == "zero_width_morph" for span in result.hypotheses[0].morphemes)
+    assert result.candidate_licenses == ()
+
+
+def test_missing_morphology_is_explicit_not_a_guessed_segmentation():
+    result = analyze_phonemic_morphemes("감고")
+
+    assert result.status == "not_provided"
+    assert result.hypotheses == ()
+    assert result.morpheme_spans == ()
+    assert result.approved_licenses == ()
