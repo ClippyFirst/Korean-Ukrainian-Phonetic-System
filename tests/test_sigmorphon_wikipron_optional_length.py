@@ -8,6 +8,7 @@ from scripts.audit_sigmorphon_wikipron_optional_length import (
     WIKIPRON_COMMIT,
     audit,
 )
+from korean_ukrainian.pipeline import SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS
 
 
 class WikiPronOptionalLengthAuditTests(unittest.TestCase):
@@ -33,6 +34,12 @@ class WikiPronOptionalLengthAuditTests(unittest.TestCase):
             len(item["wiktionary_revision"]) == 8 and item["vowel"]
             for item in OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.values()
         ))
+
+    def test_runtime_and_source_audit_optional_length_inventories_match(self):
+        self.assertEqual(
+            SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS,
+            OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS,
+        )
 
     def test_audit_checks_optional_first_syllable_length_against_both_pinned_sources(self):
         sig, wiki = self._files(
