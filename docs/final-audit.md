@@ -1,3 +1,7 @@
+## Benchmark acceptance correction — strict single-output reference parity (2026-12-01)
+
+The binding project requirement is exact equality between the engine's one deterministic primary Narrow output and one designated canonical reference. Secondary variants and multi-reference sets must never rescue the headline score; gold-informed oracle matching is forbidden. Headline CER likewise uses only the primary output. Candidate-set recall/precision/cardinality and minimum-over-candidates CER are diagnostic-only. Where a corpus has multiple annotations, establish an independently adjudicated canonical reference or report each named reference comparison separately. Until this is implemented and verified, the historical v29 98.0015% UGTPHON / 93.4870% SIGMORPHON figures remain set-valued oracle-agreement diagnostics, not Narrow accuracy or release evidence. See the binding requirement in `docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md`.
+
 ## Current continuation — 2026-11-30 — Narrow v29 exact-head verified
 
 **Starting working head:** `79e3f7992e495db6d37edadec3149df0bb55c082`  
