@@ -5,6 +5,7 @@ from scripts.phonemic_eval_common import (
     mine_error_clusters,
     phoneme_tokens,
     run_rule_ablation,
+    score_frozen_surface_phonemic_holdout,
 )
 
 
@@ -92,3 +93,67 @@ def test_evaluator_rejects_rows_without_source_and_license_provenance():
     row.pop("source_license")
     with pytest.raises(ValueError, match="source/license provenance"):
         evaluate_surface_phonemic_rows([row])
+
+
+def _frozen_manifest(split="test"):
+    components = {
+        "rules", "phonemic_ir", "phonemic_morphology",
+        "morphology_rule_licenses", "surface_phonemic",
+        "browser_phonemic", "profile", "dataset_split",
+    }
+    hashes = {name: f"{index + 1:064x}" for index, name in enumerate(sorted(components))}
+    return {
+        "frozen": True,
+        "freeze_record_id": "test-freeze-001",
+        "convention_review_id": "test-convention-review-001",
+        "profile_id": "korean-surface-phonemic-ipa-v1",
+        "evaluation_split": split,
+        "component_sha256": hashes,
+    }, hashes
+
+
+def test_frozen_holdout_scoring_requires_matching_hashes_and_emits_aggregates_only():
+    manifest, hashes = _frozen_manifest()
+    report = score_frozen_surface_phonemic_holdout(
+        [_row("test-row", "국민", "kuŋ.min", "test")],
+        manifest=manifest,
+        actual_component_hashes=hashes,
+    )
+
+    assert report["evaluation_mode"] == "frozen_holdout_aggregate_only"
+    assert report["holdout_used"] is True
+    assert report["surface_phonemic_exact"] == 1.0
+    assert "rows" not in report
+    assert report["freeze_record_id"] == "test-freeze-001"
+
+
+def test_frozen_holdout_scoring_rejects_component_hash_drift():
+    manifest, hashes = _frozen_manifest()
+    hashes["surface_phonemic"] = "f" * 64
+    with pytest.raises(ValueError, match="hash mismatch"):
+        score_frozen_surface_phonemic_holdout(
+            [_row("test-row", "국민", "kuŋ.min", "test")],
+            manifest=manifest,
+            actual_component_hashes=hashes,
+        )
+
+
+def test_frozen_holdout_scoring_requires_the_manifest_split_exactly():
+    manifest, hashes = _frozen_manifest("test")
+    with pytest.raises(ValueError, match="does not match"):
+        score_frozen_surface_phonemic_holdout(
+            [_row("holdout-row", "국민", "kuŋ.min", "holdout")],
+            manifest=manifest,
+            actual_component_hashes=hashes,
+        )
+
+
+def test_frozen_holdout_scoring_rejects_unfrozen_manifest():
+    manifest, hashes = _frozen_manifest()
+    manifest["frozen"] = False
+    with pytest.raises(ValueError, match="explicitly frozen"):
+        score_frozen_surface_phonemic_holdout(
+            [_row("test-row", "국민", "kuŋ.min", "test")],
+            manifest=manifest,
+            actual_component_hashes=hashes,
+        )
