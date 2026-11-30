@@ -93,3 +93,27 @@ def test_gold_row_schema_requires_source_license_split_and_convention_provenance
     assert schema["properties"]["reference_profile_id"]["const"] == "korean-surface-phonemic-ipa-v1"
     assert schema["properties"]["reference_level"]["const"] == "phonemic"
     assert schema["properties"]["split"]["enum"] == ["train", "dev", "test", "holdout"]
+
+
+def test_freeze_manifest_schema_requires_hashes_and_review_ids():
+    import json
+    from pathlib import Path
+
+    path = (
+        Path(__file__).parents[1]
+        / "data" / "korean" / "ipa"
+        / "surface-phonemic-freeze-manifest-v1.schema.json"
+    )
+    schema = json.loads(path.read_text(encoding="utf-8"))
+    required = set(schema["required"])
+    assert {
+        "frozen", "freeze_record_id", "frozen_at",
+        "convention_review_id", "source_licensing_review_id",
+        "profile_id", "evaluation_split", "component_sha256",
+    }.issubset(required)
+    hashes = schema["properties"]["component_sha256"]["required"]
+    assert set(hashes) == {
+        "rules", "phonemic_ir", "phonemic_morphology",
+        "morphology_rule_licenses", "surface_phonemic",
+        "browser_phonemic", "profile", "dataset_split",
+    }
