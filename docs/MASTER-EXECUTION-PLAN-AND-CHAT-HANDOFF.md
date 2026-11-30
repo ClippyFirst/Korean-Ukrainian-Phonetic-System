@@ -1611,3 +1611,6 @@ Unresolved:
 
 
 - Cross-runtime follow-up: `src/app/phonemic_ipa.js` now mirrors Python's complex-coda `source_component_jamo` feature for both the retained coda and moved onset. The existing Node typed-segment fixture test is the acceptance gate; exact-head workflow [46445469592](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46445469592) was queued at the time of this note. This closes the implementation gap conceptually, but runtime parity remains PARTIAL until CI passes.
+
+
+- Provenance safeguard: browser serialization assigns a source-component label to a complex-coda residual only when liaison actually resyllabifies the second component. It deliberately does not claim that a neutralized, unresyllabified coda corresponds to a particular written component. See `9ebeed0e0ac720e6e6a0b7a5956ba0e30bf8feee`; CI is still pending.
