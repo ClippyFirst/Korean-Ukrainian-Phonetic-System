@@ -62,7 +62,7 @@ def _apply_lexical_phonemic_features(text: str, segments):
                 "length": "long",
                 "length_source": license["source_ref"],
             })
-            symbol = segment.symbol + "ː" if segment.symbol else None
+            symbol = segment.symbol
             output.append(replace(
                 segment,
                 symbol=symbol,
