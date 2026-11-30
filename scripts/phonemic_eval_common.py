@@ -95,10 +95,12 @@ def _alignment_edits(reference: Sequence[str], prediction: Sequence[str]) -> lis
     return list(reversed(edits))
 
 
-def evaluate_surface_phonemic_rows(
+def _evaluate_surface_phonemic_rows(
     rows: Iterable[dict[str, Any]],
     *,
     active_rule_ids: Sequence[str] | None = None,
+    allowed_splits: frozenset[str] = frozenset({"train", "dev"}),
+    include_rows: bool = True,
 ) -> dict[str, Any]:
     seen: set[str] = set()
     output_rows: list[dict[str, Any]] = []
@@ -111,8 +113,8 @@ def evaluate_surface_phonemic_rows(
             raise ValueError(f"row {index} requires a unique non-empty id")
         seen.add(row_id)
         split = row.get("split")
-        if split not in {"train", "dev"}:
-            raise ValueError("rule discovery/evaluation accepts train/dev only; holdout/test is frozen")
+        if split not in allowed_splits:
+            raise ValueError(f"this evaluation mode accepts only {sorted(allowed_splits)} rows")
         if row.get("reference_profile_id") != PROFILE_ID:
             raise ValueError(f"row {row_id} reference profile mismatch")
         if row.get("reference_level") != "phonemic":
@@ -181,7 +183,7 @@ def evaluate_surface_phonemic_rows(
         "metric": "surface_phonemic_exact",
         "profile_id": PROFILE_ID,
         "normalization_profile_id": "unicode-nfc-exact-v1",
-        "split_scope": "train/dev",
+        "split_scope": "/".join(sorted(allowed_splits)),
         "eligible_count": eligible,
         "scored_count": scored,
         "denominator": scored,
@@ -194,8 +196,59 @@ def evaluate_surface_phonemic_rows(
         "ambiguous_count": ambiguous,
         "ambiguous_rate": ambiguous / eligible if eligible else None,
         "prediction_cardinality": "one",
-        "rows": output_rows,
+        **({"rows": output_rows} if include_rows else {}),
     }
+
+
+def evaluate_surface_phonemic_rows(
+    rows: Iterable[dict[str, Any]],
+    *,
+    active_rule_ids: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Discovery/evaluation helper that is permanently restricted to train/dev."""
+    return _evaluate_surface_phonemic_rows(
+        rows, active_rule_ids=active_rule_ids,
+        allowed_splits=frozenset({"train", "dev"}), include_rows=True,
+    )
+
+
+def score_frozen_surface_phonemic_holdout(
+    rows: Iterable[dict[str, Any]],
+    *,
+    manifest: dict[str, Any],
+    actual_component_hashes: dict[str, str],
+) -> dict[str, Any]:
+    """Aggregate-only scoring for a frozen test/holdout with exact component hashes."""
+    required_components = {
+        "rules", "phonemic_ir", "phonemic_morphology",
+        "morphology_rule_licenses", "surface_phonemic",
+        "browser_phonemic", "profile", "dataset_split",
+    }
+    if manifest.get("frozen") is not True:
+        raise ValueError("holdout scoring requires an explicitly frozen manifest")
+    if manifest.get("profile_id") != PROFILE_ID:
+        raise ValueError("freeze manifest profile mismatch")
+    if not manifest.get("freeze_record_id") or not manifest.get("convention_review_id"):
+        raise ValueError("freeze manifest requires freeze and convention review IDs")
+    expected_hashes = manifest.get("component_sha256")
+    if not isinstance(expected_hashes, dict) or set(expected_hashes) != required_components:
+        raise ValueError("freeze manifest component hash set is incomplete")
+    if set(actual_component_hashes) != required_components:
+        raise ValueError("actual component hash set is incomplete")
+    for component in sorted(required_components):
+        expected = expected_hashes[component]
+        actual = actual_component_hashes[component]
+        if not isinstance(expected, str) or len(expected) != 64 or expected.lower() != actual.lower():
+            raise ValueError(f"frozen component hash mismatch: {component}")
+    report = _evaluate_surface_phonemic_rows(
+        rows, allowed_splits=frozenset({"test", "holdout"}), include_rows=False,
+    )
+    report["evaluation_mode"] = "frozen_holdout_aggregate_only"
+    report["holdout_used"] = True
+    report["freeze_record_id"] = manifest["freeze_record_id"]
+    report["convention_review_id"] = manifest["convention_review_id"]
+    report["component_sha256"] = dict(expected_hashes)
+    return report
 
 
 def mine_error_clusters(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
