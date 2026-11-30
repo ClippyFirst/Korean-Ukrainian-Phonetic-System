@@ -273,3 +273,23 @@ test('sibilant palatalization composes before ㅢ and resyllabified ㅄ+ㅣ',()=
   if(word!=='없이') assert.ok(candidate.evidence_refs.includes('SRC-NIKL-PRON'),word);
  }
 });
+
+
+test('11 exact Wiktionary optional first-syllable length entries enter Narrow Exact unselected',()=>{
+ const inventory=[["반주","a̠","44668468"],["사실상","a̠","89967057"],["산과","a̠","61308985"],["구전","u","61139673"],["모국어","o̞","66053723"],["비번","i","68847896"],["굶다","u","83384181"],["보장","o̞","44256751"],["미신","i","62195431"],["곰쥐","o̞","81884582"],["문의","u","66073146"]];
+ for(const [word,vowel,revision] of inventory){
+  const narrow=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'})).layers.narrow;
+  const candidate=narrow.variants.find(v=>
+   v.evidence_refs?.includes('EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11')
+   && v.source_conditioning?.exact_lexeme===word
+   && v.source_conditioning?.wiktionary_revision===revision
+   && v.source_conditioning?.first_syllable===true
+   && v.ipa.split('.')[0].includes('ː')
+  );
+  assert.ok(candidate,word);
+  assert.equal(candidate.selected,false);
+  assert.equal(candidate.evidence_status,'reference-transcription-convention-candidate-only');
+  assert.ok(candidate.ipa.split('.')[0].includes(vowel),word);
+  assert.ok(narrow.output_set.includes(candidate.ipa),word);
+ }
+});
