@@ -71,7 +71,7 @@ def test_word_initial_h_before_wa_has_optional_phi_candidate():
         assert candidate.get("selected") is False
         assert candidate.get("evidence_status") == "source-scoped-word-initial-rounded-vowel-allophone"
 
-def test_wikipron_optional_length_is_not_promoted_without_an_exact_lexical_source():
+def test_wikipron_optional_length_is_an_unselected_reference_candidate_not_a_lexical_override():
     unadjudicated = [
         "건축학", "경마", "널빤지", "명령", "명명", "범어", "변화하다",
         "별자리", "서사시", "서식지", "섣달", "성감", "성체", "성탄절", "어학",
@@ -80,10 +80,17 @@ def test_wikipron_optional_length_is_not_promoted_without_an_exact_lexical_sourc
     for word in unadjudicated:
         result = phoneticize_korean(word)
         narrow = result["extended_ipa"]["layers"]["narrow"]
-        narrow_set = [narrow["ipa"], *[
-            v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"
-        ]]
-        assert not any("ɘː" in value for value in narrow_set), word
+        assert "ː" not in narrow["ipa"], word
+        candidate = next((
+            variant for variant in result["extended_ipa"]["variants"]
+            if variant.get("layer") == "narrow"
+            and "ɘː" in variant.get("ipa", "")
+            and variant.get("evidence_status") == "reference-transcription-convention-candidate-only"
+            and variant.get("source_conditioning", {}).get("exact_lexeme") == word
+        ), None)
+        assert candidate is not None, word
+        assert candidate.get("selected") is False
+        assert "EV-WIKIPRON-OPTIONAL-LENGTH-39" in candidate.get("evidence_refs", [])
 
 
 def test_new_nikl_long_readings_are_exact_lexical_entries_in_python_narrow():
