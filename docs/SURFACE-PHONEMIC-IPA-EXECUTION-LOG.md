@@ -98,3 +98,10 @@ At the start of every future chat/session:
 
 - Follow-up test refinement: complex-coda provenance is a structural fact and remains inspectable even when a separate rule makes the whole phonemic result unresolved. The provenance test therefore no longer requires the complete word to be `resolved`; it now checks the component mapping independently of acceptance status and retains `닭이` as a diagnostic case. No pronunciation status or IPA output was promoted.
 - Updated test commit: `3a213d116735ddba40485b2785ecfb493a00b410`. Exact-head CI is newly triggered; pending verification remains open.
+
+
+### Browser parity extension — 2026-11-30
+
+- Mirrored the component-level provenance fields in `src/app/phonemic_ipa.js`: resyllabified onsets identify the moved second coda component; residual codas identify the retained first component. The browser keeps the same source cluster and original Hangul span as Python.
+- The existing shared typed-segment parity test now exercises the browser adapter against the updated fixture, so this is not a Python-only metadata enhancement.
+- Implementation commit: `e22b2e905e19cc7867cd20347b43752c848ec9cf`. Exact-head Verify [46445469592](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46445469592) and master artifact workflow [46445469493](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46445469493) were queued at the time of recording; browser/Python parity is pending their completion.
