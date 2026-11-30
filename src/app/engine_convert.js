@@ -497,7 +497,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
   return{
     source:text,
     ipa_profile:useSharedBroadIpaProfile?'clippyfirst-korean-broad-v1':graphemeFallbackOn?'browser-super-soft-span-fallback-ipa-v2':superSoftOn?'browser-soft-maximum-coverage-v1':options.surfaceMode?'browser-surface-mode-legacy-v1':'browser-legacy-contextual-v1',
-    ipa_profile_version:1,
+    ipa_profile_version:graphemeFallbackOn?2:1,
     ipa_profile_level:useSharedBroadIpaProfile?'broad':graphemeFallbackOn?'mixed-surface-and-orthographic-fallback':superSoftOn?'heuristic-maximum-coverage':options.surfaceMode?'surface-mode':'surface-contextual',
     ipa_profile_status:'unadjudicated-cross-runtime',
     surfaceHangul:recomposed===originalHangul?'':recomposed,
