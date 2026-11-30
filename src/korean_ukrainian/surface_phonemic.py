@@ -99,21 +99,26 @@ def _surface_segments(items, source_positions: Sequence[int]) -> tuple[PhonemeSe
             if item.onset_from_coda and index > 0:
                 source_jamo = original[index - 1]["coda"]
                 source_span = original[index - 1]["span"]
+                source_components = split_coda(source_jamo)
                 provenance = SURFACE_SEGMENT_PROVENANCE
             else:
                 source_jamo = origin["onset"]
                 source_span = origin["span"]
+                source_components = ()
                 provenance = (
                     SEGMENT_PROVENANCE
                     if item.onset == origin["onset"]
                     else SURFACE_SEGMENT_PROVENANCE
                 )
+            onset_features = {"segment_class": "consonant", "syllable_role": "onset"}
+            if item.onset_from_coda and source_components:
+                onset_features["source_component_jamo"] = source_components[-1]
             symbol = CONSONANT_PHONEMES[item.onset].strip("/")
             segments.append(PhonemeSegment(
                 segment_id=f"s{item.index}:onset",
                 symbol=symbol,
                 phoneme_id=f"ko.consonant.{item.onset}",
-                features={"segment_class": "consonant", "syllable_role": "onset"},
+                features=onset_features,
                 source_jamo=source_jamo,
                 source_span=source_span,
                 syllable_index=item.index,
@@ -143,12 +148,22 @@ def _surface_segments(items, source_positions: Sequence[int]) -> tuple[PhonemeSe
             alternatives=vowel_candidates if len(vowel_candidates) > 1 else (),
         ))
 
-        for component_index, coda_jamo in enumerate(split_coda(item.coda)):
+        coda_components = split_coda(item.coda)
+        original_coda_components = split_coda(origin["coda"]) if origin["coda"] else ()
+        next_is_resyllabified = (
+            index + 1 < len(items) and items[index + 1].onset_from_coda
+        )
+        for component_index, coda_jamo in enumerate(coda_components):
+            coda_features = {"segment_class": "consonant", "syllable_role": "coda"}
+            if item.coda == origin["coda"] and len(original_coda_components) > 1:
+                coda_features["source_component_jamo"] = coda_jamo
+            elif next_is_resyllabified and len(original_coda_components) > 1 and component_index == 0:
+                coda_features["source_component_jamo"] = original_coda_components[0]
             segments.append(PhonemeSegment(
                 segment_id=f"s{item.index}:coda:{component_index}",
                 symbol=CONSONANT_PHONEMES[coda_jamo].strip("/"),
                 phoneme_id=f"ko.consonant.{coda_jamo}",
-                features={"segment_class": "consonant", "syllable_role": "coda"},
+                features=coda_features,
                 source_jamo=origin["coda"] or coda_jamo,
                 source_span=origin["span"],
                 syllable_index=item.index,
