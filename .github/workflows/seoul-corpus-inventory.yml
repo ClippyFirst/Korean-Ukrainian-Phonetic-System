@@ -1,4 +1,5 @@
 name: Seoul Corpus label archive preflight
+# Re-run the three-mode diagnostic for the approved global grapheme-only Super-soft profile.
 
 on:
   workflow_dispatch:
