@@ -63,7 +63,27 @@ test('Soft returns IPA and an IPA-adapted Ukrainian candidate for all 11,172 mod
   assert.ok(candidate.length>0,'every syllable must yield an IPA-adapted Ukrainian candidate');
   assert.doesNotMatch(result.ipa,/[가-힣ㄱ-ㅎㅏ-ㅣ]/u,'source Hangul/Jamo must never leak into IPA');
   assert.doesNotMatch(candidate,/[가-힣ㄱ-ㅎㅏ-ㅣ⟦⟧]/u,'candidate must be Ukrainian output, not source passthrough or placeholder');
-  assert.equal(result.trace.filter(item=>item.source&&/^[가-힣]$/u.test(item.source)&&item.ipa).length,11172);
+  const syllableTrace=result.trace.filter(item=>item.source&&/^[가-힣]$/u.test(item.source));
+  assert.equal(syllableTrace.length,11172);
+  assert.ok(syllableTrace.every(item=>item.ipa&&item.targetMappings?.length));
+  for(const item of syllableTrace){
+    assert.equal(item.phoneticResultType,'orthographic-phonemic-fallback');
+    assert.equal(item.confidence,'low');
+    assert.ok((item.rules||[]).includes('super-soft-grapheme-ipa-fallback'));
+    assert.ok(!(item.rules||[]).some(rule=>/assimilation|palatalization|fortition|tensification|liaison/u.test(rule)));
+    const mapped=traceIpaMappingDetailed(item.ipa);
+    assert.equal(mapped.unknown,'',item.source+': every Super-soft IPA sequence must map through the target table');
+    assert.ok(mapped.tokens.length>0,item.source+': IPA must yield inspectable target tokens');
+    assert.deepEqual(
+      item.targetMappings.map(token=>token.mapping_id),
+      mapped.tokens.map(token=>token.mapping_id),
+      item.source+': trace mapping IDs must match the IPA-only target renderer'
+    );
+    assert.ok(mapped.tokens.every(token=>['canonical_correspondence','ipa_target_overrides'].includes(token.mapping_source)));
+  }
+  const display=renderSuperSoftCandidate(result.trace,result.candidate_ukrainian);
+  assert.equal((display.match(/\\[/gu)||[]).length,11172,'every grapheme-derived syllable must be visibly marked low-confidence');
+  assert.equal((display.match(/\\]/gu)||[]).length,11172);
 });
 
 test('Soft keeps provisional lexical target adaptation in the candidate channel',()=>{
