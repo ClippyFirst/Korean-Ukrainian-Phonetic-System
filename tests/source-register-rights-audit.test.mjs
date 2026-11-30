@@ -66,7 +66,7 @@ test('real source register is structurally valid and unresolved rights remain vi
   const csv = readFileSync(new URL('../research/SOURCE-REGISTER.csv', import.meta.url), 'utf8');
   const report = auditSourceRegister(csv);
   assert.equal(report.structuralErrorCount, 0, JSON.stringify(report.structuralErrors));
-  assert.equal(report.sourceRegisterRows, 371);
+  assert.equal(report.sourceRegisterRows, 372);
   assert.equal(report.rightsClassificationCounts.ITEM_LEVEL_LICENSE_RECORDED, 13);
   assert.equal(report.rightsClassificationCounts.NOT_APPLICABLE_RECORDED, 1);
   assert.ok(report.rightsClassificationCounts.CITATION_ONLY_NO_REUSE > 0);
@@ -105,7 +105,7 @@ test('real source register is structurally valid and unresolved rights remain vi
   const wikipron = report.records.find(record => record.sourceId === 'SRC-WIKIPRON-KOR-NARROW-2021');
   assert.ok(wikipron, 'the pinned WikiPron Korean narrow source must be registered');
   assert.equal(wikipron.rightsReviewStatus, 'ITEM_LEVEL_LICENSE_RECORDED');
-  for (const sourceId of ['SRC-NIKL-KRDICT-59072', 'SRC-NIKL-KRDICT-14021', 'SRC-NIKL-KRDICT-75784', 'SRC-NIKL-KRDICT-74957']) {
+  for (const sourceId of ['SRC-NIKL-KRDICT-59072', 'SRC-NIKL-KRDICT-14021', 'SRC-NIKL-KRDICT-75784', 'SRC-NIKL-KRDICT-74957', 'SRC-NIKL-KRDICT-37397']) {
     const record = report.records.find(item => item.sourceId === sourceId);
     assert.ok(record, sourceId + ' must be registered');
     assert.equal(record.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE', sourceId);
