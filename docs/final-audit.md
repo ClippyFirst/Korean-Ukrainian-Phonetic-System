@@ -1286,3 +1286,14 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - Obtain speaker-matched audio or specialist adjudication for the residual allophone/reference-style cases; until then, keep hypotheses and reference conventions unselected.
 
 **Readiness:** still a research prototype. The prior completed benchmark is strong set-valued coverage, but the newest engine changes are not yet benchmark-verified and source-style candidates must not be represented as independently validated pronunciation rules.
+
+## Narrow v29 exact-head verification — 2026-11-30
+
+- **DONE_VERIFIED:** PR #521 code head 22b6413271e18c6ad28e08673639e0fd770c910f; System Verify [46521622162](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622162) passed Python regression/data integrity, Browser regression/build and clean wheel installation. NIKL metadata-only inventory was skipped by policy.
+- **DONE_VERIFIED:** paired Narrow Exact/CER [46521622454](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622454), artifact 15426389314: UGTPHON 2,648/2,702 (98.0015%), CER 0.3037%; SIGMORPHON 933/998 (93.4870%), CER 0.7608%; zero engine errors. The audit verified 183/183 length-bearing SIGMORPHON↔WikiPron rows and 11/11 exact optional first-syllable Wiktionary headwords.
+- Against v28, exact matches increase by 5 UGTPHON and 34 SIGMORPHON; CER improves by 0.0177 and 0.6149 percentage points. Eleven newly audited optional first-syllable entries account for 11 SIGMORPHON matches. Do not describe these gains as acoustic accuracy.
+- Provenance of exact matches: UGTPHON 165 primary, 585 source-backed phonetic, 1,891 reference-convention-only, 7 research-hypothesis-only; SIGMORPHON 54, 278, 598, 3 respectively. Reference-convention-only matches dominate both totals.
+- Output-set cardinality remains median 4 / p95 36 / max 801 for UGTPHON (15 tokens >100), median 4 / p95 24 / max 90 for SIGMORPHON. The maximum 801 predates v29 and is not a new regression; long-token composition remains a TODO requiring evidence-group diagnosis before any deterministic cap/pruning change.
+- **PARTIAL:** multi-engine parity run [46521621828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521621828) is pending without jobs/artifact.
+- **BLOCKED:** independently adjudicated speaker-/dialect-/style-matched Narrow IPA gold/audio is unavailable. The other 133 length-bearing rows lack page-level optionality review; 22 of the 39 ɘ(ː) cases remain unpromoted without independent lexical evidence.
+- **Disposition:** software-verified research prototype; not release-ready or independently research-certified.
