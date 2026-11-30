@@ -251,3 +251,17 @@ test('post-coda ㅢ benchmark notation candidate does not override the explicit 
   variant.ipa.endsWith('i')
  ),false);
 });
+
+
+test('sibilant palatalization composes before ㅢ and resyllabified ㅄ+ㅣ',()=>{
+ for(const word of ['씌우기','씌우더만','뒤집어씌운','없이']){
+  const narrow=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'})).layers.narrow;
+  assert.ok(narrow.output_set.some(ipa=>ipa.includes('ɕ͈i')),word);
+  const candidate=narrow.variants.find(v=>
+   v.ipa.includes('ɕ͈i') &&
+   v.evidence_status==='source-supported-coronal-palatalization-candidate-only'
+  );
+  assert.ok(candidate,word);
+  assert.equal(candidate.selected,false);
+ }
+});
