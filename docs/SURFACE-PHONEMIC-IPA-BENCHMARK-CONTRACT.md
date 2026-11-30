@@ -29,3 +29,17 @@ The existing `data/korean/ipa/seoul-corpus-phonemic-ipa-v1.json` identifies a ph
 - Fixture tests: exact one-result semantics, denominator handling, profile mismatch, duplicate IDs, unknown status, and preservation of phonemic contrasts.
 - Corpus benchmark: **BLOCKED** pending a licensed, word-level, phonemic gold dataset with explicit train/dev/test splits and reference convention review.
 - Historical reported Phonemic IPA Exact values: **UNVERIFIED** until their original run/artifact and scoring contract are located.
+
+
+## Gold-corpus source investigation (2026-11-30)
+
+The following sources were checked as potential ways to obtain a genuine word-level pronunciation reference. None is imported into the repository by this change; the phonemic-vs-phonetic convention and redistribution rights must be resolved first.
+
+| Source | What it provides | Rights/access finding | Decision |
+|---|---|---|---|
+| [NIKL Daily Conversation Speech Corpus 2022](https://kli.korean.go.kr/corpus/main/requestMain.do?lang=en) and the 2026 study using it | Speech corpus with orthographic and pronunciation tiers; the cited study analyzes 54,536 utterances and filters coda-cluster contexts | NIKL corpus portal is request-based; its current page reports service maintenance. The exact corpus license and permitted derivative/redistribution scope were not established in this review | **Best next candidate**, but BLOCKED pending access, corpus documentation, and written license/derivative-rights verification. Its pronunciation tier still needs conversion/adjudication to this project's broad surface-phonemic profile |
+| [Seoul Corpus / OpenSLR SLR113](https://openslr.org/113/) | Phonetically labelled spontaneous Korean speech with Praat TextGrid tiers | CC BY-NC 2.0; non-commercial conditions apply. Existing project data already has a phonemic inventory adapter, but this source is phonetic and not a word-level phonemic gold list | Useful for rule-discovery and acoustic/phonetic diagnostics only after tier inspection; not a direct Exact gold source |
+| [KsponSpeech](https://huggingface.co/datasets/jubang0219/KsponSpeech) | Orthographic and phonetic transcription fields alongside audio; the hosted mirror exposes evaluation splits | The surfaced mirror declares CC BY-NC-ND 4.0. No-derivatives terms make transformed/adjudicated IPA gold unsuitable without explicit permission; the small hosted mirror is not the full 969-hour corpus | Do not import or transform under the surfaced license. May inform non-derivative inspection only if terms allow |
+| [CJKI Korean Phonetic Database](https://www.cjk.org/data/korean/nlp/korean-phonetic-database/) | Advertises 120,000+ lexical entries with IPA transcriptions, phonological attributes and POS | Commercial/licensed database; no open redistribution grant established | Strong technical candidate if the owner authorizes purchase/licensing; not an open-data solution |
+
+**Research implication:** do not manufacture a word-level gold set by converting the existing Seoul inventory JSON, model outputs, or rule-generated predictions. The most promising next step is to request the NIKL Daily Conversation 2022 pronunciation-tier documentation and sample, then verify the license and manually adjudicate a held-out word-level phonemic subset. Until then, fixtures support software parity and rule regression, not a corpus-level Phonemic Exact claim.
