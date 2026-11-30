@@ -1698,3 +1698,10 @@ Unresolved:
 - Fetched Python, browser, fixture, source registry, coverage matrix, execution log, final audit and handoff files.
 - Used CI runs 46454387476, 46454697225, 46455438445, 46455449451, 46455964795, 46456175443, 46456182797, 46456296569, 46456448114, 46456463992, 46456912099 to inspect actual job states/logs. Failures and skips above are retained; queued runs are not counted as passes.
 - Local clone attempt: git clone failed with “Could not resolve host: github.com”; no local pytest/npm command was run.
+
+
+## Evidence-gate correction — Seoul Corpus diagnostic
+
+The current repository now has a word-level human-labelled broad-phonemic Seoul Corpus / OpenSLR SLR113 diagnostic: 231,625 Hangul→IPA pairs. Historical Browser run 42496539257 reported Strict Exact 14.1166% scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft 14.7969% / 12.8734%, CER 40.8696%; Super-soft 15.3788% / 12.8402%, CER 40.4053%. These are earlier-head diagnostic figures, not current PR #522 scores.
+
+The dataset is CC BY-NC 2.0 and human-labelled (40 Seoul speakers, nine trained labelers), but its broad 36-symbol inventory merges contrasts, its 98.1% agreement figure comes from a separate 5,152-phoneme sample, it includes spontaneous speaker-conditioned forms, and the full corpus has already been observed. It is not a frozen profile-aligned acceptance holdout and cannot be used as a blind test now. The correct blocker is a new speaker-separated profile-matched frozen holdout (or separate matched source) with exact convention mapping, per-row provenance/adjudication, and predeclared hashes. Do not say that no word-level corpus exists; do not claim the historical figures as current-head accuracy.
