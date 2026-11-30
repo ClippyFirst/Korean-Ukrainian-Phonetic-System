@@ -29,6 +29,34 @@ const CODA_COMPONENTS = {
 const LEXICAL_LENGTH = {
   '유사성': { syllableIndex: 0, sourceRef: 'NIKL-BASIC-DICTIONARY-70710' }
 };
+
+const RULE_ID_BY_NAME = {
+  'nasal-assimilation':'R005',
+  'liquid-assimilation':'R006',
+  'h-aspiration':'R004',
+  'h-aspiration-plus-palatalization':'R004',
+  'h-deletion-§12(4)-exact-form':'R003',
+  'h-deletion':'R003',
+  'palatalization-§17-exact-form':'R007',
+  'tensification':'R008',
+  'lexical-fortition-exact-dictionary-form':'R008',
+  'stem-n-m-fortition-§24':'R010',
+  'stem-lb-lt-fortition-§25-exact-form':'R011',
+  'sino-korean-rieul-fortition-§26-exact-form':'R012',
+  'adnominal-l-fortition-§27-attested-l-ge':'R013',
+  'adnominal-r-fortition-§27-exact-form':'R013',
+  'adnominal-r-fortition-§27':'R013',
+  'compound-fortition-§28-exact-form':'R014',
+  'saisiot-pronunciation-§30-exact-form':'R015',
+  'rieul-giyeok-exception-§11-exact-form':'R016',
+  'n-insertion-§29-exact-word':'R009',
+  'phrase-n-insertion-§29':'R009',
+  'liaison-exact-form-formal':'R002',
+  'complex-coda-liaison-exact-form-formal':'R002',
+  'substantive-liaison-§15-exact-form':'R002',
+  'complex-coda-substantive-liaison-§15-exact-form':'R002'
+};
+
 const UNRESOLVED_FLAGS = [
   '__palatalizationUnlicensed','__hDeletionUnlicensed',
   '__saisiotInsertionUnlicensed','__crossWordLiaisonUnlicensed',
@@ -137,7 +165,7 @@ export function phonemicizeBrowser(text){
     const unit=current[i], source=original[i];
     if(UNRESOLVED_FLAGS.some(flag=>unit[flag])){
       unresolved=true;
-      UNRESOLVED_FLAGS.forEach(flag=>{if(unit[flag])ruleTrace.push({rule_id:flag,syllable_index:i,status:'unresolved-no-approved-license'});});
+      UNRESOLVED_FLAGS.forEach(flag=>{if(unit[flag])ruleTrace.push({rule_id:flag.includes('palatalization')?'R007':flag.includes('hDeletion')?'R003':flag.includes('rieulGiyeok')?'R016':'UNRESOLVED',source_rule:flag,syllable_index:i,status:'unresolved-no-approved-license'});});
     }
     const base=syllableSegments({
       ...source,wordForm:unit.wordForm,sourceVowel:source.vowel,sourceCoda:source.coda,
@@ -150,7 +178,10 @@ export function phonemicizeBrowser(text){
     surfaceSegments.push(...surface);
     if(surface.some(item=>item.symbol===null))ambiguous=true;
     for(const rule of ruleSets[unit.sourceIndex]||[]){
-      ruleTrace.push({rule_id:rule,syllable_index:i,changed:true,status:'applied'});
+      ruleTrace.push({rule_id:RULE_ID_BY_NAME[rule]||rule,source_rule:rule,syllable_index:i,changed:true,status:'applied'});
+    }
+    if(source.coda && (FINAL_REPRESENTATIVE[source.coda]||source.coda)!==source.coda){
+      ruleTrace.push({rule_id:'R001',source_rule:'final-coda-neutralization',syllable_index:i,changed:true,status:'applied'});
     }
   }
   const status=unresolved?'unresolved':ambiguous?'ambiguous':'resolved';
