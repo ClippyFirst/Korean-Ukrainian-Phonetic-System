@@ -620,12 +620,12 @@ The corpus is human-labelled (40 Seoul speakers; nine trained labelers), but the
 **Revised task status:** external broad-phonemic diagnostic available; acceptance-grade frozen profile-matched holdout remains BLOCKED. Required acceptance evidence: a new speaker-separated frozen split or separate matched source, exact convention adapter, per-row provenance/adjudication state, and predeclared hashes. Do not present the historical score as current-head Exact or release acceptance.
 
 
-### Super-soft fallback contract alignment (2026-11-30)
+### Super-soft contract: global grapheme-only candidate mode (2026-11-30)
 
-- Super-soft is a span-level fallback, not a whole-input grapheme-only phonology mode. Strict/source-backed rules run first; only unresolved morphology spans use grapheme→IPA→Ukrainian candidate fallback.
-- Resolved spans preserve known processes (e.g. 신라 liquidization); unresolved spans are restored to source graphemes and marked low-confidence. If any fallback is used, the full phrase is candidate-only.
-- Browser profile bumped to browser-super-soft-span-fallback-ipa-v2. Strict and Soft are unchanged. Python does not yet expose this mode.
-- Added tests for mixed resolved/unresolved input and exact equality with Strict on resolved controls. Exact-head CI is pending.
+- Strict = source-backed contextual rules; Soft = opt-in morphology/practical heuristics plus typed fallback for unresolved transitions; Super-soft = global grapheme-only IPA candidate mode.
+- Super-soft intentionally maps every Hangul syllable from onset/nucleus/coda graphemes without contextual assimilation, palatalization, liaison or fortition. Its target is 100% candidate availability and complete trace coverage, not source-resolved accuracy.
+- A temporary strict-preserving span-fallback refactor was rejected and reverted after reconciliation with system.html and the exhaustive Super-soft tests. No v2 profile is shipped; active profile remains browser-super-soft-grapheme-ipa-v1.
+- The typed fallback paragraph in ukrainian-target-layer.md now correctly describes the Browser Soft candidate path, not user-facing Super-soft.
 
 
 ### Actual Seoul three-mode benchmark — old Super-soft semantics baseline (run 46463496351, commit c184085661c482bb52afc8f6599e2ebe31458060)
