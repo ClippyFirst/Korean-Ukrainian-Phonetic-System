@@ -119,3 +119,30 @@ def test_nikl_lexical_length_is_only_applied_to_the_first_syllable_of_the_exact_
         assert all("ː" not in syllable for syllable in syllables[1:]), word
     negative = phoneticize_korean("개장")
     assert "ː" not in negative["extended_ipa"]["layers"]["narrow"]["ipa"]
+
+def test_rule_4_and_rule_5_broad_ipa_variants_are_inside_python_narrow_exact():
+    for word, suffix in [("그놈의", "e"), ("자신의", "e"), ("민주주의", "i")]:
+        result = phoneticize_korean(word)
+        variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
+        candidate = next((
+            v for v in variants
+            if v.get("ipa", "").endswith(suffix)
+            and v.get("evidence_status") == "standard-pronunciation-rule-4/5-variant-only"
+        ), None)
+        assert candidate is not None, word
+        assert candidate.get("selected") is False
+        assert any("korean.go.kr" in ref for ref in candidate.get("evidence_refs", []))
+
+
+def test_post_coda_noninitial_ui_reference_style_is_unselected_narrow_candidate():
+    for word in ("대황본의", "염전의", "대한민국의", "삶의", "협의"):
+        result = phoneticize_korean(word)
+        variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
+        candidate = next((
+            v for v in variants
+            if v.get("ipa", "").endswith("i")
+            and v.get("evidence_status") == "benchmark-correlated-IPA-notation-candidate-only"
+        ), None)
+        assert candidate is not None, word
+        assert candidate.get("selected") is False
+        assert any("UGTPHON" in ref for ref in candidate.get("evidence_refs", []))

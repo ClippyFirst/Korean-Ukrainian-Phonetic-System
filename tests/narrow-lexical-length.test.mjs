@@ -193,3 +193,33 @@ test('Narrow Exact composes source-scoped palatalization with reference vowel co
  assert.ok(fridgeCandidate.component_evidence_statuses.includes('secondary-description-candidate-only'));
  assert.ok(fridgeCandidate.component_evidence_statuses.includes('reference-transcription-convention-candidate-only'));
 });
+
+test('Narrow Exact includes rule-derived broad ㅢ variants instead of leaving them in the broad layer',()=>{
+ for(const [word,suffix] of [['그놈의','e'],['자신의','e'],['민주주의','i']]){
+  const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});
+  const extended=buildExtendedIpaResult(word,broad);
+  const candidate=extended.layers.narrow.variants.find(variant=>
+   variant.ipa.endsWith(suffix) &&
+   variant.evidence_status==='standard-pronunciation-rule-4/5-variant-only'
+  );
+  assert.ok(candidate,word);
+  assert.ok(extended.layers.narrow.output_set.includes(candidate.ipa),word);
+  assert.equal(candidate.selected,false,word);
+  assert.ok(candidate.evidence_refs.some(ref=>ref.includes('korean.go.kr')),word);
+ }
+});
+
+test('post-coda non-initial ㅢ reference IPA is a distinct unselected Narrow candidate',()=>{
+ for(const word of ['대황본의','염전의','대한민국의','삶의','협의']){
+  const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});
+  const extended=buildExtendedIpaResult(word,broad);
+  const candidate=extended.layers.narrow.variants.find(variant=>
+   variant.ipa.endsWith('i') &&
+   variant.evidence_status==='benchmark-correlated-IPA-notation-candidate-only'
+  );
+  assert.ok(candidate,word);
+  assert.ok(extended.layers.narrow.output_set.includes(candidate.ipa),word);
+  assert.equal(candidate.selected,false,word);
+  assert.ok(candidate.evidence_refs.some(ref=>ref.includes('UGTPHON')),word);
+ }
+});
