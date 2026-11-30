@@ -152,11 +152,12 @@ def test_extended_phonemic_layer_preserves_complex_coda_components():
 def test_extended_phonemic_layer_keeps_source_attested_vowel_length():
     result = phoneticize_korean("유사성")["extended_ipa"]
     assert result["layers"]["phonemic"]["ipa"] == "ju.sa.sʌŋ"
-    narrow = result["layers"]["narrow"]
+    narrow_variants = [variant for variant in result["variants"] if variant.get("layer") == "narrow"]
     assert any(
         variant.get("ipa") == "juː.sa.sʌŋ"
         and variant.get("selected") is False
-        for variant in narrow.get("variants", [])
+        and variant.get("evidence_status") == "dictionary-attested-lexical-pronunciation-variant-only"
+        for variant in narrow_variants
     )
 
 
