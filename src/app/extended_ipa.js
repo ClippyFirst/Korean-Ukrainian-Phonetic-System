@@ -650,21 +650,36 @@ function buildReferenceQualityVariants(source, candidates) {
       ].join('');
       if (seenVariants.has(ipa)) continue;
       seenVariants.add(ipa);
+      const exactConditioning = {
+        exact_lexeme: String(source).trim(),
+        first_syllable: true,
+        notation: 'optional-ɘ(ː)',
+        reference_corpus: 'SIGMORPHON-2021/WikiPron-pinned-2021',
+        selection: 'unselected'
+      };
+      // Keep the source candidate's provenance when adding the optional
+      // WikiPron notation. This candidate may already compose a separate
+      // phonetic variant (e.g. coda release or [ɭ]); dropping its metadata
+      // would make the composed Narrow output uninspectable.
+      const baseProvenance = provenanceFor(candidate);
       const provenance = {
         provenance: {
           evidence_refs: [
+            ...baseProvenance.refs,
             'SRC-SIGMORPHON-2021-KO',
             'SRC-WIKIPRON-KOR-NARROW-2021',
             'SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX',
             'EV-WIKIPRON-OPTIONAL-LENGTH-39'
           ],
-          source_conditioning: {
-            exact_lexeme: String(source).trim(),
-            first_syllable: true,
-            notation: 'optional-ɘ(ː)',
-            reference_corpus: 'SIGMORPHON-2021/WikiPron-pinned-2021',
-            selection: 'unselected'
-          }
+          component_evidence_statuses: baseProvenance.statuses,
+          component_source_conditioning: [
+            ...baseProvenance.conditioning,
+            exactConditioning
+          ],
+          composed_from_variant_ids: baseProvenance.ids,
+          source_conditioning: exactConditioning,
+          environment: baseProvenance.environment,
+          uncertainty: baseProvenance.uncertainty
         }
       };
       const optionalLengthCandidate = makeProvenance(
