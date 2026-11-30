@@ -101,3 +101,11 @@ The table is the repository's **project practical correspondence table**, not a 
 A relevant scholarly background source is O. M. Shchehel, “Практична транскрипція корейських імен українською мовою: порівняння, проблеми і пропозиції”, *Мовознавство* 1 (2009), pp. 76–87: https://movoznavstvo.org.ua/vsi-nomera-zhurnalu/statti/2009-1-sichen-lyutij/shchegel-o-m-praktichna-transkriptsiya-korejskikh-imen-ukrajinskoyu-movoyu-porivnyannya-problemi-i-propozitsiji. The article proposes practical transcription decisions for Korean names; it does not establish a current state-approved Ukrainian standard or supply a complete authoritative IPA-to-Ukrainian grapheme table. Accordingly, the repository labels its own table as a project convention rather than misattributing official normativity to that article.
 
 The Python native/G2P API currently keeps its strict/soft unresolved gate and does not yet expose this Browser Super-soft fallback as a cross-runtime mode. This is intentional until a Python implementation can preserve identical provenance, trace statuses and candidate-only semantics with parity tests.
+
+
+## Super-soft span-fallback correction (2026-11-30)
+
+The Browser Super-soft implementation is now aligned with the contract above. It first runs the same strict, source-backed contextual rule path as Strict. Only syllable spans carrying unresolved morphology flags are restored to their original Hangul onset/nucleus/coda and converted through the grapheme→IPA correspondence table. Those spans are tagged low-confidence and remain in the candidate channel; resolved spans retain their contextual IPA and target output. If a phrase contains any fallback span, the complete phrase is exposed as one candidate rather than a partly accepted Ukrainian string.
+
+This replaces the earlier all-grapheme behavior in which selecting Super-soft disabled contextual rules for every syllable. That behavior contradicted the fallback-only contract and could discard already established processes such as liquidization in 신라. The revised Browser profile is browser-super-soft-span-fallback-ipa-v2 (profile version 2). Strict and Soft behavior remain unchanged; Python still does not expose this Browser-only fallback mode.
+
