@@ -3690,3 +3690,57 @@ The corrected head is `3acfb88128c454ddee7287951c9481795f8ed34e`.
 - No current-head Narrow Exact/CER score, CER, clean-wheel result or full regression pass is claimed until the corrected-head jobs complete and artifacts are inspected.
 
 **Task ledger update:** stale v28 test contract is FIXED in source; its acceptance status remains PARTIAL pending corrected-head CI. Exact 39-word candidate generation and its provenance behavior remain unchanged. Project disposition remains research prototype, not release-ready.
+
+
+---
+
+## Execution continuation — 2026-11-30 — provenance collision and v29 regression repairs
+
+### Root-cause findings from the next exact-head CI cycle
+
+The v29 profile-ID mismatch was only the first blocker. The completed CI run on head `1b2553794222ec2de64b6665b0fe814058159e08` exposed further issues:
+
+1. **Duplicate IPA surfaces discarded provenance.** Browser `buildReferenceQualityVariants()` deduplicated candidates by IPA string and silently ignored later candidates with the same IPA but independent evidence. This explained missing DOI/source references in the `면역` composed candidate and missing component statuses in the `건물` [ɘː]+[ɭ] candidate. Python's higher-level pipeline selected only the first matching variant for a base IPA, with the same loss mode.
+2. **The unadjudicated WikiPron test asserted the wrong contract.** It prohibited [ɘː] anywhere in the output set, although the intended contract is an unlengthened primary IPA plus an exact-lexeme, first-syllable, unselected [ɘː] reference candidate.
+3. **Resyllabified ㅄ+ㅣ used the wrong side of the boundary.** The Browser condition checked the post-resyllabification surface coda, where ㅄ is no longer present, instead of the original source coda.
+4. **Two additional stale checks remained.** The clean-wheel verification still asserted profile v28; a source-register test hard-coded 371 rows although the CSV and audit report now contain 372.
+
+### Corrections committed
+
+- `708ca84f02f06c1159bd742857eef8b206b23c18`: merge duplicate Browser IPA candidate provenance (refs, statuses, conditioning, IDs, environment and uncertainty) and use original source coda for resyllabified ㅄ.
+- `bca1a2ad1aaf22b73517bb673bb84d3c488b9c50`: make the WikiPron regression assert the unselected exact-lexeme candidate rather than incorrectly forbidding it from Narrow's output set.
+- `198020832e023ff5091c0663541a3273abe68f64`: update clean-wheel profile contract from v28 to v29.
+- `858e0649af9790770ae7939951127f9adee23853`: derive source-register row-count expectation from the actual CSV row count.
+- `8b0f0bb25c944d760342d2618272d5431eb806e9` and `05fe12be311e07462e9b48405e1ba01f04959c98`: aggregate provenance across every Python Narrow variant sharing the same IPA, with stable deduplication; import the JSON serializer used for deterministic structured deduplication.
+- `687bb7a911c145f0100c1cdf577d0522c6614b99`: align the Browser optional-length test with component-level lexeme conditioning.
+- `58515b4ad3679eacc29dfd3fa56531e3bf897ed2`: remove the obsolete first-match index after Python provenance aggregation.
+
+No new phonetic rules, lexical pronunciations, source claims or selected variants were introduced by these corrections.
+
+### Historical v29 benchmark baseline (not the current corrected-head result)
+
+Multi-engine run [46406468668](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46406468668) completed successfully on head `1b2553794222ec2de64b6665b0fe814058159e08`; artifact [15374351758](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46406468668) contains the paired Standard/Extended IPA report. It is a useful pre-correction v29 baseline, not a score for the final branch head:
+
+| Dataset | Scored / eligible | Narrow set Exact | Coverage-adjusted Exact | Narrow set CER |
+|---|---:|---:|---:|---:|
+| UGTPHON | 2,702 / 2,703 | 2,647 / 97.9645% | 97.9282% | 0.3072% |
+| SIGMORPHON | 998 / 999 | 922 / 92.3848% | 92.2923% | 0.8755% |
+
+Interpretation guardrails:
+- These are set-valued Narrow scores: an exact match can come from a primary output or any unselected candidate in the engine-declared Narrow set.
+- The report attributes 1,891 UGTPHON and 604 SIGMORPHON exact matches to reference-convention-only variants; source-backed phonetic-variant matches are 584 and 261, respectively. Primary exact matches are 165 and 54. Therefore these percentages must not be presented as independently adjudicated speaker-level phonetic accuracy.
+- Output-set cardinality is median 4 and p95 36 for UGTPHON (max 801), and median 4 and p95 24 for SIGMORPHON (max 90). The score is useful for benchmark-reference coverage but does not mean all candidates are plausible for a given speaker.
+- The current corrected-head Narrow Exact/CER run must be inspected separately before reporting an updated score or uplift.
+
+### Current exact-head verification status
+
+The latest code head at this documentation update is `58515b4ad3679eacc29dfd3fa56531e3bf897ed2`. Exact-head workflows were created, but the queue had not started their jobs at last inspection:
+
+- [System Verify 46415111297](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46415111297): queued; Python regression, Browser regression/build and clean-wheel jobs not started.
+- [Narrow Exact/CER 46415111279](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46415111279): pending; no job had started.
+- [Multi-engine diagnostic 46415111289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46415111289): queued; no benchmark job had started.
+- Duplicate push-triggered System Verify / Narrow runs 46415100104 and 46415100130 were also queued/pending on the same head; they are not independent verification evidence.
+
+The next source-of-truth step is to wait for the latest branch-head CI, inspect every failed job log and the resulting Narrow Exact/CER artifact, then update this handoff again. No current-head full-suite pass or Narrow Exact/CER uplift is claimed.
+
+**Task ledger update:** provenance collision, incorrect optionality assertion, source-vs-surface ㅄ context, stale wheel profile and hard-coded source-register count are FIXED in source/tests. Their acceptance remains PARTIAL until exact-head CI passes. Research prototype status is unchanged; not release-ready.
