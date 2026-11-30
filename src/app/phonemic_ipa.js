@@ -74,14 +74,16 @@ function segment({id,symbol,phonemeId,sourceJamo,sourceSpan,syllableIndex,role,p
 function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer){
   const span=[sourceIndex,sourceIndex+1], out=[];
   if(unit.onset!=='ㅇ'){
-    const moved=Boolean(unit.__liaison)&&unit.onset!==sourceOnset;
+    const changed=unit.onset!==sourceOnset;
+    const moved=Boolean(unit.__liaison)&&changed;
     out.push(segment({
       id:`s${index}:onset`,symbol:CONSONANT_IPA[unit.onset],
       phonemeId:`ko.consonant.${unit.onset}`,
       sourceJamo:moved?originalCoda:sourceOnset,
       sourceSpan:moved&&index>0?[sourceIndex-1,sourceIndex]:span,
       syllableIndex:index,role:'onset',
-      provenance:moved?'ordered-nikl-rule-transducer-v1':'hangul-structural-jamo-map-v1'
+      features:{segment_class:'consonant',syllable_role:'onset'},
+      provenance:changed?'ordered-nikl-rule-transducer-v1':'hangul-structural-jamo-map-v1'
     }));
   }
   const candidates=VOWEL_IPA[unit.vowel]||[];
@@ -109,7 +111,9 @@ function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer)
       phonemeId:`ko.consonant.${jamo}`,
       features:{segment_class:'consonant',syllable_role:'coda'},
       sourceJamo:unit.sourceCoda||jamo,sourceSpan:span,syllableIndex:index,
-      role:'coda',provenance:layer==='underlying'?'hangul-structural-jamo-map-v1':'ordered-nikl-rule-transducer-v1'
+      role:'coda',provenance:layer==='underlying'
+        ?'hangul-structural-jamo-map-v1'
+        :((unit.coda!==unit.sourceCoda || jamo!==unit.coda)?'ordered-nikl-rule-transducer-v1':'hangul-structural-jamo-map-v1')
     }));
   });
   return out;
