@@ -17,13 +17,21 @@ test('§§9 and 18: coda neutralization feeds nasal assimilation in 있네요', 
 });
 
 test('§17: unknown ㄷ/ㅌ/ㄾ + vowel-initial ㅣ is not palatalized without morphology', () => {
-  for (const input of ['낟이', '훑이']) {
+  for (const input of ['낟이', '낱이', '훑이']) {
     const result = genericEngine.convert(input);
     assert.equal(result.status, 'unresolved', input + ': generic Hangul adjacency does not prove an 조사/접미사 boundary');
     assert.ok(result.issues.length > 0, input + ': unresolved morphological licensing must be surfaced');
     assert.ok(result.trace.some((entry) => entry.rules.includes('palatalization-requires-lexical-morphology')),
       input + ': trace must identify the reason the transformation was withheld');
   }
+});
+
+test('§17: standalone 같이 uses its exact NIKL-attested pronunciation', () => {
+  const result = genericEngine.convert('같이');
+  assert.equal(result.pronunciation_status, 'resolved');
+  assert.equal(result.ipa, 'ka.tɕʰi');
+  assert.ok(result.trace.some((entry) => entry.rules.includes('palatalization-§17-exact-form')));
+  assert.deepEqual(result.issues, []);
 });
 
 test('§17 interaction: ㄷ+ㅎ aspiration and palatalization are ordered for the explicit suffix pattern', () => {
