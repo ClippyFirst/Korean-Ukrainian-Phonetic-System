@@ -106,6 +106,8 @@ def _frozen_manifest(split="test"):
         "frozen": True,
         "freeze_record_id": "test-freeze-001",
         "convention_review_id": "test-convention-review-001",
+        "source_licensing_review_id": "test-source-license-review-001",
+        "frozen_at": "2026-11-30T00:00:00Z",
         "profile_id": "korean-surface-phonemic-ipa-v1",
         "evaluation_split": split,
         "component_sha256": hashes,
@@ -114,8 +116,10 @@ def _frozen_manifest(split="test"):
 
 def test_frozen_holdout_scoring_requires_matching_hashes_and_emits_aggregates_only():
     manifest, hashes = _frozen_manifest()
+    row = _row("test-row", "국민", "kuŋ.min", "test")
+    row["adjudication_status"] = "independently_adjudicated"
     report = score_frozen_surface_phonemic_holdout(
-        [_row("test-row", "국민", "kuŋ.min", "test")],
+        [row],
         manifest=manifest,
         actual_component_hashes=hashes,
     )
@@ -131,8 +135,10 @@ def test_frozen_holdout_scoring_rejects_component_hash_drift():
     manifest, hashes = _frozen_manifest()
     hashes["surface_phonemic"] = "f" * 64
     with pytest.raises(ValueError, match="hash mismatch"):
+        row = _row("test-row", "국민", "kuŋ.min", "test")
+        row["adjudication_status"] = "independently_adjudicated"
         score_frozen_surface_phonemic_holdout(
-            [_row("test-row", "국민", "kuŋ.min", "test")],
+            [row],
             manifest=manifest,
             actual_component_hashes=hashes,
         )
@@ -141,8 +147,10 @@ def test_frozen_holdout_scoring_rejects_component_hash_drift():
 def test_frozen_holdout_scoring_requires_the_manifest_split_exactly():
     manifest, hashes = _frozen_manifest("test")
     with pytest.raises(ValueError, match="does not match"):
+        row = _row("holdout-row", "국민", "kuŋ.min", "holdout")
+        row["adjudication_status"] = "independently_adjudicated"
         score_frozen_surface_phonemic_holdout(
-            [_row("holdout-row", "국민", "kuŋ.min", "holdout")],
+            [row],
             manifest=manifest,
             actual_component_hashes=hashes,
         )
