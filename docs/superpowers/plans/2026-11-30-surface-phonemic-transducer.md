@@ -76,6 +76,8 @@
 
 ### Task 3: Add an evidence-gated morphology boundary adapter
 
+**Status: DONE_VERIFIED on exact head `632a21752bc28af0e3d1858467078df1e315f66e`; full Python regression and browser regression/build passed in workflow `46422951793`.**
+
 **Files:**
 - Create: `src/korean_ukrainian/phonemic_morphology.py`
 - Modify only if required: `src/korean_ukrainian/research_morphology.py`, `src/korean_ukrainian/morphology_rule_licenses.py`
@@ -87,11 +89,11 @@
 - Result carries zero or more alternative parses, explicit morpheme boundaries, analyzer source, confidence/status, and diagnostic candidate license IDs. `approved_licenses` remains empty; analyzer consensus never auto-licenses a normative rule.
 - Existing exact lexical/morpheme licenses remain distinct from productive analyzer output.
 
-- [ ] **Step 1: Write failing tests** for explicit licensed stem+ending and stem+particle forms, unknown analyzer, conflicting analyzers, homographs, compounds, whitespace boundaries, and research-only heuristic analyses.
-- [ ] **Step 2: Run tests** and verify they fail on the missing adapter.
-- [ ] **Step 3: Inspect existing analyzer result schemas** (Kiwi/MeCab-Ko consensus and current soft morphology) and adapt them without introducing a mandatory dependency.
-- [ ] **Step 4: Implement fail-closed morphology**: exact source-backed licenses may enable their scoped rule; productive analyzer output is accepted only when its boundary/class is explicit and confidence/status meets the declared policy; ambiguous/conflicting parses remain alternatives or unresolved.
-- [ ] **Step 5: Run morphology and license tests** and commit as `feat(phonology): add evidence-gated morpheme analysis adapter`.
+- [x] **Step 1: Write failing tests** for explicit licensed stem+ending and stem+particle forms, unknown analyzer, conflicting analyzers, homographs, compounds, whitespace boundaries, and research-only heuristic analyses.
+- [x] **Step 2: Run tests** and verify they fail on the missing adapter.
+- [x] **Step 3: Inspect existing analyzer result schemas** (Kiwi/MeCab-Ko consensus and current soft morphology) and adapt them without introducing a mandatory dependency.
+- [x] **Step 4: Implement fail-closed morphology**: exact source-backed licenses may enable their scoped rule; productive analyzer output is accepted only when its boundary/class is explicit and confidence/status meets the declared policy; ambiguous/conflicting parses remain alternatives or unresolved.
+- [x] **Step 5: Run morphology and license tests** and commit as `feat(phonology): add evidence-gated morpheme analysis adapter`.
 
 ### Task 4: Implement the ordered Surface Phonemic transducer
 
