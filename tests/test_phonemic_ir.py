@@ -73,3 +73,16 @@ def test_morpheme_span_rejects_invalid_or_empty_source_ranges():
 def test_underlying_ir_rejects_unsupported_characters_instead_of_dropping_them():
     with pytest.raises(ValueError, match="unsupported non-Hangul"):
         build_underlying_phonemic_analysis("가A")
+
+def test_full_precomposed_hangul_syllable_space_is_supported():
+    syllables = "".join(chr(codepoint) for codepoint in range(0xAC00, 0xD7A4))
+    analysis = build_underlying_phonemic_analysis(syllables)
+
+    assert analysis.status in {"resolved", "ambiguous"}
+    assert len(analysis.underlying_segments) > 11172
+    assert len({segment.syllable_index for segment in analysis.underlying_segments}) == 11172
+
+
+def test_underlying_ir_rejects_empty_or_whitespace_only_input():
+    with pytest.raises(ValueError, match="at least one Hangul syllable"):
+        build_underlying_phonemic_analysis("   ")
