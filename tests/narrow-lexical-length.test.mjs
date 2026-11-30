@@ -263,5 +263,6 @@ test('sibilant palatalization composes before ㅢ and resyllabified ㅄ+ㅣ',()=
   );
   assert.ok(candidate,word);
   assert.equal(candidate.selected,false);
+  if(word!=='없이') assert.ok(candidate.evidence_refs.includes('SRC-NIKL-PRON'),word);
  }
 });

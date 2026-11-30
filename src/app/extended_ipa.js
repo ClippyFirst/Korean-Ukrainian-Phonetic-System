@@ -97,6 +97,10 @@ const EVIDENCE = {
     refs: ['https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf', 'https://doi.org/10.17959/sppm.2010.16.1.3', 'https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001509195', 'https://doi.org/10.1017/S0952675710000114'],
     status: 'source-supported-coronal-palatalization-candidate-only'
   },
+  'narrow-coronal-palatalization-ui-candidate': {
+    refs: ['https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf', 'https://doi.org/10.17959/sppm.2010.16.1.3', 'https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001509195', 'https://doi.org/10.1017/S0952675710000114', 'SRC-NIKL-PRON'],
+    status: 'source-supported-coronal-palatalization-candidate-only'
+  },
   'narrow-coronal-yod-retention-hypothesis': {
     refs: ['https://doi.org/10.1017/S0952675710000114', 'https://doi.org/10.17959/sppm.2010.16.1.3'],
     status: 'source-scoped-interaction-hypothesis-only'
@@ -979,8 +983,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       if (SIBILANT_PALATALIZATION_NUCLEI.has(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㅅ' && derived.ipa.startsWith('sʰ')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰ', to: 'ɕʰ',
-          evidence: 'narrow-coronal-palatalization-candidate',
-          environment: 'onset ㅅ [ɕʰ] before ㅟ/ㅡ; aspiration convention retained' });
+          evidence: currentSourceParsed?.vowel === 'ㅢ' ? 'narrow-coronal-palatalization-ui-candidate' : 'narrow-coronal-palatalization-candidate',
+          environment: 'onset ㅅ [ɕʰ] before ㅟ/ㅡ; post-consonantal ㅢ uses the NIKL [i] reading' });
       }
       // The source-backed /j/-absorption candidate and the corpus-observed
       // retained-yod variant are distinct outputs. Do not conflate them.
@@ -1008,13 +1012,12 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             environment: 'post-coda fortis allophone of onset ㅅ before /j/; cross-layer hypothesis retaining [j]' });
         } else {
           narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
-            evidence: 'narrow-coronal-palatalization-candidate',
-            environment: 'post-coda fortis allophone of onset ㅅ before /i/; composed with source-described palatalization' });
+            evidence: currentSourceParsed?.vowel === 'ㅢ' ? 'narrow-coronal-palatalization-ui-candidate' : 'narrow-coronal-palatalization-candidate',
+            environment: 'post-coda fortis allophone of onset ㅅ before /i/, including post-consonantal ㅢ under NIKL Rule 5' });
         }
       }
-      // ㅢ after a consonantal onset is eligible for the [i] reading under
-      // NIKL §5; the source-described sibilant palatalization before [i]
-      // therefore also applies to this exact segmental environment.
+      // Resyllabified ㅅ from coda ㅄ before vowel-initial ㅣ can receive the
+      // source-described palatalized sibilant realization as an unselected candidate.
       if (!boundarySincePrevious && previousParsed?.coda === 'ㅄ'
           && currentSourceParsed?.onset === 'ㅇ' && currentSourceParsed?.vowel === 'ㅣ'
           && derived.ipa.startsWith('s͈')) {
@@ -1022,11 +1025,13 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           evidence: 'narrow-coronal-palatalization-candidate',
           environment: 'resyllabified ㅅ component of coda ㅄ before vowel-initial ㅣ; unselected sibilant palatalization candidate' });
       }
+      // For consonant-initial ㅢ, NIKL Rule 5 supports [i]; the sibilant can
+      // therefore enter the source-described [ɕ͈] palatalization environment.
       if (SIBILANT_PALATALIZATION_NUCLEI.has(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
-          evidence: 'narrow-coronal-palatalization-candidate',
-          environment: 'onset ㅆ [ɕ͈] before ㅟ/ㅡ and medial ㅣ' });
+          evidence: currentSourceParsed?.vowel === 'ㅢ' ? 'narrow-coronal-palatalization-ui-candidate' : 'narrow-coronal-palatalization-candidate',
+          environment: 'onset ㅆ [ɕ͈] before ㅣ/ㅟ/ㅡ; post-consonantal ㅢ is read [i] under NIKL Rule 5' });
       }
       if (J_GLIDE_NUCLEI.has(currentSourceParsed?.vowel)
           && currentSourceParsed?.onset === 'ㅆ' && derived.ipa.startsWith('s͈j')) {

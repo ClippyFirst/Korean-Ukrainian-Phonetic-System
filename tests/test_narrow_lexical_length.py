@@ -179,3 +179,5 @@ def test_sibilant_palatalization_candidates_cover_ㅢ_and_resyllabified_ㅄ_plus
         ), None)
         assert candidate is not None, word
         assert candidate.get("selected") is False
+        if word != "없이":
+            assert "SRC-NIKL-PRON" in candidate.get("evidence_refs", [])
