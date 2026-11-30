@@ -3852,3 +3852,54 @@ The next source-of-truth step is to wait for the latest branch-head CI, inspect 
 
 **Disposition:** implementation and evidence updates are in place, but the current continuation is still PARTIAL pending CI and benchmark artifacts. The project remains a research prototype, not release-ready or independently accuracy-certified.
 
+
+## Verified Narrow v29 continuation — 2026-11-30 22:00 UTC
+
+**Repository default branch at inspection:** main commit 1f5784c5c026df94ebc6e8e116b9aff18b4bf149.
+**Continuation branch:** fix/narrow-v29-python-optional-length-parity-2026-11-30.
+**PR:** [#521](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/521), draft/open/unmerged. Its base is the existing v25 Narrow branch at 17d8f710acb1fda82117ad65389f4010dfe6a3c2; the verified code head is 22b6413271e18c6ad28e08673639e0fd770c910f. No merge, release or deployment was performed.
+
+### Exact-head evidence — accepted
+
+- **DONE_VERIFIED — Python/Browser/system:** System Verify [46521622162](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622162) passed Python regression/data integrity, Browser regression/build and clean wheel installation. Official NIKL metadata-only inventory was **SKIPPED** by policy, not passed.
+- **DONE_VERIFIED — Narrow Exact/CER:** paired run [46521622454](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622454), artifact 15426389314, exact head 22b6413271e18c6ad28e08673639e0fd770c910f. Both source splits were fetched/validated, the 183-row WikiPron lineage and optional-length audit passed, Narrow scoring contract tests passed, and the paired report was uploaded.
+
+| Dataset | Eligible / scored | Narrow Exact | Coverage-adjusted Exact | Narrow CER | Engine errors |
+|---|---:|---:|---:|---:|---:|
+| UGTPHON | 2,703 / 2,702 | 2,648/2,702 = **98.0015%** | 97.9652% | **0.3037%** | 0 |
+| SIGMORPHON | 999 / 998 | 933/998 = **93.4870%** | 93.3934% | **0.7608%** | 0 |
+
+Against the verified v28 baseline (UGTPHON 2,643/2,702, CER 0.3214%; SIGMORPHON 899/998, CER 1.3757%), v29 adds **5 UGTPHON** and **34 SIGMORPHON** exact occurrences. CER decreases by 0.0177 and 0.6149 percentage points respectively. These are benchmark-reference agreement gains, not acoustic-accuracy gains.
+
+### Match provenance and candidate-set size
+
+| Dataset | Primary exact | Source-backed phonetic variants | Reference-convention-only variants | Research-hypothesis-only variants |
+|---|---:|---:|---:|---:|
+| UGTPHON | 165 | 585 | 1,891 | 7 |
+| SIGMORPHON | 54 | 278 | 598 | 3 |
+
+The match counts sum to the set-valued exact totals. Reference-convention-only matches account for 71.4% of UGTPHON exact matches and 64.1% of SIGMORPHON exact matches. Therefore the headline rates must remain explicitly labelled cross-layer reference agreement, not independently adjudicated Narrow pronunciation accuracy.
+
+| Dataset | Output-set median | p95 | Maximum | Tokens over 100 candidates |
+|---|---:|---:|---:|---:|
+| UGTPHON | 4 | 36 | 801 | 15 |
+| SIGMORPHON | 4 | 24 | 90 | 0 |
+
+The largest UGTPHON output set is 801 for 딸배헌터앰창똥꼬빠는새끼들; the next is 470 for 결혼할지안할지도모르는. The 801 maximum is not a new v29 regression (v28 already reported max 801), but it remains a complexity/interpretability TODO. Do not truncate candidates or change the scoring set solely to make the count smaller; first identify which evidence groups and compositions dominate the long-token cases, then add a deterministic boundedness policy with parity and exact/CER regression evidence if justified.
+
+All 11 newly audited optional first-syllable Wiktionary entries (반주, 사실상, 산과, 구전, 모국어, 비번, 굶다, 보장, 미신, 곰쥐, 문의) are present as unselected exact-word candidates and match their SIGMORPHON rows. This explains 11 of the 34 additional SIGMORPHON exact occurrences relative to v28; it does not license productive vowel length or primary-output changes. The remaining improvement comes from the other v29 candidate/evidence changes already recorded above.
+
+### Current task ledger
+
+| Work item | Status | Evidence / acceptance criterion |
+|---|---|---|
+| v29 Browser/Python regression, data integrity, build and clean wheel | **DONE_VERIFIED** | Exact-head System Verify [46521622162](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622162) PASS |
+| v29 paired Narrow Exact/CER and 183-row/11-headword source audit | **DONE_VERIFIED** | Exact-head run [46521622454](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622454), artifact 15426389314 inspected |
+| Multi-engine parity after Python/Browser candidate composition | **PARTIAL** | Run [46521621828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521621828) remains pending with no jobs/artifact; accept only after report inspection |
+| Long-token output-set cardinality analysis | **TODO** | Diagnose evidence-group composition in the 15 UGTPHON tokens over 100 (max 801); preserve all single-site/source-backed candidates and prove Python/Browser parity plus benchmark impact for any policy change |
+| Page-level optionality review for remaining 133 length-marked rows | **TODO / evidence-limited** | Pin and inspect exact Wiktionary page revisions before adding any candidate; no inference from WikiPron lineage alone |
+| Remaining 22 of the 39 ɘ(ː) words | **BLOCKED / evidence-limited** | Require exact independent lexical evidence or speaker-matched data; do not promote from SIGMORPHON/WikiPron alone |
+| Independent speaker-matched Narrow gold/audio adjudication | **BLOCKED** | Requires rights-cleared audio or expert IPA matched for speaker, dialect, style and prosody |
+| Charsiu train/dev inference and NIKL live metadata inventory | **DEFERRED/SKIPPED by policy** | Workflow skipped these; no model or live inventory result is claimed |
+
+**Current disposition:** software implementation and v29 Narrow reference-agreement benchmark are verified on PR #521's exact head. The multi-engine parity report remains pending, and independent Narrow acoustic accuracy remains blocked. The repository is still a research prototype, not release-ready or independently research-certified.
