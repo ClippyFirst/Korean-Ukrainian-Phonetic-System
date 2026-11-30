@@ -27,14 +27,12 @@ function ipaSafeLiteral(value){return [...value].filter(isPreservableIpaLiteral)
 
 export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options={}){
   const requestedMorphologyMode=options.morphologyMode==='super-soft'?'super-soft':options.morphologyMode==='soft'?'soft':options.morphologyMode==='practical'?'practical':'strict';
-  // Soft enables opt-in morphology heuristics. Super-soft keeps the strict
-  // rule path and replaces only unresolved morphology spans with a typed
-  // grapheme-derived IPA candidate; resolved contextual output is preserved.
-  const superSoftFallbackOn=requestedMorphologyMode==='super-soft';
-  const morphologyMode=requestedMorphologyMode==='soft'?'super-soft':superSoftFallbackOn?'strict':requestedMorphologyMode;
+  // Soft retains the former broad heuristic path. Super-soft is a distinct
+  // grapheme-only IPA fallback with no contextual phonology inference.
+  const morphologyMode=requestedMorphologyMode==='soft'?'super-soft':requestedMorphologyMode==='super-soft'?'grapheme-fallback':requestedMorphologyMode;
   const practicalOn=morphologyMode==='practical';
   const superSoftOn=morphologyMode==='super-soft';
-  const graphemeFallbackOn=superSoftFallbackOn;
+  const graphemeFallbackOn=morphologyMode==='grapheme-fallback';
   const preserveUnresolvedSource=options.preserveUnresolvedSource===true;
   // Explicitly select the same broad IPA serialization contract as Python.
   // This is a profile choice, not a phonological-rule change; the legacy
@@ -43,7 +41,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
   if(options.ipaProfile!==undefined&&!useSharedBroadIpaProfile){
     throw new TypeError('unsupported IPA profile: '+String(options.ipaProfile));
   }
-  if(useSharedBroadIpaProfile&&(morphologyMode!=='strict'||options.surfaceMode===true||superSoftFallbackOn)){
+  if(useSharedBroadIpaProfile&&(morphologyMode!=='strict'||options.surfaceMode===true)){
     throw new TypeError('clippyfirst-korean-broad-v1 requires strict morphology mode and surfaceMode=false');
   }
   if(!skipLexicon&&lexicon.size){
@@ -114,7 +112,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
         }
         return convertText(part,map,lexicon,true,options);
       });
-      applyPhraseBoundaryAssimilation(results,parts,map);
+      if(!graphemeFallbackOn)applyPhraseBoundaryAssimilation(results,parts,map);
       const issues=results.flatMap(r=>r.issues||[]);
       if(/[가-힣][A-Za-z]/u.test(text))issues.push('Mixed Hangul and Latin residue without a boundary; non-Korean characters are withheld from IPA.');
       // Aggregate Korean pronunciation independently from target availability.
@@ -132,10 +130,9 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
         :pronunciationStatuses.includes('resolved')?'resolved':'not_applicable';
       const hasCandidate=results.some(r=>r.candidate_ukrainian);
       const hasProvisionalTarget=results.some(r=>r.target_status==='provisional'||r.status==='lexical-review');
-      const hasPartialInput=results.some(r=>r.pronunciation_status==='partial');
       const hasSuperSoftFallback=results.some(r=>['super-soft-grapheme-fallback','super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(r.status)||(r.trace||[]).some(item=>['super-soft-grapheme-fallback','super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(item.status)));
-      const coverageModeOn=superSoftOn||superSoftFallbackOn;
-      const superSoftCandidateOnly=coverageModeOn&&(hasProvisionalTarget||hasSuperSoftFallback||hasPartialInput);
+      const coverageModeOn=superSoftOn||graphemeFallbackOn;
+      const superSoftCandidateOnly=coverageModeOn&&(hasProvisionalTarget||hasSuperSoftFallback);
       const candidateParts=results.map((r,index)=>{
         const value=r.candidate_ukrainian??r.ukrainian??'';
         // In Super-soft mode, retain standalone jamo and non-Korean literals
@@ -160,9 +157,9 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
       }
       return{
         source:text,
-        ipa_profile:useSharedBroadIpaProfile?'clippyfirst-korean-broad-v1':superSoftFallbackOn?'browser-super-soft-span-fallback-ipa-v2':superSoftOn?'browser-soft-maximum-coverage-v1':options.surfaceMode?'browser-surface-mode-legacy-v1':'browser-legacy-contextual-v1',
-        ipa_profile_version:graphemeFallbackOn?2:1,
-        ipa_profile_level:useSharedBroadIpaProfile?'broad':superSoftFallbackOn?'mixed-surface-and-orthographic-fallback':superSoftOn?'heuristic-maximum-coverage':options.surfaceMode?'surface-mode':'surface-contextual',
+        ipa_profile:useSharedBroadIpaProfile?'clippyfirst-korean-broad-v1':graphemeFallbackOn?'browser-super-soft-grapheme-ipa-v1':superSoftOn?'browser-soft-maximum-coverage-v1':options.surfaceMode?'browser-surface-mode-legacy-v1':'browser-legacy-contextual-v1',
+        ipa_profile_version:1,
+        ipa_profile_level:useSharedBroadIpaProfile?'broad':graphemeFallbackOn?'underlying-grapheme-ipa':superSoftOn?'heuristic-maximum-coverage':options.surfaceMode?'surface-mode':'surface-contextual',
         ipa_profile_status:'unadjudicated-cross-runtime',
         surfaceHangul:results.map(r=>r.surfaceHangul||'').join(''),
         // A phrase with any provisional target has no complete accepted
@@ -183,9 +180,9 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
         target_status:pronunciation_status==='unresolved'||pronunciation_status==='partial'||results.some(r=>r.target_status==='unavailable')?'unavailable':results.some(r=>r.target_status==='provisional'||r.status==='lexical-review')?'provisional':results.some(r=>r.target_status==='model-selected')?'model-selected':null,
         pronunciation_status,
         candidate_ukrainian:hasCandidate||superSoftCandidateOnly?candidateText:null,
-        status:graphemeFallbackOn?(hasSuperSoftFallback?'super-soft-orthographic-fallback':hasPartialInput?'partial':hasHangulSyllables?'super-soft-maximum-coverage':'non-korean-input'):superSoftOn?(results.some(r=>r.status==='super-soft-orthographic-fallback'||(r.trace||[]).some(item=>item.status==='super-soft-orthographic-fallback'))?'super-soft-orthographic-fallback':hasSuperSoftFallback?'super-soft-heuristic-coverage':results.some(r=>r.status==='unresolved')?'unresolved':'super-soft-maximum-coverage'):issues.length?'unresolved':results.some(r=>r.status==='lexical-review')?'lexical-review':results.some(r=>r.status==='lexical')?'lexical':results.some(r=>r.status==='practical-transliteration')?'practical-transliteration':results.some(r=>r.status==='heuristic-low-confidence')?'heuristic-low-confidence':results.some(r=>r.status==='contextual')?'contextual':'canonical',
-        phonetic_result_type:hasSuperSoftFallback?(results.some(r=>r.status==='super-soft-orthographic-fallback'||(r.trace||[]).some(item=>item.status==='super-soft-orthographic-fallback'))?'mixed-surface-ipa-and-orthographic-fallback':'mixed-surface-ipa-and-heuristic'):'surface-ipa',
-        candidate_status:hasSuperSoftFallback?'super-soft-low-confidence':coverageModeOn&&hasProvisionalTarget?'provisional':coverageModeOn&&hasPartialInput?'partial':hasCandidate?'provisional':null
+        status:graphemeFallbackOn?'super-soft-grapheme-fallback':superSoftOn?(results.some(r=>r.status==='super-soft-orthographic-fallback'||(r.trace||[]).some(item=>item.status==='super-soft-orthographic-fallback'))?'super-soft-orthographic-fallback':hasSuperSoftFallback?'super-soft-heuristic-coverage':results.some(r=>r.status==='unresolved')?'unresolved':'super-soft-maximum-coverage'):issues.length?'unresolved':results.some(r=>r.status==='lexical-review')?'lexical-review':results.some(r=>r.status==='lexical')?'lexical':results.some(r=>r.status==='practical-transliteration')?'practical-transliteration':results.some(r=>r.status==='heuristic-low-confidence')?'heuristic-low-confidence':results.some(r=>r.status==='contextual')?'contextual':'canonical',
+        phonetic_result_type:graphemeFallbackOn?'orthographic-phonemic-ipa-fallback':hasSuperSoftFallback?(results.some(r=>r.status==='super-soft-orthographic-fallback'||(r.trace||[]).some(item=>item.status==='super-soft-orthographic-fallback'))?'mixed-surface-ipa-and-orthographic-fallback':'mixed-surface-ipa-and-heuristic'):'surface-ipa',
+        candidate_status:hasSuperSoftFallback?'super-soft-low-confidence':coverageModeOn&&hasProvisionalTarget?'provisional':hasCandidate?'provisional':null
       };
     }
   }
@@ -224,7 +221,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
   // g2pK has already realized the normative surface spelling. In surfaceMode,
   // do not apply orthographic phonology rules a second time; only derive IPA
   // and allophonic voicing from the realized surface sequence.
-  const ruleSets=options.surfaceMode?units.map(()=>[]):applyContextualRules(units,text,{morphologyMode});
+  const ruleSets=options.surfaceMode||graphemeFallbackOn?units.map(()=>[]):applyContextualRules(units,text,{morphologyMode});
   const output=[],ipa=[],analysis=[],trace=[],issues=[];
 
   for(let i=0;i<units.length;i++){
@@ -257,22 +254,14 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
         delete u.__rieulGiyeokUnlicensed;
       }
     }
+    const applied=ruleSets[i]||[];
     const unresolvedMorphologyFlags=['__palatalizationUnlicensed','__hDeletionUnlicensed','__saisiotInsertionUnlicensed','__crossWordLiaisonUnlicensed','__complexLiaisonUnlicensed','__complexHAspirationUnlicensed','__substantiveLiaisonUnlicensed','__rieulGiyeokUnlicensed'];
-    if((superSoftOn||superSoftFallbackOn)&&unresolvedMorphologyFlags.some(flag=>u[flag])){
+    if((superSoftOn||graphemeFallbackOn)&&unresolvedMorphologyFlags.some(flag=>u[flag])){
       u.__superSoftUnresolvedFlags=unresolvedMorphologyFlags.filter(flag=>u[flag]);
       u.__superSoftFallback=true;
-      if(superSoftFallbackOn){
-        const source=originalUnits[i];
-        u.onset=source.onset;
-        u.vowel=source.vowel;
-        u.coda=source.coda;
-        u.__liaison=false;
-        u.__effectiveCoda=source.coda;
-        u.__graphemeFallback=true;
-      }
       for(const flag of unresolvedMorphologyFlags)delete u[flag];
     }
-    const applied=u.__graphemeFallback?[]:(ruleSets[i]||[]);
+    if(graphemeFallbackOn&&u.type==='hangul')u.__graphemeFallback=true;
     if(u.__palatalizationUnlicensed){
       if(u.__palatalizationUnlicensed==='left')issues.push(u.char+': §17 palatalization requires a verified formal-morpheme boundary; add a sourced lexical pronunciation entry.');
       output[i]=preserveUnresolvedSource?'⟦'+u.char+'⟧':'';ipa[i]='';
@@ -323,10 +312,10 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
     }
 
     const prev=prevHangul(units,i);
-    const genitiveParticleUi=!u.__graphemeFallback&&u.vowel==='ㅢ'&&NIKL_GENITIVE_UI_PARTICLE_FORMS.has(exactWordFormAt(originalUnits,i));
-    const lexicalLongVowel=NIKL_LEXICAL_LONG_VOWEL_FORMS.get(exactWordFormAt(originalUnits,i))===originalUnits[i]?.char;
-    const contextualUi=!u.__graphemeFallback&&u.vowel==='ㅢ'&&u.onset!=='ㅇ'&&!u.__liaison;
-    const defaultUi=u.vowel==='ㅢ'&&u.onset==='ㅇ';
+    const genitiveParticleUi=!graphemeFallbackOn&&u.vowel==='ㅢ'&&NIKL_GENITIVE_UI_PARTICLE_FORMS.has(exactWordFormAt(originalUnits,i));
+    const lexicalLongVowel=!graphemeFallbackOn&&NIKL_LEXICAL_LONG_VOWEL_FORMS.get(exactWordFormAt(originalUnits,i))===originalUnits[i]?.char;
+    const contextualUi=!graphemeFallbackOn&&u.vowel==='ㅢ'&&u.onset!=='ㅇ'&&!u.__liaison;
+    const defaultUi=!graphemeFallbackOn&&u.vowel==='ㅢ'&&u.onset==='ㅇ';
     const resyllabifiedUi=u.vowel==='ㅢ'&&Boolean(u.__liaison);
     const vowelJamo=contextualUi?'ㅣ':u.vowel;
     const onset=u.onset;
@@ -334,18 +323,18 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
     // absorbed after palatal affricates ㅈ/ㅉ/ㅊ in surface pronunciation.
     // The Python IPA adapter already applies this broad-profile rule; keep the
     // browser runtime in parity. Phonemic /jʌ/ remains a distinct representation.
-    const palatalYeo=!u.__graphemeFallback&&u.vowel==='ㅕ'&&['ㅈ','ㅉ','ㅊ'].includes(onset);
-    let status=u.__superSoftFallback?'super-soft-orthographic-fallback':superSoftOn&&u.__practicalHeuristic?'super-soft-practical-heuristic':superSoftOn&&u.__softHeuristic?'super-soft-morphology-heuristic':u.__practicalHeuristic?'practical-transliteration':u.__softHeuristic?'heuristic-low-confidence':(applied.length||contextualUi||defaultUi||genitiveParticleUi||palatalYeo?'contextual':'canonical');
+    const palatalYeo=!graphemeFallbackOn&&u.vowel==='ㅕ'&&['ㅈ','ㅉ','ㅊ'].includes(onset);
+    let status=graphemeFallbackOn?'super-soft-grapheme-fallback':u.__superSoftFallback?'super-soft-orthographic-fallback':superSoftOn&&u.__practicalHeuristic?'super-soft-practical-heuristic':superSoftOn&&u.__softHeuristic?'super-soft-morphology-heuristic':u.__practicalHeuristic?'practical-transliteration':u.__softHeuristic?'heuristic-low-confidence':(applied.length||contextualUi||defaultUi||genitiveParticleUi||palatalYeo?'contextual':'canonical');
     const previousCoda=prev?.__effectiveCoda??prev?.coda??'';
     const liaisonOnset=Boolean(u.__liaison);
     const previousSonorant=['ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousCoda);
     const previousObstruent=Boolean(previousCoda)&&!previousSonorant;
     const previousOpenSyllable=Boolean(prev)&&prev.coda==='';
-    const voiced=!u.__graphemeFallback&&(liaisonOnset||previousSonorant||previousOpenSyllable)&&['ㄱ','ㄷ','ㅂ','ㅈ'].includes(onset);
-    const fortis=!u.__graphemeFallback&&!options.surfaceMode&&!liaisonOnset&&previousObstruent&&['ㄱ','ㄷ','ㅂ','ㅅ','ㅈ'].includes(onset);
-    const liquid=!u.__graphemeFallback&&onset==='ㄹ'&&['ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousCoda);
+    const voiced=!graphemeFallbackOn&&(liaisonOnset||previousSonorant||previousOpenSyllable)&&['ㄱ','ㄷ','ㅂ','ㅈ'].includes(onset);
+    const fortis=!graphemeFallbackOn&&!options.surfaceMode&&!liaisonOnset&&previousObstruent&&['ㄱ','ㄷ','ㅂ','ㅅ','ㅈ'].includes(onset);
+    const liquid=!graphemeFallbackOn&&onset==='ㄹ'&&['ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousCoda);
     const traceRules=[...applied];
-    if(u.__graphemeFallback)traceRules.push('super-soft-grapheme-ipa-fallback');
+    if(graphemeFallbackOn)traceRules.push('super-soft-grapheme-ipa-fallback');
     if(u.__superSoftFallback)traceRules.push('super-soft-orthographic-fallback');
     if(superSoftOn&&u.__practicalHeuristic)traceRules.push('super-soft-practical-heuristic');
     if(superSoftOn&&u.__softHeuristic)traceRules.push('super-soft-morphology-heuristic');
@@ -359,11 +348,11 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
     u.__effectiveCoda=u.coda;
 
     const o=get(map,'onset',onset),v=get(map,'vowel',vowelJamo),c=u.coda?get(map,'coda',u.coda):null;
-    const baseVowelIpa=(genitiveParticleUi||defaultUi||resyllabifiedUi||(u.__graphemeFallback&&u.vowel==='ㅢ'))?'ɰi':palatalYeo?'ʌ':(v?.ipa||'');
+    const baseVowelIpa=(genitiveParticleUi||defaultUi||resyllabifiedUi||(graphemeFallbackOn&&u.vowel==='ㅢ'))?'ɰi':palatalYeo?'ʌ':(v?.ipa||'');
     const vowelIpa=lexicalLongVowel?`${baseVowelIpa}ː`:baseVowelIpa;
     const ipaOnset=useSharedBroadIpaProfile?(o?.ipa||''):
-      (!u.__graphemeFallback&&J_VOWELS.has(u.vowel)&&onset==='ㅅ')?'ɕ':
-      (!u.__graphemeFallback&&J_VOWELS.has(u.vowel)&&onset==='ㅆ')?'ɕ͈':(o?.ipa||'');
+      (!graphemeFallbackOn&&J_VOWELS.has(u.vowel)&&onset==='ㅅ')?'ɕ':
+      (!graphemeFallbackOn&&J_VOWELS.has(u.vowel)&&onset==='ㅆ')?'ɕ͈':(o?.ipa||'');
     let unitIpa=ipaOnset+vowelIpa+(c?.ipa||'');
     if(liquid&&onset==='ㄹ')unitIpa='l'+(v?.ipa||'')+(c?.ipa||'');
     if(voiced){
@@ -402,10 +391,10 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
     trace[i]={
       source:u.char,surface:compose(u.onset,u.vowel,u.coda||''),status,
       rules:[...new Set(traceRules)],output:output[i],ipa:unitIpa,
-      phoneticResultType:u.__graphemeFallback||u.__superSoftFallback?'orthographic-phonemic-fallback':'surface-ipa',
-      confidence:u.__graphemeFallback||u.__superSoftFallback||superSoftOn&&(u.__practicalHeuristic||u.__softHeuristic)?'low':'ungraded',
+      phoneticResultType:graphemeFallbackOn||u.__superSoftFallback?'orthographic-phonemic-fallback':'surface-ipa',
+      confidence:graphemeFallbackOn||u.__superSoftFallback||superSoftOn&&(u.__practicalHeuristic||u.__softHeuristic)?'low':'ungraded',
       unresolvedMorphologyFlags:u.__superSoftUnresolvedFlags||[],
-      uncertainty:u.__graphemeFallback?{kind:'grapheme-derived-pronunciation',strategy:'underlying-jamo-to-ipa',confidence:'low',note:'Only this unresolved span uses grapheme fallback; resolved spans retain source-backed contextual rules.'}:u.__superSoftFallback?{kind:'unresolved-morphology',strategy:'orthographic-phonemic-fallback',confidence:'low'}:superSoftOn&&(u.__practicalHeuristic||u.__softHeuristic)?{kind:'heuristic-morphology',confidence:'low'}:null,
+      uncertainty:graphemeFallbackOn?{kind:'grapheme-derived-pronunciation',strategy:'underlying-jamo-to-ipa',confidence:'low',note:'Contextual phonological and lexical morphology are intentionally not inferred.'}:u.__superSoftFallback?{kind:'unresolved-morphology',strategy:'orthographic-phonemic-fallback',confidence:'low'}:superSoftOn&&(u.__practicalHeuristic||u.__softHeuristic)?{kind:'heuristic-morphology',confidence:'low'}:null,
       targetStatus:targetFromIpa.status,
       targetReason:targetFromIpa.reason||null,
       candidateOutput:targetFromIpa.candidateText||null,
@@ -419,15 +408,15 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
   if(/[가-힣][A-Za-z]/u.test(text))issues.push('Mixed Hangul and Latin/digit residue without a boundary; non-Korean characters are withheld from IPA.');
   const hasJamo=units.some(u=>u.type==='jamo');
   const hasHangulSyllables=units.some(u=>u.type==='hangul');
-  const status=superSoftFallbackOn
-    ? (trace.some(x=>x?.status==='super-soft-orthographic-fallback')?'super-soft-orthographic-fallback':hasJamo?'partial':hasHangulSyllables?'super-soft-maximum-coverage':'non-korean-input')
+  const status=graphemeFallbackOn
+    ? (hasHangulSyllables?'super-soft-grapheme-fallback':'non-korean-input')
     : superSoftOn
     ? (trace.some(x=>x?.status==='super-soft-orthographic-fallback')?'super-soft-orthographic-fallback':trace.some(x=>['super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(x?.status))?'super-soft-heuristic-coverage':hasHangulSyllables?'super-soft-maximum-coverage':'non-korean-input')
     : hasJamo?'unresolved':!hasHangulSyllables?'non-korean-input':issues.length?'unresolved':trace.some(x=>x?.status==='practical-transliteration')?'practical-transliteration':trace.some(x=>x?.status==='heuristic-low-confidence')?'heuristic-low-confidence':trace.some(x=>x?.status==='contextual')?'contextual':'canonical';
   const surfaceParts=[];
   for(let i=0;i<units.length;i++){
     const u=units[i];
-    if(u.type==='literal'||((superSoftOn||superSoftFallbackOn)&&u.type==='jamo')){surfaceParts.push(u.char);continue;}
+    if(u.type==='literal'||((superSoftOn||graphemeFallbackOn)&&u.type==='jamo')){surfaceParts.push(u.char);continue;}
     // Korean surface realization and Ukrainian target mapping are separate
     // pipeline stages. A missing/provisional Ukrainian mapping must not erase a
     // source-backed Korean surface change (e.g. §30 뒷마루 → 뒨마루).
@@ -488,8 +477,7 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
     item?.targetStatus==='provisional'
   );
   const provisionalCandidateAvailable=/[가-힣]/u.test(text)&&pronunciation_status!=='unresolved'&&provisionalTargetAvailable;
-  const superSoftCandidateAvailable=(superSoftOn||superSoftFallbackOn)&&trace.some(item=>['super-soft-grapheme-fallback','super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(item?.status));
-  const superSoftLiteralCandidateAvailable=superSoftFallbackOn&&hasJamo;
+  const superSoftCandidateAvailable=(superSoftOn||graphemeFallbackOn)&&trace.some(item=>['super-soft-grapheme-fallback','super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(item?.status));
   const target_status=unresolvedWholeHangulToken||pronunciation_status==='partial'||
     !hasHangulSyllables||targetMappingUnavailable||hasUnresolvedKoreanMorphology
     ? 'unavailable'
@@ -498,16 +486,16 @@ export function convertText(text,map,lexicon=new Map(),skipLexicon=false,options
       : 'model-selected';
   return{
     source:text,
-    ipa_profile:useSharedBroadIpaProfile?'clippyfirst-korean-broad-v1':graphemeFallbackOn?'browser-super-soft-span-fallback-ipa-v2':superSoftOn?'browser-soft-maximum-coverage-v1':options.surfaceMode?'browser-surface-mode-legacy-v1':'browser-legacy-contextual-v1',
-    ipa_profile_version:graphemeFallbackOn?2:1,
-    ipa_profile_level:useSharedBroadIpaProfile?'broad':graphemeFallbackOn?'mixed-surface-and-orthographic-fallback':superSoftOn?'heuristic-maximum-coverage':options.surfaceMode?'surface-mode':'surface-contextual',
+    ipa_profile:useSharedBroadIpaProfile?'clippyfirst-korean-broad-v1':graphemeFallbackOn?'browser-super-soft-grapheme-ipa-v1':superSoftOn?'browser-soft-maximum-coverage-v1':options.surfaceMode?'browser-surface-mode-legacy-v1':'browser-legacy-contextual-v1',
+    ipa_profile_version:1,
+    ipa_profile_level:useSharedBroadIpaProfile?'broad':graphemeFallbackOn?'underlying-grapheme-ipa':superSoftOn?'heuristic-maximum-coverage':options.surfaceMode?'surface-mode':'surface-contextual',
     ipa_profile_status:'unadjudicated-cross-runtime',
     surfaceHangul:recomposed===originalHangul?'':recomposed,
-    ukrainian:unresolvedWholeHangulToken||targetMappingUnavailable||(pronunciation_status==='partial'&&!superSoftOn)||provisionalCandidateAvailable||superSoftCandidateAvailable||superSoftLiteralCandidateAvailable?'':output.join(''),
-    candidate_ukrainian:superSoftCandidateAvailable||superSoftLiteralCandidateAvailable?trace.map(item=>item?.candidateOutput??item?.output??'').join(''):provisionalCandidateAvailable?trace.map(item=>item?.candidateOutput??item?.output??'').join(''):null,
-    candidate_status:superSoftCandidateAvailable?'super-soft-low-confidence':superSoftLiteralCandidateAvailable?'partial':provisionalCandidateAvailable?'provisional':null,
+    ukrainian:unresolvedWholeHangulToken||targetMappingUnavailable||(pronunciation_status==='partial'&&!superSoftOn)||provisionalCandidateAvailable||superSoftCandidateAvailable?'':output.join(''),
+    candidate_ukrainian:superSoftCandidateAvailable?trace.map(item=>item?.candidateOutput??item?.output??'').join(''):provisionalCandidateAvailable?trace.map(item=>item?.candidateOutput??item?.output??'').join(''):null,
+    candidate_status:superSoftCandidateAvailable?'super-soft-low-confidence':provisionalCandidateAvailable?'provisional':null,
     ipa:unresolvedWholeHangulToken||pronunciation_status==='not_applicable'?'':renderStructured(units,ipa,'.'),
-    phonetic_result_type:superSoftCandidateAvailable?(trace.some(item=>item?.status==='super-soft-orthographic-fallback')?'mixed-surface-ipa-and-orthographic-fallback':'mixed-surface-ipa-and-heuristic'):'surface-ipa',
+    phonetic_result_type:graphemeFallbackOn?'orthographic-phonemic-ipa-fallback':superSoftCandidateAvailable?(trace.some(item=>item?.status==='super-soft-orthographic-fallback')?'mixed-surface-ipa-and-orthographic-fallback':'mixed-surface-ipa-and-heuristic'):'surface-ipa',
     analysis:renderStructured(units,analysis,' · '),
     trace,
     variants:unresolvedWholeHangulToken||targetMappingUnavailable?[]:genericVowelVariants(text,units,originalUnits,ipa,output,status,useSharedBroadIpaProfile),
