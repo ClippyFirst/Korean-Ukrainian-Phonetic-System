@@ -131,14 +131,15 @@ def test_frozen_holdout_scoring_requires_matching_hashes_and_emits_aggregates_on
 
 def test_frozen_holdout_scoring_rejects_component_hash_drift():
     manifest, hashes = _frozen_manifest()
-    hashes["surface_phonemic"] = "f" * 64
+    actual_hashes = dict(hashes)
+    actual_hashes["surface_phonemic"] = "f" * 64
     with pytest.raises(ValueError, match="hash mismatch"):
         row = _row("test-row", "국민", "kuŋ.min", "test")
         row["adjudication_status"] = "independently_adjudicated"
         score_frozen_surface_phonemic_holdout(
             [row],
             manifest=manifest,
-            actual_component_hashes=hashes,
+            actual_component_hashes=actual_hashes,
         )
 
 
