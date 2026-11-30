@@ -13,6 +13,8 @@ Run [46386867063](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-Syste
 | UGTPHON | 2,643/2,702 = **97.8164%** | **0.3214%** |
 | SIGMORPHON | 899/998 = **90.0802%** | **1.3757%** |
 
+**v28 output-set diagnostic baseline:** scope `eojeol-local-evidence-group-composition-v2`. UGTPHON cardinality: median 4, p95 36, max 801 (15 tokens over 100; one over 500). SIGMORPHON: median 4, p95 24, max 90 (no tokens over 100). Match provenance among exact matches: UGTPHON 165 primary, 580 source-backed phonetic variants, 1,891 reference-convention-only, 7 research-hypothesis-only; SIGMORPHON 54 primary, 266 source-backed, 576 reference-convention-only, 3 research-hypothesis-only. Reference-convention-only matches account for **71.5%** and **64.1%** of exact matches respectively. This is why the high set-valued rates must be described as reference/corpus agreement, not acoustic Narrow accuracy. The 801-form UGTPHON token is a review item; no arbitrary cardinality cap is introduced without a justified composition rule.
+
 These are set-valued cross-layer agreement diagnostics, not independently adjudicated speaker-specific Narrow accuracy. The v28 output-set scope and diacritic-preserving scoring contract remain unchanged. No v29 score is claimed.
 
 ### v29 implementation and source boundary
