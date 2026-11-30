@@ -78,7 +78,8 @@
       "underlying_phonemic": "kut.i",
       "surface_phonemic": null,
       "expected_rule_ids": [
-        "R007"
+        "R007",
+        "R009"
       ]
     },
     {
