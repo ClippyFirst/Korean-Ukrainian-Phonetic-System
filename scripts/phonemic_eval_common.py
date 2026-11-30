@@ -234,9 +234,11 @@ def score_frozen_surface_phonemic_holdout(
         raise ValueError("freeze manifest requires freeze, convention and source-licensing review IDs")
     frozen_at = manifest.get("frozen_at")
     try:
-        datetime.fromisoformat(str(frozen_at).replace("Z", "+00:00"))
+        parsed_frozen_at = datetime.fromisoformat(str(frozen_at).replace("Z", "+00:00"))
+        if parsed_frozen_at.tzinfo is None:
+            raise ValueError("timezone is required")
     except ValueError as exc:
-        raise ValueError("freeze manifest frozen_at must be an ISO timestamp") from exc
+        raise ValueError("freeze manifest frozen_at must be a timezone-aware ISO timestamp") from exc
     evaluation_split = manifest.get("evaluation_split")
     if evaluation_split not in {"test", "holdout"}:
         raise ValueError("freeze manifest evaluation_split must be test or holdout")
@@ -257,6 +259,8 @@ def score_frozen_surface_phonemic_holdout(
         ):
             raise ValueError(f"frozen component hash mismatch: {component}")
     frozen_rows = list(rows)
+    if not frozen_rows:
+        raise ValueError("frozen holdout split cannot be empty")
     if any(row.get("split") != evaluation_split for row in frozen_rows):
         raise ValueError("row split does not match frozen manifest evaluation_split")
     if any(row.get("adjudication_status") not in {"independently_adjudicated", "source_attested"} for row in frozen_rows):
