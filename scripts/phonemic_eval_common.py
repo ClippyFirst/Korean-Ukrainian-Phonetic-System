@@ -85,16 +85,90 @@ def _alignment_edits(reference: Sequence[str], prediction: Sequence[str]) -> lis
     while i or j:
         if i and j and dp[i][j] == dp[i - 1][j - 1] + (reference[i - 1] != prediction[j - 1]):
             if reference[i - 1] != prediction[j - 1]:
-                edits.append({"operation": "substitution", "reference": reference[i - 1], "prediction": prediction[j - 1], "position": i - 1})
+                edits.append({"operation": "substitution", "reference": reference[i - 1], "prediction": prediction[j - 1], "position": i - 1, "prediction_position": j - 1, "alignment_anchor": "matched_prediction"})
             i -= 1
             j -= 1
         elif i and dp[i][j] == dp[i - 1][j] + 1:
-            edits.append({"operation": "deletion", "reference": reference[i - 1], "prediction": None, "position": i - 1})
+            edits.append({"operation": "deletion", "reference": reference[i - 1], "prediction": None, "position": i - 1, "prediction_position": j if j < cols else (j - 1 if j else None), "alignment_anchor": "nearest_predicted_neighbor"})
             i -= 1
         else:
-            edits.append({"operation": "insertion", "reference": None, "prediction": prediction[j - 1], "position": max(i - 1, 0)})
+            edits.append({"operation": "insertion", "reference": None, "prediction": prediction[j - 1], "position": max(i - 1, 0), "prediction_position": j - 1, "alignment_anchor": "inserted_prediction"})
             j -= 1
     return list(reversed(edits))
+
+
+def _word_bounds(text: str, start: int, end: int) -> tuple[int, int]:
+    left = text.rfind(" ", 0, start) + 1
+    right = text.find(" ", end)
+    return left, len(text) if right < 0 else right
+
+
+def _segment_context(
+    text: str,
+    segment: Any,
+    position: int,
+    predicted_tokens: Sequence[str],
+    morpheme_spans: Sequence[Any],
+    morphology_status: str,
+) -> dict[str, Any]:
+    start, end = segment.source_span
+    word_start, word_end = _word_bounds(text, start, end)
+    morpheme = next(
+        (
+            span for span in morpheme_spans
+            if (span.start < end and span.end > start)
+            or (span.start == span.end == start)
+        ),
+        None,
+    )
+    return {
+        "phoneme_position": position,
+        "phoneme_before": predicted_tokens[position - 1] if position > 0 else None,
+        "phoneme_after": predicted_tokens[position + 1] if position + 1 < len(predicted_tokens) else None,
+        "segment_role": segment.role,
+        "syllable_index": segment.syllable_index,
+        "source_span": [start, end],
+        "source_grapheme": text[start:end],
+        "source_jamo": segment.source_jamo,
+        "source_grapheme_before": text[start - 1] if start > word_start else None,
+        "source_grapheme_after": text[end] if end < word_end else None,
+        "source_context": text[max(word_start, start - 1):min(word_end, end + 1)],
+        "word_length_syllables": sum(
+            1 for char in text[word_start:word_end]
+            if 0xAC00 <= ord(char) <= 0xD7A3
+        ),
+        "morphology_status": morphology_status,
+        "morpheme_type": getattr(morpheme, "morpheme_type", None),
+        "morpheme_tag": getattr(morpheme, "tag", None),
+        "morpheme_source": getattr(morpheme, "source", None),
+        "morpheme_boundary_before": bool(morpheme and morpheme.start == start),
+        "morpheme_boundary_after": bool(morpheme and morpheme.end == end),
+    }
+
+
+def _error_contexts_for_edits(
+    edits: Sequence[dict[str, Any]],
+    segment_contexts: Sequence[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    contexts = []
+    for edit in edits:
+        position = edit.get("prediction_position")
+        context = (
+            dict(segment_contexts[position])
+            if isinstance(position, int) and 0 <= position < len(segment_contexts)
+            else {
+                "phoneme_position": position,
+                "alignment_anchor": edit.get("alignment_anchor"),
+                "source_alignment": "unavailable",
+            }
+        )
+        context["operation"] = edit["operation"]
+        context["reference_phoneme"] = edit.get("reference")
+        context["predicted_phoneme"] = edit.get("prediction")
+        context["reference_position"] = edit.get("position")
+        context["alignment_anchor"] = edit.get("alignment_anchor")
+        contexts.append(context)
+    return contexts
 
 
 def _evaluate_surface_phonemic_rows(
@@ -141,6 +215,21 @@ def _evaluate_surface_phonemic_rows(
             render_surface_phonemic_ipa(analysis)
             if analysis.status == "resolved" else None
         )
+        segment_contexts = []
+        predicted_tokens = phoneme_tokens(prediction) if prediction is not None else []
+        if prediction is not None:
+            segment_contexts = [
+                _segment_context(
+                    text, segment, position, predicted_tokens,
+                    analysis.morpheme_spans, analysis.morphology_status,
+                )
+                for position, segment in enumerate(analysis.surface_segments)
+            ]
+            if len(segment_contexts) != len(predicted_tokens):
+                raise ValueError(
+                    f"row {row_id} typed segment/token alignment mismatch: "
+                    f"{len(segment_contexts)} segments vs {len(predicted_tokens)} tokens"
+                )
         item = {
             "id": row_id,
             "input": text,
@@ -152,10 +241,13 @@ def _evaluate_surface_phonemic_rows(
                 for trace in analysis.rule_trace if trace.get("changed")
             }),
             "unresolved_reasons": list(analysis.unresolved_reasons),
+            "morphology_status": analysis.morphology_status,
+            "surface_segment_contexts": segment_contexts,
             "exact": None,
             "phoneme_error_rate": None,
             "character_error_rate": None,
             "phoneme_edits": [],
+            "phoneme_error_contexts": [],
         }
         if prediction is None:
             if analysis.status == "ambiguous":
@@ -176,6 +268,9 @@ def _evaluate_surface_phonemic_rows(
         item["phoneme_error_rate"] = per_edits / len(expected_tokens) if expected_tokens else (0.0 if not predicted_tokens else 1.0)
         item["character_error_rate"] = cer_edits / len(expected) if expected else (0.0 if not predicted else 1.0)
         item["phoneme_edits"] = _alignment_edits(expected_tokens, predicted_tokens)
+        item["phoneme_error_contexts"] = _error_contexts_for_edits(
+            item["phoneme_edits"], segment_contexts
+        )
         total_per_edits += per_edits
         total_reference_phonemes += len(expected_tokens)
         total_cer_edits += cer_edits
@@ -275,22 +370,46 @@ def score_frozen_surface_phonemic_holdout(
 
 
 def mine_error_clusters(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Mine phoneme errors with source, positional, word-length and morphology context."""
     errors = [row for row in rows if row.get("status") == "resolved" and row.get("exact") is False]
     controls = [row for row in rows if row.get("status") == "resolved" and row.get("exact") is True]
     clusters: dict[tuple[str, str, str, tuple[str, ...]], list[dict[str, Any]]] = defaultdict(list)
+    context_clusters: dict[tuple[Any, ...], list[dict[str, Any]]] = defaultdict(list)
+
     for row in errors:
-        for edit in row.get("phoneme_edits", []):
+        for edit, context in zip(row.get("phoneme_edits", []), row.get("phoneme_error_contexts", [])):
+            rules = tuple(row.get("applied_rules", []))
             key = (
                 edit["operation"],
                 edit.get("reference") or "∅",
                 edit.get("prediction") or "∅",
-                tuple(row.get("applied_rules", [])),
+                rules,
             )
-            clusters[key].append({
+            case = {
                 "id": row["id"],
                 "input": row["input"],
                 "position": edit["position"],
-            })
+                "prediction_position": edit.get("prediction_position"),
+                "context": context,
+            }
+            clusters[key].append(case)
+            context_key = (
+                edit["operation"],
+                edit.get("reference") or "∅",
+                edit.get("prediction") or "∅",
+                context.get("segment_role"),
+                context.get("source_jamo"),
+                context.get("source_grapheme_before"),
+                context.get("source_grapheme"),
+                context.get("source_grapheme_after"),
+                context.get("word_length_syllables"),
+                context.get("morphology_status"),
+                context.get("morpheme_type"),
+                context.get("morpheme_tag"),
+                rules,
+            )
+            context_clusters[context_key].append(case)
+
     rendered = []
     contrast_pairs = []
     for (operation, reference, prediction, rules), cases in sorted(clusters.items()):
@@ -301,18 +420,46 @@ def mine_error_clusters(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         if not controls_for_cluster:
             controls_for_cluster = controls
         for case in cases:
-            if controls_for_cluster:
-                control = min(
-                    controls_for_cluster,
-                    key=lambda item: (
-                        abs(len(item["input"]) - len(case["input"])),
-                        item["id"],
-                    ),
+            error_context = case["context"]
+            candidates = []
+            for control in controls_for_cluster:
+                control_contexts = control.get("surface_segment_contexts", [])
+                if not control_contexts:
+                    continue
+                best_context = max(
+                    control_contexts,
+                    key=lambda candidate: sum((
+                        candidate.get("segment_role") == error_context.get("segment_role"),
+                        candidate.get("word_length_syllables") == error_context.get("word_length_syllables"),
+                        candidate.get("morphology_status") == error_context.get("morphology_status"),
+                        candidate.get("source_jamo") == error_context.get("source_jamo"),
+                    )),
                 )
+                dimensions = [
+                    name for name, same in (
+                        ("segment_role", best_context.get("segment_role") == error_context.get("segment_role")),
+                        ("word_length_syllables", best_context.get("word_length_syllables") == error_context.get("word_length_syllables")),
+                        ("morphology_status", best_context.get("morphology_status") == error_context.get("morphology_status")),
+                        ("source_jamo", best_context.get("source_jamo") == error_context.get("source_jamo")),
+                    ) if same
+                ]
+                candidates.append((
+                    len(dimensions),
+                    -abs(len(control.get("input", "").replace(" ", "")) - len(case["input"].replace(" ", ""))),
+                    control["id"],
+                    best_context,
+                    dimensions,
+                ))
+            if candidates:
+                _, _, control_id, control_context, dimensions = max(candidates)
+                selected_control = next(item for item in controls if item["id"] == control_id)
                 contrast_pairs.append({
                     "error_id": case["id"],
-                    "control_id": control["id"],
-                    "shared_rule_ids": sorted(set(rules).intersection(control.get("applied_rules", []))),
+                    "control_id": control_id,
+                    "shared_rule_ids": sorted(set(rules).intersection(selected_control.get("applied_rules", []))),
+                    "feature_dimensions": dimensions,
+                    "error_context": error_context,
+                    "control_context": control_context,
                 })
         rendered.append({
             "operation": operation,
@@ -322,10 +469,36 @@ def mine_error_clusters(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
             "count": len(cases),
             "cases": cases,
         })
+
+    rendered_context = []
+    for key, cases in sorted(context_clusters.items(), key=lambda item: tuple(str(part) for part in item[0])):
+        (
+            operation, reference, prediction, segment_role, source_jamo,
+            grapheme_before, source_grapheme, grapheme_after, word_length,
+            morphology_status, morpheme_type, morpheme_tag, rules,
+        ) = key
+        rendered_context.append({
+            "operation": operation,
+            "reference_phoneme": reference,
+            "predicted_phoneme": prediction,
+            "segment_role": segment_role,
+            "source_jamo": source_jamo,
+            "source_grapheme_before": grapheme_before,
+            "source_grapheme": source_grapheme,
+            "source_grapheme_after": grapheme_after,
+            "word_length_syllables": word_length,
+            "morphology_status": morphology_status,
+            "morpheme_type": morpheme_type,
+            "morpheme_tag": morpheme_tag,
+            "applied_rule_ids": list(rules),
+            "count": len(cases),
+            "cases": cases,
+        })
     return {
         "error_count": len(errors),
         "correct_control_count": len(controls),
         "clusters": rendered,
+        "context_clusters": rendered_context,
         "contrast_pairs": contrast_pairs,
     }
 
