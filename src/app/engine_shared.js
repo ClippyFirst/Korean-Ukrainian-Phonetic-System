@@ -142,6 +142,7 @@ const NIKL_12_H_DELETION_FORMS=new Map([
 const NIKL_17_FORMAL_I_FORMS=new Map([
   // Exact examples listed in National Institute of Korean Language Standard Pronunciation Rule 17.
   ['굳이','굳>이'],
+  ['미닫이','닫>이'],
   ['밭이','밭>이'],
   ['땀받이','받>이'],
   ['벼훑이','훑>이'],
