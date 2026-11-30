@@ -1056,7 +1056,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         ]
         target_words=[]
         long_quality_bases=list(quality_bases)
-        for source_index,source_syllable in enumerate(source_items):
+        for source_index in range(len(source_items)):
             if source_index and source_items[source_index-1].boundary_after!="word":
                 continue
             exact_lexeme=_word_form_at(source_items,source_index)
@@ -1066,9 +1066,10 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     if prior.boundary_after=="word"
                 )
                 target_words.append((source_index,word_number,exact_lexeme))
-        for candidate_index,candidate_ipa in enumerate(quality_bases):
-            words=candidate_ipa.split(" ")
+        for candidate_ipa in quality_bases:
+            base_words=candidate_ipa.split(" ")
             for syllable_index,word_number,exact_lexeme in target_words:
+                words=list(base_words)
                 if word_number>=len(words):
                     continue
                 syllables=words[word_number].split(".")
