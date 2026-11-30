@@ -89,7 +89,7 @@ function segment({id,symbol,phonemeId,sourceJamo,sourceSpan,syllableIndex,role,p
     syllable_index:syllableIndex, role, provenance, alternatives
   };
 }
-function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer){
+function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer,nextResyllabified=false){
   const span=[sourceIndex,sourceIndex+1], out=[];
   if(unit.onset!=='ㅇ'){
     const changed=unit.onset!==sourceOnset;
@@ -100,7 +100,11 @@ function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer)
       sourceJamo:moved?originalCoda:sourceOnset,
       sourceSpan:moved&&index>0?[sourceIndex-1,sourceIndex]:span,
       syllableIndex:index,role:'onset',
-      features:{segment_class:'consonant',syllable_role:'onset'},
+      features:{
+        segment_class:'consonant',syllable_role:'onset',
+        ...(moved && (CODA_COMPONENTS[originalCoda]||[]).length>1
+          ? {source_component_jamo:CODA_COMPONENTS[originalCoda][1]} : {})
+      },
       provenance:changed?'ordered-nikl-rule-transducer-v1':'hangul-structural-jamo-map-v1'
     }));
   }
@@ -124,10 +128,14 @@ function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer)
     unit.coda?[FINAL_REPRESENTATIVE[unit.coda]||unit.coda]:[]
   );
   coda.forEach((jamo,part)=>{
+    const sourceComponents=CODA_COMPONENTS[unit.sourceCoda]|| (unit.sourceCoda?[unit.sourceCoda]:[]);
+    const componentFeature=layer==='surface' && sourceComponents.length>1 && (
+      (unit.coda===unit.sourceCoda) || (nextResyllabified && part===0)
+    ) ? {source_component_jamo:sourceComponents[part]} : {};
     out.push(segment({
       id:`s${index}:coda:${part}`,symbol:CONSONANT_IPA[jamo],
       phonemeId:`ko.consonant.${jamo}`,
-      features:{segment_class:'consonant',syllable_role:'coda'},
+      features:{segment_class:'consonant',syllable_role:'coda',...componentFeature},
       sourceJamo:layer==='underlying'?jamo:(unit.sourceCoda||jamo),sourceSpan:span,syllableIndex:index,
       role:'coda',provenance:layer==='underlying'
         ?'hangul-structural-jamo-map-v1'
