@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from collections import defaultdict
 from typing import Any, Iterable, Sequence
 
+from korean_ukrainian.phonemic_morphology import analyze_phonemic_morphemes
 from korean_ukrainian.surface_phonemic import (
     render_surface_phonemic_ipa,
     surface_phonemicize,
@@ -177,6 +178,7 @@ def _evaluate_surface_phonemic_rows(
     active_rule_ids: Sequence[str] | None = None,
     allowed_splits: frozenset[str] = frozenset({"train", "dev"}),
     include_rows: bool = True,
+    analyzer_results_by_row_id: dict[str, Sequence[Any]] | None = None,
 ) -> dict[str, Any]:
     seen: set[str] = set()
     output_rows: list[dict[str, Any]] = []
@@ -210,7 +212,13 @@ def _evaluate_surface_phonemic_rows(
         if not isinstance(reference, str) or not reference.strip():
             raise ValueError(f"row {row_id} has no reference")
         eligible += 1
-        analysis = surface_phonemicize(text, rule_ids=active_rule_ids)
+        morphology = analyze_phonemic_morphemes(
+            text,
+            analyzer_results=(analyzer_results_by_row_id or {}).get(row_id),
+        )
+        analysis = surface_phonemicize(
+            text, morphology=morphology, rule_ids=active_rule_ids
+        )
         prediction = (
             render_surface_phonemic_ipa(analysis)
             if analysis.status == "resolved" else None
@@ -242,6 +250,8 @@ def _evaluate_surface_phonemic_rows(
             }),
             "unresolved_reasons": list(analysis.unresolved_reasons),
             "morphology_status": analysis.morphology_status,
+            "morphology_candidate_licenses": list(analysis.morphology_candidate_licenses),
+            "morphology_approved_licenses": list(analysis.morphology_approved_licenses),
             "surface_segment_contexts": segment_contexts,
             "exact": None,
             "phoneme_error_rate": None,
@@ -301,11 +311,13 @@ def evaluate_surface_phonemic_rows(
     rows: Iterable[dict[str, Any]],
     *,
     active_rule_ids: Sequence[str] | None = None,
+    analyzer_results_by_row_id: dict[str, Sequence[Any]] | None = None,
 ) -> dict[str, Any]:
     """Discovery/evaluation helper that is permanently restricted to train/dev."""
     return _evaluate_surface_phonemic_rows(
         rows, active_rule_ids=active_rule_ids,
         allowed_splits=frozenset({"train", "dev"}), include_rows=True,
+        analyzer_results_by_row_id=analyzer_results_by_row_id,
     )
 
 
@@ -507,14 +519,20 @@ def run_rule_ablation(
     rows: Sequence[dict[str, Any]],
     *,
     interaction_sets: Sequence[Sequence[str]] = (),
+    analyzer_results_by_row_id: dict[str, Sequence[Any]] | None = None,
 ) -> dict[str, Any]:
     """Measure single-rule removal and predeclared interaction removals."""
-    baseline = evaluate_surface_phonemic_rows(rows)
+    baseline = evaluate_surface_phonemic_rows(
+        rows, analyzer_results_by_row_id=analyzer_results_by_row_id
+    )
     baseline_by_id = {row["id"]: row for row in baseline["rows"]}
 
     def compare(label: str, removed: Sequence[str]) -> dict[str, Any]:
         active = [rule for rule in DEFAULT_RULE_IDS if rule not in set(removed)]
-        report = evaluate_surface_phonemic_rows(rows, active_rule_ids=active)
+        report = evaluate_surface_phonemic_rows(
+            rows, active_rule_ids=active,
+            analyzer_results_by_row_id=analyzer_results_by_row_id,
+        )
         by_id = {row["id"]: row for row in report["rows"]}
         regressions = improvements = unresolved_delta = ambiguous_delta = 0
         for row_id, original in baseline_by_id.items():
