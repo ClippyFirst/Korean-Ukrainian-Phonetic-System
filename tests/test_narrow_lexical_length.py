@@ -97,6 +97,37 @@ def test_all_39_wikipron_optional_length_words_have_exact_lexeme_candidates():
         assert candidate is not None, word
         assert candidate.get("selected") is False
         assert "EV-WIKIPRON-OPTIONAL-LENGTH-39" in candidate.get("evidence_refs", [])
+        assert any(
+            condition.get("exact_lexeme") == word
+            and condition.get("first_syllable") is True
+            for condition in candidate.get("component_source_conditioning", [])
+        )
+        assert "reference-transcription-convention-candidate-only" in candidate.get(
+            "component_evidence_statuses", []
+        )
+
+    # The first-syllable length candidate must compose with an independent
+    # final-coda [ɭ] candidate without losing either source's provenance.
+    building = phoneticize_korean("건물")
+    composed = next(
+        variant for variant in building["extended_ipa"]["variants"]
+        if variant.get("layer") == "narrow" and variant.get("ipa") == "kɘːn.muɭ"
+    )
+    assert composed.get("selected") is False
+    assert "speaker-conditioned-sociophonetic-variant-only" in composed.get(
+        "component_evidence_statuses", []
+    )
+    assert "reference-transcription-convention-candidate-only" in composed.get(
+        "component_evidence_statuses", []
+    )
+    assert any(
+        condition.get("exact_lexeme") == "건물"
+        for condition in composed.get("component_source_conditioning", [])
+    )
+    assert any(
+        variant_id.startswith("narrow-variant-")
+        for variant_id in composed.get("composed_from_variant_ids", [])
+    )
 
 
 def test_wikipron_optional_length_is_an_unselected_reference_candidate_not_a_lexical_override():
