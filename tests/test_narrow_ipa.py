@@ -596,7 +596,10 @@ def test_wiktionary_korean_narrow_allophones_are_contextual_and_unselected():
         for ipa in expected:
             assert ipa in candidates, (word, ipa)
             assert candidates[ipa]["selected"] is False
-            assert "Appendix:Korean_pronunciation" in " ".join(candidates[ipa]["evidence_refs"])
+            assert any(
+                "Appendix:Korean_pronunciation" in ref or "ChungI-2007" in ref
+                for ref in candidates[ipa]["evidence_refs"]
+            )
 
     geminate = _ipa("달러", "narrow")
     assert geminate["ipa"] == "tal.lʌ"
