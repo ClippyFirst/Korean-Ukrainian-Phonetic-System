@@ -1344,7 +1344,17 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
 
         // Preserve all single-site choices for pairwise cross-group composition.
         for (const candidate of groupSites) profiles.push({ groupKey, sites: [candidate] });
-        if (coherentProfiles.length) {
+        const compatibleGroup = spansAreCompatible(groupSites) ? groupSites : [];
+        if (compatibleGroup.length > 1) {
+          // Preserve the pre-existing composition when every candidate site
+          // is already non-overlapping, including groups with different
+          // context-conditioned transformations at different positions.
+          emitComposition(compatibleGroup);
+          profiles.push({ groupKey, sites: compatibleGroup });
+          tripleProfiles.push({ groupKey, sites: compatibleGroup });
+        } else if (coherentProfiles.length) {
+          // When alternatives overlap at each repeated site, compose only
+          // coherent whole-group profiles (same from -> to at every position).
           for (const profile of coherentProfiles) {
             if (profile.length > 1) {
               emitComposition(profile);
@@ -1352,9 +1362,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             }
           }
         }
-        // Keep the existing higher-order policy: repeated sites form a
-        // coherent pairwise profile, while three-way combinations remain
-        // limited to the pre-existing explicitly sparse profile path.
+        // Keep the existing higher-order policy: three-way combinations remain
+        // limited to the pre-existing sparse profile path.
         if (groupSites.length === 1) tripleProfiles.push({ groupKey, sites: [groupSites[0]] });
       }
       // Pairwise composition preserves partial single-site combinations and
