@@ -15,6 +15,7 @@ from .phonology import (
     parse_syllables,
     split_coda,
 )
+from .ipa import _NIKL_LEXICAL_LONG_VOWEL_FORMS, _word_form_at
 
 UNDERLYING_PROFILE_ID = "korean-underlying-phonemic-grapheme-v1"
 SEGMENT_PROVENANCE = "hangul-structural-jamo-map-v1"
@@ -145,11 +146,14 @@ def build_underlying_phonemic_analysis(text: str) -> PhonemicAnalysis:
             vowel_symbol = None
             alternatives = vowel_candidates
             ambiguous = True
+        vowel_features = {"segment_class": "vowel", "syllable_role": "nucleus"}
+        if _NIKL_LEXICAL_LONG_VOWEL_FORMS.get(_word_form_at(syllables, syllable.index)) == syllable.text:
+            vowel_features["length"] = "long"
         segments.append(PhonemeSegment(
             segment_id=f"s{syllable.index}:nucleus",
             symbol=vowel_symbol,
             phoneme_id=f"ko.vowel.{syllable.nucleus}",
-            features={"segment_class": "vowel", "syllable_role": "nucleus"},
+            features=vowel_features,
             source_jamo=syllable.nucleus,
             source_span=span,
             syllable_index=syllable.index,
