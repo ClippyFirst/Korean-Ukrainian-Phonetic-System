@@ -216,3 +216,11 @@ At the start of every future chat/session:
 - Exact code/test head Verify run 46465646738 and full Tests run 46465646713 are queued. NIKL metadata-only inventory is skipped. No pass is claimed.
 - Temporary strict-preserving span-fallback Seoul run 46464986906 was cancelled and is obsolete; do not use it. No new Seoul run was created for restored v1. The successful v1 baseline remains run 46463496351 / artifact 15399287976; current-head rerun is still pending.
 - main remains 1f5784c5c026df94ebc6e8e116b9aff18b4bf149; PR #522 remains Draft/Open/Unmerged.
+
+
+### Super-soft exhaustive trace and benchmark gates (2026-11-30)
+
+- Expanded the 11,172-syllable Super-soft test: every syllable must have typed low-confidence grapheme-fallback IPA, no contextual assimilation/palatalization/liaison/fortition/tensification rule, no unmapped IPA, and exact mapping-ID parity between the per-syllable trace and the IPA-only Ukrainian target renderer. The display candidate must bracket all 11,172 syllables.
+- Both Seoul benchmark scripts now enforce the approved profile contract: Super-soft profile ID browser-super-soft-grapheme-ipa-v1/version 1, 100% candidate output availability, typed grapheme fallback present, and no Soft morphology heuristics counted as Super-soft.
+- Test commit: 312363bc1755b041c5e243fdccaef93275b061c7. Benchmark gate commits: cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55.
+- Current branch head: 6d62dd1c7761af563ba245988eddde33ccb5dd55. Full Tests run 46466154005 and Verify run 46466154422 are queued; Seoul benchmark run 46466323841 is queued. No pass or current-head metric is claimed.
