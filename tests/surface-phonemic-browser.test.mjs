@@ -42,3 +42,14 @@ test('browser adapter respects word boundaries', () => {
   assert.equal(result.status, 'resolved');
   assert.equal(result.surface_phonemic, 'kuk pap');
 });
+
+test('browser adapter preserves dictionary-attested lexical vowel length', () => {
+  const result = phonemicizeBrowser('유사성');
+  assert.equal(result.status, 'resolved');
+  assert.equal(result.surface_phonemic, 'juː.sa.s͈ʌŋ');
+  const longVowel = result.surface_segments.find(
+    item => item.role === 'nucleus' && item.syllable_index === 0
+  );
+  assert.equal(longVowel.features.length, 'long');
+  assert.equal(longVowel.features.length_source, 'NIKL-BASIC-DICTIONARY-70710');
+});
