@@ -3776,7 +3776,7 @@ The next source-of-truth step is to wait for the latest branch-head CI, inspect 
 ### CI checkpoint — not yet accepted
 
 - The old Python regression job in run [46492700416](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46492700416) is still marked `in_progress` on the pre-parity-fix code, but its log records a runner shutdown signal and cancellation at 7% progress. It is stale, incomplete, and not counted as verification.
-- On the final PR head at this checkpoint (`da01a421af847b25c366fe9658788e61bf25737d`), exact-head System Verify run [46497247375](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46497247375) was queued with Browser, Python and clean-wheel jobs not yet started.
+- On code head `da01a421af847b25c366fe9658788e61bf25737d` (the only subsequent change is this handoff-status update), exact-head System Verify run [46497247375](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46497247375) was queued with Browser, Python and clean-wheel jobs not yet started.
 - Paired Narrow Exact/CER run [46497247240](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46497247240) was pending with no jobs or benchmark artifact yet.
 - Multi-engine run [46497247327](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46497247327) was pending with no parity report yet.
 - Parent-head runs [46496630771](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46496630771) and [46496630773](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46496630773) are superseded by the final-head runs above and are not counted as final acceptance.
