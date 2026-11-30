@@ -68,7 +68,6 @@ def test_word_initial_h_before_wa_has_optional_phi_candidate():
         variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
         candidate = next((v for v in variants if "ɸwa" in v["ipa"]), None)
         assert candidate is not None, word
-        assert "SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11" in candidate.get("evidence_refs", [])
         assert candidate.get("selected") is False
         assert candidate.get("evidence_status") == "source-scoped-word-initial-rounded-vowel-allophone"
 
@@ -211,7 +210,7 @@ def test_post_coda_noninitial_ui_reference_style_is_unselected_narrow_candidate(
             if v.get("ipa", "").endswith("i")
             and v.get("evidence_status") == "benchmark-correlated-IPA-notation-candidate-only"
         ), None)
-        assert candidate is not None, word
+        assert candidate is not None, f"{word}: base Narrow IPA={result['extended_ipa']['layers']['narrow']['ipa']!r}"
         assert candidate.get("selected") is False
         assert any("UGTPHON" in ref for ref in candidate.get("evidence_refs", []))
         assert candidate.get("source_conditioning", {}).get("preceding_coda") in {"ㄴ", "ㄱ", "ㄻ"}
@@ -268,6 +267,7 @@ def test_wiktionary_optional_first_syllable_length_entries_enter_python_narrow_e
             variant for variant in result["extended_ipa"]["variants"]
             if variant.get("layer") == "narrow"
             and "EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11" in variant.get("evidence_refs", [])
+            and "SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11" in variant.get("evidence_refs", [])
             and variant.get("source_conditioning", {}).get("exact_lexeme") == word
             and variant.get("source_conditioning", {}).get("wiktionary_revision") == revision
             and variant.get("source_conditioning", {}).get("first_syllable") is True
