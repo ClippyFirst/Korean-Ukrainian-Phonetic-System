@@ -25,6 +25,26 @@ Verified run [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phone
 
 Older 90.5625% / 70.6413% set-membership and 72.2058% / 51.3026% single-form figures used a lossy normalizer that erased phonetic diacritics; they are not current Narrow Exact. The new scores are cross-layer agreement diagnostics, not normative accuracy, because these corpora are not independently adjudicated Narrow gold.
 
+## Narrow v29 continuation — 2026-11-30 (draft PR #521)
+
+The v29 output-set implementation now carries two distinct source-conditioned optional-length groups in the same Narrow Exact set:
+
+- **39 exact `ɘ(ː)` entries** individually reviewed against Wiktionary optional notation.
+- **11 additional exact `[V(ː)]` entries** pinned to immutable Wiktionary headword revisions and cross-checked against the pinned SIGMORPHON and WikiPron IPA rows; vowel bases are `a̠`, `u`, `o̞` and `i`.
+
+These 50 forms are unselected reference-transcription candidates, not lexical overrides, productive length rules, or a claim of obligatory contemporary Seoul length. Exact source revisions, evidence IDs and limitations are recorded in `research/SIGMORPHON-39-OPTIONAL-LENGTH-PIPELINE-AUDIT-2026-11-29.md` and `research/SOURCE-REGISTER.csv`.
+
+Python and Browser reference-quality candidate generation has been aligned in code: 24 base candidates, six-site cap for optional per-occurrence quality combinations, fixed `a/ʌ/e/ø` marks versus optional `o/ɛ` marks, and provenance composition through optional-length candidates. This reduces the prior unbounded Python cross-product and keeps the output-set contract consistent.
+
+| Acceptance item | Status | Evidence required to close |
+|---|---|---|
+| 39 + 11 exact-word optional-length candidate inventory | PARTIAL | Exact-head Browser/Python regression and source audit pass |
+| Python/Browser reference-quality and provenance parity | PARTIAL | Python regression, Browser tests, and multi-engine parity report |
+| Narrow Exact/CER v29 score | BLOCKED_PENDING_CI | Paired UGTPHON/SIGMORPHON artifact with Exact, CER, engine errors and output-set cardinality |
+| Independent speaker-matched Narrow gold | BLOCKED | Rights-cleared audio and expert IPA with dialect/style/prosodic context |
+
+The v27 metrics above remain the last verified scores. No v29 score or full-suite pass is claimed until exact-head workflows complete and artifacts are inspected.
+
 ---
 
 ## Final follow-up — 2026-11-27 — explicit rule-sequence semantics
