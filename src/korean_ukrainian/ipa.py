@@ -1038,123 +1038,9 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         )
         quality_bases=list(dict.fromkeys(quality_bases))[:24]
         seen_quality_variants={item.get("ipa") for item in variants if isinstance(item,dict)}
-        # Preserve the pinned Wiktionary/WikiPron optional [ɘ(ː)] notation
-        # for the exact audited 39-word SIGMORPHON subset. This is a
-        # reference-serialization candidate, never a selected pronunciation
-        # and never a grapheme-wide or productive length rule.
-        sigmorphon_optional_length_words={
-            "건물","건축학","검증","경마","경상북도","경찰관","권총","널빤지","면역","명령","명명",
-            "벌이다","범어","변화하다","별자리","서사시","서식지","섣달","성감","성자","성체",
-            "성탄절","어른","어학","연골","연예인","연출","염세관","영원","영원하다","전당포",
-            "전략","전사","전어","전철","정리하다","정석","처녀성","천식",
-        }
-        optional_length_refs=[
-            "SRC-SIGMORPHON-2021-KO",
-            "SRC-WIKIPRON-KOR-NARROW-2021",
-            "SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX",
-            "EV-WIKIPRON-OPTIONAL-LENGTH-39",
-        ]
-        target_words=[]
+        # Build lexically length-licensed [ɘː] candidates before quality marks,
+        # so the long-vowel and the other segmental/vowel features can compose.
         long_quality_bases=list(quality_bases)
-        for source_index in range(len(source_items)):
-            if source_index and source_items[source_index-1].boundary_after!="word":
-                continue
-            exact_lexeme=_word_form_at(source_items,source_index)
-            if exact_lexeme in sigmorphon_optional_length_words:
-                word_number=sum(
-                    1 for prior in source_items[:source_index]
-                    if prior.boundary_after=="word"
-                )
-                target_words.append((source_index,word_number,exact_lexeme))
-        for candidate_ipa in quality_bases:
-            base_words=candidate_ipa.split(" ")
-            for syllable_index,word_number,exact_lexeme in target_words:
-                words=list(base_words)
-                if word_number>=len(words):
-                    continue
-                syllables=words[word_number].split(".")
-                if not syllables:
-                    continue
-                first_syllable=list(syllables[0])
-                vowel_index=next((j for j,char in enumerate(first_syllable) if char=="ʌ"),None)
-                if vowel_index is None:
-                    continue
-                after=vowel_index+1
-                while after<len(first_syllable) and unicodedata.combining(first_syllable[after]):
-                    after+=1
-                already_long=after<len(first_syllable) and first_syllable[after]=="ː"
-                first_syllable[vowel_index]="ɘ"
-                if not already_long:
-                    first_syllable.insert(after,"ː")
-                syllables[0]="".join(first_syllable)
-                words[word_number]=".".join(syllables)
-                long_candidate=" ".join(words)
-                if long_candidate in seen_quality_variants:
-                    continue
-                seen_quality_variants.add(long_candidate)
-                base_variant=next(
-                    (item for item in variants
-                     if isinstance(item,dict) and item.get("ipa")==candidate_ipa),
-                    None,
-                )
-                base_refs=(base_variant.get("evidence_refs",[])
-                           if isinstance(base_variant,dict) else [])
-                base_statuses=[]
-                base_conditioning=[]
-                base_ids=[]
-                base_vowels=[]
-                base_syllable_indices=[]
-                base_notes=[]
-                base_environments=[]
-                base_uncertainties=[]
-                if isinstance(base_variant,dict):
-                    base_statuses.extend(base_variant.get("component_evidence_statuses",[]))
-                    if base_variant.get("evidence_status"):
-                        base_statuses.append(base_variant["evidence_status"])
-                    existing_conditioning=base_variant.get("component_source_conditioning",[])
-                    if isinstance(existing_conditioning,list):
-                        base_conditioning.extend(item for item in existing_conditioning if isinstance(item,dict))
-                    direct_conditioning=base_variant.get("source_conditioning")
-                    if isinstance(direct_conditioning,dict):
-                        base_conditioning.append(direct_conditioning)
-                    base_ids.extend(base_variant.get("composed_from_variant_ids",[]))
-                    if base_variant.get("id"):
-                        base_ids.append(base_variant["id"])
-                    base_vowels.extend(base_variant.get("vowels",[]))
-                    base_syllable_indices.extend(base_variant.get("syllable_indices",[]))
-                    for field,output in (
-                        ("note",base_notes),
-                        ("environment",base_environments),
-                        ("uncertainty",base_uncertainties),
-                    ):
-                        if isinstance(base_variant.get(field),str) and base_variant[field]:
-                            output.append(base_variant[field])
-                exact_conditioning={
-                    "exact_lexeme":exact_lexeme,
-                    "first_syllable":True,
-                    "notation":"optional-ɘ(ː)",
-                    "reference_corpus":"SIGMORPHON-2021/WikiPron-pinned-2021",
-                    "selection":"unselected",
-                }
-                variants.append({
-                    "layer":"narrow",
-                    "syllable_indices":sorted(set(base_syllable_indices+[syllable_index])),
-                    "ipa":long_candidate,
-                    "note":"; ".join(base_notes+["Optional [ɘ(ː)] reference-serialization candidate for the exact audited SIGMORPHON/WikiPron lexeme; not obligatory contemporary Seoul vowel length."]),
-                    "vowels":list(dict.fromkeys(base_vowels+["optional first-syllable [ɘ(ː)] notation"])),
-                    "evidence_status":"reference-transcription-convention-candidate-only",
-                    "evidence_refs":list(dict.fromkeys(base_refs+optional_length_refs)),
-                    "environment":"; ".join(base_environments+["Exact 39-word SIGMORPHON/WikiPron subset; first syllable only."]),
-                    "source_conditioning":exact_conditioning,
-                    "component_source_conditioning":base_conditioning+[exact_conditioning],
-                    "component_evidence_statuses":list(dict.fromkeys(base_statuses+["reference-transcription-convention-candidate-only"])),
-                    "composed_from_variant_ids":list(dict.fromkeys(base_ids)),
-                    "uncertainty":" ".join(base_uncertainties+["Reference-serialization candidate only. Wiktionary optional notation and the SIGMORPHON/WikiPron lineage do not establish obligatory length in contemporary Seoul speech; no speaker-matched audio or independent Narrow IPA adjudication is available."]),
-                    "selected":False,
-                })
-                long_quality_bases.append(long_candidate)
-        # Build separately lexically length-licensed [ɘː] candidates before
-        # quality marks, so these can compose with the reference conventions.
         for candidate_ipa in quality_bases:
             if "ʌː" not in candidate_ipa:
                 continue
@@ -1439,12 +1325,12 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v29",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v28",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":29 if level=="narrow" else 1,
+        "ipa_profile_version":28 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
@@ -1458,7 +1344,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     }
     if level=="narrow":
         result["transcription_profile"]={
-            "name":"korean-narrow-contextual-allophones-v29",
+            "name":"korean-narrow-contextual-allophones-v28",
             "scope":["aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","word-initial ㅎ is [ç] before /i,j/, [x] before /ɯ/, and [ɸʷ] before /u,o/; /w/-initial ㅘ/ㅙ/ㅝ/ㅞ expose optional [ɸ] candidates; word-medial voiced counterparts remain separate","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; candidates carry preceding-vowel, following-place and word-length evidence context from Crosby & Dalola (2021), Crosby (2024), and Crosby & Seo (2025); never selected without speaker/dialect/audio evidence","geminate ㄹ before high-front vocoids exposes optional [lʲ] coarticulation candidate; primary [l] remains unchanged and categorical [ʎ] is not inferred (Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","geminate ㄹ before /i,j/ exposes gradient [lʲ], cited [ʎ], and a combined [ɭ.ʎ] interaction hypothesis; the combined form composes two source-described tendencies but is not directly adjudicated and remains unselected","non-word-initial ㄴ+ㅢ (늬) exposes a source-supported optional [ɲi] candidate after /ɨy/→[i] monophthongization; primary [ni] remains unchanged and 니/word-initial 늬 are excluded","same-word geminate ㄹㄹ exposes source-specific [ɭ.ɭ] as an unselected candidate; before /i,j/, [ɭ]→[ʎ] and existing [lʲ]/[ɭ.ʎ]/[ʎ.ʎ] candidates remain separate","/kʰ/ before ㅡ exposes [kx]; before ㅣ or /j/-initial nuclei it exposes source [cç] and separate benchmark-style [kç] notation candidates; none is selected","/s,s͈/ before ㅟ exposes [ʃʰ]/[ʃ͈] postalveolar candidates alongside existing [ɕ] candidates; [ʃ͈] is marginal and unselected","reference-IPA convention candidates apply the recurrent a→a̠, ʌ→ʌ̹, e→e̞ and ø→ø̞ marks together, with optional per-occurrence /o/ and /ɛ/ marking; these remain unselected transcription-style candidates, not speaker-specific allophones"],
             "sources":[
                 "Lee, Hyun Bok (1993), Korean, Illustrations of the IPA: /h/ [ç] before /i,j/ and [x] before /u/; /s/ is classified as fortis in this description: https://doi.org/10.1017/S0025100300004758",
