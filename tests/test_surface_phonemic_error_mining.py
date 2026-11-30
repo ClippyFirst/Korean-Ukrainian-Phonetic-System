@@ -97,9 +97,7 @@ def test_evaluator_rejects_rows_without_source_and_license_provenance():
 
 def _frozen_manifest(split="test"):
     components = {
-        "rules", "phonemic_ir", "phonemic_morphology",
-        "morphology_rule_licenses", "surface_phonemic",
-        "browser_phonemic", "profile", "dataset_split",
+        "rules", "phonemic_ir", "phonemic_morphology", "morphology_rule_licenses", "surface_phonemic", "pipeline", "phonology", "ipa", "hangul", "browser_phonemic", "browser_rules", "browser_shared", "profile", "evaluator", "holdout_scorer", "dataset_split"
     }
     hashes = {name: f"{index + 1:064x}" for index, name in enumerate(sorted(components))}
     return {
