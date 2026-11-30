@@ -1543,3 +1543,12 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - Analyzer agreement yields **diagnostic candidate licenses only**; `approved_licenses` remains empty. Conflicting parses and noun/noun homographs abstain. Whitespace boundaries and duplicate analyzer names cannot produce a productive license.
 - No optional analyzer dependency was installed or invoked; tests use realistic result objects. Live Kiwi/MeCab-Ko integration remains a separate smoke/evidence gate.
 - Next: implement the ordered surface phonemic transducer by reusing `apply_ordered_rules`, preserving underlying segments and source spans, and serializing only phonemic (not narrow allophonic) detail.
+
+### 2026-11-30 continuation — ordered surface phonemic transducer verified
+
+- **Task 4 DONE_VERIFIED for the initial normative rule subset** at code/test head `4d43666e818baab8ef6cb37abd363b4395b5bc9e`; Python regression/data integrity and browser regression/build both passed in [workflow 46424313661](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46424313661).
+- Added `src/korean_ukrainian/surface_phonemic.py`: it reuses the existing ordered `apply_ordered_rules` NIKL transducer, preserves underlying segments, builds surface segments with original source spans/Jamo provenance, and renders a separate `korean-surface-phonemic-ipa-v1` result.
+- Initial covered contexts: coda neutralization, nasalization, liquidization, aspiration, exact-form liaison, generic fortition, exact-form ㅎ deletion, word-boundary isolation, and ablation. Ambiguous vowel inventories remain unresolved rather than choosing a variant.
+- Important correction: `RuleTrace.status="conditional-disabled"` alone is **not** enough to abstain. Some rule passes use that status when no license inventory exists, even if the word has no trigger. The transducer now checks actual rule environments using the existing pipeline's unresolved-context filter plus explicit morphology-sensitive trigger checks.
+- Phonemic layer intentionally avoids narrow allophony: ㄹ remains the same phonemic symbol across syllable positions; it does not emit `[l]` merely because a segment is coda-positioned.
+- Next: expose the layer through stable Python/browser public APIs and shared parity fixtures; then build error/contrast mining, ablation reports, and frozen evaluation. Length marking and corpus convention alignment remain evidence-gated.
