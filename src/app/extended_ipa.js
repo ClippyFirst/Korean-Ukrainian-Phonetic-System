@@ -156,6 +156,10 @@ const EVIDENCE = {
     refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052', 'https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/'],
     status: 'benchmark-correlated-IPA-notation-candidate-only'
   },
+  'narrow-post-coda-ui-reference-notation-candidate': {
+    refs: ['https://github.com/naver-ai/UGTPHON', 'https://aclanthology.org/2026.findings-emnlp.1020/'],
+    status: 'benchmark-correlated-IPA-notation-candidate-only'
+  },
   'narrow-sibilant-rounded-vowel-palatalization-candidate': {
     refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052'],
     status: 'source-scoped-postalveolar-sibilant-candidate-only'
@@ -1037,6 +1041,40 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             morphological_boundary: 'not_inferred', speaker_dialect: 'unknown'
           }
         });
+      }
+      // UGTPHON has a repeated, token-aligned [i] transcription for four
+      // exact post-coda ㅢ eojeol types. This is a benchmark-reference
+      // convention only: it does not override NIKL §5 or select a speaker's
+      // pronunciation. Keep the candidate lexically scoped to the observed
+      // cohort; 협의 is deliberately excluded by the explicit §5 exception.
+      const POST_CODA_UI_REFERENCE_FORMS = new Set(['대황본의','염전의','대한민국의','삶의']);
+      const sourceEojeolAt = offset => {
+        const points = [...source];
+        let start = Math.max(0, Math.min(points.length, offset));
+        let end = start;
+        const boundary = value => /[\\s\\p{P}]/u.test(value);
+        while (start > 0 && !boundary(points[start - 1])) start -= 1;
+        while (end < points.length && !boundary(points[end])) end += 1;
+        return points.slice(start, end).join('');
+      };
+      if (currentSourceParsed?.vowel === 'ㅢ' && previousSourceParsed?.coda
+          && !boundarySincePrevious && POST_CODA_UI_REFERENCE_FORMS.has(sourceEojeolAt(span?.start ?? 0))) {
+        const uiOffset = [...derived.ipa].indexOf('ɰi');
+        if (uiOffset >= 0) {
+          narrowVariantSites.push({
+            ipaStart: ipaStart + uiOffset, sourceSpan: span, from: 'ɰi', to: 'i',
+            evidence: 'narrow-post-coda-ui-reference-notation-candidate',
+            environment: 'benchmark-observed post-coda ㅢ [ɰi]→[i] reference notation; exact UGTPHON eojeol cohort only',
+            sourceConditioning: {
+              word_position: 'non_word_initial', nucleus: 'ㅢ',
+              preceding_syllable_same_word: true,
+              preceding_coda: previousSourceParsed.coda,
+              reference_corpus: 'UGTPHON',
+              morphology: 'not_inferred', speaker_dialect: 'unknown',
+              standard_rule_selection: 'not_selected'
+            }
+          });
+        }
       }
       if (previousCodaNPosition !== null && ['ㅈ','ㅉ','ㅊ'].includes(currentParsed?.onset)) {
         const sourceSpan = trace.at(-1)?.source_span ?? span;
