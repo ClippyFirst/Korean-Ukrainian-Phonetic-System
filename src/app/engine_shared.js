@@ -140,6 +140,7 @@ const NIKL_12_H_DELETION_FORMS=new Map([
 ]);
 
 const NIKL_17_FORMAL_I_FORMS=new Map([
+  ['같이','같>이'], // NIKL Online Q&A 327454: both adverb/particle 같이 [가치].
   // Exact examples listed in National Institute of Korean Language Standard Pronunciation Rule 17.
   ['곧이듣다','곧>이'],
   ['굳이','굳>이'],
