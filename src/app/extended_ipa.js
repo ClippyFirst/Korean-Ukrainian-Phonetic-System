@@ -1054,14 +1054,14 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         const points = [...source];
         let start = Math.max(0, Math.min(points.length, offset));
         let end = start;
-        const boundary = value => /[\\s\\p{P}]/u.test(value);
+        const boundary = value => /[\s\p{P}]/u.test(value);
         while (start > 0 && !boundary(points[start - 1])) start -= 1;
         while (end < points.length && !boundary(points[end])) end += 1;
         return points.slice(start, end).join('');
       };
       const sourceEojeol = sourceEojeolAt(span?.start ?? 0);
       const benchmarkPrecedingCoda = POST_CODA_UI_REFERENCE_FORMS.get(sourceEojeol);
-      if (currentSourceParsed?.vowel === 'ㅢ' && benchmarkPrecedingCoda) {
+      if (benchmarkPrecedingCoda) {
         const uiOffset = [...derived.ipa].indexOf('ɰi');
         if (uiOffset >= 0) {
           narrowVariantSites.push({
