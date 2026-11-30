@@ -129,7 +129,7 @@ The Kozak Kim browser engine is implemented in `src/app/`: `engine.js` is its en
 
 These are three policies within one native engine, not three separate engines. Super-soft's 100% coverage target is a software coverage contract for the defined modern Hangul syllable inventory; it is not a 100% pronunciation-accuracy claim. The browser UI exposes Strict, Soft, and Super-soft. Python CLI/API support is narrower and must not be assumed to have Super-soft parity.
 
-### Mode-specific benchmark contract (three separate Kozak Kim result sets)
+### Historical mode-specific benchmark contract (three separate Kozak Kim result sets; superseded 2026-11-29)
 
 The three modes must be documented and benchmarked as separate configurations. They share the same underlying deterministic engine and the same IPA/target boundary, but they have different acceptance policies and therefore different coverage/accuracy trade-offs. Never publish one aggregate “Kozak Kim score” without identifying the mode, IPA profile, corpus revision, denominator, and unresolved/fallback policy.
 
@@ -139,7 +139,7 @@ The three modes must be documented and benchmarked as separate configurations. T
 | **Soft** | Same inputs and gold as Strict, with the former Super-soft formal morphology, broader practical heuristics and typed IPA fallback. Report source-resolved IPA, heuristic/fallback strata, candidate availability, Exact/CER only on compatible scored strata, and paired deltas. | Existing reports below predate the 2026-11-10 profile reassignment and are historical only. | **RERUN_REQUIRED** — prior Soft figures below describe the earlier narrow Soft policy, not the current Soft profile. |
 | **Super-soft** | Browser-only grapheme decomposition to underlying IPA followed by the IPA → Ukrainian adapter. Report candidate availability and typed grapheme-fallback counts separately; do not score its low-confidence IPA candidate as source-resolved accuracy. | New exhaustive tests cover all 11,172 modern Hangul blocks and assert absence of contextual phonology inference. | **SOFTWARE_COVERAGE_VERIFIED; ACCURACY_UNMEASURED** — new exact-head browser tests pass; comparative accuracy awaits a fresh compatible gold benchmark. |
 
-#### Required three-mode benchmark matrix
+#### Historical three-mode benchmark matrix
 
 For every pinned corpus and for the reconstructed 236-candidate Kozak Kim cohort, run Strict, Soft, and Super-soft on the exact same input occurrences and retain a row-level ledger. Publish, per mode:
 
@@ -346,7 +346,7 @@ The completed paired Standard-vs-Extended IPA artifact from run [46243831604](ht
 - Official NIKL source inventory remains SKIPPED by configured metadata-only policy; it is not a source-validation pass. Independent Korean IPA adjudication and independent Ukrainian target review remain separate evidence-limited acceptance gates.
 
 
-### Current diacritic-preserving, compositional Narrow Exact — 2026-11-29
+### Historical v27 diacritic-preserving, compositional Narrow Exact — 2026-11-29 (superseded by v28/v29)
 
 - **Exact code head:** `fb3117cbe1b89f6ecdf62ae37a507f14aa5cac27`; paired Narrow benchmark run [46272187711](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187711), artifact `15314432896`, PASS.
 - **Set-valued output semantics:** `layers.narrow.output_set_scope = "eojeol-local-compositional-closure"`. Narrow Exact scores the primary form plus every source-tagged candidate and all compatible combinations of non-overlapping variant sites inside the same eojeol. It does not calculate or publish a separate alternative-coverage score. Cross-eojeol Cartesian products are deliberately omitted.
