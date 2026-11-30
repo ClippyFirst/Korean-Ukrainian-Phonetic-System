@@ -82,8 +82,8 @@ test('Soft returns IPA and an IPA-adapted Ukrainian candidate for all 11,172 mod
     assert.ok(mapped.tokens.every(token=>['canonical_correspondence','ipa_target_overrides'].includes(token.mapping_source)));
   }
   const display=renderSuperSoftCandidate(result.trace,result.candidate_ukrainian);
-  assert.equal((display.match(/\\[/gu)||[]).length,11172,'every grapheme-derived syllable must be visibly marked low-confidence');
-  assert.equal((display.match(/\\]/gu)||[]).length,11172);
+  assert.equal((display.match(/\[/gu)||[]).length,11172,'every grapheme-derived syllable must be visibly marked low-confidence');
+  assert.equal((display.match(/\]/gu)||[]).length,11172);
 });
 
 test('Soft keeps provisional lexical target adaptation in the candidate channel',()=>{
