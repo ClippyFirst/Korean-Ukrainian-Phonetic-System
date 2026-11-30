@@ -149,3 +149,31 @@ def test_surface_phonemic_preserves_exact_dictionary_attested_vowel_length():
     assert long_vowel.features["length"] == "long"
     assert long_vowel.features["length_source"] == "NIKL-BASIC-DICTIONARY-70710"
     assert long_vowel.provenance == "nikl-basic-dictionary-phonemic-length-v1"
+
+
+@pytest.mark.parametrize(
+    ("word", "expected_residual", "expected_moved"),
+    [
+        ("값이", "ㅂ", "ㅅ"),
+        ("닭이", "ㄹ", "ㄱ"),
+        ("넋이", "ㄱ", "ㅅ"),
+    ],
+)
+def test_complex_coda_resyllabification_tracks_each_source_component(
+    word, expected_residual, expected_moved
+):
+    analysis = surface_phonemicize(word)
+
+    assert analysis.status == "resolved"
+    residual = next(
+        segment for segment in analysis.surface_segments
+        if segment.syllable_index == 0 and segment.role == "coda"
+    )
+    moved = next(
+        segment for segment in analysis.surface_segments
+        if segment.syllable_index == 1 and segment.role == "onset"
+    )
+    assert residual.source_jamo == moved.source_jamo
+    assert residual.source_span == moved.source_span == (0, 1)
+    assert residual.features["source_component_jamo"] == expected_residual
+    assert moved.features["source_component_jamo"] == expected_moved
