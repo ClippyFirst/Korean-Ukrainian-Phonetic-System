@@ -1,3 +1,51 @@
+## Current continuation — 2026-11-30 — Narrow v29 verification and parity correction
+
+**Current code head:** `2aeac6167bc876a576a1a7887f61f1fe4cbd60dd`  
+**Branch / PR:** `fix/narrow-v29-python-optional-length-parity-2026-11-30`; [PR #521](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/521), Draft/Open, stacked on PR #518.  
+**Base branch:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead` @ `17d8f710acb1fda82117ad65389f4010dfe6a3c2`. PR #518 remains Draft/Open; PR #520 remains open/unmerged and was not modified.
+
+### Last verified benchmark — v28, not v29
+
+Run [46386867063](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46386867063), artifact `15360618153`, tested head `6ea536822878693d505d6ff738cb9c647be8478c`, completed successfully:
+
+| Dataset | Narrow Exact | Narrow CER |
+|---|---:|---:|
+| UGTPHON | 2,643/2,702 = **97.8164%** | **0.3214%** |
+| SIGMORPHON | 899/998 = **90.0802%** | **1.3757%** |
+
+These are set-valued cross-layer agreement diagnostics, not independently adjudicated speaker-specific Narrow accuracy. The v28 output-set scope and diacritic-preserving scoring contract remain unchanged. No v29 score is claimed.
+
+### v29 implementation and source boundary
+
+- The 39 exact-word first-syllable `ɘ(ː)` candidates and 11 additional exact-word optional first-syllable `[V(ː)]` candidates are represented in the same Narrow output set. All 50 are reference-transcription-convention candidates, exact-lexeme/first-syllable conditioned and `selected=false`; they do not alter primary IPA or create a productive length rule.
+- The 11 additional headwords and immutable Wiktionary revisions are registered as `SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11` / `EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11`. The audit script checks all 183 length-bearing SIGMORPHON rows against pinned WikiPron, the 39 individually reviewed `ɘ(ː)` entries and these 11 cross-vowel optionality entries. Manual source review found exact 183/183 SIGMORPHON–WikiPron lineage; lineage alone does not establish optionality. **133** of the 183 length-bearing rows still lack page-level optionality review.
+- Python and Browser reference-quality generation now use the same 24-base-candidate / at-most-6-optional-sites policy, fixed versus optional vowel-quality marks, and bounded deterministic composition. The profile ID/version is v29 in both runtimes.
+- The exact NIKL `삶의` [살믜]/[살메] set is kept separate from generic UGTPHON [i] notation. The exact word is excluded from the generic benchmark-correlated [i] candidate path; the remaining three exact post-coda forms retain their unselected reference-style candidates.
+- Shared-CSV lexical length remains authoritative. PR #520's NIKL rows were reconciled through the shared lexical data; duplicate per-runtime hard-coded length maps were not reintroduced. The 22 words in the 39-word `ɘ(ː)` subset without independently verified exact lexical evidence remain unpromoted.
+
+### Exact-head CI reconciliation
+
+The earlier v29 head `5367ecf1857845c90c65916bbc4b89ced7f8df23` did **not** pass: Narrow run [46502034835](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46502034835) stopped in a Python regression for `삶의`; System Verify [46502034661](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46502034661) found two Browser test defects and stale Python assertions/contracts. The failures were investigated rather than recorded as passes: the 39-word test no longer borrows the new 11-word source ID; the 11-word Browser predicate uses its iterator item; profile metadata and tests now agree on v29; lexical alternatives remain unselected rather than being forced into the phonemic primary; the source-register URL/status fields and lexical row-count assertion were reconciled; and `삶의` no longer receives the generic [i] candidate.
+
+On current head `2aeac6167bc876a576a1a7887f61f1fe4cbd60dd`, exact-head runs are pending: Narrow Exact/CER [46513835910](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46513835910), System Verify [46513835944](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46513835944), and multi-engine diagnostic [46513836412](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46513836412). Queued, pending or in-progress jobs are not passes. The current-head benchmark artifact must be inspected for both datasets, Exact, CER, engine errors and output-set cardinality before updating the score.
+
+### Task ledger
+
+| Work item | Status | Evidence / acceptance still needed |
+|---|---|---|
+| v28 paired Narrow Exact/CER baseline | **DONE_VERIFIED** | Run 46386867063; artifact 15360618153 inspected in the existing handoff |
+| 183 length-bearing SIGMORPHON rows ↔ pinned WikiPron | **DONE_VERIFIED** for source lineage | Manual exact 183/183 cross-check; current CI script rerun still pending |
+| 39 optional `ɘ(ː)` headwords + 11 optional `[V(ː)]` headwords | **PARTIAL** | Immutable page revisions and exact source inventory are recorded; current automated source audit and candidate tests must pass |
+| Python/Browser v29 candidate generation and bounded composition | **PARTIAL** | Current-head Python, Browser, wheel and parity CI pending |
+| v29 paired Narrow Exact/CER and cardinality report | **PARTIAL** | Run 46513835910 pending; inspect artifact and report both datasets, CER, errors and output-set distribution |
+| Remaining 22 exact lexical-length cases | **BLOCKED / evidence-limited** | Requires exact independent dictionary entry, source-scoped derivation, or speaker/audio evidence |
+| Other 133 length-bearing WikiPron rows | **TODO / evidence-limited** | Requires page/revision-level optionality review; do not infer from WikiPron lineage alone |
+| Independent speaker-/dialect-/style-matched Narrow gold | **BLOCKED** | No licensed matched audio or independent expert adjudication; never label corpus agreement as acoustic accuracy |
+
+**Disposition:** v29 is still a research implementation increment pending exact-head CI and paired benchmark. Do not publish counterfactual uplift as a benchmark result, do not normalize away phonetic diacritics, and do not add a separate alternative-coverage headline. The project remains a research prototype, not release-ready or independently research-certified.
+
+---
+
 ## Current continuation — 2026-11-29 — benchmark-derived Narrow v28
 
 **Implementation checkpoint:** `55013535e63b8ce0ea3e096ef23f91a8eebc8560`  
