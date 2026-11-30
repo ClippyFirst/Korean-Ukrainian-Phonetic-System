@@ -183,6 +183,51 @@ export function summarizeCandidateSegmentGain(primaryIpa, candidateIpas, goldVar
   };
 }
 
+const SOURCE_BACKED_STATUS_PREFIXES = [
+  'source-scoped-',
+  'source-supported-',
+  'source-cited-',
+  'secondary-description-',
+  'preliminary-conflicting-',
+  'speaker-and-dialect-variable-',
+  'speaker-conditioned-',
+  'dictionary-attested-',
+  'normative-standard-',
+  'gradient-coarticulation-'
+];
+
+export function isSourceBackedPhoneticStatus(status) {
+  const value = String(status || '').trim().toLowerCase();
+  if (!value || value.startsWith('reference-transcription-convention')
+    || value.startsWith('benchmark-correlated-')
+    || value.includes('hypothesis')
+    || value.includes('compound-tensification')) return false;
+  return SOURCE_BACKED_STATUS_PREFIXES.some(prefix => value.startsWith(prefix));
+}
+
+export function classifyNarrowMatchProvenance(variants) {
+  const rows = Array.isArray(variants) ? variants : [];
+  const statusesFor = variant => [
+    ...(Array.isArray(variant?.component_evidence_statuses) ? variant.component_evidence_statuses : []),
+    ...(typeof variant?.evidence_status === 'string' ? variant.evidence_status.split(';') : [])
+  ].map(status => String(status).trim()).filter(Boolean);
+  const hasReferenceConvention = rows.some(variant =>
+    statusesFor(variant).some(status => status.startsWith('reference-transcription-convention'))
+  );
+  const hasResearchHypothesis = rows.some(variant =>
+    statusesFor(variant).some(status => status.startsWith('benchmark-correlated-')
+      || status.includes('hypothesis') || status.includes('compound-tensification'))
+  );
+  const hasSourceBackedPhonetic = rows.some(variant =>
+    Array.isArray(variant?.evidence_refs) && variant.evidence_refs.length > 0
+    && statusesFor(variant).some(isSourceBackedPhoneticStatus)
+  );
+  if (hasSourceBackedPhonetic) return 'source_backed_phonetic_variant_matches';
+  if (hasReferenceConvention) return 'reference_convention_only_matches';
+  if (hasResearchHypothesis) return 'research_hypothesis_only_matches';
+  return 'other_variant_only_matches';
+}
+
 export function summarizeNarrowVariants(rows, engine) {
   let eligibleTokens = 0;
   let scoredGoldTokens = 0;
@@ -236,24 +281,8 @@ export function summarizeNarrowVariants(rows, engine) {
         if (primaryExact) {
           matchProvenanceBreakdown.primary_exact_matches += 1;
         } else if (oracleMatch) {
-          const statuses = oracleMatches.flatMap(variant => [
-            ...(Array.isArray(variant.component_evidence_statuses) ? variant.component_evidence_statuses : []),
-            variant.evidence_status || ''
-          ]).filter(Boolean);
-          const hasReferenceConvention = statuses.some(status => status.startsWith('reference-transcription-convention'));
-          const hasResearchHypothesis = statuses.some(status =>
-            status.startsWith('benchmark-correlated-') || status.includes('hypothesis')
-            || status.includes('compound-tensification'));
-          const hasSourceBackedPhonetic = statuses.some(status =>
-            !status.startsWith('reference-transcription-convention')
-            && !status.startsWith('benchmark-correlated-')
-            && !status.includes('hypothesis')
-            && !status.includes('compound-tensification')
-            && status !== 'research-hypothesis');
-          if (hasSourceBackedPhonetic) matchProvenanceBreakdown.source_backed_phonetic_variant_matches += 1;
-          else if (hasReferenceConvention) matchProvenanceBreakdown.reference_convention_only_matches += 1;
-          else if (hasResearchHypothesis) matchProvenanceBreakdown.research_hypothesis_only_matches += 1;
-          else matchProvenanceBreakdown.other_variant_only_matches += 1;
+          const provenanceCategory = classifyNarrowMatchProvenance(oracleMatches);
+          matchProvenanceBreakdown[provenanceCategory] += 1;
         }
         if (!primaryExact && oracleMatch) {
           // A corpus row may list multiple acceptable gold IPA variants. Count every

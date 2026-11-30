@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   compareRows, scoreLayer, summarize, summarizeNarrowErrorPatterns,
-  summarizeCandidateSegmentGain, tokenizeIpaSegments
+  summarizeCandidateSegmentGain, tokenizeIpaSegments,
+  isSourceBackedPhoneticStatus, classifyNarrowMatchProvenance
 } from '../scripts/benchmark_extended_ipa_ab.mjs';
 import {
   createBrowserKozakKimEngine, evaluateRows, normalizeIpaNarrow
@@ -54,6 +55,26 @@ test('IPA segment diagnostics keep affricates and length/fortis modifiers attach
   assert.ok(substitutions.includes('l → ɭ'));
   assert.equal(report.segment_level.diagnostic_schema_version, 2);
   assert.ok(!substitutions.includes('ʌ → ː'));
+});
+
+test('Narrow provenance requires explicit source status and retained evidence references',()=>{
+ assert.equal(isSourceBackedPhoneticStatus('secondary-description-candidate-only'),true);
+ assert.equal(isSourceBackedPhoneticStatus('source-scoped-coda-n-palatalization-candidate-only'),true);
+ assert.equal(isSourceBackedPhoneticStatus('reference-transcription-convention-candidate-only'),false);
+ assert.equal(isSourceBackedPhoneticStatus('browser-runtime-rule-trace-requires-review'),false);
+ assert.equal(isSourceBackedPhoneticStatus('no-narrow-rule-applied'),false);
+ assert.equal(isSourceBackedPhoneticStatus('research-hypothesis-only'),false);
+ assert.equal(classifyNarrowMatchProvenance([{
+  evidence_refs:['EV-NIKL-001'],
+  component_evidence_statuses:['secondary-description-candidate-only','reference-transcription-convention-candidate-only']
+ }]),'source_backed_phonetic_variant_matches');
+ assert.equal(classifyNarrowMatchProvenance([{
+  evidence_refs:[],
+  component_evidence_statuses:['browser-runtime-rule-trace-requires-review','reference-transcription-convention-candidate-only']
+ }]),'reference_convention_only_matches');
+ assert.equal(classifyNarrowMatchProvenance([{
+  evidence_refs:['EV-HYP-001'],evidence_status:'research-hypothesis-only'
+ }]),'research_hypothesis_only_matches');
 });
 
 test('candidate segment gain detects partial improvements without claiming exact rescue', () => {
