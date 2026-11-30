@@ -22,7 +22,7 @@ DEFAULT_RULE_IDS = (
 PHONEME_INVENTORY = (
     "tɕ͈", "tɕʰ", "tɕ", "k͈", "kʰ", "k", "t͈", "tʰ", "t",
     "p͈", "pʰ", "p", "s͈", "s", "ŋ", "ɾ", "n", "m", "h",
-    "ɰi", "ɯi", "ja", "jɛ", "jʌ", "je", "wa", "wɛ", "wʌ", "jo",
+    "ɰi", "ɯi", "ja", "jɛ", "jʌ", "je", "wa", "wɛ", "wʌ", "jo", "ju",
     "a", "ɛ", "ʌ", "e", "o", "u", "ɯ", "i", "ø", "we", "y",
 )
 _SORTED_PHONEMES = tuple(sorted(PHONEME_INVENTORY, key=lambda value: (-len(value), value)))
