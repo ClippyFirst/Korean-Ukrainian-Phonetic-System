@@ -119,6 +119,13 @@ function main(){
     if(availability[2]!==totalOccurrences){
       throw new Error('Super-soft candidate output availability must be 100%; got '+availability[2]+'/'+totalOccurrences);
     }
+    const superSoft=results[2].summary;
+    if(superSoft.ipa_profile!=='browser-super-soft-grapheme-ipa-v1'||superSoft.ipa_profile_version!==1){
+      throw new Error('Super-soft must retain the global grapheme-only IPA profile v1');
+    }
+    if(superSoft.typed_fallback_occurrences===0||superSoft.heuristic_occurrences!==0){
+      throw new Error('Super-soft must use typed grapheme fallback, not Soft morphology heuristics');
+    }
     const report={
       schema_version:1,benchmark:'Seoul Corpus phonemic IPA word-level diagnostic',
       source:'OpenSLR SLR113 phoneme tier aligned to pWord.ortho.',
@@ -135,6 +142,7 @@ function main(){
         'Non-speech markers, unmapped labels, and phone intervals crossing word boundaries are excluded and counted in the inventory report.',
         'The reference is phonemic. It does not encode narrow allophonic voicing, release detail, speaker-specific variation, or all contextual place changes.',
         'Strict, Soft, and Super-soft use separate runtime profiles; scored-only Exact/CER and coverage-adjusted Exact must be read together.',
+        'Super-soft is the global grapheme-only candidate mode: 100% output availability is its contract; typed fallback share and source-resolved accuracy are reported separately.',
         'The CC BY-NC 2.0 corpus and IPA pair file are downloaded/generated only in temporary CI storage and are not committed or uploaded.'
       ]
     };
