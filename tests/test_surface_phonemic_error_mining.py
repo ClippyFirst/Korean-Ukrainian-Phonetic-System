@@ -4,6 +4,7 @@ from scripts.phonemic_eval_common import (
     evaluate_surface_phonemic_rows,
     mine_error_clusters,
     phoneme_tokens,
+    run_rule_ablation,
 )
 
 
@@ -62,3 +63,16 @@ def test_error_mining_groups_rule_and_phoneme_disagreements_with_controls():
     assert mining["error_count"] >= 1
     assert mining["clusters"]
     assert "contrast_pairs" in mining
+
+
+def test_rule_ablation_reports_nasalization_contribution_and_regression():
+    rows = [_row("nasal", "국민", "kuŋ.min")]
+    report = run_rule_ablation(rows)
+
+    baseline = report["baseline"]
+    nasal = next(item for item in report["single_rule_removals"] if item["label"] == "R005")
+    assert baseline["surface_phonemic_exact"] == 1.0
+    assert nasal["surface_phonemic_exact"] == 0.0
+    assert nasal["exact_delta"] == -1.0
+    assert nasal["regressions"] == 1
+    assert report["holdout_used"] is False
