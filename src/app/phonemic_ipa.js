@@ -27,7 +27,8 @@ const CODA_COMPONENTS = {
   'ㄿ':['ㄹ','ㅍ'],'ㅀ':['ㄹ','ㅎ'],'ㅄ':['ㅂ','ㅅ']
 };
 const LEXICAL_LENGTH = {
-  '유사성': { syllableIndex: 0, sourceRef: 'NIKL-BASIC-DICTIONARY-70710' }
+  '유사성': { syllableIndex: 0, sourceRef: 'NIKL-BASIC-DICTIONARY-70710' },
+  '미닫이': { syllableIndex: 0, sourceRef: 'NIKL-ONLINE-QNA-313717' }
 };
 
 const RULE_ID_BY_NAME = {
@@ -121,7 +122,7 @@ function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer,
     id:`s${index}:nucleus`,symbol,
     phonemeId:`ko.vowel.${unit.vowel}`,features,
     sourceJamo:unit.sourceVowel,sourceSpan:span,syllableIndex:index,
-    role:'nucleus',provenance:long?'nikl-basic-dictionary-phonemic-length-v1':'hangul-structural-jamo-map-v1',
+    role:'nucleus',provenance:long?'nikl-normative-phonemic-length-v1':'hangul-structural-jamo-map-v1',
     alternatives:candidates.length>1?candidates:[]
   }));
   const coda=layer==='underlying'?CODA_COMPONENTS[unit.sourceCoda]|| (unit.sourceCoda?[unit.sourceCoda]:[]):(
