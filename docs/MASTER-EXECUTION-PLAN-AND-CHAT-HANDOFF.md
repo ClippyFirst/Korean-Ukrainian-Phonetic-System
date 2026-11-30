@@ -3762,6 +3762,7 @@ The next source-of-truth step is to wait for the latest branch-head CI, inspect 
 4. Aligned Python reference-quality generation with Browser: base candidate limit 24, optional-site cap 6, fixed `a/ʌ/e/ø` marks versus optional `o/ɛ` marks, and the same all-occurrences [ɘː] candidate ordering. Python now avoids the previous unbounded cross-product over every vowel site and preserves component provenance when composing quality and optional-length candidates.
 5. Added Browser and Python regressions for the 11 exact candidates, source IDs, unselected status, output-set inclusion, fixed-vowel-quality grouping, and runtime/audit inventory parity. Source-register row counting remains data-driven.
 6. Updated the optional-length audit, README and acceptance gates. The v27 benchmark remains the last verified score; no v29 score is claimed yet.
+7. Added targeted Python Narrow and source-audit regressions to the paired benchmark workflow (`pytest` on `test_narrow_lexical_length.py` and `test_sigmorphon_wikipron_optional_length.py`) before scoring; the full Python suite remains a separate required gate.
 
 ### Task ledger
 
