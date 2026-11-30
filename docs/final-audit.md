@@ -657,3 +657,11 @@ Latest restored runtime commit 1fd773a653266b763931f0130b6caeb4e4556713; restore
 - This is a verification-strengthening change, not a claim that source-resolved accuracy improved. Candidate availability and target mapping coverage are the Super-soft contract; scored-only Exact/CER remain separate diagnostics.
 - Test commit 312363bc1755b041c5e243fdccaef93275b061c7. Benchmark contract commits cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55.
 - Full Tests run 46466154005: all jobs queued. Verify run 46466154422: Python and Browser jobs queued; NIKL metadata-only job skipped by policy. Seoul v1 benchmark run 46466323841: archive inspection queued. No pass or current-head benchmark score is claimed.
+
+
+### Latest source and provisional-target controls (2026-11-30)
+
+- Registered S029 as normative_online_qna with the verified canonical NIKL URL for Q&A 327454 (answer dated 2026-02-19), which explicitly states adverb/particle 같이 is [가치] under Rule 17. This grounds the exact 같이>이 license; no general ㄷ/ㅌ-before-ㅣ rule was added.
+- Super-soft provisional-target test now covers all four provisional IPA overrides: KUA-IPA-015 kʰjʌ→к'хьо, KUA-IPA-025 ɰi→ий, KUA-IPA-026 ø→ве, and KUA-IPA-027 y→ві. Each remains candidate-only with provisional target status.
+- Latest provisional-target test commit: 3f531cb74500d1679810bdd5ebefc8a793c0bc6b. Latest source URL correction: 1510fd176781b8aac6d6350edc56456cbdf1dc42.
+- Current Verify run 46467298945 (head 1510fd1) and full Tests run 46467209857 (head b418c08, includes the new provisional tests) are queued. Seoul benchmark run 46466323841 is queued. No pass/current-head score is claimed.
