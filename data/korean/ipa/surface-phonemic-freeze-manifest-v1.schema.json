@@ -16,26 +16,120 @@
     "component_sha256"
   ],
   "properties": {
-    "frozen": {"const": true},
-    "freeze_record_id": {"type": "string", "minLength": 1},
-    "frozen_at": {"type": "string", "format": "date-time"},
-    "convention_review_id": {"type": "string", "minLength": 1},
-    "source_licensing_review_id": {"type": "string", "minLength": 1},
-    "profile_id": {"const": "korean-surface-phonemic-ipa-v1"},
-    "evaluation_split": {"enum": ["test", "holdout"]},
+    "frozen": {
+      "const": true
+    },
+    "freeze_record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "frozen_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "convention_review_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_licensing_review_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_id": {
+      "const": "korean-surface-phonemic-ipa-v1"
+    },
+    "evaluation_split": {
+      "enum": [
+        "test",
+        "holdout"
+      ]
+    },
     "component_sha256": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rules", "phonemic_ir", "phonemic_morphology", "morphology_rule_licenses", "surface_phonemic", "browser_phonemic", "profile", "dataset_split"],
+      "required": [
+        "rules",
+        "phonemic_ir",
+        "phonemic_morphology",
+        "morphology_rule_licenses",
+        "surface_phonemic",
+        "pipeline",
+        "phonology",
+        "ipa",
+        "hangul",
+        "browser_phonemic",
+        "browser_rules",
+        "browser_shared",
+        "profile",
+        "evaluator",
+        "holdout_scorer",
+        "dataset_split"
+      ],
       "properties": {
-        "rules": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
-        "phonemic_ir": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
-        "phonemic_morphology": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
-        "morphology_rule_licenses": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
-        "surface_phonemic": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
-        "browser_phonemic": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
-        "profile": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
-        "dataset_split": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+        "rules": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "phonemic_ir": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "phonemic_morphology": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "morphology_rule_licenses": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "surface_phonemic": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "pipeline": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "phonology": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "ipa": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "hangul": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "browser_phonemic": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "browser_rules": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "browser_shared": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "profile": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "evaluator": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "holdout_scorer": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "dataset_split": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
       }
     }
   }
