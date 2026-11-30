@@ -157,11 +157,13 @@ export function phonemicizeBrowser(text){
   const underlying=renderSegments(underlyingSegments,wordBoundaries);
   const surface=status==='resolved'?renderSegments(surfaceSegments,wordBoundaries):null;
   return {
-    input:text,profile_id:SURFACE_PHONEMIC_PROFILE_ID,status,
+    input:text,profile_id:SURFACE_PHONEMIC_PROFILE_ID,
+    underlying_profile_id:'korean-underlying-phonemic-grapheme-v1',status,
     underlying_phonemic:underlying,surface_phonemic:surface,
     underlying_segments:underlyingSegments,surface_segments:surfaceSegments,
     morphology:{status:'not_provided',morphemes:[],hypotheses:[]},
     rules:ruleTrace,unresolved_reasons:ruleTrace.filter(x=>x.status==='unresolved-no-approved-license'),
-    word_boundaries:wordBoundaries,alternatives:[]
+    word_boundaries:wordBoundaries,
+    alternatives:surfaceSegments.filter(item=>item.alternatives.length>0)
   };
 }
