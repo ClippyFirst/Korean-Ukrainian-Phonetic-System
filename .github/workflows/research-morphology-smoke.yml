@@ -45,7 +45,7 @@ jobs:
       - name: Install project and selected optional analyzer
         run: python -m pip install -e ".[${{ matrix.extra }},dev]"
       - name: Run adapter contract tests
-        run: python -m pytest -q tests/test_research_morphology.py
+        run: python -m pytest -q tests/test_research_morphology.py tests/test_phonemic_morphology.py tests/test_surface_phonemic_pipeline.py
       - name: Run real analyzer against diagnostic corpus
         run: |
           python scripts/benchmark_research_morphology.py data/korean/morphology-review-corpus.txt \
