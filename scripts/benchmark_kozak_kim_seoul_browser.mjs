@@ -192,6 +192,13 @@ function main() {
     if (availability[2] !== totalOccurrences) {
       throw new Error('Super-soft candidate output availability must be 100%; got ' + availability[2] + '/' + totalOccurrences);
     }
+    const superSoft=results[2].summary;
+    if(superSoft.ipa_profile!=='browser-super-soft-grapheme-ipa-v1'||superSoft.ipa_profile_version!==1){
+      throw new Error('Super-soft must retain the global grapheme-only IPA profile v1');
+    }
+    if(superSoft.typed_fallback_occurrences===0||superSoft.heuristic_occurrences!==0){
+      throw new Error('Super-soft must use typed grapheme fallback, not Soft morphology heuristics');
+    }
     const report = {
       schema_version: 1,
       benchmark: 'Seoul Corpus word-level Hangul pronunciation diagnostic',
@@ -216,6 +223,7 @@ function main() {
         'Each distinct source/reference pair is evaluated once and weighted by its corpus occurrence count.',
         'Heuristic, partial, unresolved, typed fallback, and engine-error outputs are excluded from source-resolved Exact/CER.',
         'Strict, Soft, and Super-soft remain separate runtime policies; their IPA profile IDs differ and this benchmark scores Hangul surface spelling, not IPA.',
+        'Super-soft is the global grapheme-only candidate mode: 100% output availability is its contract; typed fallback share and source-resolved accuracy are reported separately.',
         'The Seoul Corpus is licensed CC BY-NC 2.0. The corpus and pair file are downloaded/generated only in the CI runner and are not committed or uploaded.',
         'This corpus is an external diagnostic, not independently adjudicated normative gold; it must not be used to tune the rules and then be reported as a sealed holdout.'
       ]
