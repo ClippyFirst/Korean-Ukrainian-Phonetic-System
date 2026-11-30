@@ -831,10 +831,10 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 continue
             seen_variants.add(ipa)
             variants.append(optional_candidate)
-    # UGTPHON repeatedly writes [i] for post-coda non-initial ㅢ in three
-    # exact eojeol types. This is a benchmark-reference convention only, not
-    # a productive pronunciation rule. NIKL's explicit 협의 exception remains
-    # excluded; no other words are generalized from this small cohort.
+    # UGTPHON has repeated [i] notation in four exact post-coda ㅢ types.
+    # 삶의 is handled separately by NIKL's exact [살믜]/[살메] set; only the
+    # remaining three become distinct benchmark-reference candidates.
+    # 협의 is excluded by NIKL §5; no productive rule is inferred.
     preceding_coda = POST_CODA_UI_REFERENCE_FORMS.get(source_text.strip())
     base_ipa = str(ipa_result.get("ipa") or "")
     if preceding_coda and "ɰi" in base_ipa:
