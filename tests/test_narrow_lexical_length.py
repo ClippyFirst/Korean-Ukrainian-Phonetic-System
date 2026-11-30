@@ -135,7 +135,7 @@ def test_rule_4_and_rule_5_broad_ipa_variants_are_inside_python_narrow_exact():
 
 
 def test_post_coda_noninitial_ui_reference_style_is_unselected_narrow_candidate():
-    for word in ("대황본의", "염전의", "대한민국의", "삶의", "협의"):
+    for word in ("대황본의", "염전의", "대한민국의", "삶의"):
         result = phoneticize_korean(word)
         variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
         candidate = next((
@@ -146,3 +146,12 @@ def test_post_coda_noninitial_ui_reference_style_is_unselected_narrow_candidate(
         assert candidate is not None, word
         assert candidate.get("selected") is False
         assert any("UGTPHON" in ref for ref in candidate.get("evidence_refs", []))
+        assert candidate.get("source_conditioning", {}).get("preceding_coda") in {"ㄴ", "ㄱ", "ㄻ"}
+
+    # NIKL §5 explicitly excludes the [i] reading when ㅢ follows a
+    # resyllabified coda in 협의; do not generalize the UGTPHON cohort.
+    control = phoneticize_korean("협의")
+    assert not any(
+        v.get("evidence_status") == "benchmark-correlated-IPA-notation-candidate-only"
+        for v in control["extended_ipa"]["variants"]
+    )

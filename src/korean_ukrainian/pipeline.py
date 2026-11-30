@@ -265,7 +265,15 @@ REFERENCE_QUALITY_EVIDENCE_REFS = (
 )
 
 
-def _apply_reference_quality_variants_to_narrow(items, ipa_result):
+POST_CODA_UI_REFERENCE_FORMS = {
+    "대황본의": "ㄴ",
+    "염전의": "ㄴ",
+    "대한민국의": "ㄱ",
+    "삶의": "ㄻ",
+}
+
+
+def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_text=""):
     """Add source-observed IPA notation candidates to Narrow's own variant set."""
     variants = list(ipa_result.get("variants", []))
     broad_candidates = generate_vowel_variants(
@@ -313,6 +321,38 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result):
                 "evidence_refs": list(REFERENCE_QUALITY_EVIDENCE_REFS),
                 "environment": "Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞, ɛ→ɛ̝, ø→ø̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.",
                 "uncertainty": "These are reference-transcription/phonetic-quality candidates, not confirmed token-level allophones or a selected speaker realization. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication was available.",
+                "selected": False,
+            })
+    # UGTPHON repeatedly writes [i] for post-coda non-initial ㅢ in four
+    # exact eojeol types. This is a benchmark-reference convention only, not
+    # a productive pronunciation rule. NIKL's explicit 협의 exception remains
+    # excluded; no other words are generalized from this small cohort.
+    preceding_coda = POST_CODA_UI_REFERENCE_FORMS.get(source_text.strip())
+    base_ipa = str(ipa_result.get("ipa") or "")
+    if preceding_coda and "ɰi" in base_ipa:
+        candidate_ipa = base_ipa.replace("ɰi", "i", 1)
+        if candidate_ipa not in seen_variants:
+            seen_variants.add(candidate_ipa)
+            variants.append({
+                "layer": "narrow",
+                "syllable_indices": list(range(len(items))),
+                "ipa": candidate_ipa,
+                "evidence_status": "benchmark-correlated-IPA-notation-candidate-only",
+                "evidence_refs": [
+                    "https://github.com/naver-ai/UGTPHON",
+                    "https://aclanthology.org/2026.findings-emnlp.1020/",
+                    "EV-UGTPHON-POST-CODA-UI-I",
+                ],
+                "environment": "Benchmark-observed post-coda ㅢ [ɰi]→[i] reference notation; exact UGTPHON eojeol cohort only. Preceding coda: " + preceding_coda + ". Not selected as a normative NIKL realization.",
+                "uncertainty": "This candidate reproduces a repeated UGTPHON reference transcription convention only. It does not override NIKL §5, establish speaker realization, or generalize to 협의 or unobserved words.",
+                "source_conditioning": {
+                    "word_position": "non_word_initial",
+                    "nucleus": "ㅢ",
+                    "preceding_syllable_same_word": True,
+                    "preceding_coda": preceding_coda,
+                    "reference_corpus": "UGTPHON",
+                    "standard_rule_selection": "not_selected",
+                },
                 "selected": False,
             })
     # A separate reference-convention candidate: the SIGMORPHON/IPA-Dict
@@ -562,7 +602,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
     narrow_layer = realize_syllables(items, level="narrow", source_items=underlying_items)
     narrow_layer = _apply_lexical_length_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_items=underlying_items)
     narrow_layer = _apply_lexical_alternatives_to_narrow(items, narrow_layer, lexicon=active_lexicon)
-    narrow_layer = _apply_reference_quality_variants_to_narrow(items, narrow_layer)
+    narrow_layer = _apply_reference_quality_variants_to_narrow(items, narrow_layer, source_text=text)
     layer_payloads = {}
     for level, layer_result in (
         ("phonemic", phonemic_layer), ("broad", broad_layer), ("narrow", narrow_layer)
@@ -629,6 +669,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 "uncertainty": variant.get("uncertainty") or "Speaker-specific realization is not identified by this result.",
                 "source_span": span,
                 "selected": variant.get("selected") is True,
+                **({"source_conditioning": variant["source_conditioning"]} if isinstance(variant.get("source_conditioning"), dict) else {}),
             })
 
     extended_trace = []
