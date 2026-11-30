@@ -180,7 +180,7 @@ export function phonemicizeBrowser(text){
     for(const rule of ruleSets[unit.sourceIndex]||[]){
       ruleTrace.push({rule_id:RULE_ID_BY_NAME[rule]||rule,source_rule:rule,syllable_index:i,changed:true,status:'applied'});
     }
-    if(source.coda && (FINAL_REPRESENTATIVE[source.coda]||source.coda)!==source.coda){
+    if(unit.coda && (FINAL_REPRESENTATIVE[unit.coda]||unit.coda)!==unit.coda){
       ruleTrace.push({rule_id:'R001',source_rule:'final-coda-neutralization',syllable_index:i,changed:true,status:'applied'});
     }
   }
