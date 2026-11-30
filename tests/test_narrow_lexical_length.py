@@ -73,7 +73,7 @@ def test_word_initial_h_before_wa_has_optional_phi_candidate():
 
 def test_wikipron_optional_length_is_not_promoted_without_an_exact_lexical_source():
     unadjudicated = [
-        "건축학", "경마", "권총", "널빤지", "명령", "명명", "범어", "변화하다",
+        "건축학", "경마", "널빤지", "명령", "명명", "범어", "변화하다",
         "별자리", "서사시", "서식지", "섣달", "성감", "성체", "성탄절", "어학",
         "연골", "염세관", "영원하다", "전어", "정석", "처녀성", "천식",
     ]
@@ -94,6 +94,7 @@ def test_new_nikl_long_readings_are_exact_lexical_entries_in_python_narrow():
         "대한민국": ("대한민국", None),
         "항로": ("항노", None),
         "전략": ("절략", "ɘː"),
+        "권총": ("권총", "ɘː"),
     }
     for word, (surface, reference_mark) in expected.items():
         result = phoneticize_korean(word)
