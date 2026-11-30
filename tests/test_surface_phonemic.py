@@ -77,7 +77,7 @@ def test_palatalization_does_not_cross_an_eojeol_boundary():
 def test_nikl_rule_17_palatalization_examples_are_resolved(word, expected):
     analysis = surface_phonemicize(word)
 
-    assert analysis.status == "resolved"
+    assert analysis.status == "resolved", {"unresolved_reasons": analysis.unresolved_reasons, "rule_trace": analysis.rule_trace}
     assert render_surface_phonemic_ipa(analysis) == expected
     assert any(
         trace["rule_id"] == "R007" and trace["changed"]
