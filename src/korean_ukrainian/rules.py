@@ -300,7 +300,13 @@ _NIKL_R015_WORD_LICENSES = {
 }
 
 _NIKL_R007_FORMAL_I_LICENSES = {
-    "많을거같이": "같>이",  # NIKL §17; exact form only.
+    # Standard Pronunciation Rule 17 explicitly lists these exact examples.
+    # Each license is scoped to the attested eojeol and source morpheme pair.
+    "굳이": "굳>이",
+    "밭이": "밭>이",
+    "땀받이": "받>이",
+    "벼훑이": "훑>이",
+    "많을거같이": "같>이",
     "개같이못하고": "같>이",  # NIKL Q&A 327454 confirms 같이 [가치]; exact pair only.
 }
 
