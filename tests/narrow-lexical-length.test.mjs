@@ -108,6 +108,25 @@ test('NIKL exact lexical length entries are present in Browser Narrow and not ge
  }
 });
 
+
+test('WikiPron optional ɘ(ː) notation enters Browser Narrow Exact only as an unselected reference candidate',()=>{
+ const words=['건축학','경마','널빤지','명령','명명','범어','변화하다','별자리','서사시','서식지','섣달','성감','성체','성탄절','어학','연골','염세관','영원하다','전어','정석','처녀성','천식'];
+ for(const word of words){
+  const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});
+  const narrow=buildExtendedIpaResult(word,broad).layers.narrow;
+  assert.ok(!narrow.ipa.includes('ː'),word);
+  const candidate=narrow.variants.find(v=>
+   v.ipa.includes('ɘː') &&
+   v.evidence_status==='reference-transcription-convention-candidate-only' &&
+   (v.component_source_conditioning||[]).some(c=>c?.exact_lexeme===word)
+  );
+  assert.ok(candidate,word);
+  assert.equal(candidate.selected,false);
+  assert.ok(candidate.evidence_refs.includes('EV-WIKIPRON-OPTIONAL-LENGTH-39'));
+  assert.ok(narrow.output_set.includes(candidate.ipa));
+ }
+});
+
 test('coda-lateral profiles compose across distinct place conditions without discarding them',()=>{
  const compact=ipa=>ipa.replaceAll('.','').replaceAll('͡','');
  const target='tʰʌ̹ɭba̠ɭma̠ɭt͈o̞ŋɡa̠ɾi';
