@@ -70,3 +70,26 @@ def test_surface_phonemic_exact_preserves_phonemic_distinctions():
 
     assert report["exact_matches"] == 0
     assert report["surface_phonemic_exact"] == 0.0
+
+
+def test_gold_row_schema_requires_source_license_split_and_convention_provenance():
+    import json
+    from pathlib import Path
+
+    schema_path = (
+        Path(__file__).parents[1]
+        / "data" / "korean" / "ipa"
+        / "surface-phonemic-gold-row-v1.schema.json"
+    )
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    required = set(schema["required"])
+
+    assert {
+        "id", "input", "reference", "reference_profile_id",
+        "reference_level", "split", "source_id", "source_url",
+        "source_license", "reference_convention_id",
+        "adjudication_status", "annotator_id",
+    }.issubset(required)
+    assert schema["properties"]["reference_profile_id"]["const"] == "korean-surface-phonemic-ipa-v1"
+    assert schema["properties"]["reference_level"]["const"] == "phonemic"
+    assert schema["properties"]["split"]["enum"] == ["train", "dev", "test", "holdout"]
