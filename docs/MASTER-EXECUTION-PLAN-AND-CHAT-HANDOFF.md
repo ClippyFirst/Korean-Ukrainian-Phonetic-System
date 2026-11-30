@@ -1633,3 +1633,14 @@ Unresolved:
 - Charsiu rule-review queue [46449289324](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46449289324) was **SKIPPED**; multi-engine Korean IPA diagnostic benchmark [46449288567](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46449288567) was **CANCELLED**. Neither is reported as passing.
 - Software acceptance for the current scope is verified. Corpus-level Surface Phonemic Exact/PER/CER and research certification remain blocked by the absence of a legally admitted, independently adjudicated, layer-matched word-level phonemic gold corpus and frozen holdout. No numeric accuracy claim is added.
 - PR #522 remains draft/open on the dedicated feature branch; `main` is unchanged. No merge or release performed.
+
+
+## Continuation — NIKL §17 palatalization exact-form repair (2026-11-30)
+
+- Added strict, exact eojeol/pair licenses for four normative §17 examples omitted from the prior R007 inventory: 굳이, 밭이, 땀받이, 벼훑이. Python and browser inventories are kept in sync. No general productive palatalization inference was enabled.
+- Added positive output tests for all four forms, a word-boundary negative control, an unlicensed R007 control, a shared Python/browser fixture update, and corrected stale synthetic unresolved-case tests. The exact phonemic renderings are ku.tɕi, pa.tɕʰi, t͈am.pa.tɕi, and pjʌ.huɾ.tɕʰi respectively.
+- Test-first red was observed on commit 3a3120ab1494f6caf5f4ebc63bbef09aa831ea49: the new four-form tests failed because all four were unresolved. First implementation CI at 2401cee8ad9803b38ea2998aee6a36aca8926a33 exposed stale tests and expected strings; those were corrected on the later branch head.
+- Code/test head before this documentation-only continuation: 035acc633aec0df5f145ac776e5cf8ac266ed39b. Exact-head Verify 46455438445 and full Tests 46455449451 were queued at last inspection; do not count them as passes. NIKL metadata-only inventory and Charsiu inference are skipped by workflow policy.
+- Latest documentation commit: b6b9841bd34f86ea0ba6e17eb48a672bf94140f3. No runtime code changed in this documentation commit.
+- No surface-phonemic gold corpus or frozen holdout was created; no corpus-level Exact/PER/CER uplift is claimed. Release readiness remains blocked by the independently curated, legally admissible, layer-matched gold/holdout dependency.
+- PR #522 remains draft/open; main remains unchanged. No merge, release, or deployment.
