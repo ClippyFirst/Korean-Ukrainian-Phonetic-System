@@ -3624,7 +3624,7 @@ The branch remains a research feature branch / PR, not release-ready. Do not pro
 
 ### Verification actually performed / blockers
 
-- GitHub file and commit inspection completed; shared lexical table now has **740** records and the source register **372** rows.
+- GitHub file and commit inspection completed; shared lexical table now has **740** records and the source register **373** rows.
 - JavaScript syntax parsing in the tool runtime passed for src/app/extended_ipa.js, tests/narrow-lexical-length.test.mjs, and tests/extended-ipa-profile.test.mjs after stripping module-only import syntax for parsing. This is not a substitute for Node test execution.
 - A local git clone attempt was blocked by the environment's DNS/network failure: Could not resolve host: github.com. No local Python or browser test suite is claimed as run.
 - The latest GitHub Actions runs listed above had not started jobs at the checkpoint. Acceptance requires completed paired Exact/CER, Python regression, browser regression/build, data/source-register validation and no unexplained output-set cardinality increase.
@@ -3646,8 +3646,8 @@ The branch remains a research feature branch / PR, not release-ready. Do not pro
 ### What was already implemented and preserved
 
 - Browser `src/app/extended_ipa.js` and Python `src/korean_ukrainian/pipeline.py` both contain the exact 39-word `SIGMORPHON_OPTIONAL_LENGTH_WORDS` set and create an unselected first-syllable [ɘː] reference-serialization candidate for exact source lexemes.
-- Static comparison found **39/39 identical lexemes** across Browser, Python pipeline and `scripts/audit_sigmorphon_wikipron_optional_length.py`.
-- The low-level `src/korean_ukrainian/ipa.py` remains unchanged on this branch; exact lexical/source-conditioned alternatives stay in the pipeline layer.
+- Static comparison found **39/39 identical lexemes** across Browser, Python pipeline and the source audit; the 11-entry optional-first-syllable inventory is shared by Python runtime and audit script, with equality enforced by a regression test.
+- The 39/11 optional-length candidate generators remain in the higher-level Narrow pipeline, not low-level `realize_syllables()`. Subsequent v29 follow-up changes in `ipa.py` are limited to profile metadata v29 and the exact NIKL `삶의` exclusion from generic [i] notation; optional-length generation is not duplicated in the low-level adapter.
 - The v29 feature base already has the source/evidence record `EV-WIKIPRON-OPTIONAL-LENGTH-39`. No new pronunciation facts or dictionary overrides were invented.
 
 ### Actual implementation gap fixed in PR #521
@@ -3703,7 +3703,7 @@ A separate historical Browser artifact, [run 46386867063](https://github.com/Cli
 ### Verification actually performed
 
 - Inspected default branch, relevant commits, feature branch, PRs, source/evidence files, tests, workflow triggers, Python pipeline, Browser implementation and the historical benchmark artifact.
-- Verified 39/39 source-set equality statically.
+- Verified 39/39 source-set equality statically; the 11-entry Python/audit inventory parity is now test-enforced (exact-head CI pending).
 - Downloaded and inspected historical benchmark artifact 15360618153; the figures above are from that artifact only.
 - No local `pytest`, `node --test`, wheel build or current-head benchmark was executed in this environment.
 - Latest exact-head GitHub Actions state at checkpoint: System Verify queued; Narrow Exact/CER pending without jobs. No CI pass is claimed.
