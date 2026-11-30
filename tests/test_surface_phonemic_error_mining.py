@@ -223,3 +223,27 @@ def test_error_mining_groups_errors_by_phoneme_position_source_and_morphology_co
     assert cluster["morphology_status"] == "not_provided"
     assert cluster["count"] == 1
     assert mining["contrast_pairs"][0]["feature_dimensions"]
+
+
+def test_error_mining_accepts_external_morphology_hypotheses_as_context_only():
+    rows = [_row("fortition-error", "국밥", "kuk.pap")]
+    parse = lambda analyzer: {
+        "text": "국밥",
+        "analyzer": analyzer,
+        "morphemes": [
+            {"form": "국", "tag": "NNG", "start": 0, "end": 1, "surface": "국"},
+            {"form": "밥", "tag": "NNG", "start": 1, "end": 2, "surface": "밥"},
+        ],
+    }
+    evaluated = evaluate_surface_phonemic_rows(
+        rows,
+        analyzer_results_by_row_id={
+            "fortition-error": [parse("kiwi"), parse("mecab-ko")]
+        },
+    )
+    context = evaluated["rows"][0]["phoneme_error_contexts"][0]
+
+    assert context["morphology_status"] == "consensus_diagnostic_only"
+    assert context["morpheme_type"] == "root"
+    assert context["morpheme_tag"] == "NNG"
+    assert evaluated["rows"][0]["morphology_approved_licenses"] == []
