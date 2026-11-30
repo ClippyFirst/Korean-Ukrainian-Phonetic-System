@@ -1,0 +1,165 @@
+/**
+ * Browser adapter for the separately versioned Surface Phonemic IPA layer.
+ *
+ * Rule application is delegated to the existing browser NIKL contextual rule
+ * engine. This module owns only the phonemic inventory/typed serialization;
+ * it does not use the browser's allophonic IPA renderer.
+ */
+import { decompose, FINAL_REPRESENTATIVE, COMPLEX } from './engine_shared.js';
+import { applyContextualRules } from './engine_rules_ctx.js';
+
+export const SURFACE_PHONEMIC_PROFILE_ID = 'korean-surface-phonemic-ipa-v1';
+
+const CONSONANT_IPA = {
+  'ㄱ':'k','ㄲ':'k͈','ㄴ':'n','ㄷ':'t','ㄸ':'t͈','ㄹ':'ɾ','ㅁ':'m',
+  'ㅂ':'p','ㅃ':'p͈','ㅅ':'s','ㅆ':'s͈','ㅇ':'ŋ','ㅈ':'tɕ','ㅉ':'tɕ͈',
+  'ㅊ':'tɕʰ','ㅋ':'kʰ','ㅌ':'tʰ','ㅍ':'pʰ','ㅎ':'h'
+};
+const VOWEL_IPA = {
+  'ㅏ':['a'],'ㅐ':['ɛ'],'ㅑ':['ja'],'ㅒ':['jɛ'],'ㅓ':['ʌ'],'ㅔ':['e'],
+  'ㅕ':['jʌ'],'ㅖ':['je'],'ㅗ':['o'],'ㅘ':['wa'],'ㅙ':['wɛ'],'ㅚ':['ø','we'],
+  'ㅛ':['jo'],'ㅜ':['u'],'ㅝ':['wʌ'],'ㅞ':['we'],'ㅟ':['y','wi'],'ㅠ':['ju'],
+  'ㅡ':['ɯ'],'ㅢ':['ɰi','ɯi'],'ㅣ':['i']
+};
+const CODA_COMPONENTS = {
+  'ㄳ':['ㄱ','ㅅ'],'ㄵ':['ㄴ','ㅈ'],'ㄶ':['ㄴ','ㅎ'],'ㄺ':['ㄹ','ㄱ'],
+  'ㄻ':['ㄹ','ㅁ'],'ㄼ':['ㄹ','ㅂ'],'ㄽ':['ㄹ','ㅅ'],'ㄾ':['ㄹ','ㅌ'],
+  'ㄿ':['ㄹ','ㅍ'],'ㅀ':['ㄹ','ㅎ'],'ㅄ':['ㅂ','ㅅ']
+};
+const LEXICAL_LENGTH = {
+  '유사성': { syllableIndex: 0, sourceRef: 'NIKL-BASIC-DICTIONARY-70710' }
+};
+const UNRESOLVED_FLAGS = [
+  '__palatalizationUnlicensed','__hDeletionUnlicensed',
+  '__saisiotInsertionUnlicensed','__crossWordLiaisonUnlicensed',
+  '__complexLiaisonUnlicensed','__complexHAspirationUnlicensed',
+  '__substantiveLiaisonUnlicensed','__rieulGiyeokUnlicensed'
+];
+
+function segment({id,symbol,phonemeId,sourceJamo,sourceSpan,syllableIndex,role,provenance,features={},alternatives=[]}){
+  return {
+    segment_id:id, symbol, phoneme_id:phonemeId, features,
+    source_jamo:sourceJamo, source_span:sourceSpan,
+    syllable_index:syllableIndex, role, provenance, alternatives
+  };
+}
+function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer){
+  const span=[sourceIndex,sourceIndex+1], out=[];
+  if(unit.onset!=='ㅇ'){
+    const moved=Boolean(unit.__liaison)&&unit.onset!==sourceOnset;
+    out.push(segment({
+      id:`s${index}:onset`,symbol:CONSONANT_IPA[unit.onset],
+      phonemeId:`ko.consonant.${unit.onset}`,
+      sourceJamo:moved?originalCoda:sourceOnset,
+      sourceSpan:moved&&index>0?[sourceIndex-1,sourceIndex]:span,
+      syllableIndex:index,role:'onset',
+      provenance:moved?'ordered-nikl-rule-transducer-v1':'hangul-structural-jamo-map-v1'
+    }));
+  }
+  const candidates=VOWEL_IPA[unit.vowel]||[];
+  const long=LEXICAL_LENGTH[unit.wordForm]?.syllableIndex===index;
+  const vowel=candidates.length===1?candidates[0]:null;
+  const symbol=vowel===null?null:(long?vowel+'ː':vowel);
+  const features={segment_class:'vowel',syllable_role:'nucleus'};
+  if(long){
+    features.length='long';
+    features.length_source=LEXICAL_LENGTH[unit.wordForm].sourceRef;
+  }
+  out.push(segment({
+    id:`s${index}:nucleus`,symbol,
+    phonemeId:`ko.vowel.${unit.vowel}`,features,
+    sourceJamo:unit.sourceVowel,sourceSpan:span,syllableIndex:index,
+    role:'nucleus',provenance:long?'nikl-basic-dictionary-phonemic-length-v1':'hangul-structural-jamo-map-v1',
+    alternatives:candidates.length>1?candidates:[]
+  }));
+  const coda=layer==='underlying'?CODA_COMPONENTS[unit.sourceCoda]|| (unit.sourceCoda?[unit.sourceCoda]:[]):(
+    unit.coda?[FINAL_REPRESENTATIVE[unit.coda]||unit.coda]:[]
+  );
+  coda.forEach((jamo,part)=>{
+    out.push(segment({
+      id:`s${index}:coda:${part}`,symbol:CONSONANT_IPA[jamo],
+      phonemeId:`ko.consonant.${jamo}`,
+      features:{segment_class:'consonant',syllable_role:'coda'},
+      sourceJamo:unit.sourceCoda||jamo,sourceSpan:span,syllableIndex:index,
+      role:'coda',provenance:layer==='underlying'?'hangul-structural-jamo-map-v1':'ordered-nikl-rule-transducer-v1'
+    }));
+  });
+  return out;
+}
+function renderSegments(segments,wordBoundaries){
+  if(segments.some(item=>item.symbol===null))return null;
+  const grouped=new Map();
+  for(const item of segments){
+    if(!grouped.has(item.syllable_index))grouped.set(item.syllable_index,[]);
+    grouped.get(item.syllable_index).push(item.symbol);
+  }
+  const indices=[...grouped.keys()].sort((a,b)=>a-b);
+  return indices.map((index,position)=>{
+    const separator=position===0?'':(wordBoundaries.includes(index)?' ':' .');
+    return separator.trim()==='.'?'.':separator+grouped.get(index).join('');
+  }).join('');
+}
+
+export function phonemicizeBrowser(text){
+  if(typeof text!=='string')throw new TypeError('Korean input must be a string');
+  if(!/[가-힣]/u.test(text))throw new TypeError('input must contain at least one precomposed Hangul syllable');
+  const chars=[...text];
+  const units=chars.map((char,index)=>{
+    const d=decompose(char);
+    if(d)return {type:'hangul',...d,sourceOnset:d.onset,sourceVowel:d.vowel,sourceCoda:d.coda,sourceIndex:index};
+    if(/\s/u.test(char))return {type:'literal',char};
+    throw new TypeError(`unsupported non-Hangul character at index ${index}: ${char}`);
+  });
+  const hangul=units.filter(unit=>unit.type==='hangul');
+  const wordBoundaries=[];
+  let syllableIndex=0;
+  for(let i=0;i<units.length;i++){
+    const unit=units[i];
+    if(unit.type!=='hangul')continue;
+    unit.syllableIndex=syllableIndex++;
+    let end=i+1;
+    while(end<units.length&&units[end].type==='hangul')end++;
+    unit.wordForm=units.slice(i,end).map(x=>x.char).join('');
+    if(end<units.length)wordBoundaries.push(unit.syllableIndex+1);
+  }
+  const underlyingUnits=units.map(unit=>({...unit}));
+  const ruleSets=applyContextualRules(units,text,{morphologyMode:'strict'});
+  const original=underlyingUnits.filter(unit=>unit.type==='hangul');
+  const current=units.filter(unit=>unit.type==='hangul');
+  const underlyingSegments=[];
+  const surfaceSegments=[];
+  const ruleTrace=[];
+  let unresolved=false;
+  let ambiguous=false;
+  for(let i=0;i<current.length;i++){
+    const unit=current[i], source=original[i];
+    if(UNRESOLVED_FLAGS.some(flag=>unit[flag])){
+      unresolved=true;
+      UNRESOLVED_FLAGS.forEach(flag=>{if(unit[flag])ruleTrace.push({rule_id:flag,syllable_index:i,status:'unresolved-no-approved-license'});});
+    }
+    const base=syllableSegments({
+      ...source,wordForm:unit.wordForm,sourceVowel:source.vowel,sourceCoda:source.coda,
+      coda:source.coda,onset:source.onset,vowel:source.vowel
+    },i,source.sourceIndex,source.coda,source.onset,'underlying');
+    const surface=syllableSegments({
+      ...unit,wordForm:unit.wordForm,sourceVowel:source.vowel,sourceCoda:source.coda
+    },i,source.sourceIndex,source.coda,source.onset,'surface');
+    underlyingSegments.push(...base);
+    surfaceSegments.push(...surface);
+    if(surface.some(item=>item.symbol===null))ambiguous=true;
+    for(const rule of ruleSets[i]||[]){
+      ruleTrace.push({rule_id:rule,syllable_index:i,changed:true,status:'applied'});
+    }
+  }
+  const status=unresolved?'unresolved':ambiguous?'ambiguous':'resolved';
+  const underlying=renderSegments(underlyingSegments,wordBoundaries);
+  const surface=status==='resolved'?renderSegments(surfaceSegments,wordBoundaries):null;
+  return {
+    input:text,profile_id:SURFACE_PHONEMIC_PROFILE_ID,status,
+    underlying_phonemic:underlying,surface_phonemic:surface,
+    underlying_segments:underlyingSegments,surface_segments:surfaceSegments,
+    morphology:{status:'not_provided',morphemes:[],hypotheses:[]},
+    rules:ruleTrace,unresolved_reasons:ruleTrace.filter(x=>x.status==='unresolved-no-approved-license'),
+    word_boundaries:wordBoundaries,alternatives:[]
+  };
+}
