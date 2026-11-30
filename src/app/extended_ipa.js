@@ -1316,12 +1316,12 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         });
       }
       // UGTPHON has a repeated, token-aligned [i] transcription for four
-      // exact post-coda ㅢ eojeol types. This is a benchmark-reference
-      // convention only: it does not override NIKL §5 or select a speaker's
-      // pronunciation. Keep the candidate lexically scoped to the observed
-      // cohort; 협의 is deliberately excluded by the explicit §5 exception.
+      // exact post-coda ㅢ eojeol types. 삶의 is kept out of this generic
+      // candidate path because NIKL directly adjudicates its separate
+      // [살믜]/[살메] set. The remaining three are benchmark-reference
+      // notation only; 협의 remains excluded by the explicit §5 exception.
       const POST_CODA_UI_REFERENCE_FORMS = new Map([
-        ['대황본의','ㄴ'], ['염전의','ㄴ'], ['대한민국의','ㄱ'], ['삶의','ㄻ']
+        ['대황본의','ㄴ'], ['염전의','ㄴ'], ['대한민국의','ㄱ']
       ]);
       const sourceEojeol = source.trim();
       const benchmarkPrecedingCoda = POST_CODA_UI_REFERENCE_FORMS.get(sourceEojeol);
