@@ -10,6 +10,7 @@
     "freeze_record_id",
     "frozen_at",
     "convention_review_id",
+    "source_licensing_review_id",
     "profile_id",
     "evaluation_split",
     "component_sha256"
@@ -19,6 +20,7 @@
     "freeze_record_id": {"type": "string", "minLength": 1},
     "frozen_at": {"type": "string", "format": "date-time"},
     "convention_review_id": {"type": "string", "minLength": 1},
+    "source_licensing_review_id": {"type": "string", "minLength": 1},
     "profile_id": {"const": "korean-surface-phonemic-ipa-v1"},
     "evaluation_split": {"enum": ["test", "holdout"]},
     "component_sha256": {
