@@ -68,3 +68,62 @@ def test_python_typed_segments_match_shared_provenance_fixture():
         result = phonemicize_korean(case["input"])
         assert result["underlying_segments"] == case["underlying_segments"], case["id"]
         assert result["surface_segments"] == case["surface_segments"], case["id"]
+
+
+def _morphology_parse(analyzer, parts):
+    return {
+        "text": "남고",
+        "analyzer": analyzer,
+        "morphemes": [
+            {
+                "form": form, "tag": tag, "start": start, "end": end,
+                "surface": form, "confidence": 0.99,
+            }
+            for form, tag, start, end in parts
+        ],
+    }
+
+
+def test_public_api_preserves_single_analyzer_hypothesis_but_does_not_license_it():
+    result = phonemicize_korean(
+        "남고",
+        analyzer_results=[
+            _morphology_parse("kiwi", [("남", "VV", 0, 1), ("고", "EC", 1, 2)])
+        ],
+    )
+
+    assert result["morphology"]["status"] == "single_analyzer_unconfirmed"
+    assert len(result["morphology"]["hypotheses"]) == 1
+    assert result["morphology"]["hypotheses"][0]["analyzer"] == "kiwi"
+    assert result["morphology"]["approved_licenses"] == []
+    assert result["status"] == "unresolved"
+
+
+def test_public_api_keeps_analyzer_consensus_diagnostic_only():
+    parts = [("남", "VV", 0, 1), ("고", "EC", 1, 2)]
+    result = phonemicize_korean(
+        "남고",
+        analyzer_results=[
+            _morphology_parse("kiwi", parts),
+            _morphology_parse("mecab-ko", parts),
+        ],
+    )
+
+    assert result["morphology"]["status"] == "consensus_diagnostic_only"
+    assert result["morphology"]["candidate_licenses"]
+    assert result["morphology"]["approved_licenses"] == []
+    assert result["status"] == "unresolved"
+
+
+def test_public_api_preserves_conflicting_morphology_hypotheses():
+    result = phonemicize_korean(
+        "남고",
+        analyzer_results=[
+            _morphology_parse("kiwi", [("남", "VV", 0, 1), ("고", "EC", 1, 2)]),
+            _morphology_parse("mecab-ko", [("남고", "NNG", 0, 2)]),
+        ],
+    )
+
+    assert result["morphology"]["status"] == "conflicting"
+    assert [item["analyzer"] for item in result["morphology"]["hypotheses"]] == ["kiwi", "mecab-ko"]
+    assert result["morphology"]["approved_licenses"] == []
