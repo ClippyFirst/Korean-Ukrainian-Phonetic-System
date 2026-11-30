@@ -11,6 +11,9 @@ on:
       - "src/app/extended_ipa.js"
       - "src/app/engine*.js"
       - "src/korean_ukrainian/pipeline.py"
+      - "src/korean_ukrainian/ipa.py"
+      - "tests/test_narrow_ipa.py"
+      - "tests/extended-ipa-profile.test.mjs"
       - "data/korean/lexical_pronunciations.csv"
       - "tests/narrow-lexical-length.test.mjs"
       - "tests/test_narrow_lexical_length.py"
@@ -26,6 +29,9 @@ on:
       - "src/app/extended_ipa.js"
       - "src/app/engine*.js"
       - "src/korean_ukrainian/pipeline.py"
+      - "src/korean_ukrainian/ipa.py"
+      - "tests/test_narrow_ipa.py"
+      - "tests/extended-ipa-profile.test.mjs"
       - "data/korean/lexical_pronunciations.csv"
       - "tests/narrow-lexical-length.test.mjs"
       - "tests/test_narrow_lexical_length.py"
@@ -59,6 +65,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install targeted Python test runner
+        run: python -m pip install pytest
 
       - name: Fetch and validate pinned UGTPHON Korean test split
         env:
@@ -121,7 +129,9 @@ jobs:
             --output "$RUNNER_TEMP/wikipron-README.md"
           grep -qi "parentheses" "$RUNNER_TEMP/wikipron-README.md"
           grep -qi -- "no-skip-parens" "$RUNNER_TEMP/wikipron-README.md"
-          python -m unittest discover -s tests -p "test_sigmorphon_wikipron_optional_length.py" -v
+          PYTHONPATH=src python -m pytest -q \
+            tests/test_narrow_lexical_length.py \
+            tests/test_sigmorphon_wikipron_optional_length.py
           python scripts/audit_sigmorphon_wikipron_optional_length.py \
             --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.tsv" \
             --wikipron "$RUNNER_TEMP/wikipron-kor-hang-narrow.tsv" \

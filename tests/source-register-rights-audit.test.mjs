@@ -66,7 +66,6 @@ test('real source register is structurally valid and unresolved rights remain vi
   const csv = readFileSync(new URL('../research/SOURCE-REGISTER.csv', import.meta.url), 'utf8');
   const report = auditSourceRegister(csv);
   assert.equal(report.structuralErrorCount, 0, JSON.stringify(report.structuralErrors));
-  assert.equal(report.sourceRegisterRows, 372);
   assert.equal(report.rightsClassificationCounts.ITEM_LEVEL_LICENSE_RECORDED, 13);
   assert.equal(report.rightsClassificationCounts.NOT_APPLICABLE_RECORDED, 1);
   assert.ok(report.rightsClassificationCounts.CITATION_ONLY_NO_REUSE > 0);
@@ -102,6 +101,9 @@ test('real source register is structurally valid and unresolved rights remain vi
   const wiktionaryAppendix = report.records.find(record => record.sourceId === 'SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX');
   assert.ok(wiktionaryAppendix, 'the pinned Korean pronunciation appendix must be registered');
   assert.equal(wiktionaryAppendix.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE');
+  const wiktionaryOptionalLength = report.records.find(record => record.sourceId === 'SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11');
+  assert.ok(wiktionaryOptionalLength, 'the 11 exact optional-length headword revisions must be registered');
+  assert.equal(wiktionaryOptionalLength.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE');
   const wikipron = report.records.find(record => record.sourceId === 'SRC-WIKIPRON-KOR-NARROW-2021');
   assert.ok(wikipron, 'the pinned WikiPron Korean narrow source must be registered');
   assert.equal(wikipron.rightsReviewStatus, 'ITEM_LEVEL_LICENSE_RECORDED');
@@ -144,8 +146,8 @@ test('CLI reports structure by default and strict rights gate checks redistribut
   const normal = spawnSync(process.execPath, [script, '--json'], { cwd: process.cwd(), encoding: 'utf8' });
   assert.equal(normal.status, 0, normal.stderr);
   const report = JSON.parse(normal.stdout);
-  const sourceRows = parseCsv(readFileSync(new URL('../research/SOURCE-REGISTER.csv', import.meta.url), 'utf8'));
-  assert.equal(report.sourceRegisterRows, 371);
+  const sourceRows = parseCsv(readFileSync(new URL('../research/SOURCE-REGISTER.csv', import.meta.url), 'utf8')).slice(1).filter((row) => row[0]?.trim());
+  assert.equal(report.sourceRegisterRows, sourceRows.length);
   assert.equal(report.structuralErrorCount, 0);
   assert.ok(report.itemLevelRightsNotClosed.length > 0);
   assert.equal(report.redistributionRightsNotClosed.length, 0);

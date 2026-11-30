@@ -25,6 +25,33 @@ Verified run [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phone
 
 Older 90.5625% / 70.6413% set-membership and 72.2058% / 51.3026% single-form figures used a lossy normalizer that erased phonetic diacritics; they are not current Narrow Exact. The new scores are cross-layer agreement diagnostics, not normative accuracy, because these corpora are not independently adjudicated Narrow gold.
 
+## Narrow v29 verified — 2026-11-30
+
+Exact-head Narrow run [46521133604](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133604), artifact `15427611738`, verified on `d34db5ec4e5afe3f22de15ce5e81055eef972d0f`:
+
+| Dataset | Scored | Narrow Exact | Narrow CER |
+|---|---:|---:|---:|
+| UGTPHON | 2,702 | 2,648 (**98.0015%**) | **0.3037%** |
+| SIGMORPHON | 998 | 933 (**93.4870%**) | **0.7608%** |
+
+The score is set-valued cross-layer corpus agreement, not independent acoustic Narrow accuracy. Output-set scope remains `eojeol-local-evidence-group-composition-v2`; cardinality is UGTPHON median 4/p95 36/max 801 and SIGMORPHON median 4/p95 24/max 90. Reference-convention-only matches remain the largest provenance category.
+
+The 39 exact optional `ɘ(ː)` and 11 additional exact optional `[V(ː)]` headword candidates remain unselected, exact-lexeme-conditioned reference conventions. The paired audit confirms 183/183 SIGMORPHON–WikiPron length-bearing rows and 11/11 optional headword records. It does not establish obligatory contemporary Seoul length or speaker-specific realization. The other 133 rows still need page-level optionality review.
+
+System Verify [46521133350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133350) and paired Narrow Exact/CER [46521133604](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133604) both **PASS** on the exact head. Python regression/data integrity, Browser regression/build and clean wheel installation pass. External UGTPHON, native-vs-g2pk, morphology consensus, research morphology smoke and optional g2pK diagnostics also pass. Multi-engine diagnostic [46521133227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133227) remains pending; independent speaker-matched Narrow gold remains blocked.
+
+| Acceptance item | Status | Evidence / remaining gate |
+|---|---|---|
+| 39 + 11 exact-word optional-length candidate inventory | **DONE_VERIFIED** for registered scope | Exact revisions, source audit and Python/Browser candidate tests pass |
+| Python/Browser reference-quality and provenance parity | **DONE_VERIFIED** | System Verify 46521133350; Python, Browser and wheel jobs pass |
+| Narrow Exact/CER v29 score | **DONE_VERIFIED** | Run 46521133604; artifact inspected for Exact, CER, errors, provenance and cardinality |
+| Remaining 22 lexical-length cases | **BLOCKED / evidence-limited** | No independent exact lexical evidence |
+| Other 133 WikiPron length-bearing rows | **TODO / evidence-limited** | Page/revision-level optionality review required |
+| Independent speaker-matched Narrow gold | **BLOCKED** | Requires rights-cleared matched audio and independent IPA adjudication |
+| Full multi-engine diagnostic | **PENDING** | Run 46521133227 |
+
+The repository remains a research prototype, not release-ready or research-certified.
+
 ---
 
 ## Final follow-up — 2026-11-27 — explicit rule-sequence semantics

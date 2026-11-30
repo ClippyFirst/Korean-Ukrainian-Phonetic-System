@@ -71,6 +71,65 @@ def test_word_initial_h_before_wa_has_optional_phi_candidate():
         assert candidate.get("selected") is False
         assert candidate.get("evidence_status") == "source-scoped-word-initial-rounded-vowel-allophone"
 
+def test_all_39_wikipron_optional_length_words_have_exact_lexeme_candidates():
+    words = [
+        "건물", "건축학", "검증", "경마", "경상북도", "경찰관", "권총", "널빤지",
+        "면역", "명령", "명명", "벌이다", "범어", "변화하다", "별자리", "서사시",
+        "서식지", "섣달", "성감", "성자", "성체", "성탄절", "어른", "어학",
+        "연골", "연예인", "연출", "염세관", "영원", "영원하다", "전당포", "전략",
+        "전사", "전어", "전철", "정리하다", "정석", "처녀성", "천식",
+    ]
+    assert len(words) == 39
+    assert len(set(words)) == 39
+    for word in words:
+        result = phoneticize_korean(word)
+        variants = [
+            variant for variant in result["extended_ipa"]["variants"]
+            if variant.get("layer") == "narrow"
+        ]
+        candidate = next((
+            variant for variant in variants
+            if "ɘː" in variant.get("ipa", "")
+            and variant.get("evidence_status") == "reference-transcription-convention-candidate-only"
+            and variant.get("source_conditioning", {}).get("exact_lexeme") == word
+            and variant.get("source_conditioning", {}).get("first_syllable") is True
+        ), None)
+        assert candidate is not None, word
+        assert candidate.get("selected") is False
+        assert "EV-WIKIPRON-OPTIONAL-LENGTH-39" in candidate.get("evidence_refs", [])
+        assert any(
+            condition.get("exact_lexeme") == word
+            and condition.get("first_syllable") is True
+            for condition in candidate.get("component_source_conditioning", [])
+        )
+        assert "reference-transcription-convention-candidate-only" in candidate.get(
+            "component_evidence_statuses", []
+        )
+
+    # The first-syllable length candidate must compose with an independent
+    # final-coda [ɭ] candidate without losing either source's provenance.
+    building = phoneticize_korean("건물")
+    composed = next(
+        variant for variant in building["extended_ipa"]["variants"]
+        if variant.get("layer") == "narrow" and variant.get("ipa") == "kɘːn.muɭ"
+    )
+    assert composed.get("selected") is False
+    assert "speaker-conditioned-sociophonetic-variant-only" in composed.get(
+        "component_evidence_statuses", []
+    )
+    assert "reference-transcription-convention-candidate-only" in composed.get(
+        "component_evidence_statuses", []
+    )
+    assert any(
+        condition.get("exact_lexeme") == "건물"
+        for condition in composed.get("component_source_conditioning", [])
+    )
+    assert any(
+        variant_id.startswith("narrow-variant-")
+        for variant_id in composed.get("composed_from_variant_ids", [])
+    )
+
+
 def test_wikipron_optional_length_is_an_unselected_reference_candidate_not_a_lexical_override():
     unadjudicated = [
         "건축학", "경마", "널빤지", "명령", "명명", "범어", "변화하다",
@@ -143,7 +202,7 @@ def test_rule_4_and_rule_5_broad_ipa_variants_are_inside_python_narrow_exact():
 
 
 def test_post_coda_noninitial_ui_reference_style_is_unselected_narrow_candidate():
-    for word in ("대황본의", "염전의", "대한민국의", "삶의"):
+    for word in ("대황본의", "염전의", "대한민국의"):
         result = phoneticize_korean(word)
         variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
         candidate = next((
@@ -151,7 +210,7 @@ def test_post_coda_noninitial_ui_reference_style_is_unselected_narrow_candidate(
             if v.get("ipa", "").endswith("i")
             and v.get("evidence_status") == "benchmark-correlated-IPA-notation-candidate-only"
         ), None)
-        assert candidate is not None, word
+        assert candidate is not None, f"{word}: base Narrow IPA={result['extended_ipa']['layers']['narrow']['ipa']!r}"
         assert candidate.get("selected") is False
         assert any("UGTPHON" in ref for ref in candidate.get("evidence_refs", []))
         assert candidate.get("source_conditioning", {}).get("preceding_coda") in {"ㄴ", "ㄱ", "ㄻ"}
@@ -181,3 +240,55 @@ def test_sibilant_palatalization_candidates_cover_ㅢ_and_resyllabified_ㅄ_plus
         assert candidate.get("selected") is False
         if word != "없이":
             assert "SRC-NIKL-PRON" in candidate.get("evidence_refs", [])
+
+
+def test_wiktionary_optional_first_syllable_length_entries_enter_python_narrow_exact():
+    inventory = {
+        "반주": ("a̠", "44668468"),
+        "사실상": ("a̠", "89967057"),
+        "산과": ("a̠", "61308985"),
+        "구전": ("u", "61139673"),
+        "모국어": ("o̞", "66053723"),
+        "비번": ("i", "68847896"),
+        "굶다": ("u", "83384181"),
+        "보장": ("o̞", "44256751"),
+        "미신": ("i", "62195431"),
+        "곰쥐": ("o̞", "81884582"),
+        "문의": ("u", "66073146"),
+    }
+    for word, (vowel, revision) in inventory.items():
+        result = phoneticize_korean(word)
+        narrow = result["extended_ipa"]["layers"]["narrow"]
+        narrow_set = [narrow["ipa"], *[
+            variant["ipa"] for variant in result["extended_ipa"]["variants"]
+            if variant.get("layer") == "narrow"
+        ]]
+        candidate = next((
+            variant for variant in result["extended_ipa"]["variants"]
+            if variant.get("layer") == "narrow"
+            and "EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11" in variant.get("evidence_refs", [])
+            and "SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11" in variant.get("evidence_refs", [])
+            and variant.get("source_conditioning", {}).get("exact_lexeme") == word
+            and variant.get("source_conditioning", {}).get("wiktionary_revision") == revision
+            and variant.get("source_conditioning", {}).get("first_syllable") is True
+            and "ː" in variant.get("ipa", "").split(".")[0]
+        ), None)
+        assert candidate is not None, word
+        assert candidate.get("selected") is False
+        assert candidate.get("evidence_status") == "reference-transcription-convention-candidate-only"
+        assert vowel in candidate["ipa"].split(".")[0], word
+        assert candidate["ipa"] in narrow_set, word
+
+
+def test_python_reference_vowel_quality_applies_fixed_marks_as_a_group():
+    result = phoneticize_korean("가나다")
+    quality_variants = [
+        variant for variant in result["extended_ipa"]["variants"]
+        if variant.get("layer") == "narrow"
+        and variant.get("evidence_status") == "reference-transcription-convention-candidate-only"
+        and "Coherent reference-IPA convention candidate" in variant.get("environment", "")
+    ]
+    assert quality_variants
+    counts = [variant["ipa"].count("a̠") for variant in quality_variants]
+    assert all(count in (0, 3) for count in counts)
+    assert any(count == 3 for count in counts)

@@ -1,3 +1,66 @@
+## Benchmark acceptance correction — strict single-output reference parity (2026-12-01)
+
+The binding project requirement is exact equality between the engine's one deterministic primary Narrow output and one designated canonical reference. Secondary variants and multi-reference sets must never rescue the headline score; gold-informed oracle matching is forbidden. Headline CER likewise uses only the primary output. Candidate-set recall/precision/cardinality and minimum-over-candidates CER are diagnostic-only. Where a corpus has multiple annotations, establish an independently adjudicated canonical reference or report each named reference comparison separately. Until this is implemented and verified, the historical v29 98.0015% UGTPHON / 93.4870% SIGMORPHON figures remain set-valued oracle-agreement diagnostics, not Narrow accuracy or release evidence. See the binding requirement in `docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md`.
+
+## Current continuation — 2026-11-30 — Narrow v29 exact-head verified
+
+**Starting working head:** `79e3f7992e495db6d37edadec3149df0bb55c082`  
+**Last exact-head verified code/docs head:** `d34db5ec4e5afe3f22de15ce5e81055eef972d0f`  
+**Branch / PR:** `fix/narrow-v29-python-optional-length-parity-2026-11-30`; [PR #521](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/521), Draft/Open, stacked on PR #518.  
+**Base:** `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead` @ `17d8f710acb1fda82117ad65389f4010dfe6a3c2`. PR #518 remains Draft/Open; PR #520 remains open/unmerged and untouched. No merge, rebase, force-push, release or deployment.
+
+### Verified v29 Narrow Exact / CER
+
+Exact-head Narrow run [46521133604](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133604), artifact `15427611738`, tested head `d34db5ec4e5afe3f22de15ce5e81055eef972d0f`, completed successfully:
+
+| Dataset | Scored | Narrow Exact | Narrow CER |
+|---|---:|---:|---:|
+| UGTPHON | 2,702 | 2,648 (**98.0015%**) | **0.3037%** |
+| SIGMORPHON | 998 | 933 (**93.4870%**) | **0.7608%** |
+
+Compared with v28 (UGTPHON 2,643/2,702, CER 0.3214%; SIGMORPHON 899/998, CER 1.3757%), v29 adds 5 and 34 exact matches respectively and reduces CER in both datasets. This is the whole v29 candidate/composition-set result; do not attribute all uplift to the 11 new optional-length entries.
+
+Output-set scope: `eojeol-local-evidence-group-composition-v2`. Cardinality: UGTPHON median 4, p95 36, max 801 (15 tokens over 100; one over 500); SIGMORPHON median 4, p95 24, max 90 (none over 100). Exact-match provenance: UGTPHON 165 primary / 585 source-backed phonetic / 1,891 reference-convention-only / 7 research-hypothesis-only; SIGMORPHON 54 / 278 / 598 / 3. Reference-convention-only matches remain the majority. These are set-valued cross-layer corpus-agreement diagnostics, not independently adjudicated speaker-specific Narrow accuracy. Preserve diacritics; do not publish a separate alternative-coverage score.
+
+### Implementation and evidence completed
+
+- 39 exact-word optional first-syllable `ɘ(ː)` candidates and 11 additional optional first-syllable `[V(ː)]` candidates remain unselected, exact-lexeme-conditioned reference-convention candidates; primary IPA is unchanged and no productive/obligatory Seoul length rule is inferred.
+- Added 11 immutable Wiktionary revisions in `SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11` / `EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11` and source row `S082`. Register use is citation/metadata only; no Wiktionary IPA or page text is copied.
+- Paired audit confirms 183/183 length-bearing SIGMORPHON rows match pinned WikiPron and 11/11 exact optional first-syllable entries across `a̠`, `u`, `o̞`, `i`. This proves source lineage/notation only for the audited words; 133 other rows still lack page-level optionality review.
+- Python/Browser v29 generation is aligned: 24 base candidates, at most 6 optional per-occurrence sites, fixed versus optional vowel-quality marks and bounded deterministic composition. Exact lexical alternatives pass through the Narrow IPA adapter; length is placed after a glide-bearing nucleus's vowel.
+- Python/source-audit inventory parity, lexical provenance composition, source-register rights and Browser regressions are covered by passing tests. Shared CSV remains authoritative; PR #520's NIKL lexical data is retained without duplicate per-runtime hard-coded maps.
+
+### Exact-head verification
+
+- System Verify [46521133350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133350): **PASS** — Python regression/data integrity, Browser regression/build and clean wheel installation.
+- Narrow Exact/CER [46521133604](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133604): **PASS** — paired UGTPHON/SIGMORPHON report and source-audit artifact inspected.
+- External UGTPHON [46521133336](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133336): **PASS**.
+- Native Korean vs g2pk [46521133182](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133182): **PASS**.
+- Morphology consensus [46521133545](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133545): **PASS**.
+- Research morphology smoke [46521133480](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133480): **PASS**.
+- Optional g2pK [46521133404](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133404): **PASS**.
+- Exhaustive test-case register extraction [46521133550](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133550): **IN PROGRESS** at this record.
+- Multi-engine diagnostic [46521133227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133227): **PENDING** at this record.
+- Charsiu [46521133430](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133430): **SKIPPED by workflow policy**; no model inference or derived rule is claimed. Official NIKL inventory is **SKIPPED by metadata-only policy**, not passed.
+
+### Task ledger
+
+| Work item | Status | Evidence / remaining acceptance |
+|---|---|---|
+| v29 paired Narrow Exact/CER and output-set diagnostics | **DONE_VERIFIED** | Run 46521133604; artifact 15427611738 inspected |
+| 183 SIGMORPHON length rows ↔ pinned WikiPron | **DONE_VERIFIED** for source lineage | 183/183 in the paired audit artifact |
+| 39 optional `ɘ(ː)` + 11 optional `[V(ː)]` exact headwords | **DONE_VERIFIED** for registered scope | Source audit and Python/Browser candidate tests pass |
+| Python/Browser v29 generation, composition and wheel parity | **DONE_VERIFIED** | System Verify 46521133350 |
+| Remaining 22 exact lexical-length cases | **BLOCKED / evidence-limited** | Need exact independent dictionary evidence or speaker/audio evidence |
+| Other 133 length-bearing WikiPron rows | **TODO / evidence-limited** | Page/revision-level optionality review; no inference from WikiPron lineage |
+| Independent speaker-/dialect-/style-matched Narrow gold | **BLOCKED** | No licensed matched audio or independent expert adjudication |
+| Full multi-engine diagnostic | **PENDING** | Await run 46521133227 and inspect its artifact |
+
+**Disposition:** v29 software and paired benchmark increment are verified. The repository remains a research prototype, not release-ready or independently research-certified. The 801-form UGTPHON outlier and reference-convention-heavy match provenance remain review caveats.
+
+
+---
+
 ## Current continuation — 2026-11-29 — benchmark-derived Narrow v28
 
 **Implementation checkpoint:** `55013535e63b8ce0ea3e096ef23f91a8eebc8560`  
@@ -1210,7 +1273,7 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 **DONE_VERIFIED**
 - The paired benchmark above completed and produced artifact `15354698856`.
 - Direct comparison of the pinned SIGMORPHON test split and pinned WikiPron Korean narrow TSV found exact sequence matches for all 183 length-marked rows.
-- The 39 `ɘː` rows have separate item-level Wiktionary optional `ɘ(ː)` review; the other 144 are not asserted optional.
+- The 39 `ɘː` rows have separate item-level Wiktionary optional `ɘ(ː)` review; the other 133 are not asserted optional.
 - UGTPHON contains a repeated post-coda, non-initial ㅢ reference pattern. The evidence record separates 15 [i] benchmark-style cases from the one [e] NIKL-supported case.
 
 **PARTIAL — awaiting current-head CI**
@@ -1223,7 +1286,18 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 **TODO / BLOCKED**
 - Re-run paired UGTPHON/SIGMORPHON Narrow Exact and CER on the latest branch head; acceptance: both benchmark jobs green, artifact available, no regressions in primary IPA, and the new candidate memberships visible in the report.
 - Complete Python/browser parity and full regression suites; acceptance: all relevant CI jobs green and no schema/generated-artifact drift.
-- Review the remaining 144 SIGMORPHON length entries against exact Wiktionary page revisions before adding optional-length candidates; acceptance: item-level optionality evidence and attribution, not merely exact WikiPron lineage.
+- Review the remaining 133 SIGMORPHON length entries against exact Wiktionary page revisions before adding optional-length candidates; acceptance: item-level optionality evidence and attribution, not merely exact WikiPron lineage.
 - Obtain speaker-matched audio or specialist adjudication for the residual allophone/reference-style cases; until then, keep hypotheses and reference conventions unselected.
 
 **Readiness:** still a research prototype. The prior completed benchmark is strong set-valued coverage, but the newest engine changes are not yet benchmark-verified and source-style candidates must not be represented as independently validated pronunciation rules.
+
+## Narrow v29 exact-head verification — 2026-11-30
+
+- **DONE_VERIFIED:** PR #521 code head 22b6413271e18c6ad28e08673639e0fd770c910f; System Verify [46521622162](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622162) passed Python regression/data integrity, Browser regression/build and clean wheel installation. NIKL metadata-only inventory was skipped by policy.
+- **DONE_VERIFIED:** paired Narrow Exact/CER [46521622454](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622454), artifact 15426389314: UGTPHON 2,648/2,702 (98.0015%), CER 0.3037%; SIGMORPHON 933/998 (93.4870%), CER 0.7608%; zero engine errors. The audit verified 183/183 length-bearing SIGMORPHON↔WikiPron rows and 11/11 exact optional first-syllable Wiktionary headwords.
+- Against v28, exact matches increase by 5 UGTPHON and 34 SIGMORPHON; CER improves by 0.0177 and 0.6149 percentage points. Eleven newly audited optional first-syllable entries account for 11 SIGMORPHON matches. Do not describe these gains as acoustic accuracy.
+- Provenance of exact matches: UGTPHON 165 primary, 585 source-backed phonetic, 1,891 reference-convention-only, 7 research-hypothesis-only; SIGMORPHON 54, 278, 598, 3 respectively. Reference-convention-only matches dominate both totals.
+- Output-set cardinality remains median 4 / p95 36 / max 801 for UGTPHON (15 tokens >100), median 4 / p95 24 / max 90 for SIGMORPHON. The maximum 801 predates v29 and is not a new regression; long-token composition remains a TODO requiring evidence-group diagnosis before any deterministic cap/pruning change.
+- **PARTIAL:** multi-engine parity run [46521621828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521621828) is pending without jobs/artifact.
+- **BLOCKED:** independently adjudicated speaker-/dialect-/style-matched Narrow IPA gold/audio is unavailable. The other 133 length-bearing rows lack page-level optionality review; 22 of the 39 ɘ(ː) cases remain unpromoted without independent lexical evidence.
+- **Disposition:** software-verified research prototype; not release-ready or independently research-certified.

@@ -620,12 +620,33 @@ test('browser Narrow exposes source-scoped ㅚ [we] and composed [βwe] candidat
 });
 
 
-test('Narrow preserves dictionary-attested length but does not infer length from ㅓ spelling alone', () => {
+test('Narrow exposes optional Wiktionary [ɘ(ː)] only for the exact audited 39-word subset', () => {
   const lexical = extended('건물');
   assert.equal(lexical.layers.narrow.ipa.includes('ː'), true);
+  const optional = lexical.variants.find(item => item.layer === 'narrow' && item.ipa === 'kɘːn.mul');
+  assert.ok(optional);
+  assert.equal(optional.selected, false);
+  assert.equal(optional.evidence_status, 'reference-transcription-convention-candidate-only');
+  assert.ok(optional.component_source_conditioning.some(condition =>
+    condition.exact_lexeme === '건물'
+    && condition.first_syllable === true
+    && condition.notation === 'optional-ɘ(ː)'
+  ));
+  assert.ok(optional.evidence_refs.includes('EV-WIKIPRON-OPTIONAL-LENGTH-39'));
+
+  const composed = lexical.variants.find(item => item.layer === 'narrow' && item.ipa === 'kɘːn.muɭ');
+  assert.ok(composed);
+  assert.equal(composed.selected, false);
+  assert.ok(composed.component_evidence_statuses.includes('speaker-conditioned-sociophonetic-variant-only'));
+  assert.ok(composed.component_evidence_statuses.includes('reference-transcription-convention-candidate-only'));
+  assert.ok(composed.component_source_conditioning.some(condition => condition.exact_lexeme === '건물'));
+  assert.ok(composed.composed_from_variant_ids.length > 0);
+
   const unlisted = extended('거거');
   assert.equal(unlisted.layers.narrow.ipa.includes('ː'), false);
   assert.equal(unlisted.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɘː')), false);
+  const extendedLexeme = extended('건물들');
+  assert.equal(extendedLexeme.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɘː')), false);
 });
 
 

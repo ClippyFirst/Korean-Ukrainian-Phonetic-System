@@ -4,9 +4,11 @@ from pathlib import Path
 
 from scripts.audit_sigmorphon_wikipron_optional_length import (
     EXPECTED_WORDS,
+    OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS,
     WIKIPRON_COMMIT,
     audit,
 )
+from korean_ukrainian.pipeline import SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS
 
 
 class WikiPronOptionalLengthAuditTests(unittest.TestCase):
@@ -24,6 +26,41 @@ class WikiPronOptionalLengthAuditTests(unittest.TestCase):
         self.assertEqual(len(EXPECTED_WORDS), 39)
         self.assertEqual(len(set(EXPECTED_WORDS)), 39)
         self.assertEqual(len(WIKIPRON_COMMIT), 40)
+
+    def test_additional_optional_first_syllable_length_inventory_has_11_pinned_headwords(self):
+        self.assertEqual(len(OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS), 11)
+        self.assertEqual(len(set(OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS)), 11)
+        self.assertTrue(all(
+            len(item["wiktionary_revision"]) == 8 and item["vowel"]
+            for item in OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.values()
+        ))
+
+    def test_runtime_and_source_audit_optional_length_inventories_match(self):
+        self.assertEqual(
+            SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS,
+            OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS,
+        )
+
+    def test_audit_checks_optional_first_syllable_length_against_both_pinned_sources(self):
+        sig, wiki = self._files(
+            "dummy\tkɘːn\n반주\tpa̠ːɲd͡ʑu\n",
+            "dummy\tkɘːn\n반주\tpa̠ːɲd͡ʑu\n",
+        )
+        report = audit(
+            sig,
+            wiki,
+            expected_words={"dummy"},
+            expected_sig_rows=None,
+            expected_length_rows=None,
+            expected_optional_first_syllable_length_words={
+                "반주": {"vowel": "a̠", "wiktionary_revision": "44668468"}
+            },
+        )
+        self.assertEqual(report["optional_first_syllable_length"]["count"], 1)
+        self.assertEqual(
+            report["optional_first_syllable_length"]["details"]["반주"]["wiktionary_revision"],
+            "44668468",
+        )
 
     def test_audit_requires_exact_wordset_and_source_phone_match(self):
         sig, wiki = self._files(

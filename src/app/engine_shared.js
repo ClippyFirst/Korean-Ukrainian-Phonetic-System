@@ -290,6 +290,7 @@ const NIKL_30_SAISIOT_PRONUNCIATION_FORMS=new Map([
 const NIKL_30_SAISIOT_INSERTION_FORMS=new Set(['베갯잇','도리깻열']);
 
 function parseCsv(text){
+  if(text.charCodeAt(0)===0xfeff)text=text.slice(1);
   const rows=[];let row=[],cell='',quoted=false;
   for(let i=0;i<text.length;i++){
     const c=text[i];

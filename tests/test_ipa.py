@@ -81,7 +81,7 @@ def test_broad_ipa_for_complex_coda_aspiration():
 
 
 def test_ipa_renderer_preserves_word_boundaries():
-    assert phoneticize_korean("현대 한국어")["ipa"]["ipa"] == "hjʌn.dɛ han.ɡu.ɡʌ"
+    assert phoneticize_korean("현대 한국어")["ipa"]["ipa"] == "hjʌn.dɛ haːn.ɡu.ɡʌ"
 
 
 def test_section4_generic_oe_and_wi_diphthong_variants():
@@ -224,12 +224,12 @@ def test_python_ipa_results_expose_a_versioned_profile_contract():
     expected = {
         "phonemic": ("clippyfirst-korean-phonemic-v1", "phonemic"),
         "broad": ("clippyfirst-korean-broad-v1", "broad"),
-        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v27", "narrow"),
+        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v29", "narrow"),
     }
     for level, (profile_id, profile_level) in expected.items():
         result = phoneticize_korean("씨", ipa_level=level)["ipa"]
         assert result["ipa_profile"] == profile_id
-        assert result["ipa_profile_version"] == (27 if level == "narrow" else 1)
+        assert result["ipa_profile_version"] == (29 if level == "narrow" else 1)
         assert result["ipa_profile_level"] == profile_level
         assert result["ipa_profile_status"] == (
             "partial-research-only" if level == "narrow"

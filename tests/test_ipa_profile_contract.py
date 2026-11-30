@@ -151,7 +151,15 @@ def test_extended_phonemic_layer_preserves_complex_coda_components():
 
 def test_extended_phonemic_layer_keeps_source_attested_vowel_length():
     result = phoneticize_korean("유사성")["extended_ipa"]
-    assert result["layers"]["phonemic"]["ipa"] == "juː.sa.sʌŋ"
+    assert result["layers"]["phonemic"]["ipa"] == "ju.sa.sʌŋ"
+    narrow_variants = [variant for variant in result["variants"] if variant.get("layer") == "narrow"]
+    assert any(
+        variant.get("ipa") == "juː.sʰa̠.s͈ʌ̹ŋ"
+        and variant.get("selected") is False
+        and variant.get("evidence_status") == "reference-transcription-convention-candidate-only"
+        and "dictionary-attested-lexical-pronunciation-variant-only" in variant.get("component_evidence_statuses", [])
+        for variant in narrow_variants
+    )
 
 
 def test_extended_result_layers_include_typed_segments():

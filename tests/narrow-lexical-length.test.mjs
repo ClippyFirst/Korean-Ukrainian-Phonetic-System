@@ -185,12 +185,19 @@ test('NIKL lexical long vowels are exact-word scoped in Browser Narrow',()=>{
 
 test('unadjudicated WikiPron optional-length entries do not create generic [ɘː] rules',()=>{
  for(const word of [
-  '건축학','경마','권총','널빤지','명령','명명','범어','변화하다','별자리','서사시',
+  '건축학','경마','널빤지','명령','명명','범어','변화하다','별자리','서사시',
   '서식지','섣달','성감','성체','성탄절','어학','연골','염세관','영원하다',
   '전어','정석','처녀성','천식'
  ]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
-  assert.ok(!ext.layers.narrow.output_set.some(ipa=>ipa.includes('ɘː')),word);
+  assert.ok(!ext.layers.narrow.ipa.includes('ː'),word);
+  const optional=ext.layers.narrow.variants.find(variant=>
+   variant.ipa.includes('ɘː')
+   && variant.evidence_status==='reference-transcription-convention-candidate-only'
+   && variant.component_source_conditioning?.some(condition=>condition.exact_lexeme===word)
+  );
+  assert.ok(optional,word);
+  assert.equal(optional.selected,false);
  }
 });
 
@@ -229,7 +236,7 @@ test('Narrow Exact includes rule-derived broad ㅢ variants instead of leaving t
 });
 
 test('post-coda non-initial ㅢ reference IPA is a distinct unselected Narrow candidate',()=>{
- for(const word of ['대황본의','염전의','대한민국의','삶의']){
+ for(const word of ['대황본의','염전의','대한민국의']){
   const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});
   const extended=buildExtendedIpaResult(word,broad);
   const candidate=extended.layers.narrow.variants.find(variant=>
@@ -241,6 +248,15 @@ test('post-coda non-initial ㅢ reference IPA is a distinct unselected Narrow ca
   assert.equal(candidate.selected,false,word);
   assert.ok(candidate.evidence_refs.some(ref=>ref.includes('UGTPHON')),word);
  }
+});
+
+test('exact NIKL 삶의 readings are not augmented by generic post-coda [i] notation',()=>{
+ const broad=engine.convert('삶의',{ipaProfile:'clippyfirst-korean-broad-v1'});
+ const extended=buildExtendedIpaResult('삶의',broad);
+ assert.equal(extended.layers.narrow.variants.some(variant=>
+  variant.evidence_status==='benchmark-correlated-IPA-notation-candidate-only' &&
+  variant.ipa.endsWith('i')
+ ),false);
 });
 
 test('post-coda ㅢ benchmark notation candidate does not override the explicit 협의 exception',()=>{
@@ -264,5 +280,26 @@ test('sibilant palatalization composes before ㅢ and resyllabified ㅄ+ㅣ',()=
   assert.ok(candidate,word);
   assert.equal(candidate.selected,false);
   if(word!=='없이') assert.ok(candidate.evidence_refs.includes('SRC-NIKL-PRON'),word);
+ }
+});
+
+
+test('11 exact Wiktionary optional first-syllable length entries enter Narrow Exact unselected',()=>{
+ const inventory=[["반주","a̠","44668468"],["사실상","a̠","89967057"],["산과","a̠","61308985"],["구전","u","61139673"],["모국어","o̞","66053723"],["비번","i","68847896"],["굶다","u","83384181"],["보장","o̞","44256751"],["미신","i","62195431"],["곰쥐","o̞","81884582"],["문의","u","66073146"]];
+ for(const [word,vowel,revision] of inventory){
+  const narrow=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'})).layers.narrow;
+  const candidate=narrow.variants.find(v=>
+   v.evidence_refs?.includes('EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11')
+   && v.evidence_refs?.includes('SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11')
+   && v.source_conditioning?.exact_lexeme===word
+   && v.source_conditioning?.wiktionary_revision===revision
+   && v.source_conditioning?.first_syllable===true
+   && v.ipa.split('.')[0].includes('ː')
+  );
+  assert.ok(candidate,word);
+  assert.equal(candidate.selected,false);
+  assert.equal(candidate.evidence_status,'reference-transcription-convention-candidate-only');
+  assert.ok(candidate.ipa.split('.')[0].includes(vowel),word);
+  assert.ok(narrow.output_set.includes(candidate.ipa),word);
  }
 });
