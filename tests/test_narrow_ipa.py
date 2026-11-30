@@ -597,7 +597,7 @@ def test_wiktionary_korean_narrow_allophones_are_contextual_and_unselected():
             assert ipa in candidates, (word, ipa)
             assert candidates[ipa]["selected"] is False
             assert any(
-                "Appendix:Korean_pronunciation" in ref or "ChungI-2007" in ref
+                ref in {"SRC-IPA-DICT-KO", "SRC-SIGMORPHON-2021-KO", "SRC-UGTPHON-EMNLP-2026"}
                 for ref in candidates[ipa]["evidence_refs"]
             )
 
