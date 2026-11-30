@@ -494,6 +494,12 @@ function narrowLexicalVariant(variant){
 
 const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ a:'a̠', 'ʌ':'ʌ̹', o:'o̞', e:'e̞', 'ɛ':'ɛ̝', 'ø':'ø̞' });
 const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24;
+const SIGMORPHON_OPTIONAL_LENGTH_WORDS = new Set([
+  '건물','건축학','검증','경마','경상북도','경찰관','권총','널빤지','면역','명령','명명',
+  '벌이다','범어','변화하다','별자리','서사시','서식지','섣달','성감','성자','성체',
+  '성탄절','어른','어학','연골','연예인','연출','염세관','영원','영원하다','전당포',
+  '전략','전사','전어','전철','정리하다','정석','처녀성','천식'
+]);
 const REFERENCE_QUALITY_MAX_OPTIONAL_SITES = 6;
 const REFERENCE_QUALITY_EVIDENCE_REFS = Object.freeze([
   'SRC-IPA-DICT-KO',
@@ -552,6 +558,55 @@ function buildReferenceQualityVariants(source, candidates) {
   const qualityEnvironment = 'Coherent reference-IPA convention candidate: a→a̠, ʌ→ʌ̹, e→e̞ and ø→ø̞ are applied together; /o/→[o̞] and /ɛ/→[ɛ̝] are optional per occurrence because the two benchmark references differ in their marking of these vowels. Lexically attested /ʌː/ also exposes an optional [ɘː] convention. These are transcription-style candidates, not selected token-level allophones.';
   const qualityUncertainty = 'Not a speaker-independent phonetic rule. The pattern is observed in UGTPHON and SIGMORPHON reference IPA, while IPA-Dict and SIGMORPHON share Wiktionary lineage. No speaker-matched audio or independent Narrow IPA adjudication is available; keep unselected.';
   const qualityBases = [...bases];
+  // The pinned SIGMORPHON/WikiPron source audit verifies optional Wiktionary
+  // [ɘ(ː)] notation for this exact 39-word list. Preserve it as an unselected
+  // reference-serialization candidate, never as mandatory lexical length.
+  if (SIGMORPHON_OPTIONAL_LENGTH_WORDS.has(String(source).trim())) {
+    for (const [candidateIndex, candidate] of bases.entries()) {
+      const chars = [...candidate.ipa];
+      const boundary = chars.findIndex(char => char === '.' || /\\s/u.test(char));
+      const firstSyllableEnd = boundary < 0 ? chars.length : boundary;
+      const index = chars.findIndex((char, i) => i < firstSyllableEnd && char === 'ʌ');
+      if (index < 0) continue;
+      let after = index + 1;
+      while (after < firstSyllableEnd && /\\p{M}/u.test(chars[after])) after += 1;
+      const alreadyLong = chars[after] === 'ː';
+      const ipa = [
+        ...chars.slice(0, index),
+        'ɘ',
+        ...(alreadyLong ? [] : ['ː']),
+        ...chars.slice(after)
+      ].join('');
+      if (seenVariants.has(ipa)) continue;
+      seenVariants.add(ipa);
+      const provenance = {
+        provenance: {
+          evidence_refs: [
+            'SRC-SIGMORPHON-2021-KO',
+            'SRC-WIKIPRON-KOR-NARROW-2021',
+            'SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX',
+            'EV-WIKIPRON-OPTIONAL-LENGTH-39'
+          ],
+          source_conditioning: {
+            exact_lexeme: String(source).trim(),
+            first_syllable: true,
+            notation: 'optional-ɘ(ː)',
+            reference_corpus: 'SIGMORPHON-2021/WikiPron-pinned-2021',
+            selection: 'unselected'
+          }
+        }
+      };
+      const optionalLengthCandidate = makeProvenance(
+        provenance,
+        'narrow-wikipron-optional-length-' + (candidateIndex + 1),
+        ipa,
+        'Exact 39-word SIGMORPHON/WikiPron subset; the corresponding Wiktionary headword marks first-syllable [ɘ(ː)] length as optional and the WikiPron scrape retains the parenthesized content.',
+        'Reference-serialization candidate only, not obligatory contemporary Seoul vowel length. SIGMORPHON and IPA-Dict share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication is available.'
+      );
+      variants.push(optionalLengthCandidate);
+      qualityBases.push({ ipa, provenance: optionalLengthCandidate });
+    }
+  }
   // Preserve a separately attested [ɘː] transcription candidate before applying
   // the other vowel marks, so forms such as [tɕɘː...a̠] remain composable.
   for (const [candidateIndex, candidate] of bases.entries()) {
