@@ -1053,7 +1053,14 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       const sourceEojeol = source.trim();
       const benchmarkPrecedingCoda = POST_CODA_UI_REFERENCE_FORMS.get(sourceEojeol);
       if (benchmarkPrecedingCoda) {
-        const uiOffset = [...derived.ipa].indexOf('ɰi');
+        const derivedPoints = [...derived.ipa];
+        let uiOffset = -1;
+        for (let pointIndex = 0; pointIndex < derivedPoints.length - 1; pointIndex += 1) {
+          if (derivedPoints[pointIndex] === 'ɰ' && derivedPoints[pointIndex + 1] === 'i') {
+            uiOffset = pointIndex;
+            break;
+          }
+        }
         if (uiOffset >= 0) {
           narrowVariantSites.push({
             ipaStart: ipaStart + uiOffset, sourceSpan: span, from: 'ɰi', to: 'i',
