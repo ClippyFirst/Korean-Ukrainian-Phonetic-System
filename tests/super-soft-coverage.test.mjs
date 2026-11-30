@@ -280,6 +280,9 @@ test('Super-soft preserves resolved contextual phonology and falls back only unr
   const result=graphemeEngine.convert(source,{morphologyMode:'super-soft'});
   assert.equal(strict.status,'unresolved','strict remains fail-closed for the ambiguous 값어 boundary');
   assert.equal(result.status,'super-soft-orthographic-fallback');
+  assert.equal(result.ipa_profile,'browser-super-soft-span-fallback-ipa-v2');
+  assert.equal(result.ipa_profile_version,2);
+  assert.equal(result.phonetic_result_type,'mixed-surface-ipa-and-orthographic-fallback');
   assert.equal(result.pronunciation_status,'heuristic');
   assert.equal(result.coverage.complete,true,JSON.stringify(result.coverage));
   assert.equal(result.coverage.input_coverage,1);
