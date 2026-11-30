@@ -1644,3 +1644,14 @@ Unresolved:
 - Latest documentation commit: b6b9841bd34f86ea0ba6e17eb48a672bf94140f3. No runtime code changed in this documentation commit.
 - No surface-phonemic gold corpus or frozen holdout was created; no corpus-level Exact/PER/CER uplift is claimed. Release readiness remains blocked by the independently curated, legally admissible, layer-matched gold/holdout dependency.
 - PR #522 remains draft/open; main remains unchanged. No merge, release, or deployment.
+
+
+## Continuation — complete NIKL §17 coverage and lexical length (2026-11-30)
+
+- The R007 exact-form inventory now covers all six official NIKL Q&A 313717 examples: 곧이듣다, 굳이, 미닫이, 땀받이, 밭이, 벼훑이. No productive morphology inference was enabled.
+- 곧이듣다 has two independently scoped changes: R007 곧>이 and R008 듣>다, because the NIKL output is [고지듣따]. Browser and Python inventories mirror each other.
+- Registered NIKL Q&A 313717 as S028. Its [미ː다지] example confirms a lexical long vowel in 미닫이. Added exact-word length support with sourceRef NIKL-ONLINE-QNA-313717 to Python underlying/surface IR and browser serialization. Generic provenance is nikl-normative-phonemic-length-v1; existing 유사성 retains its separate dictionary source.
+- Added test-first cases for 미닫이 (miː.ta.tɕi) and 곧이듣다 (ko.tɕi.tɯt͈.ta), plus shared Python/browser fixture coverage. The four other §17 forms remain covered by the preceding continuation.
+- Latest runtime/test head before this documentation update: f38c596e930134413f7dc52f17021e3d70b15370. Verify run 46456448114 and full Tests run 46456463992 were queued at last inspection; no pass is claimed. Official NIKL metadata-only inventory is skipped by workflow policy. Local GitHub clone failed because DNS resolution was unavailable.
+- Task status: R007/R008 exact-form and lexical-length work remains PARTIAL pending exact-head CI. Surface-phonemic gold corpus and frozen holdout remain BLOCKED; no accuracy score or benchmark uplift is claimed.
+- No main-branch changes, merge, release, or deployment. PR #522 remains draft/open.
