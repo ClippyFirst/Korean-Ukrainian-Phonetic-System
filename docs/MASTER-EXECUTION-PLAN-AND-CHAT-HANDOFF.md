@@ -1552,3 +1552,29 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - Important correction: `RuleTrace.status="conditional-disabled"` alone is **not** enough to abstain. Some rule passes use that status when no license inventory exists, even if the word has no trigger. The transducer now checks actual rule environments using the existing pipeline's unresolved-context filter plus explicit morphology-sensitive trigger checks.
 - Phonemic layer intentionally avoids narrow allophony: ㄹ remains the same phonemic symbol across syllable positions; it does not emit `[l]` merely because a segment is coda-positioned.
 - Next: expose the layer through stable Python/browser public APIs and shared parity fixtures; then build error/contrast mining, ablation reports, and frozen evaluation. Length marking and corpus convention alignment remain evidence-gated.
+
+### 2026-11-30 — Surface Phonemic IPA continuation
+
+Canonical persistent log: `docs/SURFACE-PHONEMIC-IPA-EXECUTION-LOG.md`; design and detailed plan:
+- `docs/superpowers/specs/2026-11-30-surface-phonemic-transducer-design.md`
+- `docs/superpowers/plans/2026-11-30-surface-phonemic-transducer.md`
+
+Feature branch: `feat/surface-phonemic-transducer-design-2026-11-30`.
+
+Implemented:
+- Typed underlying/surface phoneme IR, Hangul structural parsing, source spans and ambiguity retention.
+- Evidence-gated morphology adapter; analyzer agreement remains diagnostic-only and cannot auto-approve a phonological rule.
+- Python `phonemicize_korean()` and browser `phonemicizeBrowser()`; browser reuses the existing ordered contextual rule engine rather than a second set of phonological rules.
+- Shared output and typed-segment provenance fixtures, stable rule-ID parity checks, exact lexical length for NIKL Basic Dictionary entry 70710.
+- One-result benchmark contract, train/dev-only Exact/PER/CER evaluator, error/contrast mining, individual and interaction rule ablation, and a strict gold-row provenance schema.
+
+Verified at intermediate code heads:
+- Python/browser output parity and full regression/build: `992dd0b4`, workflow `46426685860`.
+- Diagnostic evaluator/miner/ablation tests and full regression/build: `01f18e82`, workflow `46426932084`.
+- Subsequent work expands stable rule IDs and typed provenance parity; exact-head workflow for current branch head `00d24183` was still running at last check. Do not treat that newer head as passed until both Python and browser jobs complete.
+
+Unresolved:
+- No legally admitted word-level surface-phonemic gold split exists in the repository. No corpus Exact/PER/CER or generalization claim is made.
+- Historical claimed “Phonemic IPA Exact” values remain unverified; do not reuse them without their original metric definition, split, denominator and artifact.
+- Full runtime trace/provenance parity and frozen holdout review remain acceptance gates.
+- Read `docs/SURFACE-PHONEMIC-IPA-BENCHMARK-REPORT.md` before reporting any score. Current state is a research prototype, not release-ready.
