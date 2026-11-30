@@ -120,6 +120,8 @@
 
 ### Task 5: Expose the new layer in Python and browser runtimes
 
+**Status: PARTIAL — public APIs and output-level shared-fixture parity are implemented and passed exact-head Python/browser CI at `992dd0b4` / workflow `46426685860`. Full typed-segment/provenance/stable-rule-ID parity remains open.**
+
 **Files:**
 - Modify: `src/korean_ukrainian/pipeline.py`
 - Create: `src/app/phonemic_ipa.js` (this module does not exist on the current default branch)
@@ -133,14 +135,16 @@
 - Result fields: `underlying_phonemic`, `surface_phonemic`, `profile_id`, `status`, `morphology`, `rules`, `alternatives`, `unresolved_reasons`.
 - Browser result uses the same field names and profile ID; no existing output fields are renamed.
 
-- [ ] **Step 1: Write shared-fixture tests** for both runtimes, including underlying preservation, surface transformations, abstentions and provenance.
-- [ ] **Step 2: Run Python and Node tests** and verify the new public API/adapter is absent.
-- [ ] **Step 3: Implement Python API** as a thin orchestrator over Tasks 2–4.
-- [ ] **Step 4: Implement browser adapter** only after mapping the current `phonemic_ipa.js` and contextual rules; consume the same fixture and profile contract. Avoid an independent rule inventory: use the existing browser rule implementation and exact shared data.
+- [x] **Step 1: Write shared-fixture tests** for both runtimes, including underlying preservation, surface transformations, abstentions and provenance.
+- [x] **Step 2: Run Python and Node tests** and verify the new public API/adapter is absent.
+- [x] **Step 3: Implement Python API** as a thin orchestrator over Tasks 2–4.
+- [x] **Step 4: Implement browser adapter** only after mapping the current `phonemic_ipa.js` and contextual rules; consume the same fixture and profile contract. Avoid an independent rule inventory: use the existing browser rule implementation and exact shared data.
 - [ ] **Step 5: Run exact Python/JS parity tests**; compare typed segments, rule IDs, status and rendered IPA, not only final strings.
-- [ ] **Step 6: Run all existing browser G2P and Python pipeline tests** and commit as `feat(phonology): expose surface phonemic output cross-runtime`.
+- [x] **Step 6: Run all existing browser G2P and Python pipeline tests** and commit as `feat(phonology): expose surface phonemic output cross-runtime`.
 
 ### Task 6: Add error mining, contrast mining, ablation and frozen evaluation
+
+**Status: PARTIAL — train/dev-only Exact/PER/CER evaluator, IPA tokenization, error clusters, contrast controls and single-rule/interaction ablation runners are implemented. Exact-head CI is pending at branch head `01f18e82`; corpus-level scoring is BLOCKED because no licensed word-level phonemic gold split is present.**
 
 **Files:**
 - Create: `scripts/benchmark_surface_phonemic_ko.py`
@@ -156,7 +160,7 @@
 - Mining groups errors by phoneme, syllable role/position, neighboring segments, word length, morphology class, and rule-chain signature.
 - Ablation supports each rule individually and selected ordered combinations without modifying the frozen reference.
 
-- [ ] **Step 1: Write tests** for scorer denominators, unresolved rows, convention mismatches, error clusters, contrast pairs, and rule-ablation reproducibility.
+- [x] **Step 1: Write tests** for scorer denominators, unresolved rows, convention mismatches, error clusters, contrast pairs, and rule-ablation reproducibility.
 - [ ] **Step 2: Run tests** and verify they fail for absent evaluator/miners.
 - [ ] **Step 3: Implement benchmark on the legally usable phonemic split**; if no suitable word-level gold split is available, execute only fixture/dev diagnostics and record external corpus access/licensing as BLOCKED. Never fabricate or infer gold labels.
 - [ ] **Step 4: Implement error and contrast mining** on train/dev only, emitting reviewable case IDs and exact contexts.
