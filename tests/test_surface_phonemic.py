@@ -182,7 +182,7 @@ def test_surface_phonemic_preserves_exact_dictionary_attested_vowel_length():
     assert long_vowel.symbol == "ju"
     assert long_vowel.features["length"] == "long"
     assert long_vowel.features["length_source"] == "NIKL-BASIC-DICTIONARY-70710"
-    assert long_vowel.provenance == "nikl-basic-dictionary-phonemic-length-v1"
+    assert long_vowel.provenance == "nikl-normative-phonemic-length-v1"
 
 
 @pytest.mark.parametrize(
