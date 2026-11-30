@@ -69,5 +69,8 @@ test('browser adapter matches the shared versioned Python/browser fixture', () =
     assert.equal(result.status, item.status, item.id);
     assert.equal(result.underlying_phonemic, item.underlying_phonemic, item.id);
     assert.equal(result.surface_phonemic, item.surface_phonemic, item.id);
+    const applied = new Set(result.rules.filter(rule => rule.changed).map(rule => rule.rule_id));
+    const unresolved = new Set(result.unresolved_reasons.map(reason => reason.rule_id));
+    assert.deepEqual([...new Set([...applied, ...unresolved])].sort(), item.expected_rule_ids, item.id);
   }
 });
