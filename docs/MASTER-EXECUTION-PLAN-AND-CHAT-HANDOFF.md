@@ -820,7 +820,7 @@ For genuinely unresolved morphology, the Browser Super-soft research mode may us
 | Five-dataset benchmark adapters and preparation | PARTIAL | Complete full open-dataset matrix |
 | K-SPAN source consistency | PARTIAL / WARN | Preserve all source rows; independently interpret key/WorldBet discrepancies |
 | Aggregate summary/schema | TODO / PENDING | Inspect final artifact and validate schema |
-| Python Super-soft fallback parity | TODO | Implement and test provenance-preserving parity |
+| Python global grapheme-only Super-soft parity | TODO | Implement and test provenance-preserving cross-runtime parity |
 | Independent Korean IPA and Ukrainian target review | BLOCKED | Qualified independent reviewers and frozen review packets |
 | Historical membership and raw offset questions | PARTIAL / BLOCKED | Recover contemporaneous source evidence and verify offsets |
 | Restricted speech datasets | BLOCKED | Obtain explicit access/licence terms |
@@ -2561,7 +2561,7 @@ For genuinely unresolved morphology, the Browser Super-soft research mode may us
 | Five-dataset benchmark adapters and preparation | PARTIAL | Complete full open-dataset matrix |
 | K-SPAN source consistency | PARTIAL / WARN | Preserve all source rows; independently interpret key/WorldBet discrepancies |
 | Aggregate summary/schema | TODO / PENDING | Inspect final artifact and validate schema |
-| Python Super-soft fallback parity | TODO | Implement and test provenance-preserving parity |
+| Python global grapheme-only Super-soft parity | TODO | Implement and test provenance-preserving cross-runtime parity |
 | Independent Korean IPA and Ukrainian target review | BLOCKED | Qualified independent reviewers and frozen review packets |
 | Historical membership and raw offset questions | PARTIAL / BLOCKED | Recover contemporaneous source evidence and verify offsets |
 | Restricted speech datasets | BLOCKED | Obtain explicit access/licence terms |
@@ -3477,4 +3477,4 @@ The old all-grapheme Super-soft profile had 100% candidate availability but only
 
 Old phonemic-IPA figures: Strict 14.1166% Exact scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft 15.3788% / 12.8402%, CER 40.4053%; old all-grapheme Super-soft 7.9488% / 0.3005%, CER 37.7675% scored-only / 98.0222% with abstentions.
 
-These are diagnostic figures for pre-v2 commit c184085661c482bb52afc8f6599e2ebe31458060, not current code or gold acceptance. New v2 Super-soft is strict-preserving span fallback; it must be rerun before any improvement is claimed. Artifact 15399287976 was inspected; no raw corpus data was committed.
+These are measured v1 diagnostics at commit c184085661c482bb52afc8f6599e2ebe31458060, not current-head results or gold acceptance. The active mode remains global grapheme-only Super-soft v1; rerun at final head to verify no regression. No v2 span-fallback profile is shipped. Artifact 15399287976 was inspected; no raw corpus data was committed.
