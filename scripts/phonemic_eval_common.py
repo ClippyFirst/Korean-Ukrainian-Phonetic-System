@@ -6,6 +6,7 @@ rows and does not synthesize references or normalize phonemic contrasts away.
 from __future__ import annotations
 
 import unicodedata
+from urllib.parse import urlsplit
 from collections import defaultdict
 from typing import Any, Iterable, Sequence
 
@@ -114,6 +115,17 @@ def evaluate_surface_phonemic_rows(
             raise ValueError("rule discovery/evaluation accepts train/dev only; holdout/test is frozen")
         if row.get("reference_profile_id") != PROFILE_ID:
             raise ValueError(f"row {row_id} reference profile mismatch")
+        if row.get("reference_level") != "phonemic":
+            raise ValueError(f"row {row_id} reference level must be phonemic")
+        required_provenance = ("source_id", "source_url", "source_license", "reference_convention_id", "adjudication_status", "annotator_id")
+        missing_provenance = [key for key in required_provenance if not isinstance(row.get(key), str) or not row[key].strip()]
+        if missing_provenance:
+            raise ValueError(f"row {row_id} missing source/license provenance: {', '.join(missing_provenance)}")
+        parsed_source = urlsplit(row["source_url"])
+        if parsed_source.scheme not in {"https", "http"} or not parsed_source.netloc:
+            raise ValueError(f"row {row_id} source_url must be an absolute HTTP(S) URL")
+        if row["adjudication_status"] not in {"independently_adjudicated", "source_attested", "project_fixture"}:
+            raise ValueError(f"row {row_id} has unsupported adjudication_status")
         text, reference = row.get("input"), row.get("reference")
         if not isinstance(text, str) or not text.strip():
             raise ValueError(f"row {row_id} has no input")
