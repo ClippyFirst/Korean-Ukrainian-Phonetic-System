@@ -64,7 +64,7 @@
 
 **Interfaces:**
 - `PhonemeSegment`: immutable typed segment with `segment_id`, `symbol` (nullable when ambiguous), `alternatives`, `phoneme_id`, `features`, `source_jamo`, `source_span`, `syllable_index`, `role`, and `provenance`.
-- `MorphemeSpan`: `start`, `end`, `morpheme_type`, `source`, `confidence`, `status`.
+- `MorphemeSpan`: `start`, `end`, `morpheme_type`, `source`, `confidence`, `status`, `form`, `tag`, `lemma`, `surface`, `analyzer`; zero-width morphemes are allowed only with `status="zero_width_morph"`.
 - `PhonemicAnalysis`: `input_text`, `underlying_segments`, `surface_segments`, `morpheme_spans`, `hypotheses`, `word_boundaries`, `status`, `profile_id`, `rule_trace`.
 - `build_underlying_phonemic_analysis(text: str) -> PhonemicAnalysis`.
 
@@ -83,8 +83,8 @@
 - Reuse: existing exact-form licenses, analyzer consensus and soft morphology provenance
 
 **Interfaces:**
-- `analyze_phonemic_morphemes(text: str, *, analyzer_result=None) -> MorphologyAnalysis`.
-- Result carries zero or more alternative parses, explicit morpheme boundaries, source/version, confidence/status, and applied license IDs.
+- `analyze_phonemic_morphemes(text: str, *, analyzer_results: Sequence[Mapping | MorphologyResult] | None = None) -> MorphologyAnalysis`.
+- Result carries zero or more alternative parses, explicit morpheme boundaries, analyzer source, confidence/status, and diagnostic candidate license IDs. `approved_licenses` remains empty; analyzer consensus never auto-licenses a normative rule.
 - Existing exact lexical/morpheme licenses remain distinct from productive analyzer output.
 
 - [ ] **Step 1: Write failing tests** for explicit licensed stem+ending and stem+particle forms, unknown analyzer, conflicting analyzers, homographs, compounds, whitespace boundaries, and research-only heuristic analyses.
