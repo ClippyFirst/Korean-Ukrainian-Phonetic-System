@@ -54,16 +54,35 @@ def test_underlying_representation_is_preserved_separately_from_surface():
     assert [segment.symbol for segment in surface.surface_segments if segment.role == "coda" and segment.syllable_index == 0] == ["ŋ"]
 
 
-def test_unlicensed_morphological_rule_abstains_instead_of_guessing():
-    analysis = surface_phonemicize("굳이")
+def test_palatalization_does_not_cross_an_eojeol_boundary():
+    analysis = surface_phonemicize("굳 이")
 
-    assert analysis.status == "unresolved"
-    assert any(
-        trace["rule_id"] == "R007" and trace["status"] == "conditional-disabled"
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "kut i"
+    assert not any(
+        trace["rule_id"] == "R007" and trace["changed"]
         for trace in analysis.rule_trace
     )
-    with pytest.raises(ValueError, match="not resolved"):
-        render_surface_phonemic_ipa(analysis)
+
+
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("굳이", "ku.tɕi"),
+        ("밭이", "pa.tɕʰi"),
+        ("땀받이", "t͈am.ba.tɕi"),
+        ("벼훑이", "pjʌɾ.tɕʰi"),
+    ],
+)
+def test_nikl_rule_17_palatalization_examples_are_resolved(word, expected):
+    analysis = surface_phonemicize(word)
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == expected
+    assert any(
+        trace["rule_id"] == "R007" and trace["changed"]
+        for trace in analysis.rule_trace
+    )
 
 
 def test_analyzer_consensus_candidate_is_not_used_as_an_approved_surface_rule():
