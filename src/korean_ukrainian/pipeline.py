@@ -960,14 +960,17 @@ def phonemicize_korean(text, *, morphology_mode="strict"):
             return None
         grouped = {}
         for segment in segments:
-            grouped.setdefault(segment.syllable_index, []).append(segment.symbol)
+            grouped.setdefault(segment.syllable_index, []).append(segment)
         output = []
         previous = None
         boundaries = set(analysis.word_boundaries)
         for index in sorted(grouped):
             if previous is not None:
                 output.append(" " if index in boundaries else ".")
-            output.append("".join(grouped[index]))
+            output.append("".join(
+                segment.symbol + ("ː" if segment.role == "nucleus" and segment.features.get("length") == "long" else "")
+                for segment in grouped[index]
+            ))
             previous = index
         return "".join(output)
 
