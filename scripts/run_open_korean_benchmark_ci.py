@@ -14,6 +14,7 @@ import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -25,10 +26,10 @@ KSPAN_BUNDLE_URL = (
     "https://dataverse.no/api/access/dataset/:persistentId/versions/2.1"
     "?persistentId=doi:10.18710/TWM79F&format=original"
 )
-KSPAN_METADATA_URL = "https://dataverse.no/dataset.xhtml?persistentId=doi:10.18710/TWM79F"
+KSPAN_METADATA_URL = "https://api.datacite.org/dois/10.18710/TWM79F"
 KSPAN_FILE_URLS = {
     "kspan_base.csv": "https://dataverse.no/api/access/datafile/1010?format=original",
-    "kspan_doc.pdf": "https://dataverse.no/api/access/datafile/1009",
+    "kspan_doc.pdf": "https://dataverse.no/api/access/datafile/1009?gbrecs=true",
 }
 KSPAN_EXPECTED_MD5 = {
     "kspan_base.csv": "a0753c4f2421eb071d76b730eb87cbeb",
@@ -40,6 +41,9 @@ NIKL_ZIP_URL = (
     "&file_path=reportData&o_file_name=%ED%98%84%EB%8C%80+%EA%B5%AD%EC%96%B4+%EC%82%AC%EC%9A%A9+%EB%B9%88%EB%8F%84+%EC%A1%B0%EC%82%AC+2.zip"
 )
 IPA_DICT_COMMIT = "972cd67dd5f96bc5660e28070cde26e3928abcd7"
+
+# The public benchmark contract has exactly two morphology modes.
+BROWSER_MORPHOLOGY_MODES = ("strict", "soft")
 IPA_DICT_URL = f"https://raw.githubusercontent.com/open-dict-data/ipa-dict/{IPA_DICT_COMMIT}/data/ko.txt"
 IPA_DICT_README_URL = f"https://raw.githubusercontent.com/open-dict-data/ipa-dict/{IPA_DICT_COMMIT}/README.md"
 SEOUL_URLS = (
@@ -114,6 +118,30 @@ def _extract_kspan_dataset_bundle(bundle_path: Path, destination: Path) -> tuple
             target.write_bytes(archive.read(matches[0]))
             extracted[filename] = target
     return extracted["kspan_base.csv"], extracted["kspan_doc.pdf"]
+
+
+def _validate_kspan_metadata(payload: dict[str, Any]) -> None:
+    """Require the official DOI record, exact v2.1 version and SPDX CC0 license."""
+    attributes = payload.get("data", {}).get("attributes", {})
+    titles = [str(item.get("title", "")) for item in attributes.get("titles", [])]
+    has_cc0 = any(
+        str(item.get("rightsIdentifier", "")).casefold() == "cc0-1.0"
+        and str(item.get("rightsIdentifierScheme", "")).casefold() == "spdx"
+        and item.get("rightsUri") == "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+        for item in attributes.get("rightsList", [])
+    )
+    if (
+        str(attributes.get("doi", "")).casefold() != "10.18710/twm79f"
+        or "K-SPAN (Korean Surface Phones and Neighborhoods)" not in titles
+        or str(attributes.get("version", "")) != "2.1"
+        or attributes.get("publisher") != "DataverseNO"
+        or attributes.get("types", {}).get("resourceTypeGeneral") != "Dataset"
+        or not has_cc0
+    ):
+        raise ValueError(
+            "K-SPAN DataCite DOI metadata no longer confirms the official dataset, "
+            "version 2.1 and SPDX CC0-1.0 license"
+        )
 
 
 def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
@@ -205,12 +233,15 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     workdir.mkdir(parents=True, exist_ok=True)
 
     # Verify the source license statements before downloading/reusing the datasets.
-    kspan_metadata = workdir / "kspan-dataverse.html"
+    kspan_metadata = workdir / "kspan-datacite.json"
     nikl_license = workdir / "nikl-license.html"
     ipa_readme = workdir / "ipa-dict-README.md"
     _download(KSPAN_METADATA_URL, kspan_metadata)
-    if "CC0 1.0" not in kspan_metadata.read_text(encoding="utf-8", errors="replace"):
-        raise ValueError("K-SPAN Dataverse metadata no longer declares CC0 1.0")
+    try:
+        kspan_metadata_payload = json.loads(kspan_metadata.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError("K-SPAN DataCite DOI endpoint did not return valid JSON metadata") from exc
+    _validate_kspan_metadata(kspan_metadata_payload)
     _download(NIKL_LICENSE_URL, nikl_license)
     nikl_html = nikl_license.read_text(encoding="utf-8", errors="replace")
     if "제1유형" not in nikl_html or "출처표시" not in nikl_html:
@@ -374,10 +405,10 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     )
     node = shutil.which("node")
     if not node:
-        raise RuntimeError("Node.js is required for Browser three-mode benchmarks")
+        raise RuntimeError("Node.js is required for Browser Strict/Soft benchmarks")
     for track, label, source in browser_tracks:
         mode_reports = {}
-        for mode in ("strict", "soft", "super-soft"):
+        for mode in BROWSER_MORPHOLOGY_MODES:
             report = open_root / f"{track}-browser-{mode}-report.json"
             _run([
                 node, str(ROOT / "scripts/benchmark_kozak_kim_browser.mjs"),
@@ -395,12 +426,10 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
                 raise AssertionError(f"{track}/{mode}: Browser engine errors: {result['engine_errors']}")
             mode_reports[mode] = result
             browser_paths.append(f"{track}-{mode}={report}")
-        if mode_reports["soft"]["output_available_tokens"] < mode_reports["strict"]["output_available_tokens"]:
-            raise AssertionError(f"{track}: Soft candidate availability regressed below Strict")
-        if mode_reports["super-soft"]["output_available_tokens"] < mode_reports["soft"]["output_available_tokens"]:
-            raise AssertionError(f"{track}: Super-soft candidate availability regressed below Soft")
-        if mode_reports["super-soft"]["output_available_tokens"] != sample_size:
-            raise AssertionError(f"{track}: Super-soft did not emit a typed candidate for every eligible word")
+        if mode_reports["soft"]["scored_tokens"] < mode_reports["strict"]["scored_tokens"]:
+            raise AssertionError(f"{track}: Soft lost Strict-resolved source-scored outputs")
+        if mode_reports["soft"]["output_available_tokens"] != sample_size:
+            raise AssertionError(f"{track}: Soft did not emit an IPA candidate for every eligible word")
         for mode, result in mode_reports.items():
             print("BROWSER", track, mode, {
                 "eligible": result["eligible_tokens"],

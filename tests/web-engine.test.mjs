@@ -28,13 +28,12 @@ test('IPA helpers accept IPA ɡ and reject ASCII Latin g residue', () => {
   assert.deepEqual(multi.syllables, ['пан', 'ніл']);
 });
 
-test('practical mode is opt-in and default is strict', () => {
+test('Strict and Soft are the only public morphology modes; Soft supplies fallback coverage', () => {
   const strict = engine.convert('삶이');
-  const practical = engine.convert('삶이', { morphologyMode: 'practical' });
   const soft = engine.convert('삶이', { morphologyMode: 'soft' });
-  assert.ok(['unresolved', 'canonical', 'contextual', 'practical-transliteration', 'heuristic-low-confidence'].includes(strict.status) || strict.status);
-  assert.doesNotMatch(practical.ukrainian, /⟦/);
+  assert.ok(typeof strict.status === 'string');
   assert.doesNotMatch(soft.ukrainian, /⟦/);
+  assert.throws(() => engine.convert('삶이', { morphologyMode: 'practical' }), /morphologyMode must be strict or soft/u);
 });
 
 test('lexical surface-only compounds produce surfaceHangul after recompose', () => {
@@ -58,9 +57,9 @@ test('core lexical forms match expected Ukrainian/IPA (g/ɡ tolerant)', () => {
   }
 });
 
-test('long mixed passage has no unresolved placeholders in practical mode', () => {
+test('long mixed passage has no unresolved placeholders in Soft mode', () => {
   const passage = '국립국어원 표준 발음 규정을 확인하는 연구자는 다음을 한 번에 비교했다. 독립문 앞에서 신라의 역사를 읽고 밭일을 마쳤다.';
-  const r = engine.convert(passage, { morphologyMode: 'practical' });
+  const r = engine.convert(passage, { morphologyMode: 'soft' });
   assert.doesNotMatch(r.ukrainian, /⟦/);
   const visibleTarget=r.ukrainian||r.candidate_ukrainian||'';
   assert.ok(visibleTarget.length > 20);
@@ -433,4 +432,16 @@ test('NIKL §27 context-restored same-eojeol forms are licensed only in Kozak Ki
     !unlicensed.trace.some(item => item.rules.includes('adnominal-r-fortition-§27-exact-form')),
     'unreviewed neighboring form must not inherit the exact-form license'
   );
+});
+
+
+test('NIKL lexical long vowels are exact-word scoped in browser IPA', () => {
+  for (const word of ['대한민국', '다하다', '대형', '돌다', '매번', '말씀하다', '항로']) {
+    const result = engine.convert(word);
+    const syllables = result.ipa.split('.');
+    assert.ok(syllables[0].includes('ː'), word);
+    assert.ok(syllables.slice(1).every(syllable => !syllable.includes('ː')), word);
+  }
+  // Negative control: do not learn a length mark from the SIGMORPHON gold.
+  assert.ok(!engine.convert('개장').ipa.includes('ː'));
 });

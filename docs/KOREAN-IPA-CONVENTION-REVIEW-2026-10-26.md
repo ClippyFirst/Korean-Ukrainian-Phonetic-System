@@ -1,5 +1,13 @@
 # Korean IPA source-convention review — 2026-10-26
 
+## 2026-11-29 — SIGMORPHON 39 long marks are optionality-collapsed WikiPron data
+
+A full source check identified the immediate source of the 39 SIGMORPHON first-syllable `ɘː` rows. All 39 word/phone pairs match the pinned 2021 [WikiPron Korean narrow TSV](https://github.com/kylebgorman/wikipron/blob/eedd3facdc121110d087e55cda936be16bbd5166/data/scrape/tsv/kor_hang_narrow.tsv). All 39 corresponding Wiktionary entries were checked and use optional `ɘ(ː)` notation. The pinned [WikiPron README](https://github.com/kylebgorman/wikipron/blob/eedd3facdc121110d087e55cda936be16bbd5166/README.md) states that default scraping removes parentheses but retains their contents; therefore optional length becomes an unqualified `ɘː` in the extracted data.
+
+This is a reference-source extraction artifact, not a productive Korean length rule. No 39-word override or blanket `/ʌ/ → /ʌː/` rule is added. The 39 source tokens remain in strict benchmark scoring; `ɘ` versus `ʌ` is a separate transcription-convention mismatch. A reproducible CI audit is implemented in `scripts/audit_sigmorphon_wikipron_optional_length.py` and documented in `research/SIGMORPHON-39-OPTIONAL-LENGTH-PIPELINE-AUDIT-2026-11-29.md`.
+
+Independent lexical length is retained only where exact NIKL or normative evidence exists. Four further exact NIKL readings (`벌이다` [버ː리다], `연예인` [여ː녜인], `정리하다` [정ː니하다], `전략` [절ː략]) were added to the shared lexicon. `대한민국` [대ː한민국] and `항로` [항ː노] were also integrated as exact source-backed entries. Their IPA and Ukrainian adaptations remain project-derived; Ukrainian targets remain provisional.
+
 ## Evidence-backed findings
 
 ### SIGMORPHON 2021 medium Korean
@@ -206,3 +214,12 @@ Official normative source: [NIKL Standard Pronunciation Rules](https://www.korea
 The narrow profile has been versioned from v5 to v6. The previous implementation selected [ɦ] categorically after a same-word sonorant coda even though the cited /h/-after-sonorant studies report optional voicing/weakening/deletion and residual effects, not a universal [ɦ] output. Version 6 retains /h/ in the default narrow string for that context and records the variable weakening/deletion as unresolved. This is an evidence correction, not a claim that the alternative realizations do not occur.
 
 The [ɲ] mapping remains restricted to selected /j/-initial nuclei and excludes /i/; the UCL thesis is a secondary literature source and Ahn (2009) is an initial /n/-deletion study, not direct proof of a general [ɲ] rule. Kang (2010) supports context-dependent sibilant coarticulation but not a universal [ɕ] categorical mapping. Independent phonetic adjudication is still required.
+
+
+## Narrow v28 source-scoped rounded-glide/sibilant interaction — 2026-11-29
+
+For ㅅ/ㅆ before ㅟ, the Narrow candidate set now includes `[ɕʰɥi]`, `[ʃʰɥi]`, `[ɕ͈ɥi]`, and `[ʃ͈ɥi]`. Kim-Renaud (2022) supports iterative sibilant palatalization with /wi/→[ɥi]; Wiktionary Appendix:Korean pronunciation note 7 describes [ʃʰ,ʃ͈] before /y,ɥ/ and marks [ʃ͈] marginal. The combined forms synthesize these separate tendencies and remain unselected pending speaker-matched audio; they are not promoted to primary output.
+
+The dominant benchmark vowel marks `a̠`, `ʌ̹`, `o̞`, `ɛ̝`, and `e̞` occur across word-initial, medial and final syllables. They remain a coherent reference-transcription profile, not a position-conditioned allophone rule. The [kx], [cç], and [ʃ] candidates are classified as source-scoped phonetic candidates rather than mere global transcription conventions.
+
+Lexical length is supplied from the shared `lexical_pronunciations.csv` in both runtimes; no separate hard-coded map is maintained in the low-level IPA modules. Length is word-specific and first-syllable-scoped. The 18 misplaced coda-attached length marks in the lexical IPA data were moved to the vowel nuclei.

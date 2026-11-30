@@ -16,6 +16,7 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const HANGUL_TOKEN = /^[\uac00-\ud7a3]+$/u;
 const IGNORABLE_DIACRITICS = new Set(['\u031d', '\u0339', '\u031e', '\u0320']);
 const TIE_BAR = '\u0361';
+const TIE_BAR_BELOW = String.fromCharCode(0x035c);
 
 function readProjectFile(path) {
   return readFileSync(resolve(ROOT, path), 'utf8');
@@ -54,6 +55,21 @@ export function createBrowserKozakKimEngine() {
 export function normalizeIpa(value) {
   return [...String(value ?? '').normalize('NFD').replace(/g/gu, 'ɡ').replaceAll(TIE_BAR, '')]
     .filter(char => !/\s/u.test(char) && char !== '.' && !IGNORABLE_DIACRITICS.has(char))
+    .join('')
+    .normalize('NFC');
+}
+
+/** Narrow scoring normalization preserves every IPA diacritic.
+ * Preserve all phonetic diacritics; normalize tie-bars and boundary separators for segment scoring.
+ * The raw engine output set retains syllable-boundary notation for inspection.
+ */
+export function normalizeIpaNarrow(value) {
+  const normalized = String(value ?? '').trim().normalize('NFD').replace(/g/gu, 'ɡ')
+    .replaceAll(TIE_BAR, '')
+    .replaceAll(TIE_BAR_BELOW, '');
+  // Dots and whitespace are boundary separators, not phonetic segments.
+  // Raw IPA output sets retain them; Exact/CER compare the segment string.
+  return [...normalized].filter(char => !/\s/u.test(char) && char !== '.')
     .join('')
     .normalize('NFC');
 }
@@ -174,9 +190,9 @@ function fullSurfaceHangul(result, token) {
   return null;
 }
 
-export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkName = 'Korean canonical-token IPA diagnostic', datasetSource = null) {
-  if (!['strict', 'soft', 'super-soft'].includes(morphologyMode)) {
-    throw new TypeError('morphologyMode must be strict, soft, or super-soft');
+export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkName = 'Korean canonical-token IPA diagnostic', datasetSource = null, { normalizer = normalizeIpa } = {}) {
+  if (!['strict', 'soft'].includes(morphologyMode)) {
+    throw new TypeError('morphologyMode must be strict or soft');
   }
   const records = [];
   const unresolvedExamples = [];
@@ -193,6 +209,10 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
   let targetProvisionalTokens = 0;
   let engineErrors = 0;
   let outputAvailableTokens = 0;
+  let inputHangulUnits = 0;
+  let ruleCoveredUnits = 0;
+  let outputCoveredUnits = 0;
+  let fallbackCoveredUnits = 0;
   let profileMetadata = null;
 
   for (const row of rows) {
@@ -207,7 +227,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         skippedMissingGold += 1;
         continue;
       }
-      const goldVariants = goldRaw.split(',').map(normalizeIpa).filter(Boolean);
+      const goldVariants = goldRaw.split(',').map(normalizer).filter(Boolean);
       if (!goldVariants.length) {
         skippedEmptyGold += 1;
         continue;
@@ -215,13 +235,17 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
       eligibleTokens += 1;
       const occurrenceId = String(eligibleTokens - 1);
       try {
-        const engineOptions = morphologyMode === 'strict'
-          ? { morphologyMode, ipaProfile: 'clippyfirst-korean-broad-v1' }
-          : { morphologyMode };
+        const engineOptions = { morphologyMode, ipaProfile: 'clippyfirst-korean-broad-v1' };
         const result = engine.convert(canonical, engineOptions);
         const trace = Array.isArray(result.trace) ? result.trace : [];
+        const coverage = result.coverage ?? {};
+        const coverageInput = Number.isFinite(coverage.input_total) ? coverage.input_total : 0;
+        inputHangulUnits += coverageInput;
+        ruleCoveredUnits += Math.max(0, Math.min(coverageInput, Number(coverage.rule_covered) || 0));
+        outputCoveredUnits += Math.max(0, Math.min(coverageInput, Number(coverage.output_covered) || 0));
+        fallbackCoveredUnits += Math.max(0, Math.min(coverageInput, Number(coverage.fallback_covered) || 0));
         const hasTypedFallback = result.phonetic_result_type === 'mixed-surface-ipa-and-orthographic-fallback' ||
-          trace.some(item => item?.status === 'super-soft-orthographic-fallback' || item?.phoneticResultType === 'orthographic-phonemic-fallback');
+          trace.some(item => item?.status === 'soft-orthographic-fallback' || item?.phoneticResultType === 'orthographic-phonemic-fallback');
         const pronunciationStatus = result.pronunciation_status ?? (result.ipa ? 'resolved' : 'unresolved');
         // Candidate availability includes explicit heuristic/typed-fallback outputs,
         // but never unresolved passthrough or an empty IPA result.
@@ -283,10 +307,38 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         }
 
         const predictedRaw = result.ipa;
-        const predicted = normalizeIpa(predictedRaw);
-        const distances = goldVariants.map(gold => ({ gold, distance: editDistance(predicted, gold) }));
-        distances.sort((a, b) => a.distance - b.distance);
+        const primaryPredicted = normalizer(predictedRaw);
+        // A Narrow profile is a set-valued phonetic output: its primary form plus
+        // every explicitly emitted, evidence-tagged Narrow variant. Exact and CER
+        // score that declared output set, never a corpus-selected runtime rewrite.
+        const ipaVariantRaws = Array.isArray(result.ipa_variants) ? result.ipa_variants : [];
+        const predictionOptions = [];
+        const seenPredictionForms = new Set();
+        for (const raw of [predictedRaw, ...ipaVariantRaws]) {
+          if (typeof raw !== 'string' || !raw.trim()) continue;
+          const normalized = normalizer(raw);
+          if (!normalized || seenPredictionForms.has(normalized)) continue;
+          seenPredictionForms.add(normalized);
+          predictionOptions.push({
+            normalized, raw,
+            source: predictionOptions.length === 0 ? 'primary' : 'narrow-variant'
+          });
+        }
+        const distances = predictionOptions.flatMap(option => goldVariants.map(gold => ({
+          gold, distance: editDistance(option.normalized, gold),
+          normalized_predicted: option.normalized,
+          matched_ipa: option.raw,
+          score_variant_source: option.source
+        })));
+        distances.sort((a, b) => a.distance - b.distance
+          || Number(b.score_variant_source === 'primary') - Number(a.score_variant_source === 'primary')
+          || a.normalized_predicted.localeCompare(b.normalized_predicted)
+          || a.gold.localeCompare(b.gold));
         const closest = distances[0];
+        const primaryDistances = goldVariants.map(gold => ({ gold, distance: editDistance(primaryPredicted, gold) }))
+          .sort((a, b) => a.distance - b.distance || a.gold.localeCompare(b.gold));
+        const primaryClosest = primaryDistances[0];
+        const predicted = closest.normalized_predicted;
         const broadPredictionAudit = normalizeIpaBroadCandidateWithLoss(predictedRaw);
         const broadPredicted = broadPredictionAudit.normalized;
         const broadGoldAudits = goldRaw.split(',').map(normalizeIpaBroadCandidateWithLoss).filter(item => item.normalized);
@@ -305,9 +357,20 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
           predicted: predictedRaw,
           surface_hangul: fullSurfaceHangul(result, canonical),
           normalized_predicted: predicted,
+          primary_normalized_predicted: primaryPredicted,
           closest_normalized_gold: closest.gold,
           distance: closest.distance,
           exact: closest.distance === 0,
+          primary_distance: primaryClosest.distance,
+          primary_exact: primaryClosest.distance === 0,
+          matched_ipa: closest.matched_ipa,
+          score_variant_source: closest.score_variant_source,
+          // Preserve the exact engine-declared IPA set that determined Exact/CER.
+          // This is an auditable output trace, not a separate candidate-coverage score.
+          ipa_output_set: predictionOptions.map(option => option.raw),
+          ipa_output_set_normalized: predictionOptions.map(option => option.normalized),
+          ipa_output_set_sources: predictionOptions.map(option => option.source),
+          ipa_variant_count: predictionOptions.length - 1,
           broad_candidate_predicted: broadPredicted,
           broad_candidate_gold: broadClosest?.gold ?? null,
           broad_candidate_distance: broadClosest?.distance ?? null,
@@ -354,7 +417,13 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     broad_candidate_benchmark: 'broad-candidate-ipa-v2',
     broad_candidate_benchmark_version: 2,
     engine: 'Kozak Kim browser deterministic JavaScript engine',
-    purpose: 'direct browser-engine IPA diagnostic; not normative acceptance or Ukrainian orthography validation',
+    purpose: 'direct IPA diagnostic; Narrow Exact/CER score the engine-declared primary-plus-evidence-tagged-variant output set; not normative acceptance or Ukrainian orthography validation',
+    exact_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow'
+      ? 'set-valued-narrow-exact-v1'
+      : 'single-primary-output-v1',
+    cer_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow'
+      ? 'set-valued-narrow-cer-v1'
+      : 'single-primary-output-v1',
     morphology_mode: morphologyMode,
     split: rows[0]?.split ?? null,
     ...(
@@ -370,10 +439,19 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     scored_tokens: scoredTokens,
     coverage_rate: eligibleTokens ? Number((scoredTokens / eligibleTokens).toFixed(6)) : null,
     source_resolved_coverage_rate: eligibleTokens ? Number((scoredTokens / eligibleTokens).toFixed(6)) : null,
+    input_hangul_units: inputHangulUnits,
+    rule_covered_units: ruleCoveredUnits,
+    rule_coverage_rate: inputHangulUnits ? Number((ruleCoveredUnits / inputHangulUnits).toFixed(6)) : null,
+    output_covered_units: outputCoveredUnits,
+    output_coverage_rate: inputHangulUnits ? Number((outputCoveredUnits / inputHangulUnits).toFixed(6)) : null,
+    fallback_covered_units: fallbackCoveredUnits,
+    fallback_coverage_rate: inputHangulUnits ? Number((fallbackCoveredUnits / inputHangulUnits).toFixed(6)) : null,
     output_available_tokens: outputAvailableTokens,
     output_availability_rate: eligibleTokens ? Number((outputAvailableTokens / eligibleTokens).toFixed(6)) : null,
     candidate_output_availability_rate: eligibleTokens ? Number((outputAvailableTokens / eligibleTokens).toFixed(6)) : null,
     exact_matches: exactMatches,
+    primary_single_form_exact_matches: comparable.filter(item => item.primary_exact).length,
+    variant_set_exact_rescues: comparable.filter(item => item.exact && !item.primary_exact).length,
     exact_match_rate: scoredTokens ? Number((exactMatches / scoredTokens).toFixed(6)) : null,
     coverage_adjusted_exact_match_rate: eligibleTokens ? Number((exactMatches / eligibleTokens).toFixed(6)) : null,
     character_error_rate: totalGoldCharacters ? Number((totalDistance / totalGoldCharacters).toFixed(6)) : null,
@@ -418,14 +496,14 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
       'IPA is scored whenever pronunciation_status is resolved, even if the Ukrainian target adapter reports unavailable; target status is reported separately.',
       morphologyMode === 'strict'
         ? 'Strict explicitly selects clippyfirst-korean-broad-v1, the same IPA profile as the Python Native runtime.'
-        : 'Soft and Super-soft use their runtime-declared IPA profiles; profile metadata is reported and must not be assumed identical to Strict.',
+        : 'Soft applies Strict first and uses explicitly typed low-confidence fallback only for unresolved cases; its profile metadata is reported separately.',
       'The selected broad IPA profile remains unadjudicated-cross-runtime. A high benchmark score does not establish normative IPA correctness.',
       'The broad_candidate_* metrics use the shared versioned korean-broad-candidate-sensitivity-v1 profile; they are research-only and do not replace strict headline metrics.',
       'The report exposes prediction and selected-reference feature-loss counts. The profile collapses lateral place/retroflexion, palatal nasality, several h-like realizations, fricative aspiration, stress and selected quality diacritics.',
       'Stop aspiration, fortisness, vowel length, unreleased codas and the s/ɕ/ʃ place distinctions are retained. Sibilant-profile disagreements therefore remain visible and require independent adjudication.',
       'This is a dataset-specific diagnostic; verify split provenance and training overlap before describing it as an untouched independent holdout.',
       'Only resolved pronunciation records are scored. Partial, heuristic, unresolved, typed fallback, and engine-error records are counted separately.',
-      'Super-soft orthographic-phonemic fallback and low-confidence heuristic outputs are coverage only; they are never counted as source-resolved IPA accuracy.'
+      'Soft fallback and low-confidence heuristic outputs are coverage only; they are never counted as source-resolved IPA accuracy.'
     ]
   };
 }
@@ -460,7 +538,7 @@ function main() {
   const benchmarkName = value('--benchmark-name') ?? 'Korean canonical-token IPA diagnostic';
   const datasetSource = value('--dataset-source');
   if (!corpusPath) {
-    process.stderr.write('Usage: node scripts/benchmark_kozak_kim_browser.mjs --corpus ko-test.json [--split test] [--mode strict|soft|super-soft] [--benchmark-name name] [--dataset-source source] [--output report.json]\n');
+    process.stderr.write('Usage: node scripts/benchmark_kozak_kim_browser.mjs --corpus ko-test.json [--split test] [--mode strict|soft] [--benchmark-name name] [--dataset-source source] [--output report.json]\n');
     process.exitCode = 2;
     return;
   }
@@ -472,7 +550,7 @@ function main() {
       writeFileSync(outputPath, rendered, 'utf8');
       const summary = Object.fromEntries([
         'engine', 'split', 'morphology_mode', 'ipa_profile', 'ipa_profile_status', 'eligible_tokens',
-        'scored_tokens', 'coverage_rate', 'source_resolved_coverage_rate', 'output_available_tokens', 'output_availability_rate', 'candidate_output_availability_rate', 'exact_matches', 'exact_match_rate',
+        'scored_tokens', 'coverage_rate', 'source_resolved_coverage_rate', 'input_hangul_units', 'rule_covered_units', 'rule_coverage_rate', 'output_covered_units', 'output_coverage_rate', 'fallback_covered_units', 'fallback_coverage_rate', 'output_available_tokens', 'output_availability_rate', 'candidate_output_availability_rate', 'exact_matches', 'exact_match_rate',
         'coverage_adjusted_exact_match_rate', 'character_error_rate',
         'unresolved_tokens', 'partial_tokens', 'heuristic_tokens', 'typed_fallback_tokens', 'source_resolved_scored_tokens',
         'target_unavailable_tokens', 'target_provisional_tokens', 'engine_errors'

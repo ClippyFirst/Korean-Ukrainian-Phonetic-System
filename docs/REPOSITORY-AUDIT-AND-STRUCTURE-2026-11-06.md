@@ -1,3 +1,32 @@
+## Continuation audit — 2026-11-29 — Strict/Soft and Narrow output-set scoring
+
+**Default branch:** `main` at `97bb411df8b998b22cd58adda015fb941201950c`.  
+**Current work:** [PR #518](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/518), Draft/Open, branch `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`, head `a6ffa24c8542d24f847c311595958756131643c6`, stacked on PR #517's feature branch. This continuation reuses the existing stacked branch; it does not change the PR base or merge/release anything.
+
+### Current contract audit
+
+- **DONE_VERIFIED — public mode naming:** exactly two morphology modes remain. Strict is evidence/licensing constrained; Soft is Strict-first and preserves all Strict-resolved IPA before adding typed low-confidence fallback only to unresolved spans. Super-soft is retired and rejected by the public conversion APIs. The old fallback status namespace has been renamed to `soft-*`; only the explicit rejected legacy option name remains for a migration error.
+- **DONE_VERIFIED — explicit Narrow output set:** Extended IPA schema 1.3 exposes `layers.narrow.output_kind = "set-valued"`, the ordered `output_set` (primary plus all emitted Narrow variants), and the matching provenance-bearing variant records. The schema validator checks that each Narrow variant belongs to the layer's output set.
+- **DONE_VERIFIED — benchmark integration:** Narrow Exact/CER score the layer-owned output set. The reference is used only for membership/distance scoring, never to select or rewrite runtime output. The paired benchmark asserts that its layer scorer and provenance summary agree on exact numerator, denominator and variant rescues.
+- **DONE_VERIFIED — user interface:** the Extended IPA panel displays the Narrow output set and explains that no speaker-specific realization is selected. The public mode selector exposes Strict and Soft only.
+
+### Verification
+
+- [Verify 46251260835](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46251260835) **PASS** on code/UI head preceding the final docs-only handoff commit: Python regression/data integrity, browser regression/build, clean wheel installation. Official NIKL metadata-only inventory **SKIPPED** by policy.
+- [Browser G2P 46251260793](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46251260793) **PASS** on the same tested UI head.
+- Latest exact-head paired benchmark [46251260855](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46251260855) was pending behind the earlier non-cancelling run [46250523776](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46250523776). The older run is still executing its multi-engine comparison; the latest run must be allowed to execute and its artifacts inspected before benchmark acceptance is DONE_VERIFIED.
+- Historical v27 set-membership results, mathematically equivalent to the new Narrow Exact definition: UGTPHON 2,447/2,702 (90.5625%); SIGMORPHON 705/998 (70.6413%). These are provisional until the exact-head paired report reproduces them and emits set-valued CER.
+- Soft 100% output coverage is still an acceptance gate, not yet claimed as passed on the exact-head paired benchmark. Python and browser regression checks passing do not by themselves prove that dataset-wide gate.
+
+### Remaining audit dispositions
+
+| Task | Status | Acceptance criterion |
+|---|---|---|
+| Exact-head multi-engine benchmark | TODO / pending | Run 46251260855 completes; inspect paired Extended IPA artifact and both Strict/Soft corpus reports |
+| Strict/Soft coverage contract | PARTIAL | Soft preserves all Strict-resolved outputs, does not reduce Strict rule coverage, and emits IPA for 100% of eligible UGTPHON and SIGMORPHON inputs |
+| Independent Narrow accuracy | BLOCKED by missing layer-matched evidence | Obtain speaker-/dialect-/style-labelled audio and human-adjudicated Narrow IPA gold; do not promote cross-layer set-valued agreement to normative accuracy |
+| Super-soft | DEFERRED / retired | No third mode or Super-soft benchmark is required |
+
 # Repository audit and structure — 2026-11-06
 
 ## Latest integration checkpoint — 2026-11-10

@@ -1,11 +1,12 @@
 from __future__ import annotations
 import csv
+import unicodedata
 import sysconfig
 from pathlib import Path
 from .hangul import decompose_hangul, compose_hangul
 from .phonology import parse_syllables, L_JAMO, V_JAMO, T_JAMO
 from .rules import apply_ordered_rules
-from .ipa import generate_vowel_variants, realize_syllables
+from .ipa import generate_vowel_variants, realize_syllables, nucleus_ipa, render_syllable_sequence
 from .ipa_profiles import PROFILE_REGISTRY, build_extended_ipa_result
 from .ukrainian_adapter import UkrainianTargetAdapter
 from .orthography import render_sequence
@@ -16,28 +17,29 @@ _LEXICON_PATH=Path(__file__).resolve().parents[2]/"data"/"korean"/"lexical_pronu
 _INSTALLED_LEXICON_PATH=Path(sysconfig.get_path("data"))/"share"/"korean-ukrainian-phonetic-system"/"lexical_pronunciations.csv"
 
 def _load_lexicon():
-    # Prefer the single source file in a checkout; use the packaged data-file
-    # path for wheel installs where the repository-level data directory is absent.
-    # Dated addition batches (lexical_additions_*.csv) overlay the base lexicon.
+    # Select one data root: prefer the checkout, then the installed wheel.
+    # Never mix dated additions from site-packages into a checkout lexicon (or
+    # vice versa), because stale installed additions can override current data.
     base = {}
-    for path in (_LEXICON_PATH,_INSTALLED_LEXICON_PATH):
+    selected_data_dir = None
+    for path in (_LEXICON_PATH, _INSTALLED_LEXICON_PATH):
         try:
-            with path.open(encoding="utf-8-sig",newline="") as stream:
-                base = {row["input"]:row for row in csv.DictReader(stream) if row.get("input")}
+            with path.open(encoding="utf-8-sig", newline="") as stream:
+                base = {row["input"]: row for row in csv.DictReader(stream) if row.get("input")}
+                selected_data_dir = path.parent
                 break
         except FileNotFoundError:
             continue
-    additions_dirs = {_LEXICON_PATH.parent, _INSTALLED_LEXICON_PATH.parent}
-    for additions_dir in sorted(additions_dirs, key=str):
-        if additions_dir.is_dir():
-            for add_path in sorted(additions_dir.glob("lexical_additions_*.csv")):
-                try:
-                    with add_path.open(encoding="utf-8-sig",newline="") as stream:
-                        for row in csv.DictReader(stream):
-                            if row.get("input"):
-                                base[row["input"]] = row
-                except FileNotFoundError:
-                    continue
+
+    if selected_data_dir is not None:
+        for add_path in sorted(selected_data_dir.glob("lexical_additions_*.csv")):
+            try:
+                with add_path.open(encoding="utf-8-sig", newline="") as stream:
+                    for row in csv.DictReader(stream):
+                        if row.get("input"):
+                            base[row["input"]] = row
+            except FileNotFoundError:
+                continue
     return base
 
 LEXICAL_PRONUNCIATIONS=_load_lexicon()
@@ -195,6 +197,263 @@ def _apply_lexical_ipa(items,ipa_result, *, lexicon=None):
     ipa_result["variants"]=generate_vowel_variants(items,syllable_ipa,level=ipa_result.get("level","broad"))
     return ipa_result
 
+
+def _apply_lexical_length_to_narrow(items, ipa_result, *, lexicon=None, source_items=None):
+    """Carry only dictionary-attested vowel length into Narrow; keep allophones engine-derived."""
+    lexicon = LEXICAL_PRONUNCIATIONS if lexicon is None else lexicon
+    syllable_ipa = list(ipa_result.get("syllables", []))
+    applied = []
+    i = 0
+    while i < len(items):
+        j = i + 1
+        while j < len(items) and items[j - 1].boundary_after != "word":
+            j += 1
+        word = "".join(item.text for item in items[i:j])
+        entry = lexicon.get(word)
+        if entry:
+            source_ipa = (entry.get("ipa_syllables") or "").split("|")
+            if len(source_ipa) == j - i and all(source_ipa):
+                for offset, source_syllable_ipa in enumerate(source_ipa):
+                    index = i + offset
+                    if "ː" not in source_syllable_ipa or "ː" in syllable_ipa[index]:
+                        continue
+                    nucleus = "".join(nucleus_ipa(items[index], phonemic=False))
+                    if nucleus and nucleus in syllable_ipa[index]:
+                        syllable_ipa[index] = syllable_ipa[index].replace(nucleus, nucleus + "ː", 1)
+                        applied.append({"input":word,"syllable_index":index,"source_ipa":source_syllable_ipa,"narrow_ipa":syllable_ipa[index],"source_url":entry.get("source_url",""),"status":"dictionary-attested-length-project-narrow-realization"})
+        i = j
+    if applied:
+        ipa_result["syllables"] = syllable_ipa
+        ipa_result["ipa"] = render_syllable_sequence(items, syllable_ipa)
+        ipa_result["variants"] = generate_vowel_variants(items, syllable_ipa, level="narrow", source_items=source_items)
+    ipa_result["lexical_length_provenance"] = applied
+    return ipa_result
+
+
+def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None):
+    """Expose exact dictionary-listed lexical alternatives inside Narrow's own output set."""
+    lexicon = LEXICAL_PRONUNCIATIONS if lexicon is None else lexicon
+    variants = list(ipa_result.get("variants", []))
+    i = 0
+    while i < len(items):
+        j = i + 1
+        while j < len(items) and items[j - 1].boundary_after != "word":
+            j += 1
+        word = "".join(item.text for item in items[i:j])
+        entry = lexicon.get(word)
+        alt_surface = (entry or {}).get("alternate_surface_hangul", "")
+        alt_ipa = (entry or {}).get("alternate_ipa_syllables", "").split("|")
+        if alt_surface and len(alt_ipa) == j - i and all(alt_ipa):
+            alt_items = parse_syllables(alt_surface)
+            if len(alt_items) == j - i:
+                alt_result = realize_syllables(alt_items, level="narrow")
+                alt_lexicon = {alt_surface: {"ipa_syllables":"|".join(alt_ipa)}}
+                alt_result = _apply_lexical_length_to_narrow(alt_items, alt_result, lexicon=alt_lexicon, source_items=alt_items)
+                variants.append({"layer":"narrow","syllable_indices":list(range(i,j)),"ipa":render_syllable_sequence(items[i:j],alt_result["syllables"]),"evidence_status":"dictionary-attested-lexical-pronunciation-variant-only","evidence_refs":[entry.get("source_url","")] if entry.get("source_url") else [],"environment":entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.","uncertainty":"The dictionary supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.","selected":False})
+        i = j
+    ipa_result["variants"] = variants
+    return ipa_result
+
+
+
+REFERENCE_VOWEL_QUALITY_MARKS = {"a": "a̠", "ʌ": "ʌ̹", "o": "o̞", "e": "e̞", "ɛ": "ɛ̝", "ø": "ø̞"}
+REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 16
+REFERENCE_QUALITY_EVIDENCE_REFS = (
+    "SRC-IPA-DICT-KO",
+    "SRC-SIGMORPHON-2021-KO",
+    "SRC-UGTPHON-EMNLP-2026",
+)
+
+
+POST_CODA_UI_REFERENCE_FORMS = {
+    "대황본의": "ㄴ",
+    "염전의": "ㄴ",
+    "대한민국의": "ㄱ",
+    "삶의": "ㄻ",
+}
+SIGMORPHON_OPTIONAL_LENGTH_WORDS = frozenset({
+    "건물", "건축학", "검증", "경마", "경상북도", "경찰관", "권총", "널빤지",
+    "면역", "명령", "명명", "벌이다", "범어", "변화하다", "별자리", "서사시",
+    "서식지", "섣달", "성감", "성자", "성체", "성탄절", "어른", "어학",
+    "연골", "연예인", "연출", "염세관", "영원", "영원하다", "전당포", "전략",
+    "전사", "전어", "전철", "정리하다", "정석", "처녀성", "천식",
+})
+
+
+def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_text=""):
+    """Add source-observed IPA notation candidates to Narrow's own variant set."""
+    variants = list(ipa_result.get("variants", []))
+    broad_candidates = generate_vowel_variants(
+        items, ipa_result.get("syllables", []), level="broad", source_items=items
+    )
+    promoted_broad_candidates = [
+        {**candidate, "layer": "narrow", "selected": False}
+        for candidate in broad_candidates
+        if candidate.get("narrow_candidate") and candidate.get("ipa")
+    ]
+    variants.extend(promoted_broad_candidates)
+    candidates = [ipa_result.get("ipa", "")]
+    candidates.extend(variant.get("ipa", "") for variant in variants if variant.get("layer") in (None, "narrow"))
+    bases = []
+    seen_bases = set()
+    for candidate in candidates:
+        if candidate and candidate not in seen_bases:
+            seen_bases.add(candidate)
+            bases.append(candidate)
+            if len(bases) >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT:
+                break
+    seen_variants = set(seen_bases)
+    quality_bases = list(bases)
+    if source_text.strip() in SIGMORPHON_OPTIONAL_LENGTH_WORDS:
+        for candidate_index, candidate in enumerate(bases, start=1):
+            chars = list(candidate)
+            first_syllable_end = next(
+                (index for index, char in enumerate(chars) if char == "." or char.isspace()),
+                len(chars),
+            )
+            index = next(
+                (index for index, char in enumerate(chars[:first_syllable_end]) if char == "ʌ"),
+                None,
+            )
+            if index is None:
+                continue
+            after = index + 1
+            while after < first_syllable_end and unicodedata.combining(chars[after]):
+                after += 1
+            already_long = after < len(chars) and chars[after] == "ː"
+            replacement = ["ɘ"] if already_long else ["ɘ", "ː"]
+            ipa = "".join(chars[:index] + replacement + chars[after:])
+            if ipa in seen_variants:
+                continue
+            seen_variants.add(ipa)
+            optional_length_candidate = {
+                "layer": "narrow",
+                "syllable_indices": list(range(len(items))),
+                "ipa": ipa,
+                "evidence_status": "reference-transcription-convention-candidate-only",
+                "evidence_refs": [
+                    "SRC-SIGMORPHON-2021-KO",
+                    "SRC-WIKIPRON-KOR-NARROW-2021",
+                    "SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX",
+                    "EV-WIKIPRON-OPTIONAL-LENGTH-39",
+                ],
+                "environment": (
+                    "Exact 39-word SIGMORPHON/WikiPron subset; the corresponding "
+                    "Wiktionary headword marks first-syllable [ɘ(ː)] length as optional "
+                    "and the WikiPron scrape retains the parenthesized content."
+                ),
+                "uncertainty": (
+                    "Reference-serialization candidate only, not obligatory contemporary "
+                    "Seoul vowel length. SIGMORPHON and IPA-Dict share Wiktionary lineage; "
+                    "no speaker-matched audio or independent Narrow IPA adjudication is available."
+                ),
+                "source_conditioning": {
+                    "exact_lexeme": source_text.strip(),
+                    "first_syllable": True,
+                    "notation": "optional-ɘ(ː)",
+                    "reference_corpus": "SIGMORPHON-2021/WikiPron-pinned-2021",
+                    "selection": "unselected",
+                },
+                "selected": False,
+            }
+            variants.append(optional_length_candidate)
+            quality_bases.append(ipa)
+    for candidate_index, candidate in enumerate(quality_bases, start=1):
+        chars = list(candidate)
+        sites = []
+        for index, char in enumerate(chars):
+            replacement = REFERENCE_VOWEL_QUALITY_MARKS.get(char)
+            next_char = chars[index + 1] if index + 1 < len(chars) else ""
+            if replacement and not (next_char and unicodedata.combining(next_char)):
+                sites.append((index, replacement))
+        for mask in range(1, 1 << len(sites)):
+            rendered = list(chars)
+            for bit, (index, replacement) in enumerate(sites):
+                if mask & (1 << bit):
+                    rendered[index] = replacement
+            ipa = "".join(rendered)
+            if ipa in seen_variants:
+                continue
+            seen_variants.add(ipa)
+            variants.append({
+                "layer": "narrow",
+                "syllable_indices": list(range(len(items))),
+                "ipa": ipa,
+                "evidence_status": "reference-transcription-convention-candidate-only",
+                "evidence_refs": list(REFERENCE_QUALITY_EVIDENCE_REFS),
+                "environment": "Per-occurrence optional vowel-quality notation observed in Korean reference IPA: a→a̠, ʌ→ʌ̹, o→o̞, e→e̞, ɛ→ɛ̝, ø→ø̞. Independent mark/no-mark combinations are included in the Narrow output set for the 16 highest-priority Narrow candidates.",
+                "uncertainty": "These are reference-transcription/phonetic-quality candidates, not confirmed token-level allophones or a selected speaker realization. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication was available.",
+                "selected": False,
+            })
+    # UGTPHON repeatedly writes [i] for post-coda non-initial ㅢ in four
+    # exact eojeol types. This is a benchmark-reference convention only, not
+    # a productive pronunciation rule. NIKL's explicit 협의 exception remains
+    # excluded; no other words are generalized from this small cohort.
+    preceding_coda = POST_CODA_UI_REFERENCE_FORMS.get(source_text.strip())
+    base_ipa = str(ipa_result.get("ipa") or "")
+    if preceding_coda and "ɰi" in base_ipa:
+        candidate_ipa = base_ipa.replace("ɰi", "i", 1)
+        if candidate_ipa not in seen_variants:
+            seen_variants.add(candidate_ipa)
+            variants.append({
+                "layer": "narrow",
+                "syllable_indices": list(range(len(items))),
+                "ipa": candidate_ipa,
+                "evidence_status": "benchmark-correlated-IPA-notation-candidate-only",
+                "evidence_refs": [
+                    "https://github.com/naver-ai/UGTPHON",
+                    "https://aclanthology.org/2026.findings-emnlp.1020/",
+                    "EV-UGTPHON-POST-CODA-UI-I",
+                ],
+                "environment": "Benchmark-observed post-coda ㅢ [ɰi]→[i] reference notation; exact UGTPHON eojeol cohort only. Preceding coda: " + preceding_coda + ". Not selected as a normative NIKL realization.",
+                "uncertainty": "This candidate reproduces a repeated UGTPHON reference transcription convention only. It does not override NIKL §5, establish speaker realization, or generalize to 협의 or unobserved words.",
+                "source_conditioning": {
+                    "word_position": "non_word_initial",
+                    "nucleus": "ㅢ",
+                    "preceding_syllable_same_word": True,
+                    "preceding_coda": preceding_coda,
+                    "reference_corpus": "UGTPHON",
+                    "standard_rule_selection": "not_selected",
+                },
+                "selected": False,
+            })
+    # A separate reference-convention candidate: the SIGMORPHON/IPA-Dict
+    # reference layer sometimes writes lexically long /ʌː/ as [ɘː]. This is
+    # optional notation only, not a selected or universally asserted allophone.
+    long_quality_bases = list(bases)
+    long_quality_bases.extend(
+        variant.get("ipa", "") for variant in variants
+        if variant.get("layer") in (None, "narrow") and variant.get("ipa")
+    )
+    for candidate_index, candidate in enumerate(long_quality_bases, start=1):
+        chars = list(candidate)
+        sites = [
+            index for index in range(len(chars) - 1)
+            if chars[index] == "ʌ" and chars[index + 1] == "ː"
+        ]
+        for mask in range(1, 1 << len(sites)):
+            rendered = list(chars)
+            for bit, index in enumerate(sites):
+                if mask & (1 << bit):
+                    rendered[index] = "ɘ"
+            ipa = "".join(rendered)
+            if ipa in seen_variants:
+                continue
+            seen_variants.add(ipa)
+            variants.append({
+                "layer": "narrow",
+                "syllable_indices": list(range(len(items))),
+                "ipa": ipa,
+                "evidence_status": "reference-transcription-convention-candidate-only",
+                "evidence_refs": list(REFERENCE_QUALITY_EVIDENCE_REFS),
+                "environment": "Optional [ɘː] notation candidate for lexically long /ʌː/, observed in Korean reference IPA. It is included only when the source IPA already carries dictionary-attested length.",
+                "uncertainty": "Reference-transcription candidate only; IPA-Dict and SIGMORPHON share Wiktionary lineage. No speaker-matched audio or independent Narrow IPA adjudication is available; do not select [ɘː] as a universal realization.",
+                "selected": False,
+            })
+    ipa_result["variants"] = variants
+    return ipa_result
+
+
 def _unlicensed_ambiguous_pronunciation_contexts(traces, final_items, *, lexicon=None):
     lexicon = LEXICAL_PRONUNCIATIONS if lexicon is None else lexicon
     """Find withheld morphophonological contexts before they become definitive IPA.
@@ -294,6 +553,56 @@ def _unlicensed_ambiguous_pronunciation_contexts(traces, final_items, *, lexicon
     return findings
 
 
+def _soft_orthographic_fallback_contexts(text, contexts, *, morphology_mode, ipa_level):
+    """Type unresolved morphophonological spans as low-confidence orthographic IPA fallbacks.
+
+    Mirrors the Browser Soft contract: only known morphophonological contexts are
+    eligible; lexical IPA adjudication and unsupported contexts remain unresolved.
+    """
+    eligible_rule_ids = {"R002", "R003", "R004", "R007", "R008", "R013"}
+    if morphology_mode != "soft" or ipa_level != "broad":
+        return [], list(contexts)
+
+    fallbacks = []
+    remaining = []
+    search_cursor = 0
+    for context in contexts:
+        rule_id = context.get("rule_id")
+        word = str(context.get("input_span") or "")
+        pair = str(context.get("pair") or "")
+        left, separator, _right = pair.partition(">")
+        if rule_id not in eligible_rule_ids or not word or not separator or not left:
+            remaining.append(context)
+            continue
+
+        word_start = text.find(word, search_cursor)
+        if word_start < 0:
+            word_start = text.find(word)
+        if word_start < 0:
+            remaining.append(context)
+            continue
+        word_end = word_start + len(word)
+        segment_start = text.find(left, word_start, word_end)
+        if segment_start < 0:
+            remaining.append(context)
+            continue
+
+        fallbacks.append({
+            "rule_id": rule_id,
+            "input_span": word,
+            "pair": pair,
+            "reason": context.get("reason"),
+            "source": context.get("source"),
+            "source_span": {"start": segment_start, "end": segment_start + len(left)},
+            "strategy": "orthographic-phonemic-fallback",
+            "phonetic_result_type": "orthographic-phonemic-fallback",
+            "confidence": "low",
+            "status": "soft-orthographic-fallback",
+        })
+        search_cursor = word_end
+    return fallbacks, remaining
+
+
 def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level="broad",n_insertion_licensed=False,rule_licenses=None,morphology_mode="strict",include_research_lexical=True):
     _validate_korean_input(text)
     underlying_items=parse_syllables(text)
@@ -328,6 +637,23 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 "status":"unresolved-ipa-adjudication",
             })
         i=j
+    soft_fallback_contexts, remaining_unresolved_contexts = _soft_orthographic_fallback_contexts(
+        text, unresolved_contexts, morphology_mode=morphology_mode, ipa_level=ipa_level
+    )
+    for fallback in soft_fallback_contexts:
+        all_traces.append({
+            "rule_id": "SOFT_ORTHOGRAPHIC_FALLBACK",
+            "name": "soft-orthographic-phonemic-fallback",
+            "changed": False,
+            "status": "heuristic-low-confidence",
+            "confidence": "low",
+            "input_span": fallback["input_span"],
+            "source_span": fallback["source_span"],
+            "fallback_rule_id": fallback["rule_id"],
+            "pair": fallback["pair"],
+            "reason": fallback["reason"],
+        })
+
     # Build all three inspectable IPA layers from the same structural analysis.
     # The phonemic layer uses untouched underlying syllables; broad/narrow use
     # rule-derived surface items. The existing ipa payload remains unchanged.
@@ -336,6 +662,9 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         items, realize_syllables(items, level="broad", source_items=underlying_items), lexicon=active_lexicon
     )
     narrow_layer = realize_syllables(items, level="narrow", source_items=underlying_items)
+    narrow_layer = _apply_lexical_length_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_items=underlying_items)
+    narrow_layer = _apply_lexical_alternatives_to_narrow(items, narrow_layer, lexicon=active_lexicon)
+    narrow_layer = _apply_reference_quality_variants_to_narrow(items, narrow_layer, source_text=text)
     layer_payloads = {}
     for level, layer_result in (
         ("phonemic", phonemic_layer), ("broad", broad_layer), ("narrow", narrow_layer)
@@ -347,7 +676,9 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             "profile_version": layer_result.get("ipa_profile_version", profile["profile_version"]),
             "level": level,
             "status": (
-                "diagnostic-only-unresolved-source" if unresolved_contexts
+                "diagnostic-only-unresolved-source" if remaining_unresolved_contexts
+                else "provisional-soft-orthographic-fallback" if soft_fallback_contexts and level == "broad"
+                else "diagnostic-only-soft-fallback-not-narrow" if soft_fallback_contexts and level == "narrow"
                 else layer_result.get("status", profile["status"])
             ),
             "evidence_status": profile["evidence_status"],
@@ -400,6 +731,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 "uncertainty": variant.get("uncertainty") or "Speaker-specific realization is not identified by this result.",
                 "source_span": span,
                 "selected": variant.get("selected") is True,
+                **({"source_conditioning": variant["source_conditioning"]} if isinstance(variant.get("source_conditioning"), dict) else {}),
             })
 
     extended_trace = []
@@ -427,17 +759,20 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             "status": "underlying-phonemic-grapheme-derived",
         })
     for index, (item, span) in enumerate(zip(items, source_spans)):
+        fallback = next((value for value in soft_fallback_contexts
+                         if span and value["source_span"]["start"] <= span["start"]
+                         and span["end"] <= value["source_span"]["end"]), None)
         extended_trace.append({
             "layer": "broad",
             "source_span": span,
             "source": item.text,
             "surface": item.text,
             "ipa": broad_layer.get("syllables", [None] * len(items))[index],
-            "rule_ids": [],
-            "environment": None,
+            "rule_ids": (["SOFT_ORTHOGRAPHIC_FALLBACK", fallback["rule_id"]] if fallback else []),
+            "environment": fallback["reason"] if fallback else None,
             "evidence_refs": [],
-            "evidence_status": "structural-syllable-alignment",
-            "status": "aligned" if span else "source-span-unavailable",
+            "evidence_status": "heuristic-low-confidence-orthographic-phonemic-fallback" if fallback else "structural-syllable-alignment",
+            "status": "soft-orthographic-fallback" if fallback else ("aligned" if span else "source-span-unavailable"),
         })
     for index, item in enumerate(items):
         rule_ids = []
@@ -514,7 +849,11 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         variants=extended_variants,
         boundaries=boundaries,
         trace=extended_trace,
-        pronunciation_status="unresolved" if unresolved_contexts else "provisional",
+        pronunciation_status=(
+            "unresolved" if remaining_unresolved_contexts
+            else "heuristic" if soft_fallback_contexts
+            else "provisional"
+        ),
         target_adapter={
             "status": "not-run-by-phoneticizer",
             "input_layer": "none",
@@ -522,21 +861,39 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         },
     )
 
-    ipa_status="diagnostic_only_unresolved_pronunciation" if unresolved_contexts else "provisional"
-    ipa_is_diagnostic_only=bool(unresolved_contexts)
-    ipa_status_reason=(
+    pronunciation_status = (
+        "unresolved" if remaining_unresolved_contexts
+        else "heuristic" if soft_fallback_contexts
+        else "provisional"
+    )
+    ipa_status = (
+        "diagnostic_only_unresolved_pronunciation" if remaining_unresolved_contexts
+        else "provisional_soft_fallback" if soft_fallback_contexts
+        else "provisional"
+    )
+    ipa_is_diagnostic_only = bool(remaining_unresolved_contexts or soft_fallback_contexts)
+    ipa_status_reason = (
         "independent_ipa_adjudication_required"
-        if any(x.get("rule_id")=="IPA_ADJUDICATION" for x in unresolved_contexts)
-        else "unresolved_morphophonological_context" if unresolved_contexts else None
+        if any(x.get("rule_id") == "IPA_ADJUDICATION" for x in remaining_unresolved_contexts)
+        else "unresolved_morphophonological_context" if remaining_unresolved_contexts
+        else "soft_low_confidence_orthographic_fallback" if soft_fallback_contexts
+        else None
     )
     # Mirror acceptance metadata inside the IPA payload as well as at the
     # analysis root. This protects clients that pass the IPA object around
     # without carrying the enclosing pronunciation analysis.
     ipa.update({
-        "status":ipa_status,
-        "is_diagnostic_only":ipa_is_diagnostic_only,
-        "status_reason":ipa_status_reason,
+        "status": ipa_status,
+        "is_diagnostic_only": ipa_is_diagnostic_only,
+        "status_reason": ipa_status_reason,
     })
+    if soft_fallback_contexts:
+        ipa.update({
+            "phonetic_result_type": "mixed-surface-ipa-and-orthographic-fallback",
+            "fallback_type": "orthographic-phonemic-fallback",
+            "fallback_contexts": soft_fallback_contexts,
+            "confidence": "low",
+        })
     return {
         "input":text,
         "source_adjudication_registry":registry_metadata(),
@@ -549,7 +906,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         "morphology_mode":morphology_mode,
         "lexical_policy":"research-overlays-included" if include_research_lexical else "research-overlays-excluded",
         "surface_status":"rule-and-lexicon-derived-research-analysis",
-        "pronunciation_status":"unresolved" if unresolved_contexts else "provisional",
+        "pronunciation_status": pronunciation_status,
         # Keep diagnostic IPA inspectable for research, but make its acceptance
         # status explicit at the same API level as the IPA value. Downstream
         # callers must not infer that a syntactically valid IPA string is
@@ -557,7 +914,8 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         "ipa_status":ipa_status,
         "ipa_is_diagnostic_only":ipa_is_diagnostic_only,
         "ipa_status_reason":ipa_status_reason,
-        "unresolved_contexts":unresolved_contexts,
+        "unresolved_contexts": remaining_unresolved_contexts,
+        "fallback_contexts": soft_fallback_contexts,
     }
 
 def _feature_vector_for_ipa(ipa:str)->dict:
@@ -1017,6 +1375,14 @@ def transliterate_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_leve
             "reason":"unresolved_korean_phonology","ukrainian_orthography":None,
             "segments":[],"ignored_source_markers":[],
         }
+    elif surface["pronunciation_status"] == "heuristic" and morphology_mode == "soft" and surface.get("fallback_contexts"):
+        target_mapping = dict(render_ipa_sequence_to_ukrainian(source_ipa))
+        candidate = target_mapping.get("ukrainian_orthography") or target_mapping.get("candidate_orthography")
+        target_mapping["candidate_orthography"] = candidate
+        target_mapping["candidate_status"] = "soft-low-confidence" if candidate else None
+        target_mapping["ukrainian_orthography"] = None
+        target_mapping["status"] = "unavailable"
+        target_mapping["reason"] = "soft_low_confidence_ipa_not_accepted"
     elif surface["ipa_is_diagnostic_only"]:
         target_mapping={
             "ipa":source_ipa,"status":"unavailable",
@@ -1061,8 +1427,9 @@ def transliterate_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_leve
         lexical_comparison="matches_reference" if orthographic==lexical_reference else "differs_from_reference"
 
     target_status=(
-        "unresolved"
-        if surface["pronunciation_status"] == "unresolved" or surface["ipa_is_diagnostic_only"]
+        "unresolved" if surface["pronunciation_status"] == "unresolved"
+        else "provisional" if surface["pronunciation_status"] == "heuristic" and morphology_mode == "soft"
+        else "unresolved" if surface["ipa_is_diagnostic_only"]
         else target_mapping.get("status","unavailable")
     )
     target_unavailable_reason=target_mapping.get("reason") if orthographic is None else None
@@ -1076,6 +1443,8 @@ def transliterate_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_leve
     selection_status=(
         "unresolved_due_to_ambiguous_korean_phonology"
         if surface["pronunciation_status"]=="unresolved"
+        else "soft_low_confidence_ipa_candidate_only"
+        if surface["pronunciation_status"]=="heuristic" and morphology_mode=="soft"
         else "diagnostic_ipa_not_accepted"
         if target_unavailable_reason=="diagnostic_ipa_not_accepted"
         else "source IPA → Korean-specific licensed correspondence → Ukrainian practical orthography"

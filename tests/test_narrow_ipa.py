@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v24"
-    assert narrow["ipa_profile_version"] == 24
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v28"
+    assert narrow["ipa_profile_version"] == 28
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -378,8 +378,8 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
     assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v24"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 24
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v28"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 28
 
 
 def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
@@ -461,8 +461,8 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     assert liquid["ipa"] == "mal.ha"
     assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
                    for item in liquid["variants"])
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v24"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 24
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v28"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 28
 
 
 def test_noninitial_nui_has_a_source_supported_palatalized_candidate_only():
@@ -476,3 +476,178 @@ def test_noninitial_nui_has_a_source_supported_palatalized_candidate_only():
     assert candidate["source_conditioning"]["word_position"] == "non_word_initial"
     assert not any(item["ipa"] == "ɲi" for item in _ipa("늬", "narrow")["variants"])
     assert not any(item["ipa"] == "ɲi" for item in _ipa("니", "narrow")["variants"])
+
+
+def test_narrow_oe_has_diphthong_and_medial_h_interaction_candidates():
+    result = realize_syllables(parse_syllables("교회"), level="narrow")
+    assert result["ipa"] == "kjo.ɦø"
+    by_ipa = {item["ipa"]: item for item in result["variants"]}
+    oe = by_ipa["kjo.ɦwe"]
+    assert oe["selected"] is False
+    assert oe["evidence_status"] == "source-scoped-oe-diphthong-variant-only"
+    assert "ART001635566" in " ".join(oe["evidence_refs"])
+    combined = by_ipa["kjo.βwe"]
+    assert combined["selected"] is False
+    assert combined["evidence_status"] == "source-scoped-h-oe-interaction-hypothesis-only"
+    assert "CBO9781139342858.006" in " ".join(combined["evidence_refs"])
+    assert combined["syllable_indices"] == [1]
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v28"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 28
+
+
+def test_lexical_vowel_length_errors_do_not_create_a_grapheme_wide_automatic_rule():
+    result = realize_syllables(parse_syllables("건물"), level="narrow")
+    assert "ː" not in result["ipa"]
+    assert all("ɘː" not in item["ipa"] for item in result["variants"])
+
+
+def test_word_initial_ㅟ_exposes_both_wi_and_ɥi_without_selecting_either():
+    result = _ipa("위", "narrow")
+    assert result["ipa"] == "y"
+    variants = {item["ipa"]: item for item in result["variants"]}
+    assert variants["wi"]["selected"] is False
+    assert variants["ɥi"]["selected"] is False
+    assert any("1324541" in ref for ref in variants["ɥi"]["evidence_refs"])
+
+
+def test_word_initial_ㅎ_plus_ㅚ_exposes_composed_ɸwe_candidate_only():
+    result = _ipa("회견", "narrow")
+    assert result["ipa"] == "hø.ɡjʌn"
+    candidate = next(item for item in result["variants"] if item["ipa"] == "ɸwe.ɡjʌn")
+    assert candidate["selected"] is False
+    assert candidate["evidence_status"] == "source-scoped-word-initial-h-oe-interaction-hypothesis-only"
+    assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
+
+def test_chung_coronal_palatalization_candidates_are_contextual_and_unselected():
+    cases = {
+        "느": ("nɯ", "ɲɯ"),
+        "뉘": ("ny", "ɲy"),
+        "리": ("ɾi", "ɾʲi"),
+        "르": ("ɾɯ", "ɾʲɯ"),
+        "쉬": ("sʰy", "ɕʰy"),
+        "스": ("sʰɯ", "ɕʰɯ"),
+        "쒸": ("s͈y", "ɕ͈y"),
+    }
+    for word, (primary, alternate) in cases.items():
+        result = _ipa(word, "narrow")
+        assert result["ipa"] == primary
+        candidate = next(item for item in result["variants"] if item["ipa"] == alternate)
+        assert candidate["selected"] is False
+        assert candidate["evidence_status"] == "source-supported-coronal-palatalization-candidate-only"
+        assert "ChungI-2007-Ecology-of-PF" in " ".join(candidate["evidence_refs"])
+
+def test_geminate_lateral_palatal_candidates_cover_high_front_rounded_and_high_central_nuclei():
+    result = _ipa("갈릉", "narrow")
+    assert result["ipa"] == "kal.lɯŋ"
+    candidates = {item["ipa"] for item in result["variants"]}
+    assert "kal.ʎɯŋ" in candidates
+    assert "kal.lʲɯŋ" in candidates
+    assert "kaɭ.ʎɯŋ" in candidates
+
+def test_medial_fortis_sibilant_palatalization_before_i_is_a_chung_candidate():
+    result = _ipa("아씨", "narrow")
+    assert result["ipa"] == "a.s͈i"
+    candidate = next(item for item in result["variants"] if item["ipa"] == "a.ɕ͈i")
+    assert candidate["selected"] is False
+    assert candidate["evidence_status"] == "source-supported-coronal-palatalization-candidate-only"
+    assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
+
+
+def test_reference_vowel_quality_convention_candidates_are_emitted_without_selection():
+    cases = {
+        "대": ("tɛ", "tɛ̝"),
+        "범": ("pʌm", "pʌ̹m"),
+        "근데": ("kɯn.de", "kɯn.de̞"),
+        "아니라": ("a.ni.ɾa", "a̠.ni.ɾa̠"),
+        "보안관": ("po.an.ɡwan", "po̞.a̠n.ɡwa̠n"),
+        "외국": ("ø.ɡuk̚", "ø̞.ɡuk̚"),
+    }
+    for word, (primary, expected) in cases.items():
+        result = _ipa(word, "narrow")
+        assert result["ipa"] == primary, word
+        candidate = next(item for item in result["variants"] if item["ipa"] == expected)
+        assert candidate["selected"] is False
+        assert candidate["evidence_status"] == "reference-transcription-convention-candidate-only"
+        assert "SRC-SIGMORPHON-2021-KO" in candidate["evidence_refs"]
+        assert "SRC-UGTPHON-EMNLP-2026" in candidate["evidence_refs"]
+
+
+def test_reference_quality_variants_are_bounded_for_long_vowel_sequences():
+    result = _ipa("아아아아아아아아아아", "narrow")
+    candidates = [
+        item for item in result["variants"]
+        if item.get("evidence_status") == "reference-transcription-convention-candidate-only"
+    ]
+    assert [item["ipa"] for item in candidates] == ["a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠"]
+
+
+def test_wiktionary_korean_narrow_allophones_are_contextual_and_unselected():
+    cases = {
+        "크다": ("kʰɯ.ta", {"kxɯ.ta"}),
+        "키": ("kʰi", {"cçi", "kçi"}),
+        "큐": ("kʰju", {"cçju", "kçju"}),
+        "쉬": ("sʰy", {"ɕʰy", "ʃʰy", "ɕʰɥi", "ʃʰɥi"}),
+        "쒸": ("s͈y", {"ɕ͈y", "ʃ͈y", "ɕ͈ɥi", "ʃ͈ɥi"}),
+    }
+    for word, (primary, expected) in cases.items():
+        result = _ipa(word, "narrow")
+        assert result["ipa"] == primary, word
+        candidates = {item["ipa"]: item for item in result["variants"]}
+        for ipa in expected:
+            assert ipa in candidates, (word, ipa)
+            assert candidates[ipa]["selected"] is False
+            assert "Appendix:Korean_pronunciation" in " ".join(candidates[ipa]["evidence_refs"])
+
+    geminate = _ipa("달러", "narrow")
+    assert geminate["ipa"] == "tal.lʌ"
+    pair = next(item for item in geminate["variants"] if item["ipa"] == "taɭ.ɭʌ")
+    assert pair["selected"] is False
+    assert pair["evidence_status"] == "source-scoped-geminate-retroflex-lateral-candidate-only"
+
+
+def test_benchmark_correlated_coda_lateral_palatalization_is_hypothesis_only():
+    result = _ipa("길잡이", "narrow")
+    candidate = next(item for item in result["variants"]
+                     if item["evidence_status"] == "benchmark-correlated-coda-lateral-palatalization-hypothesis-only")
+    assert "ʎ" in candidate["ipa"]
+    assert candidate["selected"] is False
+    assert "sigmorphon" in " ".join(candidate["evidence_refs"]).lower()
+
+
+def test_benchmark_coda_stop_unreleased_mark_omission_is_notation_only():
+    for word in ("목숨", "국수", "없음", "없어도"):
+        result = _ipa(word, "narrow")
+        candidate = next(item for item in result["variants"]
+                         if item["evidence_status"] == "benchmark-correlated-coda-stop-release-notation-candidate-only")
+        assert "̚" not in candidate["ipa"]
+        assert "s͈" in candidate["ipa"]
+        assert candidate["selected"] is False
+
+
+def test_post_sonorant_compound_tensing_candidates_are_unselected():
+    for word, status in (
+        ("걸작", "source-scoped-compound-tensification-candidate-only"),
+        ("산과", "source-scoped-compound-tensification-candidate-only"),
+        ("맞춤법", "source-scoped-compound-tensification-candidate-only"),
+        ("결석", "benchmark-correlated-post-sonorant-sibilant-tensing-hypothesis-only"),
+    ):
+        result = _ipa(word, "narrow")
+        candidate = next(item for item in result["variants"] if item["evidence_status"] == status)
+        assert candidate["selected"] is False
+
+
+def test_word_initial_h_before_w_initial_rounded_vowel_exposes_labial_candidate():
+    result = _ipa("훨씬", "narrow")
+    candidate = next(item for item in result["variants"]
+                     if item["evidence_status"] == "source-scoped-word-initial-rounded-vowel-allophone")
+    assert candidate["ipa"].startswith("ɸw")
+    assert candidate["selected"] is False
+
+
+def test_same_word_nasal_geminate_before_j_exposes_depalatalization_hypothesis():
+    result = _ipa("한녀", "narrow")
+    candidate = next(item for item in result["variants"]
+                     if item["evidence_status"] == "benchmark-correlated-nasal-depalatalization-hypothesis-only")
+    assert "nnj" in candidate["ipa"].replace(".", "")
+    assert candidate["selected"] is False
+

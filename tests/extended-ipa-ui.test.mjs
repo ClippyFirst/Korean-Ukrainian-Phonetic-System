@@ -23,3 +23,11 @@ test('Extended IPA responsive layout stacks layers on narrow screens', () => {
   assert.match(css, /\.extended-ipa-layers\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /@media\(max-width:760px\)\{\.extended-ipa-layers\{grid-template-columns:1fr\}\}/);
 });
+
+
+test('Extended IPA displays a bounded variant preview while retaining the full Exact set',()=>{
+  assert.ok(main.includes('const NARROW_VARIANT_DISPLAY_LIMIT=24;'));
+  assert.ok(main.includes('narrowVariants.slice(0,NARROW_VARIANT_DISPLAY_LIMIT)'));
+  assert.ok(main.includes('narrowOutputSet.length'));
+  assert.ok(main.includes('унікальних Narrow-форм і композицій входять до Narrow Exact'));
+});

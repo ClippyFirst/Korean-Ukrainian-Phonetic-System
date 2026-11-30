@@ -1,3 +1,32 @@
+## Canonical mode contract — 2026-11-29
+
+This section supersedes every older three-mode statement below. Historical three-mode reports and statuses are retained as archival evidence only; they do not describe the current public API. The API accepts only `morphologyMode: "strict"` and `"soft"`; legacy `super-soft` and `practical` values are rejected. Practical fallback is part of Soft.
+
+| Mode | Current meaning | Acceptance state |
+|---|---|---|
+| **Strict** | Evidence-backed phonological rules under their exact conditions and lexical/morphological licenses; unresolved spans remain unresolved. | DONE_VERIFIED as a diagnostic mode; rule coverage and accuracy remain separately measured |
+| **Soft** | Runs Strict first, preserves all Strict-resolved IPA unchanged, and fills only Strict-unresolved spans with a typed, low-confidence nearest fallback. Target: 100% IPA output coverage. | PARTIAL until exact-head benchmarks prove monotonic Strict coverage and 100% Soft output coverage on pinned compatible splits |
+| **Super-soft** | Retired; not a public mode, not a benchmark configuration, and not an acceptance target. | DEFERRED / retired |
+
+Narrow IPA is a separate transcription-profile dimension. The current Narrow Exact benchmark contract is set-valued: Exact/CER score the primary Narrow form plus every context-licensed Narrow variant emitted by the engine. This is not a single-speaker selection claim; reference labels are never used to choose runtime output. Independent audio-backed, layer-matched Narrow gold remains a separate research requirement.
+
+
+
+## Narrow v27 Exact/CER benchmark — 2026-11-29
+
+The Narrow Exact score is set-valued, not a primary-form-only score and not a separate alternative-coverage uplift. Schema 1.3 `layers.narrow.output_set` includes the primary IPA, emitted evidence-tagged Narrow variants and compatible non-overlapping compositions within the same eojeol. Exact matches any member; CER uses the minimum edit distance over the same set. Phonetic diacritics remain significant.
+
+Verified run [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827808), artifact `15315771923`:
+
+| Dataset | Scored | Narrow Exact | Narrow CER |
+|---|---:|---:|---:|
+| UGTPHON | 2,702 | 206/2,702 (7.6240%) | 19.1652% |
+| SIGMORPHON | 998 | 71/998 (7.1142%) | 20.6253% |
+
+Older 90.5625% / 70.6413% set-membership and 72.2058% / 51.3026% single-form figures used a lossy normalizer that erased phonetic diacritics; they are not current Narrow Exact. The new scores are cross-layer agreement diagnostics, not normative accuracy, because these corpora are not independently adjudicated Narrow gold.
+
+---
+
 ## Final follow-up — 2026-11-27 — explicit rule-sequence semantics
 
 **Latest code head:** `a4aa821b1cc16b1fa755a34f3d2c89e624538401` on `feat/kozak-kim-extended-ipa-2026-11-26`; PR #509 remains Draft/Open/Unmerged.
@@ -2802,3 +2831,22 @@ Interpretation limits:
 - Exact code/test head `cf1d7a1e8e34401b452c0a58146b1db06265d35e`, system verification run [46127584454](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46127584454): Python regression/data integrity **PASS** (including the new end-to-end test); Browser regression, source redistribution-rights gate, production build and generated-page verification **PASS**. Official NIKL metadata-only inventory **SKIPPED by policy**.
 - The multi-engine benchmark rerun on this test-only head was queued behind the prior long-running comparison. The benchmark itself already completed successfully on source-identical head `9ea66677e1a70ddf87d7dbcc43a770e1e18d0622` (run 46081938091). No engine source changed in `cf1d7a1`; it adds test coverage only.
 - Current branch status: implementation/tests verified; supplemental K-SPAN key-vs-WorldBet audit remains evidence-limited as described above; audio-backed Narrow IPA adjudication remains blocked.
+
+
+## Current compositional Narrow Exact acceptance — 2026-11-29
+
+**Active scoring contract:** `set-valued-narrow-exact-v1` and `set-valued-narrow-cer-v1`, with `narrow-diacritic-preserving-segment-normalization-v1`. The score is computed over the primary IPA plus every emitted Narrow variant and every compatible composition of non-overlapping variant sites inside the same eojeol. `output_set_scope` is `eojeol-local-compositional-closure`. There is no separate alternative-coverage acceptance metric; all such forms are part of Narrow Exact/CER.
+
+| Dataset | Scored | Narrow Exact | Narrow CER | Evidence |
+|---|---:|---:|---:|---|
+| UGTPHON | 2,702 | **7.6240%** (205) | **19.1652%** | Run 46272187711, artifact 15314432896 |
+| SIGMORPHON | 998 | **7.1142%** (71) | **20.6253%** | Run 46272187711, artifact 15314432896 |
+
+- Exact-head Browser G2P [46272187633](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187633): PASS, 1,537/1,537.
+- Exact-head System Verify [46272187620](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187620): PASS — Python regression/data integrity, clean wheel, Browser regression/build, rights gate and generated pages. NIKL metadata-only inventory skipped by policy.
+- Earlier 90.5625% / 70.6413% candidate-set rates and 72.2058% / 51.3026% primary rates used lossy pre-diacritic normalization; they are superseded historical diagnostics and must not be reported as current Narrow Exact.
+- The largest current discrepancies are systematic vowel-quality/diacritic mismatches (`a/a̠`, `ʌ/ʌ̹`, `o/o̞`, `ɛ/ɛ̝`, `e/e̞`). Do not promote these from gold-label coincidence. Require independent phonetic evidence with dialect, speaker, context and scope.
+- Neither lexical corpus is independently adjudicated Narrow gold. Narrow Exact/CER are strict cross-layer agreement diagnostics, not acoustic accuracy.
+- The exact-head multi-engine Strict/Soft comparison [46272187601](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187601) is queued behind run 46269579361; no new paired Strict/Soft result is accepted until that artifact completes and is inspected.
+
+**Status:** set-valued compositional Narrow Exact implementation and CI = DONE_VERIFIED; independent Narrow accuracy = BLOCKED by gold/audio adjudication; paired multi-engine Strict/Soft = TODO / concurrency wait; release readiness = research prototype, not release-ready.

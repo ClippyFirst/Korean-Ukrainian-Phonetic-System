@@ -6,7 +6,18 @@ though the SIGMORPHON README describes the shared-task test input as word-only.
 This provenance/schema discrepancy is retained as a benchmark limitation: use
 only this exact pinned public file, do not call the score a shared-task leaderboard
 reproduction, and do not merge train/dev. The data is CC BY-SA 3.0 (Wiktionary).
+
+
+The Korean IPA column has a WikiPron/Wiktionary lineage. The pinned WikiPron
+snapshot used for the source audit (commit eedd3facdc121110d087e55cda936be16bbd5166)
+documents that its default scrape removes parentheses while retaining their
+contents. In the 39 SIGMORPHON rows containing ɘː, the corresponding Wiktionary
+entries use optional ɘ(ː) notation. The converter deliberately preserves the
+published source string; it does not promote those marks to mandatory lexical
+length or change strict benchmark scoring. The separate
+audit_sigmorphon_wikipron_optional_length.py script checks the source match.
 """
+
 from __future__ import annotations
 
 import argparse

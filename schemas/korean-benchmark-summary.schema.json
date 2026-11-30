@@ -166,8 +166,7 @@
           "morphology_mode": {
             "enum": [
               "strict",
-              "soft",
-              "super-soft"
+              "soft"
             ]
           },
           "ipa_profile": {

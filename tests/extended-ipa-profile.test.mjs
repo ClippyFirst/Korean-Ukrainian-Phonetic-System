@@ -51,6 +51,29 @@ test('fortis /s͈/ exposes only a preliminary word-initial ㅆ+ㅣ candidate', (
   assert.ok(!excluded.variants.some(item => item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'));
 });
 
+test('Narrow Exact composes coronal palatalization with /j/-glides and coda-driven fortition', () => {
+  const show = extended('쇼');
+  assert.equal(show.layers.narrow.ipa, 'sʰjo', 'primary profile remains unchanged');
+  assert.ok(show.layers.narrow.output_set.includes('ɕʰjo'));
+  assert.ok(show.layers.narrow.output_set.includes('ɕʰo'), 'source-backed yod absorption must also be in the set');
+  assert.ok(show.variants.some(item => item.layer === 'narrow'
+    && item.ipa === 'ɕʰo'
+    && item.evidence_status === 'source-supported-coronal-palatalization-candidate-only'));
+  assert.ok(show.variants.some(item => item.layer === 'narrow'
+    && item.ipa === 'ɕʰjo'
+    && item.evidence_status === 'source-scoped-interaction-hypothesis-only'));
+
+  const fortisGlide = extended('쑈');
+  assert.equal(fortisGlide.layers.narrow.ipa, 's͈jo');
+  assert.ok(fortisGlide.layers.narrow.output_set.includes('ɕ͈jo'));
+  assert.ok(fortisGlide.layers.narrow.output_set.includes('ɕ͈o'));
+
+  const codaFortition = extended('랍시고');
+  assert.equal(codaFortition.layers.narrow.ipa, 'ɾap̚.s͈i.ɡo');
+  assert.ok(codaFortition.layers.narrow.output_set.includes('ɾap̚.ɕ͈i.ɡo'),
+    'the post-coda fortis output must compose with the source-described palatalization candidate');
+});
+
 test('narrow /s/ and /n/ retain the currently source-scoped contextual restrictions', () => {
   assert.equal(extended('사').layers.narrow.ipa, 'sʰa');
   assert.equal(extended('시').layers.narrow.ipa, 'ɕʰi');
@@ -371,8 +394,8 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
 test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
   const preH = extended('말하');
   assert.equal(preH.layers.narrow.ipa, 'mal.ha');
-  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v24');
-  assert.equal(preH.layers.narrow.profile_version, 24);
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v29');
+  assert.equal(preH.layers.narrow.profile_version, 29);
   const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
@@ -518,8 +541,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
   for (const [word, primary, voicedIpa, deletedIpa, nasalPlace, following] of cases) {
     const result = extended(word);
     assert.equal(result.layers.narrow.ipa, primary);
-    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v24');
-    assert.equal(result.layers.narrow.profile_version, 24);
+    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v29');
+    assert.equal(result.layers.narrow.profile_version, 29);
     const byIpa = new Map(result.variants.filter(item => item.layer === 'narrow').map(item => [item.ipa, item]));
     for (const [ipa, status] of [
       [voicedIpa, voicedIpa.includes('ɦ')
@@ -565,8 +588,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
 test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => {
   const result = extended('무늬');
   assert.equal(result.layers.narrow.ipa, 'mu.ni');
-  assert.equal(result.layers.narrow.profile_version, 24);
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v24');
+  assert.equal(result.layers.narrow.profile_version, 29);
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v29');
   const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'mu.ɲi');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
@@ -576,4 +599,293 @@ test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => 
   assert.equal(extended('늬').variants.some(item => item.layer === 'narrow' && item.ipa === 'ɲi'), false);
   assert.equal(extended('니').variants.some(item => item.layer === 'narrow' && item.ipa === 'ɲi'), false);
   assert.equal(extended('무 늬').variants.some(item => item.layer === 'narrow' && item.ipa === 'mu.ɲi'), false);
+});
+
+
+test('browser Narrow exposes source-scoped ㅚ [we] and composed [βwe] candidates', () => {
+  const result = extended('교회');
+  assert.equal(result.layers.narrow.ipa, 'kjoː.ɦø');
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v29');
+  assert.equal(result.layers.narrow.profile_version, 29);
+  const oe = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjoː.ɦwe' && item.evidence_status === 'source-scoped-oe-diphthong-variant-only');
+  assert.ok(oe);
+  assert.equal(oe.selected, false);
+  assert.equal(oe.evidence_status, 'source-scoped-oe-diphthong-variant-only');
+  assert.ok(oe.evidence_refs.some(ref => ref.includes('ART001635566')));
+  const combined = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjoː.βwe' && item.evidence_status === 'source-scoped-h-oe-interaction-hypothesis-only');
+  assert.ok(combined);
+  assert.equal(combined.selected, false);
+  assert.equal(combined.evidence_status, 'source-scoped-h-oe-interaction-hypothesis-only');
+  assert.deepEqual(combined.source_span, { start: 1, end: 2 });
+});
+
+
+test('Narrow preserves dictionary-attested length but does not infer length from ㅓ spelling alone', () => {
+  const lexical = extended('건물');
+  assert.equal(lexical.layers.narrow.ipa.includes('ː'), true);
+  const unlisted = extended('거거');
+  assert.equal(unlisted.layers.narrow.ipa.includes('ː'), false);
+  assert.equal(unlisted.variants.some(item => item.layer === 'narrow' && item.ipa.includes('ɘː')), false);
+});
+
+
+test('word-initial ㅟ exposes [wi] and source-scoped [ɥi] candidates without selecting either', () => {
+  const result = extended('위');
+  assert.equal(result.layers.narrow.ipa, 'y');
+  const wi = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'wi');
+  const yi = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɥi');
+  assert.ok(wi);
+  assert.ok(yi);
+  assert.equal(wi.selected, false);
+  assert.equal(yi.selected, false);
+  assert.ok(yi.evidence_refs.some(ref => ref.includes('1324541')));
+});
+
+test('word-initial ㅎ+ㅚ exposes composed [ɸwe] candidate without changing primary', () => {
+  const result = extended('회견');
+  assert.equal(result.layers.narrow.ipa, 'høː.ɡjʌn');
+  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɸweː.ɡjʌn');
+  assert.ok(candidate);
+  assert.equal(candidate.selected, false);
+  assert.equal(candidate.evidence_status, 'source-scoped-word-initial-h-oe-interaction-hypothesis-only');
+  assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
+});
+
+test('Chung coronal palatalization candidates are contextual, mirrored and unselected', () => {
+  const cases = {
+    '느': ['nɯ', 'ɲɯ'],
+    '뉘': ['ny', 'ɲy'],
+    '리': ['ɾi', 'ɾʲi'],
+    '르': ['ɾɯ', 'ɾʲɯ'],
+    '쉬': ['sʰy', 'ɕʰy'],
+    '스': ['sʰɯ', 'ɕʰɯ'],
+    '쒸': ['s͈y', 'ɕ͈y']
+  };
+  for (const [word, [primary, alternate]] of Object.entries(cases)) {
+    const result = extended(word);
+    assert.equal(result.layers.narrow.ipa, primary, word);
+    const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === alternate);
+    assert.ok(candidate, word + ' -> ' + alternate);
+    assert.equal(candidate.selected, false);
+    assert.equal(candidate.evidence_status, 'source-supported-coronal-palatalization-candidate-only');
+    assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
+  }
+});
+
+test('geminate lateral palatal candidates include ㅟ and ㅡ nuclei', () => {
+  const result = extended('갈릉');
+  assert.equal(result.layers.narrow.ipa, 'kal.lɯŋ');
+  const candidates = new Set(result.variants.filter(item => item.layer === 'narrow').map(item => item.ipa));
+  assert.ok(candidates.has('kal.ʎɯŋ'));
+  assert.ok(candidates.has('kal.lʲɯŋ'));
+  assert.ok(candidates.has('kaɭ.ʎɯŋ'));
+});
+
+test('medial ㅆ before ㅣ exposes Chung palatalization without selecting it', () => {
+  const result = extended('아씨');
+  assert.equal(result.layers.narrow.ipa, 'a.s͈i');
+  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'a.ɕ͈i');
+  assert.ok(candidate);
+  assert.equal(candidate.selected, false);
+  assert.equal(candidate.evidence_status, 'source-supported-coronal-palatalization-candidate-only');
+  assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
+});
+
+
+test('Narrow layer owns an explicit set-valued output including every emitted Narrow variant', () => {
+  const result = extended('팔');
+  const narrow = result.layers.narrow;
+  assert.equal(narrow.output_kind, 'set-valued');
+  assert.equal(narrow.output_set[0], narrow.ipa);
+  assert.deepEqual(narrow.variants, result.variants.filter(item => item.layer === 'narrow'));
+  for (const variant of narrow.variants) assert.ok(narrow.output_set.includes(variant.ipa));
+  assert.deepEqual(validateExtendedIpaResult(result), []);
+  const invalidScope = structuredClone(result);
+  invalidScope.layers.narrow.output_set_scope = 'global-cartesian';
+  assert.ok(validateExtendedIpaResult(invalidScope).some(error => error.includes('output_set_scope')));
+  const invalid = structuredClone(result);
+  invalid.layers.narrow.output_set = [invalid.layers.narrow.ipa];
+  assert.ok(validateExtendedIpaResult(invalid).some(error => error.includes('represented in output_set')));
+});
+
+
+test('Narrow output set composes independent licensed variants in one pronunciation',()=>{
+  const result=extended('첫사회생활');
+  const composed='tɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ';
+  assert.ok(result.layers.narrow.output_set.includes(composed),'independent ㅎ+ㅚ and coda ㄹ variants must compose');
+  const variant=result.layers.narrow.variants.find(item=>item.ipa===composed);
+  assert.ok(variant);
+  assert.equal(variant.selected,false);
+  assert.ok(variant.component_variant_ids?.length>=2);
+  assert.deepEqual(validateExtendedIpaResult(result),[]);
+});
+
+
+test('Narrow output combinations stay local to each eojeol',()=>{
+  const result=extended('첫사회생활 첫사회생활');
+  const primary='tɕʰʌt̚.s͈a.ɦø.sʰɛŋ.hwal';
+  const composed='tɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ';
+  assert.equal(result.layers.narrow.output_set_scope,'eojeol-local-evidence-group-composition-v2');
+  assert.ok(result.layers.narrow.output_set.includes(composed+' '+primary));
+  assert.ok(result.layers.narrow.output_set.includes(primary+' '+composed));
+  assert.ok(!result.layers.narrow.output_set.includes(composed+' '+composed),'cross-eojeol Cartesian products must not be materialized');
+});
+
+
+
+test('Narrow Exact composes three independent evidence groups for compact eojeols',()=>{
+  const lateralVelar=extended('월클');
+  assert.ok(lateralVelar.layers.narrow.output_set.includes('wʌ̹ɭ.kxɯɭ'),
+    'coda lateral, /kʰ/ frication and the coherent reference vowel profile must compose');
+  assert.ok(lateralVelar.layers.narrow.output_set.length < 100);
+  const hLateralSibilant=extended('훨씬');
+  assert.ok(hLateralSibilant.layers.narrow.output_set.includes('ɸwʌ̹ɭ.ɕ͈in'),
+    'rounded /h/, coda lateral and sibilant palatalization must compose');
+  assert.ok(hLateralSibilant.layers.narrow.output_set.length < 100);
+  const threeGroup = hLateralSibilant.layers.narrow.variants.find(item =>
+    item.composition_kind === 'three-group-evidence-composition');
+  assert.ok(threeGroup, 'the composed Narrow profile must retain inspectable three-group provenance');
+  assert.equal(threeGroup.selected, false);
+  assert.deepEqual(validateExtendedIpaResult(hLateralSibilant), []);
+});
+
+test('Narrow output set composes coherent evidence groups without exponential site subsets',()=>{
+  const repeated=extended('크크크크크크크크퐁퐁이햄');
+  const coherent='kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.pʰoŋ.pʰoŋ.i.ɦɛm';
+  assert.ok(repeated.layers.narrow.output_set.includes(coherent),'all occurrences of one source-scoped rule must form one coherent profile');
+  assert.ok(repeated.layers.narrow.output_set.length < 500,'the output set must not enumerate every subset of repeated same-rule sites');
+  const long=extended('결혼할지안할지도모르는');
+  assert.ok(long.layers.narrow.output_set.length < 500,'long eojeols must remain bounded when several optional sites co-occur');
+  assert.equal(long.layers.narrow.output_set_scope,'eojeol-local-evidence-group-composition-v2');
+});
+
+test('reference vowel-quality convention is part of Narrow Exact and remains unselected', () => {
+  const cases = [
+    ['대','tɛ̝'], ['범','pʌ̹m'], ['근데','kɯn.de̞'],
+    ['아니라','a̠.ni.ɾa̠'], ['보안관','po̞.a̠n.ɡwa̠n'], ['외국','ø̞.ɡuk̚']
+  ];
+  for (const [word, expected] of cases) {
+    const result = extended(word);
+    assert.ok(result.layers.narrow.output_set.includes(expected), word);
+    const candidate = result.layers.narrow.variants.find(item => item.ipa === expected);
+    assert.ok(candidate, word);
+    assert.equal(candidate.evidence_status, 'reference-transcription-convention-candidate-only');
+    assert.equal(candidate.selected, false);
+  }
+});
+
+test('reference vowel-quality conventions use a bounded coherent output, not exponential mark subsets', () => {
+  const result = extended('아아아아아아아아아아');
+  const candidates = result.layers.narrow.variants.filter(
+    item => item.evidence_status === 'reference-transcription-convention-candidate-only'
+  );
+  assert.deepEqual(candidates.map(item => item.ipa), ['a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠.a̠']);
+  assert.ok(result.layers.narrow.output_set.length < 8);
+});
+
+
+test('source-scoped Korean narrow allophones cover geminate ㄹㄹ and aspirated ㅋ release contexts', () => {
+  const geminate = extended('달러');
+  const retroflexGeminate = geminate.layers.narrow.variants.find(
+    item => item.ipa.replaceAll('.', '').includes('ɭɭ')
+      && item.evidence_status === 'source-scoped-geminate-retroflex-lateral-candidate-only'
+  );
+  assert.ok(retroflexGeminate);
+  assert.equal(retroflexGeminate.selected, false);
+  assert.ok(retroflexGeminate.evidence_refs.some(ref => ref.includes('Appendix:Korean_pronunciation')));
+
+  const velarBeforeEu = extended('크다');
+  const velarFricative = velarBeforeEu.layers.narrow.variants.find(item => item.ipa.startsWith('kxɯ.'));
+  assert.ok(velarFricative);
+  assert.equal(velarFricative.evidence_status, 'source-scoped-velar-frication-candidate-only');
+  assert.equal(velarFricative.selected, false);
+
+  const velarBeforeI = extended('키');
+  assert.ok(velarBeforeI.layers.narrow.output_set.includes('cçi'));
+  assert.ok(velarBeforeI.layers.narrow.output_set.includes('kçi'));
+  const velarBeforeJ = extended('큐');
+  assert.ok(velarBeforeJ.layers.narrow.output_set.includes('cçju'));
+  assert.ok(velarBeforeJ.layers.narrow.output_set.includes('kçju'));
+});
+
+test('source-scoped sibilant palatalization composes with the rounded-vowel glide', () => {
+  const lenis = extended('쉬');
+  assert.ok(lenis.layers.narrow.output_set.includes('ʃʰy'));
+  assert.ok(lenis.layers.narrow.output_set.includes('ʃʰɥi'));
+  const fortis = extended('쒸');
+  assert.ok(fortis.layers.narrow.output_set.includes('ʃ͈y'));
+  assert.ok(fortis.layers.narrow.output_set.includes('ʃ͈ɥi'));
+  for (const [result, postalveolar, combined] of [
+    [lenis, 'ʃʰy', 'ʃʰɥi'], [fortis, 'ʃ͈y', 'ʃ͈ɥi']
+  ]) {
+    const candidate = result.layers.narrow.variants.find(item => item.ipa === postalveolar);
+    assert.ok(candidate);
+    assert.equal(candidate.selected, false);
+    assert.equal(candidate.evidence_status, 'source-scoped-postalveolar-sibilant-candidate-only');
+    assert.ok(candidate.evidence_refs.some(ref => ref.includes('Appendix:Korean_pronunciation')));
+    const interaction = result.layers.narrow.variants.find(item => item.ipa === combined);
+    assert.ok(interaction);
+    assert.equal(interaction.selected, false);
+    assert.equal(interaction.evidence_status, 'source-scoped-iterative-palatalization-candidate-only');
+    assert.ok(interaction.evidence_refs.some(ref => ref.includes('Appendix:Korean_pronunciation')));
+    assert.ok(interaction.evidence_refs.some(ref => ref.includes('10.1017/9781108292351')));
+  }
+});
+
+
+test('benchmark-correlated coda ㄹ before alveolopalatal affricates remains an unselected hypothesis',()=>{
+ const result=extended('길잡이');
+ const candidate=result.layers.narrow.variants.find(item=>
+   item.evidence_status==='benchmark-correlated-coda-lateral-palatalization-hypothesis-only'
+   && item.ipa.replaceAll('.','').includes('kiʎ')
+ );
+ assert.ok(candidate);
+ assert.equal(candidate.selected,false);
+ assert.ok(candidate.evidence_refs.some(ref=>ref.includes('sigmorphon')));
+});
+
+
+test('benchmark coda-stop unreleased-mark omission before sibilants is a notation-only Narrow candidate',()=>{
+ for(const word of ['목숨','국수','없음','없어도']){
+  const result=extended(word);
+  const candidate=result.layers.narrow.variants.find(item=>
+   item.evidence_status==='benchmark-correlated-coda-stop-release-notation-candidate-only'
+   && !item.ipa.includes('̚') && item.ipa.includes('s͈')
+  );
+  assert.ok(candidate,word);
+  assert.equal(candidate.selected,false);
+ }
+});
+
+
+test('post-sonorant compound tensing is present as unselected context-conditioned candidates',()=>{
+ const cases=[['걸작','source-scoped-compound-tensification-candidate-only'],['산과','source-scoped-compound-tensification-candidate-only'],['맞춤법','source-scoped-compound-tensification-candidate-only'],['결석','benchmark-correlated-post-sonorant-sibilant-tensing-hypothesis-only']];
+ for(const [word,status] of cases){
+  const result=extended(word);
+  const candidate=result.layers.narrow.variants.find(item=>item.evidence_status===status);
+  assert.ok(candidate,word);
+  assert.equal(candidate.selected,false);
+ }
+});
+
+
+test('word-initial ㅎ before /w/-initial rounded vowels exposes the source-scoped [ɸ] candidate',()=>{
+ const result=extended('훨씬');
+ const candidate=result.layers.narrow.variants.find(item=>
+   item.evidence_status==='source-scoped-word-initial-rounded-vowel-allophone'
+   && item.ipa.startsWith('ɸw')
+ );
+ assert.ok(candidate);
+ assert.equal(candidate.selected,false);
+});
+
+
+test('same-word nasal geminate before /j/ exposes benchmark-correlated depalatalization',()=>{
+ const result=extended('한녀');
+ const candidate=result.layers.narrow.variants.find(item=>
+   item.evidence_status==='benchmark-correlated-nasal-depalatalization-hypothesis-only'
+   && item.ipa.replaceAll('.','').includes('hannj')
+ );
+ assert.ok(candidate);
+ assert.equal(candidate.selected,false);
 });

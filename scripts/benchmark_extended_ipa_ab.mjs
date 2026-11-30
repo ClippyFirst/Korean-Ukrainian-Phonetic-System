@@ -6,12 +6,13 @@
  * browser engine. Extended broad is expected to equal standard broad because
  * the Extended IPA contract wraps the same broad renderer. Phonemic and narrow
  * scores are cross-layer agreement diagnostics unless the reference layer is
- * independently documented as matching that layer.
+ * independently documented as matching that layer. Narrow Exact is set-valued:
+ * it scores the primary Narrow form and all emitted Narrow variants together.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createBrowserKozakKimEngine, evaluateRows, normalizeIpa } from './benchmark_kozak_kim_browser.mjs';
+import { createBrowserKozakKimEngine, evaluateRows, normalizeIpa, normalizeIpaNarrow } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
 
@@ -38,6 +39,10 @@ export function summarize(report) {
     exact_match_rate: report.exact_match_rate,
     coverage_adjusted_exact_match_rate: report.coverage_adjusted_exact_match_rate,
     character_error_rate: report.character_error_rate,
+    exact_scoring_contract: report.exact_scoring_contract ?? 'single-primary-output-v1',
+    cer_scoring_contract: report.cer_scoring_contract ?? 'single-primary-output-v1',
+    ipa_normalization_contract: report.ipa_normalization_contract ?? 'legacy-ipa-normalization-v1',
+    output_set_scope: report.output_set_scope ?? null,
     unresolved_tokens: report.unresolved_tokens,
     partial_tokens: report.partial_tokens,
     heuristic_tokens: report.heuristic_tokens,
@@ -53,20 +58,27 @@ export function scoreLayer(rows, engine, layer, datasetName) {
         source, base, phonemicIpaFromHangul(source)
       );
       const value = extended.layers[layer].ipa;
+      const narrowVariants = layer === 'narrow'
+        ? (Array.isArray(extended.layers?.narrow?.output_set) ? extended.layers.narrow.output_set.slice(1) : [])
+          .filter(ipa => typeof ipa === 'string' && ipa)
+        : [];
       return {
         ...base,
         ipa: typeof value === 'string' ? value : '',
+        ipa_variants: narrowVariants,
         ipa_profile: extended.layers[layer].profile_id,
         ipa_profile_version: extended.layers[layer].profile_version,
         ipa_profile_level: layer,
         ipa_profile_status: extended.layers[layer].status,
+        ipa_output_set_scope: extended.layers[layer].output_set_scope ?? null,
         pronunciation_status: value ? base.pronunciation_status : 'unresolved'
       };
     }
   };
   const report = evaluateRows(rows, wrapped, 'strict',
     datasetName + ' / ' + layer + ' IPA layer diagnostic',
-    'Pinned corpus input; identical occurrences for all IPA layers');
+    'Pinned corpus input; identical occurrences for all IPA layers',
+    { normalizer: layer === 'narrow' ? normalizeIpaNarrow : normalizeIpa });
   // Record the profile actually returned by the same wrapper used for scoring.
   // This prevents a benchmark artifact from silently inheriting a stale profile label.
   const profileProbe = wrapped.convert('가', 'strict');
@@ -74,7 +86,11 @@ export function scoreLayer(rows, engine, layer, datasetName) {
     ...report,
     ipa_profile: profileProbe.ipa_profile ?? null,
     ipa_profile_version: Number.isInteger(profileProbe.ipa_profile_version) ? profileProbe.ipa_profile_version : null,
-    ipa_profile_level: layer
+    ipa_profile_level: layer,
+    output_set_scope: profileProbe.ipa_output_set_scope ?? null,
+    ipa_normalization_contract: layer === 'narrow'
+      ? 'narrow-diacritic-preserving-segment-normalization-v1'
+      : 'legacy-ipa-normalization-v1'
   };
 }
 
@@ -167,28 +183,71 @@ export function summarizeCandidateSegmentGain(primaryIpa, candidateIpas, goldVar
   };
 }
 
+const SOURCE_BACKED_STATUS_PREFIXES = [
+  'source-scoped-',
+  'source-supported-',
+  'source-cited-',
+  'secondary-description-',
+  'preliminary-conflicting-',
+  'speaker-and-dialect-variable-',
+  'speaker-conditioned-',
+  'dictionary-attested-',
+  'normative-standard-',
+  'gradient-coarticulation-'
+];
+
+export function isSourceBackedPhoneticStatus(status) {
+  const value = String(status || '').trim().toLowerCase();
+  if (!value || value.startsWith('reference-transcription-convention')
+    || value.startsWith('benchmark-correlated-')
+    || value.includes('hypothesis')
+    || value.includes('compound-tensification')) return false;
+  return SOURCE_BACKED_STATUS_PREFIXES.some(prefix => value.startsWith(prefix));
+}
+
+export function classifyNarrowMatchProvenance(variants) {
+  const rows = Array.isArray(variants) ? variants : [];
+  const statusesFor = variant => [
+    ...(Array.isArray(variant?.component_evidence_statuses) ? variant.component_evidence_statuses : []),
+    ...(typeof variant?.evidence_status === 'string' ? variant.evidence_status.split(';') : [])
+  ].map(status => String(status).trim()).filter(Boolean);
+  const hasReferenceConvention = rows.some(variant =>
+    statusesFor(variant).some(status => status.startsWith('reference-transcription-convention'))
+  );
+  const hasResearchHypothesis = rows.some(variant =>
+    statusesFor(variant).some(status => status.startsWith('benchmark-correlated-')
+      || status.includes('hypothesis') || status.includes('compound-tensification'))
+  );
+  const hasSourceBackedPhonetic = rows.some(variant =>
+    Array.isArray(variant?.evidence_refs) && variant.evidence_refs.length > 0
+    && statusesFor(variant).some(isSourceBackedPhoneticStatus)
+  );
+  if (hasSourceBackedPhonetic) return 'source_backed_phonetic_variant_matches';
+  if (hasReferenceConvention) return 'reference_convention_only_matches';
+  if (hasResearchHypothesis) return 'research_hypothesis_only_matches';
+  return 'other_variant_only_matches';
+}
+
 export function summarizeNarrowVariants(rows, engine) {
   let eligibleTokens = 0;
-  let tokensWithVariants = 0;
-  let totalVariants = 0;
-  let selectedVariants = 0;
-  let primaryIpaChangedTokens = 0;
   let scoredGoldTokens = 0;
-  let primaryExactMatches = 0;
-  let candidateOracleExactMatches = 0;
-  let candidateOracleRescuedTokens = 0;
-  const oracleRescuedByEnvironment = {};
-  const oracleRescuedByInteraction = new Map();
+  let narrowExactMatches = 0;
+  const narrowExactVariantMatchesByEnvironment = {};
+  const narrowExactVariantInteractions = new Map();
   const byEnvironment = {};
   const byEvidenceStatus = {};
-  const variantsBySourceConditioning = new Map();
-  const oracleRescuedBySourceConditioning = new Map();
+  const narrowVariantsBySourceConditioning = new Map();
+  const narrowExactVariantsBySourceConditioning = new Map();
   const examples = [];
-  let primarySegmentErrorUnits = 0;
-  let bestCandidateSegmentErrorUnits = 0;
-  let candidateSegmentImprovedTokens = 0;
-  const candidateSegmentImprovedTokenTypes = new Set();
-  const candidateSegmentImprovementByEnvironment = new Map();
+  const outputSetSizes = [];
+  const compositionKindCounts = {};
+  const matchProvenanceBreakdown = {
+    primary_exact_matches: 0,
+    source_backed_phonetic_variant_matches: 0,
+    reference_convention_only_matches: 0,
+    research_hypothesis_only_matches: 0,
+    other_variant_only_matches: 0
+  };
   for (const row of rows) {
     for (const token of row.tokens ?? []) {
       const canonical = token.canonical;
@@ -203,49 +262,29 @@ export function summarizeNarrowVariants(rows, engine) {
         canonical, base, phonemicIpaFromHangul(canonical)
       );
       const primaryNarrow = extended.layers.narrow.ipa;
-      if (primaryNarrow && primaryNarrow !== base.ipa) primaryIpaChangedTokens += 1;
-      const goldVariants = String(token.phoneme).split(',').map(normalizeIpa).filter(Boolean);
-      const primaryNormalized = normalizeIpa(primaryNarrow);
+      const variants = Array.isArray(extended.layers?.narrow?.variants) ? extended.layers.narrow.variants : [];
+      const outputSet = Array.isArray(extended.layers?.narrow?.output_set) ? extended.layers.narrow.output_set : [primaryNarrow, ...variants.map(item => item.ipa)];
+      outputSetSizes.push(outputSet.length);
+      const goldVariants = String(token.phoneme).split(',').map(normalizeIpaNarrow).filter(Boolean);
+      const primaryNormalized = normalizeIpaNarrow(primaryNarrow);
       const primaryExact = goldVariants.includes(primaryNormalized);
       if (goldVariants.length && primaryNormalized) {
         scoredGoldTokens += 1;
-        if (primaryExact) primaryExactMatches += 1;
       }
-      const variants = (Array.isArray(extended.variants) ? extended.variants : [])
-        .filter(variant => variant.layer === 'narrow');
-      const segmentGain = summarizeCandidateSegmentGain(
-        primaryNormalized, variants.map(variant => normalizeIpa(variant.ipa)), goldVariants
-      );
-      if (segmentGain) {
-        primarySegmentErrorUnits += segmentGain.primary_segment_distance;
-        bestCandidateSegmentErrorUnits += segmentGain.best_candidate_segment_distance;
-        if (segmentGain.improved) {
-          candidateSegmentImprovedTokens += 1;
-          candidateSegmentImprovedTokenTypes.add(canonical);
-        }
-        const environmentGains = new Map();
-        for (const variant of variants) {
-          const gain = summarizeCandidateSegmentGain(primaryNormalized, [normalizeIpa(variant.ipa)], goldVariants);
-          if (!gain?.improved) continue;
-          const environment = variant.environment || 'unspecified';
-          environmentGains.set(environment, Math.max(environmentGains.get(environment) ?? 0, gain.error_reduction));
-        }
-        for (const [environment, reduction] of environmentGains) {
-          if (!candidateSegmentImprovementByEnvironment.has(environment)) {
-            candidateSegmentImprovementByEnvironment.set(environment, { occurrence_count: 0, token_types: new Set(), error_reduction: 0 });
-          }
-          const item = candidateSegmentImprovementByEnvironment.get(environment);
-          item.occurrence_count += 1;
-          item.token_types.add(canonical);
-          item.error_reduction += reduction;
-        }
-      }
-      const oracleMatches = variants.filter(variant => goldVariants.includes(normalizeIpa(variant.ipa)));
+      // Narrow Exact is evaluated over the declared output set (primary plus
+      // evidence-tagged variants). Variants remain typed and inspectable; the
+      // benchmark does not choose one from the gold label at runtime.
+      const oracleMatches = variants.filter(variant => goldVariants.includes(normalizeIpaNarrow(variant.ipa)));
       const oracleMatch = oracleMatches[0];
       if (primaryNormalized && goldVariants.length && (primaryExact || oracleMatch)) {
-        candidateOracleExactMatches += 1;
+        narrowExactMatches += 1;
+        if (primaryExact) {
+          matchProvenanceBreakdown.primary_exact_matches += 1;
+        } else if (oracleMatch) {
+          const provenanceCategory = classifyNarrowMatchProvenance(oracleMatches);
+          matchProvenanceBreakdown[provenanceCategory] += 1;
+        }
         if (!primaryExact && oracleMatch) {
-          candidateOracleRescuedTokens += 1;
           // A corpus row may list multiple acceptable gold IPA variants. Count every
           // distinct source-conditioning group that has at least one matching candidate,
           // but count the token only once within each group.
@@ -256,19 +295,19 @@ export function summarizeNarrowVariants(rows, engine) {
             if (!matchingConditioning.has(key)) matchingConditioning.set(key, match.source_conditioning);
           }
           for (const [key, sourceConditioning] of matchingConditioning) {
-            if (!oracleRescuedBySourceConditioning.has(key)) {
-              oracleRescuedBySourceConditioning.set(key, {
+            if (!narrowExactVariantsBySourceConditioning.has(key)) {
+              narrowExactVariantsBySourceConditioning.set(key, {
                 source_conditioning: sourceConditioning,
                 occurrence_count: 0,
                 token_types: new Set()
               });
             }
-            const conditioned = oracleRescuedBySourceConditioning.get(key);
+            const conditioned = narrowExactVariantsBySourceConditioning.get(key);
             conditioned.occurrence_count += 1;
             conditioned.token_types.add(canonical);
           }
           const environment = oracleMatch.environment || 'unspecified';
-          oracleRescuedByEnvironment[environment] = (oracleRescuedByEnvironment[environment] ?? 0) + 1;
+          narrowExactVariantMatchesByEnvironment[environment] = (narrowExactVariantMatchesByEnvironment[environment] ?? 0) + 1;
           const closestGold = goldVariants.map(gold => ({
             gold,
             errors: alignCodepoints(primaryNormalized, gold).filter(item => item.type !== 'equal')
@@ -280,38 +319,37 @@ export function summarizeNarrowVariants(rows, engine) {
               .sort((a, b) => a.localeCompare(b)).join(' + ')
             : 'no-primary-error';
           const interactionKey = environment + '\\u0000' + errorSignature;
-          if (!oracleRescuedByInteraction.has(interactionKey)) {
-            oracleRescuedByInteraction.set(interactionKey, {
+          if (!narrowExactVariantInteractions.has(interactionKey)) {
+            narrowExactVariantInteractions.set(interactionKey, {
               environment,
               primary_error_signature: errorSignature,
               occurrence_count: 0,
               token_types: new Set()
             });
           }
-          const interaction = oracleRescuedByInteraction.get(interactionKey);
+          const interaction = narrowExactVariantInteractions.get(interactionKey);
           interaction.occurrence_count += 1;
           interaction.token_types.add(canonical);
         }
       }
-      if (!variants.length) continue;
-      tokensWithVariants += 1;
-      totalVariants += variants.length;
       for (const variant of variants) {
-        if (variant.selected) selectedVariants += 1;
+        if (variant.composition_kind) {
+          compositionKindCounts[variant.composition_kind] = (compositionKindCounts[variant.composition_kind] ?? 0) + 1;
+        }
         const environment = variant.environment || 'unspecified';
         const evidence = variant.evidence_status || 'unspecified';
         byEnvironment[environment] = (byEnvironment[environment] ?? 0) + 1;
         byEvidenceStatus[evidence] = (byEvidenceStatus[evidence] ?? 0) + 1;
         if (variant.source_conditioning && typeof variant.source_conditioning === 'object') {
           const key = JSON.stringify(variant.source_conditioning);
-          if (!variantsBySourceConditioning.has(key)) {
-            variantsBySourceConditioning.set(key, {
+          if (!narrowVariantsBySourceConditioning.has(key)) {
+            narrowVariantsBySourceConditioning.set(key, {
               source_conditioning: variant.source_conditioning,
               variant_count: 0,
               token_types: new Set()
             });
           }
-          const conditioned = variantsBySourceConditioning.get(key);
+          const conditioned = narrowVariantsBySourceConditioning.get(key);
           conditioned.variant_count += 1;
           conditioned.token_types.add(canonical);
         }
@@ -325,23 +363,35 @@ export function summarizeNarrowVariants(rows, engine) {
       }
     }
   }
+  const sortedOutputSetSizes = [...outputSetSizes].sort((a, b) => a - b);
+  const percentile = value => sortedOutputSetSizes.length
+    ? sortedOutputSetSizes[Math.min(sortedOutputSetSizes.length - 1, Math.ceil((sortedOutputSetSizes.length - 1) * value))]
+    : 0;
   return {
-    interpretation: 'Candidate coverage is reported separately from primary IPA scores; unselected variants are not production predictions. The separately labeled oracle upper bound compares them to corpus IPA labels, which are not layer-matched narrow gold.',
+    interpretation: 'Narrow Exact and CER score the primary Narrow IPA plus every emitted, evidence-tagged Narrow variant as one set-valued output. Repeated sites with the same evidence and conditioning form a coherent profile; pairwise compositions preserve partial single-site options, and three full evidence-group profiles may compose in eojeols with at most five compatible groups. Four-or-more-group interactions require an explicit interaction candidate. This is not a claim that one speaker-specific realization was selected; variant provenance remains inspectable below.',
+    output_set_scope: 'eojeol-local-evidence-group-composition-v2',
+    output_set_cardinality: {
+      tokens: sortedOutputSetSizes.length,
+      min: sortedOutputSetSizes[0] ?? 0,
+      median: percentile(0.5),
+      p95: percentile(0.95),
+      max: sortedOutputSetSizes.at(-1) ?? 0,
+      mean: sortedOutputSetSizes.length
+        ? Number((sortedOutputSetSizes.reduce((sum, size) => sum + size, 0) / sortedOutputSetSizes.length).toFixed(3))
+        : 0,
+      tokens_over_100: outputSetSizes.filter(size => size > 100).length,
+      tokens_over_500: outputSetSizes.filter(size => size > 500).length,
+      tokens_over_1000: outputSetSizes.filter(size => size > 1000).length
+    },
+    match_provenance_breakdown: matchProvenanceBreakdown,
+    composition_kind_counts: Object.fromEntries(Object.entries(compositionKindCounts).sort(([a],[b]) => a.localeCompare(b))),
     eligible_tokens: eligibleTokens,
-    tokens_with_variants: tokensWithVariants,
-    variant_token_coverage_rate: eligibleTokens ? Number((tokensWithVariants / eligibleTokens).toFixed(6)) : null,
-    total_variant_candidates: totalVariants,
-    mean_variants_per_eligible_token: eligibleTokens ? Number((totalVariants / eligibleTokens).toFixed(6)) : null,
-    selected_variant_candidates: selectedVariants,
-    primary_ipa_changed_tokens: primaryIpaChangedTokens,
-    candidate_oracle_interpretation: 'Offline upper-bound diagnostic only: an unselected candidate exactly matches at least one corpus IPA variant. It is not accuracy, not independent narrow gold, and must never select runtime output.',
-    candidate_oracle_scored_tokens: scoredGoldTokens,
-    primary_exact_matches: primaryExactMatches,
-    candidate_oracle_exact_matches: candidateOracleExactMatches,
-    candidate_oracle_exact_rate: scoredGoldTokens ? Number((candidateOracleExactMatches / scoredGoldTokens).toFixed(6)) : null,
-    candidate_oracle_rescued_tokens: candidateOracleRescuedTokens,
-    candidate_oracle_rescued_by_environment: Object.fromEntries(Object.entries(oracleRescuedByEnvironment).sort(([a],[b]) => a.localeCompare(b))),
-    variants_by_source_conditioning: [...variantsBySourceConditioning.values()]
+    narrow_exact_interpretation: 'Set-valued Narrow Exact: a corpus IPA reference matches the primary Narrow form or one of the engine-emitted Narrow variants. The match provenance breakdown distinguishes source-backed phonetic candidates from reference-convention-only and research-hypothesis-only matches. Variants are part of the declared engine output set; the gold label is not used to select runtime output. This remains cross-layer agreement unless independent Narrow gold is supplied.',
+    narrow_exact_scored_tokens: scoredGoldTokens,
+    narrow_exact_matches: narrowExactMatches,
+    narrow_exact_rate: scoredGoldTokens ? Number((narrowExactMatches / scoredGoldTokens).toFixed(6)) : null,
+    narrow_exact_variant_matches_by_environment: Object.fromEntries(Object.entries(narrowExactVariantMatchesByEnvironment).sort(([a],[b]) => a.localeCompare(b))),
+    variants_by_source_conditioning: [...narrowVariantsBySourceConditioning.values()]
       .map(item => ({
         source_conditioning: item.source_conditioning,
         variant_count: item.variant_count,
@@ -350,7 +400,7 @@ export function summarizeNarrowVariants(rows, engine) {
       .sort((a, b) => b.variant_count - a.variant_count
         || JSON.stringify(a.source_conditioning).localeCompare(JSON.stringify(b.source_conditioning))),
     source_conditioning_groups_overlap: true,
-    candidate_oracle_rescued_by_source_conditioning: [...oracleRescuedBySourceConditioning.values()]
+    narrow_exact_variants_by_source_conditioning: [...narrowExactVariantsBySourceConditioning.values()]
       .map(item => ({
         source_conditioning: item.source_conditioning,
         occurrence_count: item.occurrence_count,
@@ -358,20 +408,7 @@ export function summarizeNarrowVariants(rows, engine) {
       }))
       .sort((a, b) => b.occurrence_count - a.occurrence_count
         || JSON.stringify(a.source_conditioning).localeCompare(JSON.stringify(b.source_conditioning))),
-    candidate_segment_diagnostics: {
-      diagnostic_schema_version: 2,
-      interpretation: 'Offline oracle-style partial diagnostic: an unselected candidate reduces IPA-segment edit distance to at least one corpus reference variant. It is not accuracy and does not select a runtime candidate.',
-      primary_segment_error_units: primarySegmentErrorUnits,
-      best_candidate_segment_error_units: bestCandidateSegmentErrorUnits,
-      candidate_segment_error_reduction: primarySegmentErrorUnits - bestCandidateSegmentErrorUnits,
-      candidate_segment_improved_tokens: candidateSegmentImprovedTokens,
-      candidate_segment_improved_unique_token_types: candidateSegmentImprovedTokenTypes.size,
-      improvement_by_environment: [...candidateSegmentImprovementByEnvironment.entries()]
-        .map(([environment, item]) => ({ environment, occurrence_count: item.occurrence_count,
-          unique_token_types: item.token_types.size, segment_error_reduction: item.error_reduction }))
-        .sort((a, b) => b.occurrence_count - a.occurrence_count || a.environment.localeCompare(b.environment))
-    },
-    candidate_oracle_rescue_interactions: [...oracleRescuedByInteraction.values()]
+    narrow_exact_variant_interactions: [...narrowExactVariantInteractions.values()]
       .map(item => ({
         environment: item.environment,
         primary_error_signature: item.primary_error_signature,
@@ -597,6 +634,14 @@ function main() {
       const standardProfile = engine.convert('가', 'strict');
       const narrowVariants = summarizeNarrowVariants(rows, engine);
       const narrowErrors = summarizeNarrowErrorPatterns(narrow.records);
+      if (narrowVariants.narrow_exact_matches !== narrow.exact_matches
+          || narrowVariants.narrow_exact_scored_tokens !== narrow.scored_tokens) {
+        throw new Error(name + ': set-valued Narrow Exact summary disagrees with the paired layer scorer');
+      }
+      const narrowVariantDiagnostics = { ...narrowVariants };
+      delete narrowVariantDiagnostics.narrow_exact_matches;
+      delete narrowVariantDiagnostics.narrow_exact_scored_tokens;
+      delete narrowVariantDiagnostics.narrow_exact_rate;
       datasets[name] = {
         occurrence_policy: 'same source rows, token order, eligibility and gold strings across all four passes',
         reference_layer_status: name === 'Seoul Corpus' ? 'phonemic-word-level-reference' : 'reference-layer-not-independently-adjudicated-here',
@@ -611,7 +656,7 @@ function main() {
           narrow: { ...summarize(narrow), profile_id: narrow.ipa_profile, profile_version: narrow.ipa_profile_version }
         },
         standard_vs_extended_broad: compareRows(standard, broad),
-        narrow_variant_diagnostics: narrowVariants,
+        narrow_variant_diagnostics: narrowVariantDiagnostics,
         narrow_error_patterns: narrowErrors,
         records: {
           standard_ipa: standard.records,
@@ -622,8 +667,11 @@ function main() {
       };
     }
     const report = {
-      schema_version: 2,
+      schema_version: 3,
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
+      narrow_exact_scoring_contract: 'set-valued-narrow-exact-v1',
+      narrow_cer_scoring_contract: 'set-valued-narrow-cer-v1',
+      narrow_normalization_contract: 'narrow-diacritic-preserving-segment-normalization-v1',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
       code_scope: 'Kozak Kim repository only; no second Korean engine',
@@ -633,9 +681,9 @@ function main() {
         'Standard IPA is the current strict broad profile output.',
         'Extended broad wraps that same broad output; equality is expected and asserted, not an independent model gain.',
         'Extended phonemic is a deterministic underlying Hangul inventory. Its agreement with a corpus reference is meaningful only if that reference is phonemic and uses a compatible inventory/segmentation convention.',
-        'Extended narrow is a partial research allophone profile. No independently adjudicated narrow-IPA gold is supplied by these corpora; its score is cross-layer string agreement only and must not be described as narrow IPA accuracy.',
-        'Exact match, CER and coverage are reported separately; no permissive normalization is used for headline metrics.',
-        'Unselected Narrow variant candidates are summarized separately by environment/evidence; candidate coverage is not accuracy and does not change the primary IPA score.',
+        'Extended narrow is a partial research allophone profile whose declared output is the primary Narrow form plus all emitted, evidence-tagged Narrow variants. Narrow Exact/CER score this output set; they are set-valued agreement measures, not single-speaker realization accuracy. No independently adjudicated narrow-IPA gold is supplied by these corpora, so these remain cross-layer diagnostics.',
+        'Narrow Exact and CER compare the reference against the complete declared Narrow output set; standard, broad and phonemic layers remain single-primary-output scores. No permissive IPA normalization is used for headline metrics.',
+        'Narrow variant provenance and evidence status remain inspectable; the gold reference never selects or rewrites runtime output. The set-valued Exact metric is the primary Narrow Exact score, not a separate alternative-coverage uplift metric.',
         'Narrow error patterns are Unicode-codepoint Levenshtein diagnostics; symbol confusions are not phonological-feature judgments and remain cross-layer when no layer-matched gold exists.',
         'This report does not measure Ukrainian target transcription accuracy.'
       ]

@@ -96,3 +96,9 @@ test('§20 all listed lexical ㄹ→ㄴ exceptions are sourced and remain exact'
     assert.ok(result.trace.some((item) => item.rules.includes('lexical-pronunciation')), word);
   }
 });
+
+
+test('§19 lexical length is supplied by the shared dictionary adapter, not generic nasalization', () => {
+  assert.equal(genericEngine.convert('항로').ipa, 'haŋ.no');
+  assert.equal(engine.convert('항로').ipa, 'haːŋ.no');
+});

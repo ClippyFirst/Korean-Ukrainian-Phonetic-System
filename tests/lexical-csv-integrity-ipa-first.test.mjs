@@ -251,3 +251,9 @@ test('C09 NIKL dictionary length attestations enter the Kozak Kim IPA-first lexi
     }
   }
 });
+
+test('lexical IPA length marks attach to vowel nuclei, never to coda consonants', () => {
+  const consonantLength = /(?:t͡ɕ|d͡ʑ|t͡s|d͡z|[ptkbdɡmnŋɲlɾɭszɕʑʃʒhɦçxɸβɣʝjwɥ])(?:[̚ʰʱ͈̥̬̃])*ː/u;
+  const misplaced = rows.filter(row => row.ipa_syllables.split('|').some(syllable => consonantLength.test(syllable)));
+  assert.deepEqual(misplaced.map(row => row.input), []);
+});

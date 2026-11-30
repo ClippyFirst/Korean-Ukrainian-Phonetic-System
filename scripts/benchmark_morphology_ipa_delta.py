@@ -164,6 +164,45 @@ def _native_prediction(
     }
 
 
+def _is_source_resolved_prediction(prediction: dict[str, Any] | None) -> bool:
+    """Only source-resolved, non-heuristic IPA is eligible for Exact/CER."""
+    return bool(
+        prediction
+        and not prediction.get("unresolved")
+        and isinstance(prediction.get("ipa"), str)
+        and prediction.get("ipa")
+        and not prediction.get("heuristic_rules")
+    )
+
+
+def _availability_metrics(
+    predictions: list[dict[str, Any] | None], attempted: int,
+) -> dict[str, Any]:
+    """Report candidate availability independently from source-resolved accuracy."""
+    available = [
+        prediction for prediction in predictions
+        if prediction
+        and not prediction.get("unresolved")
+        and isinstance(prediction.get("ipa"), str)
+        and prediction.get("ipa")
+    ]
+    return {
+        "attempted_occurrences": attempted,
+        "output_available_occurrences": len(available),
+        "output_availability_rate": round(len(available) / attempted, 6) if attempted else None,
+        "source_resolved_scored_occurrences": sum(
+            _is_source_resolved_prediction(prediction) for prediction in available
+        ),
+        "heuristic_output_occurrences": sum(
+            bool(prediction.get("heuristic_rules")) for prediction in available
+        ),
+        "unresolved_occurrences": sum(
+            bool(prediction and prediction.get("unresolved")) for prediction in predictions
+        ),
+        "output_unavailable_occurrences": attempted - len(available),
+    }
+
+
 def _rule_boundary_alignment(
     soft_rule_candidates: list[dict[str, Any]],
     morphology_rows: list[dict[str, Any]],
@@ -290,7 +329,7 @@ def evaluate(rows: list[dict[str, Any]], analyzer_name: str) -> dict[str, Any]:
         scores: dict[str, dict[str, Any] | None] = {}
         for mode in ("strict", "soft"):
             pred = native[mode].get(word)
-            if not pred or pred["unresolved"] or not pred["ipa"]:
+            if not _is_source_resolved_prediction(pred):
                 scores[mode] = None
                 continue
             score = _score(pred["ipa"], gold)
@@ -445,7 +484,7 @@ def evaluate(rows: list[dict[str, Any]], analyzer_name: str) -> dict[str, Any]:
             "soft": native["soft"].get(word),
             "boundary_gated": boundary_gated_predictions.get(word),
         }
-        if any(not pred or pred.get("unresolved") or not pred.get("ipa") for pred in predictions.values()):
+        if any(not _is_source_resolved_prediction(pred) for pred in predictions.values()):
             continue
         triad_occurrences += 1
         for strategy, pred in predictions.items():
@@ -532,6 +571,14 @@ def evaluate(rows: list[dict[str, Any]], analyzer_name: str) -> dict[str, Any]:
                 "unresolved_unique_words": sum(bool(x.get("unresolved")) for x in native["soft"].values()),
                 "runtime_errors_unique_words": len(native_errors["soft"]),
             },
+            "output_availability": {
+                "strict": _availability_metrics(
+                    [native["strict"].get(item["word"]) for item in occurrences], len(occurrences)
+                ),
+                "soft": _availability_metrics(
+                    [native["soft"].get(item["word"]) for item in occurrences], len(occurrences)
+                ),
+            },
             "paired_subset": {
                 "occurrences_scored_by_both": len(paired),
                 "strict": paired_metrics_strict,
@@ -603,6 +650,7 @@ def evaluate(rows: list[dict[str, Any]], analyzer_name: str) -> dict[str, Any]:
             ),
         },
         "limitations": [
+            "Soft heuristic IPA outputs count toward output availability but are excluded from source-resolved Exact/CER.",
             "UGTPHON is noisy user-generated text, not normative NIKL gold.",
             "The reference IPA convention may differ from this project's broad IPA conventions.",
             "Strict/soft compares an existing native heuristic mode; soft is not the Kiwi or MeCab output.",
@@ -717,6 +765,7 @@ def evaluate_consensus(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "native_ipa": {
             "strict": mecab_report["native_ipa"]["strict"],
             "soft": mecab_report["native_ipa"]["soft"],
+            "output_availability": mecab_report["native_ipa"]["output_availability"],
             "paired_subset": mecab_report["native_ipa"]["paired_subset"],
             "unique_words_with_changed_ipa_or_status": len(changed_words),
             "changed_words_with_multi_morpheme_segmentation": len(changed_words),
@@ -754,6 +803,7 @@ def evaluate_consensus(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "interpretation": "candidate morphology support, not gold segmentation or pronunciation",
         },
         "limitations": [
+            "Soft heuristic IPA outputs count toward output availability but are excluded from source-resolved Exact/CER.",
             "UGTPHON is noisy user-generated text, not normative NIKL gold.",
             "The reference IPA convention may differ from this project's broad IPA conventions.",
             "Morphological analyzer consensus supports a boundary/tag hypothesis; it does not prove the phonological reading.",
@@ -788,6 +838,7 @@ def main() -> int:
         "unique_hangul_words": report["unique_hangul_words"],
         "strict": report["native_ipa"]["strict"],
         "soft": report["native_ipa"]["soft"],
+        "output_availability": report["native_ipa"].get("output_availability"),
         "analyzer_consensus": report["native_ipa"].get("analyzer_consensus"),
         "paired_delta": report["native_ipa"]["paired_subset"],
         "morphology": {key: value for key, value in report["morphology"].items()

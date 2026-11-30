@@ -1,6 +1,11 @@
 # Korean–Ukrainian Phonetic System
 
- > **Current browser mode semantics (merged PR #466):** Strict is unchanged; Soft is the former broad heuristic/maximum-coverage path; Super-soft is the grapheme-only Jamo → IPA → Ukrainian fallback. Earlier benchmark figures are historical and do not score the new definitions. The Super-soft 11,172-syllable test measures candidate availability, not pronunciation accuracy. These changes are deployed to GitHub Pages from main commit `fa2998acaa0fdd154c9b4d3c1927778f77bac199`.
+> **Current morphology-mode contract (2026-11-29): exactly two modes — Strict and Soft.** Strict applies only evidence-backed rules and reports `rule_coverage`; Soft preserves every Strict-resolved IPA result and uses the nearest low-confidence fallback only for Strict-unresolved spans, targeting 100% IPA `output_coverage`. Ukrainian `target_coverage` and `fallback_coverage` are separate metrics. The research selector, public API and benchmark expose only Strict/Soft; the public API accepts only `strict` and `soft` and rejects legacy `super-soft` and `practical` morphology values. Practical fallback is included in Soft. Ordinary g2pK selection is a separate engine choice, not a third morphology mode. See [the canonical methodology contract](docs/methodology.md). Exact-head System Verify [46274827794](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827794) passed. Browser G2P [46274827776](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827776) and set-valued Narrow Exact/CER [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827808) passed. The full multi-engine Strict/Soft corpus matrix remains pending in the [current multi-engine workflow](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/workflows/multi-engine-ipa-benchmark.yml); earlier queued attempts were cancelled by PR concurrency.
+
+ > **Historical browser mode semantics (merged PR #466; superseded 2026-11-29):** the three-tier design below records the earlier Strict/Soft/Super-soft implementation. Its scores and coverage contracts are retained only as historical evidence; the current public API rejects Super-soft and Soft now means Strict-preserving fallback.
+
+
+> **Current Narrow scoring contract (schema 1.3):** Narrow Exact and CER both score the engine-declared `layers.narrow.output_set` (primary IPA plus every emitted, evidence-tagged Narrow variant). Exact matches any member; CER takes the minimum distance over that same set. Narrow normalization preserves all phonetic diacritics; it normalizes boundary separators for segment scoring while the raw output set retains them. Broad feature-loss normalization is not used. This is the main Narrow Exact score, not a separate alternative-coverage uplift. UGTPHON/SIGMORPHON are not independently adjudicated Narrow gold, so the result is cross-layer agreement, not speaker-independent accuracy. Verified v27 set-valued Narrow Exact (diacritic-preserving): UGTPHON **206/2,702 (7.6240%)**, CER **19.1652%**; SIGMORPHON **71/998 (7.1142%)**, CER **20.6253%**. Exact/CER include the primary IPA, evidence-tagged variants and compatible within-eojeol compositions as one output set; there is no separate alternative-coverage headline. Verified in [run 46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46274827808), artifact `15315771923`. Earlier 90.5625% / 70.6413% and 72.2058% / 51.3026% values used lossy normalization and are invalid as current Narrow Exact.
 
 ## Historical benchmark baseline — PR #465 (2026-11-10)
 
@@ -12,7 +17,7 @@ The five-dataset benchmark implementation is integrated. Exact-head CI passed on
 - Fifteen **historical pre-refactor** Browser Strict/Soft/Super-soft reports across five datasets.
 - K-SPAN retains all 63,836 rows and has zero unmatched WordNums; its 22,843 key/WorldBet differences remain **WARN** (Modern 13,078; Conservative 9,765).
 - Browser engine errors: zero. One external `g2p-ko` error on IPA-Dict is recorded (999/1,000 scored).
-- The historical Super-soft profile had 100% candidate availability on five Browser-tested tracks; this does not measure the new grapheme-only Super-soft profile.
+- Legacy Super-soft reported 100% candidate availability on five Browser-tested tracks. That is archival evidence only; Super-soft is retired and there is no current third-mode equivalent.
 - Aggregate artifact [13766007256](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42810042908) was inspected: exactly the aggregate JSON and source SHA-256 file; no token-level examples or IPA labels. Schema validation passed in the summary-builder step.
 - Optional ByT5/CharsiuG2P inference was **SKIPPED**, not passed. Legacy artifacts remain until expiry/manual cleanup; see [artifact policy](docs/BENCHMARK-ARTIFACT-POLICY.md).
 
@@ -374,7 +379,7 @@ The reconstructed 236-row cohort is **not 236 independently confirmed phonologic
 
 Thus, **15/236 have exact standard-form runtime dispositions**. The 181 are handled as bounded profile decisions/non-promotions, not as a set of new production rules. The remaining 40 have accepted source-based engine-policy dispositions without audio (including conditional phrase-mode behavior where word boundaries are explicit), while **40/40 speaker-specific narrow IPA annotations remain optional and out of scope**. PR [#461](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/461) integrates all 17 adjudication families / 40 occurrence IDs into the browser and Python runtime metadata registry; the two normalized `ㅠ` emoticon rows remain non-matched until raw-span offsets are revalidated. The original 236/239 cohort membership is reconstructed, not proven from the original selector/member list. The 2026-11-07 source-only matrix crosswalks 17 spellings to all 40 residual occurrences. NIKL Rule 5 liaison provenance is retained through the IPA adapter: `삶의` has source-supported [살믜]/[살메] variants and `협의` has [혀븨]/[혀비]; ordinary consonant-onset `ㅢ` remains distinct. These are standard/source-backed policy variants, not speaker-specific IPA gold. See the [236-case integration record](docs/KOZAK-KIM-236-ENGINE-INTEGRATION-2026-11-06.md), [40-case policy record](docs/KOZAK-KIM-40-NO-AUDIO-ADJUDICATION-2026-11-06.md), [40-case source-only matrix](docs/KOZAK-KIM-40-SOURCE-ONLY-ADJUDICATION-2026-11-07.md), and machine-readable registers.
 
-### Kozak Kim: three modes, three separate benchmark tracks
+### Historical Kozak Kim three-mode benchmark contract — superseded 2026-11-29
 
 Kozak Kim is one deterministic engine with three operating policies—not three independent engines. They must be reported separately:
 
@@ -873,22 +878,26 @@ See the [canonical five-dataset matrix and source/rights pins](docs/KOREAN-BENCH
 
 ## 2026-11-08 benchmark-mode completeness correction
 
-The five previously executed evaluation tracks remain five completed tracks across three datasets. A sixth, mode-specific track has now been wired into the multi-engine workflow: Kozak Kim Browser **Strict / Soft / Super-soft on the same pinned SIGMORPHON 2021 Korean test occurrences**. It is not counted as executed until exact-main CI produces and validates all three reports.
+## Current two-mode benchmark contract — 2026-11-29
 
-The complete mode-compatibility target is:
-- UGTPHON Korean test: Kozak Kim Browser Strict / Soft / Super-soft.
-- SIGMORPHON 2021 Korean test: Kozak Kim Browser Strict / Soft / Super-soft.
-- Seoul Corpus Hangul surface: Strict / Soft / Super-soft.
-- Seoul Corpus phonemic IPA: Strict / Soft / Super-soft.
+The active Kozak Kim morphology-mode matrix has exactly two policies:
 
-The 10-engine comparisons on UGTPHON and SIGMORPHON remain **Strict IPA baseline comparisons**. Strict / Soft / Super-soft are Kozak Kim operating policies, not settings that can be imposed on unrelated external engines. The morphology-consensus diagnostic is a separate research harness and is not a substitute for any of the three runtime modes. The 236-case candidate cohort is not independent pronunciation gold and must not be scored as if it were.
+- **Strict:** evidence-gated phonological rules only; unresolved spans remain unresolved. Report rule coverage, IPA output coverage, target mapping coverage and source-resolved Exact/CER separately.
+- **Soft:** executes the same Strict rule sequence first, preserves every Strict-resolved IPA output, then fills only Strict-unresolved spans with a nearest low-confidence fallback. Soft targets 100% IPA output coverage, but fallback never increases Strict rule coverage or source-resolved Exact/CER.
 
-**Do not conflate two denominators:** source-resolved scoring coverage (**source_resolved_coverage_rate**) excludes heuristic, partial, unresolved, typed-fallback and engine-error outputs; candidate output availability (**candidate_output_availability_rate**) includes an explicitly typed heuristic/fallback candidate only when an actual candidate exists, and excludes unresolved passthrough. Exact and CER remain source-resolved accuracy measures. The acceptance contract requires candidate availability to be monotonic Strict ≤ Soft ≤ Super-soft and Super-soft to reach 100% on every compatible benchmark. This is not a 100% accuracy requirement.
+| Benchmark | Strict | Soft | State |
+|---|---:|---:|---|
+| UGTPHON Korean test | Required | Required | Exact-head two-mode benchmark queued behind prior comparison; see current PR checks |
+| SIGMORPHON 2021 Korean test | Required | Required | Exact-head two-mode benchmark queued behind prior comparison; see current PR checks |
+| Seoul Corpus Hangul surface | Required | Required | Historical three-mode results retained; two-mode rerun pending |
+| Seoul Corpus phonemic IPA | Required | Required | Historical three-mode results retained; two-mode rerun pending |
+| External-engine comparisons | Strict-compatible baseline | Not applicable | External engines do not implement Kozak Kim Soft |
 
-The implementation and acceptance matrix are maintained in [the mode-specific methodology contract](docs/methodology.md#mode-coverage-and-output-availability-contract-2026-11-08). The three-mode rerun on merged main is tracked by [run 42858765799](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42858765799); earlier figures are historical under the old mode definitions.
+**Current Narrow v27 set-valued Exact (diacritic-preserving, compositional):** UGTPHON **7.6240%** (205/2,702), CER **19.1652%**; SIGMORPHON **7.1142%** (71/998), CER **20.6253%**. Run [46272187711](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187711) passed on code head `fb3117cbe1b89f6ecdf62ae37a507f14aa5cac27`. Narrow Exact scores the primary IPA plus every emitted evidence-tagged variant and every compatible combination of non-overlapping variant sites inside the same eojeol (`output_set_scope: eojeol-local-compositional-closure`). No separate alternative-coverage score is used. The 90.56%/70.64% figures shown in earlier records came from a lossy, diacritic-collapsing normalizer and are superseded; they are not valid Narrow Exact. These scores remain cross-layer agreement diagnostics because neither corpus is independently adjudicated speaker-specific Narrow gold. See [methodology](docs/methodology.md).
 
+Exact-head two-mode verification: Browser G2P [46272187633](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187633) and System Verify [46272187620](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187620) **PASS** (Browser 1,537/1,537; Python regression/data integrity, clean wheel, public build and generated-page checks passed; NIKL metadata-only inventory skipped). The exact-head multi-engine Strict/Soft benchmark [46272187601](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187601) remains queued behind an earlier non-cancelling comparison; no new Strict/Soft score is claimed yet.
 
-## Three-tier research-mode refactor — 2026-11-10 (PR #466)
+## Historical three-tier research-mode refactor — 2026-11-10 (PR #466; superseded 2026-11-29)
 
 The browser research engine now distinguishes three levels by confidence/coverage:
 
@@ -901,7 +910,7 @@ The browser research engine now distinguishes three levels by confidence/coverag
 **Evidence boundary:** 100% Super-soft coverage is availability of a typed grapheme-derived candidate, not 100% correct Korean pronunciation. Earlier benchmark reports predate this mode reassignment and must not be relabelled as measurements of the new Soft/Super-soft definitions. A fresh three-mode benchmark is running on merged main (run [42858765799](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42858765799)); do not publish comparative scores until its artifact is inspected. Pages deployment and public-page smoke have passed on merged main (run [42858765455](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42858765455)); the final live adversarial practical-mode smoke is still in progress.
 
 
-## Three-tier browser modes — deployed 2026-11-10
+## Historical three-tier browser modes — deployed 2026-11-10 (superseded 2026-11-29)
 
 - **Strict:** evidence-gated path, unchanged.
 - **Soft:** former Super-soft broad heuristic path, including formal morphology hypotheses, wider practical heuristics and typed IPA fallback; heuristic fragments remain low-confidence.
@@ -914,6 +923,6 @@ PR #466 merged to `main` as `fa2998acaa0fdd154c9b4d3c1927778f77bac199`. Exact-he
 
 A draft, opt-in Extended IPA research view is being developed under Kozak Kim's Research mode. It separates phonemic, broad and narrow IPA layers; exposes source-aligned rule traces, contextual variants and uncertainty; and provides separate nullable speaker/prosody context and acoustic-measurement annotations.
 
-Current limitations are explicit: the browser phonemic display is a deterministic underlying onset–nucleus–coda inventory adapter (not independently adjudicated phonemic gold); the broad layer now uses the shared versioned strict profile in both runtimes, with canonical /s/ and an optional source-scoped [ɕ] variant before /i, ye, ya/; the narrow contextual profile remains partial/research-only and is not approved as input to the Ukrainian target adapter. The Extended IPA panel uses its own strict broad profile and does not inherit Soft/Super-soft heuristics. Text-only input does not invent speaker or acoustic data. The existing Ukrainian output, practical g2pK mode and Strict / Soft / Super-soft coverage modes remain unchanged.
+Current limitations are explicit: the browser phonemic display is a deterministic underlying onset–nucleus–coda inventory adapter (not independently adjudicated phonemic gold); the broad layer now uses the shared versioned strict profile in both runtimes, with canonical /s/ and an optional source-scoped [ɕ] variant before /i, ye, ya/; the narrow contextual profile remains partial/research-only and is not approved as input to the Ukrainian target adapter. The Extended IPA panel uses its own strict broad profile and does not inherit Soft fallback heuristics. Text-only input does not invent speaker or acoustic data. The existing Ukrainian output and practical g2pK mode remain separate; the active research morphology modes are Strict and Soft only.
 
 The feature is under draft PR #509 and is not release-ready. See docs/EXTENDED-IPA-EVIDENCE-REVIEW-2026-11-26.md, docs/KOREAN-IPA-RUNTIME-PROFILE-CONTRACT-2026-10-27.md and schemas/ipa-profile-result.schema.json for scope, evidence, contract and acceptance gates.

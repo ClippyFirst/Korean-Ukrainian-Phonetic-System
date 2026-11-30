@@ -165,19 +165,18 @@ test('pronunciation provenance belongs to IPA and target status belongs to Ukrai
 });
 
 
-test('research analysis uses one accessible three-level slider, not visible checkboxes',()=>{
+test('research analysis uses one accessible two-mode slider, not visible checkboxes',()=>{
   const html=read('index.html');
   const js=read('src/main.js');
   assert.match(html,/<input[^>]*id="morphology-level"[^>]*type="range"/u);
   assert.match(html,/Строгий/u);
   assert.match(html,/М’який/u);
-  assert.match(html,/Суперм’який/u);
   assert.match(html,/aria-describedby="morphology-level-guidance"/u);
   assert.match(html,/id="morphology-level-guidance"/u);
   assert.match(js,/morphologyLevel\?\.value/u);
   assert.match(js,/addEventListener\('input'/u);
   assert.match(html,/id="soft-morphology"[^>]*hidden/u);
-  assert.match(html,/id="super-soft-morphology"[^>]*hidden/u);
+  assert.doesNotMatch(html,/Суперм’який|super-soft-morphology/u);
 });
 
 test('the hero specimen is a stitched patchwork composition and the palette is shared',()=>{

@@ -8,9 +8,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.run_open_korean_benchmark_ci import (
+    BROWSER_MORPHOLOGY_MODES,
     ExternalSourceUnavailable,
     KSPAN_EXPECTED_MD5,
     KSPAN_FILE_URLS,
+    KSPAN_METADATA_URL,
+    _validate_kspan_metadata,
     _download_kspan_sources,
     main as run_open_benchmark_main,
     _extract_kspan_dataset_bundle,
@@ -78,6 +81,38 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
             ]):
                 with self.assertRaisesRegex(RuntimeError, "invalid pinned file payload"):
                     _download_kspan_sources(Path(directory))
+
+
+    def test_kspan_metadata_verifies_official_doi_version_and_spdx_cc0(self):
+        payload = {
+            "data": {
+                "attributes": {
+                    "doi": "10.18710/twm79f",
+                    "titles": [{"title": "K-SPAN (Korean Surface Phones and Neighborhoods)"}],
+                    "publisher": "DataverseNO",
+                    "version": "2.1",
+                    "types": {"resourceTypeGeneral": "Dataset"},
+                    "rightsList": [{
+                        "rights": "Creative Commons Zero v1.0 Universal",
+                        "rightsUri": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+                        "rightsIdentifier": "cc0-1.0",
+                        "rightsIdentifierScheme": "SPDX",
+                    }],
+                }
+            }
+        }
+        self.assertTrue(KSPAN_METADATA_URL.startswith("https://api.datacite.org/dois/"))
+        self.assertTrue(KSPAN_FILE_URLS["kspan_doc.pdf"].endswith("?gbrecs=true"))
+        _validate_kspan_metadata(payload)
+
+        payload["data"]["attributes"]["version"] = "2.2"
+        with self.assertRaisesRegex(ValueError, "version 2.1"):
+            _validate_kspan_metadata(payload)
+
+        payload["data"]["attributes"]["version"] = "2.1"
+        payload["data"]["attributes"]["rightsList"] = []
+        with self.assertRaisesRegex(ValueError, "SPDX CC0-1.0"):
+            _validate_kspan_metadata(payload)
 
     def test_kspan_v2_1_md5_pins_match_published_dataverse_metadata(self):
         self.assertEqual(
@@ -350,6 +385,26 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
             self.assertEqual(manifest["kspan"]["overlap_excluded_word_types"], 1)
             self.assertEqual(manifest["ipa_dict"]["overlap_excluded_word_types"], 2)
             self.assertTrue((output / "manifest.json").exists())
+
+
+class KoreanOpenBenchmarkModeContractTests(unittest.TestCase):
+    def test_browser_benchmark_runs_only_strict_and_soft_modes(self):
+        self.assertEqual(BROWSER_MORPHOLOGY_MODES, ("strict", "soft"))
+        self.assertNotIn("super-soft", BROWSER_MORPHOLOGY_MODES)
+
+
+class NarrowBenchmarkWorkflowOrderTests(unittest.TestCase):
+    def test_paired_narrow_exact_runs_before_slow_multi_engine_comparison(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/multi-engine-ipa-benchmark.yml").read_text(encoding="utf-8")
+        self.assertLess(
+            workflow.index("Run paired standard versus Extended IPA layer benchmark"),
+            workflow.index("Run multi-engine comparison"),
+            "Narrow Exact/CER must not wait behind the unrelated broad multi-engine comparison",
+        )
+        self.assertLess(
+            workflow.index("Upload paired standard versus Extended IPA report"),
+            workflow.index("Run multi-engine comparison"),
+        )
 
 
 if __name__ == "__main__":
