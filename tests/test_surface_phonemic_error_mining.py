@@ -1,0 +1,64 @@
+import pytest
+
+from scripts.phonemic_eval_common import (
+    evaluate_surface_phonemic_rows,
+    mine_error_clusters,
+    phoneme_tokens,
+)
+
+
+def _row(row_id, text, reference, split="dev"):
+    return {
+        "id": row_id,
+        "input": text,
+        "reference": reference,
+        "reference_profile_id": "korean-surface-phonemic-ipa-v1",
+        "split": split,
+    }
+
+
+def test_phoneme_tokenizer_keeps_multigraphs_and_length_as_one_phoneme():
+    assert phoneme_tokens("kʰa.tɕ͈i juː") == ["kʰ", "a", "tɕ͈", "i", "juː"]
+
+
+def test_evaluator_reports_one_result_exact_per_cer_and_unresolved_separately():
+    rows = [
+        _row("correct", "국민", "kuŋ.min"),
+        _row("wrong", "국밥", "kuk.pap"),
+        _row("withheld", "굳이", "ku.dʑi"),
+    ]
+    report = evaluate_surface_phonemic_rows(rows)
+
+    assert report["metric"] == "surface_phonemic_exact"
+    assert report["scored_count"] == 2
+    assert report["exact_matches"] == 1
+    assert report["unresolved_count"] == 1
+    assert report["prediction_cardinality"] == "one"
+    assert report["phoneme_error_rate"] is not None
+    assert report["character_error_rate"] is not None
+
+
+def test_evaluator_refuses_holdout_data_for_rule_discovery():
+    with pytest.raises(ValueError, match="train/dev only"):
+        evaluate_surface_phonemic_rows([_row("holdout", "국민", "kuŋ.min", "holdout")])
+
+
+def test_evaluator_rejects_reference_profile_mismatch():
+    row = _row("mismatch", "국민", "kuŋ.min")
+    row["reference_profile_id"] = "narrow-phonetic"
+    with pytest.raises(ValueError, match="profile"):
+        evaluate_surface_phonemic_rows([row])
+
+
+def test_error_mining_groups_rule_and_phoneme_disagreements_with_controls():
+    rows = [
+        _row("a", "국밥", "kuk.pap"),
+        _row("b", "국민", "kuŋ.min"),
+        _row("c", "신라", "siɾ.ɾa"),
+    ]
+    evaluated = evaluate_surface_phonemic_rows(rows)
+    mining = mine_error_clusters(evaluated["rows"])
+
+    assert mining["error_count"] >= 1
+    assert mining["clusters"]
+    assert "contrast_pairs" in mining
