@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from korean_ukrainian import phonemicize_korean
@@ -41,3 +44,15 @@ def test_public_phonemic_api_rejects_unsupported_morphology_modes():
 def test_public_phonemic_api_uses_existing_input_validation():
     with pytest.raises(ValueError, match="unsupported non-Hangul"):
         phonemicize_korean("국민!")
+
+
+def test_python_public_api_matches_shared_surface_phonemic_fixtures():
+    fixture_path = Path(__file__).parent / "fixtures" / "surface-phonemic-parity-v1.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    for case in fixture["cases"]:
+        result = phonemicize_korean(case["input"])
+        assert result["profile_id"] == fixture["profile_id"], case["id"]
+        assert result["underlying_profile_id"] == fixture["underlying_profile_id"], case["id"]
+        assert result["status"] == case["status"], case["id"]
+        assert result["underlying_phonemic"] == case["underlying_phonemic"], case["id"]
+        assert result["surface_phonemic"] == case["surface_phonemic"], case["id"]
