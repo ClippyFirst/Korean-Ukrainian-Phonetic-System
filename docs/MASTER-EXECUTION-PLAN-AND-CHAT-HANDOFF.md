@@ -3580,3 +3580,55 @@ The branch remains a research feature branch / PR, not release-ready. Do not pro
 - The latest GitHub Actions runs listed above had not started jobs at the checkpoint. Acceptance requires completed paired Exact/CER, Python regression, browser regression/build, data/source-register validation and no unexplained output-set cardinality increase.
 
 **Disposition:** research prototype, not release-ready. Continue from the pending v29 CI runs; if they fail, fix and rerun before updating the score table.
+
+---
+
+## Execution continuation — 2026-11-30 — v29 optional [ɘ(ː)] Python parity
+
+**Supersedes the v29 checkpoint above where it states that the 39-word optional-length candidates were already implemented in both Python and Browser. That statement was not true on the inspected code head.**
+
+- Starting default-branch commit: `1f5784c5c026df94ebc6e8e116b9aff18b4bf149`.
+- Reused feature base: `17d8f710acb1fda82117ad65389f4010dfe6a3c2` (`feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`, PR #518).
+- Dedicated continuation branch: `fix/narrow-v29-python-optional-length-parity-2026-11-30`.
+- Draft PR: [#521](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/521), stacked on PR #518. No existing PR or branch was merged, rebased, closed, force-pushed or deleted.
+
+### Verified discrepancy and implementation
+
+- Browser `src/app/extended_ipa.js` already had the exact 39-word SIGMORPHON/WikiPron list and generated an unselected first-syllable [ɘː] serialization candidate when the exact source lexeme matched.
+- Python `src/korean_ukrainian/ipa.py` did not have that 39-word condition; it only converted an already length-marked `ʌː` into `ɘː`. The Python Narrow metadata also remained v28 while the shared profile registry and Browser were v29.
+- Python now mirrors the exact 39-word set, preserves the optional [ɘ(ː)] semantics, conditions the candidate on the exact word and first syllable, records the pinned source/evidence references and leaves the candidate unselected.
+- Python Narrow profile metadata now reports v29.
+- Python and Browser regression tests cover `건물`, candidate provenance and unselected status, and negative controls for unlisted or extended spellings.
+- The Narrow Exact workflow path filters now include the Python IPA implementation and both relevant test files, so this class of Python-only change triggers the paired benchmark.
+
+### Interpretation of the supplied distance calculation
+
+The supplied values are:
+- original target distances: 123;
+- gold with `ː` removed: 149;
+- gold with `ː` removed and `ɘ` replaced by `ʌ`: 110.
+
+This calculation edits the **gold strings**, not the engine predictions. It therefore shows that dropping length alone worsens agreement by 26 and that the combined reference normalization lowers distance by 13; it does not itself measure the score gain from adding an engine-side [ɘː] candidate. The latter must be measured with the paired output-set benchmark. The 39-word candidate is a reference-serialization alternative only, not proof of obligatory contemporary length.
+
+### Task ledger
+
+| Work item | Status | Evidence / acceptance |
+|---|---|---|
+| Reconcile v29 Browser and Python optional-length behavior | DONE_VERIFIED (code inspection) | Browser set and Python gap inspected; exact 39 lexemes copied from the existing Browser implementation |
+| Python exact-word/first-syllable optional [ɘː] candidate | PARTIAL | Implemented on this branch; exact-head Python regression is queued |
+| Python profile metadata v29 | DONE_VERIFIED (static inspection) | `ipa.py` now agrees with `ipa_profiles.py` and Browser |
+| Browser regression for the 39-word subset | PARTIAL | Added; exact-head Browser test/build is queued |
+| Narrow Exact workflow trigger coverage | DONE_VERIFIED (static inspection) | `src/korean_ukrainian/ipa.py`, `tests/test_narrow_ipa.py`, and `tests/extended-ipa-profile.test.mjs` added to path filters |
+| System Verify / Python / Browser / clean wheel | BLOCKED_PENDING_CI | Runs 46397416469 and 46397408343 were queued at checkpoint; inspect their final jobs before promotion |
+| Paired Narrow Exact/CER after this fix | BLOCKED_PENDING_CI | Workflow trigger was added; exact-head paired artifact must complete and be inspected |
+| Optionality audit for remaining 144 length-bearing WikiPron rows | TODO / evidence-limited | 39 rows have page-level optionality review; the remaining 144 do not |
+| Independent speaker-matched Narrow accuracy | BLOCKED | Requires rights-cleared audio or independent expert-reviewed IPA matched for speaker, dialect, style and prosody |
+
+### Commands and verification actually performed
+
+- GitHub tree, commit, branch, PR, file and diff inspections completed.
+- Static source inspection confirmed Browser's exact 39-word set, existing evidence record `EV-WIKIPRON-OPTIONAL-LENGTH-39`, and the missing Python implementation.
+- GitHub Actions were triggered by PR #521. At the time this checkpoint was written, Python regression, Browser regression/build, clean wheel, multi-engine and paired diagnostic jobs were queued or pending. No CI pass is claimed here.
+- No local `pytest`, `node --test`, wheel build or benchmark command was executed in this environment.
+
+**Disposition:** this fixes an implementation/documentation mismatch in the v29 feature stack, not the entire low-Narrow-Exact problem. Keep PR #521 draft until the exact-head CI and paired benchmark artifact are inspected. The overall project remains a research prototype, not release-ready; independent Narrow phonetic accuracy remains unverified.
