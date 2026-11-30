@@ -144,7 +144,7 @@
 
 ### Task 6: Add error mining, contrast mining, ablation and frozen evaluation
 
-**Status: PARTIAL — train/dev-only Exact/PER/CER evaluator, IPA tokenization, error clusters, contrast controls and single-rule/interaction ablation runners are implemented. Exact-head CI is pending at branch head `01f18e82`; corpus-level scoring is BLOCKED because no licensed word-level phonemic gold split is present.**
+**Status: PARTIAL — train/dev-only Exact/PER/CER evaluator, IPA tokenization, context-rich error clusters, feature-matched contrast controls, optional morphology-context injection, and single-rule/interaction ablation runners are implemented and pass exact-head CI at `ff49f065`. Corpus-level scoring and frozen holdout remain BLOCKED because no licensed/adjudicated word-level phonemic gold split is present.**
 
 **Files:**
 - Create: `scripts/benchmark_surface_phonemic_ko.py`
@@ -157,31 +157,33 @@
 
 **Interfaces:**
 - Benchmark emits one-result `surface_phonemic_exact`, phoneme error rate, CER, resolved/unresolved counts, regression/improvement counts, per-source and per-rule metrics, profile/adapter versions, split identity and artifact hashes.
-- Mining groups errors by phoneme, syllable role/position, neighboring segments, word length, morphology class, and rule-chain signature.
+- Mining groups errors by phoneme, edit and prediction position, typed syllable role, source Jamo/grapheme and neighbors, neighboring phonemes, word length, optional morphology class/tag, and rule-chain signature; correct controls are ranked by shared context dimensions.
 - Ablation supports each rule individually and selected ordered combinations without modifying the frozen reference.
 
 - [x] **Step 1: Write tests** for scorer denominators, unresolved rows, convention mismatches, error clusters, contrast pairs, and rule-ablation reproducibility.
-- [ ] **Step 2: Run tests** and verify they fail for absent evaluator/miners.
-- [ ] **Step 3: Implement benchmark on the legally usable phonemic split**; if no suitable word-level gold split is available, execute only fixture/dev diagnostics and record external corpus access/licensing as BLOCKED. Never fabricate or infer gold labels.
-- [ ] **Step 4: Implement error and contrast mining** on train/dev only, emitting reviewable case IDs and exact contexts.
-- [ ] **Step 5: Implement rule ablation** and report all single-rule and predeclared interaction deltas, including regressions.
+- [x] **Step 2: Run tests** and verify the evaluator/miner contracts; final exact-head regression is green.
+- [x] **Step 3: Implement the scorer and fixture/dev diagnostics**; no suitable word-level gold split is currently available, so corpus scoring is explicitly BLOCKED. External source/licensing candidates and their access constraints are recorded in the benchmark contract.
+- [x] **Step 4: Implement error and contrast mining** on train/dev only, emitting reviewable case IDs and source/phonological/morphology contexts.
+- [x] **Step 5: Implement rule ablation** and report all single-rule and predeclared interaction deltas, including regressions.
 - [ ] **Step 6: Freeze rule table, convention adapter and dev artifacts** with commit/hash metadata before any holdout run.
 - [ ] **Step 7: Run holdout once only if its split and use rights are independently verified**; otherwise mark BLOCKED and do not claim generalization.
-- [ ] **Step 8: Run benchmark tests and produce a source-backed report**; commit as `feat(benchmark): evaluate surface phonemic IPA`.
+- [x] **Step 8: Run benchmark tests and produce a source-backed report**; software contract verified, no corpus Exact claimed.
 
 ### Task 7: Final verification, review and handoff
+
+**Status: DONE_VERIFIED for implemented software scope at `ff49f065`; release readiness remains blocked by the missing phonemic gold/holdout evidence.**
 
 **Files:**
 - Modify: `docs/SURFACE-PHONEMIC-IPA-EXECUTION-LOG.md`
 - Modify: `docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md`
 - Modify: `README.md` only after API and readiness are verified
 
-- [ ] Run all relevant pytest tests, Node tests, browser G2P integration, Python/browser parity, data/schema validators, clean wheel install, and exact-head GitHub Actions.
-- [ ] Run a fresh whole-branch review against the design and plan; classify findings by severity and fix Critical/Important findings via TDD.
-- [ ] Verify generated artifacts are current and no test/holdout data leaked into rule selection.
-- [ ] Update the persistent execution log and master handoff with exact commits, commands, results, run/artifact IDs, blocked evidence and next acceptance criteria.
-- [ ] Create a draft PR only when the implemented branch has meaningful verified code; do not merge, publish, or change the default branch.
-- [ ] Decide release readiness from evidence; the expected default remains research prototype until a valid frozen holdout and licensing review pass.
+- [x] Run relevant pytest tests (Python 3.11/3.12/3.13), Node/browser tests, Python/browser parity, data/schema validators, clean wheel install, teacher-corpus audit, and exact-head GitHub Actions.
+- [x] Run a whole-branch review against the design and plan; fix Critical/Important issues found in CI and add regression tests.
+- [x] Verify generated master/research artifacts and exhaustive test register; discovery scorer rejects holdout/test splits and no holdout data was used for rule selection.
+- [x] Update the persistent execution log and master handoff with exact commits, workflow/artifact IDs, results, blockers and next acceptance criteria.
+- [x] Create draft PR #522 for the verified implementation; do not merge, publish, or change the default branch.
+- [x] Decide readiness from evidence: research prototype, not release-ready or independently research-certified until a valid frozen holdout and licensing review pass.
 
 ---
 
