@@ -148,3 +148,14 @@ def test_overlapping_analyzer_spans_are_retained_as_raw_diagnostic_not_licensed(
     assert result.hypotheses[0].raw_morphemes
     assert any("overlaps" in error for error in result.hypotheses[0].errors)
     assert result.approved_licenses == ()
+
+
+def test_analyzer_subtype_suffixes_keep_their_base_morpheme_class():
+    result = analyze_phonemic_morphemes(
+        "웃었고",
+        analyzer_results=[
+            _analysis("kiwi", "웃었고", [("웃", "VV-R", 0, 1), ("었", "EP", 1, 2), ("고", "EC", 2, 3)])
+        ],
+    )
+
+    assert [span.morpheme_type for span in result.hypotheses[0].morphemes] == ["stem", "ending", "ending"]
