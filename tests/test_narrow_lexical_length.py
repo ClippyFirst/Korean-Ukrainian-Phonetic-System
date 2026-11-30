@@ -169,7 +169,8 @@ def test_sibilant_palatalization_candidates_cover_ㅢ_and_resyllabified_ㅄ_plus
     for word in ("씌우기", "씌우더만", "뒤집어씌운", "없이"):
         result = phoneticize_korean(word)
         narrow = result["extended_ipa"]["layers"]["narrow"]
-        assert any("ɕ͈i" in ipa for ipa in narrow["output_set"]), word
+        narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
+        assert any("ɕ͈i" in ipa for ipa in narrow_set), word
         candidate = next((
             variant for variant in result["extended_ipa"]["variants"]
             if variant.get("layer") == "narrow"
