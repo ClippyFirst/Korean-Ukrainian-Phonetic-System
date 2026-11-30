@@ -1534,3 +1534,12 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - Local checkout/test execution is blocked by runner DNS resolving `github.com`; remote exact-head CI is available and has been used. Do not claim local pytest/npm execution.
 - Open PRs #518/#520/#521 and all other existing PRs were left untouched; no merge or release was performed.
 - Next task: build an evidence-gated adapter over existing morphology results, preserving analyzer disagreement and diagnostic-only status; then implement the typed surface transducer on top of the existing NIKL rule engine.
+
+
+### 2026-11-30 continuation — morphology adapter verified
+
+- **Task 3 DONE_VERIFIED** at code/test head `632a21752bc28af0e3d1858467078df1e315f66e`; full Python regression and browser regression/build passed in [workflow 46422951793](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46422951793).
+- Added `src/korean_ukrainian/phonemic_morphology.py` over the existing optional analyzer result contract. It preserves single-analyzer hypotheses, requires distinct analyzers for consensus, checks exact source spans and zero-width morphemes, and classifies basic stem/ending/particle/suffix/root tags.
+- Analyzer agreement yields **diagnostic candidate licenses only**; `approved_licenses` remains empty. Conflicting parses and noun/noun homographs abstain. Whitespace boundaries and duplicate analyzer names cannot produce a productive license.
+- No optional analyzer dependency was installed or invoked; tests use realistic result objects. Live Kiwi/MeCab-Ko integration remains a separate smoke/evidence gate.
+- Next: implement the ordered surface phonemic transducer by reusing `apply_ordered_rules`, preserving underlying segments and source spans, and serializing only phonemic (not narrow allophonic) detail.
