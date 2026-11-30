@@ -57,3 +57,16 @@ This establishes a shared source lineage for all 183 length-bearing rows. It doe
 The audit script `scripts/audit_sigmorphon_wikipron_optional_length.py` now checks both layers: exact WikiPron lineage for all 183 length-bearing rows, and optional Wiktionary notation for the independently reviewed 39 `ɘ(ː)` rows. It explicitly states that lineage is not proof of optionality. The full script is committed; exact-head CI is pending.
 
 **Engine decision:** do not insert length generically and do not create 144 lexical overrides from the benchmark gold. Add length only when an exact independent lexical source or a page/revision-level optionality record supports the exact item. The remaining 144 rows are an evidence-review queue, not a rule.
+
+
+## 2026-11-30 v29 engine decision — optional source notation inside Narrow Exact
+
+The 39 individually reviewed Wiktionary ɘ(ː) entries now contribute an explicit, exact-word-conditioned [ɘː] candidate to the same Browser/Python Narrow output set. This is a reference-transcription-convention candidate with reference-transcription-convention-candidate-only status, source conditioning, and selected=false. It is not a lexical override, a productive length rule, or a claim about obligatory contemporary Seoul length. The primary IPA remains unchanged unless a separate exact NIKL lexical record supports length.
+
+The v28 output-set counterfactual indicates 24 matches within the 39-word subset, 23 of them newly exact on SIGMORPHON. This is an analysis of the old artifact, not a v29 benchmark score. The 22 words without exact NIKL length attestation remain excluded from lexical-length overrides, even though the source-serialization candidate is available in Narrow Exact.
+
+A second source-conditioned change covers sibilants before consonant-initial ㅢ (read [i] under NIKL Rule 5) and the resyllabified ㅅ component of coda ㅄ before vowel-initial ㅣ. In the v28 UGTPHON output set, these environments account for five exact-match opportunities across four token types. Candidates remain unselected because the reference corpora are not speaker-matched Narrow gold.
+
+The shared lexicon also adds NIKL entry 37397, 권총[권ː총], as an exact first-syllable lexical-length attestation. Project IPA /kwʌːn.tɕʰoŋ/ and Ukrainian target are derived; the target remains provisional. The other 22 words in the 39-word subset are not inferred from this entry or from spelling.
+
+**v29 acceptance:** profile version 29 and regression tests are committed, but the paired benchmark and full System Verify remain pending without jobs at the current checkpoint. Keep the v28 verified metrics as the only published score until a v29 artifact reports both datasets, CER, engine errors and output-set cardinality.

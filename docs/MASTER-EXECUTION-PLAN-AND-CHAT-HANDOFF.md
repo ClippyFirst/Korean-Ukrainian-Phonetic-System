@@ -3541,3 +3541,42 @@ The completed benchmark numbers above are from code head `8c7f50c`, before the b
 5. benchmark report artifact and handoff updated with the exact tested SHA.
 
 The branch remains a research feature branch / PR, not release-ready. Do not promote benchmark-correlated [i] to a normative Korean rule, do not infer obligatory length from WikiPron lineage, and do not remove the 144-item source-review queue.
+
+
+## 2026-11-30 continuation handoff — Narrow Exact v29
+
+### Starting point and task ledger
+
+- Starting verified benchmark head: 6ea536822878693d505d6ff738cb9c647be8478c.
+- Working branch: feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead; current code head before this handoff update: 2d65bec68151f2d2da3aeb85ad9f489df020f91c.
+- PR #518 remains Draft/Open/Unmerged and stacked on Draft PR #517. No merge, rebase, force-push, release or branch deletion was performed.
+- Last completed paired benchmark is v28 at run [46386867063](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46386867063), artifact 15360618153: UGTPHON 2,643/2,702 = **97.8164%**, CER **0.3214%**; SIGMORPHON 899/998 = **90.0802%**, CER **1.3757%**.
+
+| Work item | Status | Evidence / acceptance |
+|---|---|---|
+| NIKL exact lexical length for 권총 [권ː총] | PARTIAL | Entry 37397 added to shared lexical table, source/evidence registries and rights register; target remains provisional. Python/browser regression assertions added; latest CI pending. |
+| Wiktionary optional ɘ(ː) serialization candidates for the exact 39-word SIGMORPHON subset | PARTIAL | Candidate-only, exact-lexeme-conditioned, first-syllable [ɘː] forms added to both Browser and Python Narrow pipelines. Provenance includes pinned SIGMORPHON/WikiPron and optionality audit; selected=false. Regression tests added. |
+| Sibilant palatalization before consonant-initial ㅢ and resyllabified coda ㅄ + vowel-initial ㅣ | PARTIAL | Candidate-only contexts added in Browser and Python; regression tests cover 씌우기, 씌우더만, 뒤집어씌운, and 없이. |
+| Narrow profile v29 identity | PARTIAL | Browser/Python profile IDs and version assertions updated to v29; latest-head tests pending. |
+| Latest v29 paired UGTPHON/SIGMORPHON Exact + CER | BLOCKED / CI pending | Push run [46391480667](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46391480667) and PR run [46391489935](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46391489935) remained pending with no jobs at this checkpoint. Do not report the counterfactual as a benchmark result. |
+| Latest full Python/browser/build/source-rights verification | BLOCKED / CI queued | System Verify run [46391489592](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46391489592) queued without jobs at this checkpoint. |
+| Independent layer-matched Narrow IPA/audio adjudication | BLOCKED | Requires licensed speaker-matched audio or specialist-reviewed IPA with dialect, style and prosodic context. |
+| Remaining 22 lexical-length cases without exact NIKL attestation | BLOCKED / evidence-limited | They receive only the unselected reference-serialization candidate, not a lexical length override. Acceptance requires exact dictionary/page-revision evidence or audio. |
+| Optionality review of the other 144 length-bearing WikiPron rows | TODO / evidence-limited | 183/183 sequence lineage is verified; only the 39 ɘ(ː) entries have complete page-level optionality review. |
+
+### Benchmark-derived findings
+
+- On the completed v28 output sets, a counterfactual first-syllable [ʌ]→[ɘː] transformation for the exact 39 audited words would match 24 SIGMORPHON rows, of which **23 are new**; one (전사) was already exact.
+- On the completed v28 output sets, the sibilant candidate s͈→ɕ͈ makes **five UGTPHON occurrences across four token types** exact (씌우기, 씌우더만, 뒤집어씌운, and two occurrences of 없이).
+- These imply a counterfactual target of approximately **97.9645% UGTPHON** (2,648/2,702) and **92.3848% SIGMORPHON** (922/998), before any other effects. They are not verified v29 scores; only the paired workflow can establish the actual result and CER.
+- The 39-word [ɘː] candidate is a transcription-convention representation of optional Wiktionary notation retained by the WikiPron scrape. It is not evidence that every item is obligatorily long in contemporary Seoul speech. The candidate is kept inside the single Narrow Exact output set, but never selected as the primary pronunciation.
+- The sibilant rule is a source-conditioned allophonic candidate: ㅢ after a consonant is read [i] under NIKL Rule 5; the source-described sibilant-palatalization environment can then apply. The coda ㅄ + vowel-initial ㅣ path represents resyllabification of the ㅅ component. Both remain unselected.
+
+### Verification actually performed / blockers
+
+- GitHub file and commit inspection completed; shared lexical table now has **740** records and the source register **372** rows.
+- JavaScript syntax parsing in the tool runtime passed for src/app/extended_ipa.js, tests/narrow-lexical-length.test.mjs, and tests/extended-ipa-profile.test.mjs after stripping module-only import syntax for parsing. This is not a substitute for Node test execution.
+- A local git clone attempt was blocked by the environment's DNS/network failure: Could not resolve host: github.com. No local Python or browser test suite is claimed as run.
+- The latest GitHub Actions runs listed above had not started jobs at the checkpoint. Acceptance requires completed paired Exact/CER, Python regression, browser regression/build, data/source-register validation and no unexplained output-set cardinality increase.
+
+**Disposition:** research prototype, not release-ready. Continue from the pending v29 CI runs; if they fail, fix and rerun before updating the score table.

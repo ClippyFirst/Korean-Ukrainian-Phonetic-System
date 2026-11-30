@@ -1206,3 +1206,38 @@ The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The lat
 | Independent acoustic adjudication | **BLOCKED** | No speaker-matched audio or specialist adjudication for the remaining reference-convention and narrow-allophone disagreements. |
 
 The 97.1873% / 90.0802% figures are the last completed paired benchmark before the broad-to-Narrow projection and post-coda ㅢ candidate were added. Do not report them as the score of the newer branch head until the paired benchmark reruns successfully. Candidate-set cardinality on that run was median 4, p95 34/24 and max 794/90 (UGTPHON/SIGMORPHON); the 794 maximum remains a review item, not a reason to silently cap Exact.
+
+
+## 2026-11-30 v29 benchmark-derived Narrow Exact continuation
+
+**Current code head:** 2d65bec68151f2d2da3aeb85ad9f489df020f91c on feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead; PR #518 remains Draft/Open/Unmerged and stacked on PR #517.
+
+**Last verified benchmark (v28, not v29):** run [46386867063](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46386867063), artifact 15360618153, head 6ea536822878693d505d6ff738cb9c647be8478c.
+
+| Dataset | Narrow Exact | CER |
+|---|---:|---:|
+| UGTPHON | 2,643/2,702 = **97.8164%** | **0.3214%** |
+| SIGMORPHON | 899/998 = **90.0802%** | **1.3757%** |
+
+### v29 implementation — PARTIAL pending latest-head CI
+
+- Added exact NIKL headword 권총[권ː총] (entry 37397) to the shared lexical-pronunciation table, source register and evidence registry. The IPA is project-derived; Ukrainian adaptation remains provisional.
+- Added an unselected, exact-lexeme-conditioned [ɘː] reference-transcription candidate for the 39 SIGMORPHON/WikiPron words whose Wiktionary pages use optional ɘ(ː). This is not a general length rule and does not change the primary IPA.
+- Added unselected sibilant-palatalization candidates for ㅢ after a consonantal onset and for the resyllabified ㅅ component of coda ㅄ before vowel-initial ㅣ.
+- Bumped Browser/Python Narrow profile identity to v29 and added Python/Browser regression tests.
+
+### Counterfactual benchmark analysis — not an actual score
+
+Applying only these changes to the completed v28 output sets would produce 23 additional SIGMORPHON exact matches and five additional UGTPHON exact occurrences. The resulting counterfactual rates are 92.3848% SIGMORPHON and 97.9645% UGTPHON. The actual v29 paired benchmark and CER are still unverified.
+
+### Acceptance status
+
+| Gate | Status | Evidence / blocker |
+|---|---|---|
+| v29 paired Narrow Exact/CER | BLOCKED / pending | Push run [46391480667](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46391480667) and PR run [46391489935](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46391489935) pending without jobs at checkpoint. |
+| Python/browser/build/data/rights verification | BLOCKED / queued | System Verify [46391489592](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46391489592) queued without jobs. |
+| Independent Narrow audio/gold adjudication | BLOCKED | Requires speaker-/dialect-/style-matched audio or expert IPA. |
+| Remaining 22 lexical length cases | BLOCKED / evidence-limited | No exact independent lexical source yet; optional WikiPron candidate remains unselected. |
+| Other 144 length-bearing WikiPron rows | TODO / evidence-limited | Exact WikiPron lineage is known, but page-level optionality is not verified for all 144. |
+
+Do not replace the v28 verified scores with the counterfactual. v29 becomes DONE_VERIFIED only after the current-head paired artifact, regression/build, data-integrity and rights checks pass.
