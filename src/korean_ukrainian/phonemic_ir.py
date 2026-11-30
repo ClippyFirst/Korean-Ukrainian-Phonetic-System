@@ -83,6 +83,7 @@ class PhonemicAnalysis:
     status: str = "resolved"
     profile_id: str = UNDERLYING_PROFILE_ID
     rule_trace: tuple[Mapping[str, object], ...] = ()
+    unresolved_reasons: tuple[Mapping[str, object], ...] = ()
 
 
 def _consonant_segment(

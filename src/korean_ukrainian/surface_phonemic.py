@@ -27,7 +27,7 @@ from .phonology import (
     parse_syllables,
     split_coda,
 )
-from .rules import apply_ordered_rules
+from .rules import FINAL_REPRESENTATIVE, apply_ordered_rules
 
 SURFACE_PHONEMIC_PROFILE_ID = "korean-surface-phonemic-ipa-v1"
 SURFACE_SEGMENT_PROVENANCE = "ordered-nikl-rule-transducer-v1"
@@ -114,6 +114,74 @@ def _surface_segments(items, source_positions: Sequence[int]) -> tuple[PhonemeSe
     return tuple(segments)
 
 
+def _unresolved_rule_contexts(trace_dicts, final_items) -> tuple[dict[str, Any], ...]:
+    """Distinguish real unresolved contexts from rules disabled globally.
+
+    Several existing rule passes report conditional-disabled when their
+    inventory has no licenses, even if their trigger is absent. Reuse the
+    pipeline's established context filter for R002/R003/R004/R007/R008/R013,
+    then add the remaining exact-morphology rule families here.
+    """
+    from .pipeline import _unlicensed_ambiguous_pronunciation_contexts
+
+    findings = list(_unlicensed_ambiguous_pronunciation_contexts(
+        trace_dicts, final_items, lexicon={}
+    ))
+    plain = {"ㄱ", "ㄷ", "ㅅ", "ㅈ"}
+    for trace in trace_dicts:
+        if trace.get("status") not in {"conditional-disabled", "partially-conditional"}:
+            continue
+        rule_id = trace.get("rule_id")
+        if rule_id not in {"R009", "R010", "R011", "R012", "R014", "R015", "R016"}:
+            continue
+        before = trace.get("before") or []
+        for index in range(len(before) - 1):
+            left, right = before[index], before[index + 1]
+            if left.get("boundary_after") == "word":
+                continue
+            if index + 1 >= len(final_items) or final_items[index + 1].onset != right.get("onset"):
+                continue
+            coda = left.get("coda", "")
+            onset = right.get("onset", "")
+            nucleus = right.get("nucleus", "")
+            candidate = False
+            reason = ""
+            if rule_id == "R009":
+                candidate = bool(coda) and onset == "ㅇ" and nucleus in {"ㅣ", "ㅑ", "ㅕ", "ㅛ", "ㅠ", "ㅖ", "ㅒ"}
+                reason = "n-insertion before a glide requires a licensed lexical/phrase context"
+            elif rule_id == "R010":
+                representative = FINAL_REPRESENTATIVE.get(coda, coda)
+                candidate = representative in {"ㄴ", "ㅁ"} and onset in plain
+                reason = "stem nasal-coda fortition requires an adjudicated stem-ending boundary"
+            elif rule_id == "R011":
+                candidate = coda in {"ㄼ", "ㄾ"} and onset in plain
+                reason = "ㄼ/ㄾ stem fortition requires an adjudicated stem-ending boundary"
+            elif rule_id == "R012":
+                candidate = coda == "ㄹ" and onset in {"ㄷ", "ㅅ", "ㅈ"}
+                reason = "ㄹ-triggered Sino-Korean fortition requires a licensed lexical boundary"
+            elif rule_id == "R014":
+                candidate = bool(coda) and onset in plain
+                reason = "compound fortition requires an adjudicated compound boundary"
+            elif rule_id == "R015":
+                candidate = coda == "ㅅ" and (
+                    onset in plain or onset in {"ㄴ", "ㅁ"} or (onset == "ㅇ" and nucleus == "ㅣ")
+                )
+                reason = "saisiot alternation requires an exact lexical compound license"
+            elif rule_id == "R016":
+                candidate = coda == "ㄺ" and onset == "ㄱ"
+                reason = "ㄺ-before-ㄱ behavior requires an adjudicated verb-stem analysis"
+            if candidate:
+                findings.append({
+                    "rule_id": rule_id,
+                    "input_span": left.get("text", "") + right.get("text", ""),
+                    "pair": f"{left.get('text', '')}>{right.get('text', '')}",
+                    "reason": reason,
+                    "source": trace.get("source"),
+                    "status": "unresolved-no-approved-license",
+                })
+    return tuple(findings)
+
+
 def surface_phonemicize(
     text: str,
     *,
@@ -144,13 +212,10 @@ def surface_phonemicize(
     trace_dicts = tuple(trace.to_dict() for trace in traces)
     segments = _surface_segments(items, positions)
 
-    unresolved_rules = any(
-        trace.get("status") in {"conditional-disabled", "partially-conditional"}
-        for trace in trace_dicts
-    )
+    unresolved_reasons = _unresolved_rule_contexts(trace_dicts, items)
     ambiguous_segments = any(segment.symbol is None for segment in segments)
     status = (
-        "unresolved" if unresolved_rules
+        "unresolved" if unresolved_reasons
         else "ambiguous" if ambiguous_segments
         else "resolved"
     )
@@ -164,6 +229,7 @@ def surface_phonemicize(
         status=status,
         profile_id=SURFACE_PHONEMIC_PROFILE_ID,
         rule_trace=trace_dicts,
+        unresolved_reasons=unresolved_reasons,
     )
 
 
