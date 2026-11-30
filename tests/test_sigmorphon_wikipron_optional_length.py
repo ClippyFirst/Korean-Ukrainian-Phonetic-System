@@ -43,8 +43,8 @@ class WikiPronOptionalLengthAuditTests(unittest.TestCase):
 
     def test_audit_checks_optional_first_syllable_length_against_both_pinned_sources(self):
         sig, wiki = self._files(
-            "dummy\\tkɘːn\\n반주\\tpa̠ːɲd͡ʑu\\n",
-            "dummy\\tkɘːn\\n반주\\tpa̠ːɲd͡ʑu\\n",
+            "dummy\tkɘːn\n반주\tpa̠ːɲd͡ʑu\n",
+            "dummy\tkɘːn\n반주\tpa̠ːɲd͡ʑu\n",
         )
         report = audit(
             sig,
