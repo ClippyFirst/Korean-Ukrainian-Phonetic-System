@@ -181,13 +181,3 @@ test('lexical [ɘː] composes with a reference vowel-quality mark inside Narrow 
  const result=buildExtendedIpaResult('전략',broad);
  assert.ok(result.layers.narrow.output_set.some(ipa=>ipa.replaceAll('.','')==='tɕɘːʎʎja̠k̚'));
 });
-,()=>{
- const compact=ipa=>ipa.replaceAll('.','').replaceAll('͡','');
- const fridge=buildExtendedIpaResult('전자레인지',engine.convert('전자레인지',{ipaProfile:'clippyfirst-korean-broad-v1'})).layers.narrow;
- const fridgeTarget='tɕʌ̹ɲdʑa̠ɾe̞iɲdʑi';
- assert.ok(fridge.output_set.some(ipa=>compact(ipa)===fridgeTarget));
- const fridgeCandidate=fridge.variants.find(v=>compact(v.ipa)===fridgeTarget);
- assert.ok(fridgeCandidate);assert.equal(fridgeCandidate.selected,false);
- assert.ok(fridgeCandidate.component_evidence_statuses.includes('secondary-description-candidate-only'));
- assert.ok(fridgeCandidate.component_evidence_statuses.includes('reference-transcription-convention-candidate-only'));
-});
