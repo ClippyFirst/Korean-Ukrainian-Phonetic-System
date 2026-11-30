@@ -258,7 +258,7 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None):
 
 
 REFERENCE_VOWEL_QUALITY_MARKS = {"a": "a̠", "ʌ": "ʌ̹", "o": "o̞", "e": "e̞", "ɛ": "ɛ̝", "ø": "ø̞"}
-REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 16
+REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24
 REFERENCE_QUALITY_MAX_OPTIONAL_SITES = 6
 REFERENCE_QUALITY_EVIDENCE_REFS = (
     "SRC-IPA-DICT-KO",
