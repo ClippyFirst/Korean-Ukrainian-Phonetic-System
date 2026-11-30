@@ -1,3 +1,18 @@
+## Binding benchmark requirement — exact reference-engine parity (user-confirmed, 2026-12-01)
+
+This is a project-level acceptance constraint and must be carried into every future Narrow benchmark, report, implementation plan, and handoff:
+
+- The headline benchmark must answer whether the engine's **single deterministic primary output** is exactly the same as the designated reference output for that item.
+- Exact means equality after only the benchmark's explicitly documented, non-permissive canonical serialization/normalization. Do not silently strip IPA diacritics, length, tone, syllable boundaries, or other distinctions.
+- Do **not** award the headline exact match because any secondary candidate, optional variant, oracle-selected alternative, or one member of a multi-reference set happens to match. No gold-informed candidate selection.
+- If a corpus item has multiple annotations, the benchmark owner must first establish one independently adjudicated canonical reference (or run separate, clearly labelled comparisons against each named reference engine). Do not collapse a set of references into an "any one matches" pass condition.
+- Secondary candidates remain useful for research diagnostics only. Report their oracle recall/coverage, provenance, cardinality, and precision separately; they must never rescue the primary Exact score.
+- Headline CER must be calculated from the single primary output against the designated canonical reference. Any minimum-over-candidates CER is diagnostic only and must be labelled oracle CER.
+- A benchmark lacking a defensible single canonical reference is **not eligible to certify Narrow exact accuracy**. It may be retained as a cross-layer/reference-agreement diagnostic, explicitly labelled as such.
+
+Consequently, the historical v29 values 98.0015% (UGTPHON) and 93.4870% (SIGMORPHON) are **set-valued oracle-agreement diagnostics, not the required primary Exact score**. Do not present them as Narrow accuracy or as evidence that the selected engine output matches the reference exactly. Preserve historical reports for reproducibility, but the strict primary benchmark must be implemented and independently verified before any accuracy claim or release gate relies on it.
+
+
 ## Current continuation — 2026-11-30 — Narrow v29 exact-head verified
 
 **Starting working head:** `79e3f7992e495db6d37edadec3149df0bb55c082`  
