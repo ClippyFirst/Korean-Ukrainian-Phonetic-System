@@ -190,7 +190,14 @@ test('unadjudicated WikiPron optional-length entries do not create generic [ɘː
   '전어','정석','처녀성','천식'
  ]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
-  assert.ok(!ext.layers.narrow.output_set.some(ipa=>ipa.includes('ɘː')),word);
+  assert.ok(!ext.layers.narrow.ipa.includes('ː'),word);
+  const optional=ext.layers.narrow.variants.find(variant=>
+   variant.ipa.includes('ɘː')
+   && variant.evidence_status==='reference-transcription-convention-candidate-only'
+   && variant.source_conditioning?.exact_lexeme===word
+  );
+  assert.ok(optional,word);
+  assert.equal(optional.selected,false);
  }
 });
 
