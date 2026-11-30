@@ -981,6 +981,8 @@ def phonemicize_korean(text, *, morphology_mode="strict", analyzer_results=None)
         morphology.append({
             "analyzer": hypothesis.analyzer,
             "status": hypothesis.status,
+            "errors": list(hypothesis.errors),
+            "raw_morphemes": [dict(item) for item in hypothesis.raw_morphemes],
             "morphemes": [
                 {
                     "start": span.start, "end": span.end,
