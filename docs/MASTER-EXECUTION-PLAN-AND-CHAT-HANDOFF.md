@@ -3566,7 +3566,7 @@ The next System Verify passed all 1,542 browser tests.
 | Benchmark v28.1 paired UGTPHON/SIGMORPHON Narrow Exact + CER | DONE_VERIFIED | Run 46372472238, artifact 15354698856, code head 8c7f50c: 97.1873% / 0.3885% UGTPHON; 90.0802% / 1.3757% SIGMORPHON. |
 | Broad-to-Narrow IPA candidate projection (Rule 4/5 and research vowel variants) | PARTIAL | Implemented in JS and Python; tests added; latest-head CI not yet complete. |
 | Post-coda noninitial ㅢ reference-style candidate | PARTIAL | 15 [i] reference cases and one NIKL [e] case identified; candidate-only provenance registered as S080 / EV-UGTPHON-POST-CODA-UI-I. |
-| SIGMORPHON/WikiPron length lineage | PARTIAL | 183/183 exact sequence matches; script now asserts all 183; 39 `ɘ(ː)` cases individually reviewed; 144 remaining optionality reviews outstanding. |
+| SIGMORPHON/WikiPron length lineage | PARTIAL | 183/183 exact sequence matches; script now asserts all 183; 39 `ɘ(ː)` plus 11 additional `[V(ː)]` headwords individually reviewed; 133 remaining optionality reviews outstanding. |
 | Add generic optional length or copy benchmark gold into lexicon | DEFERRED | Not justified by lineage alone; requires exact independent dictionary/page-revision evidence. |
 | Independent acoustic confirmation of remaining narrow variants | BLOCKED | Speaker-matched audio / expert adjudication unavailable in the current evidence set. |
 
@@ -3588,7 +3588,7 @@ The completed benchmark numbers above are from code head `8c7f50c`, before the b
 4. no primary IPA regression and no unexplained output-set explosion;
 5. benchmark report artifact and handoff updated with the exact tested SHA.
 
-The branch remains a research feature branch / PR, not release-ready. Do not promote benchmark-correlated [i] to a normative Korean rule, do not infer obligatory length from WikiPron lineage, and do not remove the 144-item source-review queue.
+The branch remains a research feature branch / PR, not release-ready. Do not promote benchmark-correlated [i] to a normative Korean rule, do not infer obligatory length from WikiPron lineage, and do not remove the 133-item source-review queue.
 
 
 ## 2026-11-30 continuation handoff — Narrow Exact v29
@@ -3610,7 +3610,7 @@ The branch remains a research feature branch / PR, not release-ready. Do not pro
 | Latest full Python/browser/build/source-rights verification | BLOCKED / CI queued | System Verify run [46391489592](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46391489592) queued without jobs at this checkpoint. |
 | Independent layer-matched Narrow IPA/audio adjudication | BLOCKED | Requires licensed speaker-matched audio or specialist-reviewed IPA with dialect, style and prosodic context. |
 | Remaining 22 lexical-length cases without exact NIKL attestation | BLOCKED / evidence-limited | They receive only the unselected reference-serialization candidate, not a lexical length override. Acceptance requires exact dictionary/page-revision evidence or audio. |
-| Optionality review of the other 144 length-bearing WikiPron rows | TODO / evidence-limited | 183/183 sequence lineage is verified; only the 39 ɘ(ː) entries have complete page-level optionality review. |
+| Optionality review of the other 133 length-bearing WikiPron rows | TODO / evidence-limited | 183/183 sequence lineage is verified; only the 39 ɘ(ː) entries have complete page-level optionality review. |
 
 ### Benchmark-derived findings
 
@@ -3688,7 +3688,7 @@ A separate historical Browser artifact, [run 46386867063](https://github.com/Cli
 | Narrow Exact/CER on this final head | BLOCKED_PENDING_CI | [Run 46400830354](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46400830354) is pending without jobs; no new score/artifact exists yet |
 | System Verify / Python / Browser / clean wheel | BLOCKED_PENDING_CI | [Run 46400830165](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46400830165) is queued; jobs have not started |
 | Multi-engine diagnostics | BLOCKED_PENDING_CI | Prior runs on superseded heads were queued/cancelled; no exact-head result claimed |
-| Optionality audit of the other 144 WikiPron length-bearing rows | TODO / evidence-limited | Only the 39 [ɘ(ː)] rows have page-level optionality review |
+| Optionality audit of the other 133 WikiPron length-bearing rows | TODO / evidence-limited | 50 exact rows (39 [ɘ(ː)] + 11 cross-vowel) have page-level optionality review |
 | Independent speaker-matched Narrow accuracy | BLOCKED | Requires rights-cleared matched audio or independent expert IPA with dialect/style/prosodic context |
 
 ### Repository/PR reconciliation
