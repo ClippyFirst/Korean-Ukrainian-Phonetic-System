@@ -302,6 +302,7 @@ _NIKL_R015_WORD_LICENSES = {
 _NIKL_R007_FORMAL_I_LICENSES = {
     # Standard Pronunciation Rule 17 explicitly lists these exact examples.
     # Each license is scoped to the attested eojeol and source morpheme pair.
+    "곧이듣다": "곧>이",
     "굳이": "굳>이",
     "미닫이": "닫>이",
     "밭이": "밭>이",
@@ -327,6 +328,7 @@ _NIKL_R016_VERBAL_STEM_LICENSES = {
 # They are not productive suffix or morpheme rules; only the complete eojeol
 # and adjacent syllable pair are licensed.
 _EXACT_LEXICAL_FORTITION_WORD_LICENSES = {
+    "곧이듣다": "듣>다",  # NIKL Q&A 313717 explicitly gives [고지듣따].
     "정권": "정>권",   # SRC-KPEDIA-JEONGGWON; SRC-NIKL-QNA-335292 is scope corroboration only.
     "유사성": "사>성", # SRC-NIKL-KRDICT-YUSASEONG; no productive -성 rule.
     "혐오증": "오>증", # SRC-NIKL-KRDICT-HYEMO; no productive -증 rule.
