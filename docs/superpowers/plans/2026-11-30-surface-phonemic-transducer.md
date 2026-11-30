@@ -34,6 +34,8 @@
 
 ### Task 1: Trace and freeze the Phonemic Exact measurement contract
 
+**Status: DONE_VERIFIED for scorer/contract; corpus-level scoring remains BLOCKED.** Exact-term searches found no existing named Phonemic Exact implementation; the new one-result scorer and versioned normalization contract are implemented and covered by the passing full Python suite. No word-level phonemic gold split is present in the repository.
+
 **Files:**
 - Create: `docs/SURFACE-PHONEMIC-IPA-BENCHMARK-CONTRACT.md`
 - Create: `tests/test_surface_phonemic_benchmark_contract.py`
@@ -43,14 +45,16 @@
 - Produces profile ID `korean-surface-phonemic-ipa-v1`, benchmark metric key `surface_phonemic_exact`, and a documented normalization/tokenization contract.
 - Consumes only corpus rows whose reference level and source convention are verified as phonemic.
 
-- [ ] **Step 1: Write failing contract tests** for required metadata, phonemic reference level, explicit exclusions, normalization version, and exact denominator reporting.
-- [ ] **Step 2: Run the focused tests** and verify they fail because the contract/profile is absent.
-- [ ] **Step 3: Trace the reported “Phonemic IPA Exact” value** through repository docs, benchmark scripts, Actions artifacts and source metadata. If no reproducible source exists, record that fact and do not reuse an unverified headline score.
-- [ ] **Step 4: Define the layer-matched contract**. Use the existing Seoul phonemic inventory mapping only as an inventory reference; do not assume it provides a word-level gold corpus. Identify the first legally usable word-level phonemic reference split; otherwise mark the benchmark data dependency BLOCKED and build a fixture-only metric harness.
-- [ ] **Step 5: Implement profile validation and exact scoring** with explicit scored/excluded/unresolved counts, denominator, Unicode normalization, IPA tokenization, and profile/version metadata.
-- [ ] **Step 6: Run focused tests and commit** as `test(benchmark): define surface phonemic exact contract`.
+- [x] **Step 1: Write failing contract tests** for required metadata, phonemic reference level, explicit exclusions, normalization version, and exact denominator reporting.
+- [x] **Step 2: Run the focused tests** and verify they fail because the contract/profile is absent.
+- [x] **Step 3: Trace the reported “Phonemic IPA Exact” value** through repository docs, benchmark scripts, Actions artifacts and source metadata. If no reproducible source exists, record that fact and do not reuse an unverified headline score.
+- [x] **Step 4: Define the layer-matched contract**. Use the existing Seoul phonemic inventory mapping only as an inventory reference; do not assume it provides a word-level gold corpus. Identify the first legally usable word-level phonemic reference split; otherwise mark the benchmark data dependency BLOCKED and build a fixture-only metric harness.
+- [x] **Step 5: Implement profile validation and exact scoring** with explicit scored/excluded/unresolved counts, denominator, Unicode normalization, IPA tokenization, and profile/version metadata.
+- [x] **Step 6: Run focused tests and commit** as `test(benchmark): define surface phonemic exact contract`.
 
 ### Task 2: Add typed phonemic IR and preserve the underlying layer
+
+**Status: DONE_VERIFIED on exact head `b3b137ef292a0b047aef02ceb94044edddbe2c86`; full Python regression and browser regression/build passed in workflow `46421761765`.**
 
 **Files:**
 - Create: `src/korean_ukrainian/phonemic_ir.py`
@@ -59,16 +63,16 @@
 - Preserve: existing underlying phonemic contract tests
 
 **Interfaces:**
-- `PhonemeSegment`: immutable typed segment with `symbol`, `phoneme_id`, `features`, `source_jamo`, `source_span`, `syllable_index`, `role`, and `provenance`.
+- `PhonemeSegment`: immutable typed segment with `segment_id`, `symbol` (nullable when ambiguous), `alternatives`, `phoneme_id`, `features`, `source_jamo`, `source_span`, `syllable_index`, `role`, and `provenance`.
 - `MorphemeSpan`: `start`, `end`, `morpheme_type`, `source`, `confidence`, `status`.
-- `PhonemicAnalysis`: `input_text`, `underlying_segments`, `surface_segments`, `morpheme_spans`, `hypotheses`, `status`, `profile_id`, `rule_trace`.
+- `PhonemicAnalysis`: `input_text`, `underlying_segments`, `surface_segments`, `morpheme_spans`, `hypotheses`, `word_boundaries`, `status`, `profile_id`, `rule_trace`.
 - `build_underlying_phonemic_analysis(text: str) -> PhonemicAnalysis`.
 
-- [ ] **Step 1: Write failing tests** for all 19 onset jamo, 21 medial jamo, 27 coda indices, all complex codas, silent onset ㅇ, whitespace/word boundaries, stable source spans, and immutable underlying segments.
-- [ ] **Step 2: Run focused tests** and verify expected missing-type failures.
-- [ ] **Step 3: Implement typed immutable IR** using standard-library dataclasses/enums and adapt existing `parse_syllables` output; do not alter its existing serialized schema.
-- [ ] **Step 4: Add explicit validation** for unsupported characters and invalid spans; preserve the exact input orthography.
-- [ ] **Step 5: Run IR and existing phonology/pipeline tests** and commit as `feat(phonology): add typed phonemic intermediate representation`.
+- [x] **Step 1: Write failing tests** for all 19 onset jamo, 21 medial jamo, 27 coda indices, all complex codas, silent onset ㅇ, whitespace/word boundaries, stable source spans, and immutable underlying segments.
+- [x] **Step 2: Run focused tests** and verify expected missing-type failures.
+- [x] **Step 3: Implement typed immutable IR** using standard-library dataclasses/enums and adapt existing `parse_syllables` output; do not alter its existing serialized schema.
+- [x] **Step 4: Add explicit validation** for unsupported characters and invalid spans; preserve the exact input orthography.
+- [x] **Step 5: Run IR and existing phonology/pipeline tests** and commit as `feat(phonology): add typed phonemic intermediate representation`.
 
 ### Task 3: Add an evidence-gated morphology boundary adapter
 
@@ -114,7 +118,8 @@
 
 **Files:**
 - Modify: `src/korean_ukrainian/pipeline.py`
-- Modify: `src/app/phonemic_ipa.js` and its public engine integration only after inspecting current browser contracts
+- Create: `src/app/phonemic_ipa.js` (this module does not exist on the current default branch)
+- Modify: `src/app/engine.js` and `src/app/engine_convert.js` only after inspecting current browser contracts
 - Create: `tests/test_surface_phonemic_pipeline.py`
 - Create: `tests/surface-phonemic-parity.test.mjs`
 - Create: `tests/fixtures/surface-phonemic-parity-v1.json`
