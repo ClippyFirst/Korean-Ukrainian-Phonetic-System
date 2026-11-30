@@ -82,6 +82,16 @@
       ]
     },
     {
+      "id": "palatalization-midadi",
+      "input": "미닫이",
+      "status": "resolved",
+      "underlying_phonemic": "miː.tat.i",
+      "surface_phonemic": "miː.ta.tɕi",
+      "expected_rule_ids": [
+        "R007"
+      ]
+    },
+    {
       "id": "ambiguous-vowel",
       "input": "외",
       "status": "ambiguous",
