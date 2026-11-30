@@ -127,3 +127,27 @@ def test_public_api_preserves_conflicting_morphology_hypotheses():
     assert result["morphology"]["status"] == "conflicting"
     assert [item["analyzer"] for item in result["morphology"]["hypotheses"]] == ["kiwi", "mecab-ko"]
     assert result["morphology"]["approved_licenses"] == []
+
+
+def test_public_api_exposes_invalid_raw_morphology_without_licensing():
+    result = phonemicize_korean(
+        "넓어졌다",
+        analyzer_results=[{
+            "text": "넓어졌다",
+            "analyzer": "kiwi",
+            "morphemes": [
+                {"form": "넓", "tag": "VA", "start": 0, "end": 1, "surface": "넓"},
+                {"form": "어", "tag": "EC", "start": 1, "end": 2, "surface": "어"},
+                {"form": "지", "tag": "VX", "start": 2, "end": 3, "surface": "졌"},
+                {"form": "었", "tag": "EP", "start": 2, "end": 3, "surface": "졌"},
+                {"form": "다", "tag": "EF", "start": 3, "end": 4, "surface": "다"},
+            ],
+        }],
+    )
+
+    assert result["morphology"]["status"] == "invalid_analyzer_alignment"
+    hypothesis = result["morphology"]["hypotheses"][0]
+    assert hypothesis["status"] == "rejected_invalid_alignment"
+    assert len(hypothesis["raw_morphemes"]) == 5
+    assert hypothesis["errors"]
+    assert result["morphology"]["approved_licenses"] == []
