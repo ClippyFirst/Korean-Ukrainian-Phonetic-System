@@ -514,12 +514,78 @@ const REFERENCE_QUALITY_EVIDENCE_REFS = Object.freeze([
 function buildReferenceQualityVariants(source, candidates) {
   const seenBases = new Set();
   const bases = [];
+  const mergeUnique = (left, right) => {
+    const values = [...(Array.isArray(left) ? left : []), ...(Array.isArray(right) ? right : [])];
+    const seen = new Set();
+    return values.filter(value => {
+      const key = JSON.stringify(value);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+  const mergeCandidateProvenance = (left, right) => {
+    if (!left) return right || null;
+    if (!right) return left;
+    const merged = { ...left };
+    for (const field of [
+      'evidence_refs', 'component_evidence_statuses', 'component_source_conditioning',
+      'composed_from_variant_ids', 'component_variant_ids', 'syllable_indices', 'vowels'
+    ]) {
+      const values = mergeUnique(left[field], right[field]);
+      if (values.length) merged[field] = values;
+    }
+    const statuses = mergeUnique(
+      String(left.evidence_status || '').split(';').filter(Boolean),
+      String(right.evidence_status || '').split(';').filter(Boolean)
+    );
+    if (statuses.length) merged.evidence_status = statuses.join(';');
+    for (const field of ['environment', 'note', 'uncertainty']) {
+      const values = mergeUnique(
+        [left[field], right[field]].filter(value => typeof value === 'string' && value.trim()),
+        []
+      );
+      if (values.length) merged[field] = values.join('; ');
+    }
+    const conditions = mergeUnique(
+      [
+        ...(Array.isArray(left.component_source_conditioning) ? left.component_source_conditioning : []),
+        ...(left.source_conditioning ? [left.source_conditioning] : []),
+        ...(Array.isArray(right.component_source_conditioning) ? right.component_source_conditioning : []),
+        ...(right.source_conditioning ? [right.source_conditioning] : [])
+      ],
+      []
+    );
+    if (conditions.length) merged.component_source_conditioning = conditions;
+    const ids = mergeUnique(
+      [
+        ...(Array.isArray(left.composed_from_variant_ids) ? left.composed_from_variant_ids : []),
+        ...(Array.isArray(left.component_variant_ids) ? left.component_variant_ids : []),
+        ...(left.id ? [left.id] : []),
+        ...(Array.isArray(right.composed_from_variant_ids) ? right.composed_from_variant_ids : []),
+        ...(Array.isArray(right.component_variant_ids) ? right.component_variant_ids : []),
+        ...(right.id ? [right.id] : [])
+      ],
+      []
+    );
+    if (ids.length) merged.composed_from_variant_ids = ids;
+    return merged;
+  };
   for (const candidate of candidates) {
     const ipa = typeof candidate === 'string' ? candidate : candidate?.ipa;
-    if (typeof ipa !== 'string' || !ipa || seenBases.has(ipa)) continue;
+    if (typeof ipa !== 'string' || !ipa) continue;
+    const provenance = typeof candidate === 'object' ? candidate : null;
+    const existingIndex = bases.findIndex(base => base.ipa === ipa);
+    if (existingIndex >= 0) {
+      bases[existingIndex] = {
+        ...bases[existingIndex],
+        provenance: mergeCandidateProvenance(bases[existingIndex].provenance, provenance)
+      };
+      continue;
+    }
+    if (bases.length >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT) continue;
     seenBases.add(ipa);
-    bases.push({ ipa, provenance: typeof candidate === 'object' ? candidate : null });
-    if (bases.length >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT) break;
+    bases.push({ ipa, provenance });
   }
   const variants = [];
   const seenVariants = new Set(seenBases);
@@ -1018,8 +1084,9 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       }
       // Resyllabified ㅅ from coda ㅄ before vowel-initial ㅣ can receive the
       // source-described palatalized sibilant realization as an unselected candidate.
-      if (!boundarySincePrevious && previousParsed?.coda === 'ㅄ'
-          && currentSourceParsed?.onset === 'ㅇ' && currentSourceParsed?.vowel === 'ㅣ'
+      if (!boundarySincePrevious && previousSourceParsed?.coda === 'ㅄ'
+          && currentSourceParsed?.vowel === 'ㅣ'
+          && ['ㅇ', 'ㅆ'].includes(currentSourceParsed?.onset)
           && derived.ipa.startsWith('s͈')) {
         narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
           evidence: 'narrow-coronal-palatalization-candidate',
