@@ -336,11 +336,9 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             while after < first_syllable_end and unicodedata.combining(chars[after]):
                 after += 1
             already_long = after < len(chars) and chars[after] == "ː"
-            replacement = ["ɘ", "ː"]
+            already_long = after < len(chars) and chars[after] == "ː"
+            replacement = ["ɘ"] if already_long else ["ɘ", "ː"]
             ipa = "".join(chars[:index] + replacement + chars[after:])
-            if ipa in seen_variants:
-                continue
-            seen_variants.add(ipa)
             matching_base_variants = [
                 (index, variant)
                 for index, variant in enumerate(variants, start=1)
@@ -555,11 +553,18 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 existing[field] = list(dict.fromkeys(left + right))
         left_conditioning = existing.get("component_source_conditioning", [])
         right_conditioning = extra.get("component_source_conditioning", [])
-        if isinstance(left_conditioning, list) and isinstance(right_conditioning, list):
-            existing["component_source_conditioning"] = list({
-                json.dumps(item, sort_keys=True, ensure_ascii=False): item
-                for item in left_conditioning + right_conditioning if isinstance(item, dict)
-            }.values())
+        conditions = (
+            (left_conditioning if isinstance(left_conditioning, list) else [])
+            + ([existing["source_conditioning"]] if isinstance(existing.get("source_conditioning"), dict) else [])
+            + (right_conditioning if isinstance(right_conditioning, list) else [])
+            + ([extra["source_conditioning"]] if isinstance(extra.get("source_conditioning"), dict) else [])
+        )
+        existing["component_source_conditioning"] = list({
+            json.dumps(item, sort_keys=True, ensure_ascii=False): item
+            for item in conditions if isinstance(item, dict)
+        }.values())
+        if isinstance(extra.get("source_conditioning"), dict):
+            existing["source_conditioning"] = extra["source_conditioning"]
         for field in ("environment", "uncertainty", "note"):
             values = [existing.get(field), extra.get(field)]
             existing[field] = "; ".join(dict.fromkeys(
@@ -834,30 +839,40 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
     base_ipa = str(ipa_result.get("ipa") or "")
     if preceding_coda and "ɰi" in base_ipa:
         candidate_ipa = base_ipa.replace("ɰi", "i", 1)
-        if candidate_ipa not in seen_variants:
-            seen_variants.add(candidate_ipa)
-            variants.append({
-                "layer": "narrow",
-                "syllable_indices": list(range(len(items))),
-                "ipa": candidate_ipa,
-                "evidence_status": "benchmark-correlated-IPA-notation-candidate-only",
-                "evidence_refs": [
-                    "https://github.com/naver-ai/UGTPHON",
-                    "https://aclanthology.org/2026.findings-emnlp.1020/",
-                    "EV-UGTPHON-POST-CODA-UI-I",
-                ],
-                "environment": "Benchmark-observed post-coda ㅢ [ɰi]→[i] reference notation; exact UGTPHON eojeol cohort only. Preceding coda: " + preceding_coda + ". Not selected as a normative NIKL realization.",
-                "uncertainty": "This candidate reproduces a repeated UGTPHON reference transcription convention only. It does not override NIKL §5, establish speaker realization, or generalize to 협의 or unobserved words.",
-                "source_conditioning": {
-                    "word_position": "non_word_initial",
-                    "nucleus": "ㅢ",
-                    "preceding_syllable_same_word": True,
-                    "preceding_coda": preceding_coda,
-                    "reference_corpus": "UGTPHON",
-                    "standard_rule_selection": "not_selected",
-                },
-                "selected": False,
-            })
+        ui_candidate = {
+            "layer": "narrow",
+            "syllable_indices": list(range(len(items))),
+            "ipa": candidate_ipa,
+            "evidence_status": "benchmark-correlated-IPA-notation-candidate-only",
+            "evidence_refs": [
+                "https://github.com/naver-ai/UGTPHON",
+                "https://aclanthology.org/2026.findings-emnlp.1020/",
+                "EV-UGTPHON-POST-CODA-UI-I",
+            ],
+            "environment": "Benchmark-observed post-coda ㅢ [ɰi]→[i] reference notation; exact UGTPHON eojeol cohort only. Preceding coda: " + preceding_coda + ". Not selected as a normative NIKL realization.",
+            "uncertainty": "This candidate reproduces a repeated UGTPHON reference transcription convention only. It does not override NIKL §5, establish speaker realization, or generalize to 협의 or unobserved words.",
+            "source_conditioning": {
+                "word_position": "non_word_initial",
+                "nucleus": "ㅢ",
+                "preceding_syllable_same_word": True,
+                "preceding_coda": preceding_coda,
+                "reference_corpus": "UGTPHON",
+                "standard_rule_selection": "not_selected",
+            },
+            "selected": False,
+        }
+        existing = next((
+            variant for variant in variants
+            if isinstance(variant, dict) and variant.get("ipa") == candidate_ipa
+        ), None)
+        if existing is None:
+            variants.append(ui_candidate)
+        else:
+            merge_variant_provenance(existing, ui_candidate)
+            existing["source_conditioning"] = ui_candidate["source_conditioning"]
+            existing["evidence_status"] = ui_candidate["evidence_status"]
+            existing["selected"] = False
+        seen_variants.add(candidate_ipa)
     ipa_result["variants"] = variants
     return ipa_result
 
