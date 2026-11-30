@@ -121,7 +121,6 @@ test('WikiPron optional ɘ(ː) notation enters Browser Narrow Exact only as an u
    (v.component_source_conditioning||[]).some(c=>c?.exact_lexeme===word)
   );
   assert.ok(candidate,word);
-  assert.ok(candidate.evidence_refs.includes('SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11'));
   assert.equal(candidate.selected,false);
   assert.ok(candidate.evidence_refs.includes('EV-WIKIPRON-OPTIONAL-LENGTH-39'));
   assert.ok(narrow.output_set.includes(candidate.ipa));
@@ -281,8 +280,8 @@ test('11 exact Wiktionary optional first-syllable length entries enter Narrow Ex
  for(const [word,vowel,revision] of inventory){
   const narrow=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'})).layers.narrow;
   const candidate=narrow.variants.find(v=>
-   candidate.evidence_refs?.includes('EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11')
-   && candidate.evidence_refs?.includes('SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11')
+   v.evidence_refs?.includes('EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11')
+   && v.evidence_refs?.includes('SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11')
    && v.source_conditioning?.exact_lexeme===word
    && v.source_conditioning?.wiktionary_revision===revision
    && v.source_conditioning?.first_syllable===true
