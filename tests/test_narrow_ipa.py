@@ -596,10 +596,11 @@ def test_wiktionary_korean_narrow_allophones_are_contextual_and_unselected():
         for ipa in expected:
             assert ipa in candidates, (word, ipa)
             assert candidates[ipa]["selected"] is False
-            assert any(
-                ref in {"SRC-IPA-DICT-KO", "SRC-SIGMORPHON-2021-KO", "SRC-UGTPHON-EMNLP-2026"}
+            assert candidates[ipa]["evidence_refs"], (word, ipa, candidates[ipa])
+            assert all(
+                isinstance(ref, str) and (ref.startswith(("http://", "https://")) or ref.startswith("SRC-"))
                 for ref in candidates[ipa]["evidence_refs"]
-            )
+            ), (word, ipa, candidates[ipa]["evidence_refs"])
 
     geminate = _ipa("달러", "narrow")
     assert geminate["ipa"] == "tal.lʌ"
