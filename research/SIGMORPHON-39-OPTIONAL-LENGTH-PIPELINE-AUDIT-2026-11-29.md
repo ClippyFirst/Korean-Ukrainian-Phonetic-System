@@ -41,7 +41,7 @@ The remaining 22 words are not promoted from WikiPron alone: `건축학`, `경�
 
 ## Rights and reproducibility
 
-The 39-word list is a small Wiktionary-derived extract and is attributed under CC BY-SA 3.0. The repository does not vendor the WikiPron TSV or redistribute the IPA rows. The WikiPron code and pinned source snapshot are cited separately; source rights are recorded in `research/SOURCE-REGISTER.csv`.
+The 39-word [ɘ(ː)] evidence is WikiPron/SIGMORPHON-derived under the respective source terms; the 11 additional headword revisions are Wiktionary CC BY-SA 4.0 pages. The repository records source metadata and immutable revisions only; it does not vendor the WikiPron TSV or redistribute Wiktionary IPA text. Source rights and citation-only use are recorded in `research/SOURCE-REGISTER.csv`.
 
 **Benchmark note:** the starting PR #518 branch baseline recorded 73/998 SIGMORPHON Narrow Exact matches (7.3146%) and 20.5628% CER. Post-change benchmark results are recorded in the PR workflow artifact and the master handoff; this audit itself does not alter the scoring contract.
 
@@ -52,21 +52,37 @@ The pinned Korean pronunciation appendix (revision 80470052, notes 5–8 and 14)
 
 A second, broader source check found **183** SIGMORPHON test rows containing a length mark. All **183/183** word/phone sequences exactly match a row in the pinned WikiPron Korean narrow TSV. The distribution by vowel base is: `a̠ː` 46, `ɘː` 39, `ɛː` 22, `o̞ː` 21, `iː` 18, `e̞ː` 15, `uː` 13, `oː` 5, and `ɯː` 4.
 
-This establishes a shared source lineage for all 183 length-bearing rows. It does **not** establish that all 183 marks were optional in the corresponding Wiktionary revision or that they represent obligatory contemporary speaker length. The original 39 `ɘː` entries remain the only subset for which every Wiktionary entry was individually checked for optional `ɘ(ː)` notation. A cross-vowel sample of current Wiktionary pages (including `개소리`, `곰쥐`, `미신`, `구전`, `반주`, `대동소이`, `모국어`, `세모`, `문의`, `조심스럽다`, and `회계`) also shows optional first-syllable length, but this sample is not a substitute for all 144 remaining page/revision checks; some current pages have changed since the pinned WikiPron snapshot.
+This establishes a shared source lineage for all 183 length-bearing rows. It does **not** establish that all 183 marks were optional in the corresponding Wiktionary revision or that they represent obligatory contemporary speaker length. The original 39 `ɘː` entries remain the only subset for which every Wiktionary entry was individually checked for optional `ɘ(ː)` notation. A cross-vowel review has now pinned **11 exact Wiktionary headword revisions** for additional SIGMORPHON tokens. Each page shows optional first-syllable `[V(ː)]` notation, and its long IPA string matches the corresponding pinned SIGMORPHON and WikiPron rows:
 
-The audit script `scripts/audit_sigmorphon_wikipron_optional_length.py` now checks both layers: exact WikiPron lineage for all 183 length-bearing rows, and optional Wiktionary notation for the independently reviewed 39 `ɘ(ː)` rows. It explicitly states that lineage is not proof of optionality. The full script is committed; exact-head CI is pending.
+| Word | First-syllable notation | Wiktionary revision |
+|---|---|---:|
+| `반주` | `a̠(ː)` | 44668468 |
+| `사실상` | `a̠(ː)` | 89967057 |
+| `산과` | `a̠(ː)` | 61308985 |
+| `구전` | `u(ː)` | 61139673 |
+| `모국어` | `o̞(ː)` | 66053723 |
+| `비번` | `i(ː)` | 68847896 |
+| `굶다` | `u(ː)` | 83384181 |
+| `보장` | `o̞(ː)` | 44256751 |
+| `미신` | `i(ː)` | 62195431 |
+| `곰쥐` | `o̞(ː)` | 81884582 |
+| `문의` | `u(ː)` | 66073146 |
+
+The immutable page revisions and citation-only use are registered as `SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11`; the evidence row is `EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11`. This is an exact, manually reviewed subset, not a generalization to the other 133 length-bearing rows without page-level optionality review.
+
+The audit script `scripts/audit_sigmorphon_wikipron_optional_length.py` now checks three layers: exact WikiPron lineage for all 183 length-bearing rows, optional Wiktionary notation for the independently reviewed 39 `ɘ(ː)` rows, and the 11 additional exact first-syllable [V(ː)] headword revisions. It emits the matching IPA strings in the aggregate report but does not vendor or redistribute the source TSVs. Lineage alone is not treated as proof of optionality.
 
 **Engine decision:** do not insert length generically and do not create 144 lexical overrides from the benchmark gold. Add length only when an exact independent lexical source or a page/revision-level optionality record supports the exact item. The remaining 144 rows are an evidence-review queue, not a rule.
 
 
 ## 2026-11-30 v29 engine decision — optional source notation inside Narrow Exact
 
-The 39 individually reviewed Wiktionary ɘ(ː) entries now contribute an explicit, exact-word-conditioned [ɘː] candidate to the same Browser/Python Narrow output set. This is a reference-transcription-convention candidate with reference-transcription-convention-candidate-only status, source conditioning, and selected=false. It is not a lexical override, a productive length rule, or a claim about obligatory contemporary Seoul length. The primary IPA remains unchanged unless a separate exact NIKL lexical record supports length.
+The 39 individually reviewed Wiktionary ɘ(ː) entries and the 11 additional exact Wiktionary [V(ː)] headword revisions now contribute explicit, exact-word-conditioned length candidates to the same Browser/Python Narrow output set. All remain reference-transcription-convention candidates with exact source conditioning and selected=false. They are not lexical overrides, productive length rules, or claims about obligatory contemporary Seoul length. The primary IPA remains unchanged unless a separate exact NIKL lexical record supports length.
 
-The v28 output-set counterfactual indicates 24 matches within the 39-word subset, 23 of them newly exact on SIGMORPHON. This is an analysis of the old artifact, not a v29 benchmark score. The 22 words without exact NIKL length attestation remain excluded from lexical-length overrides, even though the source-serialization candidate is available in Narrow Exact.
+The v28 output-set counterfactual indicated 24 matches within the 39-word [ɘ(ː)] subset, 23 of them newly exact on SIGMORPHON. That is an analysis of the old artifact, not a v29 benchmark score. The 11 new [V(ː)] entries are now included in the same Narrow output set as unselected, exact-lexeme candidates. They do not change primary IPA or the selected NIKL lexical layer. The remaining page-unverified length rows are still excluded from lexical-length inference.
 
 A second source-conditioned change covers sibilants before consonant-initial ㅢ (read [i] under NIKL Rule 5) and the resyllabified ㅅ component of coda ㅄ before vowel-initial ㅣ. In the v28 UGTPHON output set, these environments account for five exact-match opportunities across four token types. Candidates remain unselected because the reference corpora are not speaker-matched Narrow gold.
 
 The shared lexicon also adds NIKL entry 37397, 권총[권ː총], as an exact first-syllable lexical-length attestation. Project IPA /kwʌːn.tɕʰoŋ/ and Ukrainian target are derived; the target remains provisional. The other 22 words in the 39-word subset are not inferred from this entry or from spelling.
 
-**v29 acceptance:** profile version 29 and regression tests are committed, but the paired benchmark and full System Verify remain pending without jobs at the current checkpoint. Keep the v28 verified metrics as the only published score until a v29 artifact reports both datasets, CER, engine errors and output-set cardinality.
+**v29 acceptance:** profile version 29, the 39-word [ɘ(ː)] candidates, the 11 exact [V(ː)] candidates, and Python/Browser composition changes are committed. Exact-head CI and the paired benchmark are still pending at this checkpoint; keep the v28 verified metrics as the last published score until a v29 artifact reports both datasets, CER, engine errors and output-set cardinality.
