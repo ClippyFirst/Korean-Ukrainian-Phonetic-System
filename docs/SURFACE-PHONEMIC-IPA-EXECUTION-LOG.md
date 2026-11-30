@@ -197,6 +197,16 @@ At the start of every future chat/session:
 - This clarification preserves the user's explicit distinction and the historical benchmark: 100% output availability is the Super-soft objective; source-resolved Exact/CER must be reported separately and is not the mode's coverage target.
 
 
+### Seoul three-mode benchmark — global grapheme-only Super-soft baseline (run 46463496351, commit c184085661c482bb52afc8f6599e2ebe31458060)
+
+- The label archive was successfully downloaded and parsed; archive SHA-256: 63c3f8ffa6976307a732689d6c5be7b2db4ec20f14bf276faf98c886add0d24b. Surface pairs: 231,626; phonemic IPA pairs: 231,625. No audio was downloaded or used; no corpus rows were committed.
+- Global grapheme-only Super-soft v1: candidate availability 100%; source-resolved surface coverage 3.7802% (8,756/231,626); typed fallback 222,870. Exact 58.0402% scored-only / 2.1941% coverage-adjusted; CER 23.2167% scored-only / 97.4408% with abstentions as deletions. The tiny scored subset is not a useful accuracy summary; the mode's purpose is full candidate availability, with the large fallback share kept explicit.
+- Soft (not Super-soft): candidate availability 100%; source-resolved coverage 83.4924%; 38,207 heuristic outputs + 29 typed fallbacks; Exact 56.8509% scored-only / 47.4662% coverage-adjusted; CER 26.3118% scored-only. This corrects earlier notes that accidentally assigned 83.49% to Super-soft.
+- Strict surface diagnostic: source-resolved coverage 97.0375%; Exact 57.1537% scored-only / 55.4605% coverage-adjusted; CER 24.5421%.
+- Phonemic-IPA diagnostic: Strict Exact 14.1166% scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft Exact 15.3788% / 12.8402%, CER 40.4053%. Super-soft v1 Exact 7.9488% scored-only / 0.3005% coverage-adjusted, CER 37.7675% scored-only / 98.0222% with abstentions.
+- These are measured diagnostics for v1 at commit c184085661c482bb52afc8f6599e2ebe31458060, not current-head results or gold acceptance. The current branch has restored the same global grapheme-only semantics; rerun the benchmark at the final head to verify no regression. No Super-soft v2 span-fallback profile is shipped.
+- Artifact: run 46463496351, artifact 15399287976; inspected. Raw word/IPA pair data remained ephemeral in CI and was not committed.
+
 ### Actual Seoul three-mode benchmark — old Super-soft semantics baseline (run 46463496351, commit c184085661c482bb52afc8f6599e2ebe31458060)
 
 - The label archive was successfully downloaded and parsed; archive SHA-256: 63c3f8ffa6976307a732689d6c5be7b2db4ec20f14bf276faf98c886add0d24b. Surface pairs: 231,626; phonemic IPA pairs: 231,625. No audio was downloaded or used; no corpus rows were committed.
