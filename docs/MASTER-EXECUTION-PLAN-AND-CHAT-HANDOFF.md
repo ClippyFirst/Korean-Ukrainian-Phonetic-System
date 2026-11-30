@@ -3478,3 +3478,13 @@ The old all-grapheme Super-soft profile had 100% candidate availability but only
 Old phonemic-IPA figures: Strict 14.1166% Exact scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft 15.3788% / 12.8402%, CER 40.4053%; old all-grapheme Super-soft 7.9488% / 0.3005%, CER 37.7675% scored-only / 98.0222% with abstentions.
 
 These are measured v1 diagnostics at commit c184085661c482bb52afc8f6599e2ebe31458060, not current-head results or gold acceptance. The active mode remains global grapheme-only Super-soft v1; rerun at final head to verify no regression. No v2 span-fallback profile is shipped. Artifact 15399287976 was inspected; no raw corpus data was committed.
+
+
+## Latest Super-soft v1 checkpoint — 2026-11-30
+
+- Correct user-facing distinction: Strict = source-backed contextual phonology; Soft = opt-in morphology/practical heuristics plus typed fallback for unresolved transitions; Super-soft = global grapheme-only IPA candidate mode with no contextual assimilation, palatalization, liaison or fortition.
+- The temporary strict-preserving span-fallback refactor was reverted. Runtime engine_convert.js restored from revision 6a01198e4107850ce0b16afedfc739dccdac0599 at commit 1fd773a653266b763931f0130b6caeb4e4556713; tests/super-soft-coverage.test.mjs restored at 2270e5ebb51e74e034585646f9b16eadb5b0daa7. No v2 profile is shipped.
+- Latest branch head: 820aca445362183391dd3066387ab064de233c04. main remains 1f5784c5c026df94ebc6e8e116b9aff18b4bf149. PR #522 remains Draft/Open/Unmerged.
+- Exact restored code/test head Verify 46465646738 and full Tests 46465646713 are queued; NIKL metadata-only inventory skipped. No current-head pass is claimed.
+- Successful Seoul v1 diagnostic remains run 46463496351 / artifact 15399287976: 100% candidate availability, 3.7802% source-resolved surface coverage, 222,870 typed fallbacks. This is expected for the output-availability mode; it is not an accuracy score. Soft's 83.4924% source-resolved coverage must not be attributed to Super-soft.
+- Temporary v2 benchmark run 46464986906 was cancelled and is obsolete. A current-head Seoul rerun has not yet been obtained; the workflow is present, but the available GitHub action interface did not expose workflow_dispatch.
