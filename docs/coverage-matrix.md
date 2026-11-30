@@ -1193,3 +1193,16 @@ The earlier v25 run ID 46197072152 was cancelled during PR-head updates. The lat
 **Scoring correction:** older 90.5625% / 70.6413% set-membership figures used a lossy normalizer that removed meaningful phonetic diacritics. They are historical diagnostics only, not current Narrow Exact. No alternative-coverage-only metric is the acceptance headline; all declared alternatives are already scored inside the single Narrow Exact/CER output-set contract.
 
 **Disposition:** software implementation is verified, but full multi-engine Strict/Soft corpus reporting and independent layer-matched Narrow validation remain open. Research prototype; not release-ready.
+
+## 2026-11-30 v28.1 Narrow Exact checkpoint
+
+| Work item | Status | Evidence / acceptance boundary |
+|---|---|---|
+| Paired Narrow Exact + CER on code head `8c7f50c` | **DONE_VERIFIED** | GitHub Actions run [46372472238](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46372472238), artifact `15354698856`: UGTPHON 2,626/2,702 (97.1873%), CER 0.3885%; SIGMORPHON 899/998 (90.0802%), CER 1.3757%. |
+| Broad IPA Rule 4/5 and research vowel variants projected into Narrow Exact | **PARTIAL** | Implemented in JS `extended_ipa.js` and Python `pipeline.py`; new tests require these variants inside `layers.narrow.output_set`. Current-head CI still pending. |
+| Post-coda non-initial ㅢ reference convention | **PARTIAL** | 15 [i] and one [e] reference mismatches identified in 16 UGTPHON occurrences; [i] is benchmark-correlated and unselected, [e] has separate NIKL §5 evidence. Registered as `S080 / EV-UGTPHON-POST-CODA-UI-I`. |
+| SIGMORPHON length lineage | **PARTIAL** | Direct audit: 183/183 length-bearing rows exactly match pinned WikiPron. Script now asserts 183 rows plus the independently reviewed 39 optional `ɘ(ː)` entries; current-head CI pending. The other 144 rows are not individually proven optional. |
+| General length insertion / 144 lexical overrides | **DEFERRED** | No blanket rule or gold-derived overrides; acceptance requires exact independent dictionary/page-revision evidence for each item. |
+| Independent acoustic adjudication | **BLOCKED** | No speaker-matched audio or specialist adjudication for the remaining reference-convention and narrow-allophone disagreements. |
+
+The 97.1873% / 90.0802% figures are the last completed paired benchmark before the broad-to-Narrow projection and post-coda ㅢ candidate were added. Do not report them as the score of the newer branch head until the paired benchmark reruns successfully. Candidate-set cardinality on that run was median 4, p95 34/24 and max 794/90 (UGTPHON/SIGMORPHON); the 794 maximum remains a review item, not a reason to silently cap Exact.

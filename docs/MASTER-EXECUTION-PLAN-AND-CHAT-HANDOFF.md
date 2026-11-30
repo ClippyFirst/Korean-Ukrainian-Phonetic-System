@@ -3508,3 +3508,36 @@ The next System Verify passed all 1,542 browser tests.
 - Canonical continuation status is also recorded in `docs/coverage-matrix.md`; this section supersedes older v27 summaries in this handoff where their lossy-normalization metrics conflict.
 
 **Disposition:** software implementation and current regression/build gates are verified. Full multi-engine Strict/Soft reporting and independent Narrow adjudication remain open. The project remains a research prototype, not release-ready.
+
+## 2026-11-30 continuation handoff — Narrow Exact v28.1
+
+### Current task ledger
+
+| Task | Status | Current evidence |
+|---|---|---|
+| Benchmark v28.1 paired UGTPHON/SIGMORPHON Narrow Exact + CER | DONE_VERIFIED | Run 46372472238, artifact 15354698856, code head 8c7f50c: 97.1873% / 0.3885% UGTPHON; 90.0802% / 1.3757% SIGMORPHON. |
+| Broad-to-Narrow IPA candidate projection (Rule 4/5 and research vowel variants) | PARTIAL | Implemented in JS and Python; tests added; latest-head CI not yet complete. |
+| Post-coda noninitial ㅢ reference-style candidate | PARTIAL | 15 [i] reference cases and one NIKL [e] case identified; candidate-only provenance registered as S080 / EV-UGTPHON-POST-CODA-UI-I. |
+| SIGMORPHON/WikiPron length lineage | PARTIAL | 183/183 exact sequence matches; script now asserts all 183; 39 `ɘ(ː)` cases individually reviewed; 144 remaining optionality reviews outstanding. |
+| Add generic optional length or copy benchmark gold into lexicon | DEFERRED | Not justified by lineage alone; requires exact independent dictionary/page-revision evidence. |
+| Independent acoustic confirmation of remaining narrow variants | BLOCKED | Speaker-matched audio / expert adjudication unavailable in the current evidence set. |
+
+### What changed in this continuation
+
+- Reframed the 39 `ʌ → ɘː` mismatch as a source-lineage issue: all 183 SIGMORPHON length-marked rows match pinned WikiPron, while only the 39 `ɘ(ː)` entries have complete optionality review.
+- Extended `audit_sigmorphon_wikipron_optional_length.py` to assert exact WikiPron matches for all 183 length-bearing rows while preserving the separate 39-row optionality check.
+- Found a repeated UGTPHON positional pattern: post-coda non-initial ㅢ is rendered [i] in 15 residual reference rows across four forms; the one [e] case is separately supported by NIKL Rule 5/Q&A.
+- Fixed the architectural gap where generic broad IPA vowel variants were filtered out of Narrow Exact. JS and Python now promote evidence-tagged Rule 4/5, research-only and benchmark-correlated variants into the same Narrow output set, all unselected by default.
+- Added tests requiring Rule 4/5 and post-coda reference candidates to appear inside Narrow Exact, with evidence statuses and URLs preserved.
+
+### Verification boundary / next acceptance gate
+
+The completed benchmark numbers above are from code head `8c7f50c`, before the broad-to-Narrow projection. The newer code head has not yet completed the paired benchmark and full CI. Do not claim an Exact uplift until the latest run completes and reports both datasets, CER, candidate cardinality and provenance breakdown. Acceptance requires:
+
+1. paired UGTPHON and SIGMORPHON Narrow Exact/CER jobs green on the latest head;
+2. Python regression and browser regression/build jobs green;
+3. cross-runtime parity and source-register/data validation green;
+4. no primary IPA regression and no unexplained output-set explosion;
+5. benchmark report artifact and handoff updated with the exact tested SHA.
+
+The branch remains a research feature branch / PR, not release-ready. Do not promote benchmark-correlated [i] to a normative Korean rule, do not infer obligatory length from WikiPron lineage, and do not remove the 144-item source-review queue.

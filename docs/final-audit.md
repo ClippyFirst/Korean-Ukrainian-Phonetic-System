@@ -1202,3 +1202,28 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - **Full multi-engine Strict/Soft:** [run 46277679387](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277679387) remains pending with no jobs/artifact at last inspection; do not claim a current full-corpus paired score.
 - **External UGTPHON diagnostic:** [run 46277679329](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46277679329) remains in progress at the pinned test-split step.
 - **Disposition:** the compositional Narrow Exact implementation and current software verification are DONE_VERIFIED. Full Strict/Soft multi-engine comparison and independent layer-matched Narrow gold remain PARTIAL/BLOCKED. Research prototype, not release-ready.
+
+## 2026-11-30 continuation audit — v28.1
+
+**Repository state:** work remains on PR #518 branch `feat/narrow-oe-glide-beta-context-v25-2026-11-29-currenthead`; latest documented checkpoint before this audit update is commit `e54bbc0115773398ce67cd21844392e6fd320748`. PR #518 is still a feature/research branch, not a release. The completed paired benchmark is on earlier code head `8c7f50cc3189032dd9aec12a552427f60ccc8041` (run 46372472238): UGTPHON 97.1873% / CER 0.3885%; SIGMORPHON 90.0802% / CER 1.3757%.
+
+**DONE_VERIFIED**
+- The paired benchmark above completed and produced artifact `15354698856`.
+- Direct comparison of the pinned SIGMORPHON test split and pinned WikiPron Korean narrow TSV found exact sequence matches for all 183 length-marked rows.
+- The 39 `ɘː` rows have separate item-level Wiktionary optional `ɘ(ː)` review; the other 144 are not asserted optional.
+- UGTPHON contains a repeated post-coda, non-initial ㅢ reference pattern. The evidence record separates 15 [i] benchmark-style cases from the one [e] NIKL-supported case.
+
+**PARTIAL — awaiting current-head CI**
+- JS now projects marked broad IPA vowel candidates (NIKL §4/§5 and research-only mid-front merger) into the Narrow Exact output set instead of leaving them stranded in the broad layer.
+- Python Narrow now promotes the corresponding broad IPA candidates into its own Narrow variant set.
+- Post-coda non-initial ㅢ [i] is labelled `benchmark-correlated-IPA-notation-candidate-only`; it is not described as a normative phonological rule and is never selected automatically.
+- New JS and Python tests assert that these candidates are members of Narrow Exact and retain their evidence status.
+- The 183-row lineage audit is now executable in `scripts/audit_sigmorphon_wikipron_optional_length.py`; its exact-head run is still pending.
+
+**TODO / BLOCKED**
+- Re-run paired UGTPHON/SIGMORPHON Narrow Exact and CER on the latest branch head; acceptance: both benchmark jobs green, artifact available, no regressions in primary IPA, and the new candidate memberships visible in the report.
+- Complete Python/browser parity and full regression suites; acceptance: all relevant CI jobs green and no schema/generated-artifact drift.
+- Review the remaining 144 SIGMORPHON length entries against exact Wiktionary page revisions before adding optional-length candidates; acceptance: item-level optionality evidence and attribution, not merely exact WikiPron lineage.
+- Obtain speaker-matched audio or specialist adjudication for the residual allophone/reference-style cases; until then, keep hypotheses and reference conventions unselected.
+
+**Readiness:** still a research prototype. The prior completed benchmark is strong set-valued coverage, but the newest engine changes are not yet benchmark-verified and source-style candidates must not be represented as independently validated pronunciation rules.
