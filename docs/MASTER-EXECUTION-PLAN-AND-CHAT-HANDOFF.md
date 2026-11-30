@@ -1728,3 +1728,14 @@ The existing target-layer contract is authoritative: Super-soft must preserve St
 The Browser implementation now runs Strict first. For each syllable carrying an unresolved morphology flag, it restores source onset/nucleus/coda, suppresses any stale transformed-rule trace, and emits an explicitly low-confidence orthographic-phonemic fallback. Resolved syllables keep their normal IPA and Ukrainian mapping. If any span falls back, the complete phrase is candidate-only. Profile: browser-super-soft-span-fallback-ipa-v2. Strict and Soft remain unchanged; Python has no Super-soft mode yet.
 
 Regression coverage now checks mixed phrase 신라 값어 (known liquidization retained; ambiguous 값어 gets fallback), and equality with Strict for resolved 신라, 굳이, 같이. Exact-head CI is pending; no pass is claimed.
+
+
+## Seoul benchmark correction — actual old Super-soft baseline
+
+CI run 46463496351 downloaded and parsed the Seoul TextGrid label archive (SHA-256 63c3f8ffa6976307a732689d6c5be7b2db4ec20f14bf276faf98c886add0d24b), generating 231,626 surface-Hangul pairs and 231,625 phonemic-IPA pairs. No audio was used; raw pair files stayed in temporary CI storage.
+
+The old all-grapheme Super-soft profile had 100% candidate availability but only 3.7802% source-resolved surface coverage (8,756/231,626); 222,870 entries were typed fallback. Its surface Exact was 58.0402% scored-only but only 2.1941% coverage-adjusted; CER 23.2167% scored-only and 97.4408% with abstentions. This is not an adequate result for the intended mode. The 83.4924% source-resolved coverage and 38,207 heuristics + 29 fallbacks belonged to **Soft**, not Super-soft. Strict surface coverage was 97.0375%.
+
+Old phonemic-IPA figures: Strict 14.1166% Exact scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft 15.3788% / 12.8402%, CER 40.4053%; old all-grapheme Super-soft 7.9488% / 0.3005%, CER 37.7675% scored-only / 98.0222% with abstentions.
+
+These are diagnostic figures for pre-v2 commit c184085661c482bb52afc8f6599e2ebe31458060, not current code or gold acceptance. New v2 Super-soft is strict-preserving span fallback; it must be rerun before any improvement is claimed. Artifact 15399287976 was inspected; no raw corpus data was committed.
