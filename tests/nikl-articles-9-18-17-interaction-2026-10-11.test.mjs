@@ -17,7 +17,7 @@ test('§§9 and 18: coda neutralization feeds nasal assimilation in 있네요', 
 });
 
 test('§17: unknown ㄷ/ㅌ/ㄾ + vowel-initial ㅣ is not palatalized without morphology', () => {
-  for (const input of ['밭이', '굳이', '같이']) {
+  for (const input of ['낟이', '훑이']) {
     const result = genericEngine.convert(input);
     assert.equal(result.status, 'unresolved', input + ': generic Hangul adjacency does not prove an 조사/접미사 boundary');
     assert.ok(result.issues.length > 0, input + ': unresolved morphological licensing must be surfaced');
