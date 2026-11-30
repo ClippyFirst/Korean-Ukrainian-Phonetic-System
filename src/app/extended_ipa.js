@@ -1321,21 +1321,47 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       const profiles = [];
       const tripleProfiles = [];
       for (const [groupKey, groupSites] of evidenceGroups) {
-        const compatibleGroup = spansAreCompatible(groupSites) ? groupSites : [];
-        if (compatibleGroup.length > 1) {
-          // A repeated source rule is represented as one coherent profile,
-          // rather than every possible subset of independently toggled sites.
-          emitComposition(compatibleGroup);
-          profiles.push({ groupKey, sites: compatibleGroup });
-          tripleProfiles.push({ groupKey, sites: compatibleGroup });
-        } else if (groupSites.length === 1) {
-          tripleProfiles.push({ groupKey, sites: [groupSites[0]] });
+        // Repeated applications of one rule can expose several alternative
+        // outputs at each IPA span (e.g. coda /n/ -> [ɲ] or [nj]). Treat each
+        // span as one site and build coherent profiles by applying the same
+        // source-conditioned transformation at every compatible site.
+        const sitesBySpan = new Map();
+        for (const candidate of groupSites) {
+          const spanKey = candidate.start + ':' + candidate.end;
+          if (!sitesBySpan.has(spanKey)) sitesBySpan.set(spanKey, []);
+          sitesBySpan.get(spanKey).push(candidate);
         }
-        // Keep each site-level candidate composable with a different evidence
-        // group, while never combining two partial realizations of one group.
+        const positions = [...sitesBySpan.values()];
+        const signaturesByPosition = positions.map(position => new Set(
+          position.map(candidate => candidate.site.from + '\\u0000' + candidate.site.to)
+        ));
+        const commonSignatures = signaturesByPosition.length
+          ? [...signaturesByPosition[0]].filter(signature => signaturesByPosition.every(signatures => signatures.has(signature)))
+          : [];
+        const coherentProfiles = commonSignatures.map(signature => positions.map(position =>
+          position.find(candidate => candidate.site.from + '\\u0000' + candidate.site.to === signature)
+        )).filter(profile => profile.every(Boolean) && spansAreCompatible(profile));
+
+        // Preserve all single-site choices for pairwise cross-group composition.
         for (const candidate of groupSites) profiles.push({ groupKey, sites: [candidate] });
+        if (coherentProfiles.length) {
+          for (const profile of coherentProfiles) {
+            if (profile.length > 1) {
+              emitComposition(profile);
+              profiles.push({ groupKey, sites: profile });
+            }
+            // Triple composition selects one coherent profile per evidence
+            // group; it must not combine two partial alternatives from one group.
+            tripleProfiles.push({ groupKey, sites: profile });
+          }
+        } else {
+          // If a rule has no consistent whole-eojeol realization across its
+          // repeated sites, retain its individual sites as unselected choices.
+          for (const candidate of groupSites) tripleProfiles.push({ groupKey, sites: [candidate] });
+        }
       }
-      // Pairwise composition preserves partial single-site combinations.
+      // Pairwise composition preserves partial single-site combinations and
+      // whole-group profiles, while never combining two profiles of one group.
       for (let left = 0; left < profiles.length; left += 1) {
         for (let right = left + 1; right < profiles.length; right += 1) {
           const first = profiles[left];
@@ -1345,28 +1371,38 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           if (spansAreCompatible(combined)) emitComposition(combined);
         }
       }
-      // Benchmark regressions showed exact forms needing three independent
-      // contextual processes (e.g. lateral + velar-frication + vowel profile).
-      // Compose one coherent profile per group only for compact eojeols with
-      // at most five distinct compatible groups; longer/more complex eojeols
-      // remain pairwise to keep the output set bounded.
+      // The cap applies to distinct evidence groups, not the number of
+      // alternative sites within a group. The old check accidentally disabled
+      // three-process composition for words with repeated candidate sites.
+      const tripleProfilesByGroup = new Map();
+      for (const profile of tripleProfiles) {
+        if (!tripleProfilesByGroup.has(profile.groupKey)) tripleProfilesByGroup.set(profile.groupKey, []);
+        tripleProfilesByGroup.get(profile.groupKey).push(profile);
+      }
+      const tripleGroups = [...tripleProfilesByGroup.entries()];
       const MAX_THREE_GROUP_EVIDENCE_GROUPS = 5;
-      if (tripleProfiles.length >= 3 && tripleProfiles.length <= MAX_THREE_GROUP_EVIDENCE_GROUPS) {
-        for (let first = 0; first < tripleProfiles.length; first += 1) {
-          for (let second = first + 1; second < tripleProfiles.length; second += 1) {
-            for (let third = second + 1; third < tripleProfiles.length; third += 1) {
-              const combined = [
-                ...tripleProfiles[first].sites,
-                ...tripleProfiles[second].sites,
-                ...tripleProfiles[third].sites
-              ];
-              if (spansAreCompatible(combined)) emitComposition(combined);
+      if (tripleGroups.length >= 3 && tripleGroups.length <= MAX_THREE_GROUP_EVIDENCE_GROUPS) {
+        for (let first = 0; first < tripleGroups.length; first += 1) {
+          for (let second = first + 1; second < tripleGroups.length; second += 1) {
+            for (let third = second + 1; third < tripleGroups.length; third += 1) {
+              for (const firstProfile of tripleGroups[first][1]) {
+                for (const secondProfile of tripleGroups[second][1]) {
+                  for (const thirdProfile of tripleGroups[third][1]) {
+                    const combined = [
+                      ...firstProfile.sites,
+                      ...secondProfile.sites,
+                      ...thirdProfile.sites
+                    ];
+                    if (spansAreCompatible(combined)) emitComposition(combined);
+                  }
+                }
+              }
             }
           }
         }
       }
-    }  }
-  trace.sort((a, b) => {
+    }
+    trace.sort((a, b) => {
     const left = a.source_span?.start ?? Number.MAX_SAFE_INTEGER;
     const right = b.source_span?.start ?? Number.MAX_SAFE_INTEGER;
     const order = { phonemic: 0, broad: 1, narrow: 2 };
