@@ -853,8 +853,13 @@ function buildReferenceQualityVariants(source, candidates) {
         optionalUncertainty
       );
       optionalCandidate.source_conditioning = exactConditioning;
-      optionalCandidate.vowels = ['optional first-syllable [' + optionalLengthProfile.vowel + '(ː)] notation'];
-      optionalCandidate.note = optionalEnvironment;
+      optionalCandidate.source_span = { start: 0, end: String(source).trim().length };
+      optionalCandidate.syllable_indices = [...new Set([...(optionalCandidate.syllable_indices || []), 0])];
+      optionalCandidate.vowels = [...new Set([
+        ...(candidate.provenance?.vowels || []),
+        'optional first-syllable [' + optionalLengthProfile.vowel + '(ː)] notation'
+      ])];
+      optionalCandidate.note = [candidate.provenance?.note, optionalEnvironment].filter(Boolean).join('; ');
       if (seenVariants.has(ipa)) {
         const existingIndex = variants.findIndex(variant => variant.ipa === ipa);
         if (existingIndex >= 0) {
