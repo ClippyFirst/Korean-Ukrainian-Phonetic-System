@@ -627,9 +627,11 @@ test('Narrow exposes optional Wiktionary [ɘ(ː)] only for the exact audited 39-
   assert.ok(optional);
   assert.equal(optional.selected, false);
   assert.equal(optional.evidence_status, 'reference-transcription-convention-candidate-only');
-  assert.equal(optional.source_conditioning.exact_lexeme, '건물');
-  assert.equal(optional.source_conditioning.first_syllable, true);
-  assert.equal(optional.source_conditioning.notation, 'optional-ɘ(ː)');
+  assert.ok(optional.component_source_conditioning.some(condition =>
+    condition.exact_lexeme === '건물'
+    && condition.first_syllable === true
+    && condition.notation === 'optional-ɘ(ː)'
+  ));
   assert.ok(optional.evidence_refs.includes('EV-WIKIPRON-OPTIONAL-LENGTH-39'));
 
   const unlisted = extended('거거');
