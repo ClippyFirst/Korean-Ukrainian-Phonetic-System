@@ -523,9 +523,12 @@ function buildReferenceQualityVariants(source, candidates) {
       ...(Array.isArray(provenance?.component_evidence_statuses) ? provenance.component_evidence_statuses : []),
       ...(typeof provenance?.evidence_status === 'string' ? provenance.evidence_status.split(';') : [])
     ].map(status => String(status).trim()).filter(Boolean);
+    const conditioning = Array.isArray(provenance?.component_source_conditioning)
+      ? provenance.component_source_conditioning
+      : provenance?.source_conditioning ? [provenance.source_conditioning] : [];
     const environment = String(provenance?.environment || provenance?.note || '').trim();
     const uncertainty = String(provenance?.uncertainty || '').trim();
-    return { refs, ids, statuses, environment, uncertainty };
+    return { refs, ids, statuses, conditioning, environment, uncertainty };
   };
   const makeProvenance = (candidate, id, ipa, environment, uncertainty) => {
     const base = provenanceFor(candidate);
@@ -538,6 +541,7 @@ function buildReferenceQualityVariants(source, candidates) {
       source_span: { start: 0, end: [...source].length },
       selected: false,
       component_evidence_statuses: [...new Set([...base.statuses, 'reference-transcription-convention-candidate-only'])],
+      component_source_conditioning: base.conditioning,
       composed_from_variant_ids: base.ids
     };
   };
@@ -1071,6 +1075,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           narrowVariantSites.push({
             ipaStart: ipaStart + [...derived.ipa].length - 1, sourceSpan: span, from: 'l', to: 'ɭ',
             evidence: 'narrow-coda-retroflex-lateral-candidate',
+            compositionGroup: 'coda-lateral-retroflexion',
             environment: sameWordH ? 'coda ㄹ before same-word onset ㅎ'
               : preConsonantal ? 'coda ㄹ before same-word consonant' : 'word-final coda ㄹ',
             sourceConditioning: codaLateralSourceConditioning(currentParsed, nextParsed, {
@@ -1309,7 +1314,9 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
     }
     const evidenceGroupKey = candidate => [
       candidate.site.evidence || candidate.variant.evidence_status || 'unspecified-evidence',
-      JSON.stringify(candidate.variant.source_conditioning ?? null)
+      candidate.site.compositionGroup
+        ? 'composition-group:' + candidate.site.compositionGroup
+        : JSON.stringify(candidate.variant.source_conditioning ?? null)
     ].join('\\u0000');
     const spansAreCompatible = candidates => {
       const ordered = [...candidates].sort((left, right) => left.start - right.start || left.end - right.end);
