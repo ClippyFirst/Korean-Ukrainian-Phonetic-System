@@ -618,3 +618,11 @@ The current blocker is **not** absence of any word-level phonemic corpus. Seoul 
 The corpus is human-labelled (40 Seoul speakers; nine trained labelers), but the reported 98.1% agreement is from a separate 5,152-phoneme consistency sample, not per-row adjudication. Its 36-symbol broad inventory merges distinctions (e.g. ㅔ/ㅐ and ㅚ/ㅙ/ㅞ), requires a source-specific affricate/fortis notation adapter, contains spontaneous/speaker-conditioned forms, and the full corpus has already been observed. OpenSLR's CC BY-NC 2.0 permits attributed non-commercial research, not unrestricted commercial use or raw-data redistribution.
 
 **Revised task status:** external broad-phonemic diagnostic available; acceptance-grade frozen profile-matched holdout remains BLOCKED. Required acceptance evidence: a new speaker-separated frozen split or separate matched source, exact convention adapter, per-row provenance/adjudication state, and predeclared hashes. Do not present the historical score as current-head Exact or release acceptance.
+
+
+### Super-soft fallback contract alignment (2026-11-30)
+
+- Super-soft is a span-level fallback, not a whole-input grapheme-only phonology mode. Strict/source-backed rules run first; only unresolved morphology spans use grapheme→IPA→Ukrainian candidate fallback.
+- Resolved spans preserve known processes (e.g. 신라 liquidization); unresolved spans are restored to source graphemes and marked low-confidence. If any fallback is used, the full phrase is candidate-only.
+- Browser profile bumped to browser-super-soft-span-fallback-ipa-v2. Strict and Soft are unchanged. Python does not yet expose this mode.
+- Added tests for mixed resolved/unresolved input and exact equality with Strict on resolved controls. Exact-head CI is pending.
