@@ -789,12 +789,12 @@ function buildReferenceQualityVariants(source, candidates) {
     const matchingBases = [];
     for (const candidate of candidateByIpa.values()) {
       const chars = [...candidate.ipa];
-      const boundary = chars.findIndex(char => char === '.' || /\\s/u.test(char));
+      const boundary = chars.findIndex(char => char === '.' || /\s/u.test(char));
       const firstSyllableEnd = boundary < 0 ? chars.length : boundary;
       const vowelIndex = chars.findIndex((char, index) => index < firstSyllableEnd && vowelBases.has(char));
       if (vowelIndex < 0) continue;
       let after = vowelIndex + 1;
-      while (after < firstSyllableEnd && /\\p{M}/u.test(chars[after])) after += 1;
+      while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
       if (chars.slice(vowelIndex, after).join('') !== optionalLengthProfile.vowel) continue;
       if (chars[after] === 'ː') continue;
       matchingBases.push(candidate);
@@ -802,12 +802,12 @@ function buildReferenceQualityVariants(source, candidates) {
     }
     for (const [candidateIndex, candidate] of matchingBases.entries()) {
       const chars = [...candidate.ipa];
-      const boundary = chars.findIndex(char => char === '.' || /\\s/u.test(char));
+      const boundary = chars.findIndex(char => char === '.' || /\s/u.test(char));
       const firstSyllableEnd = boundary < 0 ? chars.length : boundary;
       const vowelIndex = chars.findIndex((char, index) => index < firstSyllableEnd && vowelBases.has(char));
       if (vowelIndex < 0) continue;
       let after = vowelIndex + 1;
-      while (after < firstSyllableEnd && /\\p{M}/u.test(chars[after])) after += 1;
+      while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
       if (chars.slice(vowelIndex, after).join('') !== optionalLengthProfile.vowel || chars[after] === 'ː') continue;
       const ipa = [...chars.slice(0, after), 'ː', ...chars.slice(after)].join('');
       const exactConditioning = {
