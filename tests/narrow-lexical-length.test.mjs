@@ -236,7 +236,7 @@ test('Narrow Exact includes rule-derived broad ㅢ variants instead of leaving t
 });
 
 test('post-coda non-initial ㅢ reference IPA is a distinct unselected Narrow candidate',()=>{
- for(const word of ['대황본의','염전의','대한민국의','삶의']){
+ for(const word of ['대황본의','염전의','대한민국의']){
   const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});
   const extended=buildExtendedIpaResult(word,broad);
   const candidate=extended.layers.narrow.variants.find(variant=>
@@ -248,6 +248,15 @@ test('post-coda non-initial ㅢ reference IPA is a distinct unselected Narrow ca
   assert.equal(candidate.selected,false,word);
   assert.ok(candidate.evidence_refs.some(ref=>ref.includes('UGTPHON')),word);
  }
+});
+
+test('exact NIKL 삶의 readings are not augmented by generic post-coda [i] notation',()=>{
+ const broad=engine.convert('삶의',{ipaProfile:'clippyfirst-korean-broad-v1'});
+ const extended=buildExtendedIpaResult('삶의',broad);
+ assert.equal(extended.layers.narrow.variants.some(variant=>
+  variant.evidence_status==='benchmark-correlated-IPA-notation-candidate-only' &&
+  variant.ipa.endsWith('i')
+ ),false);
 });
 
 test('post-coda ㅢ benchmark notation candidate does not override the explicit 협의 exception',()=>{
