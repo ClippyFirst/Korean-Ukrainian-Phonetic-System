@@ -7,19 +7,30 @@ def test_public_phonemic_api_exposes_distinct_underlying_and_surface_layers():
     result = phonemicize_korean("국민")
 
     assert result["profile_id"] == "korean-surface-phonemic-ipa-v1"
+    assert result["underlying_profile_id"] == "korean-underlying-phonemic-grapheme-v1"
     assert result["status"] == "resolved"
     assert result["underlying_phonemic"] == "kuk.min"
     assert result["surface_phonemic"] == "kuŋ.min"
     assert result["underlying_segments"] != result["surface_segments"]
-    assert result["rules"]
+    assert any(rule["rule_id"] == "R005" and rule["changed"] for rule in result["rules"])
 
 
-def test_public_phonemic_api_withholds_unresolved_surface_string():
+def test_public_phonemic_api_withholds_unresolved_surface_string_but_keeps_underlying():
     result = phonemicize_korean("굳이")
 
     assert result["status"] == "unresolved"
+    assert result["underlying_phonemic"] == "kut.i"
     assert result["surface_phonemic"] is None
     assert result["unresolved_reasons"]
+
+
+def test_public_phonemic_api_preserves_ambiguous_vowel_hypotheses_without_guessing():
+    result = phonemicize_korean("외")
+
+    assert result["status"] == "ambiguous"
+    assert result["underlying_phonemic"] is None
+    assert result["surface_phonemic"] is None
+    assert result["alternatives"][0]["alternatives"] == ["ø", "we"]
 
 
 def test_public_phonemic_api_rejects_unsupported_morphology_modes():
