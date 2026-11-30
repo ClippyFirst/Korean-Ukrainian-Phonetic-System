@@ -26,6 +26,8 @@ class MorphologyHypothesis:
     analyzer: str
     morphemes: tuple[MorphemeSpan, ...]
     status: str
+    raw_morphemes: tuple[Mapping[str, Any], ...] = ()
+    errors: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,31 +83,39 @@ def _parse_hypothesis(text: str, raw: Any) -> tuple[Mapping[str, Any], Morpholog
         raise ValueError("morphology analysis morphemes must be a sequence")
 
     spans: list[MorphemeSpan] = []
+    errors: list[str] = []
     previous_end = 0
+    raw_items: list[Mapping[str, Any]] = []
     for index, item in enumerate(items):
         if not isinstance(item, Mapping):
-            raise ValueError(f"morpheme {index} must be an object")
+            errors.append(f"morpheme {index} is not an object")
+            continue
+        raw_items.append(dict(item))
         start, end = item.get("start"), item.get("end")
         if (
             isinstance(start, bool) or isinstance(end, bool)
             or not isinstance(start, int) or not isinstance(end, int)
             or start < 0 or end < start or end > len(text)
         ):
-            raise ValueError(f"morpheme {index} has an invalid source span")
+            errors.append(f"morpheme {index} has an invalid source span")
+            continue
 
         span_status = str(item.get("span_status") or "surface_aligned")
         surface = item.get("surface")
         if end == start:
             if span_status != "zero_width_morph" or surface not in (None, ""):
-                raise ValueError(f"morpheme {index} has an invalid zero-width span")
+                errors.append(f"morpheme {index} has an invalid zero-width span")
+                continue
             status = "zero_width_morph"
         else:
             if span_status == "zero_width_morph" or surface != text[start:end]:
-                raise ValueError(f"morpheme {index} failed exact surface alignment")
-            status = "surface_aligned"
+                errors.append(f"morpheme {index} failed exact surface alignment")
+                continue
             if start < previous_end:
-                raise ValueError(f"morpheme {index} overlaps or reorders source spans")
+                errors.append(f"morpheme {index} overlaps or reorders source spans")
+                continue
             previous_end = end
+            status = "surface_aligned"
 
         tag = str(item.get("tag") or "unknown")
         confidence_value = item.get("confidence")
@@ -115,7 +125,8 @@ def _parse_hypothesis(text: str, raw: Any) -> tuple[Mapping[str, Any], Morpholog
             else None
         )
         if confidence is not None and not 0.0 <= confidence <= 1.0:
-            raise ValueError(f"morpheme {index} confidence is outside [0, 1]")
+            errors.append(f"morpheme {index} confidence is outside [0, 1]")
+            continue
         spans.append(MorphemeSpan(
             start=start,
             end=end,
@@ -131,11 +142,20 @@ def _parse_hypothesis(text: str, raw: Any) -> tuple[Mapping[str, Any], Morpholog
         ))
 
     normalized = dict(result)
-    normalized["morphemes"] = [dict(item) for item in items]
+    normalized["morphemes"] = raw_items
+    if errors:
+        return normalized, MorphologyHypothesis(
+            analyzer=analyzer,
+            morphemes=(),
+            status="rejected_invalid_alignment",
+            raw_morphemes=tuple(raw_items),
+            errors=tuple(errors),
+        )
     return normalized, MorphologyHypothesis(
         analyzer=analyzer,
         morphemes=tuple(spans),
         status=str(result.get("status") or "analyzed_not_adjudicated"),
+        raw_morphemes=tuple(raw_items),
     )
 
 
@@ -174,6 +194,16 @@ def analyze_phonemic_morphemes(
             candidate_licenses=(),
             approved_licenses=(),
             status="single_analyzer_unconfirmed",
+        )
+
+    if any(hypothesis.status == "rejected_invalid_alignment" for hypothesis in hypotheses):
+        return MorphologyAnalysis(
+            text=text,
+            hypotheses=tuple(hypotheses),
+            morpheme_spans=(),
+            candidate_licenses=(),
+            approved_licenses=(),
+            status="invalid_analyzer_alignment",
         )
 
     analyzer_names = [hypothesis.analyzer for hypothesis in hypotheses]
