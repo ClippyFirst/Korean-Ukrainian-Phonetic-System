@@ -314,11 +314,12 @@ test('new Super-soft profile maps underlying Hangul graphemes to IPA without con
 });
 
 test('Super-soft keeps provisional IPA-to-Ukrainian correspondences in candidate-only output',()=>{
-  const result=graphemeEngine.convert('의 외 위',{morphologyMode:'super-soft'});
+  const result=graphemeEngine.convert('켜 의 외 위',{morphologyMode:'super-soft'});
   assert.equal(result.ukrainian,'');
   assert.ok(result.candidate_ukrainian);
   assert.equal(result.target_status,'provisional');
   const expected=[
+    ['켜','kʰjʌ','KUA-IPA-015',"к'хьо"],
     ['의','ɰi','KUA-IPA-025','ий'],
     ['외','ø','KUA-IPA-026','ве'],
     ['위','y','KUA-IPA-027','ві']
@@ -331,7 +332,7 @@ test('Super-soft keeps provisional IPA-to-Ukrainian correspondences in candidate
     assert.equal(item.output,'');
     assert.equal(item.candidateOutput,candidate);
   }
-  assert.equal(result.candidate_ukrainian,'ий ве ві');
+  assert.equal(result.candidate_ukrainian,"к'хьо ий ве ві");
 });
 
 test('new Super-soft covers all modern Hangul blocks through the IPA adapter',()=>{
