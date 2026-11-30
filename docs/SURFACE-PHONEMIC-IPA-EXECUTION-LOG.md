@@ -75,3 +75,14 @@ At the start of every future chat/session:
 - Error mining now attaches prediction-token position, typed source segment, source grapheme/Jamo and neighbors, phoneme neighbors, word length, morphology status/type/tag and rule-chain signature. It emits separate context clusters and chooses correct contrast controls by shared context dimensions. Optional analyzer hypotheses can be injected by row ID for context only; approved licenses remain empty.
 
 **Readiness ruling:** software verification is complete for the implemented scope; the system remains a research prototype. No corpus-level Surface Phonemic Exact is reported. The only remaining score blocker is a lawful, word-level, layer-matched phonemic gold corpus plus independent convention/adjudication review and frozen split.
+
+
+## Continuation — 2026-11-30 — component-level provenance refinement
+
+- Starting feature head: `1faca110724b72515ac034071588bd557ca860d5`; open draft PR #522 retained.
+- Code improvement: `surface_phonemic.py` now preserves the identity of each component of a complex coda when it is split by liaison. The residual coda and resyllabified onset retain the same original Hangul source span and original cluster, and additionally expose `features.source_component_jamo` (e.g. 값이: residual ㅂ, moved onset ㅅ; 닭이: residual ㄹ, moved onset ㄱ; 넋이: residual ㄱ, moved onset ㅅ).
+- Why this matters: the previous provenance pointed both output consonants to the full source cluster but did not identify which original component produced each segment. This was adequate for broad traceability but insufficient for inspecting complex-coda decomposition and for precise error attribution.
+- Regression tests added for 값이, 닭이, 넋이, asserting exact component, original cluster, and source span.
+- Commits: implementation `baa71c005320118f78355f799b9e3e95719e3306`; regression tests `2c093c1573f7fc5814748e5d196ed588fbc72799`.
+- Exact-head CI at `2c093c1573f7fc5814748e5d196ed588fbc72799`: Verify run [46444354232](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46444354232) queued when recorded. Earlier implementation-head tests run [46444338829](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46444338829) queued; do not count either as passed until completion.
+- No Phonemic Exact score is claimed: the licensed/adjudicated word-level phonemic gold blocker remains unchanged. This batch improves algorithm traceability, not measured corpus accuracy.
