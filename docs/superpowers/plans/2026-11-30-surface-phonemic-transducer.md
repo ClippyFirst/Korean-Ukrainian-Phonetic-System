@@ -104,7 +104,7 @@
 
 - [ ] **Step 1: Write failing positive/negative/exception tests** for coda neutralization, liaison, nasalization, liquidization, fortition, aspiration, palatalization, ㅎ deletion, and vowel/glide alternatives.
 - [ ] **Step 2: Add interaction tests** for ordered chains and ensure each rule runs at most in its declared phase; verify no cross-word leakage.
-- [ ] **Step 3: Run focused tests** and verify failures reflect missing surface-phomenic API/behavior.
+- [ ] **Step 3: Run focused tests** and verify failures reflect missing surface-phonemic API/behavior.
 - [ ] **Step 4: Implement the transducer** by adapting existing licensed rule outputs into typed segments; preserve original underlying segments and source provenance. Do not reuse narrow allophone mappings or broad phonetic length/voicing detail.
 - [ ] **Step 5: Implement profile-specific phonemic serialization** with explicit symbol inventory and no lossy normalization of phonemic contrasts.
 - [ ] **Step 6: Add bounded hypothesis handling** for genuinely documented variants; return unresolved when morphology or source evidence cannot choose safely.
