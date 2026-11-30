@@ -70,8 +70,8 @@ def test_palatalization_does_not_cross_an_eojeol_boundary():
     [
         ("굳이", "ku.tɕi"),
         ("밭이", "pa.tɕʰi"),
-        ("땀받이", "t͈am.ba.tɕi"),
-        ("벼훑이", "pjʌɾ.tɕʰi"),
+        ("땀받이", "t͈am.pa.tɕi"),
+        ("벼훑이", "pjʌ.huɾ.tɕʰi"),
     ],
 )
 def test_nikl_rule_17_palatalization_examples_are_resolved(word, expected):
