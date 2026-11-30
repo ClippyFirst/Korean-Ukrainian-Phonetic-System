@@ -65,7 +65,7 @@ Historical values previously reported to the user as “Phonemic IPA Exact” re
 6. Freeze rule table, morphology licenses, profile and adapter hashes.
 7. Run the frozen test split once; report numerator, denominator, Exact, PER, CER, unresolved and ambiguous rates, regressions, profile ID, source/split hashes and CI artifact.
 
-Until those gates pass, this project remains a research prototype and no corpus-level Phonemic Exact percentage is justified.
+Until those gates pass, this project remains a research prototype and no acceptance-grade frozen-holdout Phonemic Exact percentage is justified. The historical Seoul score above is a traceable external diagnostic, not a current-head or release-acceptance score.
 
 
 ## Morphology evidence and interpretation
