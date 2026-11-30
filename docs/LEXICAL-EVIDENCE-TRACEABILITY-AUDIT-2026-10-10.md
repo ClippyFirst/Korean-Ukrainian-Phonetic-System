@@ -4,7 +4,7 @@
 
 This is a **metadata audit**, not a claim that these records lack normative support. It identifies lexical rows whose `rule_notes` do not explicitly name a numbered article (for example, `§18`) or cite the Standard Pronunciation Rules by title. Many notes already describe a sound process and point to an official National Institute of Korean Language (NIKL) source; the gap is that the mapping from that evidence to a numbered rule is not normalized.
 
-Snapshot: `data/korean/lexical_pronunciations.csv` contains **737** rows; **0** rows meet the audit filter.
+Snapshot: `data/korean/lexical_pronunciations.csv` contains **738** rows; **0** rows meet the audit filter.
 
 ## Source-type counts
 
@@ -126,6 +126,6 @@ The inventory now contains 35 additional exact NIKL Korean Basic Dictionary head
 
 ## 2026-11-29 IPA length placement and shared-runtime audit
 
-The 737-row shared lexical-pronunciation table contains 189 length-marked IPA rows. A segment-level scan found 18 cases where the length mark was attached to a coda consonant rather than the vowel nucleus; all 18 were corrected. Examples: `한문` `hanː|mun` → `haːn|mun`, `항목` `haŋː|mok̚` → `haːŋ|mok̚`, and `항로` `haŋː|no` → `haːŋ|no`. The regression suite now asserts that lexical IPA length marks do not attach to consonant segments.
+The 738-row shared lexical-pronunciation table contains 190 length-marked IPA rows. The newly integrated exact NIKL entry `유사성` [유ː사썽] preserves ㅠː as `juː` and the word-specific fortis onset; it is an exact lexical record, not a productive suffix rule. A segment-level scan found 18 cases where the length mark was attached to a coda consonant rather than the vowel nucleus; all 18 were corrected. Examples: `한문` `hanː|mun` → `haːn|mun`, `항목` `haŋː|mok̚` → `haːŋ|mok̚`, and `항로` `haŋː|no` → `haːŋ|no`. The regression suite now asserts that lexical IPA length marks do not attach to consonant segments.
 
 The five exact NIKL entries `다하다`, `대형`, `돌다`, `매번`, and `말씀하다` are already represented with their source/evidence rows. They are applied through the shared CSV in both Python and Browser; duplicate hard-coded length maps were removed from the low-level IPA modules. Exact lexical length is limited to the first syllable of the exact word. The negative control `개장` remains short; the SIGMORPHON/WikiPron length label is not allowed to override the official dictionary reading.
