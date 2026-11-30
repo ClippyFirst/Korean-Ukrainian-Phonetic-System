@@ -128,7 +128,7 @@ function syllableSegments(unit,index,sourceIndex,originalCoda,sourceOnset,layer)
       id:`s${index}:coda:${part}`,symbol:CONSONANT_IPA[jamo],
       phonemeId:`ko.consonant.${jamo}`,
       features:{segment_class:'consonant',syllable_role:'coda'},
-      sourceJamo:unit.sourceCoda||jamo,sourceSpan:span,syllableIndex:index,
+      sourceJamo:layer==='underlying'?jamo:(unit.sourceCoda||jamo),sourceSpan:span,syllableIndex:index,
       role:'coda',provenance:layer==='underlying'
         ?'hangul-structural-jamo-map-v1'
         :((unit.coda!==unit.sourceCoda || jamo!==unit.coda)?'ordered-nikl-rule-transducer-v1':'hangul-structural-jamo-map-v1')
