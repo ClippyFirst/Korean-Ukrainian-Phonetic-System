@@ -1721,13 +1721,11 @@ The Browser adapter now mirrors Python's typed IR for lexical length: the segmen
 - Latest head at this note: 6a01198e4107850ce0b16afedfc739dccdac0599. Exact-head Verify 46463203594 and full Tests 46463203525 queued at last inspection; pending is not pass.
 
 
-## Super-soft implementation correction — 2026-11-30
+## Super-soft contract correction — global grapheme-only mode (2026-11-30)
 
-The existing target-layer contract is authoritative: Super-soft must preserve Strict's source-backed contextual phonology and use grapheme→IPA→Ukrainian fallback only for unresolved morphology spans. The previous Browser implementation instead disabled contextual rules for the entire input and treated every syllable as grapheme-only. This contradicted the documented fallback policy and discarded known processes in otherwise resolvable spans.
+The main system guide, UI contract and exhaustive tests define the user-facing modes as follows: Strict = source-backed contextual phonology; Soft = strict path plus opt-in morphology/practical heuristics and typed fallback for unresolved transitions; Super-soft = a separate global grapheme-only IPA candidate mode. Super-soft decomposes every Hangul syllable into onset/nucleus/coda and deliberately does not infer contextual assimilation, palatalization, liaison or fortition. Its success criterion is candidate availability/trace coverage, not source-resolved accuracy.
 
-The Browser implementation now runs Strict first. For each syllable carrying an unresolved morphology flag, it restores source onset/nucleus/coda, suppresses any stale transformed-rule trace, and emits an explicitly low-confidence orthographic-phonemic fallback. Resolved syllables keep their normal IPA and Ukrainian mapping. If any span falls back, the complete phrase is candidate-only. Profile: browser-super-soft-span-fallback-ipa-v2. Strict and Soft remain unchanged; Python has no Super-soft mode yet.
-
-Regression coverage now checks mixed phrase 신라 값어 (known liquidization retained; ambiguous 값어 gets fallback), and equality with Strict for resolved 신라, 굳이, 같이. Exact-head CI is pending; no pass is claimed.
+A temporary refactor tried to turn Super-soft into strict-preserving span fallback based on an inconsistent paragraph in ukrainian-target-layer.md. That contradicted system.html and tests/super-soft-coverage.test.mjs. The code and tests were reverted. No browser-super-soft-span-fallback-ipa-v2 profile is shipped. The active profile remains browser-super-soft-grapheme-ipa-v1. The target-layer document was corrected so its unresolved-transition fallback belongs to the Browser Soft candidate path; legacy trace status super-soft-orthographic-fallback must not be mistaken for the user-facing Super-soft mode.
 
 
 ## Seoul benchmark correction — actual old Super-soft baseline
