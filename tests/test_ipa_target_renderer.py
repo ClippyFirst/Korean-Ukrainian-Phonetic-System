@@ -101,8 +101,8 @@ def test_all_canonical_lexical_pronunciations_are_reproducible_from_ipa():
             )
             alternate_checked += 1
 
-    assert checked == len(rows) == 739
-    assert alternate_checked == 56
+    assert checked == len(rows) == 740
+    assert alternate_checked == 58
 
 
 def test_ipa_target_override_registry_is_traceable_and_unambiguous():
