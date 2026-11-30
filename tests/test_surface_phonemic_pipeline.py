@@ -1,0 +1,32 @@
+import pytest
+
+from korean_ukrainian import phonemicize_korean
+
+
+def test_public_phonemic_api_exposes_distinct_underlying_and_surface_layers():
+    result = phonemicize_korean("국민")
+
+    assert result["profile_id"] == "korean-surface-phonemic-ipa-v1"
+    assert result["status"] == "resolved"
+    assert result["underlying_phonemic"] == "kuk.min"
+    assert result["surface_phonemic"] == "kuŋ.min"
+    assert result["underlying_segments"] != result["surface_segments"]
+    assert result["rules"]
+
+
+def test_public_phonemic_api_withholds_unresolved_surface_string():
+    result = phonemicize_korean("굳이")
+
+    assert result["status"] == "unresolved"
+    assert result["surface_phonemic"] is None
+    assert result["unresolved_reasons"]
+
+
+def test_public_phonemic_api_rejects_unsupported_morphology_modes():
+    with pytest.raises(ValueError, match="strict"):
+        phonemicize_korean("국민", morphology_mode="soft")
+
+
+def test_public_phonemic_api_uses_existing_input_validation():
+    with pytest.raises(ValueError, match="unsupported non-Hangul"):
+        phonemicize_korean("국민!")
