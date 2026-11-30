@@ -326,13 +326,13 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             if ipa in seen_variants:
                 continue
             seen_variants.add(ipa)
-            base_variant_index = next(
-                (index for index, variant in enumerate(variants, start=1)
-                 if isinstance(variant, dict) and variant.get("ipa") == candidate),
-                None,
-            )
-            base_variant = variants[base_variant_index - 1] if base_variant_index is not None else None
-            base_refs = list(base_variant.get("evidence_refs", [])) if base_variant else []
+            matching_base_variants = [
+                (index, variant)
+                for index, variant in enumerate(variants, start=1)
+                if isinstance(variant, dict) and variant.get("ipa") == candidate
+            ]
+            base_variant_index = matching_base_variants[0][0] if matching_base_variants else None
+            base_refs = []
             base_statuses = []
             base_conditioning = []
             base_ids = []
@@ -341,12 +341,19 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             base_notes = []
             base_environments = []
             base_uncertainties = []
-            if base_variant:
+            for matching_index, base_variant in matching_base_variants:
+                base_refs.extend(
+                    ref for ref in base_variant.get("evidence_refs", [])
+                    if isinstance(ref, str) and ref
+                )
                 existing_statuses = base_variant.get("component_evidence_statuses", [])
                 if isinstance(existing_statuses, list):
                     base_statuses.extend(existing_statuses)
                 if base_variant.get("evidence_status"):
-                    base_statuses.append(base_variant["evidence_status"])
+                    base_statuses.extend(
+                        status.strip() for status in str(base_variant["evidence_status"]).split(";")
+                        if status.strip()
+                    )
                 existing_conditioning = base_variant.get("component_source_conditioning", [])
                 if isinstance(existing_conditioning, list):
                     base_conditioning.extend(
@@ -358,10 +365,13 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 existing_ids = base_variant.get("composed_from_variant_ids", [])
                 if isinstance(existing_ids, list):
                     base_ids.extend(existing_ids)
+                component_ids = base_variant.get("component_variant_ids", [])
+                if isinstance(component_ids, list):
+                    base_ids.extend(component_ids)
                 if base_variant.get("id"):
                     base_ids.append(base_variant["id"])
-                elif base_variant_index is not None:
-                    base_ids.append(f"narrow-variant-{base_variant_index}")
+                else:
+                    base_ids.append(f"narrow-variant-{matching_index}")
                 for field, target in (
                     ("syllable_indices", base_syllable_indices),
                     ("vowels", base_vowels),
@@ -374,6 +384,15 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                         target.extend(value)
                     elif isinstance(value, str) and value:
                         target.append(value)
+            base_refs = list(dict.fromkeys(base_refs))
+            base_statuses = list(dict.fromkeys(base_statuses))
+            base_conditioning = list({json.dumps(item, sort_keys=True): item for item in base_conditioning}.values())
+            base_ids = list(dict.fromkeys(base_ids))
+            base_syllable_indices = sorted(set(base_syllable_indices))
+            base_vowels = list(dict.fromkeys(base_vowels))
+            base_notes = list(dict.fromkeys(base_notes))
+            base_environments = list(dict.fromkeys(base_environments))
+            base_uncertainties = list(dict.fromkeys(base_uncertainties))
             exact_conditioning = {
                 "exact_lexeme": source_text.strip(),
                 "first_syllable": True,
