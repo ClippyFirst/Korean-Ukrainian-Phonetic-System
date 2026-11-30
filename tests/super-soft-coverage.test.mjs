@@ -313,6 +313,27 @@ test('new Super-soft profile maps underlying Hangul graphemes to IPA without con
   assert.ok(!syllables.some(item=>(item.rules||[]).some(rule=>/vowel-ui-to-i|vowel-ui-default-ɰi|vowel-yeo-monophthongization|lexical-vowel-length|contextual-voicing|tensification|liquid-assimilation/u.test(rule))));
 });
 
+test('Super-soft keeps provisional IPA-to-Ukrainian correspondences in candidate-only output',()=>{
+  const result=graphemeEngine.convert('의 외 위',{morphologyMode:'super-soft'});
+  assert.equal(result.ukrainian,'');
+  assert.ok(result.candidate_ukrainian);
+  assert.equal(result.target_status,'provisional');
+  const expected=[
+    ['의','ɰi','KUA-IPA-025','ий'],
+    ['외','ø','KUA-IPA-026','ве'],
+    ['위','y','KUA-IPA-027','ві']
+  ];
+  for(const [source,ipa,mappingId,candidate] of expected){
+    const item=result.trace.find(entry=>entry.source===source);
+    assert.ok(item,source+': trace entry must exist');
+    assert.equal(item.ipa,ipa);
+    assert.ok(item.targetMappings.some(mapping=>mapping.mapping_id===mappingId&&mapping.status==='provisional'));
+    assert.equal(item.output,'');
+    assert.equal(item.candidateOutput,candidate);
+  }
+  assert.equal(result.candidate_ukrainian,'ий ве ві');
+});
+
 test('new Super-soft covers all modern Hangul blocks through the IPA adapter',()=>{
   const syllables=Array.from({length:11172},(_,i)=>String.fromCodePoint(0xAC00+i));
   const result=graphemeEngine.convert(syllables.join(' '),{morphologyMode:'super-soft'});
