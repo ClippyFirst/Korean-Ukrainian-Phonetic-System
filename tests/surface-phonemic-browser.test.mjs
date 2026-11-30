@@ -57,6 +57,7 @@ test('browser adapter preserves dictionary-attested lexical vowel length', () =>
   const longVowel = result.surface_segments.find(
     item => item.role === 'nucleus' && item.syllable_index === 0
   );
+  assert.equal(longVowel.symbol, 'ju');
   assert.equal(longVowel.features.length, 'long');
   assert.equal(longVowel.features.length_source, 'NIKL-BASIC-DICTIONARY-70710');
 });
