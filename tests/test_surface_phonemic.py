@@ -160,7 +160,7 @@ def test_nikl_rule_17_godieuddeuda_composes_with_exact_tensification():
     analysis = surface_phonemicize("곧이듣다")
 
     assert analysis.status == "resolved"
-    assert render_surface_phonemic_ipa(analysis) == "ko.tɕi.tɯt͈.ta"
+    assert render_surface_phonemic_ipa(analysis) == "ko.tɕi.tɯt.t͈a"
     applied = {
         trace["rule_id"]
         for trace in analysis.rule_trace
