@@ -1,3 +1,7 @@
+## Mandatory benchmark acceptance gate — 2026-12-01
+
+**TODO / release-blocking:** implement and verify strict single-output reference parity for Narrow. Score only the deterministic primary output against one canonical reference; no secondary candidate, alternative annotation, or oracle selection may produce a pass. Compute headline CER from primary output only. Keep candidate-set recall, precision, cardinality, and oracle CER as separately labelled diagnostics. If a corpus lacks a defensible canonical Narrow reference, it cannot certify Narrow accuracy. Historical v29 set-valued scores are not strict accuracy scores. Canonical details: `docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md`.
+
 ## Current continuation — 2026-11-30 — Narrow v29 exact-head verified
 
 **Starting working head:** `79e3f7992e495db6d37edadec3149df0bb55c082`  
