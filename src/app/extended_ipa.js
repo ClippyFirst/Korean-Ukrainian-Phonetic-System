@@ -654,15 +654,11 @@ function buildReferenceQualityVariants(source, candidates) {
       if (index < 0) continue;
       let after = index + 1;
       while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
-      const alreadyLong = chars[after] === 'ː';
       const ipa = [
         ...chars.slice(0, index),
-        'ɘ',
-        ...(alreadyLong ? [] : ['ː']),
-        ...chars.slice(after)
+        'ɘ', 'ː',
+        ...chars.slice(after + (chars[after] === 'ː' ? 1 : 0))
       ].join('');
-      if (seenVariants.has(ipa)) continue;
-      seenVariants.add(ipa);
       const exactConditioning = {
         exact_lexeme: String(source).trim(),
         first_syllable: true,
@@ -702,7 +698,15 @@ function buildReferenceQualityVariants(source, candidates) {
         'Exact 39-word SIGMORPHON/WikiPron subset; the corresponding Wiktionary headword marks first-syllable [ɘ(ː)] length as optional and the WikiPron scrape retains the parenthesized content.',
         'Reference-serialization candidate only, not obligatory contemporary Seoul vowel length. SIGMORPHON and IPA-Dict share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication is available.'
       );
-      variants.push(optionalLengthCandidate);
+      const existing = variants.find(variant => variant?.ipa === ipa);
+      if (existing) {
+        Object.assign(existing, mergeCandidateProvenance(existing, optionalLengthCandidate));
+        existing.source_conditioning = exactConditioning;
+        existing.selected = false;
+      } else {
+        seenVariants.add(ipa);
+        variants.push(optionalLengthCandidate);
+      }
       qualityBases.push({ ipa, provenance: optionalLengthCandidate });
     }
   }
