@@ -21,6 +21,7 @@ test('browser surface phonemic adapter matches Python golden cases', () => {
     ['밭이', 'pa.tɕʰi'],
     ['땀받이', 't͈am.pa.tɕi'],
     ['벼훑이', 'pjʌ.huɾ.tɕʰi'],
+    ['미닫이', 'miː.ta.tɕi'],
   ];
   for (const [input, expected] of cases) {
     const result = phonemicizeBrowser(input);
@@ -53,6 +54,20 @@ test('browser adapter respects word boundaries', () => {
   assert.equal(result.status, 'resolved');
   assert.equal(result.surface_phonemic, 'kuk pap');
 });
+
+test('browser adapter preserves NIKL 미닫이 length with palatalization', () => {
+  const result = phonemicizeBrowser('미닫이');
+  assert.equal(result.status, 'resolved');
+  assert.equal(result.surface_phonemic, 'miː.ta.tɕi');
+  const longVowel = result.surface_segments.find(
+    item => item.role === 'nucleus' && item.syllable_index === 0
+  );
+  assert.equal(longVowel.symbol, 'i');
+  assert.equal(longVowel.features.length, 'long');
+  assert.equal(longVowel.features.length_source, 'NIKL-ONLINE-QNA-313717');
+  assert.equal(longVowel.provenance, 'nikl-normative-phonemic-length-v1');
+});
+
 
 test('browser adapter preserves dictionary-attested lexical vowel length', () => {
   const result = phonemicizeBrowser('유사성');
