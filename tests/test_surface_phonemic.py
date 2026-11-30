@@ -1,0 +1,115 @@
+import pytest
+
+from korean_ukrainian.phonemic_ir import build_underlying_phonemic_analysis
+from korean_ukrainian.phonemic_morphology import analyze_phonemic_morphemes
+from korean_ukrainian.surface_phonemic import (
+    render_surface_phonemic_ipa,
+    surface_phonemicize,
+)
+
+
+def test_surface_phonemic_nasalization_is_applied_without_narrow_allophones():
+    analysis = surface_phonemicize("국민")
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "kuŋ.min"
+    assert any(trace["rule_id"] == "R005" and trace["changed"] for trace in analysis.rule_trace)
+
+
+def test_surface_phonemic_liquidization_is_applied_in_the_declared_context():
+    analysis = surface_phonemicize("신라")
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "sil.la"
+    assert any(trace["rule_id"] == "R006" and trace["changed"] for trace in analysis.rule_trace)
+
+
+def test_surface_phonemic_aspiration_is_rendered_as_a_phonemic_contrast():
+    analysis = surface_phonemicize("각하")
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "ka.kʰa"
+    assert any(trace["rule_id"] == "R004" and trace["changed"] for trace in analysis.rule_trace)
+
+
+def test_surface_phonemic_exact_form_liaison_preserves_source_coda_provenance():
+    analysis = surface_phonemicize("값이")
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "kap.s͈i"
+    moved_onset = next(
+        segment for segment in analysis.surface_segments
+        if segment.syllable_index == 1 and segment.role == "onset"
+    )
+    assert moved_onset.source_span == (0, 1)
+    assert moved_onset.source_jamo == "ㅄ"
+
+
+def test_underlying_representation_is_preserved_separately_from_surface():
+    underlying = build_underlying_phonemic_analysis("국민")
+    surface = surface_phonemicize("국민")
+
+    assert surface.underlying_segments == underlying.underlying_segments
+    assert [segment.symbol for segment in surface.underlying_segments if segment.role == "coda"] == ["k"]
+    assert [segment.symbol for segment in surface.surface_segments if segment.role == "coda"] == ["ŋ"]
+
+
+def test_unlicensed_morphological_rule_abstains_instead_of_guessing():
+    analysis = surface_phonemicize("굳이")
+
+    assert analysis.status == "unresolved"
+    assert any(
+        trace["rule_id"] == "R007" and trace["status"] == "conditional-disabled"
+        for trace in analysis.rule_trace
+    )
+    with pytest.raises(ValueError, match="not resolved"):
+        render_surface_phonemic_ipa(analysis)
+
+
+def test_analyzer_consensus_candidate_is_not_used_as_an_approved_surface_rule():
+    def parse(name):
+        return {
+            "text": "감고",
+            "analyzer": name,
+            "morphemes": [
+                {"form": "감", "tag": "VV", "start": 0, "end": 1, "surface": "감"},
+                {"form": "고", "tag": "EC", "start": 1, "end": 2, "surface": "고"},
+            ],
+        }
+
+    morphology = analyze_phonemic_morphemes(
+        "감고", analyzer_results=[parse("kiwi"), parse("mecab-ko")]
+    )
+    analysis = surface_phonemicize("감고", morphology=morphology)
+
+    assert morphology.candidate_licenses
+    assert morphology.approved_licenses == ()
+    assert analysis.status == "unresolved"
+    assert not any(trace["rule_id"] == "R010" and trace["changed"] for trace in analysis.rule_trace)
+
+
+def test_surface_phonemic_does_not_cross_word_boundaries_by_default():
+    analysis = surface_phonemicize("국 밥")
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "kuk pap"
+    assert not any(
+        trace["rule_id"] in {"R005", "R008"} and trace["changed"]
+        for trace in analysis.rule_trace
+    )
+
+
+def test_surface_phonemic_rule_ablation_measures_nasalization_contribution():
+    full = surface_phonemicize("국민")
+    without_nasalization = surface_phonemicize("국민", rule_ids=["R001"])
+
+    assert render_surface_phonemic_ipa(full) == "kuŋ.min"
+    assert render_surface_phonemic_ipa(without_nasalization) == "kuk.min"
+
+
+def test_surface_phonemic_keeps_ambiguous_vowels_unresolved():
+    analysis = surface_phonemicize("외")
+
+    assert analysis.status == "ambiguous"
+    with pytest.raises(ValueError, match="ambiguous"):
+        render_surface_phonemic_ipa(analysis)
