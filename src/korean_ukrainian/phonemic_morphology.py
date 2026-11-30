@@ -47,15 +47,16 @@ def _tag_parts(tag: str) -> set[str]:
 
 def _morpheme_type(tag: str) -> str:
     tags = _tag_parts(tag)
-    if tags & _STEM_TAGS:
+    base_tags = {part.split("-", 1)[0] for part in tags}
+    if base_tags & _STEM_TAGS:
         return "stem"
-    if tags & _ENDING_TAGS:
+    if base_tags & _ENDING_TAGS:
         return "ending"
-    if tags & _PARTICLE_TAGS:
+    if base_tags & _PARTICLE_TAGS:
         return "particle"
-    if tags & _SUFFIX_TAGS:
+    if base_tags & _SUFFIX_TAGS:
         return "suffix"
-    if any(part.startswith(_ROOT_TAG_PREFIXES) for part in tags):
+    if any(part.startswith(_ROOT_TAG_PREFIXES) for part in base_tags):
         return "root"
     return "unknown"
 
