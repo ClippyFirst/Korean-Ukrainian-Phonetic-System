@@ -136,3 +136,16 @@ def test_surface_phonemic_h_deletion_requires_the_existing_exact_form_license():
     assert analysis.status == "resolved"
     assert render_surface_phonemic_ipa(analysis) == "no.a"
     assert any(trace["rule_id"] == "R003" and trace["changed"] for trace in analysis.rule_trace)
+
+def test_surface_phonemic_preserves_exact_dictionary_attested_vowel_length():
+    analysis = surface_phonemicize("유사성")
+
+    assert analysis.status == "resolved"
+    assert render_surface_phonemic_ipa(analysis) == "juː.sa.s͈ʌŋ"
+    long_vowel = next(
+        segment for segment in analysis.surface_segments
+        if segment.role == "nucleus" and segment.syllable_index == 0
+    )
+    assert long_vowel.features["length"] == "long"
+    assert long_vowel.features["length_source"] == "NIKL-BASIC-DICTIONARY-70710"
+    assert long_vowel.provenance == "nikl-basic-dictionary-phonemic-length-v1"
