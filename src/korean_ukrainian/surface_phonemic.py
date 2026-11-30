@@ -280,6 +280,9 @@ def surface_phonemicize(
         rule_trace=trace_dicts,
         unresolved_reasons=unresolved_reasons,
         morphology_status=morphology_result.status,
+        morphology_hypotheses=tuple(morphology_result.hypotheses),
+        morphology_candidate_licenses=tuple(morphology_result.candidate_licenses),
+        morphology_approved_licenses=tuple(morphology_result.approved_licenses),
     )
 
 

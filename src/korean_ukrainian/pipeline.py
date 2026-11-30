@@ -929,7 +929,7 @@ def transliterate_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_leve
     }
 
 
-def phonemicize_korean(text, *, morphology_mode="strict"):
+def phonemicize_korean(text, *, morphology_mode="strict", analyzer_results=None):
     """Return the separately versioned underlying and surface phonemic layers.
 
     This API is independent of the existing broad/narrow IPA and Ukrainian
@@ -938,9 +938,11 @@ def phonemicize_korean(text, *, morphology_mode="strict"):
     if morphology_mode != "strict":
         raise ValueError("surface phonemic API currently supports morphology_mode='strict'")
     _validate_korean_input(text)
+    from .phonemic_morphology import analyze_phonemic_morphemes
     from .surface_phonemic import render_surface_phonemic_ipa, surface_phonemicize
 
-    analysis = surface_phonemicize(text)
+    morphology_result = analyze_phonemic_morphemes(text, analyzer_results=analyzer_results)
+    analysis = surface_phonemicize(text, morphology=morphology_result)
     def segment_record(segment):
         return {
             "segment_id": segment.segment_id,
@@ -975,7 +977,7 @@ def phonemicize_korean(text, *, morphology_mode="strict"):
         return "".join(output)
 
     morphology = []
-    for hypothesis in getattr(analysis, "hypotheses", ()):
+    for hypothesis in analysis.morphology_hypotheses:
         morphology.append({
             "analyzer": hypothesis.analyzer,
             "status": hypothesis.status,
@@ -1016,6 +1018,8 @@ def phonemicize_korean(text, *, morphology_mode="strict"):
                 for span in analysis.morpheme_spans
             ],
             "hypotheses": morphology,
+            "candidate_licenses": list(analysis.morphology_candidate_licenses),
+            "approved_licenses": list(analysis.morphology_approved_licenses),
         },
         "rules": [dict(trace) for trace in analysis.rule_trace],
         "unresolved_reasons": [dict(reason) for reason in analysis.unresolved_reasons],
