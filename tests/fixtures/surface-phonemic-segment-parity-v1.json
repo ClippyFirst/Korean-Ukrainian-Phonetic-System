@@ -7,6 +7,24 @@
       "input": "국민",
       "underlying_segments": [
         {
+          "segment_id": "s0:onset",
+          "symbol": "k",
+          "phoneme_id": "ko.consonant.ㄱ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "onset"
+          },
+          "source_jamo": "ㄱ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "onset",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
           "segment_id": "s0:nucleus",
           "symbol": "u",
           "phoneme_id": "ko.vowel.ㅜ",
@@ -98,6 +116,24 @@
         }
       ],
       "surface_segments": [
+        {
+          "segment_id": "s0:onset",
+          "symbol": "k",
+          "phoneme_id": "ko.consonant.ㄱ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "onset"
+          },
+          "source_jamo": "ㄱ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "onset",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
         {
           "segment_id": "s0:nucleus",
           "symbol": "u",
