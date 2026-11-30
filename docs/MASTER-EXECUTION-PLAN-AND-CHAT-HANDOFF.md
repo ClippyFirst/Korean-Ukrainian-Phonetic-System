@@ -1719,3 +1719,12 @@ The Browser adapter now mirrors Python's typed IR for lexical length: the segmen
 - Prior exact-head CI on 61e723de exposed stale tests after the new NIKL R007 licenses: 밭이 and 굳이 had been left in a negative-control list despite being licensed examples; the synthetic 곧이듣다 fixture used an incorrect syllable boundary. Corrected negative controls to nonce/non-exact 낟이 and 훑이, and expected output to ko.tɕi.tɯt.t͈a.
 - Added exact standalone 같이 R007 license from NIKL Online Q&A 327454, source register S029, mirrored in Python/Browser, and added regression coverage. Q&A explicitly gives 같이[가치] for adverb and particle.
 - Latest head at this note: 6a01198e4107850ce0b16afedfc739dccdac0599. Exact-head Verify 46463203594 and full Tests 46463203525 queued at last inspection; pending is not pass.
+
+
+## Super-soft implementation correction — 2026-11-30
+
+The existing target-layer contract is authoritative: Super-soft must preserve Strict's source-backed contextual phonology and use grapheme→IPA→Ukrainian fallback only for unresolved morphology spans. The previous Browser implementation instead disabled contextual rules for the entire input and treated every syllable as grapheme-only. This contradicted the documented fallback policy and discarded known processes in otherwise resolvable spans.
+
+The Browser implementation now runs Strict first. For each syllable carrying an unresolved morphology flag, it restores source onset/nucleus/coda, suppresses any stale transformed-rule trace, and emits an explicitly low-confidence orthographic-phonemic fallback. Resolved syllables keep their normal IPA and Ukrainian mapping. If any span falls back, the complete phrase is candidate-only. Profile: browser-super-soft-span-fallback-ipa-v2. Strict and Soft remain unchanged; Python has no Super-soft mode yet.
+
+Regression coverage now checks mixed phrase 신라 값어 (known liquidization retained; ambiguous 값어 gets fallback), and equality with Strict for resolved 신라, 굳이, 같이. Exact-head CI is pending; no pass is claimed.
