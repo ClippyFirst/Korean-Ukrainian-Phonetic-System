@@ -165,3 +165,22 @@ def test_frozen_holdout_scoring_rejects_unfrozen_manifest():
             manifest=manifest,
             actual_component_hashes=hashes,
         )
+
+
+def test_frozen_holdout_scoring_rejects_empty_split():
+    manifest, hashes = _frozen_manifest()
+    with pytest.raises(ValueError, match="cannot be empty"):
+        score_frozen_surface_phonemic_holdout(
+            [], manifest=manifest, actual_component_hashes=hashes
+        )
+
+
+def test_frozen_holdout_scoring_requires_timezone_aware_freeze_timestamp():
+    manifest, hashes = _frozen_manifest()
+    manifest["frozen_at"] = "2026-11-30T00:00:00"
+    with pytest.raises(ValueError, match="timezone-aware"):
+        score_frozen_surface_phonemic_holdout(
+            [_row("test-row", "국민", "kuŋ.min", "test")],
+            manifest=manifest,
+            actual_component_hashes=hashes,
+        )
