@@ -121,6 +121,7 @@ test('WikiPron optional ɘ(ː) notation enters Browser Narrow Exact only as an u
    (v.component_source_conditioning||[]).some(c=>c?.exact_lexeme===word)
   );
   assert.ok(candidate,word);
+  assert.ok(candidate.evidence_refs.includes('SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11'));
   assert.equal(candidate.selected,false);
   assert.ok(candidate.evidence_refs.includes('EV-WIKIPRON-OPTIONAL-LENGTH-39'));
   assert.ok(narrow.output_set.includes(candidate.ipa));
