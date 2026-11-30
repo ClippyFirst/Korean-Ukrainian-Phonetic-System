@@ -1126,7 +1126,7 @@ def test_236_candidate_exact_lexical_fortition_and_nikl_29_26_licenses():
         assert result["ipa"]["ipa"], word
     유사성 = phoneticize_korean("유사성")
     assert 유사성["ipa"]["ipa"] == "ju.sa.s͈ʌŋ"
-    assert any("juː.sa.s͈ʌŋ" in variant.get("ipa", "") for variant in 유사성["ipa"]["variants"])
+    assert any("juː.sa.s͈ʌŋ" in variant.get("ipa", "") for variant in 유사성["ipa"]["lexical_alternatives"])
 
     for word in ("정관", "유사증", "머리속으로", "연전연합", "고시미정에"):
         result = phoneticize_korean(word)
