@@ -999,7 +999,20 @@ def phonemicize_korean(text, *, morphology_mode="strict"):
         ),
         "underlying_segments": [segment_record(x) for x in analysis.underlying_segments],
         "surface_segments": [segment_record(x) for x in analysis.surface_segments],
-        "morphology": morphology,
+        "morphology": {
+            "status": analysis.morphology_status,
+            "morphemes": [
+                {
+                    "start": span.start, "end": span.end,
+                    "morpheme_type": span.morpheme_type, "source": span.source,
+                    "confidence": span.confidence, "status": span.status,
+                    "form": span.form, "tag": span.tag, "lemma": span.lemma,
+                    "surface": span.surface, "analyzer": span.analyzer,
+                }
+                for span in analysis.morpheme_spans
+            ],
+            "hypotheses": morphology,
+        },
         "rules": [dict(trace) for trace in analysis.rule_trace],
         "unresolved_reasons": [dict(reason) for reason in analysis.unresolved_reasons],
         "word_boundaries": list(analysis.word_boundaries),

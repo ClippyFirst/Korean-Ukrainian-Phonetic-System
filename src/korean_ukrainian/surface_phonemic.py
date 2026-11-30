@@ -279,6 +279,7 @@ def surface_phonemicize(
         profile_id=SURFACE_PHONEMIC_PROFILE_ID,
         rule_trace=trace_dicts,
         unresolved_reasons=unresolved_reasons,
+        morphology_status=morphology_result.status,
     )
 
 
