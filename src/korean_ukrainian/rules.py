@@ -300,6 +300,7 @@ _NIKL_R015_WORD_LICENSES = {
 }
 
 _NIKL_R007_FORMAL_I_LICENSES = {
+    "같이": "같>이",  # NIKL Online Q&A 327454: both adverb/particle 같이 [가치].
     # Standard Pronunciation Rule 17 explicitly lists these exact examples.
     # Each license is scoped to the attested eojeol and source morpheme pair.
     "곧이듣다": "곧>이",
