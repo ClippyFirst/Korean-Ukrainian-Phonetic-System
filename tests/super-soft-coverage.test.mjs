@@ -274,48 +274,23 @@ test('Soft preserves the strict engine output for exact source-backed passage co
 });
 
 
-test('Super-soft preserves resolved contextual phonology and falls back only unresolved morphology spans',()=>{
-  const source='신라 값어';
-  const strict=graphemeEngine.convert(source,STRICT);
+test('new Super-soft profile maps underlying Hangul graphemes to IPA without contextual rule inference',()=>{
+  const source='값이 신라 국립국어원';
   const result=graphemeEngine.convert(source,{morphologyMode:'super-soft'});
-  assert.equal(strict.status,'unresolved','strict remains fail-closed for the ambiguous 값어 boundary');
-  assert.equal(result.status,'super-soft-orthographic-fallback');
-  assert.equal(result.ipa_profile,'browser-super-soft-span-fallback-ipa-v2');
-  assert.equal(result.ipa_profile_version,2);
-  assert.equal(result.phonetic_result_type,'mixed-surface-ipa-and-orthographic-fallback');
-  assert.equal(result.pronunciation_status,'heuristic');
+  assert.equal(result.status,'super-soft-grapheme-fallback');
   assert.equal(result.coverage.complete,true,JSON.stringify(result.coverage));
   assert.equal(result.coverage.input_coverage,1);
-  assert.equal(result.ukrainian,'');
   assert.ok(result.candidate_ukrainian);
-
-  const resolved=result.trace.filter(item=>['신','라'].includes(item.source));
-  assert.equal(resolved.length,2);
-  assert.ok(resolved.every(item=>item.status!=='super-soft-orthographic-fallback'));
-  assert.ok(resolved.some(item=>(item.rules||[]).includes('liquid-assimilation')),
-    'known liquidization in 신라 must survive Super-soft');
-
-  const fallback=result.trace.filter(item=>['값','어'].includes(item.source));
-  assert.equal(fallback.length,2);
-  assert.ok(fallback.every(item=>item.status==='super-soft-orthographic-fallback'));
-  assert.ok(fallback.every(item=>item.phoneticResultType==='orthographic-phonemic-fallback'));
-  assert.ok(fallback.every(item=>item.confidence==='low'));
-  assert.ok(fallback.every(item=>item.rules.includes('super-soft-grapheme-ipa-fallback')));
-  assert.ok(fallback.every(item=>item.uncertainty?.kind==='grapheme-derived-pronunciation'));
-  assert.ok(fallback.every(item=>item.ipa&&item.targetMappings?.length));
-  assert.equal(result.coverage.low_confidence_units,2);
-  assert.equal(result.coverage.low_confidence_share,0.5);
-});
-
-test('Super-soft leaves already-resolved strict forms unchanged',()=>{
-  for(const source of ['신라','굳이','같이']){
-    const strict=graphemeEngine.convert(source,STRICT);
-    const superSoft=graphemeEngine.convert(source,{morphologyMode:'super-soft'});
-    assert.equal(superSoft.ipa,strict.ipa,source+': Super-soft must retain the strict IPA path');
-    assert.equal(superSoft.surfaceHangul,strict.surfaceHangul,source+': source-backed surface changes must be preserved');
-    assert.equal(superSoft.ukrainian,strict.ukrainian,source+': no fallback is needed for a resolved token');
-    assert.equal(superSoft.candidate_ukrainian,strict.candidate_ukrainian,source+': do not create a fallback candidate unnecessarily');
-  }
+  assert.equal(result.ukrainian,'');
+  const syllables=result.trace.filter(item=>/^[가-힣]$/u.test(item.source));
+  assert.ok(syllables.length>0);
+  assert.ok(syllables.every(item=>item.phoneticResultType==='orthographic-phonemic-fallback'));
+  assert.ok(syllables.every(item=>item.confidence==='low'));
+  assert.ok(syllables.every(item=>(item.rules||[]).includes('super-soft-grapheme-ipa-fallback')));
+  assert.ok(syllables.every(item=>item.uncertainty?.strategy==='underlying-jamo-to-ipa'));
+  assert.ok(syllables.every(item=>item.ipa&&item.targetMappings?.length));
+  assert.ok(!syllables.some(item=>(item.rules||[]).some(rule=>/assimilation|palatalization|tensification|liaison/u.test(rule))));
+  assert.ok(!syllables.some(item=>(item.rules||[]).some(rule=>/vowel-ui-to-i|vowel-ui-default-ɰi|vowel-yeo-monophthongization|lexical-vowel-length|contextual-voicing|tensification|liquid-assimilation/u.test(rule))));
 });
 
 test('new Super-soft covers all modern Hangul blocks through the IPA adapter',()=>{
