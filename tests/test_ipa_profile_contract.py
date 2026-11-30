@@ -158,7 +158,7 @@ def test_extended_phonemic_layer_keeps_source_attested_vowel_length():
         and variant.get("selected") is False
         and variant.get("evidence_status") == "dictionary-attested-lexical-pronunciation-variant-only"
         for variant in narrow_variants
-    )
+    ), {"lexicon": __import__("korean_ukrainian.pipeline", fromlist=["LEXICAL_PRONUNCIATIONS"]).LEXICAL_PRONUNCIATIONS.get("유사성"), "narrow_variants": [(v.get("ipa"), v.get("evidence_status")) for v in narrow_variants]}
 
 
 def test_extended_result_layers_include_typed_segments():
