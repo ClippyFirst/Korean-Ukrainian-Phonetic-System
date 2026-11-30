@@ -1578,3 +1578,13 @@ Unresolved:
 - Historical claimed “Phonemic IPA Exact” values remain unverified; do not reuse them without their original metric definition, split, denominator and artifact.
 - Full runtime trace/provenance parity and frozen holdout review remain acceptance gates.
 - Read `docs/SURFACE-PHONEMIC-IPA-BENCHMARK-REPORT.md` before reporting any score. Current state is a research prototype, not release-ready.
+
+
+### 2026-11-30 — Surface Phonemic IPA continuation update
+
+- Dedicated work is tracked in `docs/SURFACE-PHONEMIC-IPA-EXECUTION-LOG.md` and the approved design/plan under `docs/superpowers/`.
+- Feature branch `feat/surface-phonemic-transducer-design-2026-11-30`; draft PR #522 remains open against unchanged `main` at `1f5784c5c026df94ebc6e8e116b9aff18b4bf149`. No merge performed.
+- Implemented typed underlying IR, morphology hypothesis adapter, ordered NIKL rule transducer, separate underlying/surface public Python API, Browser adapter, shared parity fixtures, one-result train/dev scorer, error mining, contrast controls, rule ablation, and frozen-holdout hash gate. These are software implementation outcomes; they do not establish a corpus-level Phonemic Exact score.
+- Exact-head CI at `3067c700` found morphology invalid-status precedence and two benchmark test/guard issues; fixes are on the branch at `c0bf7ffa`. Follow-up CI was queued/in progress; see execution log for run IDs and final evidence.
+- A source audit found NIKL Daily Conversation 2022 pronunciation tiers as the best candidate gold source, but data access/licensing remains unresolved. Seoul Corpus is phonetic-labelled CC BY-NC 2.0; KsponSpeech's surfaced mirror declares CC BY-NC-ND 4.0; CJKI KPD is commercial. No source was copied or redistributed.
+- Readiness remains a research prototype. The corpus Exact metric is blocked until a word-level, layer-matched, licensed/adjudicated gold split and frozen holdout are available.
