@@ -38,8 +38,8 @@ test('phonemic and narrow layers are independently surfaced, not conflated with 
   assert.equal(narrow.records[0].predicted, 'ɕʰi');
   assert.equal(phonemic.scored_tokens, 1);
   assert.equal(narrow.scored_tokens, 1);
-  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v28');
-  assert.equal(narrow.ipa_profile_version, 28);
+  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v29');
+  assert.equal(narrow.ipa_profile_version, 29);
   assert.equal(narrow.ipa_profile_level, 'narrow');
 });
 
