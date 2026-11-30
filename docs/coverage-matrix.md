@@ -1277,3 +1277,11 @@ The corpus is human-labelled (40 Seoul speakers; nine trained labelers), but the
 - Phonemic-IPA diagnostic on the same archive: Strict Exact 14.1166% scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft Exact 15.3788% / 12.8402%, CER 40.4053%. Old all-grapheme Super-soft Exact 7.9488% scored-only / 0.3005% coverage-adjusted, CER 37.7675% scored-only / 98.0222% with abstentions.
 - These are measured v1 diagnostics at the recorded commit, not current-head results or gold acceptance. The active mode remains global grapheme-only Super-soft v1; rerun at the final head to verify no regression. No v2 span-fallback profile is shipped.
 - Artifact: run 46463496351, artifact 15399287976; the workflow artifact was inspected. The raw word/IPA pair data remained ephemeral in CI and was not committed.
+
+
+### Super-soft exhaustive trace and benchmark gates (2026-11-30)
+
+- Expanded the 11,172-syllable Super-soft test: every syllable must have typed low-confidence grapheme-fallback IPA, no contextual assimilation/palatalization/liaison/fortition/tensification rule, no unmapped IPA, and exact mapping-ID parity between the per-syllable trace and the IPA-only Ukrainian target renderer. The display candidate must bracket all 11,172 syllables.
+- Both Seoul benchmark scripts now enforce the approved profile contract: Super-soft profile ID browser-super-soft-grapheme-ipa-v1/version 1, 100% candidate output availability, typed grapheme fallback present, and no Soft morphology heuristics counted as Super-soft.
+- Test commit: 312363bc1755b041c5e243fdccaef93275b061c7. Benchmark gate commits: cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55.
+- Current branch head: 6d62dd1c7761af563ba245988eddde33ccb5dd55. Full Tests run 46466154005 and Verify run 46466154422 are queued; Seoul benchmark run 46466323841 is queued. No pass or current-head metric is claimed.
