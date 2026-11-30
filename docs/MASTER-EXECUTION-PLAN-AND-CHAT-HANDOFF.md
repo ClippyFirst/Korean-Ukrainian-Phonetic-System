@@ -1655,3 +1655,46 @@ Unresolved:
 - Latest runtime/test head before this documentation update: f38c596e930134413f7dc52f17021e3d70b15370. Verify run 46456448114 and full Tests run 46456463992 were queued at last inspection; no pass is claimed. Official NIKL metadata-only inventory is skipped by workflow policy. Local GitHub clone failed because DNS resolution was unavailable.
 - Task status: R007/R008 exact-form and lexical-length work remains PARTIAL pending exact-head CI. Surface-phonemic gold corpus and frozen holdout remain BLOCKED; no accuracy score or benchmark uplift is claimed.
 - No main-branch changes, merge, release, or deployment. PR #522 remains draft/open.
+
+
+## Final checkpoint for this continuation — 2026-11-30
+
+### Final repository state before this handoff update
+- Runtime/test code head: f38c596e930134413f7dc52f17021e3d70b15370.
+- Documentation/matrix/audit head: 2d458e7911fe5c6ff29abb8c19b7e5741fc15f78.
+- Default main remains 1f5784c5c026df94ebc6e8e116b9aff18b4bf149.
+- PR #522 remains Draft/Open/Unmerged, base main. GitHub REST currently reports mergeable=true / mergeable_state=unstable (required checks pending); no merge was attempted.
+
+### Completed implementation batches
+- Exact source-backed R007 licenses for the six official NIKL §17 examples, with exact pair scoping; exact R008 듣>다 for 곧이듣다; Python/browser parity inventories.
+- Exact-word lexical length for 미닫이 from NIKL Q&A 313717 [미ː다지], registered as S028 and preserved in underlying and surface phonemic segments plus browser output.
+- Regression tests and shared fixtures for all six forms, the R007+R008 interaction, word-boundary negative control, unlicensed R007 control, and long-vowel provenance.
+- Existing liaison component-level provenance and Python/browser parity work preserved.
+- Execution log, coverage matrix, final audit, and this handoff updated in place.
+
+### Actual verification evidence and failures
+- Test-first RED for the first four missing R007 forms was observed on 3a3120ab1494f6caf5f4ebc63bbef09aa831ea49; they were unresolved before the licenses were implemented.
+- Intermediate Python CI at 2401cee8ad9803b38ea2998aee6a36aca8926a33 failed on stale tests (old expectation that 굳이 remained unresolved, invalid synthetic IPA dʑ, and two incorrect expected strings). Those tests were corrected on later commits.
+- Browser CI at an earlier intermediate head also exposed a stale typed-length assertion; the browser adapter had since been corrected to keep length in the feature layer and append ː only during rendering.
+- Current code head f38c596e930134413f7dc52f17021e3d70b15370: Verify 46456448114 and full Tests 46456463992 were queued at last check. Current documentation head 2d458e7911fe5c6ff29abb8c19b7e5741fc15f78: Verify 46456912099 has Python and Browser jobs queued; NIKL metadata-only inventory skipped. No current-head pass is claimed.
+- Full test matrix runs are queued due GitHub Actions runner backlog. A local git clone was attempted but failed because github.com DNS could not be resolved; no local tests are claimed.
+
+### PR and branch reconciliation
+- #521 remains stacked on #520 and concerns Extended IPA optional candidate provenance; untouched.
+- #520 remains stacked on #518 and changes Narrow lexical-length data/runtime, including shared ipa.py and sources.csv. It overlaps those shared files but is unmerged; untouched. If #520 merges later, reconcile its shared lexical-length inventory with the independently evidenced 미닫이 surface-phonemic entry; do not overwrite either blindly.
+- #518 remains a broad open draft based on main and was not copied or merged into this separate surface-phonemic PR.
+- Recent merged #504/#502/#500/#499/#498/#497 were reviewed at title/scope level; they are UI/output-contract/documentation work and did not require porting into this phonological change.
+- No user branches, other PRs, or main were modified.
+
+### Final task ledger
+- R007/R008 exact-form implementation and lexical-length preservation: PARTIAL pending exact-head CI.
+- Python/browser parity for the new six-form set: PARTIAL pending exact-head Verify and full Tests.
+- NIKL metadata-only inventory: BLOCKED/SKIPPED by workflow policy, not a pass.
+- Layer-matched, legally admissible surface-phonemic gold corpus + frozen holdout: BLOCKED; no corpus-level Exact/PER/CER uplift is claimed.
+- Release readiness: research prototype, not release-ready or independently research-certified.
+
+### Commands / checks performed
+- GitHub repository/branch/PR inspection; fetched diffs for open #518/#520/#521; compared default and feature branch SHAs.
+- Fetched Python, browser, fixture, source registry, coverage matrix, execution log, final audit and handoff files.
+- Used CI runs 46454387476, 46454697225, 46455438445, 46455449451, 46455964795, 46456175443, 46456182797, 46456296569, 46456448114, 46456463992, 46456912099 to inspect actual job states/logs. Failures and skips above are retained; queued runs are not counted as passes.
+- Local clone attempt: git clone failed with “Could not resolve host: github.com”; no local pytest/npm command was run.
