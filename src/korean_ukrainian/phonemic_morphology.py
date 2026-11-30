@@ -187,16 +187,6 @@ def analyze_phonemic_morphemes(
         normalized_results.append(normalized)
         hypotheses.append(hypothesis)
 
-    if len(hypotheses) == 1:
-        return MorphologyAnalysis(
-            text=text,
-            hypotheses=tuple(hypotheses),
-            morpheme_spans=(),
-            candidate_licenses=(),
-            approved_licenses=(),
-            status="single_analyzer_unconfirmed",
-        )
-
     if any(hypothesis.status == "rejected_invalid_alignment" for hypothesis in hypotheses):
         return MorphologyAnalysis(
             text=text,
@@ -205,6 +195,16 @@ def analyze_phonemic_morphemes(
             candidate_licenses=(),
             approved_licenses=(),
             status="invalid_analyzer_alignment",
+        )
+
+    if len(hypotheses) == 1:
+        return MorphologyAnalysis(
+            text=text,
+            hypotheses=tuple(hypotheses),
+            morpheme_spans=(),
+            candidate_licenses=(),
+            approved_licenses=(),
+            status="single_analyzer_unconfirmed",
         )
 
     analyzer_names = [hypothesis.analyzer for hypothesis in hypotheses]
