@@ -202,7 +202,11 @@ test('Narrow Exact includes rule-derived broad ㅢ variants instead of leaving t
    variant.ipa.endsWith(suffix) &&
    variant.evidence_status==='standard-pronunciation-rule-4/5-variant-only'
   );
-  assert.ok(candidate,word);
+  assert.ok(candidate,word+': '+JSON.stringify({
+   primary:extended.layers.narrow.ipa,
+   trace:extended.trace.filter(item=>item.layer==='broad').map(item=>({source:item.source,surface:item.surface,ipa:item.ipa,span:item.source_span})),
+   uiVariants:extended.layers.narrow.variants.filter(variant=>variant.ipa.includes('ɰi')||variant.ipa.includes('mi')).slice(0,12).map(variant=>({ipa:variant.ipa,status:variant.evidence_status,environment:variant.environment}))
+  }));
   assert.ok(extended.layers.narrow.output_set.includes(candidate.ipa),word);
   assert.equal(candidate.selected,false,word);
   assert.ok(candidate.evidence_refs.some(ref=>ref.includes('korean.go.kr')),word);
