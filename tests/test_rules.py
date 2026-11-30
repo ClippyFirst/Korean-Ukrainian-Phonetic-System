@@ -12,13 +12,13 @@ def test_liquidization():
     items,_=apply_ordered_rules(parse_syllables("신라"),["R006"]); assert items[0].coda=="ㄹ" and items[1].onset=="ㄹ"
 
 def test_palatalization_requires_nikl_formal_morpheme_license_and_ㅣ():
-    items,traces=apply_ordered_rules(parse_syllables("굳이"),["R007"])
+    items,traces=apply_ordered_rules(parse_syllables("갇이"),["R007"])
     assert items[0].coda=="ㄷ" and items[1].onset=="ㅇ"
     assert traces[0].status=="conditional-disabled"
 
     items,traces=apply_ordered_rules(
-        parse_syllables("굳이"),["R007"],
-        rule_licenses={"R007:formal_morpheme_i:굳이:굳>이"},
+        parse_syllables("갇이"),["R007"],
+        rule_licenses={"R007:formal_morpheme_i:갇이:갇>이"},
     )
     assert items[0].coda=="" and items[1].onset=="ㅈ"
     assert traces[0].changed
