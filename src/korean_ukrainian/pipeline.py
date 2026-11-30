@@ -927,3 +927,84 @@ def transliterate_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_leve
         "analysis_status":"research-prototype",
         "morphology_mode":morphology_mode,
     }
+
+
+def phonemicize_korean(text, *, morphology_mode="strict"):
+    """Return the separately versioned underlying and surface phonemic layers.
+
+    This API is independent of the existing broad/narrow IPA and Ukrainian
+    target pipeline. Only the strict, evidence-gated policy is supported.
+    """
+    if morphology_mode != "strict":
+        raise ValueError("surface phonemic API currently supports morphology_mode='strict'")
+    _validate_korean_input(text)
+    from .surface_phonemic import render_surface_phonemic_ipa, surface_phonemicize
+
+    analysis = surface_phonemicize(text)
+    def segment_record(segment):
+        return {
+            "segment_id": segment.segment_id,
+            "symbol": segment.symbol,
+            "phoneme_id": segment.phoneme_id,
+            "features": dict(segment.features),
+            "source_jamo": segment.source_jamo,
+            "source_span": list(segment.source_span),
+            "syllable_index": segment.syllable_index,
+            "role": segment.role,
+            "provenance": segment.provenance,
+            "alternatives": list(segment.alternatives),
+        }
+
+    def render_layer(segments):
+        if any(segment.symbol is None for segment in segments):
+            return None
+        grouped = {}
+        for segment in segments:
+            grouped.setdefault(segment.syllable_index, []).append(segment.symbol)
+        output = []
+        previous = None
+        boundaries = set(analysis.word_boundaries)
+        for index in sorted(grouped):
+            if previous is not None:
+                output.append(" " if index in boundaries else ".")
+            output.append("".join(grouped[index]))
+            previous = index
+        return "".join(output)
+
+    morphology = []
+    for hypothesis in getattr(analysis, "hypotheses", ()):
+        morphology.append({
+            "analyzer": hypothesis.analyzer,
+            "status": hypothesis.status,
+            "morphemes": [
+                {
+                    "start": span.start, "end": span.end,
+                    "morpheme_type": span.morpheme_type,
+                    "source": span.source, "confidence": span.confidence,
+                    "status": span.status, "form": span.form, "tag": span.tag,
+                    "lemma": span.lemma, "surface": span.surface,
+                    "analyzer": span.analyzer,
+                }
+                for span in hypothesis.morphemes
+            ],
+        })
+    return {
+        "input": text,
+        "profile_id": analysis.profile_id,
+        "status": analysis.status,
+        "underlying_phonemic": render_layer(analysis.underlying_segments),
+        "surface_phonemic": (
+            render_surface_phonemic_ipa(analysis)
+            if analysis.status == "resolved" else None
+        ),
+        "underlying_segments": [segment_record(x) for x in analysis.underlying_segments],
+        "surface_segments": [segment_record(x) for x in analysis.surface_segments],
+        "morphology": morphology,
+        "rules": [dict(trace) for trace in analysis.rule_trace],
+        "unresolved_reasons": [dict(reason) for reason in analysis.unresolved_reasons],
+        "word_boundaries": list(analysis.word_boundaries),
+        "alternatives": [
+            [segment_record(segment) for segment in hypothesis]
+            for hypothesis in analysis.hypotheses
+        ],
+    }
