@@ -303,6 +303,7 @@ _NIKL_R007_FORMAL_I_LICENSES = {
     # Standard Pronunciation Rule 17 explicitly lists these exact examples.
     # Each license is scoped to the attested eojeol and source morpheme pair.
     "굳이": "굳>이",
+    "미닫이": "닫>이",
     "밭이": "밭>이",
     "땀받이": "받>이",
     "벼훑이": "훑>이",
