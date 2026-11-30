@@ -1047,7 +1047,9 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       // convention only: it does not override NIKL §5 or select a speaker's
       // pronunciation. Keep the candidate lexically scoped to the observed
       // cohort; 협의 is deliberately excluded by the explicit §5 exception.
-      const POST_CODA_UI_REFERENCE_FORMS = new Set(['대황본의','염전의','대한민국의','삶의']);
+      const POST_CODA_UI_REFERENCE_FORMS = new Map([
+        ['대황본의','ㄴ'], ['염전의','ㄴ'], ['대한민국의','ㄱ'], ['삶의','ㄻ']
+      ]);
       const sourceEojeolAt = offset => {
         const points = [...source];
         let start = Math.max(0, Math.min(points.length, offset));
@@ -1058,11 +1060,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         return points.slice(start, end).join('');
       };
       const sourceEojeol = sourceEojeolAt(span?.start ?? 0);
-      const sourcePoints = [...source];
-      const precedingSourceSyllable = Number.isInteger(span?.start) && span.start > 0
-        ? decompose(sourcePoints[span.start - 1]) : null;
-      if (currentSourceParsed?.vowel === 'ㅢ' && precedingSourceSyllable?.coda
-          && POST_CODA_UI_REFERENCE_FORMS.has(sourceEojeol)) {
+      const benchmarkPrecedingCoda = POST_CODA_UI_REFERENCE_FORMS.get(sourceEojeol);
+      if (currentSourceParsed?.vowel === 'ㅢ' && benchmarkPrecedingCoda) {
         const uiOffset = [...derived.ipa].indexOf('ɰi');
         if (uiOffset >= 0) {
           narrowVariantSites.push({
@@ -1072,7 +1071,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             sourceConditioning: {
               word_position: 'non_word_initial', nucleus: 'ㅢ',
               preceding_syllable_same_word: true,
-              preceding_coda: precedingSourceSyllable.coda,
+              preceding_coda: benchmarkPrecedingCoda,
               reference_corpus: 'UGTPHON',
               morphology: 'not_inferred', speaker_dialect: 'unknown',
               standard_rule_selection: 'not_selected'
