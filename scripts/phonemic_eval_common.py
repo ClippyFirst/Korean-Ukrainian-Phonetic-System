@@ -1,0 +1,237 @@
+"""Layer-matched, one-result surface-phonemic diagnostics.
+
+Only train/dev rows may be used for discovery. This module refuses holdout/test
+rows and does not synthesize references or normalize phonemic contrasts away.
+"""
+from __future__ import annotations
+
+import unicodedata
+from collections import defaultdict
+from typing import Any, Iterable, Sequence
+
+from korean_ukrainian.surface_phonemic import (
+    render_surface_phonemic_ipa,
+    surface_phonemicize,
+)
+
+PROFILE_ID = "korean-surface-phonemic-ipa-v1"
+DEFAULT_RULE_IDS = (
+    "R009", "R003", "R002", "R004", "R006", "R005", "R007",
+    "R010", "R011", "R012", "R013", "R014", "R015", "R016", "R008", "R001",
+)
+PHONEME_INVENTORY = (
+    "tɕ͈", "tɕʰ", "tɕ", "k͈", "kʰ", "k", "t͈", "tʰ", "t",
+    "p͈", "pʰ", "p", "s͈", "s", "ŋ", "ɾ", "n", "m", "h",
+    "ɰi", "ɯi", "ja", "jɛ", "jʌ", "je", "wa", "wɛ", "wʌ", "jo",
+    "a", "ɛ", "ʌ", "e", "o", "u", "ɯ", "i", "ø", "we", "y",
+)
+_SORTED_PHONEMES = tuple(sorted(PHONEME_INVENTORY, key=lambda value: (-len(value), value)))
+
+
+def normalize_exact(value: str) -> str:
+    return unicodedata.normalize("NFC", value.strip())
+
+
+def phoneme_tokens(value: str) -> list[str]:
+    """Tokenize only symbols in the versioned Korean phonemic inventory."""
+    text = normalize_exact(value).replace(".", "").replace(" ", "")
+    tokens: list[str] = []
+    offset = 0
+    while offset < len(text):
+        matched = next((item for item in _SORTED_PHONEMES if text.startswith(item, offset)), None)
+        if matched is None:
+            raise ValueError(f"IPA symbol outside phonemic inventory at offset {offset}: {text[offset:]!r}")
+        offset += len(matched)
+        if offset < len(text) and text[offset] == "ː":
+            matched += "ː"
+            offset += 1
+        tokens.append(matched)
+    return tokens
+
+
+def edit_distance(left: Sequence[Any], right: Sequence[Any]) -> int:
+    previous = list(range(len(right) + 1))
+    for i, left_item in enumerate(left, 1):
+        current = [i]
+        for j, right_item in enumerate(right, 1):
+            current.append(min(
+                current[-1] + 1,
+                previous[j] + 1,
+                previous[j - 1] + (left_item != right_item),
+            ))
+        previous = current
+    return previous[-1]
+
+
+def _alignment_edits(reference: Sequence[str], prediction: Sequence[str]) -> list[dict[str, Any]]:
+    rows, cols = len(reference), len(prediction)
+    dp = [[0] * (cols + 1) for _ in range(rows + 1)]
+    for i in range(rows + 1):
+        dp[i][0] = i
+    for j in range(cols + 1):
+        dp[0][j] = j
+    for i in range(1, rows + 1):
+        for j in range(1, cols + 1):
+            dp[i][j] = min(
+                dp[i - 1][j] + 1,
+                dp[i][j - 1] + 1,
+                dp[i - 1][j - 1] + (reference[i - 1] != prediction[j - 1]),
+            )
+    edits = []
+    i, j = rows, cols
+    while i or j:
+        if i and j and dp[i][j] == dp[i - 1][j - 1] + (reference[i - 1] != prediction[j - 1]):
+            if reference[i - 1] != prediction[j - 1]:
+                edits.append({"operation": "substitution", "reference": reference[i - 1], "prediction": prediction[j - 1], "position": i - 1})
+            i -= 1
+            j -= 1
+        elif i and dp[i][j] == dp[i - 1][j] + 1:
+            edits.append({"operation": "deletion", "reference": reference[i - 1], "prediction": None, "position": i - 1})
+            i -= 1
+        else:
+            edits.append({"operation": "insertion", "reference": None, "prediction": prediction[j - 1], "position": max(i - 1, 0)})
+            j -= 1
+    return list(reversed(edits))
+
+
+def evaluate_surface_phonemic_rows(
+    rows: Iterable[dict[str, Any]],
+    *,
+    active_rule_ids: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    seen: set[str] = set()
+    output_rows: list[dict[str, Any]] = []
+    eligible = scored = unresolved = exact = total_per_edits = total_reference_phonemes = total_cer_edits = total_reference_chars = 0
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise ValueError(f"row {index} must be an object")
+        row_id = row.get("id")
+        if not isinstance(row_id, str) or not row_id.strip() or row_id in seen:
+            raise ValueError(f"row {index} requires a unique non-empty id")
+        seen.add(row_id)
+        split = row.get("split")
+        if split not in {"train", "dev"}:
+            raise ValueError("rule discovery/evaluation accepts train/dev only; holdout/test is frozen")
+        if row.get("reference_profile_id") != PROFILE_ID:
+            raise ValueError(f"row {row_id} reference profile mismatch")
+        text, reference = row.get("input"), row.get("reference")
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError(f"row {row_id} has no input")
+        if not isinstance(reference, str) or not reference.strip():
+            raise ValueError(f"row {row_id} has no reference")
+        eligible += 1
+        analysis = surface_phonemicize(text, rule_ids=active_rule_ids)
+        prediction = (
+            render_surface_phonemic_ipa(analysis)
+            if analysis.status == "resolved" else None
+        )
+        item = {
+            "id": row_id,
+            "input": text,
+            "reference": normalize_exact(reference),
+            "status": analysis.status,
+            "prediction": prediction,
+            "applied_rules": sorted({
+                str(trace.get("rule_id"))
+                for trace in analysis.rule_trace if trace.get("changed")
+            }),
+            "unresolved_reasons": list(analysis.unresolved_reasons),
+            "exact": None,
+            "phoneme_error_rate": None,
+            "character_error_rate": None,
+            "phoneme_edits": [],
+        }
+        if prediction is None:
+            unresolved += 1
+            output_rows.append(item)
+            continue
+        scored += 1
+        predicted = normalize_exact(prediction)
+        expected = normalize_exact(reference)
+        item["exact"] = predicted == expected
+        exact += int(item["exact"])
+        expected_tokens = phoneme_tokens(expected)
+        predicted_tokens = phoneme_tokens(predicted)
+        per_edits = edit_distance(expected_tokens, predicted_tokens)
+        cer_edits = edit_distance(list(expected), list(predicted))
+        item["phoneme_error_rate"] = per_edits / len(expected_tokens) if expected_tokens else (0.0 if not predicted_tokens else 1.0)
+        item["character_error_rate"] = cer_edits / len(expected) if expected else (0.0 if not predicted else 1.0)
+        item["phoneme_edits"] = _alignment_edits(expected_tokens, predicted_tokens)
+        total_per_edits += per_edits
+        total_reference_phonemes += len(expected_tokens)
+        total_cer_edits += cer_edits
+        total_reference_chars += len(expected)
+        output_rows.append(item)
+    return {
+        "metric": "surface_phonemic_exact",
+        "profile_id": PROFILE_ID,
+        "normalization_profile_id": "unicode-nfc-exact-v1",
+        "split_scope": "train/dev",
+        "eligible_count": eligible,
+        "scored_count": scored,
+        "denominator": scored,
+        "exact_matches": exact,
+        "surface_phonemic_exact": exact / scored if scored else None,
+        "phoneme_error_rate": total_per_edits / total_reference_phonemes if total_reference_phonemes else None,
+        "character_error_rate": total_cer_edits / total_reference_chars if total_reference_chars else None,
+        "unresolved_count": unresolved,
+        "unresolved_rate": unresolved / eligible if eligible else None,
+        "prediction_cardinality": "one",
+        "rows": output_rows,
+    }
+
+
+def mine_error_clusters(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    errors = [row for row in rows if row.get("status") == "resolved" and row.get("exact") is False]
+    controls = [row for row in rows if row.get("status") == "resolved" and row.get("exact") is True]
+    clusters: dict[tuple[str, str, str, tuple[str, ...]], list[dict[str, Any]]] = defaultdict(list)
+    for row in errors:
+        for edit in row.get("phoneme_edits", []):
+            key = (
+                edit["operation"],
+                edit.get("reference") or "∅",
+                edit.get("prediction") or "∅",
+                tuple(row.get("applied_rules", [])),
+            )
+            clusters[key].append({
+                "id": row["id"],
+                "input": row["input"],
+                "position": edit["position"],
+            })
+    rendered = []
+    contrast_pairs = []
+    for (operation, reference, prediction, rules), cases in sorted(clusters.items()):
+        controls_for_cluster = [
+            control for control in controls
+            if set(rules).intersection(control.get("applied_rules", []))
+        ]
+        if not controls_for_cluster:
+            controls_for_cluster = controls
+        for case in cases:
+            if controls_for_cluster:
+                control = min(
+                    controls_for_cluster,
+                    key=lambda item: (
+                        abs(len(item["input"]) - len(case["input"])),
+                        item["id"],
+                    ),
+                )
+                contrast_pairs.append({
+                    "error_id": case["id"],
+                    "control_id": control["id"],
+                    "shared_rule_ids": sorted(set(rules).intersection(control.get("applied_rules", []))),
+                })
+        rendered.append({
+            "operation": operation,
+            "reference_phoneme": reference,
+            "predicted_phoneme": prediction,
+            "applied_rule_ids": list(rules),
+            "count": len(cases),
+            "cases": cases,
+        })
+    return {
+        "error_count": len(errors),
+        "correct_control_count": len(controls),
+        "clusters": rendered,
+        "contrast_pairs": contrast_pairs,
+    }
