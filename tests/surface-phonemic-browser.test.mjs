@@ -17,6 +17,10 @@ test('browser surface phonemic adapter matches Python golden cases', () => {
     ['값이', 'kap.s͈i'],
     ['국밥', 'kuk.p͈ap'],
     ['놓아', 'no.a'],
+    ['굳이', 'ku.tɕi'],
+    ['밭이', 'pa.tɕʰi'],
+    ['땀받이', 't͈am.ba.tɕi'],
+    ['벼훑이', 'pjʌɾ.tɕʰi'],
   ];
   for (const [input, expected] of cases) {
     const result = phonemicizeBrowser(input);
@@ -33,11 +37,11 @@ test('browser adapter retains separate underlying and surface layers', () => {
   assert.notDeepEqual(result.underlying_segments, result.surface_segments);
 });
 
-test('browser adapter abstains on unlicensed palatalization and ambiguous vowels', () => {
-  const unlicensed = phonemicizeBrowser('굳이');
-  assert.equal(unlicensed.status, 'unresolved');
-  assert.equal(unlicensed.surface_phonemic, null);
-  assert.ok(unlicensed.unresolved_reasons.length > 0);
+test('browser adapter keeps palatalization within the eojeol boundary and abstains on ambiguous vowels', () => {
+  const boundary = phonemicizeBrowser('굳 이');
+  assert.equal(boundary.status, 'resolved');
+  assert.equal(boundary.surface_phonemic, 'kut i');
+  assert.ok(!boundary.rules.some(rule => rule.rule_id === 'R007' && rule.changed));
 
   const ambiguous = phonemicizeBrowser('외');
   assert.equal(ambiguous.status, 'ambiguous');
