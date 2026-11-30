@@ -211,6 +211,7 @@ def render_syllable_sequence(items:list[Syllable],rendered:list[str])->str:
     return ipa
 
 _NIKL_GENITIVE_UI_PARTICLE_FORMS={"그놈의","자신의"}
+_NIKL_EXACT_UI_VARIANT_FORMS={"삶의"}
 # Exact NIKL readings remain separate from benchmark-correlated IPA candidates.
 _NIKL_STANDARD_PRONUNCIATION_URL="https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002"
 _NIKL_GENITIVE_UI_QNA_URLS={
@@ -1143,6 +1144,10 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             primary="ɰi"
             if genitive_particle:
                 alternate,section="e","§5"
+            elif word_form in _NIKL_EXACT_UI_VARIANT_FORMS:
+                # NIKL directly adjudicates 삶의 as [살믜]/[살메]; do not
+                # add a generic UGTPHON [i] notation candidate on top.
+                continue
             elif previous_has_coda:
                 alternate,section="i","UGTPHON reference IPA convention"
             else:
