@@ -116,7 +116,7 @@ def _evaluate_surface_phonemic_rows(
         seen.add(row_id)
         split = row.get("split")
         if split not in allowed_splits:
-            raise ValueError(f"this evaluation mode accepts only {sorted(allowed_splits)} rows")
+            raise ValueError("rule discovery accepts train/dev only; frozen test/holdout rows require the separate frozen scorer")
         if row.get("reference_profile_id") != PROFILE_ID:
             raise ValueError(f"row {row_id} reference profile mismatch")
         if row.get("reference_level") != "phonemic":
