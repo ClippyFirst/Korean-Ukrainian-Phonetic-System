@@ -108,3 +108,12 @@ At the start of every future chat/session:
 
 
 - Browser review correction: do not assign a source-component identity to a merely neutralized complex coda. Only the residual component of a liaison split has an unambiguous first-component mapping; an unresyllabified coda may have undergone neutralization and must not be mislabeled as the first written component. Tightened the JS condition accordingly. Fix commit: `9ebeed0e0ac720e6e6a0b7a5956ba0e30bf8feee`.
+
+
+### Exact-head CI diagnosis and browser provenance fix — 2026-11-30
+
+- Exact-head run `46445732636` (`tests`) and run `46445732616` (`Verify`) completed with failure. Python 3.11/3.12/3.13, wheel installation and teacher-corpus audit passed; Python regression/data integrity passed. Browser failed one shared typed-segment fixture test (1,473/1,474 passed): `complex-coda-liaison-provenance` expected the residual ㅂ component label, but browser output omitted it for 값이.
+- Root cause: `syllableSegments()` already guarded residual-component provenance with `nextResyllabified`, but the surface call site relied on its default `false` instead of passing whether the following syllable had undergone liaison. This was a call-site context propagation defect, not a phonological output mismatch.
+- Fix commit: `0f29c8e99644b37968ac3f88aba844d1067f3fc3` passes `Boolean(current[i+1]?.__liaison)` to the current syllable's surface segment serializer. The guard remains strict: no component label is assigned unless the next onset was actually resyllabified.
+- Verification for the fix commit is pending; no pass is claimed until exact-head Browser/Verify and full tests rerun. The failure and repair are retained in the audit trail rather than rewritten as a clean pass.
+- No IPA output, unresolved gate, gold label, or benchmark score changed. The lawful independently adjudicated word-level surface-phonemic gold split remains BLOCKED.
