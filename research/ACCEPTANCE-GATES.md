@@ -25,25 +25,32 @@ Verified run [46274827808](https://github.com/ClippyFirst/Korean-Ukrainian-Phone
 
 Older 90.5625% / 70.6413% set-membership and 72.2058% / 51.3026% single-form figures used a lossy normalizer that erased phonetic diacritics; they are not current Narrow Exact. The new scores are cross-layer agreement diagnostics, not normative accuracy, because these corpora are not independently adjudicated Narrow gold.
 
-## Narrow v29 continuation — 2026-11-30 (draft PR #521)
+## Narrow v29 verified — 2026-11-30
 
-The v29 output-set implementation now carries two distinct source-conditioned optional-length groups in the same Narrow Exact set:
+Exact-head Narrow run [46521133604](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133604), artifact `15427611738`, verified on `d34db5ec4e5afe3f22de15ce5e81055eef972d0f`:
 
-- **39 exact `ɘ(ː)` entries** individually reviewed against Wiktionary optional notation.
-- **11 additional exact `[V(ː)]` entries** pinned to immutable Wiktionary headword revisions and cross-checked against the pinned SIGMORPHON and WikiPron IPA rows; vowel bases are `a̠`, `u`, `o̞` and `i`.
+| Dataset | Scored | Narrow Exact | Narrow CER |
+|---|---:|---:|---:|
+| UGTPHON | 2,702 | 2,648 (**98.0015%**) | **0.3037%** |
+| SIGMORPHON | 998 | 933 (**93.4870%**) | **0.7608%** |
 
-These 50 forms are unselected reference-transcription candidates, not lexical overrides, productive length rules, or a claim of obligatory contemporary Seoul length. Exact source revisions, evidence IDs and limitations are recorded in `research/SIGMORPHON-39-OPTIONAL-LENGTH-PIPELINE-AUDIT-2026-11-29.md` and `research/SOURCE-REGISTER.csv`.
+The score is set-valued cross-layer corpus agreement, not independent acoustic Narrow accuracy. Output-set scope remains `eojeol-local-evidence-group-composition-v2`; cardinality is UGTPHON median 4/p95 36/max 801 and SIGMORPHON median 4/p95 24/max 90. Reference-convention-only matches remain the largest provenance category.
 
-Python and Browser reference-quality candidate generation has been aligned in code: 24 base candidates, six-site cap for optional per-occurrence quality combinations, fixed `a/ʌ/e/ø` marks versus optional `o/ɛ` marks, and provenance composition through optional-length candidates. This reduces the prior unbounded Python cross-product and keeps the output-set contract consistent.
+The 39 exact optional `ɘ(ː)` and 11 additional exact optional `[V(ː)]` headword candidates remain unselected, exact-lexeme-conditioned reference conventions. The paired audit confirms 183/183 SIGMORPHON–WikiPron length-bearing rows and 11/11 optional headword records. It does not establish obligatory contemporary Seoul length or speaker-specific realization. The other 133 rows still need page-level optionality review.
 
-| Acceptance item | Status | Evidence required to close |
+System Verify [46521133350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133350) and paired Narrow Exact/CER [46521133604](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133604) both **PASS** on the exact head. Python regression/data integrity, Browser regression/build and clean wheel installation pass. External UGTPHON, native-vs-g2pk, morphology consensus, research morphology smoke and optional g2pK diagnostics also pass. Multi-engine diagnostic [46521133227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521133227) remains pending; independent speaker-matched Narrow gold remains blocked.
+
+| Acceptance item | Status | Evidence / remaining gate |
 |---|---|---|
-| 39 + 11 exact-word optional-length candidate inventory | PARTIAL | Exact-head Browser/Python regression and source audit pass |
-| Python/Browser reference-quality and provenance parity | PARTIAL | Python regression, Browser tests, and multi-engine parity report |
-| Narrow Exact/CER v29 score | BLOCKED_PENDING_CI | Paired UGTPHON/SIGMORPHON artifact with Exact, CER, engine errors and output-set cardinality |
-| Independent speaker-matched Narrow gold | BLOCKED | Rights-cleared audio and expert IPA with dialect/style/prosodic context |
+| 39 + 11 exact-word optional-length candidate inventory | **DONE_VERIFIED** for registered scope | Exact revisions, source audit and Python/Browser candidate tests pass |
+| Python/Browser reference-quality and provenance parity | **DONE_VERIFIED** | System Verify 46521133350; Python, Browser and wheel jobs pass |
+| Narrow Exact/CER v29 score | **DONE_VERIFIED** | Run 46521133604; artifact inspected for Exact, CER, errors, provenance and cardinality |
+| Remaining 22 lexical-length cases | **BLOCKED / evidence-limited** | No independent exact lexical evidence |
+| Other 133 WikiPron length-bearing rows | **TODO / evidence-limited** | Page/revision-level optionality review required |
+| Independent speaker-matched Narrow gold | **BLOCKED** | Requires rights-cleared matched audio and independent IPA adjudication |
+| Full multi-engine diagnostic | **PENDING** | Run 46521133227 |
 
-The v27 metrics above remain the last verified scores. No v29 score or full-suite pass is claimed until exact-head workflows complete and artifacts are inspected.
+The repository remains a research prototype, not release-ready or research-certified.
 
 ---
 
