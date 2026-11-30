@@ -7,6 +7,7 @@ analyzer consensus as an approved rule license.
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import replace
 from typing import Any, Sequence
 
 from .hangul import decompose_hangul
@@ -32,6 +33,48 @@ from .rules import FINAL_REPRESENTATIVE, apply_ordered_rules
 
 SURFACE_PHONEMIC_PROFILE_ID = "korean-surface-phonemic-ipa-v1"
 SURFACE_SEGMENT_PROVENANCE = "ordered-nikl-rule-transducer-v1"
+
+
+# Exact dictionary-attested lexical quantity. NIKL Basic Dictionary entry
+# 70710 gives 유사성 [유ː사썽]; do not generalize this to other 유- words.
+_NIKL_LEXICAL_PHONEMIC_LENGTH = {
+    "유사성": {
+        "syllable_index": 0,
+        "source_ref": "NIKL-BASIC-DICTIONARY-70710",
+    },
+}
+
+
+def _apply_lexical_phonemic_features(text: str, segments):
+    license = _NIKL_LEXICAL_PHONEMIC_LENGTH.get(text)
+    if license is None:
+        return tuple(segments)
+    output = []
+    applied = False
+    for segment in segments:
+        if (
+            not applied
+            and segment.role == "nucleus"
+            and segment.syllable_index == license["syllable_index"]
+        ):
+            features = dict(segment.features)
+            features.update({
+                "length": "long",
+                "length_source": license["source_ref"],
+            })
+            symbol = segment.symbol + "ː" if segment.symbol else None
+            output.append(replace(
+                segment,
+                symbol=symbol,
+                features=features,
+                provenance="nikl-basic-dictionary-phonemic-length-v1",
+            ))
+            applied = True
+        else:
+            output.append(segment)
+    if not applied:
+        raise ValueError("lexical phonemic length license did not align to a nucleus")
+    return tuple(output)
 
 
 def _source_positions(text: str) -> list[int]:
@@ -215,7 +258,8 @@ def surface_phonemicize(
         morphology_mode="strict",
     )
     trace_dicts = tuple(trace.to_dict() for trace in traces)
-    segments = _surface_segments(items, positions)
+    segments = _apply_lexical_phonemic_features(text, _surface_segments(items, positions))
+    underlying_segments = _apply_lexical_phonemic_features(text, underlying.underlying_segments)
 
     unresolved_reasons = _unresolved_rule_contexts(trace_dicts, items)
     ambiguous_segments = any(segment.symbol is None for segment in segments)
@@ -226,7 +270,7 @@ def surface_phonemicize(
     )
     return PhonemicAnalysis(
         input_text=text,
-        underlying_segments=underlying.underlying_segments,
+        underlying_segments=underlying_segments,
         surface_segments=segments,
         morpheme_spans=tuple(getattr(morphology_result, "morpheme_spans", ())),
         hypotheses=(),
