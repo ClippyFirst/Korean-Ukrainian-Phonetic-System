@@ -101,3 +101,23 @@ def test_missing_morphology_is_explicit_not_a_guessed_segmentation():
     assert result.hypotheses == ()
     assert result.morpheme_spans == ()
     assert result.approved_licenses == ()
+
+def test_duplicate_analyzer_names_are_not_treated_as_independent_consensus():
+    one = _analysis("kiwi", "감고", [("감", "VV", 0, 1), ("고", "EC", 1, 2)])
+    result = analyze_phonemic_morphemes("감고", analyzer_results=[one, one])
+
+    assert result.status == "non_independent"
+    assert result.candidate_licenses == ()
+    assert result.approved_licenses == ()
+
+
+def test_morphology_consensus_does_not_cross_an_orthographic_word_boundary():
+    analyses = [
+        _analysis("kiwi", "감 고", [("감", "VV", 0, 1), ("고", "EC", 2, 3)]),
+        _analysis("mecab-ko", "감 고", [("감", "VV", 0, 1), ("고", "EC", 2, 3)]),
+    ]
+    result = analyze_phonemic_morphemes("감 고", analyzer_results=analyses)
+
+    assert result.status == "consensus_diagnostic_only"
+    assert result.candidate_licenses == ()
+    assert result.approved_licenses == ()
