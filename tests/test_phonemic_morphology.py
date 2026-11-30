@@ -79,7 +79,8 @@ def test_noun_noun_homograph_does_not_create_stem_ending_fortition_license():
 
 
 def test_malformed_or_misaligned_analyzer_spans_are_rejected():
-    malformed = _analysis("kiwi", "감고", [("감", "VV", 0, 2), ("고", "EC", 1, 2)])
+    malformed = _analysis("kiwi", "감고", [("감", "VV", 0, 1), ("고", "EC", 1, 2)])
+    malformed["morphemes"][0]["surface"] = "고"
     with pytest.raises(ValueError, match="surface alignment"):
         analyze_phonemic_morphemes("감고", analyzer_results=[malformed])
 
