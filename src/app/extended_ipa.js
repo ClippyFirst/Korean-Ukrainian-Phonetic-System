@@ -1454,10 +1454,28 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
   }) : variant;
   const narrowVariantsWithLexicalProvenance = narrowVariants.map(attachLexicalProvenance);
   const lexicalNarrowVariantsWithLexicalProvenance = lexicalNarrowVariants.map(attachLexicalProvenance);
+  const broadRuleNarrowVariants = (Array.isArray(engineResult.variants) ? engineResult.variants : [])
+    .filter(variant => variant?.narrow_candidate === true && variant.layer !== 'narrow' && typeof variant.ipa === 'string' && variant.ipa)
+    .map((variant, index) => {
+      const note = String(variant.note || '');
+      return {
+        id: 'narrow-broad-ipa-candidate-' + (index + 1),
+        layer: 'narrow',
+        ipa: variant.ipa,
+        evidence_status: variant.evidence_status || 'source-or-rule-derived-variant-candidate-only',
+        evidence_refs: [...new Set(Array.isArray(variant.evidence_refs) ? variant.evidence_refs : [])],
+        environment: variant.environment || note || 'Broad IPA profile alternative projected into Narrow Exact as an unselected candidate.',
+        uncertainty: variant.uncertainty || 'The broad-profile alternative is retained as a Narrow candidate only; it is not selected as a speaker-specific realization.',
+        source_span: { start: 0, end: [...source].length },
+        component_evidence_statuses: [variant.evidence_status || 'source-or-rule-derived-variant-candidate-only'],
+        selected: false
+      };
+    });
   const referenceQualityVariants = buildReferenceQualityVariants(source, [
     primaryQualityBase,
     ...narrowVariantsWithLexicalProvenance,
     ...lexicalNarrowVariantsWithLexicalProvenance,
+    ...broadRuleNarrowVariants,
     ...(Array.isArray(engineResult.variants) ? engineResult.variants.filter(variant => variant?.layer === 'narrow').map(attachLexicalProvenance) : [])
   ]);
   const declaredVariants = (Array.isArray(engineResult.variants) ? engineResult.variants : []).map((variant, index) => {
@@ -1480,7 +1498,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       uncertainty: variant.uncertainty || 'Speaker-specific realization is not identified by this result.',
       source_span: sourceSpan, selected: variant.selected === true
     };
-  }).concat(narrowVariantsWithLexicalProvenance, lexicalNarrowVariantsWithLexicalProvenance, referenceQualityVariants);
+  }).concat(narrowVariantsWithLexicalProvenance, lexicalNarrowVariantsWithLexicalProvenance, broadRuleNarrowVariants, referenceQualityVariants);
   const narrowLayerVariants = declaredVariants.filter(variant => variant.layer === 'narrow');
   const narrowOutputSet = [...new Set([narrowIpa, ...narrowLayerVariants.map(variant => variant.ipa)]
     .filter(value => typeof value === 'string' && value.length))];
