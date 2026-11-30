@@ -192,6 +192,17 @@ export function firstSyllableInWord(units,index){
 }
 
 const NIKL_GENITIVE_UI_PARTICLE_FORMS=new Set(['그놈의','자신의']);
+const NIKL_EXACT_UI_VARIANT_FORMS=new Set(['삶의']);
+const NIKL_STANDARD_PRONUNCIATION_URL='https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002';
+const NIKL_GENITIVE_UI_QNA_URLS={
+  '그놈의':'https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=90&pageIndex=1&qna_seq=334585',
+  '자신의':'https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=90&pageIndex=1&qna_seq=335190'
+};
+const UGTPHON_REFERENCE_IPA_URLS=[
+  'https://github.com/naver-ai/UGTPHON',
+  'https://aclanthology.org/2026.findings-emnlp.1020/'
+];
+const LEE_2023_MID_FRONT_VOWEL_URL='https://doi.org/10.17959/sppm.2023.29.2.193';
 function wordFormAt(units,index){
   let start=index,end=index;
   while(start>0&&units[start-1].type==='hangul')start--;
@@ -218,8 +229,20 @@ export function genericVowelVariants(text,units,originalUnits,ipa,output,status,
       section='research /ɛ–e/ merger';
     }
     else if(vowel==='ㅢ'&&syllable.onset==='ㅇ'&&!firstSyllableInWord(units,i)){
-      genitiveParticle=NIKL_GENITIVE_UI_PARTICLE_FORMS.has(wordFormAt(originalUnits,i));
-      primary='ɰi';alternate=genitiveParticle?'e':'i';section='§5';
+      const wordForm=wordFormAt(originalUnits,i);
+      const previousSyllable=originalUnits[i-1];
+      const previousHasCoda=Boolean(previousSyllable?.coda);
+      genitiveParticle=NIKL_GENITIVE_UI_PARTICLE_FORMS.has(wordForm);
+      primary='ɰi';
+      if(genitiveParticle){
+        alternate='e';section='§5';
+      }else if(previousHasCoda||NIKL_EXACT_UI_VARIANT_FORMS.has(wordForm)){
+        // UGTPHON reference IPA sometimes writes post-coda non-initial ㅢ as [i].
+        // Keep this as a corpus-style candidate, not a normative Rule 5 claim.
+        alternate='i';section='UGTPHON reference IPA convention';
+      }else{
+        alternate='i';section='§5';
+      }
     }
     if(!alternate||!ipa[i]||!ipa[i].includes(primary))continue;
     sites.push({index:i,vowel,primary,alternate,section,genitiveParticle});
@@ -247,11 +270,27 @@ export function genericVowelVariants(text,units,originalUnits,ipa,output,status,
       });
       const sections=[...new Set(changed.map(site=>site.section))].join('/');
       const researchMerger=changed.some(site=>site.section==='research /ɛ–e/ merger');
+      const researchMerger=changed.some(site=>site.section==='research /ɛ–e/ merger');
+      const benchmarkReference=changed.some(site=>site.section==='UGTPHON reference IPA convention');
       const note=researchMerger
         ?'Research-only optional [ɛ]~[e] realization of ㅐ; group-level Korean mid-front-vowel merger/weak-distinction evidence (Lee & Cho 2021; Eychenne & Jang 2015; Lee 2023, SRC-LEE-2023-SEOUL-MID-FRONT-VOWEL-POSITION). Lee (2023) finds the merger incomplete and position-sensitive. Speaker-specific quality is unknown; canonical broad output is unchanged.'
-        :sites.length<=3
-          ?sections+': дозволена альтернативна вимова '+labels.join(' + ')+'; корейське написання не змінюється.'
-          :sections+': альтернативна вимова '+labels.join(' + ')+'; інші необрані голосні зберігають основне читання, написання не змінюється.';
+        :benchmarkReference
+          ?sections+': UGTPHON-correlated reference IPA convention only; non-initial ㅢ after a coda may be written [i]. This is not a normative NIKL Rule 5 claim and is never selected automatically.'
+          :sites.length<=3
+            ?sections+': дозволена альтернативна вимова '+labels.join(' + ')+'; корейське написання не змінюється.'
+            :sections+': альтернативна вимова '+labels.join(' + ')+'; інші необрані голосні зберігають основне читання, написання не змінюється.';
+      const evidenceStatus=researchMerger
+        ?'research-hypothesis'
+        :benchmarkReference
+          ?'benchmark-correlated-IPA-notation-candidate-only'
+          :'standard-pronunciation-rule-4/5-variant-only';
+      const evidenceRefs=researchMerger
+        ?[LEE_2023_MID_FRONT_VOWEL_URL]
+        :benchmarkReference
+          ?UGTPHON_REFERENCE_IPA_URLS
+          :[NIKL_STANDARD_PRONUNCIATION_URL,...new Set(changed
+            .map(site=>NIKL_GENITIVE_UI_QNA_URLS[text])
+            .filter(Boolean))];
       return{
         source:text,
         surface:text,
@@ -259,7 +298,16 @@ export function genericVowelVariants(text,units,originalUnits,ipa,output,status,
         ipa:renderStructured(units,alternateIpa,'.'),
         note,
         status:alternateMapped.some(item=>item.status==='provisional')?'lexical-review':status,
-        target_status:alternateMapped.some(item=>item.status==='unavailable'||item.unknown)?'unavailable':alternateMapped.some(item=>item.status==='provisional')?'provisional':'model-selected'
+        target_status:alternateMapped.some(item=>item.status==='unavailable'||item.unknown)?'unavailable':alternateMapped.some(item=>item.status==='provisional')?'provisional':'model-selected',
+        narrow_candidate:true,syllable_indices:changed.map(site=>site.index),
+        evidence_status:evidenceStatus,evidence_refs:evidenceRefs,
+        environment:note,
+        uncertainty:researchMerger
+          ?'Research hypothesis only; the merger is incomplete and position-sensitive, with no speaker-matched audio.'
+          :benchmarkReference
+            ?'Benchmark-correlated transcription convention only; it is not a normative or speaker-general phonological rule.'
+            :'NIKL Standard Pronunciation Rule 4/5 permits the variant, but this does not select a token-level or speaker-specific realization.',
+        selected:false
       };
     }));
   }
