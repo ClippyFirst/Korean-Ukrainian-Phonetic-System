@@ -141,6 +141,7 @@ const NIKL_12_H_DELETION_FORMS=new Map([
 
 const NIKL_17_FORMAL_I_FORMS=new Map([
   // Exact examples listed in National Institute of Korean Language Standard Pronunciation Rule 17.
+  ['곧이듣다','곧>이'],
   ['굳이','굳>이'],
   ['미닫이','닫>이'],
   ['밭이','밭>이'],
@@ -200,6 +201,7 @@ const NIKL_26_SINO_KOREAN_RIEUL_FORTITION_FORMS=new Map([
 // SRC-NIKL-KRDICT-YUSASEONG (유사성), and SRC-NIKL-KRDICT-HYEMO (혐오증).
 // No general -권, -성, or -증 rule is inferred.
 const LEXICAL_FORTITION_FORMS=new Map([
+  ['곧이듣다','듣>다'], // NIKL Q&A 313717 explicitly gives [고지듣따].
   ['정권','정>권'], ['유사성','사>성'], ['혐오증','오>증'],
   // Exact lexical alias for the corpus spelling 머리속에; the input spelling
   // is preserved. SRC-KIMNAMMI-2017-DONGA-MEORISSOK attests 머릿속[머리쏙].
