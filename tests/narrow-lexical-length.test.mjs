@@ -221,7 +221,11 @@ test('post-coda non-initial ㅢ reference IPA is a distinct unselected Narrow ca
    variant.ipa.endsWith('i') &&
    variant.evidence_status==='benchmark-correlated-IPA-notation-candidate-only'
   );
-  assert.ok(candidate,word);
+  assert.ok(candidate,word+': '+JSON.stringify({
+   primary:extended.layers.narrow.ipa,
+   trace:extended.trace.filter(item=>item.layer==='broad').map(item=>({source:item.source,surface:item.surface,ipa:item.ipa,span:item.source_span})),
+   uiVariants:extended.layers.narrow.variants.filter(variant=>variant.ipa.includes('ɰi')||variant.ipa.includes('mi')).slice(0,12).map(variant=>({ipa:variant.ipa,status:variant.evidence_status,environment:variant.environment}))
+  }));
   assert.ok(extended.layers.narrow.output_set.includes(candidate.ipa),word);
   assert.equal(candidate.selected,false,word);
   assert.ok(candidate.evidence_refs.some(ref=>ref.includes('UGTPHON')),word);
