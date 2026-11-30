@@ -35,12 +35,16 @@ SURFACE_PHONEMIC_PROFILE_ID = "korean-surface-phonemic-ipa-v1"
 SURFACE_SEGMENT_PROVENANCE = "ordered-nikl-rule-transducer-v1"
 
 
-# Exact dictionary-attested lexical quantity. NIKL Basic Dictionary entry
-# 70710 gives 유사성 [유ː사썽]; do not generalize this to other 유- words.
+# Exact source-attested lexical quantity. These are closed word-form licenses;
+# length is never inferred from vowel identity or from the R007 environment.
 _NIKL_LEXICAL_PHONEMIC_LENGTH = {
     "유사성": {
         "syllable_index": 0,
         "source_ref": "NIKL-BASIC-DICTIONARY-70710",
+    },
+    "미닫이": {
+        "syllable_index": 0,
+        "source_ref": "NIKL-ONLINE-QNA-313717",
     },
 }
 
@@ -67,7 +71,7 @@ def _apply_lexical_phonemic_features(text: str, segments):
                 segment,
                 symbol=symbol,
                 features=features,
-                provenance="nikl-basic-dictionary-phonemic-length-v1",
+                provenance="nikl-normative-phonemic-length-v1",
             ))
             applied = True
         else:
