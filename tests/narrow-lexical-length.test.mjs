@@ -115,6 +115,8 @@ test('repeated coda-n palatalization sites compose coherently across one eojeol'
  assert.ok(fridge.output_set.some(ipa=>compact(ipa)===fridgeTarget));
  const fridgeCandidate=fridge.variants.find(v=>compact(v.ipa)===fridgeTarget);
  assert.ok(fridgeCandidate);assert.equal(fridgeCandidate.selected,false);
+ assert.ok(fridgeCandidate.component_evidence_statuses.includes('secondary-description-candidate-only'));
+ assert.ok(fridgeCandidate.component_evidence_statuses.includes('reference-transcription-convention-candidate-only'));
 });
 
 test('NIKL long ㅠ in 유사성 remains an unselected lexical alternative',()=>{

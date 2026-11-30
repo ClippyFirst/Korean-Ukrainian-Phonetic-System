@@ -514,11 +514,18 @@ function buildReferenceQualityVariants(source, candidates) {
       ...(Array.isArray(provenance?.evidence_refs) ? provenance.evidence_refs : []),
       ...(provenance?.source_url ? [provenance.source_url] : [])
     ])];
-    const nested = Array.isArray(provenance?.composed_from_variant_ids) ? provenance.composed_from_variant_ids : [];
+    const nested = [
+      ...(Array.isArray(provenance?.composed_from_variant_ids) ? provenance.composed_from_variant_ids : []),
+      ...(Array.isArray(provenance?.component_variant_ids) ? provenance.component_variant_ids : [])
+    ];
     const ids = [...new Set([...nested, ...(provenance?.id ? [provenance.id] : [])])];
+    const statuses = [
+      ...(Array.isArray(provenance?.component_evidence_statuses) ? provenance.component_evidence_statuses : []),
+      ...(typeof provenance?.evidence_status === 'string' ? provenance.evidence_status.split(';') : [])
+    ].map(status => String(status).trim()).filter(Boolean);
     const environment = String(provenance?.environment || provenance?.note || '').trim();
     const uncertainty = String(provenance?.uncertainty || '').trim();
-    return { refs, ids, environment, uncertainty };
+    return { refs, ids, statuses, environment, uncertainty };
   };
   const makeProvenance = (candidate, id, ipa, environment, uncertainty) => {
     const base = provenanceFor(candidate);
@@ -530,6 +537,7 @@ function buildReferenceQualityVariants(source, candidates) {
       uncertainty: [base.uncertainty, uncertainty].filter(Boolean).join(' '),
       source_span: { start: 0, end: [...source].length },
       selected: false,
+      component_evidence_statuses: [...new Set([...base.statuses, 'reference-transcription-convention-candidate-only'])],
       composed_from_variant_ids: base.ids
     };
   };
