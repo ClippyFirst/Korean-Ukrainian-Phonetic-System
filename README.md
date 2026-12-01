@@ -7,7 +7,7 @@
 
 > **Current Narrow scoring contract (benchmark report schema 5; literal primary-output parity):** Headline Narrow Exact/CER compare only the deterministic primary IPA string against one source annotation per eligible token. Normalization is Unicode NFC only: no trimming, separator removal, tie-bar removal, diacritic/length/tone loss, or `g`/`ɡ` conflation. Secondary variants cannot rescue primary Exact or reduce primary CER. Candidate-set Exact/CER/precision are separate oracle diagnostics. These source corpora are not independently adjudicated speaker-matched Narrow gold.
 
-**Latest strict benchmark:** [run 46601676185](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46601676185), artifact `15463773053`, tested code head `86e18a0496eaf5de734f14cc7c44da7f1ab789ac`.
+**Latest strict benchmark:** [run 46602154362](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46602154362), artifact `15463623614`, tested branch head `6fc562a25c48aa8270774c2810b912d08a87fd19` (runtime code unchanged from `86e18a0496eaf5de734f14cc7c44da7f1ab789ac`).
 
 | Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
 |---|---:|---:|---:|---:|---:|---:|
@@ -31,7 +31,7 @@ The corpora do not encode syllable dots, while the engine emits them in most or 
 
 **Reference eligibility:** the pinned UGTPHON split contains 103 comma-aligned multi-orthographic token entries; these are excluded by the existing single-Hangul-token eligibility filter, leaving eligible Hangul tokens with one IPA annotation each. The pinned SIGMORPHON converter emits one IPA sequence per unique Hangul word. The strict Narrow scorer rejects comma-separated references.
 
-**Verification:** benchmark scoring tests, corpus validation, strict-output validator, serialization-audit validator and artifact upload all PASS in run 46601676185. System Verify [46601676183](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46601676183) PASS: Python regression/data integrity, Browser regression/build, clean wheel. NIKL metadata-only inventory SKIPPED by policy. Independent matched Narrow gold remains BLOCKED; see the [canonical execution handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
+**Verification:** benchmark scoring tests, corpus validation, strict-output validator, serialization-audit validator and artifact upload all PASS in run 46602154362. System Verify [46602154445](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46602154445) PASS: Python regression/data integrity, Browser regression/build, clean wheel. NIKL metadata-only inventory SKIPPED by policy. Independent matched Narrow gold remains BLOCKED; see the [canonical execution handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 
 ## Historical benchmark baseline — PR #465 (2026-11-10)
 
