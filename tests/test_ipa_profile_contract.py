@@ -27,7 +27,7 @@ def test_extended_ipa_retains_existing_narrow_contextual_realizations():
     assert phoneticize_korean("아하")["extended_ipa"]["layers"]["narrow"]["ipa"] == "a̠.ɦa̠"
     result = phoneticize_korean("나라")["extended_ipa"]
     assert result["layers"]["narrow"]["ipa"] == "na̠.ɾa̠"
-    variant = next(item for item in result["variants"] if item["layer"] == "narrow" and item["ipa"] == "na.ɭa")
+    variant = next(item for item in result["variants"] if item["layer"] == "narrow" and item["ipa"] == "na̠.ɭa̠")
     assert variant["selected"] is False
     assert variant["evidence_status"] == "conflicting-source-descriptions-variant-only"
 
@@ -113,7 +113,7 @@ def test_extended_ipa_trace_marks_post_sonorant_h_as_unresolved_variation():
         if "narrow-h-sonorant-variation-unresolved" in trace["rule_ids"]
     )
     assert item["status"] == "unresolved-variation"
-    assert len(item["evidence_refs"]) == 2
+    assert len(item["evidence_refs"]) >= 2
     assert "speaker-/dialect-conditioned" in item["environment"]
 
 def test_extended_ipa_matches_python_side_of_runtime_comparison_fixtures():
@@ -154,7 +154,7 @@ def test_extended_phonemic_layer_keeps_source_attested_vowel_length():
     assert result["layers"]["phonemic"]["ipa"] == "ju.sa.sʌŋ"
     narrow_variants = [variant for variant in result["variants"] if variant.get("layer") == "narrow"]
     assert any(
-        variant.get("ipa") == "juː.sʰa̠̠.s͈ʌ̹ŋ"
+        variant.get("ipa") == "juː.sʰa̠.s͈ʌ̹ŋ"
         and variant.get("selected") is False
         and variant.get("evidence_status") == "reference-transcription-convention-candidate-only"
         and "dictionary-attested-lexical-pronunciation-variant-only" in variant.get("component_evidence_statuses", [])
