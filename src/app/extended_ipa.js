@@ -734,12 +734,17 @@ function buildReferenceQualityVariants(source, candidates) {
   for (const [candidateIndex, candidate] of bases.entries()) {
     const chars = [...candidate.ipa];
     const sites = [];
-    for (let index = 0; index < chars.length - 1; index++) {
-      if (chars[index] === 'ʌ' && chars[index + 1] === 'ː') sites.push(index);
+    for (let index = 0; index < chars.length; index++) {
+      if (chars[index] !== 'ʌ') continue;
+      let after = index + 1;
+      while (after < chars.length && /\\p{M}/u.test(chars[after])) after += 1;
+      if (chars[after] === 'ː') sites.push({ index, after });
     }
     if (!sites.length) continue;
     const rendered = [...chars];
-    for (const index of sites) rendered[index] = 'ɘ';
+    for (const site of [...sites].reverse()) {
+      rendered.splice(site.index, site.after - site.index + 1, 'ɘ', 'ː');
+    }
     const ipa = rendered.join('');
     if (seenVariants.has(ipa)) continue;
     seenVariants.add(ipa);
