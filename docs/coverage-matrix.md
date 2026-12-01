@@ -1,6 +1,17 @@
 ## Mandatory benchmark acceptance gate — 2026-12-01
 
-**TODO / release-blocking:** implement and verify strict single-output reference parity for Narrow. Score only the deterministic primary output against one canonical reference; no secondary candidate, alternative annotation, or oracle selection may produce a pass. Compute headline CER from primary output only. Keep candidate-set recall, precision, cardinality, and oracle CER as separately labelled diagnostics. If a corpus lacks a defensible canonical Narrow reference, it cannot certify Narrow accuracy. Historical v29 set-valued scores are not strict accuracy scores. Canonical details: `docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md`.
+**DONE_VERIFIED — strict primary-output scoring implemented and run (2026-12-01):** `scripts/benchmark_kozak_kim_browser.mjs` supports an explicit single-reference / primary-only policy; `scripts/benchmark_extended_ipa_ab.mjs` applies it to Narrow, preserves the complete candidate set for diagnostics, and emits separately labelled oracle metrics. Comma-separated references fail closed. Workflow validation requires every scored Narrow record to use `score_variant_source=primary`, `matched_ipa=predicted`, and `primary_exact=exact`.
+
+| Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Candidate-oracle CER |
+|---|---:|---:|---:|---:|---:|
+| UGTPHON | 2,702 | **165 (6.1066%)** | **22.0786%** | 2,648 (98.0015%) | 0.3037% |
+| SIGMORPHON 2021 | 998 | **54 (5.4108%)** | **24.1271%** | 933 (93.4870%) | 0.7608% |
+
+Evidence: primary benchmark [run 46599033596](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599033596), artifact `15463200865`; scoring-contract tests, paired benchmark, output validation and artifact upload all PASS. The candidate-oracle metrics are diagnostic-only and never rescue primary Exact/CER.
+
+**Reference scope / limitation:** eligible UGTPHON Hangul tokens have one IPA annotation; 103 comma-aligned multi-orthographic entries are outside the Hangul-token eligibility rule. The pinned SIGMORPHON converter emits one IPA sequence per unique Hangul word. Neither corpus is independently adjudicated speaker-matched Narrow gold, so these are strict source-reference agreement scores, not independent acoustic accuracy. Independent matched Narrow gold remains **BLOCKED / evidence-limited** pending licensed speaker-/dialect-/style-matched audio or expert adjudication. The 39 exact-word optional `ɘ(ː)` and 11 additional optional first-syllable `[V(ː)]` candidates remain unselected reference-convention candidates.
+
+Canonical details: `docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md`.
 
 ## Current continuation — 2026-11-30 — Narrow v29 exact-head verified
 
