@@ -194,7 +194,7 @@ def _narrow_reference_vowel_quality(value:str)->list[str]:
             output.extend(unicodedata.normalize("NFD",marks[char]))
         else:
             output.append(char)
-    return list(unicodedata.normalize("NFC","".join(output)))
+    return [unicodedata.normalize("NFC","".join(output))]
 
 
 def nucleus_ipa(s:Syllable,*,phonemic=False,genitive_particle=False,level="broad")->list[str]:
