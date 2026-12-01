@@ -1066,9 +1066,9 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         # so the long-vowel and the other segmental/vowel features can compose.
         long_quality_bases=list(quality_bases)
         for candidate_ipa in quality_bases:
-            if "ʌː" not in candidate_ipa:
+            if "ʌː" not in candidate_ipa and "ʌ̹ː" not in candidate_ipa:
                 continue
-            long_candidate=candidate_ipa.replace("ʌː","ɘː")
+            long_candidate=candidate_ipa.replace("ʌ̹ː","ɘː").replace("ʌː","ɘː")
             if long_candidate==candidate_ipa:
                 continue
             if long_candidate not in seen_quality_variants:
