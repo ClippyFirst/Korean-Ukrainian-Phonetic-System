@@ -1330,6 +1330,15 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             environment = "same-word coda ㄴ before alveolopalatal affricate onset ㅈ/ㅉ/ㅊ; compact [ɲ] selected, [nj] retained as a variant"
             evidence_refs = ["https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"]
             evidence_status = "source-supported-coda-n-palatalization"
+        if (index > 0 and item.onset == "ㄹ"
+                and items[index - 1].coda == "ㄹ"
+                and items[index - 1].boundary_after != "word"
+                and item.nucleus in {"ㅣ", "ㅑ", "ㅒ", "ㅕ", "ㅖ", "ㅛ", "ㅠ"}
+                and narrow_value.startswith("ʎ")):
+            rule_ids = ["narrow-geminate-lateral-palatalization-before-high-front-vocoid"]
+            environment = "second member of same-word ㄹㄹ geminate before /i,j/; profile selects [ʎ], with [lʲ] retained as a gradient alternative"
+            evidence_refs = ["https://doi.org/10.3765/plsa.v6i1.5002"]
+            evidence_status = "source-supported-geminate-lateral-palatalization-profile"
         if index > 0 and item.onset == "ㅎ":
             previous = items[index - 1]
             if previous.boundary_after != "word" and previous.coda in {"ㄴ", "ㄹ", "ㅁ", "ㅇ", "ㄵ", "ㄶ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㅀ"}:
@@ -1344,7 +1353,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         quality_target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(item.nucleus)
         if quality_target and quality_target[1] in narrow_value:
             rule_ids.append("narrow-reference-vowel-quality")
-            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v32 Narrow reference profile"
+            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v33 Narrow reference profile"
             environment = "; ".join(value for value in (environment, quality_environment) if value)
             evidence_refs.extend([
                 "SRC-IPA-DICT-KO",
