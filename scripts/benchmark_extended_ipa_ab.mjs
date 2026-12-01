@@ -712,7 +712,7 @@ function main() {
         SIGMORPHON: 'single IPA sequence emitted by the pinned TSV converter for each unique Hangul word',
         limitation: 'source annotations are not independently adjudicated speaker-matched Narrow gold'
       },
-      narrow_normalization_contract: 'narrow-diacritic-preserving-segment-normalization-v1',
+      narrow_normalization_contract: 'narrow-strict-nfc-preserving-v1',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
       code_scope: 'Kozak Kim repository only; no second Korean engine',
