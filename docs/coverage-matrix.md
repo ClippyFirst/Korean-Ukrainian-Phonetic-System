@@ -14,7 +14,7 @@
 | UGTPHON | 183/2,702 (6.7728%) | 1,529/2,702 (56.5877%) | 24.1844% | 5.6562% |
 | SIGMORPHON | 0/998 (0%) | 591/998 (59.2184%) | 22.8199% | 6.7035% |
 
-The dot-normalized diagnostic removes only literal `.` after NFC. It is not a replacement for strict Exact/CER or a claim of acoustic accuracy. PR #525 adds schema-v6 reporting and a CI gate; exact-head verification is pending.
+The dot-normalized diagnostic removes only literal `.` after NFC. It is not a replacement for strict Exact/CER or a claim of acoustic accuracy. PR #525 adds schema-v6 reporting and a CI gate; exact-head verification PASS on code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13 (Narrow run 46736185951; System Verify 46736200114). Multi-engine remains BLOCKED because run 46736319338 has zero jobs.
 
 Evidence: primary benchmark [run 46603399715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399715), artifact `15465440360`, report schema 5; scoring-contract tests, paired benchmark, primary-output validation, serialization-audit validation and artifact upload all PASS. Candidate precision is micro precision over unique emitted forms: 203/26,020 and 0/7,731. Candidate-oracle metrics are diagnostic-only and cannot rescue primary Exact/CER.
 
