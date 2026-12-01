@@ -1,18 +1,19 @@
 ## Mandatory benchmark acceptance gate — 2026-12-01
 
-**DONE_VERIFIED — strict primary-output scoring implemented and run (2026-12-01):** `scripts/benchmark_kozak_kim_browser.mjs` supports an explicit single-reference / primary-only policy; `scripts/benchmark_extended_ipa_ab.mjs` applies it to Narrow, preserves the complete candidate set for diagnostics, and emits separately labelled oracle metrics. Comma-separated references fail closed. Workflow validation requires every scored Narrow record to use `score_variant_source=primary`, `matched_ipa=predicted`, and `primary_exact=exact`.
+**DONE_VERIFIED — literal primary-output parity implemented and run (2026-12-01):** `evaluateRows()` uses a single reference and only the deterministic primary output for Narrow. The only normalization is Unicode NFC; syllable dots, tie bars, diacritics, length, tone, internal whitespace and `g`/`ɡ` remain significant. The CI gate checks schema v5, the strict normalization contract, primary-only provenance and a reference serialization audit. Comma-separated references fail closed.
 
 | Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
 |---|---:|---:|---:|---:|---:|---:|
-| UGTPHON | 2,702 | **165 (6.1066%)** | **22.0786%** | 2,648 (98.0015%) | 0.3037% | 10.1768% |
-| SIGMORPHON 2021 | 998 | **54 (5.4108%)** | **24.1271%** | 933 (93.4870%) | 0.7608% | 12.0683% |
+| UGTPHON | 2,702 | **53 (1.9615%)** | **36.1983%** | 203 (7.5130%) | 23.6941% | 0.7802% |
+| SIGMORPHON 2021 | 998 | **0 (0%)** | **36.5178%** | 0 (0%) | 21.0035% | 0% |
 
-Evidence: primary benchmark [run 46599675668](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599675668), artifact `15462873551`; scoring-contract tests, paired benchmark, output validation and artifact upload all PASS. Candidate precision is micro precision over unique emitted forms: 2,648/26,020 for UGTPHON and 933/7,731 for SIGMORPHON. Candidate-oracle metrics are diagnostic-only and never rescue primary Exact/CER.
+Evidence: primary benchmark [run 46601676185](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46601676185), artifact `15463773053`, report schema 5; scoring-contract tests, paired benchmark, primary-output validation, serialization-audit validation and artifact upload all PASS. Candidate precision is micro precision over unique emitted forms: 203/26,020 and 0/7,731. Candidate-oracle metrics are diagnostic-only and cannot rescue primary Exact/CER.
 
-**Reference scope / limitation:** eligible UGTPHON Hangul tokens have one IPA annotation; 103 comma-aligned multi-orthographic entries are outside the Hangul-token eligibility rule. The pinned SIGMORPHON converter emits one IPA sequence per unique Hangul word. Neither corpus is independently adjudicated speaker-matched Narrow gold, so these are strict source-reference agreement scores, not independent acoustic accuracy. Independent matched Narrow gold remains **BLOCKED / evidence-limited** pending licensed speaker-/dialect-/style-matched audio or expert adjudication. The 39 exact-word optional `ɘ(ː)` and 11 additional optional first-syllable `[V(ː)]` candidates remain unselected reference-convention candidates.
+**Serialization mismatch is explicit in the artifact:** UGTPHON gold has no syllable dots in 2,702 scored rows, while 2,460 primary outputs contain dots; gold has tie bars in 870 rows while primary output has none. SIGMORPHON gold has no dots in 998 rows and tie bars in 325, while all 998 primary outputs contain dots and none contains tie bars. The only-dot-difference diagnostic finds 71 UGTPHON and 39 SIGMORPHON rows. The low literal Exact is therefore strict string parity under different reference/engine serialization conventions, not a clean phonetic-accuracy estimate. Earlier 98.0015% / 93.4870% scores also used candidate rescue and lossy segment normalization; they are not strict Exact.
+
+**Reference scope / limitation:** eligible UGTPHON Hangul tokens have one IPA annotation; 103 comma-aligned multi-orthographic entries are outside the Hangul-token eligibility rule. The pinned SIGMORPHON converter emits one IPA sequence per unique Hangul word. Neither corpus is independently adjudicated speaker-matched Narrow gold. Independent matched Narrow gold remains **BLOCKED / evidence-limited** pending licensed speaker-/dialect-/style-matched audio or expert adjudication. The 39 exact-word optional `ɘ(ː)` and 11 additional optional first-syllable `[V(ː)]` candidates remain unselected reference-convention candidates.
 
 Canonical details: `docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md`.
-
 ## Current continuation — 2026-11-30 — Narrow v29 exact-head verified
 
 **Starting working head:** `79e3f7992e495db6d37edadec3149df0bb55c082`  
