@@ -482,7 +482,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             # candidate and keep the primary [l] unchanged.
             if (i>0 and syllable.onset=="ㄹ" and items[i-1].coda=="ㄹ"
                     and items[i-1].boundary_after!="word"
-                    and rendered[i-1].endswith("l") and rendered[i].startswith("l")):
+                    and rendered[i-1].endswith("l") and rendered[i].startswith("ʎ")):
                 retroflex_pair=list(rendered)
                 retroflex_pair[i-1]=retroflex_pair[i-1][:-1]+"ɭ"
                 retroflex_pair[i]="ɭ"+retroflex_pair[i][1:]
