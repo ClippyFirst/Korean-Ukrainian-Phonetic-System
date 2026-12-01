@@ -3984,3 +3984,12 @@ The row-level schema-v5 analysis found that Narrow represented Korean affricates
 The tie-bar audit now matches gold counts exactly: 870/870 UGTPHON and 325/325 SIGMORPHON. This improves reference agreement, not acoustic-accuracy evidence. Dots remain in Narrow output; absent gold syllable dots are unannotated/unknown. The remaining high-volume differences are vowel-quality marks (a/a̠, ʌ/ʌ̹, o/o̞, ɛ/ɛ̝, e/e̞) and context-/speaker-sensitive phones (l/ɭ, l/ʎ, n/ɲ, h/ɦ). These remain candidate-only pending primary-source review and matched audio.
 
 **Current handoff:** v30 affricate serialization is DONE_VERIFIED in both runtimes. Typed unknown syllable-boundary status remains TODO. Independent speaker-/dialect-/style-matched Narrow gold remains BLOCKED. The project is still a research prototype, not release-ready or independently acoustically certified. See [the v30 serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md).
+
+
+## Follow-up — evidence review of residual Narrow mismatches (2026-12-01)
+
+A 20-paper literature search (13 papers included in the synthesis) was stored in [the Korean Narrow IPA evidence review](../research/Research%20the%20phonetic%20causes%20of%20the%20remaining%20Korean%20Narrow%20IPA%20discrepancies%20in.md) and [Consensus](https://consensus.app/search/research-the-phonetic-causes-of-the-remaining-kore/_thUXoBCR5KWIrl0BAO0jg/).
+
+**Engine decision:** no additional allophone was promoted to primary. The vowel marks a̠/ʌ̹/o̞/e̞/ɛ̝ are not established as universal acoustic targets in the reviewed sources; Seoul vowel change and /ɛ/–/e/ overlap make fixed corpus-style marks unsafe as orthography-only rules. Coda [ɭ] has empirical support as a variable, prosody-conditioned realization near pauses; [ʎ] palatalization is gradient. The retrieved evidence does not directly adjudicate coda [ɲ] in the exact benchmark environments, the engine's full /h/ mapping, /kʰ/→[kx]/[ç], or [ɥ] vs [wi] for ㅟ. Sibilant fronting has acoustic support but is age-/gender-/context-conditioned. These remain unselected candidates or deferred hypotheses.
+
+**Current disposition:** v30 affricate tie-bar serialization remains the only newly promoted deterministic change. Do not select residual candidates from reference frequency alone; require exact-environment primary evidence and/or speaker-/dialect-/style-matched audio. See the linked evidence review for the source-by-source matrix and references.
