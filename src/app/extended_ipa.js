@@ -295,7 +295,7 @@ function applyNarrowReferenceVowelQuality(value, sourceNucleus) {
   const [base, replacement] = target;
   const points = [...String(value)];
   let index = points.lastIndexOf(base);
-  if (index < 0 || /\\p{M}/u.test(points[index + 1] || '')) return String(value);
+  if (index < 0 || /\p{M}/u.test(points[index + 1] || '')) return String(value);
   points.splice(index, 1, replacement);
   return points.join('');
 }
@@ -755,7 +755,7 @@ function buildReferenceQualityVariants(source, candidates) {
     for (let index = 0; index < chars.length; index++) {
       if (chars[index] !== 'ʌ') continue;
       let after = index + 1;
-      while (after < chars.length && /\\p{M}/u.test(chars[after])) after += 1;
+      while (after < chars.length && /\p{M}/u.test(chars[after])) after += 1;
       if (chars[after] === 'ː') sites.push({ index, after });
     }
     if (!sites.length) continue;
