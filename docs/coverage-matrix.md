@@ -1411,3 +1411,21 @@ The user's requested consonant/glide families were reconciled against the curren
 - **Not promoted:** categorical coda [ɭ], generalized [ʎ], coda [ɲ] before affricates, fortis [ɕ͈], [kx]/[cç], or one universal ㅟ realization. These need exact-context, speaker/task-matched acoustic evidence or a named reference profile.
 - **Verification correction:** current-head System Verify [46654727701](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654727701) FAILED (Browser: 19 assertions; Python: 3 assertions; clean wheel installation passed). Strict primary benchmark [46654727774](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654727774) FAILED before producing its Exact/CER report; its artifact contains only the optional-length audit. Multi-engine diagnostic [46654727952](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654727952) and external UGTPHON diagnostic [46654728144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654728144) passed, but do not satisfy strict benchmark acceptance.
 - **Next:** repair the real Python/Browser parity and stale v31 assertions, rerun System Verify and strict primary Exact/CER, then inspect segment-aligned errors by the families above. No official v31 score is claimed.
+
+
+
+## 2026-12-01 — Expanded Narrow consonant/glide coverage
+
+| Phenomenon | Current engine coverage | Evidence / selection status | Ledger |
+|---|---|---|---|
+| `l → ɭ` | Source-conditioned coda-lateral alternatives with preceding vowel, following place, word position and prosody metadata | [ɭ] is strongly pause/prosody-sensitive; Hangul does not encode pause | PARTIAL |
+| `l → ʎ` / `lʲ` | High-front and benchmark-correlated coda-before-affricate alternatives are separately represented | Palatalization before high-front vocoids has articulatory support; coda-before-affricate [ʎ] remains a benchmark hypothesis | PARTIAL |
+| `n → ɲ` | Onset palatalized nasal rule is restricted to selected glide nuclei; coda-before-affricate [ɲ]/[nj] alternatives exist | 2025 articulatory study finds /n/ remains alveolar before /i/; coda-before-affricate description is secondary literature-review evidence | PARTIAL |
+| `h → ɦ` | Intervocalic [ɦ] is primary; post-sonorant voicing/deletion alternatives are represented | Context-conditioned, but post-sonorant outcome is variable | PARTIAL |
+| `β, ɸ, ç, x` | Existing source-conditioned initial/intervocalic ㅎ rules include [β], [ɸʷ], [ç], [x] and [ɣ]/[ʝ] contexts | Keep the initial /w/ [ɸ] alternative distinct from [ɸʷ]; no global h replacement | PARTIAL |
+| `sʰ → ɕʰ` | Restricted front-vowel profile realization/candidate paths exist | 2025 evidence supports partial /s/ retraction before /i/, not categorical full palatalization in every context | PARTIAL |
+| `s͈ → ɕ͈` | Fortis palatalization remains a separate unselected candidate | Lenis /s/ evidence cannot be transferred to fortis /s͈/ | PARTIAL |
+| `kʰ → kx / cç` | Aspirated velar frication candidates are represented as distinct IPA paths | Place movement before /i/ is not evidence of [cç] or [kx] frication; aspirated exact-context acoustic evidence is missing | PARTIAL |
+| `ㅟ → y / wi / ɥi` | Monophthongal and diphthongal alternatives are represented; no universal positional selector | [y]/[wi] vary by speaker/variety; [ɥ] is a glide in a monophthongal contraction path, not a blanket ㅟ phone | PARTIAL |
+
+Source and benchmark details: `research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md`. All these rows remain PARTIAL pending current-head CI and explicit cross-runtime parity evidence.
