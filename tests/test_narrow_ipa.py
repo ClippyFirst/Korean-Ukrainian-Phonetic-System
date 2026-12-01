@@ -70,7 +70,7 @@ def test_rounded_front_vowel_exposes_position_conditioned_glides_and_sibilant_in
     assert any("10.1017/9781108292351" in ref for ref in combined["evidence_refs"])
 
 def test_tense_sibilant_is_not_aspirated_and_palatalization_is_not_assumed():
-    assert _ipa("싸", "narrow")["ipa"] == "s͈a"
+    assert _ipa("싸", "narrow")["ipa"] == "s͈a̠"
     # Evidence for tense /s͈/ palatalization is mixed; do not infer it from
     # the teacher's outputs or generalize the lenis /s/ rule.
     assert _ipa("쌰", "narrow")["ipa"] == "s͈ja̠"
@@ -185,7 +185,7 @@ def test_preconsonantal_coda_lateral_ha̠s_a_separate_unselected_retroflex_candi
 def test_geminate_lateral_before_high_front_vocoid_exposes_optional_palatalization():
     result = realize_syllables(parse_syllables("빨리"), level="narrow")
     assert result["ipa"] == "p͈a̠l.li"
-    variant = next(item for item in result["variants"] if item["ipa"] == "p͈al.lʲi")
+    variant = next(item for item in result["variants"] if item["ipa"] == "p͈a̠l.lʲi")
     assert variant["selected"] is False
     assert variant["evidence_status"] == "gradient-coarticulation-candidate-variant-only"
     assert any("10.3765/plsa.v6i1.5002" in ref for ref in variant["evidence_refs"])
@@ -195,10 +195,10 @@ def test_geminate_lateral_before_high_front_vocoid_exposes_optional_palatalizati
 def test_geminate_lateral_exposes_cited_palatal_and_combined_coda_onset_variants():
     result = _ipa("올린", "narrow")
     assert result["ipa"] == "o̞l.lin"
-    palatal = next(item for item in result["variants"] if item["ipa"] == "ol.ʎin")
+    palatal = next(item for item in result["variants"] if item["ipa"] == "o̞l.ʎin")
     assert palatal["selected"] is False
     assert palatal["evidence_status"] == "source-cited-palatal-lateral-variant-only"
-    combined = next(item for item in result["variants"] if item["ipa"] == "oɭ.ʎin")
+    combined = next(item for item in result["variants"] if item["ipa"] == "o̞ɭ.ʎin")
     assert combined["selected"] is False
     assert combined["evidence_status"] == "source-scoped-interaction-hypothesis-only"
     assert combined["syllable_indices"] == [0, 1]
@@ -350,7 +350,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
 
     polysyllabic_final = realize_syllables(parse_syllables("가을"), level="narrow")
     assert polysyllabic_final["ipa"] == "ka̠.ɯl"
-    final_variant = next(item for item in polysyllabic_final["variants"] if item["ipa"] == "ka.ɯɭ")
+    final_variant = next(item for item in polysyllabic_final["variants"] if item["ipa"] == "ka̠.ɯɭ")
     assert final_variant["source_conditioning"] == {
         "preceding_vowel_class": "back",
         "following_consonant_place": "none",
@@ -373,7 +373,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert mono_variant["source_conditioning"]["study_effects"]["pause"] == "not_observable_from_orthography"
 
     geminate = realize_syllables(parse_syllables("올린"), level="narrow")
-    geminate_variant = next(item for item in geminate["variants"] if item["ipa"] == "oɭ.lin")
+    geminate_variant = next(item for item in geminate["variants"] if item["ipa"] == "o̞ɭ.lin")
     assert geminate_variant["source_conditioning"]["prosodic_environment"] == "geminate"
     assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
     assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
@@ -547,7 +547,7 @@ def test_geminate_lateral_palatal_candidates_cover_high_front_rounded_and_high_c
 def test_medial_fortis_sibilant_palatalization_before_i_is_a_chung_candidate():
     result = _ipa("아씨", "narrow")
     assert result["ipa"] == "a̠.s͈i"
-    candidate = next(item for item in result["variants"] if item["ipa"] == "a.ɕ͈i")
+    candidate = next(item for item in result["variants"] if item["ipa"] == "a̠.ɕ͈i")
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-supported-coronal-palatalization-candidate-only"
     assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
