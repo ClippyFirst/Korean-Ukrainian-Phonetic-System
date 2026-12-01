@@ -1553,3 +1553,6 @@ Against the previously verified v31 baseline, Exact counts are unchanged. UGTPHO
 - No local clone or local test execution is claimed; all verification above is GitHub Actions evidence.
 
 **Disposition:** implementation and core CI are verified, but v33 is still a research-only partial Narrow profile, not a release-ready or acoustically validated pronunciation standard. Preserve the strict primary-output benchmark contract.
+
+ 
+**Documentation-only follow-up:** subsequent commits on this branch update the README, master handoff, coverage matrix, audit and discrepancy analysis. They do not change the Python/Browser engine, datasets, profile or tests. The implementation and test state represented by this acceptance snapshot is the verified code state at `6f899d7c60c461bce40a75f71f9b5024e9d53cab`; PR #524 now has documentation-only descendants. Do not mistake the earlier 6f899d7 code SHA for the final branch HEAD.

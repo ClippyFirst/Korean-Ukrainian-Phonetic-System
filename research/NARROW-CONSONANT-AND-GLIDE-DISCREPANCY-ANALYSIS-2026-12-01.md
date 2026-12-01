@@ -222,3 +222,6 @@ The remaining multi-engine IPA diagnostic [46721879391](https://github.com/Clipp
 The v33 primary [ʎ] selection remains a declared reference-profile choice: Crosby & Dalola (2021) measured gradient F2 enhancement before high-front vocoids, while the categorical [ʎ] description is secondary (Kang 2017 as summarized in Crosby & Dalola). It is not an independently inspected source or token-matched audio validation. The nasal [ɲ] selection likewise relies on Lee (1996) as summarized by Kim (2011), not a matched acoustic experiment. Keep [ɭ] distinct and optional; do not infer pauses or speaker-specific retroflexion from spelling.
 
 **Disposition:** code/CI acceptance is DONE_VERIFIED; phonetic validity remains PARTIAL and the profile is research-only. Do not merge/release on the strength of CI alone.
+
+ 
+**Documentation-only follow-up:** subsequent commits on this branch update the README, master handoff, coverage matrix, audit and discrepancy analysis. They do not change the Python/Browser engine, datasets, profile or tests. The implementation and test state represented by this acceptance snapshot is the verified code state at `6f899d7c60c461bce40a75f71f9b5024e9d53cab`; PR #524 now has documentation-only descendants. Do not mistake the earlier 6f899d7 code SHA for the final branch HEAD.
