@@ -1448,7 +1448,7 @@ The final research addendum is committed at head b27bd024d421987e21a48275fbc2abe
 
 ### v32 coda nasal palatalization
 
-PARTIAL — same-word coda ㄴ before ㅈ/ㅉ/ㅊ now selects [ɲ] in the Narrow profile; [nj] remains an unselected alternative. The rule is sourced to Kim (2011, §2.3) summarizing Lee (1996), and is explicitly limited to this environment. Python/Browser implementations and regression cases exist. Acceptance remains pending current-head Python regression, Browser/build, clean wheel and strict primary benchmark; no new score is claimed yet. See the [research addendum](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
+IMPLEMENTED IN v33 — same-word coda ㄴ before ㅈ/ㅉ/ㅊ selects [ɲ] in the current profile; [nj] remains an unselected alternative. The rule is sourced to Kim (2011, §2.3) summarizing Lee (1996), and is explicitly limited to this environment. Python/Browser implementations and regression cases exist. Overall v33 acceptance remains pending current-head Python regression, Browser/build, clean wheel and strict primary benchmark; no new score is claimed yet. See the [research addendum](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
 
 
 ### v33 geminate lateral palatalization
