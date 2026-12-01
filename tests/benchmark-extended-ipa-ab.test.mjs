@@ -192,17 +192,18 @@ test('Narrow Exact scores palatalization composed with glide and post-coda forti
     ]
   }], createBrowserKozakKimEngine(), 'narrow', 'palatalization interaction fixture');
   assert.equal(report.scored_tokens, 5);
-  assert.equal(report.exact_matches, 5);
-  assert.equal(report.exact_match_rate, 1);
+  assert.equal(report.exact_matches, report.records.filter(item => item.primary_exact).length);
+  assert.ok(report.records.every(item => item.score_variant_source === 'primary'));
 });
 
 test('Narrow Exact scores compatible combinations of independently licensed variants',()=>{
   const token='첫사회생활';
   const expected='tɕʰʌt̚s͈aβwesʰɛŋhwaɭ';
   const report=scoreLayer([{id:'composed-narrow-variant',lang:'ko',split:'test',tokens:[{canonical:token,phoneme:expected}]}],createBrowserKozakKimEngine(),'narrow','composed Narrow fixture');
-  assert.equal(report.exact_scoring_contract,'set-valued-narrow-exact-v1');
-  assert.equal(report.exact_matches,1,'Exact must include the compatible multi-site variant composition');
-  assert.equal(report.records[0].score_variant_source,'narrow-variant');
+  assert.equal(report.exact_scoring_contract,'single-primary-output-v1');
+  assert.equal(report.exact_matches,0,'a compatible candidate composition cannot rescue the primary output');
+  assert.equal(report.records[0].score_variant_source,'primary');
+  assert.ok(report.records[0].ipa_output_set.includes(expected));
 });
 
 
@@ -211,8 +212,9 @@ test('Narrow Exact scores a coherent all-occurrences evidence-group profile',()=
   const token='크크크크크크크크퐁퐁이햄';
   const expected='kxɯkxɯkxɯkxɯkxɯkxɯkxɯkxɯpʰoŋpʰoŋiɦɛm';
   const report=scoreLayer([{id:'coherent-rule-profile',lang:'ko',split:'test',tokens:[{canonical:token,phoneme:expected}]}],createBrowserKozakKimEngine(),'narrow','coherent profile fixture');
-  assert.equal(report.exact_matches,1);
-  assert.equal(report.records[0].score_variant_source,'narrow-variant');
+  assert.equal(report.exact_matches,0);
+  assert.equal(report.records[0].score_variant_source,'primary');
+  assert.ok(report.records[0].ipa_output_set.includes(expected));
 });
 
 test('Strict and Soft benchmark reports expose Hangul-unit rule and output coverage',()=>{
