@@ -163,6 +163,8 @@ test('Narrow Exact normalization preserves all phonetic and boundary distinction
   assert.equal(normalizeIpaNarrow('aː˥'),'aː˥','length and tone marks remain significant');
   assert.equal(normalizeIpaNarrow('g'),'g','IPA g and script g are not silently conflated');
   assert.notEqual(normalizeIpaNarrow('g'),normalizeIpaNarrow('ɡ'));
+  assert.equal(normalizeIpaNarrow(' a '),' a ','strict normalization does not trim serialized input');
+  assert.notEqual(normalizeIpaNarrow(' a '),normalizeIpaNarrow('a'));
   const rows=[{id:'narrow-diacritic-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'a\u031d'}]}];
   const fixtureEngine={convert:()=>({ipa:'a',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
   const broadNormalized=evaluateRows(rows,fixtureEngine,'strict','broad-normalization fixture');
