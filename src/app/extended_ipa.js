@@ -7,6 +7,8 @@ import { parseIpaSegments } from './ipa_segments.js';
 const GLIDE_NUCLEI = new Set(['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ']);
 const SIBILANT_PALATALIZATION_NUCLEI = new Set(['ㅣ','ㅟ','ㅡ','ㅢ']);
 const SONORANT_CODAS = new Set(['ㄴ','ㄹ','ㅁ','ㅇ','ㄵ','ㄶ','ㄻ','ㄼ','ㄽ','ㄾ','ㅀ']);
+const GEMINATE_PALATAL_NUCLEI = new Set(['ㅣ','ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ']);
+const NARROW_H_ROUNDED_NUCLEI = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ']);
 const EVIDENCE = {
   'narrow-nasal-palatalization': {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
@@ -15,6 +17,38 @@ const EVIDENCE = {
   'narrow-reference-vowel-quality': {
     refs: ['SRC-IPA-DICT-KO', 'SRC-SIGMORPHON-2021-KO', 'SRC-UGTPHON-EMNLP-2026'],
     status: 'cross-corpus-reference-profile-not-token-acoustic-measurement'
+  },
+  'narrow-front-rounded-glide-primary': {
+    refs: ['https://doi.org/10.1017/9781108292351', 'https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf', 'https://github.com/naver-ai/UGTPHON', 'https://github.com/sigmorphon/2021-task1'],
+    status: 'cross-corpus-reference-profile-primary-not-universal-speaker-claim'
+  },
+  'narrow-kx-before-eu-primary': {
+    refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052', 'https://github.com/naver-ai/UGTPHON', 'https://github.com/sigmorphon/2021-task1'],
+    status: 'cross-corpus-reference-profile-primary-not-universal-speaker-claim'
+  },
+  'narrow-word-initial-h-labial-glide-primary': {
+    refs: ['https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052', 'https://github.com/naver-ai/UGTPHON', 'https://github.com/sigmorphon/2021-task1'],
+    status: 'cross-corpus-reference-profile-primary-not-universal-speaker-claim'
+  },
+  'narrow-postsonorant-h-voicing-primary': {
+    refs: ['https://www.krm.or.kr/data/frbr/file/2008/KoreaUniv/pdf2/20081110155125841236.pdf', 'https://doi.org/10.17290/jlsk.2019..84.175', 'https://doi.org/10.1017/CBO9781139342858.006', 'https://github.com/naver-ai/UGTPHON', 'https://github.com/sigmorphon/2021-task1'],
+    status: 'cross-corpus-reference-profile-primary-not-universal-speaker-claim'
+  },
+  'narrow-postsonorant-h-rounded-voicing-primary': {
+    refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://fphil.uniba.sk/fileadmin/fif/katedry_pracoviska/kvas/SOS_subory_19_1/SOS_19_1__2020_.pdf', 'https://github.com/naver-ai/UGTPHON', 'https://github.com/sigmorphon/2021-task1'],
+    status: 'cross-corpus-reference-profile-primary-not-universal-speaker-claim'
+  },
+  'narrow-geminate-lateral-palatalization-primary': {
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://github.com/naver-ai/UGTPHON', 'https://github.com/sigmorphon/2021-task1'],
+    status: 'cross-corpus-reference-profile-primary-context-limited'
+  },
+  'narrow-word-final-coda-retroflex-lateral-primary': {
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63', 'https://doi.org/10.13064/ksss.2025.17.3.001', 'https://doi.org/10.21437/issp.2024-5', 'https://github.com/naver-ai/UGTPHON', 'https://github.com/sigmorphon/2021-task1'],
+    status: 'cross-corpus-reference-profile-primary-with-speaker-variation'
+  },
+  'narrow-fortis-sibilant-palatalization-primary': {
+    refs: ['https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf', 'https://doi.org/10.13064/KSSS.2021.13.1.037', 'https://github.com/naver-ai/UGTPHON', 'https://github.com/sigmorphon/2021-task1'],
+    status: 'corpus-reference-primary-context-limited-literature-variable'
   },
   'narrow-coda-n-palatalization-candidate': {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
@@ -323,7 +357,19 @@ function narrowSyllable(current, previous, sameWord) {
       environment = palatal ? 'onset ㅅ before ㅣ/ㅖ/ㅑ' : 'onset ㅅ; existing partial-profile aspiration convention';
     }
   } else if (parsed.onset === 'ㅆ') {
-    ipa = replaceInitial(ipa, ['ɕ͈'], 's͈');
+    if (parsed.vowel === 'ㅣ') {
+      ipa = replaceInitial(ipa, ['s͈','ɕ͈'], 'ɕ͈');
+      rules.push('narrow-fortis-sibilant-palatalization-primary');
+      evidence.push(EVIDENCE['narrow-fortis-sibilant-palatalization-primary']);
+      environment = 'onset ㅆ before ㅣ; cross-corpus Narrow reference [ɕ͈]';
+    } else {
+      ipa = replaceInitial(ipa, ['ɕ͈'], 's͈');
+    }
+  } else if (parsed.onset === 'ㅋ' && parsed.vowel === 'ㅡ') {
+    ipa = replaceInitial(ipa, ['kʰ','kx'], 'kx');
+    rules.push('narrow-kx-before-eu-primary');
+    evidence.push(EVIDENCE['narrow-kx-before-eu-primary']);
+    environment = 'onset ㅋ before ㅡ; cross-corpus Narrow reference [kx]';
   } else if (parsed.onset === 'ㅎ') {
     const medialOpenSyllable = prior && prior.boundaryAfter !== 'word' && prior.coda === '';
     if (medialOpenSyllable) {
@@ -331,7 +377,7 @@ function narrowSyllable(current, previous, sameWord) {
       // counterparts conditioned by the following vowel.
       const medial = parsed.vowel === 'ㅣ' || ['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(parsed.vowel) ? 'ʝ'
         : parsed.vowel === 'ㅡ' ? 'ɣ'
-          : ['ㅗ','ㅜ'].includes(parsed.vowel) ? 'β' : 'ɦ';
+          : NARROW_H_ROUNDED_NUCLEI.has(parsed.vowel) ? 'β' : 'ɦ';
       ipa = replaceInitial(ipa, ['h','ç','x','ɸ','ɸʷ'], medial);
       if (ipa.startsWith(medial)) {
         rules.push('narrow-h-intervocalic-allophone');
@@ -341,9 +387,10 @@ function narrowSyllable(current, previous, sameWord) {
     } else {
       const wordInitial = !prior || prior.boundaryAfter === 'word';
       if (wordInitial) {
-        const initial = parsed.vowel === 'ㅣ' || ['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(parsed.vowel) ? 'ç'
-          : parsed.vowel === 'ㅡ' ? 'x'
-            : ['ㅗ','ㅜ'].includes(parsed.vowel) ? 'ɸʷ' : 'h';
+        const initial = ['ㅘ','ㅙ','ㅚ','ㅝ','ㅞ'].includes(parsed.vowel) ? 'ɸ'
+          : parsed.vowel === 'ㅣ' || ['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(parsed.vowel) ? 'ç'
+            : parsed.vowel === 'ㅡ' ? 'x'
+              : ['ㅗ','ㅜ'].includes(parsed.vowel) ? 'ɸʷ' : 'h';
         ipa = replaceInitial(ipa, ['h','ç','x','ɸ','ɸʷ'], initial);
         if (ipa.startsWith(initial) && initial !== 'h') {
           rules.push(initial === 'ç' ? 'narrow-h-palatal-allophone'
@@ -353,20 +400,54 @@ function narrowSyllable(current, previous, sameWord) {
           environment = 'word-initial onset ㅎ; vowel-conditioned allophone [' + initial + ']';
         }
       } else if (prior && SONORANT_CODAS.has(prior.coda)) {
-        if (parsed.vowel === 'ㅣ' || ['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(parsed.vowel)) {
+        if (NARROW_H_ROUNDED_NUCLEI.has(parsed.vowel)) {
+          ipa = replaceInitial(ipa, ['h','ç','ɦ','β'], 'β');
+          rules.push('narrow-postsonorant-h-rounded-voicing-primary');
+          evidence.push(EVIDENCE['narrow-postsonorant-h-rounded-voicing-primary']);
+          environment = 'same-word sonorant coda + onset ㅎ before rounded nucleus; cross-corpus [β]';
+        } else if (parsed.vowel === 'ㅏ') {
+          ipa = replaceInitial(ipa, ['h','ɦ'], 'ɦ');
+          rules.push('narrow-postsonorant-h-voicing-primary');
+          evidence.push(EVIDENCE['narrow-postsonorant-h-voicing-primary']);
+          environment = 'same-word sonorant coda + onset ㅎ before ㅏ; cross-corpus [ɦ]';
+        } else if (parsed.vowel === 'ㅣ' || ['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(parsed.vowel)) {
           ipa = replaceInitial(ipa, ['h','ç'], 'ç');
           if (ipa.startsWith('ç')) {
             rules.push('narrow-h-palatal-allophone');
             evidence.push(EVIDENCE['narrow-h-palatal-allophone']);
           }
+          environment = 'same-word sonorant coda + onset ㅎ before front/glide nucleus; [ç] place coarticulation';
+        } else {
+          rules.push('narrow-h-sonorant-variation-unresolved');
+          evidence.push(EVIDENCE['narrow-h-sonorant-variation-unresolved']);
+          environment = 'same word: sonorant coda + onset ㅎ; other weakening/voicing/deletion contexts remain variable';
         }
-        rules.push('narrow-h-sonorant-variation-unresolved');
-        evidence.push(EVIDENCE['narrow-h-sonorant-variation-unresolved']);
-        environment = 'same word: sonorant coda + onset ㅎ; weakening/voicing/deletion remains variable, no single voiced phone selected';
       }
     }
   } else if (parsed.onset === 'ㄹ' && prior && prior.coda === 'ㄹ') {
-    ipa = replaceInitial(ipa, ['ɾ','l'], 'l');
+    if (GEMINATE_PALATAL_NUCLEI.has(parsed.vowel)) {
+      ipa = replaceInitial(ipa, ['ɾ','l','ʎ'], 'ʎ');
+      rules.push('narrow-geminate-lateral-palatalization-primary');
+      evidence.push(EVIDENCE['narrow-geminate-lateral-palatalization-primary']);
+      environment = 'same-word coda ㄹ + onset ㄹ before /i,j/; cross-corpus [ɭ.ʎ]';
+    } else {
+      ipa = replaceInitial(ipa, ['ɾ','l'], 'l');
+      if (ipa.startsWith('l')) {
+        rules.push('liquid-assimilation');
+        evidence.push(EVIDENCE['liquid-assimilation']);
+        environment = 'same word: ㄹ coda + ㄹ onset';
+      }
+    }
+  }
+  if (parsed.vowel === 'ㅟ') {
+    ipa = ipa.replace('y', 'ɥi');
+    if (ipa.includes('ɥi')) {
+      rules.push('narrow-front-rounded-glide-primary');
+      evidence.push(EVIDENCE['narrow-front-rounded-glide-primary']);
+      environment = [environment, 'ㅟ → [ɥi] under the shared Narrow reference profile'].filter(Boolean).join('; ');
+    }
+  }
+  // Shared Narrow reference
     if (ipa.startsWith('l')) {
       rules.push('liquid-assimilation');
       evidence.push(EVIDENCE['liquid-assimilation']);
@@ -382,7 +463,7 @@ function narrowSyllable(current, previous, sameWord) {
     rules.push('narrow-reference-vowel-quality');
     evidence.push(EVIDENCE['narrow-reference-vowel-quality']);
     const target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[parsed.vowel];
-    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v31 Narrow reference profile';
+    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v32 Narrow reference profile';
     environment = [environment, qualityEnvironment].filter(Boolean).join('; ');
   }
   for (const item of evidence) refs.push(...item.refs);
@@ -959,12 +1040,31 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
     if (derived.ipa) {
       const previousParsed = !boundarySincePrevious && previousHangul
         ? decompose(previousHangul.surface || previousHangul.source) : null;
+      const currentParsed = decompose(item.surface || item.source);
+      const nextItem = sourceTrace[sourceIndex + 1];
+      const nextValue = String(nextItem?.source ?? '');
+      const nextParsed = /^[가-힣]$/u.test(nextValue) ? decompose(nextItem.surface || nextValue) : null;
+      const wordFinalCodaL = currentParsed?.coda === 'ㄹ'
+        && (item.boundaryAfter === 'word' || !nextItem || (nextItem.status === 'literal' && /^[\\s\\p{P}]+$/u.test(nextValue)));
+      const geminatePalatalCodaL = currentParsed?.coda === 'ㄹ' && nextParsed?.onset === 'ㄹ'
+        && GEMINATE_PALATAL_NUCLEI.has(nextParsed.vowel) && item.boundaryAfter !== 'word';
+      let derivedIpa = derived.ipa;
+      if ((wordFinalCodaL || geminatePalatalCodaL) && derivedIpa.endsWith('l')) {
+        derivedIpa = derivedIpa.slice(0, -1) + 'ɭ';
+        const rule = wordFinalCodaL ? 'narrow-word-final-coda-retroflex-lateral-primary' : 'narrow-geminate-lateral-palatalization-primary';
+        derived.rules.push(rule);
+        derived.evidence.push(EVIDENCE[rule]);
+        derived.environment = [derived.environment, wordFinalCodaL ? 'word-final coda ㄹ → [ɭ]' : 'geminate coda ㄹ → [ɭ] before /i,j/'].filter(Boolean).join('; ');
+      }
+      if (previousParsed?.coda === 'ㄹ' && currentParsed?.onset === 'ㄹ'
+          && GEMINATE_PALATAL_NUCLEI.has(currentParsed.vowel) && narrowIpa.endsWith('l')) {
+        narrowIpa = narrowIpa.slice(0, -1) + 'ɭ';
+      }
       const previousCodaNPosition = previousParsed?.coda === 'ㄴ' && previousWasHangul
         && narrowIpa.endsWith('n') ? [...narrowIpa].length - 1 : null;
       if (previousWasHangul) narrowIpa += '.';
       const ipaStart = [...narrowIpa].length;
-      narrowIpa += derived.ipa;
-      const currentParsed = decompose(item.surface || item.source);
+      narrowIpa += derivedIpa;
       const previousSourceParsed = !boundarySincePrevious && previousHangul
         ? decompose(previousHangul.source) : null;
       const currentSourceParsed = decompose(item.source);
@@ -979,7 +1079,7 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       const narrowPrefix = [...narrowIpa].slice(0, ipaStart).join('');
       if (currentSourceParsed?.onset === 'ㅎ' && previousSourceParsed?.coda === 'ㄹ'
           && narrowPrefix.endsWith('l.')) {
-        const hOnset = derived.ipa.startsWith('ç') ? 'ç' : derived.ipa.startsWith('h') ? 'h' : null;
+        const hOnset = ['ç','h','ɦ','β'].find(phone => derivedIpa.startsWith(phone)) ?? null;
         if (hOnset) {
           const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
           const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
@@ -1009,16 +1109,22 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
         }
       }
       if (currentParsed?.vowel === 'ㅟ') {
-        const yOffset = [...derived.ipa].indexOf('y');
+        const glideOffset = [...derivedIpa].indexOf('ɥ');
+        if (glideOffset >= 0 && currentParsed.onset === 'ㅇ' && boundarySincePrevious) {
+          narrowVariantSites.push({ ipaStart: ipaStart + glideOffset, sourceSpan: span, from: 'ɥi', to: 'wi',
+            evidence: 'narrow-front-rounded-vowel-glide-variation',
+            environment: 'word-initial onsetless ㅟ; optional [wi] alongside primary [ɥi]' });
+        }
+        const yOffset = [...derivedIpa].indexOf('y');
         if (yOffset >= 0) {
-          if (currentParsed.onset === 'ㅅ' && derived.ipa.startsWith('sʰy')) {
+          if (currentParsed.onset === 'ㅅ' && derivedIpa.startsWith('sʰɥi')) {
             narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰy', to: 'ɕʰɥi',
               evidence: 'narrow-sibilant-rounded-glide-interaction',
               environment: 'same syllable onset ㅅ + ㅟ; iterative s-palatalization and /wi/→[ɥi] glide realization' });
             narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'sʰy', to: 'ʃʰɥi',
               evidence: 'narrow-sibilant-rounded-glide-interaction',
               environment: 'same syllable onset ㅅ + ㅟ; source-described [ʃʰ] before /ɥ/ combined with [ɥi] glide realization' });
-          } else if (currentParsed.onset === 'ㅆ' && derived.ipa.startsWith('s͈y')) {
+          } else if (currentParsed.onset === 'ㅆ' && derivedIpa.startsWith('s͈ɥi')) {
             narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 's͈y', to: 'ɕ͈ɥi',
               evidence: 'narrow-sibilant-rounded-glide-interaction',
               environment: 'same syllable onset ㅆ + ㅟ; iterative fortis s-palatalization and /wi/→[ɥi] glide realization' });
@@ -1075,9 +1181,9 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           });
         }
       }
-      const wordInitialWaH = ['h','ɸʷ','ɸ','ç','x'].find(phone => derived.ipa.startsWith(phone));
+      const wordInitialWaH = ['h','ɸʷ','ç','x'].find(phone => derivedIpa.startsWith(phone));
       if (currentSourceParsed?.onset === 'ㅎ'
-          && ['ㅘ','ㅙ','ㅝ','ㅞ'].includes(currentSourceParsed?.vowel)
+          && ['ㅘ','ㅙ','ㅚ','ㅝ','ㅞ'].includes(currentSourceParsed?.vowel)
           && (!previousSourceParsed || boundarySincePrevious) && wordInitialWaH) {
         narrowVariantSites.push({
           ipaStart, sourceSpan: span, from: wordInitialWaH, to: 'ɸ',
@@ -1092,7 +1198,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           }
         });
       }
-      const roundedHContexts = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ']);
+      const roundedHContexts = NARROW_H_ROUNDED_NUCLEI;
       if (currentSourceParsed?.onset === 'ㅎ' && previousSourceParsed
           && ['','ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousSourceParsed.coda)
           && roundedHContexts.has(currentSourceParsed.vowel)) {
@@ -1413,7 +1519,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           evidence: 'narrow-coda-lateral-before-affricate-palatalization-hypothesis',
           environment: 'same-word coda ㄹ immediately before alveolopalatal affricate onset ㅈ/ㅉ/ㅊ; repeated [ʎ] notation in benchmark references, hypothesis only' });
       }
-      if (currentParsed?.coda === 'ㄹ' && derived.ipa.endsWith('l')) {
+      if (currentParsed?.coda === 'ㄹ' && derivedIpa.endsWith('l')) {
         const nextItem = sourceTrace[sourceIndex + 1];
         const nextValue = String(nextItem?.source ?? '');
         const nextParsed = /^[가-힣]$/u.test(nextValue) ? decompose(nextItem.surface || nextValue) : null;
@@ -1893,7 +1999,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         output_set_scope: 'eojeol-local-evidence-group-composition-v2',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v31',
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v32',
         profile_version: 31,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
