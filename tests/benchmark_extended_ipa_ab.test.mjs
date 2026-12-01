@@ -238,5 +238,5 @@ test('token audit reports affected rows separately from edit occurrences and tok
   assert.equal(family.affected_rows, 2);
   assert.equal(family.unique_token_types, 1);
   assert.equal(family.surface_syllable_contexts[0].affected_rows, 2);
-  assert.match(narrowTokenErrorAuditMarkdown(report), /Affected rows/);
+  assert.match(narrowTokenErrorAuditMarkdown(report), /\| substitution \| l → ɭ \| 2 \| 2 \| 1 \|/);
 });
