@@ -178,23 +178,33 @@ def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="
         return [LENIS[c]]
     return [CONSONANT_PHONEMES[c].strip("/")]
 
-def _narrow_reference_vowel_quality(value:str)->list[str]:
-    """Apply the shared Korean Narrow IPA reference quality profile.
+_NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL = {
+    "ㅏ": ("a", "a̠"), "ㅑ": ("a", "a̠"), "ㅘ": ("a", "a̠"),
+    "ㅓ": ("ʌ", "ʌ̹"), "ㅕ": ("ʌ", "ʌ̹"), "ㅝ": ("ʌ", "ʌ̹"),
+    "ㅗ": ("o", "o̞"),
+    "ㅔ": ("e", "e̞"), "ㅖ": ("e", "e̞"), "ㅞ": ("e", "e̞"),
+}
 
-    These are profile-level phone targets, not context-conditioned allophones:
-    the audited UGTPHON and SIGMORPHON references consistently mark /a, ʌ, o, e/
-    as [a̠, ʌ̹, o̞, e̞]. Other vowel contrasts remain separately adjudicated.
+
+def _narrow_reference_vowel_quality(value:str, source_nucleus:str)->list[str]:
+    """Apply empirically shared, source-nucleus-conditioned Narrow IPA quality marks.
+
+    UGTPHON and SIGMORPHON consistently mark /a/-series nuclei as [a̠],
+    /ʌ/-series as [ʌ̹], /o/ as [o̞], and /e/-series as [e̞]. The glide-bearing
+    /jo/ nucleus ㅛ is deliberately excluded: both references retain [o]
+    there. These are profile-level IPA phone targets conditioned by the
+    Hangul nucleus, not speaker-specific acoustic measurements.
     """
-    marks={"a":"a̠","ʌ":"ʌ̹","o":"o̞","e":"e̞"}
+    target=_NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(source_nucleus)
+    if not target:
+        return [value]
+    base,replacement=target
     chars=list(unicodedata.normalize("NFD",value))
-    output=[]
-    for index,char in enumerate(chars):
-        if (char in marks and
-                not (index+1<len(chars) and unicodedata.combining(chars[index+1]))):
-            output.extend(unicodedata.normalize("NFD",marks[char]))
-        else:
-            output.append(char)
-    return [unicodedata.normalize("NFC","".join(output))]
+    index=next((i for i in range(len(chars)-1,-1,-1) if chars[i]==base),None)
+    if index is None or (index+1<len(chars) and unicodedata.combining(chars[index+1])):
+        return [value]
+    chars[index:index+1]=list(unicodedata.normalize("NFD",replacement))
+    return [unicodedata.normalize("NFC","".join(chars))]
 
 
 def nucleus_ipa(s:Syllable,*,phonemic=False,genitive_particle=False,level="broad")->list[str]:
@@ -205,7 +215,7 @@ def nucleus_ipa(s:Syllable,*,phonemic=False,genitive_particle=False,level="broad
     # palatal affricates ㅈ/ㅉ/ㅊ. Keep the glide in phonemic mode; absorb it
     # only in the broad surface-IPA representation.
     if not phonemic and s.nucleus=="ㅕ" and s.onset in {"ㅈ","ㅉ","ㅊ"}:
-        return _narrow_reference_vowel_quality("ʌ") if level=="narrow" else ["ʌ"]
+        return _narrow_reference_vowel_quality("ʌ",s.nucleus) if level=="narrow" else ["ʌ"]
     # Exact genitive-particle forms retain the principal project /ɰi/ form; Rule 5's [e]
     # alternative is emitted separately. Non-initial lexical ㅢ keeps [i].
     if not phonemic and genitive_particle and s.nucleus=="ㅢ":
@@ -216,7 +226,7 @@ def nucleus_ipa(s:Syllable,*,phonemic=False,genitive_particle=False,level="broad
     if s.nucleus=="ㅢ" and s.onset!="ㅇ" and not s.onset_from_coda and not phonemic:
         return ["i"]
     nucleus=VOWEL_IPA[s.nucleus][0]
-    return _narrow_reference_vowel_quality(nucleus) if level=="narrow" else [nucleus]
+    return _narrow_reference_vowel_quality(nucleus,s.nucleus) if level=="narrow" else [nucleus]
 
 def coda_ipa(coda:str,*,phonemic=False)->list[str]:
     if not coda:return []
