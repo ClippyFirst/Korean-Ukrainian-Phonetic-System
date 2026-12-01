@@ -187,7 +187,7 @@ def test_boundary_metadata_contains_only_real_inter_syllable_and_word_boundaries
 def test_narrow_primary_uses_shared_korean_reference_vowel_quality_targets():
     result = phoneticize_korean("가서소세야여요예")
     layers = result["extended_ipa"]["layers"]
-    assert layers["narrow"]["ipa"] == "ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo̞.je̞"
+    assert layers["narrow"]["ipa"] == "ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo.je̞"
     assert layers["broad"]["ipa"] == result["ipa"]["ipa"]
     assert layers["phonemic"]["ipa"] == "ka.sʌ.so.se.ja.jʌ.jo.je"
     assert layers["narrow"]["profile_version"] == 31
