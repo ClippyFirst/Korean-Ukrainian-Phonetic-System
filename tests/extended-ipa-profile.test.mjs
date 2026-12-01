@@ -413,8 +413,8 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
 test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
   const preH = extended('말하');
   assert.equal(preH.layers.narrow.ipa, 'ma̠l.ha̠');
-  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v32');
-  assert.equal(preH.layers.narrow.profile_version, 32);
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
+  assert.equal(preH.layers.narrow.profile_version, 33);
   const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'ma̠ɭ.ha̠');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
@@ -560,8 +560,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
   for (const [word, primary, voicedIpa, deletedIpa, nasalPlace, following] of cases) {
     const result = extended(word);
     assert.equal(result.layers.narrow.ipa, primary);
-    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v32');
-    assert.equal(result.layers.narrow.profile_version, 32);
+    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
+    assert.equal(result.layers.narrow.profile_version, 33);
     const byIpa = new Map(result.variants.filter(item => item.layer === 'narrow').map(item => [item.ipa, item]));
     for (const [ipa, status] of [
       [voicedIpa, voicedIpa.includes('ɦ')
@@ -607,8 +607,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
 test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => {
   const result = extended('무늬');
   assert.equal(result.layers.narrow.ipa, 'mu.ni');
-  assert.equal(result.layers.narrow.profile_version, 32);
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v32');
+  assert.equal(result.layers.narrow.profile_version, 33);
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
   const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'mu.ɲi');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
@@ -624,8 +624,8 @@ test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => 
 test('browser Narrow exposes source-scoped ㅚ [we] and composed [βwe] candidates', () => {
   const result = extended('교회');
   assert.equal(result.layers.narrow.ipa, 'kjoː.ɦø');
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v32');
-  assert.equal(result.layers.narrow.profile_version, 32);
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
+  assert.equal(result.layers.narrow.profile_version, 33);
   const oe = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjoː.ɦwe' && item.evidence_status === 'source-scoped-oe-diphthong-variant-only');
   assert.ok(oe);
   assert.equal(oe.selected, false);
@@ -940,8 +940,8 @@ test('Narrow serializes Korean affricates with explicit tie bars without changin
   const initial = extended('자');
   assert.equal(initial.layers.broad.ipa, 'tɕa');
   assert.equal(initial.layers.narrow.ipa, 't͡ɕa̠');
-  assert.equal(initial.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v32');
-  assert.equal(initial.layers.narrow.profile_version, 32);
+  assert.equal(initial.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
+  assert.equal(initial.layers.narrow.profile_version, 33);
   const affricate = initial.layers.narrow.segments.find(item => item.kind === 'segment');
   assert.equal(affricate.ipa, 't͡ɕ');
   assert.equal(affricate.base, 'tɕ');
@@ -958,8 +958,8 @@ test('Narrow primary applies shared reference vowel-quality targets while Broad 
   const result = extended('가서소세야여요예');
   assert.equal(result.layers.narrow.ipa, 'ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo.je̞');
   assert.equal(result.layers.broad.ipa, engine.convert('가서소세야여요예', { morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1' }).ipa);
-  assert.equal(result.layers.narrow.profile_version, 32);
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v32');
+  assert.equal(result.layers.narrow.profile_version, 33);
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
 });
 
 test('dictionary-attested long /ʌː/ keeps lexical length and the optional [ɘː] reference candidate', () => {
