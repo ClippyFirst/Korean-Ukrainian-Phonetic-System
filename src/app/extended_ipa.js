@@ -32,13 +32,9 @@ const EVIDENCE = {
     refs: ['https://doi.org/10.17959/sppm.2010.16.1.3'],
     status: 'source-scoped-acoustic-coarticulation'
   },
-  'narrow-fortis-sibilant-palatalization-before-i': {
-    refs: ['https://doi.org/10.13064/KSSS.2021.13.1.037'],
-    status: 'source-supported-conservative-fortis-sibilant-palatalization-profile'
-  },
-  'narrow-fortis-sibilant-fronted-word-initial-variant': {
-    refs: ['https://doi.org/10.13064/KSSS.2021.13.1.037'],
-    status: 'speaker-conditioned-fronted-fortis-sibilant-variant-only'
+  'narrow-fortis-sibilant-palatalization-candidate': {
+    refs: ['https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf', 'https://doi.org/10.13064/KSSS.2021.13.1.037'],
+    status: 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'
   },
   'narrow-h-palatal-allophone': {
     refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://doi.org/10.1017/S0025100300004758'],
@@ -331,13 +327,7 @@ function narrowSyllable(current, previous, sameWord) {
       environment = palatal ? 'onset ㅅ before ㅣ/ㅖ/ㅑ' : 'onset ㅅ; existing partial-profile aspiration convention';
     }
   } else if (parsed.onset === 'ㅆ') {
-    const palatal = parsed.vowel === 'ㅣ';
-    ipa = replaceInitial(ipa, ['s͈','ɕ͈'], palatal ? 'ɕ͈' : 's͈');
-    if (palatal) {
-      rules.push('narrow-fortis-sibilant-palatalization-before-i');
-      evidence.push(EVIDENCE['narrow-fortis-sibilant-palatalization-before-i']);
-      environment = 'onset ㅆ before /i/; conservative Seoul reference-profile [ɕ͈], with a younger-female word-initial [s͈] variant kept unselected';
-    }
+    ipa = replaceInitial(ipa, ['ɕ͈'], 's͈');
   } else if (parsed.onset === 'ㅎ') {
     const medialOpenSyllable = prior && prior.boundaryAfter !== 'word' && prior.coda === '';
     if (medialOpenSyllable) {
@@ -396,7 +386,7 @@ function narrowSyllable(current, previous, sameWord) {
     rules.push('narrow-reference-vowel-quality');
     evidence.push(EVIDENCE['narrow-reference-vowel-quality']);
     const target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[parsed.vowel];
-    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v34 Narrow reference profile';
+    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v33 Narrow reference profile';
     environment = [environment, qualityEnvironment].filter(Boolean).join('; ');
   }
   for (const item of evidence) refs.push(...item.refs);
@@ -1023,11 +1013,11 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
         }
       }
       if (boundarySincePrevious && currentSourceParsed?.onset === 'ㅆ'
-          && currentSourceParsed.vowel === 'ㅣ' && derived.ipa.startsWith('ɕ͈')) {
+          && currentSourceParsed.vowel === 'ㅣ' && derived.ipa.startsWith('s͈')) {
         narrowVariantSites.push({
-          ipaStart, sourceSpan: span, from: 'ɕ͈', to: 's͈',
-          evidence: 'narrow-fortis-sibilant-fronted-word-initial-variant',
-          environment: 'word-initial onset ㅆ + nucleus ㅣ; younger-female fronted [s͈] variant reported by Kong & Kang (2021)'
+          ipaStart, sourceSpan: span, from: 's͈', to: 'ɕ͈',
+          evidence: 'narrow-fortis-sibilant-palatalization-candidate',
+          environment: 'word-initial onset ㅆ + nucleus ㅣ; preliminary variable [ɕ͈] candidate'
         });
       }
       const narrowPrefix = [...narrowIpa].slice(0, ipaStart).join('');
@@ -1943,8 +1933,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         output_set_scope: 'eojeol-local-evidence-group-composition-v2',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v34',
-        profile_version: 34,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v33',
+        profile_version: 33,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
