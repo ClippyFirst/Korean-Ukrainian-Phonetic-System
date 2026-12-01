@@ -64,7 +64,7 @@ export function normalizeIpaNarrow(value) {
   // Strict Narrow Exact/CER: NFC is the only canonicalization. Preserve all
   // internal IPA distinctions, including syllable boundaries, tie bars,
   // diacritics, length, tone, whitespace and g versus ɡ.
-  return String(value ?? '').trim().normalize('NFC');
+  return String(value ?? '').normalize('NFC');
 }
 
 const BROAD_CANDIDATE_PROFILE = JSON.parse(readProjectFile('data/korean/ipa/broad-candidate-normalization-v1.json'));
