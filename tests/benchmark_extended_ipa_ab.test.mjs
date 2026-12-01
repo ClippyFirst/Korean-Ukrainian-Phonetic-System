@@ -25,6 +25,11 @@ test('candidate diagnostics retain set-valued oracle matches and provenance', ()
     report.narrow_exact_matches
   );
   assert.ok(report.match_provenance_breakdown.source_backed_phonetic_variant_matches >= 1);
+  assert.equal(typeof report.candidate_oracle_character_error_rate, 'number');
+  assert.ok(report.candidate_oracle_character_error_rate >= 0);
+  assert.equal(typeof report.candidate_set_precision, 'number');
+  assert.ok(report.candidate_set_precision >= 0 && report.candidate_set_precision <= 1);
+  assert.ok(report.candidate_set_form_count > 0);
   assert.equal(report.narrow_exact_variant_matches_by_environment['word-final coda ㄹ'], 1);
   const codaLateralRescue = report.narrow_exact_variant_interactions.find(item =>
     item.environment === 'word-final coda ㄹ');
