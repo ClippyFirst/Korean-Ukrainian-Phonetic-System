@@ -4087,3 +4087,10 @@ A new narrowly scoped rule has been implemented on the PR branch: same-word coda
 The Python and Browser implementations update the coda nasal at sequence level and preserve trace alignment; profile version bumped to v32. Tests now cover 군주, 관점, 건축학, 권총, negative controls 관 다 / 관사, multi-site 전자레인지, and lexical-length composition in 전철. Source register and detailed research addendum updated.
 
 Status at this handoff: PARTIAL pending current-head System Verify and strict primary Narrow benchmark. Earlier red CI runs are test-first/obsolete-head results; do not treat them as final failures or successes. See [Narrow consonant/glide analysis](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
+
+
+## 2026-12-01 continuation — v33 geminate lateral palatalization
+
+Implemented a second exact-context primary Narrow rule: the second member of a same-word ㄹㄹ geminate before /i,j/ (ㅣ, ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ) is [ʎ]. The first/coda member remains [l]; [lʲ] is retained as an unselected gradient alternative. This is separate from coda [ɭ], which remains speaker-/pause-conditioned and is not selected from spelling. The candidate environment was tightened: ㅟ and ㅡ are no longer included.
+
+Evidence: Crosby & Dalola (2021) directly measure F2-based palatalization before high-front vocoids (+254.49 Hz); the categorical [ʎ] description is Kang (2017) as summarized by that paper. Therefore [ʎ] is a declared v33 reference-profile choice, not a universal acoustic claim. Python/Browser implementations and provenance rule ID `narrow-geminate-lateral-palatalization-before-high-front-vocoid` are in place. Tests cover 올린, 달린, 꼴리다, 달려; negative controls 몰라 / 라면; [lʲ] alternative and trace provenance. Profile ID/version is v33. Current-head System Verify and strict benchmark remain pending; status PARTIAL until acceptance passes. See the [research addendum](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
