@@ -10,11 +10,16 @@ test('NIKL lexical length is preserved in Narrow and dictionary alternatives ent
 });
 
 
-test('Narrow output_set includes independently composable reference vowel-quality notation candidates',()=>{
- for(const [word,mark] of [['가능','a̠'],['가볍다','ʌ̹'],['가오','o̞'],['에에','e̞'],['대','ɛ̝'],['외국','ø̞']]){
+test('Narrow v31 shared vowel-quality marks are primary; only cross-corpus marks remain candidates',()=>{
+ for(const [word,mark] of [['가능','a̠'],['가볍다','ʌ̹'],['가오','o̞'],['에에','e̞']]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
-  assert.ok(ext.layers.narrow.output_set.some(ipa=>ipa.includes(mark)),word+': missing '+mark+' candidate');
-  assert.ok(ext.layers.narrow.variants.some(v=>v.evidence_status==='reference-transcription-convention-candidate-only'&&v.ipa.includes(mark)),word+': candidate provenance missing');
+  assert.ok(ext.layers.narrow.ipa.includes(mark),word+': missing primary '+mark);
+  assert.ok(!ext.layers.narrow.variants.some(v=>v.evidence_status==='reference-transcription-convention-candidate-only'&&v.ipa.includes(mark)),word+': shared mark must not be candidate-only');
+ }
+ for(const [word,mark] of [['대','ɛ̝'],['외국','ø̞']]){
+  const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
+  assert.ok(ext.layers.narrow.output_set.some(ipa=>ipa.includes(mark)),word+': missing '+mark);
+  assert.ok(ext.layers.narrow.variants.some(v=>v.evidence_status==='reference-transcription-convention-candidate-only'&&v.ipa.includes(mark)),word+': cross-corpus provenance missing');
  }
 });
 
@@ -27,7 +32,7 @@ test('lexically long /ʌː/ admits optional [ɘː] reference notation only insid
 });
 
 test('homonymous long-vowel readings remain unselected alternatives in Narrow output_set',()=>{
- for(const [word,expected] of [['깨다','k͈ɛː.da'],['전철','t͡ɕʌːn.t͡ɕʰʌl'],['전사','t͡ɕʌːn.sʰa']]){
+ for(const [word,expected] of [['깨다','k͈ɛː.da̠'],['전철','t͡ɕʌ̹ːn.t͡ɕʰʌ̹l'],['전사','t͡ɕʌ̹ːn.sʰa̠']]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
   assert.ok(ext.layers.narrow.output_set.includes(expected),word);
   const v=ext.layers.narrow.variants.find(x=>x.ipa===expected&&x.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
@@ -152,7 +157,7 @@ test('repeated coda-n palatalization sites compose coherently across one eojeol'
  const fridgeCandidate=fridge.variants.find(v=>compact(v.ipa)===fridgeTarget);
  assert.ok(fridgeCandidate);assert.equal(fridgeCandidate.selected,false);
  assert.ok(fridgeCandidate.component_evidence_statuses.includes('secondary-description-candidate-only'));
- assert.ok(fridgeCandidate.component_evidence_statuses.includes('reference-transcription-convention-candidate-only'));
+ assert.ok(!fridgeCandidate.component_evidence_statuses.includes('reference-transcription-convention-candidate-only'));
 });
 
 test('NIKL long ㅠ in 유사성 remains an unselected lexical alternative',()=>{
@@ -217,7 +222,7 @@ test('Narrow Exact composes source-scoped palatalization with reference vowel co
  assert.ok(fridgeCandidate);
  assert.equal(fridgeCandidate.selected,false);
  assert.ok(fridgeCandidate.component_evidence_statuses.includes('secondary-description-candidate-only'));
- assert.ok(fridgeCandidate.component_evidence_statuses.includes('reference-transcription-convention-candidate-only'));
+ assert.ok(!fridgeCandidate.component_evidence_statuses.includes('reference-transcription-convention-candidate-only'));
 });
 
 test('Narrow Exact includes rule-derived broad ㅢ variants instead of leaving them in the broad layer',()=>{
