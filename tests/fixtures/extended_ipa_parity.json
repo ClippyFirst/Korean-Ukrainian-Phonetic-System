@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "description": "Runtime comparison smoke fixtures. Not independent phonetic gold; known runtime differences are explicit. Narrow v31 applies shared profile-level [a̠, ʌ̹, o̞, e̞] quality targets; these are not independent phonetic gold.",
+  "description": "Runtime comparison smoke fixtures. Not independent phonetic gold; known runtime differences are explicit. Narrow v31 applies shared Hangul-nucleus-conditioned quality targets; ㅛ /jo/ remains unmarked.",
   "cases": [
     {
       "source": "시",
@@ -49,12 +49,12 @@
       "python": {
         "phonemic": "ka.sʌ.so.se.ja.jʌ.jo.je",
         "broad": "ka.sʌ.so.se.ja.jʌ.jo.je",
-        "narrow": "ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo̞.je̞"
+        "narrow": "ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo.je̞"
       },
       "browser": {
         "phonemic": "ka.sʌ.so.se.ja.jʌ.jo.je",
         "broad": "ka.sʌ.so.se.ja.jʌ.jo.je",
-        "narrow": "ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo̞.je̞"
+        "narrow": "ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo.je̞"
       },
       "known_differences": []
     }
