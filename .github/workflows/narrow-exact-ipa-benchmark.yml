@@ -159,6 +159,9 @@ jobs:
           node - "$RUNNER_TEMP/narrow-exact-report.json" <<'JS'
           const fs = require('node:fs');
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (report.schema_version !== 5 || report.narrow_normalization_contract !== 'narrow-strict-nfc-preserving-v1') {
+            throw new Error('Expected strict NFC-only Narrow benchmark schema v5');
+          }
           if (!report.datasets || Object.keys(report.datasets).length !== 2) {
             throw new Error('Expected exactly UGTPHON and SIGMORPHON datasets');
           }
