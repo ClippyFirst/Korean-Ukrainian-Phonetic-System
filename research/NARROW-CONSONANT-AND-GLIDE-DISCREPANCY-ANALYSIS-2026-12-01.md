@@ -201,3 +201,24 @@ The v33 Narrow profile now selects [ʎ] on the second member of a same-word ㄹ�
 Implementation is sequence-level in Python and Browser, with a shared rule ID `narrow-geminate-lateral-palatalization-before-high-front-vocoid`, trace provenance, and profile version 33. The existing [ɭ.ʎ] and [ʎ.ʎ] interaction candidates are retained separately from the new primary [ʎ] selection; [ɭ] remains an optional sociophonetic variant. Regression cases: 올린, 달린, 꼴리다, 달려; negative controls 몰라 and 라면; [lʲ] alternative and trace provenance assertions.
 
 **Evidence boundary:** Crosby & Dalola (2021) directly measured a significant F2 increase (+254.49 Hz) before high-front vocoids, supporting gradient palatalization. The categorical [ʎ] description is Kang (2017) as summarized by Crosby & Dalola, not an independently inspected original source. Thus [ʎ] is a declared v33 reference-profile choice for this exact environment, not a universal speaker-level acoustic claim. Current-head System Verify and strict primary Exact/CER are pending; v33 remains PARTIAL until those gates pass.
+
+
+ 
+## v33 current-head acceptance and interpretation (2026-12-01)
+
+Current PR #524 HEAD: `6f899d7c60c461bce40a75f71f9b5024e9d53cab`.
+
+The v33 implementation and its Python/Browser regression suite now pass on the same HEAD. System Verify [46721879395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879395) passed Python regression/data integrity, Browser regression/build (1,688/1,688 tests), and clean wheel installation. Strict primary-only Exact/CER [46721879464](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879464) also passed.
+
+| Dataset | Eligible | Scored | Primary Exact | Primary CER |
+|---|---:|---:|---:|---:|
+| UGTPHON | 2,703 | 2,702 | 183/2,702 (6.7728%) | 24.1844% |
+| SIGMORPHON | 999 | 998 | 0/998 (0%) | 22.8199% |
+
+Compared with v31, primary Exact counts are unchanged. UGTPHON CER is 0.2860 percentage points worse; SIGMORPHON CER is 0.6221 points better. This is mixed corpus behaviour, not an aggregate accuracy win. The strict scorer continues to preserve syllable dots and all IPA distinctions.
+
+The remaining multi-engine IPA diagnostic [46721879391](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879391) is still pending without an allocated job. External UGTPHON, native-vs-g2pk, MeCab-Ko/kiwi morphology smoke/boundary agreement, morphology consensus, and exhaustive test-register extraction have completed successfully. These diagnostics do not establish acoustic correctness.
+
+The v33 primary [ʎ] selection remains a declared reference-profile choice: Crosby & Dalola (2021) measured gradient F2 enhancement before high-front vocoids, while the categorical [ʎ] description is secondary (Kang 2017 as summarized in Crosby & Dalola). It is not an independently inspected source or token-matched audio validation. The nasal [ɲ] selection likewise relies on Lee (1996) as summarized by Kim (2011), not a matched acoustic experiment. Keep [ɭ] distinct and optional; do not infer pauses or speaker-specific retroflexion from spelling.
+
+**Disposition:** code/CI acceptance is DONE_VERIFIED; phonetic validity remains PARTIAL and the profile is research-only. Do not merge/release on the strength of CI alone.
