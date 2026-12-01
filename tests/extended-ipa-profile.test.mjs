@@ -928,3 +928,21 @@ test('Narrow serializes Korean affricates with explicit tie bars without changin
   assert.equal(medial.layers.narrow.ipa, 'a.d͡ʑa');
   assert.ok(medial.layers.narrow.output_set.includes('a.d͡ʑa'));
 });
+
+
+test('Narrow primary applies shared reference vowel-quality targets while Broad remains unchanged', () => {
+  const result = extended('가서소세야여요예');
+  assert.equal(result.layers.narrow.ipa, 'ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo̞.je̞');
+  assert.equal(result.layers.broad.ipa, engine.convert('가서소세야여요예', { morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1' }).ipa);
+  assert.equal(result.layers.narrow.profile_version, 31);
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v31');
+});
+
+test('dictionary-attested long /ʌː/ keeps lexical length and the optional [ɘː] reference candidate', () => {
+  const result = extended('없다');
+  assert.equal(result.layers.narrow.ipa, 'ʌ̹ːp̚.t͈a̠');
+  assert.ok(result.variants.some(item => item.layer === 'narrow'
+    && item.ipa === 'ɘːp̚.t͈a̠'
+    && item.selected === false
+    && item.evidence_status === 'reference-transcription-convention-candidate-only'));
+});
