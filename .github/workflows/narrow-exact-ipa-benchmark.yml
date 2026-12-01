@@ -159,7 +159,8 @@ jobs:
           node - "$RUNNER_TEMP/narrow-exact-report.json" <<'JS'
           const fs = require('node:fs');
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-          if (report.schema_version !== 6 || report.narrow_normalization_contract !== 'narrow-strict-nfc-preserving-v1'\n              || report.narrow_dot_normalized_contract !== 'nfc-remove-literal-syllable-dot-only-v1') {
+          if (report.schema_version !== 6 || report.narrow_normalization_contract !== 'narrow-strict-nfc-preserving-v1'
+              || report.narrow_dot_normalized_contract !== 'nfc-remove-literal-syllable-dot-only-v1') {
             throw new Error('Expected dual-metric Narrow benchmark schema v6');
           }
           if (!report.datasets || Object.keys(report.datasets).length !== 2) {
