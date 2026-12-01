@@ -38,8 +38,8 @@ test('phonemic and narrow layers are independently surfaced, not conflated with 
   assert.equal(narrow.records[0].predicted, 'ɕʰi');
   assert.equal(phonemic.scored_tokens, 1);
   assert.equal(narrow.scored_tokens, 1);
-  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v29');
-  assert.equal(narrow.ipa_profile_version, 29);
+  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v30');
+  assert.equal(narrow.ipa_profile_version, 30);
   assert.equal(narrow.ipa_profile_level, 'narrow');
 });
 
@@ -207,7 +207,7 @@ test('Narrow Exact scores compatible combinations of independently licensed vari
   assert.equal(report.exact_scoring_contract,'single-primary-output-v1');
   assert.equal(report.exact_matches,0,'a compatible candidate composition cannot rescue the primary output');
   assert.equal(report.records[0].score_variant_source,'primary');
-  assert.ok(report.records[0].ipa_output_set_normalized.includes('tɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ'));
+  assert.ok(report.records[0].ipa_output_set_normalized.includes('t͡ɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ'));
 });
 
 
