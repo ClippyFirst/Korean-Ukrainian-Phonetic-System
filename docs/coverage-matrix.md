@@ -1357,3 +1357,18 @@ No counterfactual formatting-only Exact is accepted as the benchmark headline; t
 | Independent Narrow acoustic accuracy | **BLOCKED** | Rights-cleared matched audio or expert IPA adjudication |
 
 The v30 tie-bar serializer exactly matches the reference tie-bar counts (UGTPHON 870/870; SIGMORPHON 325/325). The remaining benchmark disagreement is not fixed by further global string normalization: high-volume vowel diacritics and lateral/nasal/h phone distinctions must be evaluated separately. Headline scoring remains literal NFC primary-only Exact/CER; candidate-oracle scores remain diagnostics only. See [the v30 serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md).
+
+
+## 2026-12-01 residual Narrow phonetic-evidence review
+
+| Work item | Status | Evidence / acceptance boundary |
+|---|---|---|
+| Review primary empirical literature on vowel marks and residual consonant differences | **DONE_VERIFIED** | 20 papers searched, 13 included; full cited review stored in research/ |
+| Promote a̠/ʌ̹/o̞/e̞/ɛ̝ as primary vowel allophones | **DEFERRED / evidence-limited** | Reviewed sources do not establish these exact diacritics as universal acoustic targets; require matched acoustic data |
+| Promote coda [ɭ] or [ʎ] | **DEFERRED / evidence-limited** | Retroflexion is prosody-conditioned and palatalization gradient; orthography alone cannot select |
+| Promote coda [ɲ] before affricates/glides | **BLOCKED / evidence-limited** | Exact palatalization environment not directly adjudicated in reviewed empirical sources |
+| Promote /h/ allophones by position/vowel | **BLOCKED / evidence-limited** | Retrieved review lacks direct empirical coverage of the engine's exact mapping |
+| Promote [ɕʰ]/[ɕ͈] sibilant fronting | **DEFERRED / evidence-limited** | Acoustic evidence exists but effects are age-, gender- and context-conditioned |
+| Promote [kx]/[ç] for aspirated velars or [ɥ]/[wi] for ㅟ | **BLOCKED / evidence-limited** | Exact environments lack direct empirical adjudication in reviewed sources |
+
+No candidate above is selected by corpus frequency. The v30 affricate tie-bar serializer is the only deterministic change accepted from this review; it changes notation for a single segment, not the pronunciation.
