@@ -345,7 +345,7 @@ SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
 
 
 def _apply_narrow_reference_quality_to_sequence(items, ipa):
-    """Apply the v31 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
+    """Apply the v33 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
     parts = re.split(r"([.\\s])", str(ipa))
     syllable_index = 0
     for index, part in enumerate(parts):
