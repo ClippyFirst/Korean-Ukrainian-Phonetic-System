@@ -1,0 +1,83 @@
+# Narrow v33 primary-output token error audit — 2026-12-01
+
+## Scope and method
+
+Audited the schema-v6 paired benchmark artifact from run 46736185951 (artifact 15533814636), generated against runtime code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13. Only resolved rows whose score provenance is the deterministic primary output are included. No candidate, variant, or gold-informed selection is used.
+
+The audit reuses the benchmark IPA segment tokenizer and Levenshtein tie-break order. It reports occurrence counts separately from unique source Hangul token types. Predicted IPA syllable chunks are mapped to surface Hangul syllables only when their counts agree; otherwise context is explicitly unavailable. Source spelling and the engine surface Hangul form are kept separate. Morphological boundaries are not present in schema-v6 records and are not inferred.
+
+The full row-level JSON and Markdown are emitted by the paired benchmark workflow as narrow-token-error-audit.json and narrow-token-error-audit.md. The audit checks that its row denominator and Exact count agree with the strict benchmark summary and that each row's primary Exact flag equals literal NFC string equality.
+
+## Primary-output results
+
+| Dataset | Scored primary rows | Strict incorrect occurrences | Unique incorrect token types | Dot-only | Dot-vs-space only | Segmentally incorrect rows | Segment edit operations |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 2,702 | 2,519 | 1,833 | 1,346 | 2 | 1,171 | 1,668 |
+| SIGMORPHON | 998 | 998 | 998 | 591 | 0 | 407 | 579 |
+
+Strict CER is 24.1844% for UGTPHON and 22.8199% for SIGMORPHON. The dot-only diagnostic CER is 5.6562% and 6.7035% respectively. Dot-only rows are not phonetic errors; the two UGTPHON dot-vs-space cases are a separate boundary-serialization mismatch. The strict metric remains unchanged.
+
+Source-to-surface Hangul differs in 870 incorrect UGTPHON occurrences and 210 SIGMORPHON occurrences. This is useful phonological context, but it is not a morphological segmentation.
+
+## Highest-frequency segment disagreements
+
+| Dataset | Primary → reference | Occurrences | Unique token types | Context |
+|---|---|---:|---:|---|
+| UGTPHON | l → ɭ | 543 | 372 | 512 coda ㄹ; 31 onset ㄹ |
+| UGTPHON | ɛ → ɛ̝ | 463 | 328 | 448 nucleus ㅐ; 15 nucleus ㅙ |
+| UGTPHON | ɲ → n | 123 | 80 | 118 coda ㄴ before ㅈ/ㅊ/ㅉ; 5 onset ㄴ |
+| UGTPHON | h → ɦ | 96 | 86 | After coda ㄴ (33), ㅇ (30), ㄹ (26), ㅁ (7) |
+| UGTPHON | ø → ø̞ | 52 | 45 | Nucleus ㅚ |
+| UGTPHON | y → i | 37 | 34 | Nucleus ㅟ |
+| UGTPHON | s͈ → ɕ͈ | 34 | 26 | Mostly onset ㅆ + nucleus ㅣ |
+| UGTPHON | sʰ → ɕʰ | 28 | 7 | 27 of 28 at onset ㅅ + nucleus ㅕ |
+| UGTPHON | kʰ → kx | 24 | 14 | Onset ㅋ + nucleus ㅡ |
+| UGTPHON | kʰ → ç | 21 | 16 | Onset ㅋ before several front/rounded nuclei |
+| SIGMORPHON | l → ɭ | 192 | 158 | 170 coda ㄹ; 22 onset ㄹ |
+| SIGMORPHON | l → ʎ | 35 | 35 | Coda ㄹ before onset ㄹ (22), ㅈ (6), ㅉ (5), ㅊ (2) |
+| SIGMORPHON | h → ɦ | 33 | 33 | After coda ㄴ (16), ㅇ (9), ㄹ (4), ㅁ (4) |
+| SIGMORPHON | ʌ̹ → ɘː | 24 | 24 | Exact-word lexical/annotation cases; no productive context isolated |
+| SIGMORPHON | ʌ̹ː → ɘː | 15 | 15 | Quality/length annotation disagreement |
+| SIGMORPHON | y → i | 20 | 20 | Nucleus ㅟ |
+
+Counts are alignment edit occurrences, not unique phonetic events or independent speakers.
+
+## Cross-corpus checks and rule decisions
+
+### Coda ㄴ before affricates: preserve [ɲ] as the primary profile
+
+UGTPHON contains 118 coda ㄴ-before-affricate contexts across 76 token types; all 118 align as primary [ɲ] versus reference [n]. SIGMORPHON contains 43 corresponding contexts across 42 rows, with no [ɲ]→[n] segment mismatch. This is a direct corpus-convention conflict in the same orthographic environment. Replacing [ɲ] with [n] globally would trade one benchmark's agreement for the other's and would undo the already implemented evidence-scoped rule. Do not change the primary rule or create corpus-specific output selection.
+
+### Coda /l/: keep [l], [ɭ] and [ʎ] distinct; no categorical promotion
+
+The [ɭ] disagreements are mostly coda ㄹ, but occur across word-final and many following-consonant contexts. The [ʎ] SIGMORPHON cluster is more narrowly distributed: coda ㄹ before onset ㄹ, ㅈ, ㅉ and ㅊ. Literature supports gradient, speaker- and context-conditioned lateral place variation and retroflexion; it does not directly establish a categorical [ʎ] realization before Korean alveolo-palatal affricates. The new evidence review is in NARROW-V33-LATERAL-AND-H-LENITION-EVIDENCE-REVIEW-2026-12-01.md. No primary [ɭ] or [ʎ] rule is promoted.
+
+### Post-sonorant /h/: keep [ɦ] diagnostic/candidate-only
+
+Both corpora show [h]→[ɦ] disagreements after coda sonorants, especially ㄴ, ㅇ, ㄹ and ㅁ. The literature supports weakening, partial deletion and variable voicing, but not a universal deterministic [ɦ] label. Preserve the existing broad primary behavior until matched acoustic evidence and an explicit transcription policy establish when [h] versus [ɦ] should be written.
+
+### Vowel and glide notation: do not optimize to one corpus
+
+UGTPHON's [ɛ̝] disagreements are concentrated on Hangul ㅐ/ㅙ; SIGMORPHON does not show the same edit family. Both datasets show [y]→[i] on ㅟ, with separate [ɥ] insertions in UGTPHON. These patterns may reflect reference conventions and speaker-/style-dependent realization. The 39 SIGMORPHON [ɘː] disagreements intersect the already registered optional/sense-dependent lexical-length queue; they do not license a productive obligatory-length rule.
+
+### Morphology: insufficient evidence for a runtime rewrite
+
+The schema-v6 benchmark records do not contain morpheme boundaries. A separate prior Kiwi + MeCab formal-boundary diagnostic (run 46723993945) changed only three unique UGTPHON words; on the paired subset it yielded zero Exact gains, zero lower-edit-distance cases, and two higher-edit-distance cases, while 24 forms were withheld for unspaced phrase boundaries. This was a diagnostic native-IPA comparison, not a Narrow v33 score. It does not justify a general morphology rule batch. Future work must first preserve analyzer POS/boundary provenance and adjudicate conflicting parses against independent lexical or normative evidence.
+
+## Executed work and remaining acceptance
+
+- Added a reusable primary-only token audit to the paired benchmark script; it consumes the exact benchmark rows and does not change the report schema, scoring, engine output, or candidate set.
+- Added unit tests for occurrence/type counts, separator-only errors, source-versus-surface Hangul, coda nasal context, post-sonorant /h/, coda lateral context, and score/denominator drift.
+- Wired the workflow to generate and validate full row-level JSON/Markdown audit artifacts alongside the existing paired report.
+- No phonological rule was changed: every high-impact family either conflicts between corpora, is gradient/speaker-conditioned in the literature, or lacks direct matched evidence.
+- The independent audio/adjudication gate remains BLOCKED: the corpora are not speaker-, dialect-, task- and style-matched acoustic gold.
+
+## Acceptance criteria for any future rule promotion
+
+1. A directly relevant primary source or independently adjudicated speaker-matched recording tests the exact environment.
+2. The analysis records dialect, speaker/cohort, speech style, prosodic boundary, word and morpheme boundaries, neighboring segment features, and acoustic/articulatory measurements where applicable.
+3. The result distinguishes categorical distributions from gradient tendencies and reports between-speaker and within-speaker variation.
+4. The rule has positive and negative regression controls and is checked on held-out rows without using benchmark gold to choose the output.
+5. Python/Browser parity and the strict primary-only Exact/CER workflow pass on the final commit.
+
+**Disposition:** the error audit and context extraction are implemented; phonological rule promotion remains evidence-limited. The Narrow engine remains a research prototype, not release-ready or independently acoustic-validated.
