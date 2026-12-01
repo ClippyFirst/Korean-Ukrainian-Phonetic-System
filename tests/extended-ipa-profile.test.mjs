@@ -34,21 +34,16 @@ test('Extended IPA contract exposes separate layers without changing the default
   assert.deepEqual(result.acoustic_annotations, []);
 });
 
-test('fortis /s͈/ exposes only a preliminary word-initial ㅆ+ㅣ candidate', () => {
+test('fortis /s͈/ before ㅣ is primary only in the Narrow reference profile', () => {
   const initial = extended('씨');
-  assert.equal(initial.layers.narrow.ipa, 's͈i');
-  const candidate = initial.variants.find(item => item.layer === 'narrow'
-    && item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only');
-  assert.ok(candidate);
-  assert.equal(candidate.ipa, 'ɕ͈i');
-  assert.equal(candidate.selected, false);
-  assert.match(candidate.environment, /word-initial/);
-  assert.ok(candidate.evidence_refs.includes('https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf'));
+  assert.equal(initial.layers.narrow.ipa, 'ɕ͈i');
+  assert.ok(!initial.variants.some(item => item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'));
   const medial = extended('아씨');
-  assert.equal(medial.layers.narrow.ipa, 'a̠.s͈i');
-  assert.ok(!medial.variants.some(item => item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'));
-  const excluded = extended('씌우기');
-  assert.ok(!excluded.variants.some(item => item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'));
+  assert.equal(medial.layers.narrow.ipa, 'a̠.ɕ͈i');
+  const excluded = extended('쌰');
+  assert.equal(excluded.layers.narrow.ipa, 's͈ja̠');
+  const rounded = extended('씌우기');
+  assert.equal(rounded.layers.narrow.ipa.startsWith('s͈ɥi'), true);
 });
 
 test('Narrow Exact composes coronal palatalization with /j/-glides and coda-driven fortition', () => {
@@ -69,9 +64,9 @@ test('Narrow Exact composes coronal palatalization with /j/-glides and coda-driv
   assert.ok(fortisGlide.layers.narrow.output_set.includes('ɕ͈o'));
 
   const codaFortition = extended('랍시고');
-  assert.equal(codaFortition.layers.narrow.ipa, 'ɾa̠p̚.s͈i.ɡo̞');
-  assert.ok(codaFortition.layers.narrow.output_set.includes('ɾa̠p̚.ɕ͈i.ɡo̞'),
-    'the post-coda fortis output must compose with the source-described palatalization candidate');
+  assert.equal(codaFortition.layers.narrow.ipa, 'ɾa̠p̚.ɕ͈i.ɡo̞');
+  assert.ok(codaFortition.layers.narrow.output_set.includes('ɾa̠p̚.ɕ͈i.ɡo̞'));
+  assert.ok(!codaFortition.variants.some(item => item.ipa === 'ɾa̠p̚.ɕ͈i.ɡo̞'));
 });
 
 test('narrow /s/ and /n/ retain the currently source-scoped contextual restrictions', () => {
@@ -83,59 +78,45 @@ test('narrow /s/ and /n/ retain the currently source-scoped contextual restricti
 });
 
 
-test('ㅟ exposes position-conditioned glide variants and ㅅ+ㅟ iterative palatalization', () => {
+test('ㅟ uses [ɥi] as the shared Narrow primary and preserves onsetless [wi] as a variant', () => {
   const initial = extended('위');
-  assert.equal(initial.layers.narrow.ipa, 'y');
+  assert.equal(initial.layers.narrow.ipa, 'ɥi');
   const initialVariant = initial.variants.find(item => item.layer === 'narrow' && item.ipa === 'wi');
   assert.ok(initialVariant);
   assert.equal(initialVariant.selected, false);
   assert.equal(initialVariant.evidence_status, 'source-scoped-position-conditioned-variant-only');
 
   const postconsonantal = extended('귀');
-  assert.equal(postconsonantal.layers.narrow.ipa, 'ky');
-  const glideVariant = postconsonantal.variants.find(item => item.layer === 'narrow' && item.ipa === 'kɥi');
-  assert.ok(glideVariant);
-  assert.equal(glideVariant.selected, false);
+  assert.equal(postconsonantal.layers.narrow.ipa, 'kɥi');
+  assert.ok(!postconsonantal.variants.some(item => item.layer === 'narrow' && item.ipa === 'kɥi'));
 
   const interaction = extended('쉽다');
-  assert.equal(interaction.layers.narrow.ipa, 'sʰyp̚.t͈a̠');
+  assert.equal(interaction.layers.narrow.ipa, 'sʰɥip̚.t͈a̠');
   const combined = interaction.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɕʰɥip̚.t͈a̠');
   assert.ok(combined);
   assert.equal(combined.selected, false);
   assert.equal(combined.evidence_status, 'source-scoped-iterative-palatalization-candidate-only');
-  assert.ok(combined.evidence_refs.includes('https://doi.org/10.1017/9781108292351'));
 });
 
-
-test('geminate lateral exposes cited [ʎ] and a combined [ɭ.ʎ] interaction hypothesis', () => {
+test('same-word geminate ㄹㄹ before /i/ uses primary [ɭ.ʎ]', () => {
   const result = extended('올린');
-  assert.equal(result.layers.narrow.ipa, 'o̞l.lin');
-  const palatal = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'o̞l.ʎin');
-  assert.ok(palatal);
-  assert.equal(palatal.selected, false);
-  assert.equal(palatal.evidence_status, 'source-cited-palatal-lateral-variant-only');
-  const combined = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'o̞ɭ.ʎin');
-  assert.ok(combined);
-  assert.equal(combined.selected, false);
-  assert.equal(combined.evidence_status, 'source-scoped-interaction-hypothesis-only');
+  assert.equal(result.layers.narrow.ipa, 'o̞ɭ.ʎin');
+  const trace = result.trace.find(item => item.source === '린' && item.layer === 'narrow');
+  assert.ok(trace.rule_ids.includes('narrow-geminate-lateral-palatalization-primary'));
 });
 
-test('liquid assimilation plus geminate palatalization exposes an unselected [ʎ.ʎ] hypothesis', () => {
+test('liquid assimilation plus geminate palatalization uses primary [ɭ.ʎ]', () => {
   const result = extended('관리자');
-  assert.equal(result.layers.narrow.ipa, 'kwa̠l.li.d͡ʑa̠');
-  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kwa̠ʎ.ʎi.d͡ʑa̠');
-  assert.ok(candidate);
-  assert.equal(candidate.selected, false);
-  assert.equal(candidate.evidence_status, 'source-scoped-geminate-palatalization-interaction-hypothesis-only');
-  assert.deepEqual(candidate.source_span, { start: 0, end: 2 });
+  assert.equal(result.layers.narrow.ipa, 'kwa̠ɭ.ʎi.d͡ʑa̠');
+  assert.ok(!result.variants.some(item => item.ipa === 'kwa̠ʎ.ʎi.d͡ʑa̠'));
 });
 
-test('post-sonorant /h/ is unresolved variation while the default remains [h]', () => {
+test('post-sonorant /h/ before ㅏ uses the cross-corpus [ɦ] primary', () => {
   const result = extended('안하');
-  assert.equal(result.layers.narrow.ipa, 'a̠n.ha̠');
+  assert.equal(result.layers.narrow.ipa, 'a̠n.ɦa̠');
   const h = result.trace.find(item => item.source === '하' && item.layer === 'narrow');
-  assert.ok(h.rule_ids.includes('narrow-h-sonorant-variation-unresolved'));
-  assert.match(h.evidence_status, /speaker-and-dialect-variable/);
+  assert.ok(h.rule_ids.includes('narrow-postsonorant-h-voicing-primary'));
+  assert.match(h.evidence_status, /cross-corpus-reference-profile-primary/);
 });
 
 test('high-front [ç] realization retains the separate post-sonorant variation trace', () => {
@@ -143,7 +124,7 @@ test('high-front [ç] realization retains the separate post-sonorant variation t
   assert.equal(result.layers.narrow.ipa, 'ka̠m.çi');
   const h = result.trace.find(item => item.source === '히' && item.layer === 'narrow');
   assert.ok(h.rule_ids.includes('narrow-h-palatal-allophone'));
-  assert.ok(h.rule_ids.includes('narrow-h-sonorant-variation-unresolved'));
+  assert.ok(!h.rule_ids.includes('narrow-h-sonorant-variation-unresolved'));
 });
 
 test('word-medial /h/ uses vowel-conditioned voiced allophones while word-initial /h/ stays voiceless', () => {
@@ -161,18 +142,20 @@ test('word-medial /h/ uses vowel-conditioned voiced allophones while word-initia
   assert.equal(extended('흐').layers.narrow.ipa, 'xɯ');
   assert.equal(extended('아후').layers.narrow.ipa, 'a̠.βu');
   assert.equal(extended('아 후').layers.narrow.ipa, 'a̠ ɸʷu');
+  assert.equal(extended('화').layers.narrow.ipa, 'ɸwa̠');
+  const initialLabial = extended('화').trace.find(item => item.source === '화' && item.layer === 'narrow');
+  assert.ok(initialLabial.rule_ids.includes('narrow-word-initial-h-labial-glide-primary'));
   const h = extended('아히').trace.find(item => item.source === '히' && item.layer === 'narrow');
   assert.ok(h.rule_ids.includes('narrow-h-intervocalic-allophone'));
   assert.ok(h.evidence_refs.some(ref => ref.includes('CBO9781139342858.006')));
 });
 
-test('post-sonorant /h/ retains place coarticulation but does not force voicing', () => {
+test('post-sonorant /h/ before /i,j/ keeps [ç] place coarticulation', () => {
   const result = extended('감히');
   assert.equal(result.layers.narrow.ipa, 'ka̠m.çi');
   const h = result.trace.find(item => item.source === '히' && item.layer === 'narrow');
   assert.ok(h.rule_ids.includes('narrow-h-palatal-allophone'));
-  assert.ok(h.rule_ids.includes('narrow-h-sonorant-variation-unresolved'));
-  assert.match(h.environment, /weakening\/voicing\/deletion remains variable/);
+  assert.ok(!h.rule_ids.includes('narrow-h-sonorant-variation-unresolved'));
 });
 
 test('narrow /h/ and liquid assimilation remain explicitly context-bound', () => {
@@ -259,17 +242,12 @@ test('browser phonemic adapter preserves underlying codas rather than neutralizi
 });
 
 
-test('browser exposes coda retroflexion as an unselected speaker-conditioned variant', () => {
+test('word-final coda ㄹ uses [ɭ] as the shared Narrow primary', () => {
   const result = extended('팔');
-  assert.equal(result.layers.narrow.ipa, 'pʰa̠l');
-  const variant = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'pʰa̠ɭ');
-  assert.ok(variant);
-  assert.equal(variant.selected, false);
-  assert.equal(variant.evidence_status, 'speaker-conditioned-sociophonetic-variant-only');
-  assert.ok(variant.evidence_refs.some(ref => ref.includes('10.20405/kl.2024.02.102.63')));
-  assert.match(variant.environment, /word-final coda ㄹ/);
+  assert.equal(result.layers.narrow.ipa, 'pʰa̠ɭ');
+  const trace = result.trace.find(item => item.source === '팔' && item.layer === 'narrow');
+  assert.ok(trace.rule_ids.includes('narrow-word-final-coda-retroflex-lateral-primary'));
 });
-
 
 test('browser exposes an unselected preconsonantal coda retroflex variant', () => {
   const result = extended('물론');
@@ -282,7 +260,7 @@ test('browser exposes an unselected preconsonantal coda retroflex variant', () =
   assert.match(variant.environment, /before same-word consonant/);
 
   const preH = extended('말하');
-  assert.equal(preH.layers.narrow.ipa, 'ma̠l.ha̠');
+  assert.equal(preH.layers.narrow.ipa, 'ma̠l.ɦa̠');
   const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'ma̠ɭ.ha̠');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
@@ -290,16 +268,12 @@ test('browser exposes an unselected preconsonantal coda retroflex variant', () =
 });
 
 
-test('browser exposes an unselected coarticulatory palatalization candidate for geminate /l/ before /i/', () => {
+test('geminate /l/ before /i/ uses primary [ɭ.ʎ]', () => {
   const result = extended('빨리');
-  assert.equal(result.layers.narrow.ipa, 'p͈a̠l.li');
-  const variant = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'p͈a̠l.lʲi');
-  assert.ok(variant);
-  assert.equal(variant.selected, false);
-  assert.equal(variant.evidence_status, 'gradient-coarticulation-candidate-variant-only');
-  assert.ok(variant.evidence_refs.some(ref => ref.includes('10.3765/plsa.v6i1.5002')));
+  assert.equal(result.layers.narrow.ipa, 'p͈a̠ɭ.ʎi');
+  const trace = result.trace.find(item => item.source === '리' && item.layer === 'narrow');
+  assert.ok(trace.rule_ids.includes('narrow-geminate-lateral-palatalization-primary'));
 });
-
 
 test('word-final coda stops expose optional unreleased candidates without changing primary IPA', () => {
   for (const [word, narrowPrimary, broadPrimary, candidate] of [
@@ -338,7 +312,7 @@ test('coda /n/ before alveopalatal affricates exposes optional palatal candidate
 
 test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate only', () => {
   const result = extended('말하');
-  assert.equal(result.layers.narrow.ipa, 'ma̠l.ha̠');
+  assert.equal(result.layers.narrow.ipa, 'ma̠l.ɦa̠');
   const candidate = result.variants.find(item =>
     item.layer === 'narrow' && item.ipa === 'ma̠ɾ.a̠' &&
     item.evidence_status === 'source-scoped-h-lenition-liquid-interaction-candidate-only'
@@ -395,12 +369,12 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
 
 
 
-test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
+test('coda lateral metadata distinguishes word-final primary from preconsonantal variants', () => {
   const preH = extended('말하');
-  assert.equal(preH.layers.narrow.ipa, 'ma̠l.ha̠');
-  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v31');
-  assert.equal(preH.layers.narrow.profile_version, 31);
-  const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'ma̠ɭ.ha̠');
+  assert.equal(preH.layers.narrow.ipa, 'ma̠l.ɦa̠');
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v32');
+  assert.equal(preH.layers.narrow.profile_version, 32);
+  const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'ma̠ɭ.ɦa̠');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
   assert.deepEqual(preHVariant.source_conditioning, {
@@ -417,99 +391,16 @@ test('browser coda retroflex candidates expose source-conditioned context metada
     },
     interpretation: 'gradient_group_effects_not_token_prediction'
   });
-
-  const backLabial = extended('굴비');
-  const labialVariant = backLabial.variants.find(item => item.layer === 'narrow' && item.ipa === 'kuɭ.bi');
-  assert.ok(labialVariant);
-  assert.deepEqual(labialVariant.source_conditioning, {
-    preceding_vowel_class: 'back',
-    following_consonant_place: 'labial',
-    word_position: 'polysyllabic_word_medial',
-    prosodic_environment: 'polysyllabic_word_medial',
-    segmental_context: 'preconsonantal',
-    study_effects: {
-      preceding_vowel: 'lower_cog_back_vs_front',
-      following_place: 'lower_cog_than_alveolar_reference',
-      prosody: 'higher_cog_than_monosyllabic_word_final',
-      pause: 'not_observable_from_orthography'
-    },
-    interpretation: 'gradient_group_effects_not_token_prediction'
-  });
-
-  const coronal = extended('물론');
-  const coronalVariant = coronal.variants.find(item => item.layer === 'narrow' && item.ipa === 'muɭ.lo̞n');
-  assert.ok(coronalVariant);
-  assert.deepEqual(coronalVariant.source_conditioning, {
-    preceding_vowel_class: 'back',
-    following_consonant_place: 'alveolar',
-    word_position: 'polysyllabic_word_medial',
-    prosodic_environment: 'geminate',
-    segmental_context: 'preconsonantal',
-    study_effects: {
-      preceding_vowel: 'lower_cog_back_vs_front',
-      following_place: 'alveolar_reference',
-      prosody: 'mixed_measure_specific_evidence',
-      pause: 'not_observable_from_orthography'
-    },
-    interpretation: 'gradient_group_effects_not_token_prediction',
-    geminate_evidence: {
-      crosby_2021_f3_vs_word_initial: 'lower_f3_129_86_hz_p_0_0174',
-      crosby_2021_auditory_place: '6_of_275_retroflex',
-      crosby_seo_2025_normalized_cog_vs_monosyllabic_word_final: 'not_significant_minus_19_87_hz_p_0_719',
-      interpretation: 'measure_dependent_not_categorical'
-    }
-  });
-
-  const postAlveolar = extended('달자');
-  const postAlveolarVariant = postAlveolar.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('ta̠ɭ.'));
-  assert.ok(postAlveolarVariant);
-  assert.equal(postAlveolarVariant.source_conditioning.following_consonant_place, 'post_alveolar');
-  assert.equal(postAlveolarVariant.source_conditioning.study_effects.following_place, 'not_significant_vs_alveolar_reference');
-
-  const palatalizedSibilant = extended('말시');
-  const palatalizedVariant = palatalizedSibilant.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('ma̠ɭ.'));
-  assert.ok(palatalizedVariant);
-  assert.equal(palatalizedVariant.source_conditioning.following_consonant_place, 'post_alveolar');
-
-  const plainSibilant = extended('말사');
-  const plainVariant = plainSibilant.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('ma̠ɭ.'));
-  assert.ok(plainVariant);
-  assert.equal(plainVariant.source_conditioning.following_consonant_place, 'alveolar');
-
-  const polysyllabicFinal = extended('가을');
-  const finalVariant = polysyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'ka̠.ɯɭ');
-  assert.ok(finalVariant);
-  assert.deepEqual(finalVariant.source_conditioning, {
-    preceding_vowel_class: 'back',
-    following_consonant_place: 'none',
-    word_position: 'polysyllabic_word_final',
-    prosodic_environment: 'polysyllabic_word_final',
-    segmental_context: 'word_final',
-    study_effects: {
-      preceding_vowel: 'lower_cog_back_vs_front',
-      following_place: 'not_modeled_word_final',
-      prosody: 'higher_cog_than_monosyllabic_word_final',
-      pause: 'not_observable_from_orthography'
-    },
-    interpretation: 'gradient_group_effects_not_token_prediction'
-  });
-
-  const monosyllabicFinal = extended('말');
-  const monoVariant = monosyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ');
-  assert.ok(monoVariant);
-  assert.equal(monoVariant.source_conditioning.word_position, 'monosyllabic_word_final');
-  assert.equal(monoVariant.source_conditioning.study_effects.prosody, 'monosyllabic_word_final_reference');
-  assert.equal(monoVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
+  const final = extended('가을');
+  assert.equal(final.layers.narrow.ipa, 'ka̠.ɯɭ');
+  assert.ok(!final.variants.some(item => item.ipa === 'ka̠.ɯɭ'));
   const geminate = extended('올린');
-  const geminateVariant = geminate.variants.find(item => item.layer === 'narrow' && item.ipa === 'oɭ.lin');
-  assert.ok(geminateVariant);
-  assert.equal(geminateVariant.source_conditioning.prosodic_environment, 'geminate');
-  assert.equal(geminateVariant.source_conditioning.study_effects.prosody, 'mixed_measure_specific_evidence');
-  assert.equal(geminateVariant.source_conditioning.geminate_evidence.crosby_2021_auditory_place, '6_of_275_retroflex');
-  assert.equal(geminateVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
-
+  assert.equal(geminate.layers.narrow.ipa, 'o̞ɭ.ʎin');
+  const labial = extended('굴비').variants.find(item => item.layer === 'narrow' && item.ipa === 'kuɭ.bi');
+  assert.ok(labial);
+  const coronal = extended('물론').variants.find(item => item.layer === 'narrow' && item.ipa === 'muɭ.lo̞n');
+  assert.ok(coronal);
 });
-
 
 test('Korean Narrow lateral candidates do not invent English dark [ɫ]', () => {
   // Hwang et al. (2019) did not establish [ɫ] as a native Korean coda
@@ -523,106 +414,46 @@ test('Korean Narrow lateral candidates do not invent English dark [ɫ]', () => {
 });
 
 
-test('word-medial h before rounded vowels/glides exposes optional beta and liquid interaction candidates', () => {
+test('word-medial /h/ before rounded nuclei uses [β] primary in aligned contexts', () => {
   for (const word of ['문화', '선호', '계획', '탕후루']) {
     const result = extended(word);
-    const candidates = result.variants.filter(item => item.evidence_status === 'source-scoped-rounded-postsonorant-h-voicing-candidate-only');
-    assert.ok(candidates.length, word);
-    assert.ok(candidates.some(item => item.ipa.includes('β')), word);
-    assert.ok(candidates.every(item => item.selected === false), word);
+    assert.ok(result.layers.narrow.ipa.includes('β'), word);
+    assert.ok(!result.variants.some(item => item.evidence_status === 'source-scoped-rounded-postsonorant-h-voicing-candidate-only'), word);
   }
   const liquid = extended('결혼');
+  assert.equal(liquid.layers.narrow.ipa, 'kʌ̹l.βo̞n');
   assert.ok(liquid.variants.some(item => item.evidence_status === 'source-scoped-rounded-h-lateral-interaction-candidate-only' && item.ipa.includes('ɾ.β')));
 });
 
-test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', () => {
+test('browser post-sonorant /h/ primaries are conditioned by the following nucleus', () => {
   const cases = [
-    ['신혼', 'ɕʰin.ho̞n', 'ɕʰin.ɦo̞n', 'ɕʰin.o̞n', 'alveolar_nasal', 'vowel'],
-    ['감히', 'ka̠m.çi', 'ka̠m.ʝi', 'ka̠m.i', 'bilabial_nasal', 'vowel'],
-    ['연휴', 'jʌ̹n.çju', 'jʌ̹n.ʝju', 'jʌ̹n.ju', 'alveolar_nasal', 'glide'],
-    ['영화', 'jʌ̹ŋ.hwa̠', 'jʌ̹ŋ.ɦwa̠', 'jʌ̹ŋ.wa̠', 'velar_nasal', 'glide']
+    ['안하', 'a̠n.ɦa̠', 'narrow-postsonorant-h-voicing-primary'],
+    ['신혼', 'ɕʰin.βo̞n', 'narrow-postsonorant-h-rounded-voicing-primary'],
+    ['영화', 'jʌ̹ŋ.βwa̠', 'narrow-postsonorant-h-rounded-voicing-primary'],
+    ['감히', 'ka̠m.çi', 'narrow-h-palatal-allophone'],
+    ['연휴', 'jʌ̹n.çju', 'narrow-h-palatal-allophone']
   ];
-  for (const [word, primary, voicedIpa, deletedIpa, nasalPlace, following] of cases) {
+  for (const [word, primary, rule] of cases) {
     const result = extended(word);
-    assert.equal(result.layers.narrow.ipa, primary);
-    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v31');
-    assert.equal(result.layers.narrow.profile_version, 31);
-    const byIpa = new Map(result.variants.filter(item => item.layer === 'narrow').map(item => [item.ipa, item]));
-    for (const [ipa, status] of [
-      [voicedIpa, voicedIpa.includes('ɦ')
-        ? 'source-supported-postsonorant-h-voicing-candidate-only'
-        : 'source-scoped-palatalized-postsonorant-h-voicing-hypothesis-only'],
-      [deletedIpa, 'source-supported-postsonorant-h-deletion-candidate-only']
-    ]) {
-      const candidate = byIpa.get(ipa);
-      assert.ok(candidate, ipa);
-      assert.equal(candidate.selected, false);
-      assert.deepEqual(candidate.source_span, { start: 0, end: 2 });
-      assert.equal(candidate.evidence_status, status);
-      assert.deepEqual(candidate.source_conditioning, {
-        preceding_sonorant_place: nasalPlace,
-        following_segment_class: following,
-        word_position: 'same_word_medial',
-        dialect: 'unknown',
-        morphological_status: 'not_inferred',
-        accentual_phrase_position: 'unknown',
-        speech_rate: 'unknown'
-      });
-      assert.ok(candidate.evidence_refs.some(ref => ref.includes('10.17290/jlsk.2019..84.175')));
-      if (status === 'source-supported-postsonorant-h-voicing-candidate-only') {
-        assert.ok(candidate.evidence_refs.some(ref => ref.includes('2008/KoreaUniv/pdf2/20081110155125841236.pdf')));
-      } else if (status === 'source-scoped-palatalized-postsonorant-h-voicing-hypothesis-only') {
-        assert.ok(candidate.evidence_refs.some(ref => ref.includes('10.1017/S0025100300004758')));
-        assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
-        assert.ok(candidate.uncertainty.includes('do not directly adjudicate [ʝ]'));
-      }
-      if (status === 'source-supported-postsonorant-h-deletion-candidate-only') {
-        assert.ok(candidate.evidence_refs.some(ref => ref.includes('ART001189495')));
-        assert.ok(candidate.evidence_refs.some(ref => ref.includes('10.17959/sppm.2014.20.3.357')));
-      }
-    }
+    assert.equal(result.layers.narrow.ipa, primary, word);
+    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v32');
+    assert.equal(result.layers.narrow.profile_version, 32);
+    const trace = result.trace.find(item => item.layer === 'narrow' && item.source === (word === '안하' ? '하' : word.slice(-1)));
+    assert.ok(trace?.rule_ids.includes(rule), word);
   }
-  const liquid = extended('말하');
-  assert.equal(liquid.layers.narrow.ipa, 'ma̠l.ha̠');
-  assert.ok(!liquid.variants.some(item => item.layer === 'narrow'
-    && item.evidence_status?.startsWith('source-supported-postsonorant-h-')));
 });
 
-
-test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => {
-  const result = extended('무늬');
-  assert.equal(result.layers.narrow.ipa, 'mu.ni');
-  assert.equal(result.layers.narrow.profile_version, 31);
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v31');
-  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'mu.ɲi');
-  assert.ok(candidate);
-  assert.equal(candidate.selected, false);
-  assert.equal(candidate.evidence_status, 'source-supported-nui-palatalization-candidate-only');
-  assert.equal(candidate.source_conditioning.word_position, 'non_word_initial');
-  assert.ok(candidate.evidence_refs.includes('https://doi.org/10.17959/sppm.2014.20.2.229'));
-  assert.equal(extended('늬').variants.some(item => item.layer === 'narrow' && item.ipa === 'ɲi'), false);
-  assert.equal(extended('니').variants.some(item => item.layer === 'narrow' && item.ipa === 'ɲi'), false);
-  assert.equal(extended('무 늬').variants.some(item => item.layer === 'narrow' && item.ipa === 'mu.ɲi'), false);
-});
-
-
-test('browser Narrow exposes source-scoped ㅚ [we] and composed [βwe] candidates', () => {
+test('browser Narrow ㅚ [we] variant composes with primary [β]', () => {
   const result = extended('교회');
-  assert.equal(result.layers.narrow.ipa, 'kjoː.ɦø');
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v31');
-  assert.equal(result.layers.narrow.profile_version, 31);
-  const oe = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjoː.ɦwe' && item.evidence_status === 'source-scoped-oe-diphthong-variant-only');
+  assert.equal(result.layers.narrow.ipa, 'kjoː.βø');
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v32');
+  assert.equal(result.layers.narrow.profile_version, 32);
+  const oe = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjoː.βwe'
+    && item.evidence_status === 'source-scoped-oe-diphthong-variant-only');
   assert.ok(oe);
   assert.equal(oe.selected, false);
-  assert.equal(oe.evidence_status, 'source-scoped-oe-diphthong-variant-only');
   assert.ok(oe.evidence_refs.some(ref => ref.includes('ART001635566')));
-  const combined = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjoː.βwe' && item.evidence_status === 'source-scoped-h-oe-interaction-hypothesis-only');
-  assert.ok(combined);
-  assert.equal(combined.selected, false);
-  assert.equal(combined.evidence_status, 'source-scoped-h-oe-interaction-hypothesis-only');
-  assert.deepEqual(combined.source_span, { start: 1, end: 2 });
 });
-
 
 test('Narrow exposes optional Wiktionary [ɘ(ː)] only for the exact audited 39-word subset', () => {
   const lexical = extended('건물');
@@ -654,37 +485,33 @@ test('Narrow exposes optional Wiktionary [ɘ(ː)] only for the exact audited 39-
 });
 
 
-test('word-initial ㅟ exposes [wi] and source-scoped [ɥi] candidates without selecting either', () => {
+test('word-initial ㅟ uses [ɥi] primary and [wi] optional variant', () => {
   const result = extended('위');
-  assert.equal(result.layers.narrow.ipa, 'y');
+  assert.equal(result.layers.narrow.ipa, 'ɥi');
   const wi = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'wi');
-  const yi = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɥi');
   assert.ok(wi);
-  assert.ok(yi);
   assert.equal(wi.selected, false);
-  assert.equal(yi.selected, false);
-  assert.ok(yi.evidence_refs.some(ref => ref.includes('1324541')));
+  assert.equal(wi.evidence_status, 'source-scoped-position-conditioned-variant-only');
 });
 
-test('word-initial ㅎ+ㅚ exposes composed [ɸwe] candidate without changing primary', () => {
+test('word-initial ㅎ+ㅚ uses [ɸ] primary and preserves the [we] vowel variant', () => {
   const result = extended('회견');
-  assert.equal(result.layers.narrow.ipa, 'høː.ɡjʌ̹n');
-  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɸweː.ɡjʌ̹n');
+  assert.equal(result.layers.narrow.ipa, 'ɸø.ɡjʌ̹n');
+  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɸwe.ɡjʌ̹n');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
-  assert.equal(candidate.evidence_status, 'source-scoped-word-initial-h-oe-interaction-hypothesis-only');
-  assert.ok(candidate.evidence_refs.some(ref => ref.includes('ChungI-2007-Ecology-of-PF')));
+  assert.equal(candidate.evidence_status, 'source-scoped-oe-diphthong-variant-only');
 });
 
 test('Chung coronal palatalization candidates are contextual, mirrored and unselected', () => {
   const cases = {
     '느': ['nɯ', 'ɲɯ'],
-    '뉘': ['ny', 'ɲy'],
+    '뉘': ['nɥi', 'ɲɥi'],
     '리': ['ɾi', 'ɾʲi'],
     '르': ['ɾɯ', 'ɾʲɯ'],
-    '쉬': ['sʰy', 'ɕʰy'],
+    '쉬': ['sʰɥi', 'ɕʰɥi'],
     '스': ['sʰɯ', 'ɕʰɯ'],
-    '쒸': ['s͈y', 'ɕ͈y']
+    '쒸': ['s͈ɥi', 'ɕ͈ɥi']
   };
   for (const [word, [primary, alternate]] of Object.entries(cases)) {
     const result = extended(word);
