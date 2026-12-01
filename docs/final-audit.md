@@ -1354,3 +1354,12 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - System Verify [46644068487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068487): Python regression/data integrity, Browser regression/build and clean wheel all PASS. Official NIKL metadata-only inventory skipped by policy.
 - Strict Narrow benchmark [46644068549](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068549) PASS; v30 IPA scores unchanged.
 - **TODO:** explicit-vs-unknown boundary annotation status and IPA-offset mapping; this is distinct from the now-correct source-offset boundary list.
+
+
+## 2026-12-01 — Narrow v31 nucleus-conditioned vowel-quality rules
+
+- **IMPLEMENTED:** Python and Browser Narrow now apply the shared reference-profile mappings: ㅏ/ㅑ/ㅘ→[a̠], ㅓ/ㅕ/ㅝ→[ʌ̹], ㅗ→[o̞] (but ㅛ /jo/ remains [jo]), and ㅔ/ㅖ/ㅞ→[e̞]. Broad and Phonemic are unchanged.
+- **Evidence:** v30 scored rows show 100% agreement for each of these nucleus classes across UGTPHON and SIGMORPHON: [a̠] 2,070/2,070 and 820/820; [ʌ̹] for short vowels 1,274/1,276 and 364/403, with remaining [ɘː] cases all length-marked; [o̞] 899/899 and 313/313; [o] for ㅛ 49/49 and 32/32; [e̞] 438/438 and 102/102.
+- **Not generalized:** ㅐ/ㅒ/ㅙ and ㅚ differ systematically between corpora and remain profile/evidence-limited. Optional [ɘː] remains unselected unless engine lexical data attests length.
+- **Offline counterfactual only:** same v30 scored rows yield UGTPHON 183/2,702 Exact and 23.8984% CER; SIGMORPHON 0/998 Exact and 23.4420% CER. These are not official v31 benchmark results.
+- **Acceptance pending:** Python/browser CI and official strict v31 benchmark. Full distribution table and method: [vowel-quality context analysis](../research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md).
