@@ -669,7 +669,7 @@ test('word-initial ㅟ exposes [wi] and source-scoped [ɥi] candidates without s
 test('word-initial ㅎ+ㅚ exposes composed [ɸwe] candidate without changing primary', () => {
   const result = extended('회견');
   assert.equal(result.layers.narrow.ipa, 'høː.ɡjʌ̹n');
-  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɸweː.ɡjʌn');
+  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɸweː.ɡjʌ̹n');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
   assert.equal(candidate.evidence_status, 'source-scoped-word-initial-h-oe-interaction-hypothesis-only');
