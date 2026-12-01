@@ -979,3 +979,30 @@ test('Narrow nucleus-conditioned vowel quality is visible in the Browser trace',
   assert.match(item.environment, /Hangul nucleus ㅏ → \[a̠\]/);
   assert.ok(item.evidence_refs.includes('SRC-UGTPHON-EMNLP-2026'));
 });
+
+
+test('same-word geminate lateral selects [ʎ] before /i,j/ and preserves [lʲ] alternative', () => {
+  for (const [word, primary] of [
+    ['올린', 'o̞l.ʎin'],
+    ['달린', 'ta̠l.ʎin'],
+    ['꼴리다', 'k͈o̞l.ʎi.da̠'],
+    ['달려', 'ta̠l.ʎjʌ̹']
+  ]) {
+    const result = extended(word);
+    assert.equal(result.layers.narrow.ipa, primary, word);
+    const conservative = primary.replace('ʎ', 'lʲ');
+    const alternative = result.variants.find(item => item.layer === 'narrow' && item.ipa === conservative);
+    assert.ok(alternative, word);
+    assert.equal(alternative.selected, false);
+    assert.equal(alternative.evidence_status, 'gradient-coarticulation-candidate-variant-only');
+  }
+  assert.equal(extended('몰라').layers.narrow.ipa, 'mo̞l.la̠');
+  assert.ok(extended('라면').layers.narrow.ipa.startsWith('ɾa̠'));
+
+  const result = extended('올린');
+  const trace = result.trace.find(item => item.layer === 'narrow' && item.source === '린');
+  assert.ok(trace);
+  assert.equal(trace.ipa, 'ʎin');
+  assert.ok(trace.rule_ids.includes('narrow-geminate-lateral-palatalization-before-high-front-vocoid'));
+  assert.equal(trace.evidence_status, 'source-supported-geminate-lateral-palatalization-profile');
+});
