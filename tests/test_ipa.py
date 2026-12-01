@@ -267,7 +267,7 @@ def test_narrow_nasal_glide_rule_is_scoped_and_does_not_leak_to_broad_ipa():
 
     # Negative controls: /n/ before ㅣ and a non-glide context stays [n].
     assert phoneticize_korean("니", ipa_level="narrow")["ipa"]["ipa"] == "ni"
-    assert phoneticize_korean("난", ipa_level="narrow")["ipa"]["ipa"] == "nan"
+    assert phoneticize_korean("난", ipa_level="narrow")["ipa"]["ipa"] == "na̠n"
 
     # The research allophone must not leak into broad or phonemic output.
     assert phoneticize_korean("냐", ipa_level="broad")["ipa"]["ipa"] == "nja"
@@ -279,7 +279,7 @@ def test_narrow_h_after_sonorant_retains_uncertainty_instead_of_forcing_voiced_a
     # not invent [ɦ] without token-specific speaker/acoustic evidence.
     expected = {
         "감히": "ka̠m.çi",
-        "간호원": "kan.ho̞.wʌ̹n",
+        "간호원": "ka̠n.ho̞.wʌ̹n",
         "영화": "jʌ̹ŋ.hwa̠",
     }
     for word, ipa in expected.items():
@@ -306,8 +306,8 @@ def test_broad_sibilant_palatalization_is_available_as_an_optional_ipa_variant()
     assert any(variant["ipa"] == "ɕi" for variant in result["variants"])
 
     # The optional lenis candidate is supported only in /i, ye, ya/ contexts.
-    assert any(variant["ipa"] == "ɕja̠" for variant in phoneticize_korean("샤")["ipa"]["variants"])
-    assert any(variant["ipa"] == "ɕje̞" for variant in phoneticize_korean("셰")["ipa"]["variants"])
+    assert any(variant["ipa"] == "ɕja" for variant in phoneticize_korean("샤")["ipa"]["variants"])
+    assert any(variant["ipa"] == "ɕje" for variant in phoneticize_korean("셰")["ipa"]["variants"])
     for word in ("섀", "셔", "쇼", "슈"):
         assert not any("ɕ" in variant["ipa"] for variant in phoneticize_korean(word)["ipa"]["variants"]), word
 
@@ -384,8 +384,8 @@ def test_same_word_coda_liquid_plus_h_exposes_retained_lenition_candidate():
     from korean_ukrainian.pipeline import phoneticize_korean
 
     for word, primary, expected in (
-        ("말하", "mal.ha", "maɾ.ɦa"),
-        ("말히", "mal.çi", "maɾ.ʝi"),
+        ("말하", "ma̠l.ha̠", "ma̠ɾ.ɦa̠"),
+        ("말히", "ma̠l.çi", "ma̠ɾ.ʝi"),
     ):
         result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
         assert result["ipa"] == primary
@@ -397,7 +397,7 @@ def test_same_word_coda_liquid_plus_h_exposes_retained_lenition_candidate():
 def test_same_word_coda_liquid_plus_h_exposes_retroflex_retained_lenition_hypothesis():
     from korean_ukrainian.pipeline import phoneticize_korean
 
-    for word, expected in (("말하", "maɭ.ɦa"), ("말히", "maɭ.ʝi")):
+    for word, expected in (("말하", "ma̠ɭ.ɦa̠"), ("말히", "ma̠ɭ.ʝi")):
         result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
         candidate = next(item for item in result["variants"] if item["ipa"] == expected)
         assert candidate["selected"] is False
@@ -409,10 +409,10 @@ def test_narrow_ipa_serializes_korean_affricates_with_explicit_tie_bars():
     from korean_ukrainian.pipeline import phoneticize_korean
 
     expected = {
-        "자": "t͡ɕa",
-        "짜": "t͡ɕ͈a",
-        "차": "t͡ɕʰa",
-        "아자": "a.d͡ʑa",
+        "자": "t͡ɕa̠",
+        "짜": "t͡ɕ͈a̠",
+        "차": "t͡ɕʰa̠",
+        "아자": "a̠.d͡ʑa̠",
     }
     for word, ipa in expected.items():
         assert phoneticize_korean(word, ipa_level="narrow")["ipa"]["ipa"] == ipa, word
