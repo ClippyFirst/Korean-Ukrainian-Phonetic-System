@@ -1372,3 +1372,11 @@ The v30 tie-bar serializer exactly matches the reference tie-bar counts (UGTPHON
 | Promote [kx]/[ç] for aspirated velars or [ɥ]/[wi] for ㅟ | **BLOCKED / evidence-limited** | Exact environments lack direct empirical adjudication in reviewed sources |
 
 No candidate above is selected by corpus frequency. The v30 affricate tie-bar serializer is the only deterministic change accepted from this review; it changes notation for a single segment, not the pronunciation.
+
+
+## 2026-12-01 terminal syllable-boundary metadata
+
+| Work item | Status | Evidence / acceptance boundary |
+|---|---|---|
+| Exclude nonexistent terminal syllable boundaries | **DONE_VERIFIED** | Test-first regression covers single syllable, multisyllabic word, multiple words and mixed boundaries; System Verify [46644068487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068487) PASS |
+| Add explicit-vs-unknown boundary annotation status and IPA-offset mapping | **TODO** | Requires schema update and parity tests; current source offsets and syllable dots remain intact |
