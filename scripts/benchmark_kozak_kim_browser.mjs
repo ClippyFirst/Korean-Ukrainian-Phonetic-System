@@ -190,9 +190,12 @@ function fullSurfaceHangul(result, token) {
   return null;
 }
 
-export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkName = 'Korean canonical-token IPA diagnostic', datasetSource = null, { normalizer = normalizeIpa } = {}) {
+export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkName = 'Korean canonical-token IPA diagnostic', datasetSource = null, { normalizer = normalizeIpa, includeVariants = true, referencePolicy = 'alternatives' } = {}) {
   if (!['strict', 'soft'].includes(morphologyMode)) {
     throw new TypeError('morphologyMode must be strict or soft');
+  }
+  if (!['single', 'alternatives'].includes(referencePolicy)) {
+    throw new TypeError('referencePolicy must be single or alternatives');
   }
   const records = [];
   const unresolvedExamples = [];
@@ -227,7 +230,10 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         skippedMissingGold += 1;
         continue;
       }
-      const goldVariants = goldRaw.split(',').map(normalizer).filter(Boolean);
+      if (referencePolicy === 'single' && goldRaw.includes(',')) {
+        throw new TypeError('Narrow benchmark requires one single canonical reference per eligible token; found comma-separated annotations for ' + canonical);
+      }
+      const goldVariants = (referencePolicy === 'single' ? [goldRaw] : goldRaw.split(',')).map(normalizer).filter(Boolean);
       if (!goldVariants.length) {
         skippedEmptyGold += 1;
         continue;
@@ -308,9 +314,9 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
 
         const predictedRaw = result.ipa;
         const primaryPredicted = normalizer(predictedRaw);
-        // A Narrow profile is a set-valued phonetic output: its primary form plus
-        // every explicitly emitted, evidence-tagged Narrow variant. Exact and CER
-        // score that declared output set, never a corpus-selected runtime rewrite.
+        // Keep the full declared output set for inspection, but allow the scoring
+        // contract to select only the deterministic primary form. Candidate variants
+        // must never rescue the headline primary-output Exact/CER score.
         const ipaVariantRaws = Array.isArray(result.ipa_variants) ? result.ipa_variants : [];
         const predictionOptions = [];
         const seenPredictionForms = new Set();
@@ -324,7 +330,8 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
             source: predictionOptions.length === 0 ? 'primary' : 'narrow-variant'
           });
         }
-        const distances = predictionOptions.flatMap(option => goldVariants.map(gold => ({
+        const scoringOptions = includeVariants ? predictionOptions : predictionOptions.slice(0, 1);
+        const distances = scoringOptions.flatMap(option => goldVariants.map(gold => ({
           gold, distance: editDistance(option.normalized, gold),
           normalized_predicted: option.normalized,
           matched_ipa: option.raw,
@@ -417,11 +424,11 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     broad_candidate_benchmark: 'broad-candidate-ipa-v2',
     broad_candidate_benchmark_version: 2,
     engine: 'Kozak Kim browser deterministic JavaScript engine',
-    purpose: 'direct IPA diagnostic; Narrow Exact/CER score the engine-declared primary-plus-evidence-tagged-variant output set; not normative acceptance or Ukrainian orthography validation',
-    exact_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow'
+    purpose: 'direct IPA diagnostic; headline Narrow Exact/CER score only the deterministic primary output against one canonical reference; emitted variants remain diagnostic-only; not normative acoustic accuracy or Ukrainian orthography validation',
+    exact_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow' && includeVariants
       ? 'set-valued-narrow-exact-v1'
       : 'single-primary-output-v1',
-    cer_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow'
+    cer_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow' && includeVariants
       ? 'set-valued-narrow-cer-v1'
       : 'single-primary-output-v1',
     morphology_mode: morphologyMode,
