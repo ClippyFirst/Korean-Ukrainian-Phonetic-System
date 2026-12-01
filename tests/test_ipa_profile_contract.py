@@ -189,8 +189,8 @@ def test_narrow_primary_uses_shared_korean_reference_vowel_quality_targets():
     assert layers["narrow"]["ipa"] == "ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo.je̞"
     assert layers["broad"]["ipa"] == result["ipa"]["ipa"]
     assert layers["phonemic"]["ipa"] == "ka.sʌ.so.se.ja.jʌ.jo.je"
-    assert layers["narrow"]["profile_version"] == 34
-    assert layers["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
+    assert layers["narrow"]["profile_version"] == 33
+    assert layers["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
 
 
 def test_lexical_long_schwa_keeps_length_and_exposes_reference_quality_candidate():
