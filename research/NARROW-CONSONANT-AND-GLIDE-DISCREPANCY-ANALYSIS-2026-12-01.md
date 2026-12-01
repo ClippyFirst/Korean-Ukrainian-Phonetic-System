@@ -55,3 +55,41 @@ Current branch: `fix/narrow-affricate-tiebar-serialization-2026-12-01`, code hea
 5. Keep Narrow profile explicitly partial/research-only until the independent audio/speaker/task-matched IPA gate is satisfied.
 
 No primary output change is claimed in this note. No benchmark score is inferred from candidate-oracle diagnostics.
+
+## Addendum — 2025 ultrasound evidence and benchmark alignment (2026-12-01)
+
+A newer primary articulatory study changes how three requested families should be interpreted:
+
+- Ha & Hwang (2025), “An Exploratory Study on the Articulatory Positions and Variations of Korean Consonants”, *Journal of Korean Linguistics* 115, 329–364, DOI https://doi.org/10.15811/jkl.2025..115.010, used 3D/4D ultrasound to examine /t, n, s, tɕ, k/. Its abstract reports that /n/ remains alveolar and does **not** retract before /i/; /s/ retracts toward the palatal region before /i/, but this is usually partial and full palatal articulation is rare; /k/ shows the greatest place variability and may shift toward the palatal region before /i/. The abstract does not identify the speaker population/dialect or provide token counts, so those details remain unverified until the full paper is obtained.
+- This is evidence **against a generalized orthography-only /n/→[ɲ] before front vowels**. It does not directly test coda /n/ immediately before /tɕ,dʑ,tɕʰ/, so it neither proves nor disproves that narrower environment. Kim (2011, p.23) only reports that rule in a literature-review summary attributed to Lee (1996); it is not the thesis's own experiment. The benchmark cluster is real, but without matched acoustic evidence it remains a reference-transcription variant, not a categorical primary rule.
+- The same 2025 study supports a measurable /s/ retraction effect before /i/, but specifically describes mostly partial retraction. Therefore [ɕʰ] is a useful Narrow reference notation in the already restricted contexts, not a claim that every token is fully postalveolar. Do not extend it to every high/front/rounded nucleus, and do not infer the fortis /s͈/ result from lenis /s/.
+- The /k/ result supports place movement before /i/, not the specific fricated transcriptions [cç], [kç] or [kx]; those remain source-scoped IPA conventions until an acoustic study of aspirated /kʰ/ in the exact contexts is available.
+
+### Updated benchmark error profile (v31 diagnostic artifact, not accepted release benchmark)
+
+The multi-engine diagnostic artifact for code head 10513ca51ff8258b19a06404af140cb46e24aecb reports strict primary Narrow metrics of UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%, and SIGMORPHON 0/998 Exact, CER 23.4420%. This artifact is a diagnostic report, not the acceptance run: the strict benchmark workflow on the later test-only head failed before emitting its primary report. Candidate-oracle diagnostics are excluded from these headline values.
+
+Phone-aligned top substitutions in that diagnostic are:
+
+| Family | UGTPHON | SIGMORPHON | Interpretation |
+|---|---:|---:|---|
+| l → ɭ | 543 / 372 types | 192 / 158 types | Large, but place/prosody/speaker-conditioned; not text-deterministic |
+| l → ʎ | 33 / 33 types | 57 / 35 types | Mix of geminate/high-front coarticulation and reference notation; exact environment must be split |
+| n → ɲ | not among top 25 | 43 / 42 types | SIGMORPHON-heavy; descriptive source support but no direct matched coda experiment |
+| h → ɦ | 96 / 86 types | 33 / 33 types | Existing intervocalic primary covers some; post-sonorant cases remain variable |
+| sʰ → ɕʰ | 28 / 7 types | not among top 25 | Concentrated in a small repeated type set; avoid treating occurrence count as independent evidence |
+| s͈ → ɕ͈ | 34 / 26 types | 7 / 7 types | Fortis evidence remains mixed and is not inferred from lenis /s/ |
+| kʰ → kx | 24 / 14 types | 11 / 11 types | Consistent reference spelling cluster, but exact aspirated-frication acoustics unverified |
+| kʰ → ç | 21 / 16 types | not among top 25 | Separate IPA notation; not interchangeable with [kx] |
+| h → β | 16 / 16 types | 10 / 10 types | Rounded medial /h/ allophone already represented by the source-conditioned profile |
+| h → ɸ | 11 / 6 types | 11 / 11 types | Initial /hw/ reference convention; preserve distinction from [ɸʷ] |
+| y → ɥ | not among top 25 | 11 / 11 types | ㅟ realization varies; no text-only speaker selector |
+
+Counts are segment-token substitutions / unique token types, not independent speakers or accuracy estimates. The corpora are not speaker-matched acoustic gold. l→ɭ is the largest residual family, but its magnitude does not override the pause/prosody evidence. n→ɲ is concentrated in SIGMORPHON and must not be generalized from a benchmark-specific IPA convention.
+
+### Revised implementation disposition
+
+- **Keep as deterministic Narrow profile rules:** shared v31 vowel-quality mapping; word-initial and intervocalic vowel-conditioned /h/ mappings already implemented; the restricted onset /n/ and /s/ rules already implemented. Their status is profile-level, not universal speaker truth.
+- **Keep as inspectable alternatives, not candidate-only dead ends:** coda /l/ [ɭ], high-front lateral [lʲ]/[ʎ], coda /n/ [ɲ]/[nj] before affricates, post-sonorant /h/ [ɦ]/[ʝ] and deletion, fortis [ɕ͈], aspirated velar [kx]/[cç]/[kç], and ㅟ [y]/[wi]/[ɥi]. These should be grouped by exact environment and profile; they cannot be selected from Hangul alone without choosing a speaker/reference convention.
+- **Do not conflate IPA symbols:** [ɭ] is a retroflex lateral, [ʎ] a palatal lateral; [lʲ] is a palatalized alveolar lateral. [ɲ] is a palatal nasal, [nj] is a nasal plus glide; [ɥi] and [wi] are different glide sequences. [kx], [cç] and [kç] are not interchangeable. [ɸ] and [ɸʷ] retain different labialization information.
+- The next actual engine improvement is not a blanket promotion: make each emitted alternative traceable to an exact Hangul environment, ensure Python/Browser parity, and expose profile choice explicitly when the realization depends on speaker or source convention. A candidate must not be emitted without an environment, provenance, and an explanation of why text cannot select it.
