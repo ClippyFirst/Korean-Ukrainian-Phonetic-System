@@ -1341,3 +1341,19 @@ Do not replace the v28 verified scores with the counterfactual. v29 becomes DONE
 | Independent matched Narrow gold | **BLOCKED / evidence-limited** | Rights-cleared matched audio or expert IPA adjudication |
 
 No counterfactual formatting-only Exact is accepted as the benchmark headline; the required score remains single-primary-output NFC literal parity.
+
+
+## 2026-12-01 Narrow v30 affricate serialization acceptance
+
+| Work item | Status | Evidence / acceptance boundary |
+|---|---|---|
+| Python Narrow affricate tie-bar serialization and profile registry v30 | **DONE_VERIFIED** | Strict serializer regression tests; profile v30 clean-wheel check |
+| Browser Narrow affricate tie-bar serialization and typed segment parity | **DONE_VERIFIED** | Browser regression/build and tie-bar segment tests |
+| Broad/Phonemic invariance | **DONE_VERIFIED** | Regression assertions retain untied Broad and Phonemic outputs |
+| Clean wheel, Python tests, Browser tests/build and rights gate | **DONE_VERIFIED** | System Verify [46641890276](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46641890276) PASS |
+| Strict primary Narrow Exact/CER v30 | **DONE_VERIFIED** | Run [46641890328](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46641890328), artifact 15486157200: UGTPHON 58/2,702 (2.1466%), CER 32.6466%; SIGMORPHON 0/998, CER 32.8249% |
+| Explicit/unknown syllable-boundary status in typed IPA | **TODO** | Preserve boundaries structurally; do not delete dots while the typed boundary contract is incomplete |
+| Vowel quality, lateral, coda-nasal and /h/ allophone adjudication | **BLOCKED / evidence-limited** | Require primary empirical source with exact environment and/or speaker-/dialect-/style-matched audio; do not select from corpus frequency alone |
+| Independent Narrow acoustic accuracy | **BLOCKED** | Rights-cleared matched audio or expert IPA adjudication |
+
+The v30 tie-bar serializer exactly matches the reference tie-bar counts (UGTPHON 870/870; SIGMORPHON 325/325). The remaining benchmark disagreement is not fixed by further global string normalization: high-volume vowel diacritics and lateral/nasal/h phone distinctions must be evaluated separately. Headline scoring remains literal NFC primary-only Exact/CER; candidate-oracle scores remain diagnostics only. See [the v30 serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md).
