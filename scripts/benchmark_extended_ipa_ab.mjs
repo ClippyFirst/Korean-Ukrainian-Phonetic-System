@@ -789,30 +789,33 @@ export function summarizeNarrowTokenErrorAudit(datasets) {
     const families = new Map();
     const repeated = new Map();
     let sourceSurfaceChanged = 0;
-    for (const row of incorrect) {
+    for (const [rowIndex, row] of incorrect.entries()) {
+      const rowOccurrence = row.occurrence_id ?? rowIndex;
       if (row.source_surface_hangul_changed) sourceSurfaceChanged += 1;
       repeated.set(row.token, (repeated.get(row.token) ?? 0) + 1);
       for (const edit of row.edits) {
         const key = [edit.type, edit.predicted ?? '∅', edit.reference ?? '∅'].join('\u0000');
         if (!families.has(key)) families.set(key, {
           operation: edit.type, predicted_segment: edit.predicted ?? '∅', reference_segment: edit.reference ?? '∅',
-          occurrences: 0, token_types: new Set(), contexts: new Map(), examples: []
+          occurrences: 0, rows: new Set(), token_types: new Set(), contexts: new Map(), examples: []
         });
         const family = families.get(key);
         family.occurrences += 1;
+        family.rows.add(rowOccurrence);
         family.token_types.add(row.token);
         const context = edit.surface_context_label ?? 'syllable-alignment-unavailable';
-        if (!family.contexts.has(context)) family.contexts.set(context, { occurrences: 0, token_types: new Set() });
+        if (!family.contexts.has(context)) family.contexts.set(context, { occurrences: 0, rows: new Set(), token_types: new Set() });
         family.contexts.get(context).occurrences += 1;
+        family.contexts.get(context).rows.add(rowOccurrence);
         family.contexts.get(context).token_types.add(row.token);
         if (family.examples.length < 8) family.examples.push({ token: row.token, primary: row.primary, gold: row.gold });
       }
     }
     const editFamilies = [...families.values()].map(family => ({
       operation: family.operation, predicted_segment: family.predicted_segment, reference_segment: family.reference_segment,
-      occurrences: family.occurrences, unique_token_types: family.token_types.size,
+      occurrences: family.occurrences, affected_rows: family.rows.size, unique_token_types: family.token_types.size,
       surface_syllable_contexts: [...family.contexts.entries()].sort((a,b) => b[1].occurrences-a[1].occurrences)
-        .map(([context,value]) => ({ context, occurrences: value.occurrences, unique_token_types: value.token_types.size })),
+        .map(([context,value]) => ({ context, occurrences: value.occurrences, affected_rows: value.rows.size, unique_token_types: value.token_types.size })),
       examples: family.examples
     })).sort((a,b) => b.occurrences-a.occurrences || a.predicted_segment.localeCompare(b.predicted_segment));
     const score = dataset.extended_ipa?.narrow ?? {};
@@ -868,9 +871,9 @@ export function narrowTokenErrorAuditMarkdown(report) {
       '- Segment edit operations: ' + data.segment_edit_operations,
       '- Source-to-surface Hangul changed: ' + data.source_surface_hangul_changed_occurrences + ' occurrences',
       '- Strict CER: ' + data.strict_cer, '- Dot-normalized CER: ' + data.dot_normalized_cer,'',
-      '### Segment edit families','','| Operation | Primary → reference | Occurrences | Unique token types |','|---|---|---:|---:|');
+      '### Segment edit families','','| Operation | Primary → reference | Occurrences | Affected rows | Unique token types |','|---|---|---:|---:|---:|');
     for (const family of data.edit_families) lines.push('| ' + family.operation + ' | ' + family.predicted_segment + ' → ' + family.reference_segment + ' | ' + family.occurrences + ' | ' + family.unique_token_types + ' |');
-    lines.push('','### Context-stratified leading families','','| Primary → reference | Surface syllable context | Occurrences | Unique token types |','|---|---|---:|---:|');
+    lines.push('','### Context-stratified leading families','','| Primary → reference | Surface syllable context | Occurrences | Affected rows | Unique token types |','|---|---|---:|---:|---:|');
     for (const family of data.edit_families.slice(0,12)) for (const context of family.surface_syllable_contexts.slice(0,6)) {
       lines.push('| ' + family.predicted_segment + ' → ' + family.reference_segment + ' | ' + context.context + ' | ' + context.occurrences + ' | ' + context.unique_token_types + ' |');
     }
