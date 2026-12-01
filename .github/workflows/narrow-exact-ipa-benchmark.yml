@@ -194,6 +194,11 @@ jobs:
                 || typeof dataset.narrow_variant_diagnostics?.candidate_oracle_character_error_rate !== 'number') {
               throw new Error(name + ': missing candidate precision or oracle CER diagnostic');
             }
+            const serialization = dataset.narrow_reference_serialization_audit;
+            if (serialization?.normalization_contract !== 'narrow-strict-nfc-preserving-v1'
+                || serialization.scored_tokens !== narrow.scored_tokens) {
+              throw new Error(name + ': missing strict IPA serialization audit');
+            }
             console.log(JSON.stringify({
               dataset: name,
               eligible_tokens: narrow.eligible_tokens,
