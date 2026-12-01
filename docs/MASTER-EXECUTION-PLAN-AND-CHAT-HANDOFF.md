@@ -4098,7 +4098,7 @@ Evidence: Crosby & Dalola (2021) directly measure F2-based palatalization before
 
 ## v33 continuation checkpoint — regression repair and strict acceptance (2026-12-01)
 
-Current PR #524 head: `472ea9fba19b52acb26032ee52ba14993b80e7db` on `fix/narrow-affricate-tiebar-serialization-2026-12-01`. Base remains PR #523 branch `fix/narrow-primary-output-benchmark-2026-12-01`; `main` was not modified. This checkpoint supersedes the earlier statement that the v33 strict benchmark was pending.
+Current PR #524 head: `9ddd57a6e7708b8c58331e4c290b1af7ceb2e7d2` on `fix/narrow-affricate-tiebar-serialization-2026-12-01`. The code-bearing commit verified by the strict benchmark and paired g2pk run is `472ea9fba19b52acb26032ee52ba14993b80e7db`; commits after it in this checkpoint are documentation-only. Base remains PR #523 branch `fix/narrow-primary-output-benchmark-2026-12-01`; `main` was not modified. This checkpoint supersedes the earlier statement that the v33 strict benchmark was pending.
 
 ### Work completed on this continuation
 
