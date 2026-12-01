@@ -1449,3 +1449,8 @@ The final research addendum is committed at head b27bd024d421987e21a48275fbc2abe
 ### v32 coda nasal palatalization
 
 PARTIAL — same-word coda ㄴ before ㅈ/ㅉ/ㅊ now selects [ɲ] in the Narrow profile; [nj] remains an unselected alternative. The rule is sourced to Kim (2011, §2.3) summarizing Lee (1996), and is explicitly limited to this environment. Python/Browser implementations and regression cases exist. Acceptance remains pending current-head Python regression, Browser/build, clean wheel and strict primary benchmark; no new score is claimed yet. See the [research addendum](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
+
+
+### v33 geminate lateral palatalization
+
+PARTIAL — same-word ㄹㄹ geminate second member before /i,j/ now selects [ʎ], with [lʲ] retained as an unselected gradient alternative; first coda member remains [l]. Python and Browser sequence-level output and trace provenance are implemented. Positive cases: 올린, 달린, 꼴리다, 달려; negative controls: 몰라, 라면. Crosby & Dalola (2021) support gradient palatalization; categorical [ʎ] is a Kang (2017) description summarized by that paper. Current-head Python/Browser/clean-wheel/strict benchmark acceptance is pending. See [research analysis](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
