@@ -218,7 +218,13 @@ jobs:
               character_error_rate: narrow.character_error_rate,
               exact_scoring_contract: narrow.exact_scoring_contract,
               cer_scoring_contract: narrow.cer_scoring_contract,
-              ipa_normalization_contract: narrow.ipa_normalization_contract
+              ipa_normalization_contract: narrow.ipa_normalization_contract,
+              dot_normalized: {
+                exact_matches: dotNormalized.exact_matches,
+                exact_match_rate: dotNormalized.exact_match_rate,
+                character_error_rate: dotNormalized.character_error_rate,
+                normalization_contract: dotNormalized.normalization_contract
+              }
             }));
           }
           JS
