@@ -1,12 +1,21 @@
-## Benchmark acceptance correction — strict single-output reference parity (2026-12-01)
+## Benchmark acceptance correction — literal primary-output parity (2026-12-01)
 
-The binding project requirement is exact equality between the engine's one deterministic primary Narrow output and one designated canonical reference. Secondary variants and multi-reference sets must never rescue the headline score; gold-informed oracle matching is forbidden. Headline CER likewise uses only the primary output. Candidate-set recall/precision/cardinality and minimum-over-candidates CER are diagnostic-only.
+The binding project requirement is exact equality between the engine's one deterministic primary Narrow output and one designated canonical reference. Secondary variants and multi-reference sets must never rescue the headline score; gold-informed oracle matching is forbidden. Headline CER likewise uses only the primary output. Normalization is NFC only: no trimming, syllable-dot removal, tie-bar removal, diacritic/length/tone loss, or `g`/`ɡ` conflation.
 
-**Implemented and verified:** primary Narrow run [46599675668](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599675668), artifact `15462873551`, schema 4. UGTPHON: 165/2,702 primary Exact (**6.1066%**), CER **22.0786%**; candidate oracle Exact 2,648/2,702 (98.0015%), oracle CER 0.3037%, candidate precision 10.1768%. SIGMORPHON: 54/998 primary Exact (**5.4108%**), CER **24.1271%**; candidate oracle Exact 933/998 (93.4870%), oracle CER 0.7608%, candidate precision 12.0683%. Candidate precision is computed over unique emitted forms (2,648/26,020 and 933/7,731).
+**Implemented and verified:** primary Narrow run [46601676185](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46601676185), artifact `15463773053`, report schema 5, tested head `86e18a0496eaf5de734f14cc7c44da7f1ab789ac`.
 
-The strict scorer requires one IPA annotation per eligible token and fails on comma-separated references. The eligible UGTPHON Hangul-token set has one annotation per token; 103 comma-aligned multi-orthographic entries are excluded by token eligibility. SIGMORPHON conversion yields one IPA sequence per unique Hangul word. Neither corpus is independently adjudicated speaker-matched Narrow gold: the primary figures measure source-reference agreement, not independent acoustic accuracy. Full System Verify [46599611031](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599611031) passed Python regression/data integrity, Browser regression/build and clean wheel installation; NIKL metadata-only inventory was skipped by policy.
+| Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
+|---|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 2,702 | **53/2,702 (1.9615%)** | **36.1983%** | 203/2,702 (7.5130%) | 23.6941% | 0.7802% |
+| SIGMORPHON 2021 | 998 | **0/998 (0%)** | **36.5178%** | 0/998 (0%) | 21.0035% | 0% |
 
-See the binding requirement and implementation record in `docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md`.
+Candidate precision is micro precision over unique emitted forms: 203/26,020 and 0/7,731. Candidate-oracle recall/Exact, oracle CER, provenance, and cardinality are diagnostic-only; none affect primary Exact or CER.
+
+**Serialization audit explains the strict result:** UGTPHON gold has no syllable dots in 2,702 scored rows, while 2,460 primary outputs contain dots; gold has affricate tie bars in 870 rows while primary output has none. SIGMORPHON gold has no dots in 998 rows and tie bars in 325, while all 998 primary outputs contain dots and none contains tie bars. Only-dot-difference diagnostics find 71 UGTPHON and 39 SIGMORPHON rows. Gold/primary length-bearing token counts are 14/24 and 183/97 respectively; neither has tone marks in the scored strings. These are literal serialized-string parity scores under different reference/engine conventions, not clean pronunciation-accuracy estimates. Historical 98.0015% / 93.4870% figures combined candidate rescue with lossy segment normalization and are not strict Exact.
+
+The strict scorer requires one IPA annotation per eligible token and fails on comma-separated references. The eligible UGTPHON Hangul-token set has one annotation per token; 103 comma-aligned multi-orthographic entries are excluded by token eligibility. SIGMORPHON conversion yields one IPA sequence per unique Hangul word. Neither corpus is independently adjudicated speaker-matched Narrow gold; independent matched audio/adjudication remains BLOCKED. Full System Verify [46601676183](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46601676183) passed Python regression/data integrity, Browser regression/build and clean wheel installation; NIKL metadata-only inventory was skipped by policy.
+
+Implementation is tracked in [PR #523](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/523), stacked on the existing v29 candidate/evidence branch. No merge, release or deployment was performed.
 
 ## Current continuation — 2026-11-30 — Narrow v29 exact-head verified
 
