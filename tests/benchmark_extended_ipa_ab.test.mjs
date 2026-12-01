@@ -172,6 +172,7 @@ test('primary token audit separates occurrences, source token types and separato
   assert.equal(data.unique_incorrect_token_types, 2);
   assert.equal(data.dot_only_mismatch_occurrences, 2);
   assert.equal(data.dot_vs_space_boundary_only_occurrences, 1);
+  assert.equal(data.other_serialization_only_occurrences, 0);
   assert.equal(data.segmentally_incorrect_occurrences, 0);
   assert.equal(data.source_surface_hangul_changed_occurrences, 2);
   assert.equal(data.all_incorrect_primary_rows[0].token, '값');
@@ -211,4 +212,14 @@ test('token audit fails closed on row-count, Exact-count or primary flag drift',
   dataset.extended_ipa.narrow.exact_matches = 1;
   dataset.records.extended_narrow[0].primary_exact = false;
   assert.throws(() => summarizeNarrowTokenErrorAudit({ fixture: dataset }), /primary_exact differs/);
+});
+
+
+test('token audit keeps tie-bar-only serialization distinct from segment edits', () => {
+  const report = summarizeNarrowTokenErrorAudit({ fixture: tokenAuditDataset([
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'차', surface_hangul:'차', predicted:'t͡ɕʰa', gold:'tɕʰa', primary_exact:false }
+  ]) });
+  const data = report.datasets.fixture;
+  assert.equal(data.other_serialization_only_occurrences, 1);
+  assert.equal(data.segmentally_incorrect_occurrences, 0);
 });
