@@ -77,7 +77,7 @@ test('engine emits expanded aspiration and contextual allophones in the correct 
     return result.layers[level].ipa;
   };
   assert.equal(layer('코','broad'),'kʰo');
-  assert.equal(layer('사','narrow'),'sʰa');
+  assert.equal(layer('사','narrow'),'sʰa̠');
   assert.equal(layer('녀','narrow'),'ɲjʌ');
   assert.equal(layer('나라','narrow'),'na.ɾa');
   const liquidVariantResult = buildExtendedIpaResult('나라', engine.convert('나라', { morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1' }), phonemicIpaFromHangul('나라'));
