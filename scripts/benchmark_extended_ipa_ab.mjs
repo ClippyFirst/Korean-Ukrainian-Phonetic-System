@@ -732,6 +732,11 @@ function auditNarrowPrimaryRow(record) {
   const surfaceSyllables = decomposeHangulForNarrowAudit(surface);
   const predictedSegments = tokenizeIpaSegments(predicted);
   const operations = alignIpaSegments(predictedSegments, tokenizeIpaSegments(gold));
+  let predictedIndex = 0;
+  for (const operation of operations) {
+    operation.predicted_index = operation.predicted === null ? null : predictedIndex;
+    if (operation.predicted !== null) predictedIndex += 1;
+  }
   const edits = operations.filter(item => item.type !== 'equal');
   const chunks = predicted.split('.');
   const segmentSyllables = chunks.flatMap((chunk, syllableIndex) =>
