@@ -1398,3 +1398,13 @@ Acceptance gates still open: current-head System Verify, Browser regression, Pyt
 The earlier note reporting v31 test failures is superseded. Current PR head 633c3ec36ade9805a59aa5867b43227d2d5b0696 passed System Verify [46678055628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678055628): Python regression/data integrity, Browser regression/build and clean wheel installation all passed; NIKL metadata-only inventory was skipped by policy. Strict primary Narrow Exact/CER [46678054930](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678054930) also passed and produced report artifact 15503762225.
 
 Verified scores (single primary output, strict NFC-only): UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%. These are strict reference-string agreement metrics, not independent acoustic accuracy. Candidate-oracle results remain diagnostic only. No blanket l→ɭ rule was promoted: a global offline replacement improves CER but collapses coda, geminate/onset, speaker and prosodic distinctions. The exact contextual disposition and updated ledger are in [the consonant/glide discrepancy analysis](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
+
+
+
+## Final verification on the expanded-analysis head — 2026-12-01
+
+The final research addendum is committed at head b27bd024d421987e21a48275fbc2abe357661d1d. On this exact head:
+- System Verify [46680897990](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680897990) PASSED: Python regression/data integrity, Browser regression/build, clean wheel installation; NIKL metadata-only inventory skipped by policy.
+- Strict primary Narrow Exact/CER [46680920828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680920828) PASSED; inspected artifact 15504518917.
+- Results are unchanged: UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%.
+- Multi-engine diagnostic [46680920760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680920760) remained pending at final check; it is supplementary, not a release gate.
