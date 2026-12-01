@@ -338,6 +338,14 @@ test('same-word coda /n/ selects [ɲ] before alveolopalatal affricates and retai
   }
   assert.equal(extended('관 다').layers.narrow.ipa, 'kwa̠n ta̠');
   assert.equal(extended('관사').layers.narrow.ipa, 'kwa̠n.sʰa̠');
+
+  const traced = extended('군주');
+  const codaTrace = traced.trace.find(item => item.layer === 'narrow' && item.source === '군');
+  assert.ok(codaTrace);
+  assert.equal(codaTrace.ipa, 'kuɲ');
+  assert.ok(codaTrace.rule_ids.includes('narrow-coda-n-palatalization-before-affricate'));
+  assert.equal(codaTrace.evidence_status, 'source-supported-coda-n-palatalization');
+  assert.ok(codaTrace.evidence_refs.some(ref => ref.includes('1324541')));
 });
 
 
