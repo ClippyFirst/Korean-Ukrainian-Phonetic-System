@@ -40,7 +40,7 @@ def test_long_uh_reference_notation_is_optional_and_only_follows_lexical_length(
 
 
 def test_homonymous_long_vowel_readings_remain_unselected_narrow_alternatives():
-    for word, long_form in [("깨다", "k͈ɛː.da̠"), ("전철", "t͡ɕʌ̹ːn.t͡ɕʰʌ̹ɭ"), ("전사", "t͡ɕʌ̹ːn.sʰa̠")]:
+    for word, long_form in [("깨다", "k͈ɛː.da̠"), ("전철", "t͡ɕʌ̹ːn.t͡ɕʰʌ̹l"), ("전사", "t͡ɕʌ̹ːn.sʰa̠")]:
         result = phoneticize_korean(word)
         narrow = result["extended_ipa"]["layers"]["narrow"]
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
@@ -285,6 +285,6 @@ def test_wiktionary_optional_first_syllable_length_entries_enter_python_narrow_e
 def test_python_reference_vowel_quality_is_nucleus_conditioned_primary_not_global_candidate():
     result = phoneticize_korean("가나다")
     narrow = result["extended_ipa"]["layers"]["narrow"]
-    assert narrow["ipa"] == "ka̠.na̠.ta̠"
+    assert narrow["ipa"] == "ka̠.na̠.da̠"
     assert narrow["profile_version"] == 31
     assert result["extended_ipa"]["layers"]["broad"]["ipa"] == result["ipa"]["ipa"]
