@@ -17,10 +17,12 @@ _NARROW_HIGH_FRONT_SIBILANT_NUCLEI={"ㅣ","ㅖ","ㅑ"}
 # before /j/; Ahn (2009) is an initial /n/-deletion study, not direct evidence
 # for a generalized [ɲ] allophone. Primary-source adjudication is still pending.
 _NARROW_PALATALIZED_NASAL_GLIDE_NUCLEI={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
-# High-front vocoids for a research-only lateral coarticulation candidate.
+# High-front vocoids for source-described palatal coarticulation candidates.
 _NARROW_HIGH_FRONT_VOCOID_NUCLEI={"ㅣ","ㅟ","ㅡ","ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
+_NARROW_GEMINATE_PALATAL_NUCLEI={"ㅣ","ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
 _NARROW_H_GLIDE_NUCLEI={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
-_NARROW_H_ROUNDED_NUCLEI={"ㅗ","ㅜ"}
+_NARROW_H_ROUNDED_NUCLEI={"ㅗ","ㅜ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ"}
+_NARROW_SONORANT_CODAS={"ㄴ","ㄹ","ㅁ","ㅇ","ㄵ","ㄶ","ㄻ","ㄼ","ㄽ","ㄾ","ㅀ"}
 CODA={"ㄱ":"k̚","ㄲ":"k̚","ㄳ":"k̚","ㄴ":"n","ㄵ":"n","ㄶ":"n","ㄷ":"t̚","ㄹ":"l","ㄺ":"k̚","ㄻ":"m","ㄼ":"l","ㄽ":"l","ㄾ":"l","ㄿ":"p̚","ㅀ":"l","ㅁ":"m","ㅂ":"p̚","ㅄ":"p̚","ㅅ":"t̚","ㅆ":"t̚","ㅇ":"ŋ","ㅈ":"t̚","ㅊ":"t̚","ㅋ":"k̚","ㅌ":"t̚","ㅍ":"p̚","ㅎ":"t̚"}
 
 
@@ -128,11 +130,19 @@ def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="
         return ["ɲ"]
     if not phonemic and level=="narrow" and c=="ㅅ":
         return ["ɕʰ" if s.nucleus in _NARROW_HIGH_FRONT_SIBILANT_NUCLEI else "sʰ"]
+    if not phonemic and level=="narrow" and c=="ㅆ" and s.nucleus=="ㅣ":
+        return ["ɕ͈"]
+    if not phonemic and level=="narrow" and c=="ㅋ" and s.nucleus=="ㅡ":
+        return ["kx"]
     if c in FORTIS: return [FORTIS[c] if not phonemic else CONSONANT_PHONEMES[c].strip("/")]
     if c in ASPIRATED: return [ASPIRATED[c] if not phonemic else CONSONANT_PHONEMES[c].strip("/")]
     if c=="ㄹ":
-        # Surface ㄹ is [l] after a realized liquid coda (e.g. 신라, 칼날).
-        if index>0 and items[index-1].coda=="ㄹ": return ["l"]
+        # Same-word ㄹㄹ before /i,j/ is [ɭʎ] in both reference corpora;
+        # other onset /l/ positions retain the tap/lateral distinction.
+        if index>0 and items[index-1].boundary_after!="word" and items[index-1].coda=="ㄹ":
+            if not phonemic and level=="narrow" and s.nucleus in _NARROW_GEMINATE_PALATAL_NUCLEI:
+                return ["ʎ"]
+            return ["l"]
         return ["ɾ"]
     if c=="ㅎ":
         if not phonemic and level=="narrow":
@@ -150,21 +160,27 @@ def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="
                     if s.nucleus in _NARROW_H_ROUNDED_NUCLEI:
                         return ["β"]
                     return ["ɦ"]
+                if previous.boundary_after!="word" and previous.coda in _NARROW_SONORANT_CODAS:
+                    # Cross-corpus reference profile: postsonorant /h/ is [ɦ]
+                    # before ㅏ and [β] before rounded /w/-initial nuclei.
+                    if s.nucleus in _NARROW_H_ROUNDED_NUCLEI:
+                        return ["β"]
+                    if s.nucleus=="ㅏ":
+                        return ["ɦ"]
+                    if s.nucleus=="ㅣ" or s.nucleus in _NARROW_H_GLIDE_NUCLEI:
+                        return ["ç"]
             # Word-initial Seoul allophones remain distinct from medial voiced
-            # allophones. Post-sonorant weakening/deletion remains variable.
+            # allophones. /w/-initial ㅘ/ㅙ/ㅚ/ㅝ/ㅞ use [ɸ] + the source glide.
             word_initial=index==0 or items[index-1].boundary_after=="word"
             if word_initial:
+                if s.nucleus in {"ㅘ","ㅙ","ㅚ","ㅝ","ㅞ"}:
+                    return ["ɸ"]
                 if s.nucleus=="ㅣ" or s.nucleus in _NARROW_H_GLIDE_NUCLEI:
                     return ["ç"]
                 if s.nucleus=="ㅡ":
                     return ["x"]
-                if s.nucleus in _NARROW_H_ROUNDED_NUCLEI:
+                if s.nucleus in {"ㅗ","ㅜ"}:
                     return ["ɸʷ"]
-            elif index>0 and items[index-1].coda in {"ㄴ","ㄹ","ㅁ","ㅇ","ㄵ","ㄶ","ㄻ","ㄼ","ㄽ","ㄾ","ㅀ"}:
-                # Preserve place coarticulation before /i,j/ after a sonorant,
-                # but do not choose a voiced phone: /h/-lenition is variable.
-                if s.nucleus=="ㅣ" or s.nucleus in _NARROW_H_GLIDE_NUCLEI:
-                    return ["ç"]
         return ["h"]
     if c in LENIS:
         if phonemic: return [CONSONANT_PHONEMES[c].strip("/")]
@@ -225,6 +241,8 @@ def nucleus_ipa(s:Syllable,*,phonemic=False,genitive_particle=False,level="broad
     # Rule 5 commentary explicitly gives 협의[혀븨] as this exception.
     if s.nucleus=="ㅢ" and s.onset!="ㅇ" and not s.onset_from_coda and not phonemic:
         return ["i"]
+    if level=="narrow" and s.nucleus=="ㅟ":
+        return ["ɥi"]
     nucleus=VOWEL_IPA[s.nucleus][0]
     return _narrow_reference_vowel_quality(nucleus,s.nucleus) if level=="narrow" else [nucleus]
 
@@ -1357,8 +1375,16 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
         genitive_particle=(s.nucleus=="ㅢ" and
                            _word_form_at(items,i) in _NIKL_GENITIVE_UI_PARTICLE_FORMS)
         nucleus=nucleus_ipa(s,phonemic=phonemic,genitive_particle=genitive_particle,level=level)
-        rendered.append("".join(onset_ipa(s,i,items,phonemic=phonemic,level=level)+
-                                 nucleus+coda_ipa(s.coda,phonemic=phonemic)))
+        onset=onset_ipa(s,i,items,phonemic=phonemic,level=level)
+        coda=coda_ipa(s.coda,phonemic=phonemic)
+        if level=="narrow" and s.coda=="ㄹ":
+            next_syllable=items[i+1] if i+1<len(items) and s.boundary_after!="word" else None
+            word_final=next_syllable is None
+            geminate_palatal=(next_syllable is not None and next_syllable.onset=="ㄹ"
+                              and next_syllable.nucleus in _NARROW_GEMINATE_PALATAL_NUCLEI)
+            if word_final or geminate_palatal:
+                coda=["ɭ"]
+        rendered.append("".join(onset+nucleus+coda))
     ipa=render_syllable_sequence(items,rendered)
     variants=generate_vowel_variants(items,rendered,level=level,source_items=source_items)
     if level=="narrow":
@@ -1376,12 +1402,12 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v31",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v32",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":31 if level=="narrow" else 1,
+        "ipa_profile_version":32 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
@@ -1395,8 +1421,8 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     }
     if level=="narrow":
         result["transcription_profile"]={
-            "name":"korean-narrow-contextual-allophones-v31",
-            "scope":["explicit IPA tie-bar serialization for affricates","aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","word-initial ㅎ is [ç] before /i,j/, [x] before /ɯ/, and [ɸʷ] before /u,o/; /w/-initial ㅘ/ㅙ/ㅝ/ㅞ expose optional [ɸ] candidates; word-medial voiced counterparts remain separate","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; candidates carry preceding-vowel, following-place and word-length evidence context from Crosby & Dalola (2021), Crosby (2024), and Crosby & Seo (2025); never selected without speaker/dialect/audio evidence","geminate ㄹ before high-front vocoids exposes optional [lʲ] coarticulation candidate; primary [l] remains unchanged and categorical [ʎ] is not inferred (Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","geminate ㄹ before /i,j/ exposes gradient [lʲ], cited [ʎ], and a combined [ɭ.ʎ] interaction hypothesis; the combined form composes two source-described tendencies but is not directly adjudicated and remains unselected","non-word-initial ㄴ+ㅢ (늬) exposes a source-supported optional [ɲi] candidate after /ɨy/→[i] monophthongization; primary [ni] remains unchanged and 니/word-initial 늬 are excluded","same-word geminate ㄹㄹ exposes source-specific [ɭ.ɭ] as an unselected candidate; before /i,j/, [ɭ]→[ʎ] and existing [lʲ]/[ɭ.ʎ]/[ʎ.ʎ] candidates remain separate","/kʰ/ before ㅡ exposes [kx]; before ㅣ or /j/-initial nuclei it exposes source [cç] and separate benchmark-style [kç] notation candidates; none is selected","/s,s͈/ before ㅟ exposes [ʃʰ]/[ʃ͈] postalveolar candidates alongside existing [ɕ] candidates; [ʃ͈] is marginal and unselected","shared Narrow nucleus-conditioned quality targets: ㅏ/ㅑ/ㅘ [a̠], ㅓ/ㅕ/ㅝ [ʌ̹], ㅗ [o̞] but ㅛ /jo/ [jo], and ㅔ/ㅖ/ㅞ [e̞]; ㅐ/ㅒ/ㅙ and ㅚ remain cross-corpus reference candidates"],
+            "name":"korean-narrow-contextual-allophones-v32",
+            "scope":["explicit IPA tie-bar serialization for affricates","aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","word-initial ㅎ is [ç] before /i,j/, [x] before /ɯ/, [ɸʷ] before /u,o/, and [ɸ] before /w/-initial ㅘ/ㅙ/ㅚ/ㅝ/ㅞ; same-word medial ㅎ after sonorants is [ɦ] before ㅏ and [β] before rounded nuclei","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ before ㅣ is [ɕ͈] in the shared Narrow reference corpora; other nuclei remain unselected because evidence is mixed","word-final coda ㄹ is [ɭ] in both reference corpora; preconsonantal and pre-/h/ coda [ɭ] remain speaker-conditioned optional variants with preceding-vowel, following-place and word-length context","same-word coda ㄹ + onset ㄹ before /i,j/ is [ɭ.ʎ] in both reference corpora; other geminate and intervocalic lateral variants remain separate","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ is [ɥi] in the shared Narrow reference corpora; [wi] remains an optional strong-onsetless-position variant, while Broad/Phonemic layers retain their existing representation","geminate ㄹ before /i,j/ exposes gradient [lʲ], cited [ʎ], and a combined [ɭ.ʎ] interaction hypothesis; the combined form composes two source-described tendencies but is not directly adjudicated and remains unselected","non-word-initial ㄴ+ㅢ (늬) exposes a source-supported optional [ɲi] candidate after /ɨy/→[i] monophthongization; primary [ni] remains unchanged and 니/word-initial 늬 are excluded","same-word geminate ㄹㄹ exposes source-specific [ɭ.ɭ] as an unselected candidate; before /i,j/, [ɭ]→[ʎ] and existing [lʲ]/[ɭ.ʎ]/[ʎ.ʎ] candidates remain separate","/kʰ/ before ㅡ is [kx] in the shared Narrow reference corpora; before ㅣ or /j/-initial nuclei, source [cç] and separate benchmark-style [kç] notation candidates remain unselected","/s,s͈/ before ㅟ exposes [ʃʰ]/[ʃ͈] postalveolar candidates alongside existing [ɕ] candidates; [ʃ͈] is marginal and unselected","shared Narrow nucleus-conditioned quality targets: ㅏ/ㅑ/ㅘ [a̠], ㅓ/ㅕ/ㅝ [ʌ̹], ㅗ [o̞] but ㅛ /jo/ [jo], and ㅔ/ㅖ/ㅞ [e̞]; ㅐ/ㅒ/ㅙ and ㅚ remain cross-corpus reference candidates"],
             "sources":[
                 "Lee, Hyun Bok (1993), Korean, Illustrations of the IPA: /h/ [ç] before /i,j/ and [x] before /u/; /s/ is classified as fortis in this description: https://doi.org/10.1017/S0025100300004758",
                 "Kang, Hyunsook (2010), Coarticulation effects of Korean sibilant /s/ before a high front segment: https://doi.org/10.17959/sppm.2010.16.1.3",
