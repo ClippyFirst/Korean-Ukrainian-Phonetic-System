@@ -430,10 +430,10 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 source_prefix="sʰ" if source_syllable.onset=="ㅅ" else "s͈"
                 palatal_prefix="ɕʰ" if source_syllable.onset=="ㅅ" else "ɕ͈"
                 postalveolar_prefix="ʃʰ" if source_syllable.onset=="ㅅ" else "ʃ͈"
-                if rendered[i].startswith(source_prefix+"y"):
+                if rendered[i].startswith(source_prefix+"ɥi"):
                     for replacement in (palatal_prefix+"ɥi", postalveolar_prefix+"ɥi"):
                         alternate=list(rendered)
-                        alternate[i]=replacement+alternate[i][len(source_prefix+"y"):]
+                        alternate[i]=replacement+alternate[i][len(source_prefix+"ɥi"):]
                         variants.append({
                             "layer":"narrow","syllable_indices":[i],
                             "ipa":render_syllable_sequence(items,alternate),
@@ -883,6 +883,26 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                         "uncertainty": "The thesis summarizes variable transcriptions and does not establish the frequency or speaker conditioning of word-initial [ɥi]; candidate remains unselected.",
                         "selected": False,
                     })
+        # Word-initial onsetless ㅟ is [ɥi] in the shared reference corpora;
+        # preserve the source-described strong-position [wi] as an unselected
+        # profile variant, not as the canonical Narrow result.
+        for i,syllable in enumerate(items):
+            if (syllable.nucleus=="ㅟ" and syllable.onset=="ㅇ"
+                    and (i==0 or items[i-1].boundary_after=="word")
+                    and "ɥi" in rendered[i]):
+                alternate=list(rendered)
+                alternate[i]=rendered[i].replace("ɥi","wi",1)
+                variants.append({
+                    "layer":"narrow","syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":"The shared UGTPHON/SIGMORPHON reference rows use [ɥi] for 60/60 ㅟ tokens. Kim-Renaud (2022) nevertheless describes [wi] in strong word-/syllable-initial position; preserve it as a speaker/profile-conditioned alternative only.",
+                    "vowels":["word-initial ㅟ [wi]"],
+                    "evidence_status":"source-scoped-position-conditioned-variant-only",
+                    "evidence_refs":["https://doi.org/10.1017/9781108292351","https://github.com/naver-ai/UGTPHON","https://github.com/sigmorphon/2021-task1"],
+                    "environment":"word-initial onsetless ㅟ; optional [wi] alongside primary [ɥi]",
+                    "uncertainty":"This is a source-described alternative, not the shared corpus target. Speaker-specific selection requires audio and dialect metadata.",
+                    "selected":False,
+                })
         # Same-word nasal-coda + onset ㅎ: voiced and segmentally deleted
         # realizations are attested, but neither can be selected without
         # speaker/dialect/prosodic evidence. Deletion does not encode residual
