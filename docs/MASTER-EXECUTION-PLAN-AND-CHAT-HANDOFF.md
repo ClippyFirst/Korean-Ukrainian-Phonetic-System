@@ -16,7 +16,7 @@ Consequently, the historical v29 values 98.0015% (UGTPHON) and 93.4870% (SIGMORP
 ## Current continuation — literal primary-output Narrow parity (2026-12-01)
 
 **Branch:** `fix/narrow-primary-output-benchmark-2026-12-01`  
-**Verified runtime code head:** `86e18a0496eaf5de734f14cc7c44da7f1ab789ac`  
+**Verified runtime code head:** `430614ffd2c0f943f25192673a903696b1583352`  
 **Primary benchmark:** [run 46602797997](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46602797997), artifact `15464657040`, report schema 5.  
 **System Verify:** [run 46602798050](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46602798050) PASS — Python regression/data integrity, Browser regression/build and clean wheel. NIKL metadata-only inventory SKIPPED by policy.  
 **PR:** [#523](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/523), Draft/Open/Unmerged, stacked on the v29 branch; PR #521's code branch and parent PR #518 remain unchanged; #521's description was clarified to label its historical set-valued scores.
