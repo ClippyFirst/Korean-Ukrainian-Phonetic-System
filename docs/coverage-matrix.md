@@ -1,11 +1,20 @@
 ## Mandatory benchmark acceptance gate — 2026-12-01
 
-**DONE_VERIFIED — literal primary-output parity implemented and run (2026-12-01):** `evaluateRows()` uses a single reference and only the deterministic primary output for Narrow. The only normalization is Unicode NFC; syllable dots, tie bars, diacritics, length, tone, internal whitespace and `g`/`ɡ` remain significant. The CI gate checks schema v5, the strict normalization contract, primary-only provenance and a reference serialization audit. Comma-separated references fail closed.
+**DONE_VERIFIED — strict primary-output parity remains the binding score; dual-metric extension is in PR #525 (verification pending):** `evaluateRows()` uses a single reference and only the deterministic primary output for Narrow. Strict normalization remains Unicode NFC only; syllable dots, tie bars, diacritics, length, tone, internal whitespace and `g`/`ɡ` remain significant. Benchmark schema v6 adds a separately labelled diagnostic that removes literal syllable dots only, on the same primary rows and denominator. The CI gate validates both contracts independently. Comma-separated references fail closed.
 
 | Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
 |---|---:|---:|---:|---:|---:|---:|
 | UGTPHON | 2,702 | **53 (1.9615%)** | **36.1983%** | 203 (7.5130%) | 23.6941% | 0.7802% |
 | SIGMORPHON 2021 | 998 | **0 (0%)** | **36.5178%** | 0 (0%) | 21.0035% | 0% |
+
+**v33 two-metric sensitivity from artifact 15527368259 (run [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899)):**
+
+| Dataset | Strict Exact | Dot-normalized Exact | Strict CER | Dot-normalized CER |
+|---|---:|---:|---:|---:|
+| UGTPHON | 183/2,702 (6.7728%) | 1,529/2,702 (56.5877%) | 24.1844% | 5.6562% |
+| SIGMORPHON | 0/998 (0%) | 591/998 (59.2184%) | 22.8199% | 6.7035% |
+
+The dot-normalized diagnostic removes only literal `.` after NFC. It is not a replacement for strict Exact/CER or a claim of acoustic accuracy. PR #525 adds schema-v6 reporting and a CI gate; exact-head verification PASS on code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13 (Narrow run 46736185951; System Verify 46736200114). Multi-engine remains BLOCKED because run 46736319338 has zero jobs.
 
 Evidence: primary benchmark [run 46603399715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399715), artifact `15465440360`, report schema 5; scoring-contract tests, paired benchmark, primary-output validation, serialization-audit validation and artifact upload all PASS. Candidate precision is micro precision over unique emitted forms: 203/26,020 and 0/7,731. Candidate-oracle metrics are diagnostic-only and cannot rescue primary Exact/CER.
 

@@ -1551,3 +1551,22 @@ The v33 strict report's row-level output sets were inspected for the remaining `
 The verification table above now points to the latest branch head `572333af302e27f3bda1c7b7cbc011984d1bc65c` (documentation-only commits since code acceptance SHA `6f899d7c60c461bce40a75f71f9b5024e9d53cab`). The latest System Verify [46723993645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993645), strict Narrow benchmark [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899), external UGTPHON [46723993929](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993929), paired native/g2pk [46723993609](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993609), morphology consensus [46723993945](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993945), morphology adapter [46723993646](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993646), exhaustive register extraction [46723993936](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993936), and optional g2pK integrations [46723993968](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993968) all completed successfully. The strict benchmark's metrics remain exactly those tabulated above; the new run confirms, rather than changes, that mixed v33 result.
 
 The multi-engine diagnostic [46723993946](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993946) is still `pending` with zero allocated jobs. This is a CI scheduler/queue blocker, not a test pass or test failure. No source-code change was made after the tested code-acceptance SHA; these updates only synchronize evidence references and status.
+
+
+## v33 dot-normalized diagnostic and residual phonetic review — 2026-12-01
+
+**Research evidence:** v33 strict benchmark [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899), artifact 15527368259, was reanalysed directly from scored primary records. After NFC and removal of literal syllable dots only:
+
+| Dataset | Strict Exact | Dot-normalized Exact | Strict CER | Dot-normalized CER |
+|---|---:|---:|---:|---:|
+| UGTPHON | 183/2,702 (6.7728%) | 1,529/2,702 (56.5877%) | 24.1844% | 5.6562% |
+| SIGMORPHON | 0/998 (0%) | 591/998 (59.2184%) | 22.8199% | 6.7035% |
+
+The dot-normalized result is a diagnostic, not a new strict score and not an acoustic-accuracy estimate. It removes only literal dots; all phonetic symbols and diacritics remain significant.
+
+**Residual discrepancy disposition:** [l] vs [ɭ] remains prosody/speaker/dialect-conditioned; [h] vs [ɦ] remains variable after sonorants; [ɲ] vs [n] is a cross-corpus annotation disagreement within the scoped coda-affricate environment; [s͈] vs [ɕ͈] remains unselected due age/gender/position-conditioned evidence; [ɛ̝] vs [ɛ] and [ø̞] vs [e̞] remain corpus/generation conventions; [kx]/[kç] and [ɥi] remain candidates. No primary phonetic rule was changed because the available evidence does not identify a deterministic Hangul-only selection for these tokens.
+
+**Implementation:** draft PR #525 adds a primary-only dot-normalized Exact/CER diagnostic to the existing strict benchmark, bumps the report schema to v6, and adds a CI validator. Strict scoring remains unchanged. Unit tests cover dot-only removal and preservation of tie bars, aspiration, diacritics and length.
+
+**Status:** DONE_VERIFIED for the dual-metric implementation on code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13. Narrow benchmark run 46736185951 PASS (schema v6; artifact 15533814636); System Verify run 46736200114 PASS (Python regression/data integrity, Browser 1,689/1,689, clean wheel); exhaustive test-case register extraction run 46736200054 PASS. Multi-engine diagnostic run 46736319338 remains BLOCKED/CANCELLED before any job was allocated. The acoustic-validation gate remains BLOCKED on independent matched audio/expert adjudication.
+

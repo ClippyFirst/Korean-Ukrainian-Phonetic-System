@@ -160,3 +160,35 @@ The boundary audit found that pipeline.py emitted a syllable boundary after the 
 **Verification:** Python regression/data-integrity, Browser regression/build and clean-wheel checks passed in System Verify [46644068487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068487). The strict benchmark [46644068549](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068549) also passed; the IPA string and v30 benchmark scores are unchanged.
 
 This fixes a real metadata defect but does not yet add an explicit-vs-unknown annotation status or IPA-offset map. Those remain separate schema work. Syllable dots remain in Narrow IPA until a versioned serialization decision preserves the boundaries structurally and updates consumers.
+
+
+## v33 artifact reanalysis — dot-only diagnostic (2026-12-01, supersedes older v31/v32 sensitivity counts)
+
+**Evidence:** strict Narrow run [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899), artifact 15527368259, schema 5, v33 profile. Recomputed directly from all scored primary records using NFC and removal of the literal dot only. The same rows, one primary output and one reference per token are used throughout.
+
+| Dataset | Scored | Strict Exact | Dot-normalized Exact | Strict CER | Dot-normalized CER |
+|---|---:|---:|---:|---:|---:|
+| UGTPHON | 2,702 | 183 (6.7728%) | **1,529 (56.5877%)** | 24.1844% | **5.6562%** |
+| SIGMORPHON 2021 | 998 | 0 (0%) | **591 (59.2184%)** | 22.8199% | **6.7035%** |
+
+The audit's only-syllable-dot-difference count is 1,346 UGTPHON rows and 591 SIGMORPHON rows. Adding these to strict Exact yields the dot-normalized Exact counts above. This corrects the earlier sensitivity table in this document, which was based on an older artifact and must not be used to describe v33.
+
+**Interpretation:** syllable-dot serialization explains a large fraction of the low literal scores. It does not explain the remaining 1,173 UGTPHON or 407 SIGMORPHON dot-normalized errors. The dot-normalized score is a diagnostic only: deleting a syllable boundary is not a phonetic equivalence and must never replace the strict score.
+
+The current benchmark implementation reports both metrics separately. Strict remains NFC-only and preserves all dots; dot-normalized removes only literal dot after NFC and preserves tie bars, aspiration, all diacritics, length, tone, and IPA letter distinctions. Both use the same primary output and denominator. No candidate/oracle matching is used.
+
+### Residual error families after dot normalization
+
+- Lateral place: primary [l] versus reference [ɭ] is the largest remaining family. Pause, speaker, dialect and position are not inferable from Hangul alone.
+- /h/ voicing: [h] versus [ɦ] is predominantly same-word sonorant-coda + ㅎ. Kang & Lee (2019) show Seoul/Gwangju optionality; Um (2014) shows residual effects even when /h/ is not acoustically present. Do not select one universal output.
+- Nasal place: [ɲ] versus [n] occurs in the same narrow coda-affricate family, but the two corpora use different levels of palatalization notation. Retain the existing scoped [ɲ] rule and report the reference disagreement.
+- Fortis sibilant: [s͈] versus [ɕ͈] remains candidate-only. Kong & Kang (2021) show age/gender/position-conditioned spectral fronting, not a universal categorical [ɕ͈] assignment.
+- Vowel quality: [ɛ̝] versus [ɛ], and [ø̞] versus [e̞], remain corpus/generation/reference conventions, not safe Hangul-only rules.
+- Aspirated velar and ㅟ: [kx]/[kç] and [ɥi] remain separately labelled candidates pending matched acoustic adjudication.
+
+**Engine disposition:** no primary phonetic rule is changed by this reanalysis. The candidate/primary boundary already encodes the current evidence limits; changing primary to chase corpus annotations would overfit. The implementation change in this continuation is the durable dual-metric report and CI acceptance gate.
+
+
+### Schema-v6 implementation verification
+
+The dual-metric implementation was executed on code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13. Narrow workflow run [46736185951](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46736185951) passed and uploaded artifact 15533814636. Schema version 6 was present; the strict scores were unchanged (UGTPHON 183/2,702, CER 24.1844%; SIGMORPHON 0/998, CER 22.8199%); dot-normalized scores exactly matched the independent v33 recomputation above. System Verify [46736200114](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46736200114) passed Python regression/data integrity, Browser regression/build (1,689/1,689), and clean wheel installation. Multi-engine run 46736319338 remains without any allocated job and is not counted as a pass.

@@ -159,8 +159,9 @@ jobs:
           node - "$RUNNER_TEMP/narrow-exact-report.json" <<'JS'
           const fs = require('node:fs');
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-          if (report.schema_version !== 5 || report.narrow_normalization_contract !== 'narrow-strict-nfc-preserving-v1') {
-            throw new Error('Expected strict NFC-only Narrow benchmark schema v5');
+          if (report.schema_version !== 6 || report.narrow_normalization_contract !== 'narrow-strict-nfc-preserving-v1'
+              || report.narrow_dot_normalized_contract !== 'nfc-remove-literal-syllable-dot-only-v1') {
+            throw new Error('Expected dual-metric Narrow benchmark schema v6');
           }
           if (!report.datasets || Object.keys(report.datasets).length !== 2) {
             throw new Error('Expected exactly UGTPHON and SIGMORPHON datasets');
@@ -179,6 +180,14 @@ jobs:
             }
             if (!narrow.eligible_tokens || !narrow.scored_tokens || narrow.engine_errors !== 0) {
               throw new Error(name + ': invalid denominator or engine errors');
+            }
+            const dotNormalized = dataset.extended_ipa?.narrow_dot_normalized;
+            if (dotNormalized?.scoring_contract !== 'single-primary-output-dot-normalized-diagnostic-v1'
+                || dotNormalized?.normalization_contract !== 'nfc-remove-literal-syllable-dot-only-v1'
+                || dotNormalized.scored_tokens !== narrow.scored_tokens
+                || typeof dotNormalized.exact_match_rate !== 'number'
+                || typeof dotNormalized.character_error_rate !== 'number') {
+              throw new Error(name + ': missing or invalid dot-normalized primary-only diagnostic');
             }
             const scored = dataset.records.extended_narrow.filter(row => row.pronunciation_status === 'resolved');
             if (scored.some(row => !Array.isArray(row.ipa_output_set) || !Array.isArray(row.ipa_output_set_normalized))) {
@@ -209,7 +218,13 @@ jobs:
               character_error_rate: narrow.character_error_rate,
               exact_scoring_contract: narrow.exact_scoring_contract,
               cer_scoring_contract: narrow.cer_scoring_contract,
-              ipa_normalization_contract: narrow.ipa_normalization_contract
+              ipa_normalization_contract: narrow.ipa_normalization_contract,
+              dot_normalized: {
+                exact_matches: dotNormalized.exact_matches,
+                exact_match_rate: dotNormalized.exact_match_rate,
+                character_error_rate: dotNormalized.character_error_rate,
+                normalization_contract: dotNormalized.normalization_contract
+              }
             }));
           }
           JS
