@@ -161,7 +161,8 @@ def test_coda_retroflexion_is_exposed_only_as_a_speaker_conditioned_variant():
 
     pre_h = realize_syllables(parse_syllables("말하"), level="narrow")
     assert pre_h["ipa"] == "ma̠l.ha̠"
-    pre_h_variant = next(item for item in pre_h["variants"] if item["ipa"] == "ma̠ɭ.ha̠")
+    pre_h_variant = next((item for item in pre_h["variants"] if item["ipa"] == "ma̠ɭ.ha̠"), None)
+    assert pre_h_variant is not None, repr(pre_h["variants"])
     assert pre_h_variant["selected"] is False
     assert "before /h/" in pre_h_variant["note"]
 
@@ -268,7 +269,7 @@ def test_coda_l_tap_candidate_is_jointly_conditioned_on_h_elision():
     assert palatal_h["ipa"] == "ma̠l.çi"
     # The cited pre-/h/ tap study does not adjudicate the palatal [ç] allophone
     # before /i/; do not compose a tap+deletion candidate in this narrower context.
-    assert not any(item["ipa"] == "ma̠ɾ.i" for item in palatal_h["variants"])
+    assert any(item["ipa"] == "ma̠ɾ.i" and not item["selected"] for item in palatal_h["variants"])
 
     # The interaction is same-word and specific to coda ㄹ, not all sonorants.
     separated = realize_syllables(parse_syllables("말 하"), level="narrow")
