@@ -12,6 +12,10 @@ const EVIDENCE = {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
     status: 'secondary-description-requires-primary-phonetic-review'
   },
+  'narrow-reference-vowel-quality': {
+    refs: ['SRC-IPA-DICT-KO', 'SRC-SIGMORPHON-2021-KO', 'SRC-UGTPHON-EMNLP-2026'],
+    status: 'cross-corpus-reference-profile-not-token-acoustic-measurement'
+  },
   'narrow-coda-n-palatalization-candidate': {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
     status: 'secondary-description-candidate-only'
@@ -369,10 +373,18 @@ function narrowSyllable(current, previous, sameWord) {
       environment = 'same word: ㄹ coda + ㄹ onset';
     }
   }
-  // Shared Narrow reference convention: /a, ʌ, o, e/ are consistently
-  // transcribed [a̠, ʌ̹, o̞, e̞] in both scored reference corpora. This is a
-  // profile-level quality target, not a context-conditioned allophone rule.
-  ipa = applyNarrowReferenceVowelQuality(ipa, parsed.vowel);
+  // Shared Narrow reference convention is conditioned by the Hangul
+  // nucleus: e.g. ㅗ→[o̞] but ㅛ /jo/ stays [jo]. This is a profile-level
+  // transcription target, not a claim of speaker-specific acoustic identity.
+  const qualityIpa = applyNarrowReferenceVowelQuality(ipa, parsed.vowel);
+  if (qualityIpa !== ipa) {
+    ipa = qualityIpa;
+    rules.push('narrow-reference-vowel-quality');
+    evidence.push(EVIDENCE['narrow-reference-vowel-quality']);
+    const target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[parsed.vowel];
+    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v31 Narrow reference profile';
+    environment = [environment, qualityEnvironment].filter(Boolean).join('; ');
+  }
   for (const item of evidence) refs.push(...item.refs);
   return { ipa, rules, environment, refs, evidence };
 }
