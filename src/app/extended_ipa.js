@@ -18,7 +18,7 @@ const EVIDENCE = {
   },
   'narrow-coda-n-palatalization-candidate': {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
-    status: 'secondary-description-candidate-only'
+    status: 'source-supported-coda-n-palatalization-variant-only'
   },
   'narrow-noninitial-nui-palatalization-candidate': {
     refs: ['https://doi.org/10.17959/sppm.2014.20.2.229'],
@@ -968,6 +968,20 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       const previousSourceParsed = !boundarySincePrevious && previousHangul
         ? decompose(previousHangul.source) : null;
       const currentSourceParsed = decompose(item.source);
+      if (previousCodaNPosition !== null && ['ㅈ','ㅉ','ㅊ'].includes(currentParsed?.onset)) {
+        // Lee (1996), summarized by Kim (2011, §2.3), describes /n/ as
+        // [nj]/[ɲ] before alveolopalatal affricates. Select compact [ɲ] in
+        // this exact same-word coda context; keep [nj] as the variant below.
+        const narrowPoints = [...narrowIpa];
+        narrowPoints[previousCodaNPosition] = 'ɲ';
+        narrowIpa = narrowPoints.join('');
+        const previousNarrowTrace = trace.slice(0, -1).reverse().find(entry =>
+          entry.layer === 'narrow' && entry.source_span?.start === previousHangulSpan?.start
+        );
+        if (previousNarrowTrace?.ipa?.endsWith('n')) {
+          previousNarrowTrace.ipa = previousNarrowTrace.ipa.slice(0, -1) + 'ɲ';
+        }
+      }
       if (boundarySincePrevious && currentSourceParsed?.onset === 'ㅆ'
           && currentSourceParsed.vowel === 'ㅣ' && derived.ipa.startsWith('s͈')) {
         narrowVariantSites.push({
@@ -1393,16 +1407,12 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         }
       }
       if (previousCodaNPosition !== null && ['ㅈ','ㅉ','ㅊ'].includes(currentParsed?.onset)) {
-        const sourceSpan = trace.at(-1)?.source_span ?? span;
+        const sourceSpan = previousHangulSpan && span
+          ? { start: previousHangulSpan.start, end: span.end } : (trace.at(-1)?.source_span ?? span);
         narrowVariantSites.push({
-          ipaStart: previousCodaNPosition, sourceSpan, from: 'n', to: 'ɲ',
+          ipaStart: previousCodaNPosition, sourceSpan, from: 'ɲ', to: 'nj',
           evidence: 'narrow-coda-n-palatalization-candidate',
-          environment: 'same-word coda ㄴ before alveopalatal affricate ㅈ/ㅉ/ㅊ'
-        });
-        narrowVariantSites.push({
-          ipaStart: previousCodaNPosition, sourceSpan, from: 'n', to: 'nj',
-          evidence: 'narrow-coda-n-palatalization-candidate',
-          environment: 'same-word coda ㄴ before alveopalatal affricate ㅈ/ㅉ/ㅊ'
+          environment: 'same-word coda ㄴ selected [ɲ] before alveolopalatal affricate ㅈ/ㅉ/ㅊ; [nj] retained as an unselected source-described variant'
         });
       }
       if (previousParsed?.coda === 'ㄹ' && !boundarySincePrevious
@@ -1546,7 +1556,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
               : site.evidence === 'narrow-coda-stop-release-candidate'
           ? 'Lee (1993) illustrates unreleased coda stops, while Kim & Jongman (1996) observed bursts after 83% of word-final stops in a four-speaker sample; Cha (2026) did not quantify burst frequency. Both released [p,t,k] and unreleased [p̚,t̚,k̚] are optional word-final candidates; release cannot be inferred or selected from text alone.'
           : site.evidence === 'narrow-coda-n-palatalization-candidate'
-          ? 'Secondary description in Lee (1996), summarized by Kim (2011, p.23); not direct acoustic evidence for this specific coda context, so candidates remain unselected.'
+          ? 'Lee (1996), summarized by Kim (2011, §2.3, p.23), describes /n/ as [nj]/[ɲ] before /tɕ, tɕ͈, tɕʰ/. This profile selects compact [ɲ] in the exact same-word coda-before-affricate environment and retains [nj] as an unselected variant; it is not a speaker-specific acoustic measurement.'
            : site.evidence === 'narrow-geminate-retroflex-lateral-candidate'
            ? 'Wiktionary Appendix:Korean pronunciation (note 8) describes /ll/ as [ɭɭ]. This is a source-specific unselected candidate; the page is community-maintained and shares lineage with SIGMORPHON/IPA-Dict, so it is not independent speaker-matched acoustic evidence.'
            : site.evidence === 'narrow-kasp-velar-frication-before-eu'
