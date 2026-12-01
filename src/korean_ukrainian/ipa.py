@@ -128,6 +128,11 @@ def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="
         return ["ɲ"]
     if not phonemic and level=="narrow" and c=="ㅅ":
         return ["ɕʰ" if s.nucleus in _NARROW_HIGH_FRONT_SIBILANT_NUCLEI else "sʰ"]
+    if not phonemic and level=="narrow" and c=="ㅆ" and s.nucleus=="ㅣ":
+        # Kong & Kang (2021) confirm the established [ɕ͈] allophone before /i/.
+        # Word-initial [s͈] is retained separately for the reported younger-female
+        # fronted variant; it is not selected without speaker metadata.
+        return ["ɕ͈"]
     if c in FORTIS: return [FORTIS[c] if not phonemic else CONSONANT_PHONEMES[c].strip("/")]
     if c in ASPIRATED: return [ASPIRATED[c] if not phonemic else CONSONANT_PHONEMES[c].strip("/")]
     if c=="ㄹ":
@@ -445,19 +450,36 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "source_conditioning":{"previous_coda":"ㅄ","current_onset":"ㅇ","current_nucleus":"ㅣ","same_word":True},
                     "selected":False,
                 })
-            if (source_syllable.onset=="ㅆ" and source_syllable.nucleus in {"ㅣ","ㅟ","ㅡ","ㅢ"}
+            if (source_syllable.onset=="ㅆ" and source_syllable.nucleus=="ㅣ"
+                    and syllable.onset=="ㅆ" and rendered[i].startswith("ɕ͈")
+                    and i==_word_start_index(items,i)):
+                alternate=list(rendered)
+                alternate[i]="s͈"+alternate[i][len("ɕ͈"):]
+                variants.append({
+                    "layer":"narrow","syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":"Kong & Kang (2021) report the established [ɕ͈] pattern before /i/ while identifying a word-initial fronted [s͈] variant among younger female speakers. Keep [s͈] unselected when speaker age/gender are unknown. https://doi.org/10.13064/KSSS.2021.13.1.037",
+                    "vowels":["word-initial ㅆ [s͈] fronted variant before ㅣ"],
+                    "evidence_status":"speaker-conditioned-fronted-fortis-sibilant-variant-only",
+                    "evidence_refs":["https://doi.org/10.13064/KSSS.2021.13.1.037"],
+                    "source_conditioning":{"source_onset":"ㅆ","source_nucleus":"ㅣ","reported_speaker_group":"younger_female_seoul","word_position":"word_initial"},
+                    "environment":"word-initial onset ㅆ before /i/; younger-female fronted [s͈] variant",
+                    "uncertainty":"The study identifies this fronted variant in younger female speakers only; the current token has no speaker age/gender metadata. [s͈] remains unselected.",
+                    "selected":False,
+                })
+            if (source_syllable.onset=="ㅆ" and source_syllable.nucleus in {"ㅟ","ㅡ","ㅢ"}
                     and rendered[i].startswith("s͈")):
                 alternate=list(rendered)
                 alternate[i]="ɕ͈"+alternate[i][len("s͈"):]
                 variants.append({
                     "layer":"narrow","syllable_indices":[i],
                     "ipa":render_syllable_sequence(items,alternate),
-                    "note":"Chung (2007, Chapter 2 §4, pp. 27–31) describes tense /s'/ as alveolo-palatal [ɕ'] before /i, y, ɨ/. [ɕ͈] is the project's IPA mapping and remains an unselected candidate. "+palatalization_ref,
-                    "vowels":["onset ㅆ [ɕ͈] before ㅣ/ㅟ/ㅡ/ㅢ"],
+                    "note":"Chung (2007, Chapter 2 §4, pp. 27–31) describes tense /s'/ as alveolo-palatal [ɕ'] before /y, ɨ/. [ɕ͈] is the project's IPA mapping and remains an unselected candidate. "+palatalization_ref,
+                    "vowels":["onset ㅆ [ɕ͈] before ㅟ/ㅡ/ㅢ"],
                     "evidence_status":"source-supported-coronal-palatalization-candidate-only",
                     "evidence_refs":[palatalization_ref]+(["SRC-NIKL-PRON"] if source_syllable.nucleus=="ㅢ" else []),
                     "source_conditioning":({"source_onset":source_syllable.onset,"source_nucleus":"ㅢ","standard_nucleus_realization":"[i] under NIKL Rule 5"} if source_syllable.nucleus=="ㅢ" else {}),
-                    "environment":"onset ㅆ before ㅣ/ㅟ/ㅡ/ㅢ",
+                    "environment":"onset ㅆ before ㅟ/ㅡ/ㅢ",
                     "uncertainty":"The source uses a different laryngeal notation; this project mapping is approximate and unselected.",
                     "selected":False,
                 })
@@ -1385,12 +1407,12 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v33",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v34",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":33 if level=="narrow" else 1,
+        "ipa_profile_version":34 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
@@ -1404,9 +1426,9 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     }
     if level=="narrow":
         result["transcription_profile"]={
-            "name":"korean-narrow-contextual-allophones-v33",
+            "name":"korean-narrow-contextual-allophones-v34",
             "scope":["explicit IPA tie-bar serialization for affricates","aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ",
-                "same-word coda ㄴ before ㅈ/ㅉ/ㅊ selects [ɲ], with [nj] retained as an unselected alternative (Lee 1996, summarized by Kim 2011 §2.3); no generalization before other consonants","word-initial ㅎ is [ç] before /i,j/, [x] before /ɯ/, and [ɸʷ] before /u,o/; /w/-initial ㅘ/ㅙ/ㅝ/ㅞ expose optional [ɸ] candidates; word-medial voiced counterparts remain separate","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; candidates carry preceding-vowel, following-place and word-length evidence context from Crosby & Dalola (2021), Crosby (2024), and Crosby & Seo (2025); never selected without speaker/dialect/audio evidence","second member of a same-word ㄹㄹ geminate before /i,j/ selects [ʎ] in v33; [lʲ] remains an unselected gradient alternative; first coda member remains [l] unless a speaker/pause profile selects [ɭ] (Kang 2017, summarized by Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","second member of same-word geminate ㄹ before /i,j/ selects [ʎ] in v33; [lʲ] is an unselected gradient alternative; coda [ɭ] remains a separate pause-/speaker-conditioned variant","non-word-initial ㄴ+ㅢ (늬) exposes a source-supported optional [ɲi] candidate after /ɨy/→[i] monophthongization; primary [ni] remains unchanged and 니/word-initial 늬 are excluded","same-word geminate ㄹㄹ exposes source-specific [ɭ.ɭ] as an unselected candidate; before /i,j/, [ɭ]→[ʎ] and existing [lʲ]/[ɭ.ʎ]/[ʎ.ʎ] candidates remain separate","/kʰ/ before ㅡ exposes [kx]; before ㅣ or /j/-initial nuclei it exposes source [cç] and separate benchmark-style [kç] notation candidates; none is selected","/s,s͈/ before ㅟ exposes [ʃʰ]/[ʃ͈] postalveolar candidates alongside existing [ɕ] candidates; [ʃ͈] is marginal and unselected","shared Narrow nucleus-conditioned quality targets: ㅏ/ㅑ/ㅘ [a̠], ㅓ/ㅕ/ㅝ [ʌ̹], ㅗ [o̞] but ㅛ /jo/ [jo], and ㅔ/ㅖ/ㅞ [e̞]; ㅐ/ㅒ/ㅙ and ㅚ remain cross-corpus reference candidates"],
+                "same-word coda ㄴ before ㅈ/ㅉ/ㅊ selects [ɲ], with [nj] retained as an unselected alternative (Lee 1996, summarized by Kim 2011 §2.3); no generalization before other consonants","word-initial ㅎ is [ç] before /i,j/, [x] before /ɯ/, and [ɸʷ] before /u,o/; /w/-initial ㅘ/ㅙ/ㅝ/ㅞ expose optional [ɸ] candidates; word-medial voiced counterparts remain separate","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ before ㅣ selects conservative [ɕ͈]; word-initial [s͈] remains an unselected younger-female fronted variant (Kong & Kang 2021); before other nuclei [s͈] remains primary","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; candidates carry preceding-vowel, following-place and word-length evidence context from Crosby & Dalola (2021), Crosby (2024), and Crosby & Seo (2025); never selected without speaker/dialect/audio evidence","second member of a same-word ㄹㄹ geminate before /i,j/ selects [ʎ] in v33; [lʲ] remains an unselected gradient alternative; first coda member remains [l] unless a speaker/pause profile selects [ɭ] (Kang 2017, summarized by Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","second member of same-word geminate ㄹ before /i,j/ selects [ʎ] in v33; [lʲ] is an unselected gradient alternative; coda [ɭ] remains a separate pause-/speaker-conditioned variant","non-word-initial ㄴ+ㅢ (늬) exposes a source-supported optional [ɲi] candidate after /ɨy/→[i] monophthongization; primary [ni] remains unchanged and 니/word-initial 늬 are excluded","same-word geminate ㄹㄹ exposes source-specific [ɭ.ɭ] as an unselected candidate; before /i,j/, [ɭ]→[ʎ] and existing [lʲ]/[ɭ.ʎ]/[ʎ.ʎ] candidates remain separate","/kʰ/ before ㅡ exposes [kx]; before ㅣ or /j/-initial nuclei it exposes source [cç] and separate benchmark-style [kç] notation candidates; none is selected","/s,s͈/ before ㅟ exposes [ʃʰ]/[ʃ͈] postalveolar candidates alongside existing [ɕ] candidates; [ʃ͈] is marginal and unselected","shared Narrow nucleus-conditioned quality targets: ㅏ/ㅑ/ㅘ [a̠], ㅓ/ㅕ/ㅝ [ʌ̹], ㅗ [o̞] but ㅛ /jo/ [jo], and ㅔ/ㅖ/ㅞ [e̞]; ㅐ/ㅒ/ㅙ and ㅚ remain cross-corpus reference candidates"],
             "sources":[
                 "Lee, Hyun Bok (1993), Korean, Illustrations of the IPA: /h/ [ç] before /i,j/ and [x] before /u/; /s/ is classified as fortis in this description: https://doi.org/10.1017/S0025100300004758",
                 "Kang, Hyunsook (2010), Coarticulation effects of Korean sibilant /s/ before a high front segment: https://doi.org/10.17959/sppm.2010.16.1.3",
