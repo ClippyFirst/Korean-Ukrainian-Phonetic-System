@@ -2,7 +2,6 @@
 
 **Branch:** research/narrow-v33-token-error-audit-2026-12-01  
 **Verified code head:** e98f99b5b4dd1a26729b4dd13cc21244d945d5f6  
-**Final documentation head:** 58408b3daff06c6ca531cdbf9e15d1af39d76388 (documentation-only updates after the verified code head)  
 **Latest research-note head before this handoff refresh:** 84c5b5ff02f6053e8024eadb878c33cf67336946  
 **Parent:** PR #525 branch fix/narrow-fortis-sibilant-i-and-dual-metrics-2026-12-01; PR #526 is Draft/Open/Unmerged and stacked on #525. No merge, rebase, force-push, release or deployment.
 
