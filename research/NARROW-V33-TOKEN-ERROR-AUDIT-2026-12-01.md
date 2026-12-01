@@ -58,7 +58,7 @@ Both corpora show [h]→[ɦ] disagreements after coda sonorants, especially ㄴ,
 
 ### Vowel and glide notation: do not optimize to one corpus
 
-UGTPHON's [ɛ̝] disagreements are concentrated on Hangul ㅐ/ㅙ; SIGMORPHON does not show the same edit family. Both datasets show [y]→[i] on ㅟ, with separate [ɥ] insertions in UGTPHON. These patterns may reflect reference conventions and speaker-/style-dependent realization. The 39 SIGMORPHON [ɘː] disagreement types comprise 24 short-to-long edits (ʌ̹ → ɘː) and 15 quality-only edits where length is already marked (ʌ̹ː → ɘː). Seventeen of these lexemes have NIKL lexical entries whose length reading is sense-dependent/ambiguous; 22 remain without independent adjudication. They do not license a productive obligatory-length rule.
+UGTPHON's [ɛ̝] disagreements are concentrated on Hangul ㅐ/ㅙ; SIGMORPHON does not show the same edit family. Both datasets show [y]→[i] on ㅟ, with separate [ɥ] insertions in UGTPHON. These patterns may reflect reference conventions and speaker-/style-dependent realization. The 39 SIGMORPHON [ɘː] disagreement types comprise 24 short-to-long edits (ʌ̹ → ɘː) and 15 quality-only edits where length is already marked (ʌ̹ː → ɘː). Seventeen of these lexemes have exact-word NIKL lexical pronunciation evidence; two homonymous readings are explicitly sense-dependent and remain unselected, while 22 have no independent lexical adjudication. They do not license a productive obligatory-length rule.
 
 ### Morphology: insufficient evidence for a runtime rewrite
 
