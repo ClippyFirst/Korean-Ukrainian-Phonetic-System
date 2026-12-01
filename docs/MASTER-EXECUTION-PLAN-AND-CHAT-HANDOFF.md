@@ -4032,3 +4032,25 @@ The user's requested consonant/glide families were reconciled against the curren
 - **Not promoted:** categorical coda [ɭ], generalized [ʎ], coda [ɲ] before affricates, fortis [ɕ͈], [kx]/[cç], or one universal ㅟ realization. These need exact-context, speaker/task-matched acoustic evidence or a named reference profile.
 - **Verification correction:** current-head System Verify [46654727701](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654727701) FAILED (Browser: 19 assertions; Python: 3 assertions; clean wheel installation passed). Strict primary benchmark [46654727774](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654727774) FAILED before producing its Exact/CER report; its artifact contains only the optional-length audit. Multi-engine diagnostic [46654727952](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654727952) and external UGTPHON diagnostic [46654728144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654728144) passed, but do not satisfy strict benchmark acceptance.
 - **Next:** repair the real Python/Browser parity and stale v31 assertions, rerun System Verify and strict primary Exact/CER, then inspect segment-aligned errors by the families above. No official v31 score is claimed.
+
+
+
+## 2026-12-01 continuation — Narrow v31 and consonant/glide discrepancy audit
+
+**Current status: PARTIAL; release gate remains closed.** The v31 source-nucleus-conditioned vowel targets are implemented in Python and Browser runtimes; the current head's test/benchmark workflows are pending. The v31 multi-engine diagnostic artifact from code head `10513ca51ff8258b19a06404af140cb46e24aecb` is diagnostic-only: UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%. The strict benchmark on a later test-only head failed before writing its report; assertions were updated and the current head is being reverified.
+
+The user explicitly expanded the audit to `l→ɭ/ʎ`, `n→ɲ`, `h→ɦ`, `β/ɸ/ç/x`, `sʰ→ɕʰ`, `s͈→ɕ͈`, `kʰ→kx/cç`, and `ㅟ→ɥ/wi`. The canonical evidence and disposition are in `research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md`.
+
+Key evidence decisions:
+- Keep the already implemented source-conditioned initial/intervocalic `ㅎ` outputs ([ç], [x], [ɸʷ], [β], [ʝ], [ɣ], [ɦ]) and restricted lenis `ㅅ` palatalization as profile-level rules; post-sonorant `ㅎ` remains variable.
+- Keep coda `ㄹ` [ɭ], high-front [lʲ]/[ʎ], coda `ㄴ` [ɲ]/[nj] before affricates, fortis [ɕ͈], aspirated velar [kx]/[cç], and ㅟ [y]/[wi]/[ɥi] as exact-environment alternatives where text alone cannot select speaker/prosodic realization.
+- Crosby & Dalola 2021 supports lateral palatalization before high-front vocoids but finds [ɭ] particularly prevalent near pauses; pause is not encoded in Hangul. Ha & Hwang 2025 finds /n/ remains alveolar before /i/, mostly partial /s/ retraction before /i/, and a palatal shift for /k/ before /i/; this does not establish categorical [ɲ], [ɕ͈], [cç] or [kx].
+- ㅟ may be [y] or [wi] by speaker/region/generation; [ɥ] is a semivowel in one contraction path, not a blanket standalone replacement for ㅟ.
+
+**Execution ledger:**
+- DONE_VERIFIED: v31 vowel-quality rule implementation exists in both runtimes; token-level research note and consonant/glide addendum are recorded; existing allophone/candidate implementations were inspected and preserved.
+- PARTIAL: test assertions were reconciled to v31 outputs and provenance semantics; latest System Verify and strict benchmark are pending and must pass before acceptance.
+- PARTIAL: Python/Browser parity for all contextual alternatives still needs explicit verification; no new categorical consonant rules were promoted without exact-environment primary evidence.
+- BLOCKED/EVIDENCE-LIMITED: selecting pause-, speaker-, age-, dialect- or prosody-dependent variants from orthography alone; acceptance requires audio/profile metadata or a declared corpus transcription convention.
+
+Do not add a Super-soft mode. Do not merge this stacked draft until its base PR is integrated and the current-head release gates pass.
