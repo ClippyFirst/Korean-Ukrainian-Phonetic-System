@@ -204,3 +204,17 @@ Record consequential linguistic, data, architecture, testing, licensing, and rel
 - **Implementation:** `ids = default_rule_ids() if rule_ids is None else tuple(rule_ids)`; regression test proves that input `낫` retains coda ㅅ and yields no rule traces when passed an empty list.
 - **Validation:** Tests 45905259115 PASS; System Verify 45905259144 PASS; Master/research artifacts 45905259115 PASS.
 - **Scope:** no phonological rule content/order or IPA/UA correspondence was changed.
+
+
+## DEC-2026-011 — Report strict and dot-normalized Narrow metrics separately
+
+- **Date:** 2026-12-01
+- **Status:** accepted; implementation and exact-head CI pending.
+- **Context/problem:** v33 Narrow strict Exact/CER is heavily affected by syllable dots that are absent from both paired reference corpora. A single score hides the difference between boundary serialization and segmental correspondence.
+- **Evidence:** v33 artifact 15527368259 from run 46723993899; recomputation on the same 2,702 UGTPHON and 998 SIGMORPHON primary records yields dot-normalized Exact 1,529/2,702 (56.5877%) and 591/998 (59.2184%), and CER 5.6562% and 6.7035%, respectively.
+- **Options considered:** remove dots globally; replace strict scoring; retain strict score and add a separately labelled dot-only diagnostic.
+- **Decision:** keep strict Exact/CER unchanged (NFC only, all symbols significant) and add a second primary-only diagnostic that removes literal dot only after NFC. It must use the same scored rows, same primary output, and same denominator. Tie bars, aspiration, diacritics, length, tone and IPA letter distinctions remain significant.
+- **Consequences and trade-offs:** users can see serialization impact without losing the strict contract. Dot-normalized scores are not phonetic accuracy and cannot replace strict Exact/CER or be used as a release claim.
+- **Affected files/rule IDs/runtimes:** scripts/benchmark_extended_ipa_ab.mjs; .github/workflows/narrow-exact-ipa-benchmark.yml; tests/benchmark_extended_ipa_ab.test.mjs; research serialization diagnostic and handoff.
+- **Validation/tests:** unit test added for dot-only normalization and preservation of tie bars/diacritics/length; schema v6 and exact-head CI pending.
+- **Revisit when:** syllable boundaries are represented structurally in all consumers and a versioned serialization contract is agreed.
