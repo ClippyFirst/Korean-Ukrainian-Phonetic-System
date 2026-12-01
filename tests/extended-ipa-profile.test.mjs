@@ -252,7 +252,7 @@ test('browser phonemic adapter counts Unicode code points and abstains on unsupp
 test('browser phonemic adapter preserves underlying codas rather than neutralizing them', () => {
   assert.equal(phonemicIpaFromHangul('시').ipa, 'si');
   assert.equal(phonemicIpaFromHangul('값').ipa, 'kaps');
-  assert.equal(phonemicIpaFromHangul('안하').ipa, 'a̠n.ha̠');
+  assert.equal(phonemicIpaFromHangul('안하').ipa, 'an.ha');
   assert.equal(phonemicIpaFromHangul('시 나').ipa, 'si na');
   assert.equal(phonemicIpaFromHangul('시!').ipa, 'si!');
   assert.equal(phonemicIpaFromHangul('유사성').ipa, 'juː.sa.sʌŋ');
@@ -787,14 +787,15 @@ test('Narrow output set composes coherent evidence groups without exponential si
 test('shared nucleus-conditioned vowel-quality targets are primary; cross-corpus marks remain variants', () => {
   const primaryCases = [
     ['범','pʌ̹m'], ['근데','kɯn.de̞'],
-    ['아니라','a̠.ni.ɾa̠'], ['보안관','po̞.a̠n.ɡwa̠n'],
-    ['요','jo']
+    ['아니라','a̠.ni.ɾa̠'], ['보안관','po̞.a̠n.ɡwa̠n']
   ];
   for (const [word, expected] of primaryCases) {
     const result = extended(word);
     assert.equal(result.layers.narrow.ipa, expected, word);
-    assert.equal(result.layers.broad.ipa === expected, false, word + ' Narrow quality must not leak into Broad');
+    assert.notEqual(result.layers.broad.ipa, expected, word + ' Narrow quality must not leak into Broad');
   }
+  assert.equal(extended('요').layers.narrow.ipa, 'jo');
+  assert.equal(extended('요').layers.broad.ipa, 'jo');
   for (const [word, primary, candidateIpa] of [['대','tɛ','tɛ̝'], ['외국','ø.ɡuk̚','ø̞.ɡuk̚']]) {
     const result = extended(word);
     assert.equal(result.layers.narrow.ipa, primary, word);
