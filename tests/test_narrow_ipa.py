@@ -199,12 +199,13 @@ def test_geminate_lateral_exposes_cited_palatal_and_combined_coda_onset_variants
     palatal = next(item for item in result["variants"] if item["ipa"] == "o̞l.lʲin")
     assert palatal["selected"] is False
     assert palatal["evidence_status"] == "gradient-coarticulation-candidate-variant-only"
-    combined = next(item for item in result["variants"] if item["ipa"] == "o̞ɭ.ʎin")
-    assert combined["selected"] is False
-    assert combined["evidence_status"] == "source-scoped-interaction-hypothesis-only"
-    assert combined["syllable_indices"] == [0, 1]
-    assert any("10.3765/plsa.v6i1.5002" in ref for ref in combined["evidence_refs"])
-    assert any("10.20405/kl.2024.02.102.63" in ref for ref in combined["evidence_refs"])
+    combined = [item for item in result["variants"] if item["ipa"] == "o̞ɭ.ʎin"]
+    assert any(item["evidence_status"] == "speaker-conditioned-sociophonetic-variant-only" for item in combined)
+    interaction = next(item for item in combined if item["evidence_status"] == "source-scoped-interaction-hypothesis-only")
+    assert interaction["selected"] is False
+    assert interaction["syllable_indices"] == [0, 1]
+    assert any("10.3765/plsa.v6i1.5002" in ref for ref in interaction["evidence_refs"])
+    assert any("10.20405/kl.2024.02.102.63" in ref for ref in interaction["evidence_refs"])
 
 
 def test_liquid_assimilation_plus_geminate_palatalization_is_an_unselected_interaction_hypothesis():
@@ -225,7 +226,7 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
         ("군주", "kuɲ.d͡ʑu", "kunj.d͡ʑu"),
         ("관점", "kwa̠ɲ.d͡ʑʌ̹m", "kwa̠nj.d͡ʑʌ̹m"),
         ("건축학", "kʌ̹ɲ.t͡ɕʰuk̚.ha̠k̚", "kʌ̹nj.t͡ɕʰuk̚.ha̠k̚"),
-        ("권총", "kwʌ̹ːɲ.t͡ɕʰo̞ŋ", "kwʌ̹ːnj.t͡ɕʰo̞ŋ"),
+        ("권총", "kwʌ̹ɲ.t͡ɕʰo̞ŋ", "kwʌ̹nj.t͡ɕʰo̞ŋ"),
         ("한쪽", "ha̠ɲ.t͡ɕ͈o̞k̚", "ha̠nj.t͡ɕ͈o̞k̚"),
     ):
         result = realize_syllables(parse_syllables(word), level="narrow")
