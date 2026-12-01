@@ -185,7 +185,7 @@ def test_preconsonantal_coda_lateral_ha̠s_a_separate_unselected_retroflex_candi
 
 def test_geminate_lateral_before_high_front_vocoid_exposes_optional_palatalization():
     result = realize_syllables(parse_syllables("빨리"), level="narrow")
-    assert result["ipa"] == "p͈a̠l.li"
+    assert result["ipa"] == "p͈a̠l.ʎi"
     variant = next(item for item in result["variants"] if item["ipa"] == "p͈a̠l.lʲi")
     assert variant["selected"] is False
     assert variant["evidence_status"] == "gradient-coarticulation-candidate-variant-only"
@@ -195,10 +195,10 @@ def test_geminate_lateral_before_high_front_vocoid_exposes_optional_palatalizati
 
 def test_geminate_lateral_exposes_cited_palatal_and_combined_coda_onset_variants():
     result = _ipa("올린", "narrow")
-    assert result["ipa"] == "o̞l.lin"
-    palatal = next(item for item in result["variants"] if item["ipa"] == "o̞l.ʎin")
+    assert result["ipa"] == "o̞l.ʎin"
+    palatal = next(item for item in result["variants"] if item["ipa"] == "o̞l.lʲin")
     assert palatal["selected"] is False
-    assert palatal["evidence_status"] == "source-cited-palatal-lateral-variant-only"
+    assert palatal["evidence_status"] == "gradient-coarticulation-candidate-variant-only"
     combined = next(item for item in result["variants"] if item["ipa"] == "o̞ɭ.ʎin")
     assert combined["selected"] is False
     assert combined["evidence_status"] == "source-scoped-interaction-hypothesis-only"
@@ -209,7 +209,7 @@ def test_geminate_lateral_exposes_cited_palatal_and_combined_coda_onset_variants
 
 def test_liquid_assimilation_plus_geminate_palatalization_is_an_unselected_interaction_hypothesis():
     result = _ipa("관리자", "narrow")
-    assert result["ipa"] == "kwa̠l.li.d͡ʑa̠"
+    assert result["ipa"] == "kwa̠l.ʎi.d͡ʑa̠"
     candidate = next(item for item in result["variants"] if item["ipa"] == "kwa̠ʎ.ʎi.d͡ʑa̠")
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-scoped-geminate-palatalization-interaction-hypothesis-only"
@@ -225,7 +225,7 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
         ("군주", "kuɲ.d͡ʑu", "kunj.d͡ʑu"),
         ("관점", "kwa̠ɲ.d͡ʑʌ̹m", "kwa̠nj.d͡ʑʌ̹m"),
         ("건축학", "kʌ̹ɲ.t͡ɕʰuk̚.ha̠k̚", "kʌ̹nj.t͡ɕʰuk̚.ha̠k̚"),
-        ("권총", "kwʌ̹ɲ.t͡ɕʰo̞ŋ", "kwʌ̹nj.t͡ɕʰo̞ŋ"),
+        ("권총", "kwʌ̹ːɲ.t͡ɕʰo̞ŋ", "kwʌ̹ːnj.t͡ɕʰo̞ŋ"),
         ("한쪽", "ha̠ɲ.t͡ɕ͈o̞k̚", "ha̠nj.t͡ɕ͈o̞k̚"),
     ):
         result = realize_syllables(parse_syllables(word), level="narrow")
@@ -237,7 +237,7 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
         assert any("1324541" in ref for ref in variant["evidence_refs"])
 
     # The rule is strictly same-word and affricate-conditioned.
-    assert realize_syllables(parse_syllables("관 다"), level="narrow")["ipa"] == "kwa̠n ta̠"
+    assert realize_syllables(parse_syllables("관 다"), level="narrow")["ipa"] == "kwa̠n da̠"
     assert realize_syllables(parse_syllables("관 점"), level="narrow")["ipa"] == "kwa̠n d͡ʑʌ̹m"
     assert realize_syllables(parse_syllables("관사"), level="narrow")["ipa"] == "kwa̠n.sʰa̠"
 
@@ -401,10 +401,9 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert mono_variant["source_conditioning"]["study_effects"]["pause"] == "not_observable_from_orthography"
 
     geminate = realize_syllables(parse_syllables("올린"), level="narrow")
-    geminate_variant = next(item for item in geminate["variants"] if item["ipa"] == "o̞ɭ.lin")
-    assert geminate_variant["source_conditioning"]["prosodic_environment"] == "geminate"
-    assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
-    assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
+    geminate_variant = next(item for item in geminate["variants"] if item["ipa"] == "o̞ɭ.ɭin")
+    assert geminate_variant["evidence_status"] == "source-scoped-geminate-retroflex-lateral-candidate-only"
+    assert "same-word coda ㄹ + onset ㄹ geminate" in geminate_variant["environment"]
 
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
@@ -564,13 +563,13 @@ def test_chung_coronal_palatalization_candidates_are_contextual_and_unselected()
         assert candidate["evidence_status"] == "source-supported-coronal-palatalization-candidate-only"
         assert "ChungI-2007-Ecology-of-PF" in " ".join(candidate["evidence_refs"])
 
-def test_geminate_lateral_palatal_candidates_cover_high_front_rounded_and_high_central_nuclei():
-    result = _ipa("갈릉", "narrow")
-    assert result["ipa"] == "ka̠l.lɯŋ"
-    candidates = {item["ipa"] for item in result["variants"]}
-    assert "ka̠l.ʎɯŋ" in candidates
-    assert "ka̠l.lʲɯŋ" in candidates
-    assert "ka̠ɭ.ʎɯŋ" in candidates
+def test_geminate_lateral_palatalization_is_limited_to_i_and_j_nuclei():
+    for word in ("갈릉", "갈뤼"):
+        result = _ipa(word, "narrow")
+        assert not any("ʎ" in item["ipa"] or "lʲ" in item["ipa"] for item in result["variants"]), word
+    central = _ipa("갈릉", "narrow")
+    assert central["ipa"] == "ka̠l.lɯŋ"
+    assert any(item["ipa"] == "ka̠ɭ.ɭɯŋ" and item["evidence_status"] == "source-scoped-geminate-retroflex-lateral-candidate-only" for item in central["variants"])
 
 def test_medial_fortis_sibilant_palatalization_before_i_is_a_chung_candidate():
     result = _ipa("아씨", "narrow")
