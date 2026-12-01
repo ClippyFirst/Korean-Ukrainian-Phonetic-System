@@ -152,7 +152,9 @@ jobs:
           node scripts/benchmark_extended_ipa_ab.mjs \
             --ugtphon "$RUNNER_TEMP/ko-test.json" \
             --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.json" \
-            --output "$RUNNER_TEMP/narrow-exact-report.json"
+            --output "$RUNNER_TEMP/narrow-exact-report.json" \
+            --token-audit-output "$RUNNER_TEMP/narrow-token-error-audit.json" \
+            --token-audit-markdown "$RUNNER_TEMP/narrow-token-error-audit.md"
 
       - name: Validate and print the primary Narrow Exact/CER scores
         run: |
@@ -229,6 +231,27 @@ jobs:
           }
           JS
 
+      - name: Validate full primary token error audit
+        run: |
+          node - "$RUNNER_TEMP/narrow-token-error-audit.json" <<'JS'
+          const fs = require('node:fs');
+          const audit = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (audit.schema_version !== '1.0' || audit.status !== 'PRIMARY_OUTPUT_ERROR_AUDIT_DIAGNOSTIC_ONLY') {
+            throw new Error('Missing primary-only Narrow token error audit');
+          }
+          for (const [name, data] of Object.entries(audit.datasets)) {
+            if (data.scored_primary_rows !== data.strict_exact_matches + data.strict_incorrect_occurrences) {
+              throw new Error(name + ': token audit denominator/Exact mismatch');
+            }
+            if (data.all_incorrect_primary_rows.length !== data.strict_incorrect_occurrences) {
+              throw new Error(name + ': full row-level audit is incomplete');
+            }
+            console.log(JSON.stringify({ dataset:name, scored:data.scored_primary_rows,
+              incorrect:data.strict_incorrect_occurrences, unique_token_types:data.unique_incorrect_token_types,
+              segment_edits:data.segment_edit_operations }));
+          }
+          JS
+
       - name: Upload paired Narrow Exact/CER report
         if: always()
         uses: actions/upload-artifact@v4
@@ -237,5 +260,7 @@ jobs:
           path: |
             ${{ runner.temp }}/narrow-exact-report.json
             ${{ runner.temp }}/sigmorphon-wikipron-optional-length-audit.json
+            ${{ runner.temp }}/narrow-token-error-audit.json
+            ${{ runner.temp }}/narrow-token-error-audit.md
           if-no-files-found: warn
           retention-days: 30

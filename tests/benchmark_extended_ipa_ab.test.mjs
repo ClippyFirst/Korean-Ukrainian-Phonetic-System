@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_browser.mjs';
-import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit, summarizeNarrowDotNormalized } from '../scripts/benchmark_extended_ipa_ab.mjs';
+import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit, summarizeNarrowDotNormalized, summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown } from '../scripts/benchmark_extended_ipa_ab.mjs';
 
 
 test('dot-normalized Narrow diagnostic removes only syllable dots and preserves phonetic distinctions', () => {
@@ -143,4 +143,100 @@ test('Narrow error diagnostics expose interacting edits and separate occurrence 
     item.edits.join('|') === ['h → ɦ', 'l → ɾ'].sort().join('|')));
   assert.ok(report.top_error_signatures.some(item =>
     item.signature === ['h → ɦ', 'l → ɾ'].sort().join(' + ')));
+});
+
+
+function tokenAuditDataset(records) {
+  const scored = records.filter(row => row.pronunciation_status === 'resolved' && row.score_variant_source === 'primary');
+  return {
+    records: { extended_narrow: records },
+    extended_ipa: {
+      narrow: { scored_tokens: scored.length, exact_matches: scored.filter(row => row.primary_exact).length, character_error_rate: 0.4 },
+      narrow_dot_normalized: { exact_matches: 2, character_error_rate: 0.2 }
+    }
+  };
+}
+
+test('primary token audit separates occurrences, source token types and separator-only errors', () => {
+  const report = summarizeNarrowTokenErrorAudit({ fixture: tokenAuditDataset([
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'값', surface_hangul:'갑', predicted:'kʰa.k̚', gold:'kʰak̚', primary_exact:false },
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'값', surface_hangul:'갑', predicted:'kʰa.k̚', gold:'kʰak̚', primary_exact:false },
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'가', surface_hangul:'가', predicted:'ka', gold:'ka', primary_exact:true },
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'반반', surface_hangul:'반반', predicted:'pa̠n.ba̠n', gold:'pa̠n ba̠n', primary_exact:false },
+    { pronunciation_status:'unresolved', score_variant_source:'primary', token:'나', surface_hangul:'나', predicted:'', gold:'na', primary_exact:false },
+    { pronunciation_status:'resolved', score_variant_source:'variant', token:'다', surface_hangul:'다', predicted:'da', gold:'ta', primary_exact:false }
+  ]) });
+  const data = report.datasets.fixture;
+  assert.equal(data.scored_primary_rows, 4);
+  assert.equal(data.strict_incorrect_occurrences, 3);
+  assert.equal(data.unique_incorrect_token_types, 2);
+  assert.equal(data.dot_only_mismatch_occurrences, 2);
+  assert.equal(data.dot_vs_space_boundary_only_occurrences, 1);
+  assert.equal(data.other_serialization_only_occurrences, 0);
+  assert.equal(data.segmentally_incorrect_occurrences, 0);
+  assert.equal(data.source_surface_hangul_changed_occurrences, 2);
+  assert.equal(data.all_incorrect_primary_rows[0].token, '값');
+  assert.equal(data.all_incorrect_primary_rows[0].surface_hangul, '갑');
+  assert.match(narrowTokenErrorAuditMarkdown(report), /Context-stratified leading families/);
+});
+
+test('token audit maps coda ㄴ before an affricate to its actual Hangul context', () => {
+  const report = summarizeNarrowTokenErrorAudit({ fixture: tokenAuditDataset([
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'건지다', surface_hangul:'건지다', predicted:'kʌ̹ɲ.d͡ʑi.da̠', gold:'kʌ̹nd͡ʑida̠', primary_exact:false }
+  ]) });
+  const edit = report.datasets.fixture.all_incorrect_primary_rows[0].edits.find(item => item.predicted === 'ɲ');
+  assert.equal(edit.surface_context_label, 'surface-coda-n-before-ㅈ');
+  assert.equal(edit.surface_syllable_context.coda, 'ㄴ');
+  assert.equal(edit.following_surface_syllable.onset, 'ㅈ');
+});
+
+test('token audit maps postsonorant h and coda lateral contexts without inferring morphology', () => {
+  const report = summarizeNarrowTokenErrorAudit({ fixture: tokenAuditDataset([
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'자랑하고', surface_hangul:'자랑하고', predicted:'t͡ɕa̠.ɾa̠ŋ.ha̠.ɡo̞', gold:'t͡ɕa̠ɾa̠ŋɦa̠ɡo̞', primary_exact:false },
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'발짝', surface_hangul:'발짝', predicted:'pa̠l.t͡ɕ͈a̠k̚', gold:'pa̠ʎt͡ɕ͈a̠k̚', primary_exact:false }
+  ]) });
+  const rows = report.datasets.fixture.all_incorrect_primary_rows;
+  const hEdit = rows[0].edits.find(item => item.predicted === 'h');
+  const lEdit = rows[1].edits.find(item => item.predicted === 'l');
+  assert.equal(hEdit.surface_context_label, 'surface-h-onset-after-coda-ㅇ');
+  assert.equal(lEdit.surface_context_label, 'surface-coda-rieul-before-ㅉ');
+  assert.equal(rows[0].morphological_segmentation, null);
+});
+
+test('token audit fails closed on row-count, Exact-count or primary flag drift', () => {
+  const dataset = tokenAuditDataset([
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'가', surface_hangul:'가', predicted:'ka', gold:'ka', primary_exact:true }
+  ]);
+  dataset.extended_ipa.narrow.exact_matches = 0;
+  assert.throws(() => summarizeNarrowTokenErrorAudit({ fixture: dataset }), /Exact differs/);
+  dataset.extended_ipa.narrow.exact_matches = 1;
+  dataset.records.extended_narrow[0].primary_exact = false;
+  assert.throws(() => summarizeNarrowTokenErrorAudit({ fixture: dataset }), /primary_exact differs/);
+});
+
+
+test('token audit keeps tie-bar-only serialization distinct from segment edits', () => {
+  const report = summarizeNarrowTokenErrorAudit({ fixture: tokenAuditDataset([
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'차', surface_hangul:'차', predicted:'t͡ɕʰa', gold:'tɕʰa', primary_exact:false }
+  ]) });
+  const data = report.datasets.fixture;
+  assert.equal(data.other_serialization_only_occurrences, 1);
+  assert.equal(data.segmentally_incorrect_occurrences, 0);
+});
+
+
+test('token audit reports affected rows separately from edit occurrences and token types', () => {
+  const report = summarizeNarrowTokenErrorAudit({ fixture: tokenAuditDataset([
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'물', surface_hangul:'물', predicted:'muɭ', gold:'muɭ', primary_exact:true },
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'달', surface_hangul:'달', predicted:'taɭ', gold:'taɭ', primary_exact:true },
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'물', surface_hangul:'물', predicted:'mul', gold:'muɭ', primary_exact:false },
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'물', surface_hangul:'물', predicted:'mul', gold:'muɭ', primary_exact:false }
+  ]) });
+  const family = report.datasets.fixture.edit_families.find(item =>
+    item.predicted_segment === 'l' && item.reference_segment === 'ɭ');
+  assert.equal(family.occurrences, 2);
+  assert.equal(family.affected_rows, 2);
+  assert.equal(family.unique_token_types, 1);
+  assert.equal(family.surface_syllable_contexts[0].affected_rows, 2);
+  assert.match(narrowTokenErrorAuditMarkdown(report), /\| substitution \| l → ɭ \| 2 \| 2 \| 1 \|/);
 });

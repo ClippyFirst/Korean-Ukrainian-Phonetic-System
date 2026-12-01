@@ -1,3 +1,84 @@
+## Current continuation — v33 token-level Narrow error audit (2026-12-01)
+
+**Branch:** research/narrow-v33-token-error-audit-2026-12-01  
+**Verified code head:** e98f99b5b4dd1a26729b4dd13cc21244d945d5f6  
+**Latest research-note head before this handoff refresh:** 84c5b5ff02f6053e8024eadb878c33cf67336946  
+**Parent:** PR #525 branch fix/narrow-fortis-sibilant-i-and-dual-metrics-2026-12-01; PR #526 is Draft/Open/Unmerged and stacked on #525. No merge, rebase, force-push, release or deployment.
+
+### Implementation — DONE_VERIFIED
+
+- Added summarizeNarrowTokenErrorAudit() to scripts/benchmark_extended_ipa_ab.mjs. It consumes the exact resolved primary rows, reuses the benchmark IPA segment tokenizer/alignment, distinguishes edit occurrences from affected rows and unique source Hangul token types, and maps edit positions to surface Hangul syllables only where dot-chunk alignment is one-to-one.
+- The audit keeps source spelling and surface Hangul separate; morphology is not inferred because schema-v6 records do not contain morpheme boundaries.
+- Added tests for token/type counts, separator-only mismatches, coda ㄴ before affricates, post-sonorant /h/, coda lateral context, score/denominator drift, and correct Markdown affected-row rendering.
+- Extended the Narrow benchmark workflow to validate and upload full row-level JSON and Markdown token-audit artifacts. Main benchmark report schema v6 and scoring contract remain unchanged.
+- Added research/NARROW-V33-TOKEN-ERROR-AUDIT-2026-12-01.md and research/NARROW-V33-LATERAL-AND-H-LENITION-EVIDENCE-REVIEW-2026-12-01.md.
+- Expanded Python lexical-length regression tests for 14 exact NIKL long-vowel lexemes and explicit short-primary controls for optional homonymous readings.
+
+### Verified primary benchmark
+
+Narrow benchmark workflow [46760184324](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46760184324) PASS on code head e98f99b5b4dd1a26729b4dd13cc21244d945d5f6; artifact 15547881161 includes the schema-v6 report, full row-level JSON/Markdown audit and optional-length audit.
+
+| Dataset | Scored | Strict primary Exact | Strict CER | Dot-normalized Exact | Dot-normalized CER |
+|---|---:|---:|---:|---:|---:|
+| UGTPHON | 2,702 | 183 (6.7728%) | 24.1844% | 1,529 (56.5877%) | 5.6562% |
+| SIGMORPHON | 998 | 0 (0%) | 22.8199% | 591 (59.2184%) | 6.7035% |
+
+Dot-normalized removes only literal syllable dots after NFC; it is a separate serialization diagnostic, not a replacement for strict primary Exact/CER and not a pronunciation-accuracy claim. The full row-level audit reconciles all strict incorrect rows and confirms there are no score-flag mismatches.
+
+### Key error-audit findings
+
+| Dataset | Primary → reference | Edit occurrences | Affected rows | Unique token types |
+|---|---|---:|---:|---:|
+| UGTPHON | l → ɭ | 543 | 485 | 372 |
+| UGTPHON | ɛ → ɛ̝ | 463 | 425 | 328 |
+| UGTPHON | ɲ → n | 123 | 123 | 80 |
+| UGTPHON | h → ɦ | 96 | 93 | 86 |
+| UGTPHON | ø → ø̞ | 52 | 52 | 45 |
+| UGTPHON | y → i | 37 | 37 | 34 |
+| SIGMORPHON | l → ɭ | 192 | 158 | 158 |
+| SIGMORPHON | l → ʎ | 35 | 35 | 35 |
+| SIGMORPHON | h → ɦ | 33 | 33 | 33 |
+| SIGMORPHON | ʌ̹ → ɘː | 24 | 24 | 24 |
+| SIGMORPHON | ʌ̹ː → ɘː | 15 | 15 | 15 |
+
+- UGTPHON ɲ→n: 118 coda ㄴ-before-affricate contexts (76 token types) plus 5 onset contexts. SIGMORPHON has 43 comparable coda contexts (42 token types) and no matching ɲ→n segment edit. Do not globally reverse the coda nasal rule; this is a cross-corpus reference conflict.
+- The largest l→ɭ family is mainly coda ㄹ (512 UGTPHON; 170 SIGMORPHON). SIGMORPHON's separate l→ʎ family has 35 coda cases: before ㄹ (22), ㅈ (6), ㅉ (5), ㅊ (2). Evidence does not support categorical orthography-only [ɭ]/[ʎ] promotion; realization is context-/speaker-/prosody-conditioned.
+- h→ɦ disagreements occur after coda sonorants in both corpora (96 UGTPHON; 33 SIGMORPHON). Literature does not license universal deterministic [ɦ] transcription.
+- UGTPHON ɛ→ɛ̝ is concentrated on nuclei ㅐ/ㅙ (448/15 edits); the same family is absent in SIGMORPHON. Do not optimize the primary output to one corpus convention.
+- The 39 SIGMORPHON [ɘː] disagreement types split into 24 short-to-long and 15 quality-only edits. A direct lexical cross-check found 16 exact-input entries in data/korean/lexical_pronunciations.csv: 14 already have first-syllable length in primary Narrow; the other two (전사, 전철) are short in the NIKL lexical IPA and remain short in primary. Thus most residual mismatch is [ʌ̹ː]→[ɘː] quality/reference notation, not missing length. WikiPron optional [ɘ(ː)] serialization does not justify adding length to primary.
+- A separate Kiwi + MeCab formal-boundary diagnostic (run 46723993945) changed only three unique UGTPHON words, yielded no Exact gains and two higher edit distances on the paired subset. It is not evidence for a general morphology rewrite or a v33 Narrow score.
+
+### Task ledger
+
+| Item | Status | Acceptance / evidence |
+|---|---|---|
+| Primary-only row-level token audit implementation | DONE_VERIFIED | Final-head Narrow workflow validates full row coverage and Exact denominator reconciliation |
+| Edit occurrence vs affected-row vs unique-token counts | DONE_VERIFIED | JSON/Markdown artifacts expose separate measures; regression test checks the exact rendered row |
+| Unit tests for context mapping and score integrity | DONE_VERIFIED | Narrow scoring contract tests passed on e98f99b5 |
+| NIKL long/short lexical-length controls | DONE_VERIFIED | Python regression suite passed on e98f99b5; 14 exact long entries and optional short controls are tested |
+| Full JSON/Markdown artifact generation and validation | DONE_VERIFIED | Artifact 15547881161, produced by run 46760184324 |
+| Python regression/data integrity | DONE_VERIFIED | System Verify run 46760184255 PASS |
+| Browser regression/build | DONE_VERIFIED | System Verify run 46760184255 PASS; 1,695/1,695 tests, 0 failures; source-rights gate, production build and generated-page checks passed |
+| Clean wheel installation | DONE_VERIFIED | System Verify run 46760184255 PASS; installed wheel reports expected IPA target data and v33 profile |
+| Exhaustive test-case register extraction | DONE_VERIFIED | Run 46760184148 PASS; artifact 15546767113; loss-preserving inventory marks 10,111 classification rows; 3,256 unsupported assertion forms; 1,001 unclassified; all rows require manual review |
+| Multi-engine Korean IPA diagnostic | BLOCKED / no job allocation | Run 46760184338 is pending without allocated jobs; no diagnostic result is claimed |
+| High-impact phonetic rule promotion | DEFERRED / evidence-limited | Current cross-corpus patterns and literature do not support safe categorical primary rules |
+| Independent speaker-/dialect-/style-matched acoustic gold | BLOCKED | Requires licensed matched recordings and/or independent expert adjudication |
+| Morphological boundaries for each benchmark token | BLOCKED / missing input | Schema-v6 rows do not contain morpheme boundaries; analyzer consensus is not gold segmentation |
+
+### Verification caveats
+
+- GitHub Actions ran the repository tests; local git clone was unavailable because this environment could not resolve github.com. No local test pass is claimed.
+- System Verify emitted an existing diagnostic-only Python G2PK differential warning: 18/20 compared surfaces agree; 넓죽하다 and 읽고 differ between the pinned JS port and Python G2PK/NIKL adapter. This task did not change those runtime paths; IPA gold for those cases is not independently adjudicated.
+- Multi-engine diagnostic remains pending without job allocation; it must not be represented as PASS.
+- The official NIKL source-inventory metadata-only job was SKIPPED; no external NIKL refresh or new source import is claimed. Existing exact-input lexical records were cross-checked against the repository data.
+- No runtime phonological rule, engine profile version, benchmark normalization, primary output, or candidate policy was changed.
+
+**Disposition:** this diagnostic and evidence-control batch is DONE_VERIFIED. The Korean Narrow engine remains a research prototype, not release-ready or independently acoustic-validated. The next genuine gate is speaker-/dialect-/style-matched acoustic adjudication of the largest context families, not an unsupported blanket rewrite.
+
+
+---
+
 ## Benchmark acceptance correction — literal primary-output parity (2026-12-01)
 
 The binding project requirement is exact equality between the engine's one deterministic primary Narrow output and one designated canonical reference. Secondary variants and multi-reference sets must never rescue the headline score; gold-informed oracle matching is forbidden. Headline CER likewise uses only the primary output. Normalization is NFC only: no trimming, syllable-dot removal, tie-bar removal, diacritic/length/tone loss, or `g`/`ɡ` conflation.
