@@ -4282,7 +4282,7 @@ On code/benchmark SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13:
 - Narrow primary Exact/CER benchmark — run 46736185951 PASS (job 142960574641); schema v6 artifact 15533814636. Strict scores unchanged; dot-normalized Exact/CER exactly match the independent recomputation.
 - System Verify — run 46736200114 PASS: Python regression/data integrity PASS; Browser regression/build PASS, 1,689/1,689 tests; clean wheel installation PASS.
 - Exhaustive test-case register extraction — run 46736200054 PASS.
-- Multi-engine diagnostic — latest run 46736319338 is PENDING with zero jobs; run 46736200170 was cancelled with zero jobs. Neither is a pass.
+- Multi-engine diagnostic — latest run 46736319338 was CANCELLED before any job was allocated; run 46736200170 was also cancelled with zero jobs. Neither is a pass.
 
 Earlier test-first red runs failed at intentionally changed expectations before the fortis-rule rollback; they are not final-state failures. The final benchmark implementation preserves the existing v33 engine output and adds only the separate dot-normalized score.
 
