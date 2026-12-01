@@ -4054,3 +4054,17 @@ Key evidence decisions:
 - BLOCKED/EVIDENCE-LIMITED: selecting pause-, speaker-, age-, dialect- or prosody-dependent variants from orthography alone; acceptance requires audio/profile metadata or a declared corpus transcription convention.
 
 Do not add a Super-soft mode. Do not merge this stacked draft until its base PR is integrated and the current-head release gates pass.
+
+
+## 2026-12-01 continuation — verified v31 acceptance rerun
+
+Correction to the preceding handoff: the earlier v31 CI failure is historical and has been superseded. On current PR head 633c3ec36ade9805a59aa5867b43227d2d5b0696:
+
+- System Verify [46678055628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678055628) PASSED: Python regression/data integrity, Browser regression/build, and clean wheel installation. NIKL metadata-only inventory was skipped by workflow policy.
+- Strict primary Narrow Exact/CER [46678054930](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678054930) PASSED and produced report artifact 15503762225.
+- Verified v31 results: UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%. Scoring remains single primary output, strict NFC-only. Candidate variants do not affect Exact.
+- The multi-engine diagnostic run 46678055592 is still pending at handoff time; it is supplementary and cannot replace the strict gate.
+
+The strict report's character alignment is affected by syllable dots absent from the gold strings. The independent phone-aligned diagnostic remains the right source for segment-family counts. A deliberately global l→ɭ offline sensitivity transform improves CER but is linguistically invalid because it ignores coda/onset/geminate distinctions and speaker/prosodic conditioning. No blanket lateral rule was promoted.
+
+Updated ledger: DONE_VERIFIED — v31 Python/Browser System Verify, clean wheel, strict primary benchmark/report. PARTIAL — consonant/glide alternatives and their evidence/provenance; no new categorical rules promoted. BLOCKED/EVIDENCE-LIMITED — token-level selection of pause-/speaker-/dialect-/prosody-dependent variants without matched audio or a named reference profile. DEFERRED — independent speaker-/dialect-/style-matched Narrow gold. PR #524 remains Draft and stacked on #523; main unchanged. Full detail: [consonant/glide discrepancy analysis](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
