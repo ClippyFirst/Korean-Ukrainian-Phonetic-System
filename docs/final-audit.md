@@ -1345,3 +1345,12 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - **Decision:** no residual allophone was promoted to primary. Vowel diacritics are not established as universal acoustic targets; Seoul vowel change and /ɛ/–/e/ overlap make them unsafe as orthography-only rules. Coda [ɭ] is variable and prosody-conditioned; lateral palatalization is gradient. Direct empirical support for the exact coda [ɲ], /h/, [kx]/[ç] and ㅟ [ɥ]/[wi] environments was insufficient in the reviewed sources. Sibilant fronting is empirically supported but socially/contextually variable.
 - **Disposition:** retain evidence-backed variable candidates as unselected; defer unsupported exact-environment hypotheses. Require matched audio or direct primary evidence before deterministic promotion. The v30 tie-bar serializer remains the only new primary change from this discrepancy review.
 - Full paper list, quotes and recommendation matrix: [evidence review](../research/Research%20the%20phonetic%20causes%20of%20the%20remaining%20Korean%20Narrow%20IPA%20discrepancies%20in.md).
+
+
+## 2026-12-01 — terminal boundary metadata correction
+
+- **DONE_VERIFIED:** removed false terminal syllable boundaries. The pipeline now emits an internal syllable boundary only when a next syllable exists, and emits word boundaries only when explicitly marked by the parser.
+- Regression cases cover a one-syllable word, a multisyllabic word, a two-word input and mixed syllable/word boundaries.
+- System Verify [46644068487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068487): Python regression/data integrity, Browser regression/build and clean wheel all PASS. Official NIKL metadata-only inventory skipped by policy.
+- Strict Narrow benchmark [46644068549](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068549) PASS; v30 IPA scores unchanged.
+- **TODO:** explicit-vs-unknown boundary annotation status and IPA-offset mapping; this is distinct from the now-correct source-offset boundary list.
