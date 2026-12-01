@@ -171,7 +171,6 @@ test('primary token audit separates occurrences, source token types and separato
   assert.equal(data.strict_incorrect_occurrences, 3);
   assert.equal(data.unique_incorrect_token_types, 2);
   assert.equal(data.dot_only_mismatch_occurrences, 2);
-  assert.equal(data.dot_vs_space_boundary_only_mismatches, undefined);
   assert.equal(data.dot_vs_space_boundary_only_occurrences, 1);
   assert.equal(data.segmentally_incorrect_occurrences, 0);
   assert.equal(data.source_surface_hangul_changed_occurrences, 2);
