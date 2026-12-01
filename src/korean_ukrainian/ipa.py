@@ -568,20 +568,24 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             if (syllable.coda=="ㄴ" and rendered[i].endswith("n")
                     and i+1<len(items) and syllable.boundary_after!="word"
                     and items[i+1].onset in {"ㅈ","ㅉ","ㅊ"}):
-                for alternate_nasal in ("ɲ", "nj"):
-                    alternate=list(rendered)
-                    alternate[i]=alternate[i][:-1]+alternate_nasal
-                    variants.append({
-                        "layer":"narrow", "syllable_indices":[i],
-                        "ipa":render_syllable_sequence(items,alternate),
-                        "note":("Secondary description in Lee (1996), summarized by Kim (2011, p.23), lists [nj]/[ɲ] before /tɕ, tɕ͈, tɕʰ/. This project exposes optional coda-before-affricate candidates only; no categorical primary output is inferred. " + nasal_ref),
-                        "vowels":["coda ㄴ ["+alternate_nasal+"] before affricate"],
-                        "evidence_status":"secondary-description-candidate-only",
-                        "evidence_refs":[nasal_ref],
-                        "environment":"same-word coda ㄴ before alveopalatal affricate ㅈ/ㅉ/ㅊ",
-                        "uncertainty":"Secondary literature-review description, not direct acoustic evidence for this specific coda context; speaker/dialect and actual place realization remain unverified.",
-                        "selected":False,
-                    })
+                # Lee (1996), summarized by Kim (2011, §2.3), describes coda/onset
+                # /n/ as palatalized [nj]/[ɲ] before alveolopalatal affricates.
+                # The Narrow profile selects [ɲ] as its compact primary target;
+                # preserve the explicitly described [nj] realization as an
+                # unselected alternative. This is not generalized to /n/ before /i/.
+                alternate=list(rendered)
+                alternate[i]=alternate[i][:-1]+"nj"
+                variants.append({
+                    "layer":"narrow", "syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":("Lee (1996), summarized in Kim (2011, §2.3, p.23), describes /n/ as [nj]/[ɲ] before /tɕ, tɕ͈, tɕʰ/. This profile selects compact [ɲ] in the exact coda-before-affricate environment and retains [nj] as the described alternative. " + nasal_ref),
+                    "vowels":["coda ㄴ [nj] alternative before affricate; primary [ɲ]"],
+                    "evidence_status":"source-supported-coda-n-palatalization-variant-only",
+                    "evidence_refs":[nasal_ref],
+                    "environment":"same-word coda ㄴ before alveolopalatal affricate ㅈ/ㅉ/ㅊ",
+                    "uncertainty":"The source is a descriptive account summarized by a secondary review, not a matched acoustic experiment; [ɲ] is a declared profile target, not a speaker-specific measurement.",
+                    "selected":False,
+                })
             # Choi & Oh (2014) directly tested non-word-initial /nɨy/ (늬) in two
             # production experiments. After /ɨy/ monophthongizes to [i], they report
             # [ɲi], not [ni]. Keep the primary unchanged and expose only this exact
@@ -1362,6 +1366,14 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     ipa=render_syllable_sequence(items,rendered)
     variants=generate_vowel_variants(items,rendered,level=level,source_items=source_items)
     if level=="narrow":
+        # Lee (1996), summarized in Kim (2011, §2.3), describes /n/ as
+        # [nj]/[ɲ] before /tɕ, tɕ͈, tɕʰ/. Select [ɲ] in this exact same-word
+        # coda-before-affricate environment; [nj] remains in the variant list.
+        for i,syllable in enumerate(items[:-1]):
+            if (syllable.coda=="ㄴ" and syllable.boundary_after!="word"
+                    and items[i+1].onset in {"ㅈ","ㅉ","ㅊ"} and rendered[i].endswith("n")):
+                rendered[i]=rendered[i][:-1]+"ɲ"
+        ipa=render_syllable_sequence(items,rendered)
         # Tie bars identify each Korean affricate as one segment. Apply this
         # after candidate generation so its source-conditioned edit rules
         # continue to operate on their untied internal representation.
