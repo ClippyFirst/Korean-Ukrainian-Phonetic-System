@@ -1288,6 +1288,17 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             environment = "position-conditioned lateral token; not assigned by the text-only narrow profile"
             evidence_refs = ["https://doi.org/10.1017/S0025100300004758", "https://doi.org/10.3765/plsa.v6i1.5002"]
             evidence_status = "conflicting-source-descriptions-variant-only"
+        if index > 0 and item.onset == "ㅎ":
+            previous = items[index - 1]
+            if previous.boundary_after != "word" and previous.coda in {"ㄴ", "ㄹ", "ㅁ", "ㅇ", "ㄵ", "ㄶ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㅀ"}:
+                rule_ids = ["narrow-h-sonorant-variation-unresolved"]
+                environment = "same-word sonorant coda + onset ㅎ; weakening/deletion is speaker-/dialect-conditioned"
+                evidence_refs = [
+                    "https://doi.org/10.17290/jlsk.2019..84.175",
+                    "https://doi.org/10.17959/sppm.2014.20.3.357",
+                ]
+                evidence_status = "speaker-and-dialect-variable-no-single-IPA-selected"
+                status = "unresolved-variation"
         quality_target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(item.nucleus)
         if quality_target and quality_target[1] in narrow_value:
             rule_ids.append("narrow-reference-vowel-quality")
@@ -1303,17 +1314,6 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 if evidence_status == "no-narrow-rule-applied"
                 else evidence_status + ";cross-corpus-reference-profile"
             )
-        if index > 0 and item.onset == "ㅎ":
-            previous = items[index - 1]
-            if previous.boundary_after != "word" and previous.coda in {"ㄴ", "ㄹ", "ㅁ", "ㅇ", "ㄵ", "ㄶ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㅀ"}:
-                rule_ids = ["narrow-h-sonorant-variation-unresolved"]
-                environment = "same-word sonorant coda + onset ㅎ; weakening/deletion is speaker-/dialect-conditioned"
-                evidence_refs = [
-                    "https://doi.org/10.17290/jlsk.2019..84.175",
-                    "https://doi.org/10.17959/sppm.2014.20.3.357",
-                ]
-                evidence_status = "speaker-and-dialect-variable-no-single-IPA-selected"
-                status = "unresolved-variation"
         extended_trace.append({
             "layer": "narrow",
             "source_span": source_spans[index],
