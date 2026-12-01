@@ -34,21 +34,23 @@ test('Extended IPA contract exposes separate layers without changing the default
   assert.deepEqual(result.acoustic_annotations, []);
 });
 
-test('fortis /s͈/ exposes only a preliminary word-initial ㅆ+ㅣ candidate', () => {
+test('fortis /s͈/ is palatalized before /i/ with a speaker-conditioned fronted variant', () => {
   const initial = extended('씨');
-  assert.equal(initial.layers.narrow.ipa, 's͈i');
+  assert.equal(initial.layers.narrow.ipa, 'ɕ͈i');
   const candidate = initial.variants.find(item => item.layer === 'narrow'
-    && item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only');
+    && item.evidence_status === 'speaker-conditioned-fronted-fortis-sibilant-variant-only');
   assert.ok(candidate);
-  assert.equal(candidate.ipa, 'ɕ͈i');
+  assert.equal(candidate.ipa, 's͈i');
   assert.equal(candidate.selected, false);
   assert.match(candidate.environment, /word-initial/);
-  assert.ok(candidate.evidence_refs.includes('https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf'));
+  assert.ok(candidate.evidence_refs.includes('https://doi.org/10.13064/KSSS.2021.13.1.037'));
   const medial = extended('아씨');
-  assert.equal(medial.layers.narrow.ipa, 'a̠.s͈i');
-  assert.ok(!medial.variants.some(item => item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'));
+  assert.equal(medial.layers.narrow.ipa, 'a̠.ɕ͈i');
+  assert.ok(!medial.variants.some(item => item.evidence_status === 'speaker-conditioned-fronted-fortis-sibilant-variant-only'));
+  const compound = extended('랍시고');
+  assert.equal(compound.layers.narrow.ipa, 'ɾa̠p̚.ɕ͈i.ɡo̞');
   const excluded = extended('씌우기');
-  assert.ok(!excluded.variants.some(item => item.evidence_status === 'preliminary-conflicting-fortis-sibilant-palatalization-candidate-only'));
+  assert.ok(!excluded.variants.some(item => item.evidence_status === 'speaker-conditioned-fronted-fortis-sibilant-variant-only'));
 });
 
 test('Narrow Exact composes coronal palatalization with /j/-glides and coda-driven fortition', () => {
@@ -69,7 +71,7 @@ test('Narrow Exact composes coronal palatalization with /j/-glides and coda-driv
   assert.ok(fortisGlide.layers.narrow.output_set.includes('ɕ͈o'));
 
   const codaFortition = extended('랍시고');
-  assert.equal(codaFortition.layers.narrow.ipa, 'ɾa̠p̚.s͈i.ɡo̞');
+  assert.equal(codaFortition.layers.narrow.ipa, 'ɾa̠p̚.ɕ͈i.ɡo̞');
   assert.ok(codaFortition.layers.narrow.output_set.includes('ɾa̠p̚.ɕ͈i.ɡo̞'),
     'the post-coda fortis output must compose with the source-described palatalization candidate');
 });
