@@ -21,7 +21,7 @@ _NARROW_PALATALIZED_NASAL_GLIDE_NUCLEI={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
 _NARROW_HIGH_FRONT_VOCOID_NUCLEI={"ㅣ","ㅟ","ㅡ","ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
 _NARROW_GEMINATE_PALATAL_NUCLEI={"ㅣ","ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
 _NARROW_H_GLIDE_NUCLEI={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
-_NARROW_H_ROUNDED_NUCLEI={"ㅗ","ㅜ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ"}
+_NARROW_H_ROUNDED_NUCLEI={"ㅗ","ㅜ","ㅘ","ㅚ","ㅝ"}
 _NARROW_SONORANT_CODAS={"ㄴ","ㄹ","ㅁ","ㅇ","ㄵ","ㄶ","ㄻ","ㄼ","ㄽ","ㄾ","ㅀ"}
 CODA={"ㄱ":"k̚","ㄲ":"k̚","ㄳ":"k̚","ㄴ":"n","ㄵ":"n","ㄶ":"n","ㄷ":"t̚","ㄹ":"l","ㄺ":"k̚","ㄻ":"m","ㄼ":"l","ㄽ":"l","ㄾ":"l","ㄿ":"p̚","ㅀ":"l","ㅁ":"m","ㅂ":"p̚","ㅄ":"p̚","ㅅ":"t̚","ㅆ":"t̚","ㅇ":"ŋ","ㅈ":"t̚","ㅊ":"t̚","ㅋ":"k̚","ㅌ":"t̚","ㅍ":"p̚","ㅎ":"t̚"}
 
@@ -173,7 +173,7 @@ def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="
             # allophones. /w/-initial ㅘ/ㅙ/ㅚ/ㅝ/ㅞ use [ɸ] + the source glide.
             word_initial=index==0 or items[index-1].boundary_after=="word"
             if word_initial:
-                if s.nucleus in {"ㅘ","ㅙ","ㅚ","ㅝ","ㅞ"}:
+                if s.nucleus in {"ㅘ","ㅚ","ㅝ"}:
                     return ["ɸ"]
                 if s.nucleus=="ㅣ" or s.nucleus in _NARROW_H_GLIDE_NUCLEI:
                     return ["ç"]
