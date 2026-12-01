@@ -159,7 +159,7 @@ test('repeated coda-n palatalization sites select [ɲ] and retain [nj] alternati
  const fridgeTarget='tɕʌ̹ɲdʑa̠ɾe̞iɲdʑi';
  assert.equal(compact(fridge.ipa),fridgeTarget);
  const nasalAlternatives=fridge.variants.filter(v=>
-  v.evidence_status==='source-supported-coda-n-palatalization-variant-only'
+  v.evidence_status==='secondary-description-coda-n-palatalization-variant-only'
  );
  assert.ok(nasalAlternatives.length>=2);
  assert.ok(nasalAlternatives.every(v=>!v.selected&&compact(v.ipa).includes('nj')));
@@ -224,7 +224,7 @@ test('Narrow primary composes coda nasal palatalization with reference vowel qua
  const fridgeTarget='tɕʌ̹ɲdʑa̠ɾe̞iɲdʑi';
  assert.equal(compact(fridge.ipa),fridgeTarget);
  assert.ok(fridge.variants.some(v=>
-  v.evidence_status==='source-supported-coda-n-palatalization-variant-only' &&
+  v.evidence_status==='secondary-description-coda-n-palatalization-variant-only' &&
   compact(v.ipa).includes('nj')
  ));
  assert.ok(fridge.ipa.includes('e̞'));
