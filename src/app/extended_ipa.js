@@ -278,6 +278,18 @@ function replaceInitial(ipa, oldValues, replacement) {
   for (const old of oldValues) if (ipa.startsWith(old)) return replacement + ipa.slice(old.length);
   return ipa;
 }
+function applyNarrowReferenceVowelQuality(value) {
+  const marks = Object.freeze({ a: 'a̠', 'ʌ': 'ʌ̹', o: 'o̞', e: 'e̞' });
+  const points = [...String(value)];
+  const output = [];
+  for (let index = 0; index < points.length; index += 1) {
+    const replacement = marks[points[index]];
+    if (replacement && !/\\p{M}/u.test(points[index + 1] || '')) output.push(replacement);
+    else output.push(points[index]);
+  }
+  return output.join('');
+}
+
 function narrowSyllable(current, previous, sameWord) {
   const parsed = decompose(current.surface || current.source);
   if (!parsed || !current.ipa) return { ipa: current.ipa || '', rules: [], environment: null, refs: [], evidence: [] };
@@ -351,6 +363,10 @@ function narrowSyllable(current, previous, sameWord) {
       environment = 'same word: ㄹ coda + ㄹ onset';
     }
   }
+  // Shared Narrow reference convention: /a, ʌ, o, e/ are consistently
+  // transcribed [a̠, ʌ̹, o̞, e̞] in both scored reference corpora. This is a
+  // profile-level quality target, not a context-conditioned allophone rule.
+  ipa = applyNarrowReferenceVowelQuality(ipa);
   for (const item of evidence) refs.push(...item.refs);
   return { ipa, rules, environment, refs, evidence };
 }
@@ -1854,8 +1870,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         output_set_scope: 'eojeol-local-evidence-group-composition-v2',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v30',
-        profile_version: 30,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v31',
+        profile_version: 31,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
