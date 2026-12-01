@@ -519,7 +519,7 @@ def test_word_initial_ㅟ_exposes_both_wi_and_ɥi_without_selecting_either():
 def test_word_initial_ㅎ_plus_ㅚ_exposes_composed_ɸwe_candidate_only():
     result = _ipa("회견", "narrow")
     assert result["ipa"] == "hø.ɡjʌ̹n"
-    candidate = next(item for item in result["variants"] if item["ipa"] == "ɸwe.ɡjʌn")
+    candidate = next(item for item in result["variants"] if item["ipa"] == "ɸwe.ɡjʌ̹n")
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-scoped-word-initial-h-oe-interaction-hypothesis-only"
     assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
