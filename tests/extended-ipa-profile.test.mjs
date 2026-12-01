@@ -109,7 +109,7 @@ test('ㅟ exposes position-conditioned glide variants and ㅅ+ㅟ iterative pala
 
 test('geminate lateral exposes cited [ʎ] and a combined [ɭ.ʎ] interaction hypothesis', () => {
   const result = extended('올린');
-  assert.equal(result.layers.narrow.ipa, 'ol.lin');
+  assert.equal(result.layers.narrow.ipa, 'o̞l.lin');
   const palatal = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ol.ʎin');
   assert.ok(palatal);
   assert.equal(palatal.selected, false);
@@ -122,7 +122,7 @@ test('geminate lateral exposes cited [ʎ] and a combined [ɭ.ʎ] interaction hyp
 
 test('liquid assimilation plus geminate palatalization exposes an unselected [ʎ.ʎ] hypothesis', () => {
   const result = extended('관리자');
-  assert.equal(result.layers.narrow.ipa, 'kwal.li.d͡ʑa');
+  assert.equal(result.layers.narrow.ipa, 'kwa̠l.li.d͡ʑa̠');
   const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kwaʎ.ʎi.d͡ʑa');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
@@ -140,7 +140,7 @@ test('post-sonorant /h/ is unresolved variation while the default remains [h]', 
 
 test('high-front [ç] realization retains the separate post-sonorant variation trace', () => {
   const result = extended('감히');
-  assert.equal(result.layers.narrow.ipa, 'kam.çi');
+  assert.equal(result.layers.narrow.ipa, 'ka̠m.çi');
   const h = result.trace.find(item => item.source === '히' && item.layer === 'narrow');
   assert.ok(h.rule_ids.includes('narrow-h-palatal-allophone'));
   assert.ok(h.rule_ids.includes('narrow-h-sonorant-variation-unresolved'));
@@ -168,7 +168,7 @@ test('word-medial /h/ uses vowel-conditioned voiced allophones while word-initia
 
 test('post-sonorant /h/ retains place coarticulation but does not force voicing', () => {
   const result = extended('감히');
-  assert.equal(result.layers.narrow.ipa, 'kam.çi');
+  assert.equal(result.layers.narrow.ipa, 'ka̠m.çi');
   const h = result.trace.find(item => item.source === '히' && item.layer === 'narrow');
   assert.ok(h.rule_ids.includes('narrow-h-palatal-allophone'));
   assert.ok(h.rule_ids.includes('narrow-h-sonorant-variation-unresolved'));
@@ -274,7 +274,7 @@ test('browser exposes coda retroflexion as an unselected speaker-conditioned var
 test('browser exposes an unselected preconsonantal coda retroflex variant', () => {
   const result = extended('물론');
   assert.equal(result.layers.narrow.ipa, 'mul.lo̞n');
-  const variant = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'muɭ.lon');
+  const variant = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'muɭ.lo̞n');
   assert.ok(variant);
   assert.equal(variant.selected, false);
   assert.equal(variant.evidence_status, 'speaker-conditioned-sociophonetic-variant-only');
@@ -433,7 +433,7 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   });
 
   const coronal = extended('물론');
-  const coronalVariant = coronal.variants.find(item => item.layer === 'narrow' && item.ipa === 'muɭ.lon');
+  const coronalVariant = coronal.variants.find(item => item.layer === 'narrow' && item.ipa === 'muɭ.lo̞n');
   assert.ok(coronalVariant);
   assert.deepEqual(coronalVariant.source_conditioning, {
     preceding_vowel_class: 'back',
@@ -534,7 +534,7 @@ test('word-medial h before rounded vowels/glides exposes optional beta and liqui
 test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', () => {
   const cases = [
     ['신혼', 'ɕʰin.hon', 'ɕʰin.ɦon', 'ɕʰin.on', 'alveolar_nasal', 'vowel'],
-    ['감히', 'kam.çi', 'kam.ʝi', 'kam.i', 'bilabial_nasal', 'vowel'],
+    ['감히', 'ka̠m.çi', 'kam.ʝi', 'kam.i', 'bilabial_nasal', 'vowel'],
     ['연휴', 'jʌn.çju', 'jʌn.ʝju', 'jʌn.ju', 'alveolar_nasal', 'glide'],
     ['영화', 'jʌŋ.hwa', 'jʌŋ.ɦwa', 'jʌŋ.wa', 'velar_nasal', 'glide']
   ];
