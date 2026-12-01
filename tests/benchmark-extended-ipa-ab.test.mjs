@@ -91,31 +91,67 @@ test('candidate segment gain detects partial improvements without claiming exact
 });
 
 
-test('Narrow Exact accepts any emitted Narrow variant as part of the engine output set', () => {
+test('Narrow Exact does not let an emitted variant rescue a mismatching primary output', () => {
   const rows = [{
     id: 'narrow-set-valued-exact', lang: 'ko', split: 'test',
     tokens: [{ canonical: '팔', phoneme: 'pʰaɭ' }]
   }];
   const narrow = scoreLayer(rows, createBrowserKozakKimEngine(), 'narrow', 'fixture');
   assert.equal(narrow.scored_tokens, 1);
-  assert.equal(narrow.exact_scoring_contract, 'set-valued-narrow-exact-v1');
-  assert.equal(narrow.cer_scoring_contract, 'set-valued-narrow-cer-v1');
+  assert.equal(narrow.exact_scoring_contract, 'single-primary-output-v1');
+  assert.equal(narrow.cer_scoring_contract, 'single-primary-output-v1');
   assert.equal(narrow.ipa_normalization_contract,'narrow-diacritic-preserving-segment-normalization-v1');
-  assert.equal(narrow.exact_matches, 1);
+  assert.equal(narrow.exact_matches, 0);
   const narrowSummary = summarize(narrow);
-  assert.equal(narrowSummary.exact_match_rate, 1);
+  assert.equal(narrowSummary.exact_match_rate, 0);
   assert.equal(narrowSummary.output_set_scope, 'eojeol-local-evidence-group-composition-v2');
-  assert.equal(narrowSummary.character_error_rate, 0);
+  assert.ok(narrowSummary.character_error_rate > 0);
   assert.equal(Object.hasOwn(narrowSummary, 'primary_single_form_exact_match_rate'), false);
   assert.equal(Object.hasOwn(narrowSummary, 'variant_set_exact_rescues'), false);
-  assert.equal(narrow.records[0].score_variant_source, 'narrow-variant');
-  assert.equal(narrow.records[0].matched_ipa, 'pʰaɭ');
+  assert.equal(narrow.records[0].score_variant_source, 'primary');
+  assert.equal(narrow.records[0].matched_ipa, narrow.records[0].predicted);
   assert.ok(narrow.records[0].ipa_output_set.includes(narrow.records[0].predicted));
   assert.ok(narrow.records[0].ipa_output_set.includes('pʰaɭ'));
-  assert.equal(narrow.character_error_rate, 0);
-  assert.equal(narrow.coverage_adjusted_exact_match_rate, 1);
+  assert.ok(narrow.character_error_rate > 0);
+  assert.equal(narrow.coverage_adjusted_exact_match_rate, 0);
 });
 
+
+
+test('strict Narrow scoring compares only primary output and keeps variants diagnostic', () => {
+  const engine = {
+    convert: () => ({
+      ipa: 'primary',
+      ipa_variants: ['candidate'],
+      pronunciation_status: 'resolved',
+      ipa_profile: 'fixture-narrow',
+      ipa_profile_level: 'narrow',
+      ipa_profile_version: 1,
+      trace: []
+    })
+  };
+  const report = evaluateRows(
+    [{ id: 'primary-only', tokens: [{ canonical: '가', phoneme: 'candidate' }] }],
+    engine, 'strict', 'primary-only fixture', null,
+    { normalizer: value => value, includeVariants: false, referencePolicy: 'single' }
+  );
+  assert.equal(report.exact_matches, 0);
+  assert.equal(report.records[0].primary_exact, false);
+  assert.equal(report.records[0].score_variant_source, 'primary');
+  assert.equal(report.records[0].matched_ipa, 'primary');
+  assert.deepEqual(report.records[0].ipa_output_set, ['primary', 'candidate']);
+  assert.equal(report.exact_scoring_contract, 'single-primary-output-v1');
+  assert.equal(report.cer_scoring_contract, 'single-primary-output-v1');
+});
+
+test('strict Narrow scoring rejects ambiguous comma-separated references', () => {
+  const engine = { convert: () => ({ ipa: 'a', pronunciation_status: 'resolved', trace: [] }) };
+  assert.throws(() => evaluateRows(
+    [{ tokens: [{ canonical: '가', phoneme: 'a,b' }] }],
+    engine, 'strict', 'ambiguous reference fixture', null,
+    { normalizer: value => value, includeVariants: false, referencePolicy: 'single' }
+  ), /single canonical reference/);
+});
 
 test('Narrow Exact normalization preserves IPA articulation diacritics ignored by broad normalization',()=>{
   for(const mark of ['\u031d','\u0339','\u031e','\u0320']){
