@@ -565,7 +565,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "ipa":render_syllable_sequence(items,alternate),
                     "note":("Lee (1996), summarized in Kim (2011, §2.3, p.23), describes /n/ as [nj]/[ɲ] before /tɕ, tɕ͈, tɕʰ/. This profile selects compact [ɲ] in the exact coda-before-affricate environment and retains [nj] as the described alternative. " + nasal_ref),
                     "vowels":["coda ㄴ [nj] alternative before affricate; primary [ɲ]"],
-                    "evidence_status":"source-supported-coda-n-palatalization-variant-only",
+                    "evidence_status":"secondary-description-coda-n-palatalization-variant-only",
                     "evidence_refs":[nasal_ref],
                     "environment":"same-word coda ㄴ before alveolopalatal affricate ㅈ/ㅉ/ㅊ",
                     "uncertainty":"The source is a descriptive account summarized by a secondary review, not a matched acoustic experiment; [ɲ] is a declared profile target, not a speaker-specific measurement.",
