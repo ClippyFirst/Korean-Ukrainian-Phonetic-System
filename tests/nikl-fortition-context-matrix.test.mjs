@@ -31,12 +31,12 @@ test('§23 exhaustive fortition matrix: each obstruent representative fortifies 
 test('NIKL Q&A 335858 composes §28 compound fortition with the Narrow coda-variant site', () => {
   const result = genericEngine.convert('물고기');
   assert.equal(result.surfaceHangul, '물꼬기');
-  assert.equal(result.ipa, 'mul.k͈o.ɡi');
+  assert.equal(result.ipa, 'mul.k͈o̞.ɡi');
   assert.ok(result.trace.some(item => item.rules.includes('compound-fortition-§28-exact-form')));
 
   const extended = buildExtendedForInteraction(result);
   const narrow = extended.layers.narrow;
-  assert.equal(narrow.ipa, 'mul.k͈o.ɡi');
+  assert.equal(narrow.ipa, 'mul.k͈o̞.ɡi');
   const retroflex = extended.variants.find(item => item.ipa === 'muɭ.k͈o.ɡi');
   assert.ok(retroflex);
   assert.equal(retroflex.selected, false);
