@@ -4291,3 +4291,20 @@ Documentation checkpoint immediately before this final handoff refresh: 57f033b7
 ### Next genuine blocker
 
 The only unfinished CI item in this batch is the multi-engine diagnostic: GitHub created the workflow run but has not allocated any job, and no job-level rerun/dispatch capability is available in this connection. Retry when GitHub allocates a job or through an authorized Actions UI/dispatch. Acoustic validation remains blocked on independent matched audio and expert adjudication; no additional orthography-only primary rules should be added without that evidence.
+
+
+## 2026-12-01 follow-up: evidence review of residual narrow-IPA discrepancies
+
+A further literature review was completed using the existing Korean phonetics Undermind workspace and a Consensus research synthesis. The full synthesis is preserved in the workspace and the repository evidence addendum is `research/NARROW-IPA-DISCREPANCY-EVIDENCE-ADDENDUM-2026-12-01.md`.
+
+- Full-text checked: Shibata et al. 2024 (EMA /l/), Kang & Kong 2016 (Seoul vowels), Sung 2014 (ultrasound palatalization), Schweizer, Ahn & Kwon 2026 (Seoul stop cue weighting). Additional evidence reviewed at abstract/metadata level includes Crosby & Dalola 2021, Crosby & Seo 2025, Kang 2010, Kong & Kang 2021, and Um 2014.
+- /l/: keep the broad onset/coda positional baseline; [ɭ] is speaker-/context-/prosody-conditioned, not a universal coda output. Four-speaker EMA evidence is too small and variable to justify a deterministic [ɭ] promotion.
+- /h/: apparent deletion after a sonorant may leave measurable temporal effects on that sonorant; this does not justify replacing it with universal [ɦ].
+- /s, s͈/: fronting before high front vocoids is supported as coarticulation, but measured degree and articulatory gestures vary by speaker/cohort/context. No universal [ɕ͈] primary rule.
+- Vowels: the reviewed Seoul study does not separate /e/ from /ɛ/ and does not establish [ɛ̝], [ɘ] or [ɘː] as deterministic targets. Keep such labels corpus/convention-specific absent matched acoustic evidence.
+- Stops: phonemic laryngeal categories remain distinct while cue weighting changes with prosodic position; inter-sonorant voicing is gradient/overlapping, not a deterministic lax→voiced segment rewrite.
+- /ɲ/ vs /n/, [kʰ]/[kx]/[kç], and /y/~/ɥi/: no new deterministic rewrite is licensed by this review; preserve convention distinctions/candidates pending stronger, scoped evidence.
+
+**Implementation decision:** no primary engine phonetic rule was changed. This is an evidence-gated decision, not an incomplete implementation batch: the reviewed studies do not support a unique Hangul-only narrow target for these cases. The detailed rule dispositions and minimal future optional context fields are in the addendum. Existing v33 primary outputs and schema-v6 dual benchmark remain intact.
+
+**Verification:** this follow-up is documentation/research-only. The previously verified code SHA remains `527a68f51097db6d18bb8d6e0e83694ca7499e13`; no new code was introduced, so the earlier Python/browser/build/benchmark PASS evidence remains applicable to the unchanged runtime. No new test run is claimed for this documentation-only commit.
