@@ -109,11 +109,11 @@ test('ㅟ exposes position-conditioned glide variants and ㅅ+ㅟ iterative pala
 
 test('geminate lateral exposes cited [ʎ] and a combined [ɭ.ʎ] interaction hypothesis', () => {
   const result = extended('올린');
-  assert.equal(result.layers.narrow.ipa, 'o̞l.lin');
-  const palatal = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'o̞l.ʎin');
+  assert.equal(result.layers.narrow.ipa, 'o̞l.ʎin');
+  const palatal = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'o̞l.lʲin');
   assert.ok(palatal);
   assert.equal(palatal.selected, false);
-  assert.equal(palatal.evidence_status, 'source-cited-palatal-lateral-variant-only');
+  assert.equal(palatal.evidence_status, 'gradient-coarticulation-candidate-variant-only');
   const combined = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'o̞ɭ.ʎin');
   assert.ok(combined);
   assert.equal(combined.selected, false);
@@ -122,7 +122,7 @@ test('geminate lateral exposes cited [ʎ] and a combined [ɭ.ʎ] interaction hyp
 
 test('liquid assimilation plus geminate palatalization exposes an unselected [ʎ.ʎ] hypothesis', () => {
   const result = extended('관리자');
-  assert.equal(result.layers.narrow.ipa, 'kwa̠l.li.d͡ʑa̠');
+  assert.equal(result.layers.narrow.ipa, 'kwa̠l.ʎi.d͡ʑa̠');
   const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kwa̠ʎ.ʎi.d͡ʑa̠');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
@@ -290,9 +290,9 @@ test('browser exposes an unselected preconsonantal coda retroflex variant', () =
 });
 
 
-test('browser exposes an unselected coarticulatory palatalization candidate for geminate /l/ before /i/', () => {
+test('browser selects profile [ʎ] and retains gradient [lʲ] for geminate /l/ before /i/', () => {
   const result = extended('빨리');
-  assert.equal(result.layers.narrow.ipa, 'p͈a̠l.li');
+  assert.equal(result.layers.narrow.ipa, 'p͈a̠l.ʎi');
   const variant = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'p͈a̠l.lʲi');
   assert.ok(variant);
   assert.equal(variant.selected, false);
@@ -326,7 +326,7 @@ test('same-word coda /n/ selects [ɲ] before alveolopalatal affricates and retai
     ['군주', 'kuɲ.d͡ʑu', 'kunj.d͡ʑu'],
     ['관점', 'kwa̠ɲ.d͡ʑʌ̹m', 'kwa̠nj.d͡ʑʌ̹m'],
     ['건축학', 'kʌ̹ɲ.t͡ɕʰu.kʰa̠k̚', 'kʌ̹nj.t͡ɕʰu.kʰa̠k̚'],
-    ['권총', 'kwʌ̹ɲ.t͡ɕʰo̞ŋ', 'kwʌ̹nj.t͡ɕʰo̞ŋ'],
+    ['권총', 'kwʌ̹ːɲ.t͡ɕʰo̞ŋ', 'kwʌ̹ːnj.t͡ɕʰo̞ŋ'],
     ['한쪽', 'ha̠ɲ.t͡ɕ͈o̞k̚', 'ha̠nj.t͡ɕ͈o̞k̚']
   ]) {
     const result = extended(word);
@@ -337,7 +337,7 @@ test('same-word coda /n/ selects [ɲ] before alveolopalatal affricates and retai
     assert.equal(candidate.evidence_status, 'secondary-description-coda-n-palatalization-variant-only');
     assert.ok(candidate.evidence_refs.some(ref => ref.includes('1324541')));
   }
-  assert.equal(extended('관 다').layers.narrow.ipa, 'kwa̠n ta̠');
+  assert.equal(extended('관 다').layers.narrow.ipa, 'kwa̠n da̠');
   assert.equal(extended('관 점').layers.narrow.ipa, 'kwa̠n d͡ʑʌ̹m');
   assert.equal(extended('관사').layers.narrow.ipa, 'kwa̠n.sʰa̠');
 
@@ -516,11 +516,10 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   assert.equal(monoVariant.source_conditioning.study_effects.prosody, 'monosyllabic_word_final_reference');
   assert.equal(monoVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
   const geminate = extended('올린');
-  const geminateVariant = geminate.variants.find(item => item.layer === 'narrow' && item.ipa === 'o̞ɭ.lin');
+  const geminateVariant = geminate.variants.find(item => item.layer === 'narrow' && item.ipa === 'o̞ɭ.ɭin');
   assert.ok(geminateVariant);
-  assert.equal(geminateVariant.source_conditioning.prosodic_environment, 'geminate');
-  assert.equal(geminateVariant.source_conditioning.study_effects.prosody, 'mixed_measure_specific_evidence');
-  assert.equal(geminateVariant.source_conditioning.geminate_evidence.crosby_2021_auditory_place, '6_of_275_retroflex');
+  assert.equal(geminateVariant.evidence_status, 'source-scoped-geminate-retroflex-lateral-candidate-only');
+  assert.ok(geminateVariant.environment.includes('same-word coda ㄹ + onset ㄹ'));
   assert.equal(geminateVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
 
 });
@@ -712,13 +711,14 @@ test('Chung coronal palatalization candidates are contextual, mirrored and unsel
   }
 });
 
-test('geminate lateral palatal candidates include ㅟ and ㅡ nuclei', () => {
-  const result = extended('갈릉');
-  assert.equal(result.layers.narrow.ipa, 'ka̠l.lɯŋ');
-  const candidates = new Set(result.variants.filter(item => item.layer === 'narrow').map(item => item.ipa));
-  assert.ok(candidates.has('ka̠l.ʎɯŋ'));
-  assert.ok(candidates.has('ka̠l.lʲɯŋ'));
-  assert.ok(candidates.has('ka̠ɭ.ʎɯŋ'));
+test('geminate lateral palatalization is limited to /i,j/ nuclei, not ㅟ or ㅡ', () => {
+  for (const word of ['갈릉', '갈뤼']) {
+    const result = extended(word);
+    assert.ok(!result.variants.some(item => item.layer === 'narrow' && (item.ipa.includes('ʎ') || item.ipa.includes('lʲ'))), word);
+  }
+  const central = extended('갈릉');
+  assert.equal(central.layers.narrow.ipa, 'ka̠l.lɯŋ');
+  assert.ok(central.variants.some(item => item.layer === 'narrow' && item.ipa === 'ka̠ɭ.ɭɯŋ'));
 });
 
 test('medial ㅆ before ㅣ exposes Chung palatalization without selecting it', () => {
