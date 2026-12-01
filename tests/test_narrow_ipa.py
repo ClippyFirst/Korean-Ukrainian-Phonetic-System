@@ -217,17 +217,27 @@ def test_liquid_assimilation_plus_geminate_palatalization_is_an_unselected_inter
     assert any("regltn_code=0002" in ref for ref in candidate["evidence_refs"])
     assert any("10.3765/plsa.v6i1.5002" in ref for ref in candidate["evidence_refs"])
 
-def test_coda_nasal_palatalization_before_affricates_is_optional_only():
-    result = realize_syllables(parse_syllables("군주"), level="narrow")
-    assert result["ipa"] == "kun.d͡ʑu"
-    by_ipa = {item["ipa"]: item for item in result["variants"]}
-    assert "kuɲ.d͡ʑu" in by_ipa
-    assert "kunj.d͡ʑu" in by_ipa
-    for variant in (by_ipa["kuɲ.d͡ʑu"], by_ipa["kunj.d͡ʑu"]):
+def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
+    # Lee (1996), summarized in Kim (2011, §2.3), describes /n/ as [nj]/[ɲ]
+    # before /tɕ, tɕ͈, tɕʰ/. Select the compact [ɲ] target in this profile;
+    # retain [nj] as the source-described alternative.
+    for word, expected, alternate in (
+        ("군주", "kuɲ.d͡ʑu", "kunj.d͡ʑu"),
+        ("관점", "kwa̠ɲ.d͡ʑʌ̹m", "kwa̠nj.d͡ʑʌ̹m"),
+        ("건축학", "kʌ̹ɲ.t͡ɕʰu.kʰa̠k̚", "kʌ̹nj.t͡ɕʰu.kʰa̠k̚"),
+        ("권총", "kwʌ̹ːɲ.t͡ɕʰo̞ŋ", "kwʌ̹ːnj.t͡ɕʰo̞ŋ"),
+    ):
+        result = realize_syllables(parse_syllables(word), level="narrow")
+        assert result["ipa"] == expected, word
+        variant = next(item for item in result["variants"] if item["ipa"] == alternate)
         assert variant["selected"] is False
-        assert variant["evidence_status"] == "secondary-description-candidate-only"
-        assert "same-word coda ㄴ before alveopalatal affricate" in variant["environment"]
+        assert variant["evidence_status"] == "source-supported-coda-n-palatalization-variant-only"
+        assert "same-word coda ㄴ before alveolopalatal affricate" in variant["environment"]
         assert any("1324541" in ref for ref in variant["evidence_refs"])
+
+    # The rule is strictly same-word and affricate-conditioned.
+    assert realize_syllables(parse_syllables("관 다"), level="narrow")["ipa"] == "kwa̠n ta̠"
+    assert realize_syllables(parse_syllables("관사"), level="narrow")["ipa"] == "kwa̠n.sʰa̠"
 
 
 def test_word_final_coda_stops_expose_unreleased_candidates_without_selecting_them():
