@@ -144,3 +144,28 @@ The strict report artifact also contains a separate IPA-token alignment (longest
 The UGTPHON and SIGMORPHON phone-level profiles are not symmetric: the coda nasal [ɲ] and fortis [ɕ͈] discrepancies are disproportionately SIGMORPHON, while lenis [ɕʰ] is disproportionately UGTPHON. A shared universal primary rule would therefore be a poor explanation. The [ɭ] discrepancy is shared and large, but its known pause/prosody/speaker conditioning still blocks automatic selection from spelling. The [ɸ] discrepancies cluster around /w/-initial ㅎ contexts, which should remain distinct from word-initial [ɸʷ] before ㅗ/ㅜ and intervocalic [β] before rounded nuclei.
 
 **Implementation decision after this alignment:** no new consonant rule is promoted on this evidence alone. Existing rules and candidates are preserved; next admissible change must either (a) use an independently named reference profile with an explicit convention, or (b) be supported by matched audio and speaker metadata. The exact contexts already represented in Python and Browser should continue to be regression-tested; candidate existence is not primary accuracy.
+
+
+
+## Addendum — v32 coda nasal palatalization before alveolopalatal affricates (2026-12-01)
+
+### Evidence and rule boundary
+
+Kim (2011), Chapter 2 §2.3, pp. 23–24, summarizes Ho-Young Lee (1996), *Korean Phonetics*: alveolar /n/ is described as palatalized [nj]/[ɲ] before /i, j, tɕ, tɕ͈, tɕʰ/, and [n] elsewhere. The accessible source is the thesis's literature review, not the original Lee volume and not a new acoustic experiment on these tokens. Source passage: https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf (printed pp. 23–24).
+
+The v32 profile now applies the exact same-word coda environment /n/ before Hangul onsets ㅈ/ㅉ/ㅊ and selects compact [ɲ] as its primary profile representation; [nj] remains an explicit unselected alternative because the source describes both. This does not generalize to coda /n/ before other consonants, across spaces/word boundaries, or to all onset /n/ before /i/. It is a profile-level interpretation of a descriptive allophonic account, not a claim that every speaker/token has the same measured realization.
+
+The strict v31 phone-aligned SIGMORPHON diagnostic contained 43 /n/→[ɲ] substitutions across 42 token types, with examples including 건축학, 관점, 군주 and 권총. UGTPHON did not place this edit in its top 25. These corpus observations motivated prioritization but are not treated as independent phonetic evidence and were not used to infer the rule environment.
+
+### Implementation
+
+- Python Narrow sequence post-pass changes the coda nasal to [ɲ] only when the following syllable is in the same word and has onset ㅈ/ㅉ/ㅊ.
+- Python retains [nj] as the source-described unselected variant.
+- Browser Narrow performs the same sequence-level update and updates the preceding narrow trace segment so IPA output and provenance stay aligned; [nj] is retained as a variant.
+- The profile identifier/version is now `clippyfirst-korean-narrow-contextual-allophones-v32` / 32.
+- Regression coverage includes 군주, 관점, 건축학, 권총; negative controls 관 다 and 관사; multi-site composition in 전자레인지; and lexical vowel-length composition in 전철.
+- Broad/phonemic output and the separate Ukrainian adaptation path are unchanged.
+
+### Verification state at this addendum
+
+The test-first commits produced the expected red results on the old implementation. The first implementation CI exposed two expected composition updates: the lexical-length alternative for 전철 now composes with [ɲ], and Browser tests that formerly expected the coda nasal candidate as a separate output must now assert the new primary plus [nj] alternative. Those tests were updated. Current branch head after the implementation/test updates is recorded in the GitHub branch; the newest System Verify and strict benchmark are queued/pending at the time of this note. Therefore v32 is **PARTIAL pending current-head Python, Browser/build, clean-wheel and strict benchmark verification**. Do not claim the new rule has passed acceptance until those jobs complete successfully.
