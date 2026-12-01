@@ -3968,3 +3968,19 @@ All 11 newly audited optional first-syllable Wiktionary entries (반주, 사실�
 ## Follow-up — schema-v5 IPA serialization diagnostic (2026-12-01)
 
 The downloaded run 46603399715 artifact (15465440360) was inspected row by row. The formatting-only sensitivity calculations and the resulting canonicalization decision are recorded in [the serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md). Literal NFC-only primary Exact/CER remains unchanged. The diagnostic shows that even deleting both syllable dots and affricate tie bars would raise Exact only to 6.1066% UGTPHON and 5.4108% SIGMORPHON; this is explicitly not a valid scoring mode. Dominant residual edits are phonetic features/phones (a/a̠, ʌ/ʌ̹, o/o̞, l/ɭ, etc.), not formatting. Future work must keep segment identity, boundary annotation and phonetic features as separate dimensions; missing gold boundaries are unknown, not absent. No code or runtime behavior changed.
+
+
+## Follow-up — Narrow v30 affricate serialization (2026-12-01)
+
+The row-level schema-v5 analysis found that Narrow represented Korean affricates as untied sequences while both benchmark references used tied single-affricate spellings. This was a serialization mismatch, not a new pronunciation rule. Profile v30 now emits t͡ɕ/d͡ʑ tie bars in both Python and Browser Narrow outputs, after candidate generation; Broad and Phonemic are unchanged. Tied affricates remain one segment in the typed segment representation.
+
+**Verification:** System Verify [46641890276](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46641890276) passed clean-wheel build/install, Python regression/data integrity, Browser regression/build and redistribution-rights gate. Strict paired Narrow Exact/CER [46641890328](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46641890328), artifact 15486157200, passed.
+
+| Dataset | v29 Exact | v30 Exact | v29 CER | v30 CER |
+|---|---:|---:|---:|---:|
+| UGTPHON | 53/2,702 (1.9615%) | 58/2,702 (2.1466%) | 36.1983% | 32.6466% |
+| SIGMORPHON | 0/998 (0%) | 0/998 (0%) | 36.5178% | 32.8249% |
+
+The tie-bar audit now matches gold counts exactly: 870/870 UGTPHON and 325/325 SIGMORPHON. This improves reference agreement, not acoustic-accuracy evidence. Dots remain in Narrow output; absent gold syllable dots are unannotated/unknown. The remaining high-volume differences are vowel-quality marks (a/a̠, ʌ/ʌ̹, o/o̞, ɛ/ɛ̝, e/e̞) and context-/speaker-sensitive phones (l/ɭ, l/ʎ, n/ɲ, h/ɦ). These remain candidate-only pending primary-source review and matched audio.
+
+**Current handoff:** v30 affricate serialization is DONE_VERIFIED in both runtimes. Typed unknown syllable-boundary status remains TODO. Independent speaker-/dialect-/style-matched Narrow gold remains BLOCKED. The project is still a research prototype, not release-ready or independently acoustically certified. See [the v30 serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md).
