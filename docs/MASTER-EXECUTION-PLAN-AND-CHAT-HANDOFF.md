@@ -4286,7 +4286,7 @@ On code/benchmark SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13:
 
 Earlier test-first red runs failed at intentionally changed expectations before the fortis-rule rollback; they are not final-state failures. The final benchmark implementation preserves the existing v33 engine output and adds only the separate dot-normalized score.
 
-Current branch head after documentation-only follow-ups: 57f033b789e9707b5b448add028e2f8f4e619e37. Runtime and benchmark code under test remains identical to verified code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13.
+Documentation checkpoint immediately before this final handoff refresh: 57f033b789e9707b5b448add028e2f8f4e619e37. Runtime and benchmark code under test remains identical to verified code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13. The final branch head is the commit containing this handoff refresh; its SHA is recorded in the chat completion report.
 
 ### Next genuine blocker
 
