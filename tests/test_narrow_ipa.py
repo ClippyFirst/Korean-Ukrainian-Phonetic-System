@@ -226,6 +226,7 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
         ("관점", "kwa̠ɲ.d͡ʑʌ̹m", "kwa̠nj.d͡ʑʌ̹m"),
         ("건축학", "kʌ̹ɲ.t͡ɕʰuk̚.ha̠k̚", "kʌ̹nj.t͡ɕʰuk̚.ha̠k̚"),
         ("권총", "kwʌ̹ːɲ.t͡ɕʰo̞ŋ", "kwʌ̹ːnj.t͡ɕʰo̞ŋ"),
+        ("한쪽", "ha̠ɲ.t͡ɕ͈o̞k̚", "ha̠nj.t͡ɕ͈o̞k̚"),
     ):
         result = realize_syllables(parse_syllables(word), level="narrow")
         assert result["ipa"] == expected, word
