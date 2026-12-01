@@ -94,7 +94,7 @@ export function scoreLayer(rows, engine, layer, datasetName) {
     ipa_profile_level: layer,
     output_set_scope: profileProbe.ipa_output_set_scope ?? null,
     ipa_normalization_contract: layer === 'narrow'
-      ? 'narrow-diacritic-preserving-segment-normalization-v1'
+      ? 'narrow-strict-nfc-preserving-v1'
       : 'legacy-ipa-normalization-v1'
   };
 }
