@@ -954,6 +954,6 @@ Current limitations are explicit: the browser phonemic display is a deterministi
 The feature is under draft PR #509 and is not release-ready. See docs/EXTENDED-IPA-EVIDENCE-REVIEW-2026-11-26.md, docs/KOREAN-IPA-RUNTIME-PROFILE-CONTRACT-2026-10-27.md and schemas/ipa-profile-result.schema.json for scope, evidence, contract and acceptance gates.
 
 
-## Narrow IPA profile v32
+## Narrow IPA profile v33
 
 The research-only Narrow profile now selects [ɲ] for same-word coda ㄴ immediately before ㅈ/ㅉ/ㅊ, retaining [nj] as an unselected alternative. This follows a descriptive account in Lee (1996), summarized by Kim (2011, §2.3); it is not a speaker-matched acoustic claim and is not generalized to other following consonants or word boundaries. The profile remains partial and not target-compatible. Current implementation acceptance is tracked by PR #524 and the research handoff.
