@@ -203,7 +203,7 @@ test('Narrow Exact scores compatible combinations of independently licensed vari
   assert.equal(report.exact_scoring_contract,'single-primary-output-v1');
   assert.equal(report.exact_matches,0,'a compatible candidate composition cannot rescue the primary output');
   assert.equal(report.records[0].score_variant_source,'primary');
-  assert.ok(report.records[0].ipa_output_set.includes(expected));
+  assert.ok(report.records[0].ipa_output_set_normalized.includes(expected));
 });
 
 
