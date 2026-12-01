@@ -819,11 +819,14 @@ export function summarizeNarrowTokenErrorAudit(datasets) {
     if (eligible.length !== score.scored_tokens) throw new Error(datasetName + ': audit rows differ from strict primary denominator');
     if (audited.some(row => row.score_flag_mismatch)) throw new Error(datasetName + ': primary_exact differs from NFC string equality');
     if (audited.filter(row => row.strict_exact).length !== score.exact_matches) throw new Error(datasetName + ': row-level Exact differs from benchmark summary');
+    const classifiedIncorrect = incorrect.filter(row => row.dot_only_mismatch || row.dot_vs_space_boundary_only_mismatch || row.other_serialization_only_mismatch || row.segment_edit_distance > 0).length;
+    if (classifiedIncorrect !== incorrect.length) throw new Error(datasetName + ': token audit did not classify every strict mismatch');
     output[datasetName] = {
       scored_primary_rows: eligible.length, strict_incorrect_occurrences: incorrect.length,
       unique_incorrect_token_types: new Set(incorrect.map(row => row.token)).size,
       dot_only_mismatch_occurrences: incorrect.filter(row => row.dot_only_mismatch).length,
       dot_vs_space_boundary_only_occurrences: incorrect.filter(row => row.dot_vs_space_boundary_only_mismatch).length,
+      other_serialization_only_occurrences: incorrect.filter(row => row.other_serialization_only_mismatch).length,
       segmentally_incorrect_occurrences: segmental.length,
       segment_edit_operations: segmental.reduce((sum,row) => sum+row.segment_edit_distance,0),
       source_surface_hangul_changed_occurrences: sourceSurfaceChanged,
@@ -859,6 +862,7 @@ export function narrowTokenErrorAuditMarkdown(report) {
       '- Strict incorrect: ' + data.strict_incorrect_occurrences + ' (' + data.unique_incorrect_token_types + ' unique token types)',
       '- Dot-only mismatches: ' + data.dot_only_mismatch_occurrences,
       '- Dot-vs-space boundary-only mismatches: ' + data.dot_vs_space_boundary_only_occurrences,
+      '- Other serialization-only mismatches: ' + data.other_serialization_only_occurrences,
       '- Segmentally incorrect rows: ' + data.segmentally_incorrect_occurrences,
       '- Segment edit operations: ' + data.segment_edit_operations,
       '- Source-to-surface Hangul changed: ' + data.source_surface_hangul_changed_occurrences + ' occurrences',
