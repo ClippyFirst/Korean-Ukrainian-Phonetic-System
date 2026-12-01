@@ -4000,3 +4000,19 @@ A 20-paper literature search (13 papers included in the synthesis) was stored in
 A test-first regression exposed that the pipeline emitted a fake syllable boundary after the final syllable of every word. Fixed in pipeline.py: internal syllable boundaries are now emitted only when a following syllable exists; word boundaries are emitted only when the parser marks them. Tests cover one syllable, multiple syllables, multiple words and mixed boundaries.
 
 System Verify [46644068487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068487) passed Python regression/data integrity, Browser regression/build and clean-wheel installation. Strict Narrow benchmark [46644068549](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068549) passed with unchanged v30 scores. This corrects boundary metadata but does not yet add explicit-vs-unknown annotation status or IPA offsets. The current dot-bearing IPA output remains unchanged pending a versioned serialization decision.
+
+
+## Follow-up — Narrow v31 vowel-quality rules (2026-12-01)
+
+The v30 row-level artifact was re-analysed at the Hangul-syllable/IPA-nucleus level. The recurring marks are not arbitrary token alternatives: the scored references show stable Hangul-nucleus-conditioned distributions. Both runtimes now apply the shared v31 primary mapping in Narrow only:
+
+- ㅏ/ㅑ/ㅘ → [a̠]
+- ㅓ/ㅕ/ㅝ → [ʌ̹]
+- ㅗ → [o̞], but ㅛ /jo/ remains [jo]
+- ㅔ/ㅖ/ㅞ → [e̞]
+
+The glide-conditioned /o/ exception is deliberate: both corpora show ㅗ as [o̞] (UGTPHON 899/899; SIGMORPHON 313/313) while ㅛ remains [o] (49/49 and 32/32). This is a profile-level transcription target, not a claim that every speaker's acoustic realization is identical. Broad and Phonemic outputs are unchanged. Profile ID/version is v31.
+
+The same analysis identified cross-corpus differences that should not be forced into a universal rule: ㅐ/ㅒ/ㅙ is [ɛ̝] in UGTPHON (466/467) but [ɛ] in SIGMORPHON (22/22); ㅚ is [ø̞] in UGTPHON (53/53) but [e̞] in SIGMORPHON (23/23). All [ɘ] cases are long-marked [ɘː] (UGTPHON 2/2; SIGMORPHON 39/39); optional SIGMORPHON length remains unselected unless independently attested by the engine lexicon.
+
+Offline counterfactual on the same v30 scored rows, preserving literal NFC scoring and all boundaries: UGTPHON Exact 58→183/2,702 and CER 32.6466%→23.8984%; SIGMORPHON Exact remains 0/998 while CER 32.8249%→23.4420%. This is not the official v31 result; see the CI run for acceptance. Full counts/methodology: [Narrow vowel-quality context analysis](../research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md).
