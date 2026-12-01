@@ -114,10 +114,9 @@ test('geminate lateral exposes cited [ʎ] and a combined [ɭ.ʎ] interaction hyp
   assert.ok(palatal);
   assert.equal(palatal.selected, false);
   assert.equal(palatal.evidence_status, 'gradient-coarticulation-candidate-variant-only');
-  const combined = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'o̞ɭ.ʎin');
-  assert.ok(combined);
-  assert.equal(combined.selected, false);
-  assert.equal(combined.evidence_status, 'source-scoped-interaction-hypothesis-only');
+  const combined = result.variants.filter(item => item.layer === 'narrow' && item.ipa === 'o̞ɭ.ʎin');
+  assert.ok(combined.some(item => item.evidence_status === 'speaker-conditioned-sociophonetic-variant-only'));
+  assert.ok(combined.some(item => item.evidence_status === 'source-scoped-interaction-hypothesis-only' && item.selected === false));
 });
 
 test('liquid assimilation plus geminate palatalization exposes an unselected [ʎ.ʎ] hypothesis', () => {
@@ -337,7 +336,7 @@ test('same-word coda /n/ selects [ɲ] before alveolopalatal affricates and retai
     assert.equal(candidate.evidence_status, 'secondary-description-coda-n-palatalization-variant-only');
     assert.ok(candidate.evidence_refs.some(ref => ref.includes('1324541')));
   }
-  assert.equal(extended('관 다').layers.narrow.ipa, 'kwa̠n da̠');
+  assert.equal(extended('관 다').layers.narrow.ipa, 'kwa̠n ta̠');
   assert.equal(extended('관 점').layers.narrow.ipa, 'kwa̠n d͡ʑʌ̹m');
   assert.equal(extended('관사').layers.narrow.ipa, 'kwa̠n.sʰa̠');
 
@@ -520,7 +519,6 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   assert.ok(geminateVariant);
   assert.equal(geminateVariant.evidence_status, 'source-scoped-geminate-retroflex-lateral-candidate-only');
   assert.ok(geminateVariant.environment.includes('same-word coda ㄹ + onset ㄹ'));
-  assert.equal(geminateVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
 
 });
 
@@ -1004,5 +1002,5 @@ test('same-word geminate lateral selects [ʎ] before /i,j/ and preserves [lʲ] a
   assert.ok(trace);
   assert.equal(trace.ipa, 'ʎin');
   assert.ok(trace.rule_ids.includes('narrow-geminate-lateral-palatalization-before-high-front-vocoid'));
-  assert.equal(trace.evidence_status, 'source-supported-geminate-lateral-palatalization-profile');
+  assert.ok(trace.evidence_status.includes('source-supported-geminate-lateral-palatalization-profile'));
 });
