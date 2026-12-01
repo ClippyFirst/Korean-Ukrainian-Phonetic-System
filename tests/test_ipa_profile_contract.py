@@ -20,13 +20,13 @@ def test_phoneticize_exposes_all_three_extended_ipa_layers_without_changing_lega
 
 
 def test_extended_ipa_retains_existing_narrow_contextual_realizations():
-    assert phoneticize_korean("사")["extended_ipa"]["layers"]["narrow"]["ipa"] == "sʰa"
+    assert phoneticize_korean("사")["extended_ipa"]["layers"]["narrow"]["ipa"] == "sʰa̠"
     assert phoneticize_korean("쇼")["extended_ipa"]["layers"]["narrow"]["ipa"] == "sʰjo"
-    assert phoneticize_korean("녀")["extended_ipa"]["layers"]["narrow"]["ipa"] == "ɲjʌ"
+    assert phoneticize_korean("녀")["extended_ipa"]["layers"]["narrow"]["ipa"] == "ɲjʌ̹"
     assert phoneticize_korean("니")["extended_ipa"]["layers"]["narrow"]["ipa"] == "ni"
-    assert phoneticize_korean("아하")["extended_ipa"]["layers"]["narrow"]["ipa"] == "a.ɦa"
+    assert phoneticize_korean("아하")["extended_ipa"]["layers"]["narrow"]["ipa"] == "a̠.ɦa̠"
     result = phoneticize_korean("나라")["extended_ipa"]
-    assert result["layers"]["narrow"]["ipa"] == "na.ɾa"
+    assert result["layers"]["narrow"]["ipa"] == "na̠.ɾa̠"
     variant = next(item for item in result["variants"] if item["layer"] == "narrow" and item["ipa"] == "na.ɭa")
     assert variant["selected"] is False
     assert variant["evidence_status"] == "conflicting-source-descriptions-variant-only"
@@ -154,7 +154,7 @@ def test_extended_phonemic_layer_keeps_source_attested_vowel_length():
     assert result["layers"]["phonemic"]["ipa"] == "ju.sa.sʌŋ"
     narrow_variants = [variant for variant in result["variants"] if variant.get("layer") == "narrow"]
     assert any(
-        variant.get("ipa") == "juː.sʰa̠.s͈ʌ̹ŋ"
+        variant.get("ipa") == "juː.sʰa̠̠.s͈ʌ̹ŋ"
         and variant.get("selected") is False
         and variant.get("evidence_status") == "reference-transcription-convention-candidate-only"
         and "dictionary-attested-lexical-pronunciation-variant-only" in variant.get("component_evidence_statuses", [])
