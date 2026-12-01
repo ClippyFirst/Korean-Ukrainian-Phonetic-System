@@ -38,8 +38,8 @@ test('phonemic and narrow layers are independently surfaced, not conflated with 
   assert.equal(narrow.records[0].predicted, 'ɕʰi');
   assert.equal(phonemic.scored_tokens, 1);
   assert.equal(narrow.scored_tokens, 1);
-  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v30');
-  assert.equal(narrow.ipa_profile_version, 30);
+  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v31');
+  assert.equal(narrow.ipa_profile_version, 31);
   assert.equal(narrow.ipa_profile_level, 'narrow');
 });
 
@@ -111,7 +111,7 @@ test('Narrow Exact does not let an emitted variant rescue a mismatching primary 
   assert.equal(narrow.records[0].score_variant_source, 'primary');
   assert.equal(narrow.records[0].matched_ipa, narrow.records[0].predicted);
   assert.ok(narrow.records[0].ipa_output_set.includes(narrow.records[0].predicted));
-  assert.ok(narrow.records[0].ipa_output_set.includes('pʰaɭ'));
+  assert.ok(narrow.records[0].ipa_output_set.includes('pʰa̠ɭ'));
   assert.ok(narrow.character_error_rate > 0);
   assert.equal(narrow.coverage_adjusted_exact_match_rate, 0);
 });
@@ -207,7 +207,7 @@ test('Narrow Exact scores compatible combinations of independently licensed vari
   assert.equal(report.exact_scoring_contract,'single-primary-output-v1');
   assert.equal(report.exact_matches,0,'a compatible candidate composition cannot rescue the primary output');
   assert.equal(report.records[0].score_variant_source,'primary');
-  assert.ok(report.records[0].ipa_output_set_normalized.includes('t͡ɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ'));
+  assert.ok(report.records[0].ipa_output_set_normalized.includes('t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛŋ.hwa̠ɭ'));
 });
 
 
@@ -218,7 +218,7 @@ test('Narrow Exact scores a coherent all-occurrences evidence-group profile',()=
   const report=scoreLayer([{id:'coherent-rule-profile',lang:'ko',split:'test',tokens:[{canonical:token,phoneme:expected}]}],createBrowserKozakKimEngine(),'narrow','coherent profile fixture');
   assert.equal(report.exact_matches,0);
   assert.equal(report.records[0].score_variant_source,'primary');
-  assert.ok(report.records[0].ipa_output_set_normalized.includes('kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.pʰoŋ.pʰoŋ.i.ɦɛm'));
+  assert.ok(report.records[0].ipa_output_set_normalized.includes('kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.pʰo̞ŋ.pʰo̞ŋ.i.ɦɛm'));
 });
 
 test('Strict and Soft benchmark reports expose Hangul-unit rule and output coverage',()=>{
