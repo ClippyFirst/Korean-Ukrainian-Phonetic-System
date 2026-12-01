@@ -64,14 +64,10 @@ export function normalizeIpa(value) {
  * The raw engine output set retains syllable-boundary notation for inspection.
  */
 export function normalizeIpaNarrow(value) {
-  const normalized = String(value ?? '').trim().normalize('NFD').replace(/g/gu, 'ɡ')
-    .replaceAll(TIE_BAR, '')
-    .replaceAll(TIE_BAR_BELOW, '');
-  // Dots and whitespace are boundary separators, not phonetic segments.
-  // Raw IPA output sets retain them; Exact/CER compare the segment string.
-  return [...normalized].filter(char => !/\s/u.test(char) && char !== '.')
-    .join('')
-    .normalize('NFC');
+  // Strict Narrow Exact/CER: NFC is the only canonicalization. Preserve all
+  // internal IPA distinctions, including syllable boundaries, tie bars,
+  // diacritics, length, tone, whitespace and g versus ɡ.
+  return String(value ?? '').trim().normalize('NFC');
 }
 
 const BROAD_CANDIDATE_PROFILE = JSON.parse(readProjectFile('data/korean/ipa/broad-candidate-normalization-v1.json'));
