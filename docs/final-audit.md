@@ -1408,3 +1408,8 @@ The final research addendum is committed at head b27bd024d421987e21a48275fbc2abe
 - Strict primary Narrow Exact/CER [46680920828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680920828) PASSED; inspected artifact 15504518917.
 - Results are unchanged: UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%.
 - Multi-engine diagnostic [46680920760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680920760) remained pending at final check; it is supplementary, not a release gate.
+
+
+## 2026-12-01 — v32 coda nasal palatalization implementation
+
+Implemented a new exact-environment Narrow rule: same-word coda ㄴ before ㅈ/ㅉ/ㅊ selects [ɲ], retaining [nj] as an unselected alternative. Evidence: Kim (2011, Chapter 2 §2.3, pp. 23–24) summarizes Lee (1996) as describing /n/→[nj]/[ɲ] before /i,j,tɕ,tɕ͈,tɕʰ/. This is a descriptive second-hand source, not matched acoustic evidence; the selected compact [ɲ] is a declared profile choice, not a universal speaker claim. Python and Browser implementations were changed together; profile ID/version is v32. Regression tests cover four positive forms, two negative controls, multi-site composition and lexical-length composition. Current-head System Verify and strict benchmark were pending at the time of this note; task remains PARTIAL until those gates pass. Full details: [research addendum](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
