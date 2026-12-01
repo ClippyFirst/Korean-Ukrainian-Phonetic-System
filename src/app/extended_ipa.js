@@ -1360,11 +1360,11 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           environment: 'same-word intervocalic onset ㄹ; Lee (1993) [ɭ] vs Crosby & Dalola (2021) predominantly [ɾ]' });
       }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === 'ㄹ'
-          && !boundarySincePrevious && derived.ipa.startsWith('ʎ')) {
+          && !boundarySincePrevious && (derived.ipa.startsWith('ʎ') || derived.ipa.startsWith('l'))) {
         const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
         const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
         if (ipaStart >= 2 && narrowIpa[ipaStart - 2] === 'l' && narrowIpa[ipaStart - 1] === '.') {
-          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.ʎ', to: 'ɭ.ɭ',
+          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.' + (derived.ipa.startsWith('ʎ') ? 'ʎ' : 'l'), to: 'ɭ.ɭ',
             evidence: 'narrow-geminate-retroflex-lateral-candidate',
             environment: 'same-word coda ㄹ + onset ㄹ; appendix describes geminate /ll/ as [ɭɭ], with optional [ʎ] before /i,j/' });
         }
