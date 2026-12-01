@@ -817,8 +817,8 @@ export function summarizeNarrowTokenErrorAudit(datasets) {
     const score = dataset.extended_ipa?.narrow ?? {};
     const dot = dataset.extended_ipa?.narrow_dot_normalized ?? {};
     if (eligible.length !== score.scored_tokens) throw new Error(datasetName + ': audit rows differ from strict primary denominator');
-    if (audited.filter(row => row.strict_exact).length !== score.exact_matches) throw new Error(datasetName + ': row-level Exact differs from benchmark summary');
     if (audited.some(row => row.score_flag_mismatch)) throw new Error(datasetName + ': primary_exact differs from NFC string equality');
+    if (audited.filter(row => row.strict_exact).length !== score.exact_matches) throw new Error(datasetName + ': row-level Exact differs from benchmark summary');
     output[datasetName] = {
       scored_primary_rows: eligible.length, strict_incorrect_occurrences: incorrect.length,
       unique_incorrect_token_types: new Set(incorrect.map(row => row.token)).size,
