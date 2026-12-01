@@ -701,7 +701,7 @@ function main() {
       };
     }
     const report = {
-      schema_version: 4,
+      schema_version: 5,
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
       narrow_exact_scoring_contract: 'single-primary-output-v1',
       narrow_cer_scoring_contract: 'single-primary-output-v1',
