@@ -872,10 +872,10 @@ export function narrowTokenErrorAuditMarkdown(report) {
       '- Source-to-surface Hangul changed: ' + data.source_surface_hangul_changed_occurrences + ' occurrences',
       '- Strict CER: ' + data.strict_cer, '- Dot-normalized CER: ' + data.dot_normalized_cer,'',
       '### Segment edit families','','| Operation | Primary → reference | Occurrences | Affected rows | Unique token types |','|---|---|---:|---:|---:|');
-    for (const family of data.edit_families) lines.push('| ' + family.operation + ' | ' + family.predicted_segment + ' → ' + family.reference_segment + ' | ' + family.occurrences + ' | ' + family.unique_token_types + ' |');
+    for (const family of data.edit_families) lines.push('| ' + family.operation + ' | ' + family.predicted_segment + ' → ' + family.reference_segment + ' | ' + family.occurrences + ' | ' + family.affected_rows + ' | ' + family.unique_token_types + ' |');
     lines.push('','### Context-stratified leading families','','| Primary → reference | Surface syllable context | Occurrences | Affected rows | Unique token types |','|---|---|---:|---:|---:|');
     for (const family of data.edit_families.slice(0,12)) for (const context of family.surface_syllable_contexts.slice(0,6)) {
-      lines.push('| ' + family.predicted_segment + ' → ' + family.reference_segment + ' | ' + context.context + ' | ' + context.occurrences + ' | ' + context.unique_token_types + ' |');
+      lines.push('| ' + family.predicted_segment + ' → ' + family.reference_segment + ' | ' + context.context + ' | ' + context.occurrences + ' | ' + context.affected_rows + ' | ' + context.unique_token_types + ' |');
     }
     lines.push('','### Repeated incorrect token types','','| Hangul token | Occurrences |','|---|---:|');
     for (const item of data.repeated_incorrect_token_types.slice(0,50)) lines.push('| ' + item.token + ' | ' + item.occurrences + ' |');
