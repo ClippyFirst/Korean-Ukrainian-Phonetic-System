@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_cha̠nging_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa̠"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v34"
-    assert narrow["ipa_profile_version"] == 34
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v33"
+    assert narrow["ipa_profile_version"] == 33
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -76,29 +76,21 @@ def test_tense_sibilant_is_not_aspirated_and_palatalization_is_not_assumed():
     assert _ipa("쌰", "narrow")["ipa"] == "s͈ja̠"
 
 
-def test_fortis_sibilant_palatalizes_before_i_with_a_word_initial_fronted_variant():
+def test_fortis_sibilant_ha̠s_only_a_word_initial_i_optional_candidate():
     initial = _ipa("씨", "narrow")
-    assert initial["ipa"] == "ɕ͈i"
+    assert initial["ipa"] == "s͈i"
     candidate = next(item for item in initial["variants"]
-                     if item["evidence_status"] == "speaker-conditioned-fronted-fortis-sibilant-variant-only")
-    assert candidate["ipa"] == "s͈i"
+                     if item["evidence_status"] == "preliminary-conflicting-fortis-sibilant-palatalization-candidate-only")
+    assert candidate["ipa"] == "ɕ͈i"
     assert candidate["selected"] is False
     assert "word-initial" in candidate["environment"]
-    assert any("10.13064/KSSS.2021.13.1.037" in ref for ref in candidate["evidence_refs"])
-
     medial = _ipa("아씨", "narrow")
-    assert medial["ipa"] == "a̠.ɕ͈i"
-    assert not any(item.get("evidence_status") == "speaker-conditioned-fronted-fortis-sibilant-variant-only"
+    assert medial["ipa"] == "a̠.s͈i"
+    assert not any(item.get("evidence_status") == "preliminary-conflicting-fortis-sibilant-palatalization-candidate-only"
                    for item in medial["variants"])
-
-    compound = _ipa("랍시고", "narrow")
-    assert "ɕ͈i" in compound["ipa"]
-    assert "s͈i" not in compound["ipa"]
-
-    # The rule is limited to /i/, not every high or glide-bearing nucleus.
-    assert _ipa("쌰", "narrow")["ipa"] == "s͈ja̠"
     excluded = _ipa("씌우기", "narrow")
-    assert "ɕ͈" not in excluded["ipa"]
+    assert not any(item.get("evidence_status") == "preliminary-conflicting-fortis-sibilant-palatalization-candidate-only"
+                   for item in excluded["variants"])
 
 
 def test_narrow_profile_is_explicitly_partial_and_does_not_cha̠nge_target_default():
@@ -414,8 +406,8 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["evidence_status"] == "source-scoped-geminate-retroflex-lateral-candidate-only"
     assert "same-word coda ㄹ + onset ㄹ geminate" in geminate_variant["environment"]
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 34
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
 
 
 def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
@@ -497,8 +489,8 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     assert liquid["ipa"] == "ma̠l.ha̠"
     assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
                    for item in liquid["variants"])
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 34
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
 
 
 def test_noninitial_nui_ha̠s_a_source_supported_palatalized_candidate_only():
@@ -527,8 +519,8 @@ def test_narrow_oe_ha̠s_diphthong_and_medial_h_interaction_candidates():
     assert combined["evidence_status"] == "source-scoped-h-oe-interaction-hypothesis-only"
     assert "CBO9781139342858.006" in " ".join(combined["evidence_refs"])
     assert combined["syllable_indices"] == [1]
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 34
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
 
 
 def test_lexical_vowel_length_errors_do_not_create_a_grapheme_wide_automatic_rule():
