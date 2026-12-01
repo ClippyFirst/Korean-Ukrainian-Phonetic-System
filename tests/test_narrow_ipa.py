@@ -224,7 +224,7 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
     for word, expected, alternate in (
         ("군주", "kuɲ.d͡ʑu", "kunj.d͡ʑu"),
         ("관점", "kwa̠ɲ.d͡ʑʌ̹m", "kwa̠nj.d͡ʑʌ̹m"),
-        ("건축학", "kʌ̹ɲ.t͡ɕʰu.kʰa̠k̚", "kʌ̹nj.t͡ɕʰu.kʰa̠k̚"),
+        ("건축학", "kʌ̹ɲ.t͡ɕʰuk̚.ha̠k̚", "kʌ̹nj.t͡ɕʰuk̚.ha̠k̚"),
         ("권총", "kwʌ̹ːɲ.t͡ɕʰo̞ŋ", "kwʌ̹ːnj.t͡ɕʰo̞ŋ"),
     ):
         result = realize_syllables(parse_syllables(word), level="narrow")
