@@ -1434,3 +1434,13 @@ Source and benchmark details: `research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-A
 ### v31 current-head verification correction
 
 The earlier v31 CI-failure status is superseded. Current PR head 633c3ec36ade9805a59aa5867b43227d2d5b0696 passed System Verify [46678055628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678055628) (Python regression/data integrity, Browser regression/build, clean wheel installation); NIKL metadata-only inventory was skipped by policy. Strict primary Narrow Exact/CER [46678054930](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678054930) passed with inspected report artifact 15503762225: UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%. Scoring is primary-only, strict NFC. These scores measure corpus string agreement, not independent acoustic accuracy. Consonant/glide family work remains PARTIAL; no blanket lateral or other context-variable allophone was promoted.
+
+
+
+## Final verification on the expanded-analysis head — 2026-12-01
+
+The final research addendum is committed at head b27bd024d421987e21a48275fbc2abe357661d1d. On this exact head:
+- System Verify [46680897990](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680897990) PASSED: Python regression/data integrity, Browser regression/build, clean wheel installation; NIKL metadata-only inventory skipped by policy.
+- Strict primary Narrow Exact/CER [46680920828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680920828) PASSED; inspected artifact 15504518917.
+- Results are unchanged: UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%.
+- Multi-engine diagnostic [46680920760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680920760) remained pending at final check; it is supplementary, not a release gate.
