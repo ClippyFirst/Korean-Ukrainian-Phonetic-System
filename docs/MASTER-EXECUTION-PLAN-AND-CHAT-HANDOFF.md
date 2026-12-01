@@ -13,6 +13,46 @@ This is a project-level acceptance constraint and must be carried into every fut
 Consequently, the historical v29 values 98.0015% (UGTPHON) and 93.4870% (SIGMORPHON) are **set-valued oracle-agreement diagnostics, not the required primary Exact score**. Do not present them as Narrow accuracy or as evidence that the selected engine output matches the reference exactly. Preserve historical reports for reproducibility, but the strict primary benchmark must be implemented and independently verified before any accuracy claim or release gate relies on it.
 
 
+## Current continuation — strict primary-output Narrow benchmark implemented (2026-12-01)
+
+**Branch:** `fix/narrow-primary-output-benchmark-2026-12-01`  
+**Benchmark code head:** `ce1c476a04d3d7479bb6bb7dac3f691d473b3a0a`  
+**Latest documentation head at this handoff:** pending final docs commit  
+**Primary benchmark:** [run 46599675668](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599675668), artifact `15462873551`, report schema 4.  
+**System Verify:** [run 46599611031](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599611031) passed Python regression/data integrity, Browser regression/build, and clean wheel installation; NIKL live inventory was skipped under metadata-only policy.
+
+### Strict primary-output results
+
+| Dataset | Eligible | Scored | Primary Exact | Coverage-adjusted Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 2,703 | 2,702 | **165/2,702 (6.1066%)** | 6.1043% | **22.0786%** | 2,648/2,702 (98.0015%) | 0.3037% | 10.1768% |
+| SIGMORPHON 2021 | 999 | 998 | **54/998 (5.4108%)** | 5.4054% | **24.1271%** | 933/998 (93.4870%) | 0.7608% | 12.0683% |
+
+Candidate precision is micro precision over unique emitted forms: UGTPHON 2,648/26,020; SIGMORPHON 933/7,731. Candidate oracle recall/Exact, oracle CER, provenance, and cardinality are diagnostics only. They do not influence primary Exact or CER.
+
+### Implementation and acceptance evidence
+
+- `evaluateRows()` now supports explicit `referencePolicy: 'single'` and `includeVariants: false`. The Narrow paired benchmark selects both. It fails closed on comma-separated references and computes Exact/CER only from the primary IPA and one reference.
+- The full engine-declared IPA output set is still preserved in every scored record for inspection. `summarizeNarrowVariants()` now emits separately named candidate-oracle Exact/CER, micro precision, form counts, provenance, and cardinality.
+- The CI gate verifies `single-primary-output-v1`, `score_variant_source === 'primary'`, `matched_ipa === predicted`, `primary_exact === exact`, and presence of the candidate precision/oracle CER diagnostics.
+- Regression tests were observed failing before implementation (variant rescue, ambiguous comma references, missing candidate precision/oracle CER), then passed after implementation.
+- UGTPHON eligibility check: 103 comma-aligned multi-orthographic entries are excluded by the existing Hangul-token filter; eligible Hangul tokens have one IPA annotation. The pinned SIGMORPHON converter emits one IPA sequence per unique Hangul word. Neither dataset supplies independently adjudicated speaker-matched Narrow gold.
+- The 98.0015% / 93.4870% figures remain candidate-oracle agreement only. The strict primary result is 6.1066% / 5.4108%, with substantially higher CER. This is the benchmark result that must be used in future status and release decisions.
+
+### Current task ledger
+
+| Work item | Status | Evidence / remaining acceptance |
+|---|---|---|
+| Strict single-reference primary-only scorer | **DONE_VERIFIED** | Run 46599675668; artifact 15462873551; contract tests and workflow validation PASS |
+| Reject ambiguous comma-separated Narrow references | **DONE_VERIFIED** | Regression test observed RED before implementation, then PASS |
+| Candidate oracle Exact/CER, precision, provenance and cardinality kept separate | **DONE_VERIFIED** | Schema 4 artifact; candidate diagnostics do not feed primary score |
+| Full Python, Browser, build and clean-wheel checks | **DONE_VERIFIED** | System Verify 46599611031 PASS; NIKL metadata-only inventory SKIPPED |
+| Independent speaker-/dialect-/style-matched Narrow gold | **BLOCKED / evidence-limited** | Requires licensed matched audio and/or independent expert adjudication; no acoustic accuracy claim |
+| Remaining 133 WikiPron length rows and 22 exact lexical optionality cases | **TODO / evidence-limited** | Page/revision-level independent evidence required; do not promote by inference |
+
+**Disposition:** strict benchmark implementation is verified, but the measured primary agreement is low and independent acoustic gold is unavailable. The repository remains a research prototype, not release-ready or independently research-certified. No merge, release, or deployment was performed.
+
+
 ## Current continuation — 2026-11-30 — Narrow v29 exact-head verified
 
 **Starting working head:** `79e3f7992e495db6d37edadec3149df0bb55c082`  
