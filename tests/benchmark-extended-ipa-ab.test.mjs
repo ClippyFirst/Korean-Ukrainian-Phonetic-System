@@ -214,7 +214,7 @@ test('Narrow Exact scores a coherent all-occurrences evidence-group profile',()=
   const report=scoreLayer([{id:'coherent-rule-profile',lang:'ko',split:'test',tokens:[{canonical:token,phoneme:expected}]}],createBrowserKozakKimEngine(),'narrow','coherent profile fixture');
   assert.equal(report.exact_matches,0);
   assert.equal(report.records[0].score_variant_source,'primary');
-  assert.ok(report.records[0].ipa_output_set.includes(expected));
+  assert.ok(report.records[0].ipa_output_set_normalized.includes(expected));
 });
 
 test('Strict and Soft benchmark reports expose Hangul-unit rule and output coverage',()=>{
