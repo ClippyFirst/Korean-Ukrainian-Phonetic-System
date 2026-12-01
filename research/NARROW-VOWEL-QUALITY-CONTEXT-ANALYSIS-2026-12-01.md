@@ -64,3 +64,18 @@ This is a deterministic offline counterfactual, not the final CI benchmark. The 
 - **Still evidence-limited:** select [ɛ̝] vs [ɛ] and [ø̞] vs [e̞] without corpus-specific mode. Acceptance requires a declared reference profile or speaker-/dialect-matched audio.
 - **Still evidence-limited:** choose optional [ɘː] as primary beyond dictionary-attested lexical length. Acceptance requires mandatory, not parenthesized/optional, source length or matched audio.
 - Do not globally replace IPA characters; the rule is explicitly Hangul-nucleus-conditioned and preserves /jo/ [o].
+
+
+## Primary-literature interpretation and limits
+
+The corpus-conditioned rules above are useful deterministic **reference-profile** rules, but the diacritics must not be misrepresented as universal Seoul acoustic targets.
+
+- **/o/ is sociophonetic and changing.** Kang & Kong (2016), using spontaneous speech from 30 Seoul speakers across teens, 20s and 40s, report /o/-raising, stronger among younger speakers and women. That direction is not the same as the reference IPA's [o̞] notation. Therefore v31's [o̞] for Hangul ㅗ is a corpus/reference serialization target, not a claim that contemporary Seoul speakers universally lower /o/. DOI: https://doi.org/10.13064/KSSS.2016.8.4.039.
+- **/e/–/ɛ/ depends on generation.** Umeda (2022) reports a nine-vowel system and initial-syllable quantity opposition among older Seoul speakers, versus a simpler seven-vowel system without initial quantity opposition among younger speakers; the /e/–/ɛ/ distinction is unstable for most of the younger groups. This is consistent with, but does not prove the cause of, the UGTPHON [ɛ̝] versus SIGMORPHON [ɛ] difference. DOI: https://doi.org/10.11435/gengo.Supplement.2.0_25.
+- **Long /ə/ is not a generic short-/ʌ/ allophone.** Umeda documents generation- and lexical-style-conditioned changes in older Seoul long /əː/, including shifts through [ɨː]/[ɔː] and shortening in younger speakers. Kim & Park (2019) report that vowel-length distinction among Seoul/Gyeonggi speakers is at a late stage of loss; perception corresponded to measured realization only weakly in their sample. Thus [ɘː] should only be considered when the engine's own lexical source attests length and the chosen profile explicitly targets the conservative/older reference convention. An optional WikiPron/Wiktionary parenthesized [ɘ(ː)] form is not sufficient to select it. DOI: https://doi.org/10.18842/klaces.2019.15.3.004.
+- **[a̠] and [ʌ̹] remain reference conventions.** The paired corpora are highly consistent in their nucleus-conditioned marking, but this audit did not find independent matched-acoustic evidence that every speaker realizes all ㅏ-series tokens as [a̠] or all short ㅓ-series tokens as [ʌ̹]. Keep these mappings explicitly scoped to the v31 Narrow reference profile; do not present them as universal allophonic laws.
+- **ㅛ /jo/ is a structural exception, not a global character replacement.** The glide-bearing Hangul nucleus maps to [jo], while monophthongal ㅗ maps to the corpus [o̞] convention. The engine therefore keys on the source Hangul nucleus, not on the output IPA character o.
+
+### Practical engine contract
+
+The v31 rules remain primary because the engine's Narrow target currently includes this explicit reference-transcription profile and the two paired datasets share the mappings. The profile metadata and UI should describe them as *nucleus-conditioned reference targets*. If a future user selects a named speaker/dialect/age profile, that profile may override these defaults. Until then, do not infer age, gender, speaker identity, or a particular acoustic formant value from spelling alone.
