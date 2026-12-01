@@ -16,7 +16,7 @@
 
 ### Verified primary benchmark
 
-Narrow benchmark workflow [46759068025](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46759068025) PASS on code head e98f99b5b4dd1a26729b4dd13cc21244d945d5f6; artifact 15545603149 includes the schema-v6 report, full row-level JSON/Markdown audit and optional-length audit.
+Narrow benchmark workflow [46759858998](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46759858998) PASS on code head e98f99b5b4dd1a26729b4dd13cc21244d945d5f6; artifact 15547701483 includes the schema-v6 report, full row-level JSON/Markdown audit and optional-length audit.
 
 | Dataset | Scored | Strict primary Exact | Strict CER | Dot-normalized Exact | Dot-normalized CER |
 |---|---:|---:|---:|---:|---:|
@@ -56,12 +56,12 @@ Dot-normalized removes only literal syllable dots after NFC; it is a separate se
 | Edit occurrence vs affected-row vs unique-token counts | DONE_VERIFIED | JSON/Markdown artifacts expose separate measures; regression test checks the exact rendered row |
 | Unit tests for context mapping and score integrity | DONE_VERIFIED | Narrow scoring contract tests passed on e98f99b5 |
 | NIKL long/short lexical-length controls | DONE_VERIFIED | Python regression suite passed on e98f99b5; 14 exact long entries and optional short controls are tested |
-| Full JSON/Markdown artifact generation and validation | DONE_VERIFIED | Artifact 15545603149, produced by run 46759068025 |
-| Python regression/data integrity | DONE_VERIFIED | System Verify run 46759067895 PASS |
-| Browser regression/build | DONE_VERIFIED | System Verify run 46759067895 PASS; 1,695/1,695 tests, 0 failures; source-rights gate, production build and generated-page checks passed |
-| Clean wheel installation | DONE_VERIFIED | System Verify run 46759067895 PASS; installed wheel reports expected IPA target data and v33 profile |
-| Exhaustive test-case register extraction | DONE_VERIFIED | Run 46759068143 PASS; artifact 15547810600; loss-preserving inventory marks 10,111 classification rows; 3,256 unsupported assertion forms; 1,001 unclassified; all rows require manual review |
-| Multi-engine Korean IPA diagnostic | BLOCKED / no job allocation | Run 46759067970 is pending without allocated jobs; no diagnostic result is claimed |
+| Full JSON/Markdown artifact generation and validation | DONE_VERIFIED | Artifact 15547701483, produced by run 46759858998 |
+| Python regression/data integrity | DONE_VERIFIED | System Verify run 46759859019 PASS |
+| Browser regression/build | DONE_VERIFIED | System Verify run 46759859019 PASS; 1,695/1,695 tests, 0 failures; source-rights gate, production build and generated-page checks passed |
+| Clean wheel installation | DONE_VERIFIED | System Verify run 46759859019 PASS; installed wheel reports expected IPA target data and v33 profile |
+| Exhaustive test-case register extraction | DONE_VERIFIED | Run 46759859141 PASS; artifact 15546821913; loss-preserving inventory marks 10,111 classification rows; 3,256 unsupported assertion forms; 1,001 unclassified; all rows require manual review |
+| Multi-engine Korean IPA diagnostic | BLOCKED / no job allocation | Run 46759859062 is pending without allocated jobs; no diagnostic result is claimed |
 | High-impact phonetic rule promotion | DEFERRED / evidence-limited | Current cross-corpus patterns and literature do not support safe categorical primary rules |
 | Independent speaker-/dialect-/style-matched acoustic gold | BLOCKED | Requires licensed matched recordings and/or independent expert adjudication |
 | Morphological boundaries for each benchmark token | BLOCKED / missing input | Schema-v6 rows do not contain morpheme boundaries; analyzer consensus is not gold segmentation |
