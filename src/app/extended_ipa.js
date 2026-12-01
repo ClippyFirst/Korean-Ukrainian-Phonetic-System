@@ -271,6 +271,9 @@ function findSpan(source, value, cursor) {
   }
   return null;
 }
+function serializeNarrowAffricates(ipa) {
+  return String(ipa ?? '').replace(/tɕ/g, 't͡ɕ').replace(/dʑ/g, 'd͡ʑ');
+}
 function replaceInitial(ipa, oldValues, replacement) {
   for (const old of oldValues) if (ipa.startsWith(old)) return replacement + ipa.slice(old.length);
   return ipa;
@@ -1811,8 +1814,15 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       source_span: sourceSpan, selected: variant.selected === true
     };
   }).concat(narrowVariantsWithLexicalProvenance, lexicalNarrowVariantsWithLexicalProvenance, broadRuleNarrowVariants, referenceQualityVariants);
-  const narrowLayerVariants = declaredVariants.filter(variant => variant.layer === 'narrow');
-  const narrowOutputSet = [...new Set([narrowIpa, ...narrowLayerVariants.map(variant => variant.ipa)]
+  // Serialize narrow affricates with explicit tie bars only after all
+  // candidate composition has finished; rule matching continues to use the
+  // untied internal forms, while Broad and Phonemic remain unchanged.
+  const serializedNarrowIpa = serializeNarrowAffricates(narrowIpa);
+  const serializedDeclaredVariants = declaredVariants.map(variant => variant.layer === 'narrow'
+    ? { ...variant, ipa: serializeNarrowAffricates(variant.ipa) }
+    : variant);
+  const narrowLayerVariants = serializedDeclaredVariants.filter(variant => variant.layer === 'narrow');
+  const narrowOutputSet = [...new Set([serializedNarrowIpa, ...narrowLayerVariants.map(variant => variant.ipa)]
     .filter(value => typeof value === 'string' && value.length))];
   const result = {
     schema_version: '1.3',
@@ -1839,13 +1849,13 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         target_compatible: false
       },
       narrow: {
-        ipa: narrowIpa,
+        ipa: serializedNarrowIpa,
         output_kind: 'set-valued',
         output_set_scope: 'eojeol-local-evidence-group-composition-v2',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v29',
-        profile_version: 29,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v30',
+        profile_version: 30,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
@@ -1858,7 +1868,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       prosodic_position: null, recording_conditions: null
     },
     acoustic_annotations: [],
-    variants: declaredVariants,
+    variants: serializedDeclaredVariants,
     boundaries: [...new Map(boundaries.map(item => [item.offset + ':' + item.kind, item])).values()],
     trace,
     target_adapter: {
