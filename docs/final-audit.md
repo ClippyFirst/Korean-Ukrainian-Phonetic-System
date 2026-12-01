@@ -1337,3 +1337,11 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - Syllable dots remain intentionally present; gold has no explicit dots, and absent boundaries are unknown rather than absent. Typed explicit/unknown boundary representation remains **TODO**.
 - **BLOCKED:** independent speaker-/dialect-/style-matched Narrow gold/audio is still unavailable. The project remains a research prototype, not release-ready or independently acoustically certified.
 - Full counts and methodology: [Narrow IPA v30 serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md).
+
+
+## 2026-12-01 — literature review of remaining Narrow IPA errors
+
+- **DONE_VERIFIED:** 20-paper search and synthesis (13 included) stored in [the Korean Narrow IPA evidence review](../research/Research%20the%20phonetic%20causes%20of%20the%20remaining%20Korean%20Narrow%20IPA%20discrepancies%20in.md), with exact citations and quoted evidence preserved.
+- **Decision:** no residual allophone was promoted to primary. Vowel diacritics are not established as universal acoustic targets; Seoul vowel change and /ɛ/–/e/ overlap make them unsafe as orthography-only rules. Coda [ɭ] is variable and prosody-conditioned; lateral palatalization is gradient. Direct empirical support for the exact coda [ɲ], /h/, [kx]/[ç] and ㅟ [ɥ]/[wi] environments was insufficient in the reviewed sources. Sibilant fronting is empirically supported but socially/contextually variable.
+- **Disposition:** retain evidence-backed variable candidates as unselected; defer unsupported exact-environment hypotheses. Require matched audio or direct primary evidence before deterministic promotion. The v30 tie-bar serializer remains the only new primary change from this discrepancy review.
+- Full paper list, quotes and recommendation matrix: [evidence review](../research/Research%20the%20phonetic%20causes%20of%20the%20remaining%20Korean%20Narrow%20IPA%20discrepancies%20in.md).
