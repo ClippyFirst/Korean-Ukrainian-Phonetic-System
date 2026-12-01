@@ -946,3 +946,12 @@ test('dictionary-attested long /ʌː/ keeps lexical length and the optional [ɘ�
     && item.selected === false
     && item.evidence_status === 'reference-transcription-convention-candidate-only'));
 });
+
+
+test('Narrow nucleus-conditioned vowel quality is visible in the Browser trace', () => {
+  const result = extended('가');
+  const item = result.trace.find(trace => trace.layer === 'narrow' && trace.source === '가');
+  assert.ok(item.rule_ids.includes('narrow-reference-vowel-quality'));
+  assert.match(item.environment, /Hangul nucleus ㅏ → \[a̠\]/);
+  assert.ok(item.evidence_refs.includes('SRC-UGTPHON-EMNLP-2026'));
+});
