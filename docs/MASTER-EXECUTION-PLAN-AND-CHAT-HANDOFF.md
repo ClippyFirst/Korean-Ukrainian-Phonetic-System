@@ -4267,25 +4267,27 @@ No primary phonetic rule was changed in this continuation. This is deliberate ev
 | Task | Status | Evidence / acceptance |
 |---|---|---|
 | Reanalyse v33 artifact after removing only dots | DONE_VERIFIED | Direct per-row recomputation; counts recorded above |
-| Add primary-only dot-normalized Exact/CER diagnostic | PARTIAL | summarizeNarrowDotNormalized() added to scripts/benchmark_extended_ipa_ab.mjs; unit test added |
+| Add primary-only dot-normalized Exact/CER diagnostic | DONE_VERIFIED | Unit test PASS; Narrow schema-v6 run 46736185951 PASS; artifact 15533814636 reproduces the independent recomputation |
 | Preserve strict Exact/CER contract | DONE_VERIFIED by code inspection | NFC-only strict scorer unchanged; no candidate rescue |
-| Bump benchmark report schema and validate both metrics | PARTIAL | Schema v6 and workflow checks added; exact-head CI pending |
+| Bump benchmark report schema and validate both metrics | DONE_VERIFIED | Schema v6 validator PASS on Narrow run 46736185951; both denominators equal strict scored rows |
 | Python/Browser phonetic engine rules | DONE_VERIFIED as preserved v33 | No phonetic primary changes; existing regression suite remains required |
 | Promote residual [ɭ]/[ɦ]/[ɕ͈]/[kx]/[ɛ̝] alternatives | DEFERRED / evidence-limited | Requires matched speaker/dialect/prosody/audio or an explicit corpus-specific profile |
 | Independent acoustic validation | BLOCKED | No rights-cleared matched audio plus expert IPA adjudication |
 | Multi-engine diagnostic | BLOCKED if no job is allocated | A pending workflow without jobs is not a pass; inspect exact-head run |
 | Merge/release | DEFERRED | PR #525 stacks on #524; do not merge or publish without owner/reviewer acceptance |
 
-### Exact-head checks started
+### Exact-head verification results
 
-On code/benchmark SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13, GitHub Actions has started:
-- Narrow primary Exact/CER benchmark — run 46736185951 (job 142960574641 allocated); another pending run 46736200070 has no job and is not counted.
-- System Verify — run 46736200114 queued; jobs include Python regression/data integrity, Browser regression/build and clean wheel.
-- Multi-engine diagnostic — run 46736200170 pending; no job allocated at the last inspection.
-- Exhaustive test-case register extraction — run 46736164094 in progress.
+On code/benchmark SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13:
+- Narrow primary Exact/CER benchmark — run 46736185951 PASS (job 142960574641); schema v6 artifact 15533814636. Strict scores unchanged; dot-normalized Exact/CER exactly match the independent recomputation.
+- System Verify — run 46736200114 PASS: Python regression/data integrity PASS; Browser regression/build PASS, 1,689/1,689 tests; clean wheel installation PASS.
+- Exhaustive test-case register extraction — run 46736200054 PASS.
+- Multi-engine diagnostic — latest run 46736319338 is PENDING with zero jobs; run 46736200170 was cancelled with zero jobs. Neither is a pass.
 
-Do not claim these checks passed until their exact-head conclusions are retrieved. Earlier test-first red runs failed at the intentionally changed expectations before the engine rollback; they are not final-state failures. The benchmark implementation now preserves the existing v33 engine output and adds only the separate dot-normalized score.
+Earlier test-first red runs failed at intentionally changed expectations before the fortis-rule rollback; they are not final-state failures. The final benchmark implementation preserves the existing v33 engine output and adds only the separate dot-normalized score.
+
+Current branch head after documentation-only follow-ups: 57f033b789e9707b5b448add028e2f8f4e619e37. Runtime and benchmark code under test remains identical to verified code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13.
 
 ### Next genuine blocker
 
-Complete the exact-head CI runs above, inspect the generated schema-v6 report artifact, confirm that strict scores are unchanged and dot-normalized scores match the independent recomputation, then update this handoff with final run IDs and outcomes. Acoustic validation remains blocked on independent matched audio; no additional orthography-only primary rules should be added without that evidence.
+The only unfinished CI item in this batch is the multi-engine diagnostic: GitHub created the workflow run but has not allocated any job, and no job-level rerun/dispatch capability is available in this connection. Retry when GitHub allocates a job or through an authorized Actions UI/dispatch. Acoustic validation remains blocked on independent matched audio and expert adjudication; no additional orthography-only primary rules should be added without that evidence.
