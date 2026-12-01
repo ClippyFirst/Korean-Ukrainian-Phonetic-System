@@ -961,10 +961,12 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
     });
     const derived = narrowSyllable(item, previousHangul, !boundarySincePrevious);
     const currentParsed = decompose(item.surface || item.source);
+    const previousParsed = !boundarySincePrevious && previousHangul
+      ? decompose(previousHangul.surface || previousHangul.source) : null;
     const previousSourceParsed = !boundarySincePrevious && previousHangul
       ? decompose(previousHangul.source) : null;
     const currentSourceParsed = decompose(item.source);
-    if (derived.ipa && previousSourceParsed?.coda === 'ㄹ'
+    if (derived.ipa && previousParsed?.coda === 'ㄹ'
         && currentParsed?.onset === 'ㄹ'
         && ['ㅣ','ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(currentParsed.vowel)
         && derived.ipa.startsWith('l')) {
@@ -981,8 +983,6 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
         { status: 'source-supported-geminate-lateral-palatalization-profile' }];
     }
     if (derived.ipa) {
-      const previousParsed = !boundarySincePrevious && previousHangul
-        ? decompose(previousHangul.surface || previousHangul.source) : null;
       const previousCodaNPosition = previousParsed?.coda === 'ㄴ' && previousWasHangul
         && narrowIpa.endsWith('n') ? [...narrowIpa].length - 1 : null;
       if (previousWasHangul) narrowIpa += '.';
