@@ -59,10 +59,7 @@ export function normalizeIpa(value) {
     .normalize('NFC');
 }
 
-/** Narrow scoring normalization preserves every IPA diacritic.
- * Preserve all phonetic diacritics; normalize tie-bars and boundary separators for segment scoring.
- * The raw engine output set retains syllable-boundary notation for inspection.
- */
+/** Strict Narrow normalization: NFC only; no phonetic or boundary distinctions are erased. */
 export function normalizeIpaNarrow(value) {
   // Strict Narrow Exact/CER: NFC is the only canonicalization. Preserve all
   // internal IPA distinctions, including syllable boundaries, tie bars,
