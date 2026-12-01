@@ -344,7 +344,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     }
 
     post_alveolar = realize_syllables(parse_syllables("달자"), level="narrow")
-    post_alveolar_variant = next(item for item in post_alveolar["variants"] if item["ipa"].startswith("taɭ."))
+    post_alveolar_variant = next(item for item in post_alveolar["variants"] if item["ipa"].startswith("ta̠ɭ."))
     assert post_alveolar_variant["source_conditioning"]["following_consonant_place"] == "post_alveolar"
     assert post_alveolar_variant["source_conditioning"]["study_effects"]["following_place"] == "not_significant_vs_alveolar_reference"
 
