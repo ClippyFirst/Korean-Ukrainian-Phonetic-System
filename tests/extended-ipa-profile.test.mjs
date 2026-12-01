@@ -283,7 +283,7 @@ test('browser exposes an unselected preconsonantal coda retroflex variant', () =
 
   const preH = extended('말하');
   assert.equal(preH.layers.narrow.ipa, 'ma̠l.ha̠');
-  const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
+  const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'ma̠ɭ.ha̠');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
   assert.match(preHVariant.environment, /before same-word onset ㅎ/);
@@ -293,7 +293,7 @@ test('browser exposes an unselected preconsonantal coda retroflex variant', () =
 test('browser exposes an unselected coarticulatory palatalization candidate for geminate /l/ before /i/', () => {
   const result = extended('빨리');
   assert.equal(result.layers.narrow.ipa, 'p͈a̠l.li');
-  const variant = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'p͈al.lʲi');
+  const variant = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'p͈a̠l.lʲi');
   assert.ok(variant);
   assert.equal(variant.selected, false);
   assert.equal(variant.evidence_status, 'gradient-coarticulation-candidate-variant-only');
@@ -375,7 +375,7 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
   ));
   assert.equal(palatalH.layers.narrow.ipa, 'ma̠l.çi');
   assert.ok(palatalH.variants.some(item =>
-    item.layer === 'narrow' && item.ipa === 'maɾ.i' && !item.selected
+    item.layer === 'narrow' && item.ipa === 'ma̠ɾ.i' && !item.selected
   ));
 
   const separated = extended('말 하');
@@ -400,7 +400,7 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   assert.equal(preH.layers.narrow.ipa, 'ma̠l.ha̠');
   assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v31');
   assert.equal(preH.layers.narrow.profile_version, 31);
-  const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ.ha');
+  const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'ma̠ɭ.ha̠');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
   assert.deepEqual(preHVariant.source_conditioning, {
@@ -537,7 +537,7 @@ test('word-medial h before rounded vowels/glides exposes optional beta and liqui
 
 test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', () => {
   const cases = [
-    ['신혼', 'ɕʰin.hon', 'ɕʰin.ɦon', 'ɕʰin.on', 'alveolar_nasal', 'vowel'],
+    ['신혼', 'ɕʰin.ho̞n', 'ɕʰin.ɦo̞n', 'ɕʰin.o̞n', 'alveolar_nasal', 'vowel'],
     ['감히', 'ka̠m.çi', 'kam.ʝi', 'kam.i', 'bilabial_nasal', 'vowel'],
     ['연휴', 'jʌn.çju', 'jʌn.ʝju', 'jʌn.ju', 'alveolar_nasal', 'glide'],
     ['영화', 'jʌŋ.hwa', 'jʌŋ.ɦwa', 'jʌŋ.wa', 'velar_nasal', 'glide']
@@ -701,15 +701,15 @@ test('geminate lateral palatal candidates include ㅟ and ㅡ nuclei', () => {
   const result = extended('갈릉');
   assert.equal(result.layers.narrow.ipa, 'ka̠l.lɯŋ');
   const candidates = new Set(result.variants.filter(item => item.layer === 'narrow').map(item => item.ipa));
-  assert.ok(candidates.has('kal.ʎɯŋ'));
-  assert.ok(candidates.has('kal.lʲɯŋ'));
-  assert.ok(candidates.has('kaɭ.ʎɯŋ'));
+  assert.ok(candidates.has('ka̠l.ʎɯŋ'));
+  assert.ok(candidates.has('ka̠l.lʲɯŋ'));
+  assert.ok(candidates.has('ka̠ɭ.ʎɯŋ'));
 });
 
 test('medial ㅆ before ㅣ exposes Chung palatalization without selecting it', () => {
   const result = extended('아씨');
   assert.equal(result.layers.narrow.ipa, 'a̠.s͈i');
-  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'a.ɕ͈i');
+  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'a̠.ɕ͈i');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
   assert.equal(candidate.evidence_status, 'source-supported-coronal-palatalization-candidate-only');
@@ -914,7 +914,7 @@ test('same-word nasal geminate before /j/ exposes benchmark-correlated depalatal
  const result=extended('한녀');
  const candidate=result.layers.narrow.variants.find(item=>
    item.evidence_status==='benchmark-correlated-nasal-depalatalization-hypothesis-only'
-   && item.ipa.replaceAll('.','').includes('hannj')
+   && item.ipa.replaceAll('.','').includes('ha̠nnj')
  );
  assert.ok(candidate);
  assert.equal(candidate.selected,false);
