@@ -337,7 +337,7 @@ test('same-word coda /n/ selects [ɲ] before alveolopalatal affricates and retai
     assert.ok(candidate.evidence_refs.some(ref => ref.includes('1324541')));
   }
   assert.equal(extended('관 다').layers.narrow.ipa, 'kwa̠n ta̠');
-  assert.equal(extended('관 점').layers.narrow.ipa, 'kwa̠n d͡ʑʌ̹m');
+  assert.equal(extended('관 점').layers.narrow.ipa, 'kwa̠n t͡ɕʌ̹m');
   assert.equal(extended('관사').layers.narrow.ipa, 'kwa̠n.sʰa̠');
 
   const traced = extended('군주');
