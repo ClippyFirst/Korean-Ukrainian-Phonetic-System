@@ -129,6 +129,10 @@ const EVIDENCE = {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002'],
     status: 'source-cited-palatal-lateral-variant-only'
   },
+  'narrow-geminate-lateral-palatalization-alternative': {
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002'],
+    status: 'gradient-coarticulation-candidate-variant-only'
+  },
   'narrow-geminate-lateral-interaction-hypothesis': {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63'],
     status: 'source-scoped-interaction-hypothesis-only'
@@ -956,6 +960,26 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       status: item.status || 'ungraded'
     });
     const derived = narrowSyllable(item, previousHangul, !boundarySincePrevious);
+    const currentParsed = decompose(item.surface || item.source);
+    const previousSourceParsed = !boundarySincePrevious && previousHangul
+      ? decompose(previousHangul.source) : null;
+    const currentSourceParsed = decompose(item.source);
+    if (derived.ipa && previousSourceParsed?.coda === 'ㄹ'
+        && currentParsed?.onset === 'ㄹ'
+        && ['ㅣ','ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(currentParsed.vowel)
+        && derived.ipa.startsWith('l')) {
+      // Kang (2017), summarized by Crosby & Dalola (2021), describes [ʎ]
+      // before /i,j/; their acoustic study independently supports F2-based
+      // palatalization. Select [ʎ] for this same-word geminate onset in v33.
+      derived.ipa = 'ʎ' + derived.ipa.slice(1);
+      derived.rules = [...new Set([...(Array.isArray(derived.rules) ? derived.rules : []),
+        'narrow-geminate-lateral-palatalization-before-high-front-vocoid'])];
+      derived.environment = 'second member of same-word ㄹㄹ geminate before /i,j/; profile selects [ʎ], with [lʲ] retained as a gradient alternative';
+      derived.refs = [...new Set([...(Array.isArray(derived.refs) ? derived.refs : []),
+        'https://doi.org/10.3765/plsa.v6i1.5002'])];
+      derived.evidence = [...(Array.isArray(derived.evidence) ? derived.evidence : []),
+        { status: 'source-supported-geminate-lateral-palatalization-profile' }];
+    }
     if (derived.ipa) {
       const previousParsed = !boundarySincePrevious && previousHangul
         ? decompose(previousHangul.surface || previousHangul.source) : null;
@@ -964,10 +988,6 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       if (previousWasHangul) narrowIpa += '.';
       const ipaStart = [...narrowIpa].length;
       narrowIpa += derived.ipa;
-      const currentParsed = decompose(item.surface || item.source);
-      const previousSourceParsed = !boundarySincePrevious && previousHangul
-        ? decompose(previousHangul.source) : null;
-      const currentSourceParsed = decompose(item.source);
       if (previousCodaNPosition !== null && ['ㅈ','ㅉ','ㅊ'].includes(currentParsed?.onset)) {
         // Lee (1996), summarized by Kim (2011, §2.3), describes /n/ as
         // [nj]/[ɲ] before alveolopalatal affricates. Select compact [ɲ] in
@@ -1350,22 +1370,20 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         }
       }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === 'ㄹ'
-          && ['ㅣ','ㅟ','ㅡ', ...GLIDE_NUCLEI].includes(currentParsed.vowel) && derived.ipa.startsWith('l')) {
-        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'l', to: 'lʲ',
-          evidence: 'narrow-lateral-palatalization-candidate',
-          environment: 'geminate lateral before high-front vocoid /i,j/' });
-        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'l', to: 'ʎ',
-          evidence: 'narrow-palatal-lateral-candidate',
-          environment: 'geminate lateral before /i,j/; cited [ʎ] description, not categorical acoustic adjudication' });
+          && ['ㅣ','ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(currentParsed.vowel)
+          && derived.ipa.startsWith('ʎ')) {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ʎ', to: 'lʲ',
+          evidence: 'narrow-geminate-lateral-palatalization-alternative',
+          environment: 'second member of same-word ㄹㄹ geminate before /i,j/; conservative [lʲ] alternative to profile [ʎ]' });
         const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
         const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
         if (ipaStart >= 2 && narrowIpa[ipaStart - 2] === 'l' && narrowIpa[ipaStart - 1] === '.') {
-          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.l', to: 'ɭ.ʎ',
+          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.ʎ', to: 'ɭ.ʎ',
             evidence: 'narrow-geminate-lateral-interaction-hypothesis',
-            environment: 'same-word coda ㄹ + onset ㄹ before /i,j/; composed [ɭ]+[ʎ] candidate' });
-          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.l', to: 'ʎ.ʎ',
+            environment: 'same-word coda ㄹ + palatalized onset ㄹ before /i,j/; optional coda [ɭ] + primary [ʎ]' });
+          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.ʎ', to: 'ʎ.ʎ',
             evidence: 'narrow-geminate-palatalization-interaction-hypothesis',
-            environment: 'same-word coda ㄴ/ㄹ + onset ㄹ after R006 liquid assimilation, before /i,j/; composed [ʎ.ʎ] candidate' });
+            environment: 'same-word coda ㄹ + onset ㄹ before /i,j/; optional [ʎ] on both geminate members' });
         }
       }
       if (currentSourceParsed?.onset === 'ㄴ' && currentSourceParsed?.vowel === 'ㅢ'
@@ -1595,8 +1613,10 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
               ? 'Kim-Renaud (2022) synthesizes position-conditioned [wi]/[ɥi] and monophthongal [y] variation; the token speaker, dialect, age and style are unknown, so no variant is selected.'
               : site.evidence === 'narrow-sibilant-rounded-glide-interaction'
                 ? 'Kim-Renaud (2022) describes iterative /s/ palatalization with /wi/→[ɥi], while the Wiktionary appendix describes [ʃʰ,ʃ͈] before /y,ɥ/. Their combined [ɕ/ʃ + ɥi] sequences are explicit interaction candidates, not independently acoustically adjudicated; [ʃ͈] remains marginal.'
-                : site.evidence === 'narrow-palatal-lateral-candidate'
-                  ? 'Kang (2017), as summarized by Crosby & Dalola (2021), describes [ʎ] before /i,j/; the 2021 study independently supports gradient F2 palatalization, not categorical [ʎ]. Candidate only.'
+                : site.evidence === 'narrow-geminate-lateral-palatalization-alternative'
+                  ? 'Crosby & Dalola (2021) measured significantly higher F2 before high-front vocoids, supporting coarticulatory palatalization; [lʲ] is retained as a conservative unselected alternative to the profile target [ʎ].'
+                  : site.evidence === 'narrow-palatal-lateral-candidate'
+                    ? 'Kang (2017), as summarized by Crosby & Dalola (2021), describes [ʎ] before /i,j/; the 2021 study independently supports gradient F2 palatalization, not categorical [ʎ]. Candidate only.'
                   : site.evidence === 'narrow-geminate-lateral-interaction-hypothesis'
                     ? 'This composes separately described preconsonantal retroflex [ɭ] and pre-/i,j/ palatal lateral [ʎ] tendencies; the sources do not directly adjudicate this combined token, so it remains an unselected hypothesis.'
                     : site.evidence === 'narrow-geminate-palatalization-interaction-hypothesis'
@@ -1913,8 +1933,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         output_set_scope: 'eojeol-local-evidence-group-composition-v2',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v32',
-        profile_version: 32,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v33',
+        profile_version: 33,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
