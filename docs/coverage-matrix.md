@@ -1380,3 +1380,18 @@ No candidate above is selected by corpus frequency. The v30 affricate tie-bar se
 |---|---|---|
 | Exclude nonexistent terminal syllable boundaries | **DONE_VERIFIED** | Test-first regression covers single syllable, multisyllabic word, multiple words and mixed boundaries; System Verify [46644068487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068487) PASS |
 | Add explicit-vs-unknown boundary annotation status and IPA-offset mapping | **TODO** | Requires schema update and parity tests; current source offsets and syllable dots remain intact |
+
+
+## 2026-12-01 Narrow v31 vowel-quality rules
+
+| Work item | Status | Acceptance / evidence |
+|---|---|---|
+| Shared nucleus-conditioned ㅏ/ㅑ/ㅘ→[a̠] in Python and Browser Narrow | **IMPLEMENTED; CI pending** | v30 corpus agreement 2,070/2,070 UGTPHON; 820/820 SIGMORPHON |
+| Shared nucleus-conditioned ㅓ/ㅕ/ㅝ→[ʌ̹] in Python and Browser Narrow | **IMPLEMENTED; CI pending** | Short-vowel agreement; all [ɘ] cases are length-marked and remain optional unless lexically attested |
+| ㅗ→[o̞] but preserve ㅛ /jo/→[jo] | **IMPLEMENTED; CI pending** | ㅗ agreement 899/899 and 313/313; ㅛ [o] agreement 49/49 and 32/32 |
+| ㅔ/ㅖ/ㅞ→[e̞] in Python and Browser Narrow | **IMPLEMENTED; CI pending** | Agreement 438/438 and 102/102 |
+| Adjudicate ㅐ/ㅒ/ㅙ [ɛ̝] vs [ɛ] | **EVIDENCE-LIMITED** | Corpus-level convention differs; requires named reference profile or matched audio |
+| Adjudicate ㅚ [ø̞] vs [e̞] | **EVIDENCE-LIMITED** | Corpus-level/dialect difference; requires named reference profile or matched audio |
+| Official v31 primary Exact/CER | **TODO — CI pending** | Strict NFC, single primary output; no candidate oracle or permissive normalization |
+
+See [v31 vowel-quality context analysis](../research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md).
