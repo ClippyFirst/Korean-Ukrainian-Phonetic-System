@@ -27,7 +27,7 @@ test('lexically long /ʌː/ admits optional [ɘː] reference notation only insid
 });
 
 test('homonymous long-vowel readings remain unselected alternatives in Narrow output_set',()=>{
- for(const [word,expected] of [['깨다','k͈ɛː.da'],['전철','tɕʌːn.tɕʰʌl'],['전사','tɕʌːn.sʰa']]){
+ for(const [word,expected] of [['깨다','k͈ɛː.da'],['전철','t͡ɕʌːn.t͡ɕʰʌl'],['전사','t͡ɕʌːn.sʰa']]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
   assert.ok(ext.layers.narrow.output_set.includes(expected),word);
   const v=ext.layers.narrow.variants.find(x=>x.ipa===expected&&x.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
@@ -78,8 +78,8 @@ test('NIKL lexical long-vowel readings for 반역자 and 반영하다 compose in
  const traitor=engine.convert('반역자',{ipaProfile:'clippyfirst-korean-broad-v1'});
  assert.equal(traitor.surfaceHangul,'바녁짜');assert.ok(traitor.ipa.includes('ː'));
  const traitorNarrow=buildExtendedIpaResult('반역자',traitor).layers.narrow;
- assert.ok(traitorNarrow.output_set.includes('pa̠ː.ɲjʌ̹k̚.tɕ͈a̠'));
- const traitorCandidate=traitorNarrow.variants.find(v=>v.ipa==='pa̠ː.ɲjʌ̹k̚.tɕ͈a̠');
+ assert.ok(traitorNarrow.output_set.includes('pa̠ː.ɲjʌ̹k̚.t͡ɕ͈a̠'));
+ const traitorCandidate=traitorNarrow.variants.find(v=>v.ipa==='pa̠ː.ɲjʌ̹k̚.t͡ɕ͈a̠');
  assert.ok(traitorCandidate.evidence_refs.includes('https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=57163&nation=eng'));
  const reflect=engine.convert('반영하다',{ipaProfile:'clippyfirst-korean-broad-v1'});
  assert.equal(reflect.surfaceHangul,'바녕하다');assert.ok(reflect.ipa.includes('ː'));
@@ -168,8 +168,8 @@ test('NIKL Q&A lexical length enters Narrow Exact as an unselected sense-scoped 
  const broad=engine.convert('개장',{ipaProfile:'clippyfirst-korean-broad-v1'});
  assert.ok(!broad.ipa.includes('ː'));
  const narrow=buildExtendedIpaResult('개장',broad).layers.narrow;
- assert.ok(narrow.output_set.includes('kɛː.dʑaŋ'));
- const candidate=narrow.variants.find(v=>v.ipa==='kɛː.dʑaŋ'&&v.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
+ assert.ok(narrow.output_set.includes('kɛː.d͡ʑaŋ'));
+ const candidate=narrow.variants.find(v=>v.ipa==='kɛː.d͡ʑaŋ'&&v.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
  assert.ok(candidate);assert.equal(candidate.selected,false);
 });
 
@@ -205,7 +205,7 @@ test('unadjudicated WikiPron optional-length entries do not create generic [ɘː
 test('lexical [ɘː] composes with a reference vowel-quality mark inside Narrow Exact',()=>{
  const broad=engine.convert('전략',{ipaProfile:'clippyfirst-korean-broad-v1'});
  const result=buildExtendedIpaResult('전략',broad);
- assert.ok(result.layers.narrow.output_set.some(ipa=>ipa.replaceAll('.','')==='tɕɘːʎʎja̠k̚'));
+ assert.ok(result.layers.narrow.output_set.some(ipa=>ipa.replaceAll('.','')==='t͡ɕɘːʎʎja̠k̚'));
 });
 
 test('Narrow Exact composes source-scoped palatalization with reference vowel conventions in 전자레인지',()=>{
