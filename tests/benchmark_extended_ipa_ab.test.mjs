@@ -223,3 +223,20 @@ test('token audit keeps tie-bar-only serialization distinct from segment edits',
   assert.equal(data.other_serialization_only_occurrences, 1);
   assert.equal(data.segmentally_incorrect_occurrences, 0);
 });
+
+
+test('token audit reports affected rows separately from edit occurrences and token types', () => {
+  const report = summarizeNarrowTokenErrorAudit({ fixture: tokenAuditDataset([
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'물', surface_hangul:'물', predicted:'muɭ', gold:'muɭ', primary_exact:true },
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'달', surface_hangul:'달', predicted:'taɭ', gold:'taɭ', primary_exact:true },
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'물', surface_hangul:'물', predicted:'mul', gold:'muɭ', primary_exact:false },
+    { pronunciation_status:'resolved', score_variant_source:'primary', token:'물', surface_hangul:'물', predicted:'mul', gold:'muɭ', primary_exact:false }
+  ]) });
+  const family = report.datasets.fixture.edit_families.find(item =>
+    item.predicted_segment === 'l' && item.reference_segment === 'ɭ');
+  assert.equal(family.occurrences, 2);
+  assert.equal(family.affected_rows, 2);
+  assert.equal(family.unique_token_types, 1);
+  assert.equal(family.surface_syllable_contexts[0].affected_rows, 2);
+  assert.match(narrowTokenErrorAuditMarkdown(report), /Affected rows/);
+});
