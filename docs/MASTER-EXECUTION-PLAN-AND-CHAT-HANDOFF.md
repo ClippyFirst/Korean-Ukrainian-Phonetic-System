@@ -4094,3 +4094,52 @@ Status at this handoff: PARTIAL pending current-head System Verify and strict pr
 Implemented a second exact-context primary Narrow rule: the second member of a same-word ㄹㄹ geminate before /i,j/ (ㅣ, ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ) is [ʎ]. The first/coda member remains [l]; [lʲ] is retained as an unselected gradient alternative. This is separate from coda [ɭ], which remains speaker-/pause-conditioned and is not selected from spelling. The candidate environment was tightened: ㅟ and ㅡ are no longer included.
 
 Evidence: Crosby & Dalola (2021) directly measure F2-based palatalization before high-front vocoids (+254.49 Hz); the categorical [ʎ] description is Kang (2017) as summarized by that paper. Therefore [ʎ] is a declared v33 reference-profile choice, not a universal acoustic claim. Python/Browser implementations and provenance rule ID `narrow-geminate-lateral-palatalization-before-high-front-vocoid` are in place. Tests cover 올린, 달린, 꼴리다, 달려; negative controls 몰라 / 라면; [lʲ] alternative and trace provenance. Profile ID/version is v33. Current-head System Verify and strict benchmark remain pending; status PARTIAL until acceptance passes. See the [research addendum](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
+
+
+## v33 continuation checkpoint — regression repair and strict acceptance (2026-12-01)
+
+Current PR #524 head: `472ea9fba19b52acb26032ee52ba14993b80e7db` on `fix/narrow-affricate-tiebar-serialization-2026-12-01`. Base remains PR #523 branch `fix/narrow-primary-output-benchmark-2026-12-01`; `main` was not modified. This checkpoint supersedes the earlier statement that the v33 strict benchmark was pending.
+
+### Work completed on this continuation
+
+- Repaired malformed CSV quoting in `research/SOURCE-REGISTER.csv` (comma-containing evidence-scope field); source-register integrity was a root cause of the earlier Python/Browser failure cascade.
+- Aligned clean-wheel acceptance with Narrow profile v33, including direct smoke assertions for selected `[ʎ]` and `[ɲ]` primary outputs.
+- Corrected Python and Browser geminate retroflex candidate composition: the independent source-specific `[ɭ.ɭ]` candidate is now generated for same-word `ㄹㄹ` geminates whether the second member's selected profile output is `[l]` or `[ʎ]`. The separately composed `[ɭ.ʎ]`, `[ʎ.ʎ]`, and gradient `[lʲ]` alternatives remain distinct.
+- Updated v33 regression expectations: selected `[ʎ]` before the specified /i,j/ nuclei; negative controls for `ㅟ` and `ㅡ`; `[nj]` remains an unselected secondary-description alternative; NIKL-attested length in `권총` is preserved; the negative control `관 다` correctly retains intervocalic lenis voicing.
+- Corrected the Browser repeated-coda-nasal diagnostic tests to expect the actual secondary-source evidence status and made the environment assertion robust to the emitted full context string.
+- Strict benchmark test remains primary-only; no variant is allowed to rescue Exact/CER.
+
+### Acceptance evidence for this exact HEAD
+
+| Check | Run | State |
+|---|---:|---|
+| Strict primary Narrow Exact/CER | [46719403670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719403670) | **PASS** |
+| Paired native engine vs g2pk | [46719411270](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411270) | **PASS** |
+| Python regression/data integrity | [46719411265](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411265) | QUEUED |
+| Browser regression/build | [46719411265](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411265) | QUEUED |
+| Clean wheel installation | [46719411265](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411265) | QUEUED |
+| External UGTPHON diagnostic | [46719411219](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411219) | IN_PROGRESS |
+| Multi-engine diagnostic | [46719411101](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411101) | PENDING |
+| Research morphology adapter smoke | [46719411127](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411127) | QUEUED |
+
+A duplicate System Verify run `46719403593` is also queued for the same HEAD. These queued/pending checks are not passes. No local clone or local test execution is claimed in this continuation; GitHub Actions is the available verification environment.
+
+### Strict primary benchmark result (run 46719403670)
+
+| Dataset | Eligible | Scored | Exact | CER |
+|---|---:|---:|---:|---:|
+| UGTPHON | 2,703 | 2,702 | 183/2,702 (6.7728%) | 24.1844% |
+| SIGMORPHON | 999 | 998 | 0/998 (0%) | 22.8199% |
+
+Comparison to the previously verified v31 baseline: UGTPHON CER regressed by 0.2860 percentage points (23.8984% → 24.1844%); SIGMORPHON CER improved by 0.6221 points (23.4420% → 22.8199%). Exact counts did not change. The report's strict NFC-preserving contract retains syllable dots; in SIGMORPHON, 998 primary outputs carry syllable boundaries while zero gold strings do, and 591 cases are classified as differing only by syllable-dot serialization. This is reported as a diagnostic, not normalized away. The strict benchmark still does not establish independent acoustic correctness or Ukrainian target accuracy.
+
+### Current task ledger
+
+- DONE_VERIFIED: v33 strict primary benchmark schema/contract and execution; benchmark report artifact for HEAD above.
+- DONE_VERIFIED: paired native engine vs g2pk diagnostic for HEAD above.
+- PARTIAL: v33 implementation and regressions; Python, Browser and clean-wheel acceptance await their queued System Verify run.
+- PARTIAL: external UGTPHON and multi-engine diagnostics; respective runs remain in progress/pending.
+- BLOCKED: local reproduction is unavailable in this session because no working local clone/runtime was established; this does not block the queued GitHub CI checks.
+- DEFERRED: merge/release and changes to `main`; PR #524 and its stacked base PR #523 remain draft/open and unmerged.
+
+Do not describe v33 as release-ready until Python, Browser, clean-wheel and the remaining relevant diagnostic checks complete on this exact HEAD. Preserve the literal primary-output benchmark contract.
