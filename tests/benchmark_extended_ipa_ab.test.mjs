@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_browser.mjs';
 import { summarizeNarrowVariants, summarizeNarrowErrorPatterns } from '../scripts/benchmark_extended_ipa_ab.mjs';
 
-test('Narrow Exact scores the declared primary-plus-variant output set', () => {
+test('candidate diagnostics retain set-valued oracle matches and provenance', () => {
   const rows = [{
     id: 'narrow-variant-contexts',
     tokens: [
@@ -40,8 +40,8 @@ test('Narrow Exact scores the declared primary-plus-variant output set', () => {
   assert.equal(report.by_environment['word-final coda ㅅ; optional released [t] candidate'], 1);
   assert.equal(report.narrow_exact_variant_matches_by_environment['word-final coda ㅅ; optional released [t] candidate'], 1);
   assert.equal(report.by_environment['coda ㄹ before same-word onset ㅎ'], 1);
-  assert.match(report.interpretation, /set-valued output/);
-  assert.match(report.narrow_exact_interpretation, /gold label is not used to select runtime output/);
+  assert.match(report.interpretation, /oracle diagnostic/);
+  assert.match(report.narrow_exact_interpretation, /must never be presented as primary-output Exact/);
   assert.equal(report.source_conditioning_groups_overlap, true);
   const monosyllabicFinal = report.narrow_exact_variants_by_source_conditioning.find(item =>
     item.source_conditioning.word_position === 'monosyllabic_word_final');
