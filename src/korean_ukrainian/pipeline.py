@@ -1322,6 +1322,14 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             environment = "position-conditioned lateral token; not assigned by the text-only narrow profile"
             evidence_refs = ["https://doi.org/10.1017/S0025100300004758", "https://doi.org/10.3765/plsa.v6i1.5002"]
             evidence_status = "conflicting-source-descriptions-variant-only"
+        if (index < len(items) - 1 and item.coda == "ㄴ"
+                and item.boundary_after != "word"
+                and items[index + 1].onset in {"ㅈ", "ㅉ", "ㅊ"}
+                and narrow_value.endswith("ɲ")):
+            rule_ids = ["narrow-coda-n-palatalization-before-affricate"]
+            environment = "same-word coda ㄴ before alveolopalatal affricate onset ㅈ/ㅉ/ㅊ; compact [ɲ] selected, [nj] retained as a variant"
+            evidence_refs = ["https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"]
+            evidence_status = "source-supported-coda-n-palatalization"
         if index > 0 and item.onset == "ㅎ":
             previous = items[index - 1]
             if previous.boundary_after != "word" and previous.coda in {"ㄴ", "ㄹ", "ㅁ", "ㅇ", "ㄵ", "ㄶ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㅀ"}:
@@ -1336,7 +1344,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         quality_target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(item.nucleus)
         if quality_target and quality_target[1] in narrow_value:
             rule_ids.append("narrow-reference-vowel-quality")
-            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v31 Narrow reference profile"
+            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v32 Narrow reference profile"
             environment = "; ".join(value for value in (environment, quality_environment) if value)
             evidence_refs.extend([
                 "SRC-IPA-DICT-KO",
