@@ -38,7 +38,7 @@ def test_long_uh_reference_notation_is_optional_and_only_follows_lexical_length(
 
 
 def test_homonymous_long_vowel_readings_remain_unselected_narrow_alternatives():
-    for word, long_form in [("깨다", "k͈ɛː.da"), ("전철", "tɕʌːn.tɕʰʌl"), ("전사", "tɕʌːn.sʰa")]:
+    for word, long_form in [("깨다", "k͈ɛː.da"), ("전철", "t͡ɕʌːn.t͡ɕʰʌl"), ("전사", "t͡ɕʌːn.sʰa")]:
         result = phoneticize_korean(word)
         narrow = result["extended_ipa"]["layers"]["narrow"]
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
