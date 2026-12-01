@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_browser.mjs';
-import { summarizeNarrowVariants, summarizeNarrowErrorPatterns } from '../scripts/benchmark_extended_ipa_ab.mjs';
+import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit } from '../scripts/benchmark_extended_ipa_ab.mjs';
 
 test('candidate diagnostics retain strict-form provenance and cardinality without rescuing primary Exact', () => {
   const rows = [{
@@ -64,6 +64,25 @@ test('candidate diagnostics retain strict-form provenance and cardinality withou
   const wordFinalExample = report.examples.find(item => item.environment === 'word-final coda ㄹ');
   assert.equal(wordFinalExample.source_conditioning.word_position, 'monosyllabic_word_final');
   assert.ok(report.examples.every(item => item.selected === false));
+});
+
+test('strict IPA serialization audit exposes boundary, tie-bar, length and tone differences', () => {
+  const report = summarizeNarrowSerializationAudit([
+    { token: '가나', gold: 'a.b', predicted: 'ab' },
+    { token: '자', gold: 't͡ɕa', predicted: 'tɕa' },
+    { token: '아', gold: 'aː˥', predicted: 'aː˥' }
+  ]);
+  assert.equal(report.normalization_contract, 'narrow-strict-nfc-preserving-v1');
+  assert.equal(report.scored_tokens, 3);
+  assert.equal(report.gold_tokens_with_syllable_boundaries, 1);
+  assert.equal(report.primary_tokens_with_syllable_boundaries, 0);
+  assert.equal(report.gold_tokens_with_affricate_tie_bars, 1);
+  assert.equal(report.primary_tokens_with_affricate_tie_bars, 0);
+  assert.equal(report.only_syllable_dot_difference, 1);
+  assert.equal(report.gold_tokens_with_length, 1);
+  assert.equal(report.primary_tokens_with_length, 1);
+  assert.equal(report.gold_tokens_with_tone, 1);
+  assert.equal(report.primary_tokens_with_tone, 1);
 });
 
 test('Narrow error attribution exposes recurrent symbol substitutions and length edits', () => {
