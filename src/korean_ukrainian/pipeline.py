@@ -1,6 +1,7 @@
 from __future__ import annotations
 import csv
 import json
+import re
 import unicodedata
 import sysconfig
 from pathlib import Path
@@ -306,7 +307,7 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None, so
 
 
 
-REFERENCE_VOWEL_QUALITY_MARKS = {"a": "a̠", "ʌ": "ʌ̹", "o": "o̞", "e": "e̞", "ɛ": "ɛ̝", "ø": "ø̞"}
+REFERENCE_VOWEL_QUALITY_MARKS = {"ɛ": "ɛ̝", "ø": "ø̞"}
 REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24
 REFERENCE_QUALITY_MAX_OPTIONAL_SITES = 6
 REFERENCE_QUALITY_EVIDENCE_REFS = (
@@ -343,6 +344,28 @@ SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
 }
 
 
+def _apply_narrow_reference_quality_to_sequence(items, ipa):
+    """Apply the v31 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
+    parts = re.split(r"([.\\s])", str(ipa))
+    syllable_index = 0
+    for index, part in enumerate(parts):
+        if not part or part in {".", " "}:
+            continue
+        if syllable_index < len(items):
+            target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(items[syllable_index].nucleus)
+            if target:
+                base, replacement = target
+                chars = list(unicodedata.normalize("NFD", part))
+                position = next((i for i in range(len(chars) - 1, -1, -1) if chars[i] == base), None)
+                if position is not None and not (
+                    position + 1 < len(chars) and unicodedata.combining(chars[position + 1])
+                ):
+                    chars[position:position + 1] = list(unicodedata.normalize("NFD", replacement))
+                    parts[index] = unicodedata.normalize("NFC", "".join(chars))
+        syllable_index += 1
+    return "".join(parts)
+
+
 def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_text=""):
     """Add source-observed IPA notation candidates to Narrow's own variant set."""
     variants = list(ipa_result.get("variants", []))
@@ -350,7 +373,12 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
         items, ipa_result.get("syllables", []), level="broad", source_items=items
     )
     promoted_broad_candidates = [
-        {**candidate, "layer": "narrow", "selected": False}
+        {
+            **candidate,
+            "ipa": _apply_narrow_reference_quality_to_sequence(items, candidate.get("ipa", "")),
+            "layer": "narrow",
+            "selected": False,
+        }
         for candidate in broad_candidates
         if candidate.get("narrow_candidate") and candidate.get("ipa")
     ]
@@ -647,15 +675,20 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
     )
     for candidate_index, candidate in enumerate(bases, start=1):
         chars = list(candidate)
-        sites = [
-            index for index in range(len(chars) - 1)
-            if chars[index] == "ʌ" and chars[index + 1] == "ː"
-        ]
+        sites = []
+        for index, char in enumerate(chars):
+            if char != "ʌ":
+                continue
+            after = index + 1
+            while after < len(chars) and unicodedata.combining(chars[after]):
+                after += 1
+            if after < len(chars) and chars[after] == "ː":
+                sites.append((index, after))
         if not sites:
             continue
         rendered = list(chars)
-        for index in sites:
-            rendered[index] = "ɘ"
+        for index, after in reversed(sites):
+            rendered[index:after + 1] = ["ɘ", "ː"]
         ipa = "".join(rendered)
         base_meta = collect_base_provenance(candidate)
         long_candidate = {
@@ -686,9 +719,10 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
         variants.append(long_candidate)
         quality_bases.append(ipa)
 
-    # Match Browser Narrow: a, ʌ, e and ø quality marks are coherent/fixed;
-    # only o and ɛ are per-occurrence optional. Bound optional combinations
-    # to avoid an exponential cross-product on long eojeol inputs.
+    # Shared a/ʌ/o/e targets have already been applied per Hangul nucleus,
+    # including on promoted candidates. Only cross-corpus ɛ variation is
+    # per-occurrence optional; ø remains an unselected profile alternative.
+    # Bound optional combinations to avoid an exponential cross-product.
     for candidate_index, candidate in enumerate(quality_bases, start=1):
         chars = list(candidate)
         fixed_sites, optional_sites = [], []
@@ -698,7 +732,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             if not replacement or (next_char and unicodedata.combining(next_char)):
                 continue
             site = (index, replacement)
-            if char in {"o", "ɛ"}:
+            if char == "ɛ":
                 optional_sites.append(site)
             else:
                 fixed_sites.append(site)
