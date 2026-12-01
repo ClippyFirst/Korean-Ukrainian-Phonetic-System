@@ -5,11 +5,33 @@
  > **Historical browser mode semantics (merged PR #466; superseded 2026-11-29):** the three-tier design below records the earlier Strict/Soft/Super-soft implementation. Its scores and coverage contracts are retained only as historical evidence; the current public API rejects Super-soft and Soft now means Strict-preserving fallback.
 
 
-> **Current Narrow scoring contract (schema 1.3):** Narrow Exact and CER both score the engine-declared `layers.narrow.output_set` (primary IPA plus every emitted, evidence-tagged Narrow variant and only the admitted within-eojeol compositions). Exact matches any member; CER takes the minimum distance over that same set. Narrow normalization preserves all phonetic diacritics and only normalizes the declared segment/boundary conventions; Broad feature-loss normalization is not used. This is the main Narrow Exact score, not a separate alternative-coverage uplift. UGTPHON/SIGMORPHON are not independently adjudicated Narrow gold, so these results are cross-layer agreement, not speaker-independent acoustic accuracy.
+> **Current Narrow scoring contract (benchmark report schema 5; literal primary-output parity):** Headline Narrow Exact/CER compare only the deterministic primary IPA string against one source annotation per eligible token. Normalization is Unicode NFC only: no trimming, separator removal, tie-bar removal, diacritic/length/tone loss, or `g`/`ɡ` conflation. Secondary variants cannot rescue primary Exact or reduce primary CER. Candidate-set Exact/CER/precision are separate oracle diagnostics. These source corpora are not independently adjudicated speaker-matched Narrow gold.
 
-**Last verified v29 set-valued Narrow Exact (diacritic-preserving):** UGTPHON **2,648/2,702 (98.0015%)**, CER **0.3037%**; SIGMORPHON **933/998 (93.4870%)**, CER **0.7608%**. Exact-head run [46521622454](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622454), artifact `15426389314`. Output-set cardinality: UGTPHON median 4 / p95 36 / max 801 (15 tokens over 100); SIGMORPHON median 4 / p95 24 / max 90. Exact-match provenance remains dominated by reference-convention-only matches (1,891/2,648 UGTPHON; 598/933 SIGMORPHON), so do not present these rates as acoustic Narrow accuracy. Earlier 90.5625% / 70.6413% and 72.2058% / 51.3026% values used lossy normalization and are invalid as current Narrow Exact.
+**Latest strict benchmark:** [run 46603399715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399715), artifact `15465440360`, tested branch head `1f9c931af47db8565f6826eb35d527f69bf20016` (runtime code unchanged from `86e18a0496eaf5de734f14cc7c44da7f1ab789ac`).
 
-**Narrow v29 verification:** exact-head System Verify [46521622162](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521622162) passed Python regression/data integrity, Browser regression/build and clean wheel installation. The paired benchmark artifact confirms 183/183 length-bearing SIGMORPHON ↔ WikiPron lineage and 11/11 exact optional first-syllable Wiktionary entries. The 39 exact-word optional `ɘ(ː)` and 11 additional optional `[V(ː)]` candidates remain unselected reference-convention candidates; they do not alter primary IPA or create a productive length rule. The 133 other length-bearing rows still lack page-level optionality review; 22 of the 39 `ɘ(ː)` cases remain unpromoted without independent lexical evidence. The full multi-engine diagnostic [46521621828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521621828) remains pending. See the [canonical Narrow continuation and handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) and [source-pipeline audit](research/SIGMORPHON-39-OPTIONAL-LENGTH-PIPELINE-AUDIT-2026-11-29.md).
+| Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
+|---|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 2,702 | **53/2,702 (1.9615%)** | **36.1983%** | 203/2,702 (7.5130%) | 23.6941% | 0.7802% |
+| SIGMORPHON 2021 | 998 | **0/998 (0%)** | **36.5178%** | 0/998 (0%) | 21.0035% | 0% |
+
+Coverage-adjusted primary Exact is 1.9608% for UGTPHON and 0% for SIGMORPHON. Candidate precision is micro precision over unique emitted forms: 203/26,020 and 0/7,731. Candidate cardinality remains UGTPHON median 4 / p95 36 / max 801, SIGMORPHON median 4 / p95 24 / max 90.
+
+**Why literal Exact is low — serialization audit in the artifact:**
+
+| Serialization feature | UGTPHON gold / primary | SIGMORPHON gold / primary |
+|---|---:|---:|
+| Tokens with syllable dots | 0 / 2,460 | 0 / 998 |
+| Tokens with affricate tie bars | 870 / 0 | 325 / 0 |
+| Tokens with length marks | 14 / 24 | 183 / 97 |
+| Tokens with tone marks | 0 / 0 | 0 / 0 |
+| Tokens with IPA `ɡ` | 617 / 618 | 127 / 132 |
+| Same string after deleting dots only (diagnostic, not scoring) | 71 | 39 |
+
+The corpora do not encode syllable dots, while the engine emits them in most or all multi-syllable forms; the gold also uses affricate tie bars absent from the engine output. These distinctions are deliberately preserved. The literal score is therefore a strict serialized-string parity result, not a clean measure of pronunciation accuracy. The earlier 98.0015% / 93.4870% results came from candidate rescue plus lossy segment normalization and must not be used as Exact.
+
+**Reference eligibility:** the pinned UGTPHON split contains 103 comma-aligned multi-orthographic token entries; these are excluded by the existing single-Hangul-token eligibility filter, leaving eligible Hangul tokens with one IPA annotation each. The pinned SIGMORPHON converter emits one IPA sequence per unique Hangul word. The strict Narrow scorer rejects comma-separated references.
+
+**Verification:** benchmark scoring tests, corpus validation, strict-output validator, serialization-audit validator and artifact upload all PASS in run 46603399715. System Verify [46603399727](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399727) PASS: Python regression/data integrity, Browser regression/build, clean wheel. NIKL metadata-only inventory SKIPPED by policy. Independent matched Narrow gold remains BLOCKED; see the [canonical execution handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 
 ## Historical benchmark baseline — PR #465 (2026-11-10)
 

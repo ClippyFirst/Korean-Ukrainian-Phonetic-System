@@ -1,4 +1,4 @@
-name: Narrow IPA Exact/CER benchmark (set-valued)
+name: Narrow IPA primary Exact/CER benchmark
 
 on:
   workflow_dispatch:
@@ -159,19 +159,22 @@ jobs:
           node - "$RUNNER_TEMP/narrow-exact-report.json" <<'JS'
           const fs = require('node:fs');
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (report.schema_version !== 5 || report.narrow_normalization_contract !== 'narrow-strict-nfc-preserving-v1') {
+            throw new Error('Expected strict NFC-only Narrow benchmark schema v5');
+          }
           if (!report.datasets || Object.keys(report.datasets).length !== 2) {
             throw new Error('Expected exactly UGTPHON and SIGMORPHON datasets');
           }
           for (const [name, dataset] of Object.entries(report.datasets)) {
             const narrow = dataset.extended_ipa?.narrow;
             if (!narrow) throw new Error(name + ': missing extended_ipa.narrow summary');
-            if (narrow.exact_scoring_contract !== 'set-valued-narrow-exact-v1') {
-              throw new Error(name + ': Narrow Exact is not set-valued');
+            if (narrow.exact_scoring_contract !== 'single-primary-output-v1') {
+              throw new Error(name + ': Narrow Exact is not primary-only');
             }
-            if (narrow.cer_scoring_contract !== 'set-valued-narrow-cer-v1') {
-              throw new Error(name + ': Narrow CER is not set-valued');
+            if (narrow.cer_scoring_contract !== 'single-primary-output-v1') {
+              throw new Error(name + ': Narrow CER is not primary-only');
             }
-            if (narrow.ipa_normalization_contract !== 'narrow-diacritic-preserving-segment-normalization-v1') {
+            if (narrow.ipa_normalization_contract !== 'narrow-strict-nfc-preserving-v1') {
               throw new Error(name + ': wrong Narrow normalization contract');
             }
             if (!narrow.eligible_tokens || !narrow.scored_tokens || narrow.engine_errors !== 0) {
@@ -180,6 +183,21 @@ jobs:
             const scored = dataset.records.extended_narrow.filter(row => row.pronunciation_status === 'resolved');
             if (scored.some(row => !Array.isArray(row.ipa_output_set) || !Array.isArray(row.ipa_output_set_normalized))) {
               throw new Error(name + ': scored record missing the engine-declared IPA output set');
+            }
+            if (scored.some(row => row.score_variant_source !== 'primary' || row.matched_ipa !== row.predicted || row.primary_exact !== row.exact)) {
+              throw new Error(name + ': headline Narrow score was not computed from the deterministic primary output');
+            }
+            if (dataset.narrow_variant_diagnostics?.candidate_oracle_exact_matches === undefined) {
+              throw new Error(name + ': missing separately labelled candidate-oracle diagnostic');
+            }
+            if (typeof dataset.narrow_variant_diagnostics?.candidate_set_precision !== 'number'
+                || typeof dataset.narrow_variant_diagnostics?.candidate_oracle_character_error_rate !== 'number') {
+              throw new Error(name + ': missing candidate precision or oracle CER diagnostic');
+            }
+            const serialization = dataset.narrow_reference_serialization_audit;
+            if (serialization?.normalization_contract !== 'narrow-strict-nfc-preserving-v1'
+                || serialization.scored_tokens !== narrow.scored_tokens) {
+              throw new Error(name + ': missing strict IPA serialization audit');
             }
             console.log(JSON.stringify({
               dataset: name,

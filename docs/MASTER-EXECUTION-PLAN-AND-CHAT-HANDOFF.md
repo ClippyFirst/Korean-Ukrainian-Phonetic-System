@@ -10,8 +10,54 @@ This is a project-level acceptance constraint and must be carried into every fut
 - Headline CER must be calculated from the single primary output against the designated canonical reference. Any minimum-over-candidates CER is diagnostic only and must be labelled oracle CER.
 - A benchmark lacking a defensible single canonical reference is **not eligible to certify Narrow exact accuracy**. It may be retained as a cross-layer/reference-agreement diagnostic, explicitly labelled as such.
 
-Consequently, the historical v29 values 98.0015% (UGTPHON) and 93.4870% (SIGMORPHON) are **set-valued oracle-agreement diagnostics, not the required primary Exact score**. Do not present them as Narrow accuracy or as evidence that the selected engine output matches the reference exactly. Preserve historical reports for reproducibility, but the strict primary benchmark must be implemented and independently verified before any accuracy claim or release gate relies on it.
+Consequently, the historical v29 values 98.0015% (UGTPHON) and 93.4870% (SIGMORPHON) are **set-valued oracle-agreement diagnostics, not the required primary Exact score**. Do not present them as Narrow accuracy or as evidence that the selected engine output matches the reference exactly. Preserve historical reports for reproducibility. The strict primary benchmark is implemented and verified with NFC-only literal string comparison; its measured results and serialization limitations are recorded in the current continuation below.
 
+
+## Current continuation — literal primary-output Narrow parity (2026-12-01)
+
+**Branch:** `fix/narrow-primary-output-benchmark-2026-12-01`  
+**Verified runtime code head:** `430614ffd2c0f943f25192673a903696b1583352`  
+**Primary benchmark:** [run 46603399715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399715), artifact `15465440360`, report schema 5.  
+**System Verify:** [run 46603399727](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399727) PASS — Python regression/data integrity, Browser regression/build and clean wheel. NIKL metadata-only inventory SKIPPED by policy.  
+**PR:** [#523](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/523), Draft/Open/Unmerged, stacked on the v29 branch; PR #521's code branch and parent PR #518 remain unchanged; #521's description was clarified to label its historical set-valued scores.
+
+### Strict primary-output results
+
+| Dataset | Eligible | Scored | Primary Exact | Coverage-adjusted Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 2,703 | 2,702 | **53/2,702 (1.9615%)** | 1.9608% | **36.1983%** | 203/2,702 (7.5130%) | 23.6941% | 0.7802% |
+| SIGMORPHON 2021 | 999 | 998 | **0/998 (0%)** | 0% | **36.5178%** | 0/998 (0%) | 21.0035% | 0% |
+
+Candidate precision is micro precision over unique emitted forms: UGTPHON 203/26,020; SIGMORPHON 0/7,731. Candidate-oracle Exact/CER, provenance and cardinality are diagnostic-only and never affect primary Exact/CER.
+
+### Strict serialization audit
+
+- Normalization contract: `narrow-strict-nfc-preserving-v1`; Unicode NFC only. No trimming, separator deletion, tie-bar deletion, diacritic/length/tone loss, or `g`/`ɡ` conflation.
+- UGTPHON: gold has syllable dots in 0/2,702 rows vs 2,460 primary outputs; gold affricate tie bars in 870 rows vs 0 primary outputs; length marks in 14 gold rows vs 24 primary rows; tone marks 0/0; IPA `ɡ` in 617 gold rows vs 618 primary rows. 71 rows differ only by syllable dots.
+- SIGMORPHON: gold syllable dots 0/998 vs 998 primary outputs; gold tie bars 325 vs 0 primary; length marks 183 gold vs 97 primary; tone marks 0/0; IPA `ɡ` in 127 gold vs 132 primary. 39 rows differ only by syllable dots.
+- These corpora do not encode syllable dots while the engine emits them in most/all multisyllabic outputs; gold affricates use tie bars that the engine does not. Strict scores are literal serialized-string parity under different conventions, not clean pronunciation-accuracy estimates. Historical v29 98.0015% / 93.4870% values combined candidate rescue and lossy segment normalization and are not strict Exact.
+
+### Implementation and acceptance evidence
+
+- `evaluateRows()` accepts explicit `includeVariants` and `referencePolicy`; Narrow paired scoring sets `includeVariants: false` and `referencePolicy: 'single'`. Comma-separated references fail closed.
+- The complete engine output set remains in records. Candidate-oracle Exact/CER, micro precision, provenance, cardinality and serialization mismatch audit are separately emitted.
+- CI requires report schema 5, strict NFC-only contract, primary-only score provenance, candidate diagnostics and reference serialization audit.
+- Test-first RED observed for candidate rescue, ambiguous references, missing candidate metrics, boundary/tie-bar deletion and whitespace trimming; corrected code then passed the same tests.
+- UGTPHON eligible Hangul tokens have one IPA annotation; 103 comma-aligned multi-orthographic entries are excluded. SIGMORPHON conversion yields one IPA sequence per unique Hangul word.
+- Neither dataset is independently adjudicated speaker-matched Narrow gold. Independent matched audio/adjudication remains **BLOCKED / evidence-limited**. Do not claim acoustic accuracy from these scores.
+
+### Current task ledger
+
+| Work item | Status | Evidence / remaining acceptance |
+|---|---|---|
+| Single-reference, primary-only Narrow Exact/CER | **DONE_VERIFIED** | Run 46603399715; artifact 15465440360; tests and validator PASS |
+| Preserve dots, tie bars, diacritics, length, tone and exact serialized whitespace | **DONE_VERIFIED** | NFC-only normalizer; regression tests observed RED then PASS |
+| Candidate oracle Exact/CER, precision, provenance, cardinality and serialization audit | **DONE_VERIFIED** | Schema 5 artifact; diagnostics do not feed primary score |
+| Python regression, Browser regression/build, clean wheel | **DONE_VERIFIED** | System Verify 46603399727 PASS; NIKL metadata-only inventory SKIPPED |
+| Independent speaker-/dialect-/style-matched Narrow gold | **BLOCKED / evidence-limited** | Requires licensed matched audio and/or independent expert adjudication |
+| Remaining 133 WikiPron length rows and 22 exact lexical optionality cases | **TODO / evidence-limited** | Page/revision-level independent evidence required; do not promote by inference |
+
+**Disposition:** strict string-parity implementation is verified, but literal parity is low and source references omit boundary notation / differ in affricate serialization. This is a research prototype, not release-ready or independently research-certified. No merge, release or deployment.
 
 ## Current continuation — 2026-11-30 — Narrow v29 exact-head verified
 
@@ -3918,3 +3964,7 @@ All 11 newly audited optional first-syllable Wiktionary entries (반주, 사실�
 | Charsiu train/dev inference and NIKL live metadata inventory | **DEFERRED/SKIPPED by policy** | Workflow skipped these; no model or live inventory result is claimed |
 
 **Current disposition:** software implementation and v29 Narrow reference-agreement benchmark are verified on PR #521's exact head. The multi-engine parity report remains pending, and independent Narrow acoustic accuracy remains blocked. The repository is still a research prototype, not release-ready or independently research-certified.
+
+## Follow-up — schema-v5 IPA serialization diagnostic (2026-12-01)
+
+The downloaded run 46603399715 artifact (15465440360) was inspected row by row. The formatting-only sensitivity calculations and the resulting canonicalization decision are recorded in [the serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md). Literal NFC-only primary Exact/CER remains unchanged. The diagnostic shows that even deleting both syllable dots and affricate tie bars would raise Exact only to 6.1066% UGTPHON and 5.4108% SIGMORPHON; this is explicitly not a valid scoring mode. Dominant residual edits are phonetic features/phones (a/a̠, ʌ/ʌ̹, o/o̞, l/ɭ, etc.), not formatting. Future work must keep segment identity, boundary annotation and phonetic features as separate dimensions; missing gold boundaries are unknown, not absent. No code or runtime behavior changed.
