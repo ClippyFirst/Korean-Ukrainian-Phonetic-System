@@ -334,7 +334,7 @@ test('same-word coda /n/ selects [ɲ] before alveolopalatal affricates and retai
     const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === alternate);
     assert.ok(candidate, word);
     assert.equal(candidate.selected, false);
-    assert.equal(candidate.evidence_status, 'source-supported-coda-n-palatalization-variant-only');
+    assert.equal(candidate.evidence_status, 'secondary-description-coda-n-palatalization-variant-only');
     assert.ok(candidate.evidence_refs.some(ref => ref.includes('1324541')));
   }
   assert.equal(extended('관 다').layers.narrow.ipa, 'kwa̠n ta̠');
@@ -346,7 +346,7 @@ test('same-word coda /n/ selects [ɲ] before alveolopalatal affricates and retai
   assert.ok(codaTrace);
   assert.equal(codaTrace.ipa, 'kuɲ');
   assert.ok(codaTrace.rule_ids.includes('narrow-coda-n-palatalization-before-affricate'));
-  assert.equal(codaTrace.evidence_status, 'source-supported-coda-n-palatalization');
+  assert.equal(codaTrace.evidence_status, 'secondary-description-coda-n-palatalization-profile-choice');
   assert.ok(codaTrace.evidence_refs.some(ref => ref.includes('1324541')));
 });
 
