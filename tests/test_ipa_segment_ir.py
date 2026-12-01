@@ -27,7 +27,7 @@ def test_segment_ir_preserves_boundaries_unknowns_and_provenance_without_guessin
     result = parse_ipa_segments(
         "ɲ.a 😀",
         source_span={"start": 4, "end": 5},
-        provenance={"rule_ids": ["narrow-nasal-palatalization"], "evidence_refs": ["SRC-1"]},
+        provenance={"rule_ids": ["narrow-nasal-palatalization", "narrow-reference-vowel-quality"], "evidence_refs": ["SRC-1"]},
     )
     nasal = result[0]
     assert nasal["source_span"] == {"start": 4, "end": 5}
