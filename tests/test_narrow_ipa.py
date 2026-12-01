@@ -76,21 +76,29 @@ def test_tense_sibilant_is_not_aspirated_and_palatalization_is_not_assumed():
     assert _ipa("쌰", "narrow")["ipa"] == "s͈ja̠"
 
 
-def test_fortis_sibilant_ha̠s_only_a_word_initial_i_optional_candidate():
+def test_fortis_sibilant_palatalizes_before_i_with_a_word_initial_fronted_variant():
     initial = _ipa("씨", "narrow")
-    assert initial["ipa"] == "s͈i"
+    assert initial["ipa"] == "ɕ͈i"
     candidate = next(item for item in initial["variants"]
-                     if item["evidence_status"] == "preliminary-conflicting-fortis-sibilant-palatalization-candidate-only")
-    assert candidate["ipa"] == "ɕ͈i"
+                     if item["evidence_status"] == "speaker-conditioned-fronted-fortis-sibilant-variant-only")
+    assert candidate["ipa"] == "s͈i"
     assert candidate["selected"] is False
     assert "word-initial" in candidate["environment"]
+    assert any("10.13064/KSSS.2021.13.1.037" in ref for ref in candidate["evidence_refs"])
+
     medial = _ipa("아씨", "narrow")
-    assert medial["ipa"] == "a̠.s͈i"
-    assert not any(item.get("evidence_status") == "preliminary-conflicting-fortis-sibilant-palatalization-candidate-only"
+    assert medial["ipa"] == "a̠.ɕ͈i"
+    assert not any(item.get("evidence_status") == "speaker-conditioned-fronted-fortis-sibilant-variant-only"
                    for item in medial["variants"])
+
+    compound = _ipa("랍시고", "narrow")
+    assert "ɕ͈i" in compound["ipa"]
+    assert "s͈i" not in compound["ipa"]
+
+    # The rule is limited to /i/, not every high or glide-bearing nucleus.
+    assert _ipa("쌰", "narrow")["ipa"] == "s͈ja̠"
     excluded = _ipa("씌우기", "narrow")
-    assert not any(item.get("evidence_status") == "preliminary-conflicting-fortis-sibilant-palatalization-candidate-only"
-                   for item in excluded["variants"])
+    assert "ɕ͈" not in excluded["ipa"]
 
 
 def test_narrow_profile_is_explicitly_partial_and_does_not_cha̠nge_target_default():
