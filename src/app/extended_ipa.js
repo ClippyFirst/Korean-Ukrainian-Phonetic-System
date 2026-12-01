@@ -36,6 +36,10 @@ const EVIDENCE = {
     refs: ['https://doi.org/10.13064/KSSS.2021.13.1.037'],
     status: 'source-supported-conservative-fortis-sibilant-palatalization-profile'
   },
+  'narrow-fortis-sibilant-fronted-word-initial-variant': {
+    refs: ['https://doi.org/10.13064/KSSS.2021.13.1.037'],
+    status: 'speaker-conditioned-fronted-fortis-sibilant-variant-only'
+  },
   'narrow-h-palatal-allophone': {
     refs: ['https://doi.org/10.1017/CBO9781139342858.006', 'https://doi.org/10.1017/S0025100300004758'],
     status: 'source-scoped-description'
@@ -392,7 +396,7 @@ function narrowSyllable(current, previous, sameWord) {
     rules.push('narrow-reference-vowel-quality');
     evidence.push(EVIDENCE['narrow-reference-vowel-quality']);
     const target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[parsed.vowel];
-    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v33 Narrow reference profile';
+    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v34 Narrow reference profile';
     environment = [environment, qualityEnvironment].filter(Boolean).join('; ');
   }
   for (const item of evidence) refs.push(...item.refs);
