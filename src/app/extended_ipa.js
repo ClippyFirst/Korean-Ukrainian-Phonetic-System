@@ -18,7 +18,7 @@ const EVIDENCE = {
   },
   'narrow-coda-n-palatalization-candidate': {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
-    status: 'source-supported-coda-n-palatalization-variant-only'
+    status: 'secondary-description-coda-n-palatalization-variant-only'
   },
   'narrow-noninitial-nui-palatalization-candidate': {
     refs: ['https://doi.org/10.17959/sppm.2014.20.2.229'],
@@ -1009,7 +1009,7 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
             ...(Array.isArray(previousNarrowTrace.evidence_refs) ? previousNarrowTrace.evidence_refs : []),
             'https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'
           ])];
-          previousNarrowTrace.evidence_status = 'source-supported-coda-n-palatalization';
+          previousNarrowTrace.evidence_status = 'secondary-description-coda-n-palatalization-profile-choice';
         }
       }
       if (boundarySincePrevious && currentSourceParsed?.onset === 'ㅆ'
