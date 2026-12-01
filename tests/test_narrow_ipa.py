@@ -266,7 +266,7 @@ def test_coda_l_tap_candidate_is_jointly_conditioned_on_h_elision():
 
     palatal_h = realize_syllables(parse_syllables("말히"), level="narrow")
     assert palatal_h["ipa"] == "ma̠l.çi"
-    assert any(item["ipa"] == "maɾ.i" and not item["selected"]
+    assert any(item["ipa"] == "ma̠ɾ.i" and not item["selected"]
                for item in palatal_h["variants"])
 
     # The interaction is same-word and specific to coda ㄹ, not all sonorants.
@@ -293,8 +293,8 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
         "segmental_context": "pre_h",
         "study_effects": {
             "preceding_vowel": "lower_cog_back_vs_front",
-            "following_place": "lower_cog_tha̠n_alveolar_reference",
-            "prosody": "higher_cog_tha̠n_monosyllabic_word_final",
+            "following_place": "lower_cog_than_alveolar_reference",
+            "prosody": "higher_cog_than_monosyllabic_word_final",
             "pause": "not_observable_from_orthography",
         },
         "interpretation": "gradient_group_effects_not_token_prediction",
@@ -311,8 +311,8 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
         "segmental_context": "preconsonantal",
         "study_effects": {
             "preceding_vowel": "lower_cog_back_vs_front",
-            "following_place": "lower_cog_tha̠n_alveolar_reference",
-            "prosody": "higher_cog_tha̠n_monosyllabic_word_final",
+            "following_place": "lower_cog_than_alveolar_reference",
+            "prosody": "higher_cog_than_monosyllabic_word_final",
             "pause": "not_observable_from_orthography",
         },
         "interpretation": "gradient_group_effects_not_token_prediction",
@@ -366,7 +366,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
         "study_effects": {
             "preceding_vowel": "lower_cog_back_vs_front",
             "following_place": "not_modeled_word_final",
-            "prosody": "higher_cog_tha̠n_monosyllabic_word_final",
+            "prosody": "higher_cog_than_monosyllabic_word_final",
             "pause": "not_observable_from_orthography",
         },
         "interpretation": "gradient_group_effects_not_token_prediction",
