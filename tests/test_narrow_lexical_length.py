@@ -45,6 +45,7 @@ def test_homonymous_long_vowel_readings_remain_unselected_narrow_alternatives():
         narrow = result["extended_ipa"]["layers"]["narrow"]
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
         assert long_form in narrow_set, word
+        assert "ː" not in narrow["ipa"], word
         variant = next(v for v in result["extended_ipa"]["variants"] if v.get("ipa") == long_form)
         assert variant.get("selected") is False
         assert variant.get("evidence_status") == "dictionary-attested-lexical-pronunciation-variant-only"
@@ -156,13 +157,22 @@ def test_wikipron_optional_length_is_an_unselected_reference_candidate_not_a_lex
 
 def test_new_nikl_long_readings_are_exact_lexical_entries_in_python_narrow():
     expected = {
+        "건물": ("건물", "ɘː"),
+        "검증": ("검증", "ɘː"),
+        "경상북도": ("경상북또", "ɘː"),
+        "경찰관": ("경찰관", "ɘː"),
         "벌이다": ("버리다", "ɘː"),
+        "성자": ("성자", "ɘː"),
+        "어른": ("어른", "ɘː"),
         "연예인": ("여녜인", "ɘː"),
+        "연출": ("연출", "ɘː"),
+        "영원": ("영원", "ɘː"),
+        "전당포": ("전당포", "ɘː"),
         "정리하다": ("정니하다", "ɘː"),
-        "대한민국": ("대한민국", None),
-        "항로": ("항노", None),
         "전략": ("절략", "ɘː"),
         "권총": ("권총", "ɘː"),
+        "대한민국": ("대한민국", None),
+        "항로": ("항노", None),
     }
     for word, (surface, reference_mark) in expected.items():
         result = phoneticize_korean(word)
