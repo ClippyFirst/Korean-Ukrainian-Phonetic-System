@@ -224,12 +224,12 @@ def test_python_ipa_results_expose_a_versioned_profile_contract():
     expected = {
         "phonemic": ("clippyfirst-korean-phonemic-v1", "phonemic"),
         "broad": ("clippyfirst-korean-broad-v1", "broad"),
-        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v31", "narrow"),
+        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v32", "narrow"),
     }
     for level, (profile_id, profile_level) in expected.items():
         result = phoneticize_korean("씨", ipa_level=level)["ipa"]
         assert result["ipa_profile"] == profile_id
-        assert result["ipa_profile_version"] == (31 if level == "narrow" else 1)
+        assert result["ipa_profile_version"] == (32 if level == "narrow" else 1)
         assert result["ipa_profile_level"] == profile_level
         assert result["ipa_profile_status"] == (
             "partial-research-only" if level == "narrow"
@@ -273,26 +273,21 @@ def test_narrow_nasal_glide_rule_is_scoped_and_does_not_leak_to_broad_ipa():
     assert phoneticize_korean("냐", ipa_level="broad")["ipa"]["ipa"] == "nja"
     assert phoneticize_korean("냐", ipa_level="phonemic")["ipa"]["ipa"] == "nja"
 
-def test_narrow_h_after_sonorant_retains_uncertainty_instead_of_forcing_voiced_allophone():
-    # Seoul/Gwangju evidence reports optional voicing, weakening and deletion.
-    # The partial profile therefore keeps [h] in its default string and does
-    # not invent [ɦ] without token-specific speaker/acoustic evidence.
+def test_narrow_h_after_sonorants_uses_only_cross_corpus_reference_contexts():
     expected = {
         "감히": "ka̠m.çi",
-        "간호원": "ka̠n.ho̞.wʌ̹n",
-        "영화": "jʌ̹ŋ.hwa̠",
+        "간호원": "ka̠n.βo̞.wʌ̹n",
+        "영화": "jʌ̹ŋ.βwa̠",
+        "안하": "a̠n.ɦa̠",
     }
     for word, ipa in expected.items():
         result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
         assert result["ipa"] == ipa, word
         assert result["transcription_profile"]["target_compatible"] is False
-        assert "ɦ" not in result["ipa"]
 
-    # Negative controls: no preceding sonorant coda, or a word boundary.
+    # Word boundaries and Broad/Phonemic layers do not inherit Narrow allophones.
     assert phoneticize_korean("하", ipa_level="narrow")["ipa"]["ipa"] == "ha̠"
     assert phoneticize_korean("감 하", ipa_level="narrow")["ipa"]["ipa"] == "ka̠m ha̠"
-
-    # The default broad and underlying phonemic representations remain stable.
     assert phoneticize_korean("감히", ipa_level="broad")["ipa"]["ipa"] == "kam.hi"
     assert phoneticize_korean("감히", ipa_level="phonemic")["ipa"]["ipa"] == "kam.hi"
 
