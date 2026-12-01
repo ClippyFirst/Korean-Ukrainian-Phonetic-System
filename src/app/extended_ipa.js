@@ -8,7 +8,7 @@ const GLIDE_NUCLEI = new Set(['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ']);
 const SIBILANT_PALATALIZATION_NUCLEI = new Set(['ㅣ','ㅟ','ㅡ','ㅢ']);
 const SONORANT_CODAS = new Set(['ㄴ','ㄹ','ㅁ','ㅇ','ㄵ','ㄶ','ㄻ','ㄼ','ㄽ','ㄾ','ㅀ']);
 const GEMINATE_PALATAL_NUCLEI = new Set(['ㅣ','ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ']);
-const NARROW_H_ROUNDED_NUCLEI = new Set(['ㅗ','ㅜ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ']);
+const NARROW_H_ROUNDED_NUCLEI = new Set(['ㅗ','ㅜ','ㅘ','ㅚ','ㅝ']);
 const EVIDENCE = {
   'narrow-nasal-palatalization': {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
@@ -387,7 +387,7 @@ function narrowSyllable(current, previous, sameWord) {
     } else {
       const wordInitial = !prior || prior.boundaryAfter === 'word';
       if (wordInitial) {
-        const initial = ['ㅘ','ㅙ','ㅚ','ㅝ','ㅞ'].includes(parsed.vowel) ? 'ɸ'
+        const initial = ['ㅘ','ㅚ','ㅝ'].includes(parsed.vowel) ? 'ɸ'
           : parsed.vowel === 'ㅣ' || ['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(parsed.vowel) ? 'ç'
             : parsed.vowel === 'ㅡ' ? 'x'
               : ['ㅗ','ㅜ'].includes(parsed.vowel) ? 'ɸʷ' : 'h';
