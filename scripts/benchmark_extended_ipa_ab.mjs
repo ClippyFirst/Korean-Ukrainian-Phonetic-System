@@ -691,6 +691,187 @@ export function summarizeNarrowErrorPatterns(records) {
   };
 }
 
+const HANGUL_AUDIT_ONSETS = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const HANGUL_AUDIT_NUCLEI = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const HANGUL_AUDIT_CODAS = ['', 'ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+function decomposeHangulForNarrowAudit(value) {
+  return [...String(value ?? '')].flatMap((syllable, index) => {
+    const code = syllable.codePointAt(0);
+    if (code < 0xac00 || code > 0xd7a3) return [];
+    const offset = code - 0xac00;
+    return [{ index, syllable, onset: HANGUL_AUDIT_ONSETS[Math.floor(offset / 588)],
+      nucleus: HANGUL_AUDIT_NUCLEI[Math.floor((offset % 588) / 28)], coda: HANGUL_AUDIT_CODAS[offset % 28] }];
+  });
+}
+
+function narrowAuditContextLabel(edit, current, previous, following) {
+  const predicted = edit.predicted;
+  if (['l','ɭ','ɾ','ʎ'].includes(predicted)) {
+    if (current.coda === 'ㄹ') return 'surface-coda-rieul-before-' + (following?.onset ?? 'word-final');
+    if (current.onset === 'ㄹ') return 'surface-onset-rieul';
+    return 'surface-non-rieul-syllable';
+  }
+  if (['ɲ','n'].includes(predicted)) {
+    if (current.coda === 'ㄴ') return 'surface-coda-n-before-' + (following?.onset ?? 'word-final');
+    if (current.onset === 'ㄴ') return 'surface-onset-n';
+  }
+  if (['h','ɦ','ç','β','ɣ','ʝ','ɸ'].includes(predicted) && current.onset === 'ㅎ') {
+    return 'surface-h-onset-after-coda-' + (previous?.coda || (previous ? 'open-syllable' : 'word-initial'));
+  }
+  if (['ɛ','ɛ̝','e','e̞','ø','ø̞','y','i'].includes(predicted)) return 'surface-nucleus-' + current.nucleus;
+  return 'surface-syllable-onset-' + current.onset + '-nucleus-' + current.nucleus + '-coda-' + (current.coda || 'open');
+}
+
+function auditNarrowPrimaryRow(record) {
+  const token = record.token || record.surface_hangul || '';
+  const surface = record.surface_hangul || token;
+  const predicted = String(record.predicted ?? '').normalize('NFC');
+  const gold = String(record.gold ?? '').normalize('NFC');
+  const sourceSyllables = decomposeHangulForNarrowAudit(token);
+  const surfaceSyllables = decomposeHangulForNarrowAudit(surface);
+  const predictedSegments = tokenizeIpaSegments(predicted);
+  const operations = alignIpaSegments(predictedSegments, tokenizeIpaSegments(gold));
+  const edits = operations.filter(item => item.type !== 'equal');
+  const chunks = predicted.split('.');
+  const segmentSyllables = chunks.flatMap((chunk, syllableIndex) =>
+    tokenizeIpaSegments(chunk).map(() => syllableIndex));
+  const aligned = !chunks.some(chunk => chunk.includes(' '))
+    && chunks.length === surfaceSyllables.length
+    && segmentSyllables.length === predictedSegments.length;
+  for (const edit of edits) {
+    const index = edit.predicted_index;
+    const syllableIndex = aligned && index !== null ? segmentSyllables[index] : null;
+    edit.predicted_syllable_index = syllableIndex;
+    if (syllableIndex === null) { edit.surface_context_label = 'syllable-alignment-unavailable'; continue; }
+    const current = surfaceSyllables[syllableIndex];
+    const previous = surfaceSyllables[syllableIndex - 1] ?? null;
+    const following = surfaceSyllables[syllableIndex + 1] ?? null;
+    edit.surface_syllable_context = current;
+    edit.previous_surface_syllable = previous;
+    edit.following_surface_syllable = following;
+    edit.source_syllable_context = sourceSyllables.length === surfaceSyllables.length ? sourceSyllables[syllableIndex] : null;
+    edit.surface_context_label = narrowAuditContextLabel(edit, current, previous, following);
+  }
+  const dotOnly = predicted !== gold && predicted.replaceAll('.', '') === gold.replaceAll('.', '');
+  const dotSpaceOnly = predicted !== gold && predicted.replaceAll('.', ' ') === gold;
+  const strictExact = predicted === gold;
+  return {
+    occurrence_id: record.occurrence_id, source_id: record.id, token, surface_hangul: surface,
+    primary: predicted, gold, strict_exact: Boolean(record.primary_exact ?? record.exact),
+    score_flag_mismatch: strictExact !== Boolean(record.primary_exact ?? record.exact),
+    dot_only_mismatch: dotOnly, dot_vs_space_boundary_only_mismatch: dotSpaceOnly,
+    segment_edit_distance: edits.length, edits,
+    source_hangul_syllables: sourceSyllables, surface_hangul_syllables: surfaceSyllables,
+    source_hangul_features: [...new Set(sourceSyllables.flatMap(item => [item.onset,item.nucleus,item.coda].filter(Boolean)))].sort(),
+    surface_hangul_features: [...new Set(surfaceSyllables.flatMap(item => [item.onset,item.nucleus,item.coda].filter(Boolean)))].sort(),
+    source_surface_hangul_changed: token !== surface,
+    morphological_segmentation: null,
+    morphology_status: 'not-present-in-schema-v6-benchmark-record'
+  };
+}
+
+export function summarizeNarrowTokenErrorAudit(datasets) {
+  const output = {};
+  for (const [datasetName, dataset] of Object.entries(datasets ?? {})) {
+    const records = dataset.records?.extended_narrow;
+    if (!Array.isArray(records)) throw new Error(datasetName + ': missing records.extended_narrow');
+    const eligible = records.filter(record => record.pronunciation_status === 'resolved' && record.score_variant_source === 'primary');
+    const audited = eligible.map(auditNarrowPrimaryRow);
+    const incorrect = audited.filter(row => !row.strict_exact);
+    const segmental = incorrect.filter(row => row.segment_edit_distance > 0);
+    const families = new Map();
+    const repeated = new Map();
+    let sourceSurfaceChanged = 0;
+    for (const row of incorrect) {
+      if (row.source_surface_hangul_changed) sourceSurfaceChanged += 1;
+      repeated.set(row.token, (repeated.get(row.token) ?? 0) + 1);
+      for (const edit of row.edits) {
+        const key = [edit.type, edit.predicted ?? '∅', edit.reference ?? '∅'].join('\u0000');
+        if (!families.has(key)) families.set(key, {
+          operation: edit.type, predicted_segment: edit.predicted ?? '∅', reference_segment: edit.reference ?? '∅',
+          occurrences: 0, token_types: new Set(), contexts: new Map(), examples: []
+        });
+        const family = families.get(key);
+        family.occurrences += 1;
+        family.token_types.add(row.token);
+        const context = edit.surface_context_label ?? 'syllable-alignment-unavailable';
+        if (!family.contexts.has(context)) family.contexts.set(context, { occurrences: 0, token_types: new Set() });
+        family.contexts.get(context).occurrences += 1;
+        family.contexts.get(context).token_types.add(row.token);
+        if (family.examples.length < 8) family.examples.push({ token: row.token, primary: row.primary, gold: row.gold });
+      }
+    }
+    const editFamilies = [...families.values()].map(family => ({
+      operation: family.operation, predicted_segment: family.predicted_segment, reference_segment: family.reference_segment,
+      occurrences: family.occurrences, unique_token_types: family.token_types.size,
+      surface_syllable_contexts: [...family.contexts.entries()].sort((a,b) => b[1].occurrences-a[1].occurrences)
+        .map(([context,value]) => ({ context, occurrences: value.occurrences, unique_token_types: value.token_types.size })),
+      examples: family.examples
+    })).sort((a,b) => b.occurrences-a.occurrences || a.predicted_segment.localeCompare(b.predicted_segment));
+    const score = dataset.extended_ipa?.narrow ?? {};
+    const dot = dataset.extended_ipa?.narrow_dot_normalized ?? {};
+    if (eligible.length !== score.scored_tokens) throw new Error(datasetName + ': audit rows differ from strict primary denominator');
+    if (audited.filter(row => row.strict_exact).length !== score.exact_matches) throw new Error(datasetName + ': row-level Exact differs from benchmark summary');
+    if (audited.some(row => row.score_flag_mismatch)) throw new Error(datasetName + ': primary_exact differs from NFC string equality');
+    output[datasetName] = {
+      scored_primary_rows: eligible.length, strict_incorrect_occurrences: incorrect.length,
+      unique_incorrect_token_types: new Set(incorrect.map(row => row.token)).size,
+      dot_only_mismatch_occurrences: incorrect.filter(row => row.dot_only_mismatch).length,
+      dot_vs_space_boundary_only_occurrences: incorrect.filter(row => row.dot_vs_space_boundary_only_mismatch).length,
+      segmentally_incorrect_occurrences: segmental.length,
+      segment_edit_operations: segmental.reduce((sum,row) => sum+row.segment_edit_distance,0),
+      source_surface_hangul_changed_occurrences: sourceSurfaceChanged,
+      strict_exact_matches: score.exact_matches, strict_cer: score.character_error_rate,
+      dot_normalized_exact_matches: dot.exact_matches, dot_normalized_cer: dot.character_error_rate,
+      edit_families: editFamilies,
+      repeated_incorrect_token_types: [...repeated.entries()].filter(([,count]) => count > 1)
+        .map(([token,occurrences]) => ({token,occurrences}))
+        .sort((a,b) => b.occurrences-a.occurrences || a.token.localeCompare(b.token)),
+      all_incorrect_primary_rows: incorrect
+    };
+  }
+  return {
+    schema_version: '1.0', status: 'PRIMARY_OUTPUT_ERROR_AUDIT_DIAGNOSTIC_ONLY',
+    benchmark_report_schema_version: 6,
+    scoring_contract: 'same resolved primary rows; no variants; no gold-informed selection; segment alignment ignores syllable dots and tie-bar codepoints only for diagnosis',
+    datasets: output,
+    interpretation_limits: [
+      'Corpus IPA is not independently speaker-, dialect-, task- or style-matched acoustic gold.',
+      'Edit operations describe serialized segment-token disagreement, not proven pronunciation errors.',
+      'Syllable context is mapped only when predicted IPA dot chunks and surface Hangul syllables have equal counts; otherwise context is marked unavailable.',
+      'Morphological boundaries are unavailable in schema-v6 rows and are deliberately not inferred.',
+      'The audit does not promote candidates, change primary IPA, alter normalization, or modify benchmark denominators.'
+    ]
+  };
+}
+
+export function narrowTokenErrorAuditMarkdown(report) {
+  const lines = ['# Narrow v33 primary-output token error audit','','Status: diagnostic only. Primary output and scoring are unchanged.','',
+    'Occurrence counts and unique Hangul token types are reported separately. Segment contexts are mapped only where IPA syllable chunks align one-to-one with surface Hangul syllables.',''];
+  for (const [name,data] of Object.entries(report.datasets)) {
+    lines.push('## ' + name,'','- Scored primary rows: ' + data.scored_primary_rows,
+      '- Strict incorrect: ' + data.strict_incorrect_occurrences + ' (' + data.unique_incorrect_token_types + ' unique token types)',
+      '- Dot-only mismatches: ' + data.dot_only_mismatch_occurrences,
+      '- Dot-vs-space boundary-only mismatches: ' + data.dot_vs_space_boundary_only_occurrences,
+      '- Segmentally incorrect rows: ' + data.segmentally_incorrect_occurrences,
+      '- Segment edit operations: ' + data.segment_edit_operations,
+      '- Source-to-surface Hangul changed: ' + data.source_surface_hangul_changed_occurrences + ' occurrences',
+      '- Strict CER: ' + data.strict_cer, '- Dot-normalized CER: ' + data.dot_normalized_cer,'',
+      '### Segment edit families','','| Operation | Primary → reference | Occurrences | Unique token types |','|---|---|---:|---:|');
+    for (const family of data.edit_families) lines.push('| ' + family.operation + ' | ' + family.predicted_segment + ' → ' + family.reference_segment + ' | ' + family.occurrences + ' | ' + family.unique_token_types + ' |');
+    lines.push('','### Context-stratified leading families','','| Primary → reference | Surface syllable context | Occurrences | Unique token types |','|---|---|---:|---:|');
+    for (const family of data.edit_families.slice(0,12)) for (const context of family.surface_syllable_contexts.slice(0,6)) {
+      lines.push('| ' + family.predicted_segment + ' → ' + family.reference_segment + ' | ' + context.context + ' | ' + context.occurrences + ' | ' + context.unique_token_types + ' |');
+    }
+    lines.push('','### Repeated incorrect token types','','| Hangul token | Occurrences |','|---|---:|');
+    for (const item of data.repeated_incorrect_token_types.slice(0,50)) lines.push('| ' + item.token + ' | ' + item.occurrences + ' |');
+    lines.push('','Full per-occurrence details (source token, surface Hangul, primary IPA, gold IPA, segment edits and context) are in the JSON artifact.','');
+  }
+  lines.push('## Interpretation limits','',...report.interpretation_limits.map(item => '- ' + item),'');
+  return lines.join('\n');
+}
+
 export function compareRows(standard, extendedBroad) {
   const left = standard.records ?? [];
   const right = extendedBroad.records ?? [];
@@ -719,6 +900,8 @@ function main() {
     ['SIGMORPHON', value('--sigmorphon')]
   ].filter(([, path]) => Boolean(path));
   const output = value('--output');
+  const tokenAuditOutput = value('--token-audit-output');
+  const tokenAuditMarkdown = value('--token-audit-markdown');
   if (!inputs.length || !output) {
     process.stderr.write('Usage: node scripts/benchmark_extended_ipa_ab.mjs --ugtphon ko-test.json [--sigmorphon sigmorphon-kor-test.json] --output report.json\n');
     process.exitCode = 2;
@@ -807,6 +990,11 @@ function main() {
       ]
     };
     writeFileSync(resolve(ROOT, output), JSON.stringify(report, null, 2) + '\n', 'utf8');
+    if (tokenAuditOutput) {
+      const tokenAudit = summarizeNarrowTokenErrorAudit(datasets);
+      writeFileSync(resolve(ROOT, tokenAuditOutput), JSON.stringify(tokenAudit, null, 2) + '\n', 'utf8');
+      if (tokenAuditMarkdown) writeFileSync(resolve(ROOT, tokenAuditMarkdown), narrowTokenErrorAuditMarkdown(tokenAudit) + '\n', 'utf8');
+    }
     for (const [name, data] of Object.entries(datasets)) {
       process.stdout.write(JSON.stringify({
         dataset: name,
