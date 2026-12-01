@@ -153,7 +153,7 @@ test('strict Narrow scoring rejects ambiguous comma-separated references', () =>
   ), /single canonical reference/);
 });
 
-test('Narrow Exact normalization preserves IPA articulation diacritics ignored by broad normalization',()=>{
+test('Narrow Exact normalization preserves all phonetic and boundary distinctions',()=>{
   for(const mark of ['\u031d','\u0339','\u031e','\u0320']){
     assert.equal(normalizeIpaNarrow('a'+mark),'a'+mark);
   }
@@ -173,9 +173,9 @@ test('Narrow Exact normalization preserves IPA articulation diacritics ignored b
   const boundaryRows=[{id:'narrow-boundary-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'ab'}]}];
   const boundaryEngine={convert:()=>({ipa:'a.b',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
   const boundaryScore=evaluateRows(boundaryRows,boundaryEngine,'strict','boundary fixture',null,{normalizer:normalizeIpaNarrow});
-  assert.equal(boundaryScore.exact_matches,1,'optional boundary separator does not change segment Exact');
+  assert.equal(boundaryScore.exact_matches,0,'syllable boundary differences remain visible in strict Exact');
   assert.equal(boundaryScore.records[0].ipa_output_set[0],'a.b','raw Narrow output preserves the syllable boundary');
-  assert.equal(boundaryScore.records[0].ipa_output_set_normalized[0],'ab');
+  assert.equal(boundaryScore.records[0].ipa_output_set_normalized[0],'a.b');
 
 });
 
