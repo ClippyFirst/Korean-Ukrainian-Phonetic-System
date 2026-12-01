@@ -78,7 +78,11 @@ export function scoreLayer(rows, engine, layer, datasetName) {
   const report = evaluateRows(rows, wrapped, 'strict',
     datasetName + ' / ' + layer + ' IPA layer diagnostic',
     'Pinned corpus input; identical occurrences for all IPA layers',
-    { normalizer: layer === 'narrow' ? normalizeIpaNarrow : normalizeIpa });
+    {
+      normalizer: layer === 'narrow' ? normalizeIpaNarrow : normalizeIpa,
+      includeVariants: layer !== 'narrow',
+      referencePolicy: layer === 'narrow' ? 'single' : 'alternatives'
+    });
   // Record the profile actually returned by the same wrapper used for scoring.
   // This prevents a benchmark artifact from silently inheriting a stale profile label.
   const profileProbe = wrapped.convert('가', 'strict');
@@ -368,7 +372,7 @@ export function summarizeNarrowVariants(rows, engine) {
     ? sortedOutputSetSizes[Math.min(sortedOutputSetSizes.length - 1, Math.ceil((sortedOutputSetSizes.length - 1) * value))]
     : 0;
   return {
-    interpretation: 'Narrow Exact and CER score the primary Narrow IPA plus every emitted, evidence-tagged Narrow variant as one set-valued output. Repeated sites with the same evidence and conditioning form a coherent profile; pairwise compositions preserve partial single-site options, and three full evidence-group profiles may compose in eojeols with at most five compatible groups. Four-or-more-group interactions require an explicit interaction candidate. This is not a claim that one speaker-specific realization was selected; variant provenance remains inspectable below.',
+    interpretation: 'Candidate-only oracle diagnostic: compares the corpus reference with the primary Narrow IPA plus emitted evidence-tagged variants to measure candidate coverage. It is not the headline Exact/CER score and cannot certify that the primary output matches. Variant provenance remains inspectable below.',
     output_set_scope: 'eojeol-local-evidence-group-composition-v2',
     output_set_cardinality: {
       tokens: sortedOutputSetSizes.length,
@@ -386,7 +390,7 @@ export function summarizeNarrowVariants(rows, engine) {
     match_provenance_breakdown: matchProvenanceBreakdown,
     composition_kind_counts: Object.fromEntries(Object.entries(compositionKindCounts).sort(([a],[b]) => a.localeCompare(b))),
     eligible_tokens: eligibleTokens,
-    narrow_exact_interpretation: 'Set-valued Narrow Exact: a corpus IPA reference matches the primary Narrow form or one of the engine-emitted Narrow variants. The match provenance breakdown distinguishes source-backed phonetic candidates from reference-convention-only and research-hypothesis-only matches. Variants are part of the declared engine output set; the gold label is not used to select runtime output. This remains cross-layer agreement unless independent Narrow gold is supplied.',
+    narrow_exact_interpretation: 'Candidate-oracle recall diagnostic only: a reference matches the primary Narrow form or an emitted variant. It must never be presented as primary-output Exact or accuracy. The match provenance breakdown distinguishes source-backed phonetic candidates from reference-convention-only and research-hypothesis-only matches.',
     narrow_exact_scored_tokens: scoredGoldTokens,
     narrow_exact_matches: narrowExactMatches,
     narrow_exact_rate: scoredGoldTokens ? Number((narrowExactMatches / scoredGoldTokens).toFixed(6)) : null,
@@ -634,11 +638,14 @@ function main() {
       const standardProfile = engine.convert('가', 'strict');
       const narrowVariants = summarizeNarrowVariants(rows, engine);
       const narrowErrors = summarizeNarrowErrorPatterns(narrow.records);
-      if (narrowVariants.narrow_exact_matches !== narrow.exact_matches
-          || narrowVariants.narrow_exact_scored_tokens !== narrow.scored_tokens) {
-        throw new Error(name + ': set-valued Narrow Exact summary disagrees with the paired layer scorer');
+      if (narrowVariants.narrow_exact_scored_tokens !== narrow.scored_tokens) {
+        throw new Error(name + ': candidate diagnostic denominator disagrees with primary Narrow scorer');
       }
-      const narrowVariantDiagnostics = { ...narrowVariants };
+      const narrowVariantDiagnostics = { ...narrowVariants,
+        candidate_oracle_exact_matches: narrowVariants.narrow_exact_matches,
+        candidate_oracle_scored_tokens: narrowVariants.narrow_exact_scored_tokens,
+        candidate_oracle_exact_rate: narrowVariants.narrow_exact_rate
+      };
       delete narrowVariantDiagnostics.narrow_exact_matches;
       delete narrowVariantDiagnostics.narrow_exact_scored_tokens;
       delete narrowVariantDiagnostics.narrow_exact_rate;
@@ -669,8 +676,9 @@ function main() {
     const report = {
       schema_version: 3,
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
-      narrow_exact_scoring_contract: 'set-valued-narrow-exact-v1',
-      narrow_cer_scoring_contract: 'set-valued-narrow-cer-v1',
+      narrow_exact_scoring_contract: 'single-primary-output-v1',
+      narrow_cer_scoring_contract: 'single-primary-output-v1',
+      narrow_candidate_diagnostic_contract: 'set-valued-oracle-diagnostic-v1',
       narrow_normalization_contract: 'narrow-diacritic-preserving-segment-normalization-v1',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
@@ -681,9 +689,10 @@ function main() {
         'Standard IPA is the current strict broad profile output.',
         'Extended broad wraps that same broad output; equality is expected and asserted, not an independent model gain.',
         'Extended phonemic is a deterministic underlying Hangul inventory. Its agreement with a corpus reference is meaningful only if that reference is phonemic and uses a compatible inventory/segmentation convention.',
-        'Extended narrow is a partial research allophone profile whose declared output is the primary Narrow form plus all emitted, evidence-tagged Narrow variants. Narrow Exact/CER score this output set; they are set-valued agreement measures, not single-speaker realization accuracy. No independently adjudicated narrow-IPA gold is supplied by these corpora, so these remain cross-layer diagnostics.',
-        'Narrow Exact and CER compare the reference against the complete declared Narrow output set; standard, broad and phonemic layers remain single-primary-output scores. No permissive IPA normalization is used for headline metrics.',
-        'Narrow variant provenance and evidence status remain inspectable; the gold reference never selects or rewrites runtime output. The set-valued Exact metric is the primary Narrow Exact score, not a separate alternative-coverage uplift metric.',
+        'Extended narrow is a partial research allophone profile. Headline Narrow Exact/CER compare only its deterministic primary output with one canonical reference; no emitted variant may rescue the primary score.',
+        'Narrow candidate-set recall and minimum-over-candidates CER are diagnostic-only oracle measures, reported separately with provenance and cardinality. They are not accuracy scores.',
+        'UGTPHON eligible Hangul tokens have one IPA annotation; multi-orthographic comma-aligned entries are excluded by the Hangul-token eligibility rule. SIGMORPHON conversion supplies one IPA sequence per unique Hangul word. Ambiguous comma-separated references are rejected by the strict Narrow scorer.',
+        'The corpora are not independently adjudicated speaker-matched Narrow gold. Strict primary scores therefore measure exact agreement with each corpus annotation, not independent acoustic accuracy.',
         'Narrow error patterns are Unicode-codepoint Levenshtein diagnostics; symbol confusions are not phonological-feature judgments and remain cross-layer when no layer-matched gold exists.',
         'This report does not measure Ukrainian target transcription accuracy.'
       ]
