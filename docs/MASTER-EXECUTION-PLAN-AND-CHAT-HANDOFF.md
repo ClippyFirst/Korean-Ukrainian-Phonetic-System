@@ -3993,3 +3993,10 @@ A 20-paper literature search (13 papers included in the synthesis) was stored in
 **Engine decision:** no additional allophone was promoted to primary. The vowel marks a̠/ʌ̹/o̞/e̞/ɛ̝ are not established as universal acoustic targets in the reviewed sources; Seoul vowel change and /ɛ/–/e/ overlap make fixed corpus-style marks unsafe as orthography-only rules. Coda [ɭ] has empirical support as a variable, prosody-conditioned realization near pauses; [ʎ] palatalization is gradient. The retrieved evidence does not directly adjudicate coda [ɲ] in the exact benchmark environments, the engine's full /h/ mapping, /kʰ/→[kx]/[ç], or [ɥ] vs [wi] for ㅟ. Sibilant fronting has acoustic support but is age-/gender-/context-conditioned. These remain unselected candidates or deferred hypotheses.
 
 **Current disposition:** v30 affricate tie-bar serialization remains the only newly promoted deterministic change. Do not select residual candidates from reference frequency alone; require exact-environment primary evidence and/or speaker-/dialect-/style-matched audio. See the linked evidence review for the source-by-source matrix and references.
+
+
+## Follow-up — terminal syllable-boundary metadata fix (2026-12-01)
+
+A test-first regression exposed that the pipeline emitted a fake syllable boundary after the final syllable of every word. Fixed in pipeline.py: internal syllable boundaries are now emitted only when a following syllable exists; word boundaries are emitted only when the parser marks them. Tests cover one syllable, multiple syllables, multiple words and mixed boundaries.
+
+System Verify [46644068487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068487) passed Python regression/data integrity, Browser regression/build and clean-wheel installation. Strict Narrow benchmark [46644068549](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068549) passed with unchanged v30 scores. This corrects boundary metadata but does not yet add explicit-vs-unknown annotation status or IPA offsets. The current dot-bearing IPA output remains unchanged pending a versioned serialization decision.
