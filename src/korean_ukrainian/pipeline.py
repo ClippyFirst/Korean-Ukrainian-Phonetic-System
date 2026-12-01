@@ -1168,11 +1168,18 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         source_spans.append({"start": start, "end": end})
         source_cursor = end
     boundaries = []
-    for item, span in zip(items, source_spans):
-        if span:
+    for index, (item, span) in enumerate(zip(items, source_spans)):
+        if not span:
+            continue
+        if item.boundary_after == "word":
             boundaries.append({
                 "offset": span["end"],
-                "kind": "word" if item.boundary_after == "word" else "syllable",
+                "kind": "word",
+            })
+        elif index < len(items) - 1:
+            boundaries.append({
+                "offset": span["end"],
+                "kind": "syllable",
             })
 
     extended_variants = []
