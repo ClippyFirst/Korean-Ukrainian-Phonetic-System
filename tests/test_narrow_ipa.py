@@ -17,7 +17,7 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_changing_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v29"
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v30"
     assert narrow["ipa_profile_version"] == 29
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
@@ -208,8 +208,8 @@ def test_geminate_lateral_exposes_cited_palatal_and_combined_coda_onset_variants
 
 def test_liquid_assimilation_plus_geminate_palatalization_is_an_unselected_interaction_hypothesis():
     result = _ipa("관리자", "narrow")
-    assert result["ipa"] == "kwal.li.dʑa"
-    candidate = next(item for item in result["variants"] if item["ipa"] == "kwaʎ.ʎi.dʑa")
+    assert result["ipa"] == "kwal.li.d͡ʑa"
+    candidate = next(item for item in result["variants"] if item["ipa"] == "kwaʎ.ʎi.d͡ʑa")
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-scoped-geminate-palatalization-interaction-hypothesis-only"
     assert candidate["syllable_indices"] == [0, 1]
@@ -218,11 +218,11 @@ def test_liquid_assimilation_plus_geminate_palatalization_is_an_unselected_inter
 
 def test_coda_nasal_palatalization_before_affricates_is_optional_only():
     result = realize_syllables(parse_syllables("군주"), level="narrow")
-    assert result["ipa"] == "kun.dʑu"
+    assert result["ipa"] == "kun.d͡ʑu"
     by_ipa = {item["ipa"]: item for item in result["variants"]}
-    assert "kuɲ.dʑu" in by_ipa
-    assert "kunj.dʑu" in by_ipa
-    for variant in (by_ipa["kuɲ.dʑu"], by_ipa["kunj.dʑu"]):
+    assert "kuɲ.d͡ʑu" in by_ipa
+    assert "kunj.d͡ʑu" in by_ipa
+    for variant in (by_ipa["kuɲ.d͡ʑu"], by_ipa["kunj.d͡ʑu"]):
         assert variant["selected"] is False
         assert variant["evidence_status"] == "secondary-description-candidate-only"
         assert "same-word coda ㄴ before alveopalatal affricate" in variant["environment"]
@@ -378,7 +378,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["source_conditioning"]["study_effects"]["prosody"] == "mixed_measure_specific_evidence"
     assert geminate_variant["source_conditioning"]["geminate_evidence"]["crosby_2021_auditory_place"] == "6_of_275_retroflex"
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v29"
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v30"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 29
 
 
@@ -461,7 +461,7 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     assert liquid["ipa"] == "mal.ha"
     assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
                    for item in liquid["variants"])
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v29"
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v30"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 29
 
 
@@ -491,7 +491,7 @@ def test_narrow_oe_has_diphthong_and_medial_h_interaction_candidates():
     assert combined["evidence_status"] == "source-scoped-h-oe-interaction-hypothesis-only"
     assert "CBO9781139342858.006" in " ".join(combined["evidence_refs"])
     assert combined["syllable_indices"] == [1]
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v29"
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v30"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 29
 
 
