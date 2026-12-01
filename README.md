@@ -5,20 +5,33 @@
  > **Historical browser mode semantics (merged PR #466; superseded 2026-11-29):** the three-tier design below records the earlier Strict/Soft/Super-soft implementation. Its scores and coverage contracts are retained only as historical evidence; the current public API rejects Super-soft and Soft now means Strict-preserving fallback.
 
 
-> **Current Narrow scoring contract (benchmark report schema 4; strict primary-output gate):** Headline Narrow Exact and CER compare only the deterministic primary Narrow IPA with one source-corpus IPA annotation. Secondary variants and compositions remain available in the artifact but cannot rescue Exact or reduce headline CER. Candidate-set Exact and minimum-over-candidates CER are reported only as oracle diagnostics. Narrow normalization preserves IPA diacritics and only removes the explicitly documented segment/boundary serialization markers. UGTPHON and SIGMORPHON are source-reference agreement tests, not independently adjudicated speaker-matched Narrow gold or acoustic accuracy.
+> **Current Narrow scoring contract (benchmark report schema 5; literal primary-output parity):** Headline Narrow Exact/CER compare only the deterministic primary IPA string against one source annotation per eligible token. Normalization is Unicode NFC only: no trimming, separator removal, tie-bar removal, diacritic/length/tone loss, or `g`/`ɡ` conflation. Secondary variants cannot rescue primary Exact or reduce primary CER. Candidate-set Exact/CER/precision are separate oracle diagnostics. These source corpora are not independently adjudicated speaker-matched Narrow gold.
 
-**Latest strict primary-output Narrow benchmark:** run [46599675668](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599675668), artifact `15462873551`, tested code head `ce1c476a04d3d7479bb6bb7dac3f691d473b3a0a`.
+**Latest strict benchmark:** [run 46601676185](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46601676185), artifact `15463773053`, tested code head `86e18a0496eaf5de734f14cc7c44da7f1ab789ac`.
 
 | Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
 |---|---:|---:|---:|---:|---:|---:|
-| UGTPHON | 2,702 | **165/2,702 (6.1066%)** | **22.0786%** | 2,648/2,702 (98.0015%) | 0.3037% | 10.1768% |
-| SIGMORPHON 2021 | 998 | **54/998 (5.4108%)** | **24.1271%** | 933/998 (93.4870%) | 0.7608% | 12.0683% |
+| UGTPHON | 2,702 | **53/2,702 (1.9615%)** | **36.1983%** | 203/2,702 (7.5130%) | 23.6941% | 0.7802% |
+| SIGMORPHON 2021 | 998 | **0/998 (0%)** | **36.5178%** | 0/998 (0%) | 21.0035% | 0% |
 
-Coverage-adjusted primary Exact is 6.1043% for UGTPHON and 5.4054% for SIGMORPHON. Candidate-oracle figures are useful for auditing the breadth of the declared variant set, not the accuracy of the selected primary engine output. Candidate cardinality remains UGTPHON median 4 / p95 36 / max 801, SIGMORPHON median 4 / p95 24 / max 90.
+Coverage-adjusted primary Exact is 1.9608% for UGTPHON and 0% for SIGMORPHON. Candidate precision is micro precision over unique emitted forms: 203/26,020 and 0/7,731. Candidate cardinality remains UGTPHON median 4 / p95 36 / max 801, SIGMORPHON median 4 / p95 24 / max 90.
 
-**Reference eligibility:** the pinned UGTPHON split contains 103 comma-aligned multi-orthographic token entries; these are excluded by the existing single-Hangul-token eligibility filter, leaving eligible scored tokens with one IPA annotation each. The pinned SIGMORPHON converter emits one IPA sequence for each unique Hangul word. The strict Narrow scorer now rejects comma-separated references rather than treating them as interchangeable gold choices. This does not make either corpus independently adjudicated Narrow gold.
+**Why literal Exact is low — serialization audit in the artifact:**
 
-**Verification:** the primary benchmark run passed its scoring contract tests, paired corpus run, output validation and artifact upload. The broader System Verify run on the same branch is tracked separately; see the [canonical Narrow continuation and handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md). The 39 exact-word optional `ɘ(ː)` and 11 additional optional first-syllable `[V(ː)]` candidates remain unselected reference-convention candidates; they do not alter primary IPA or create a productive length rule.
+| Serialization feature | UGTPHON gold / primary | SIGMORPHON gold / primary |
+|---|---:|---:|
+| Tokens with syllable dots | 0 / 2,460 | 0 / 998 |
+| Tokens with affricate tie bars | 870 / 0 | 325 / 0 |
+| Tokens with length marks | 14 / 24 | 183 / 97 |
+| Tokens with tone marks | 0 / 0 | 0 / 0 |
+| Tokens with IPA `ɡ` | 617 / 618 | 127 / 132 |
+| Same string after deleting dots only (diagnostic, not scoring) | 71 | 39 |
+
+The corpora do not encode syllable dots, while the engine emits them in most or all multi-syllable forms; the gold also uses affricate tie bars absent from the engine output. These distinctions are deliberately preserved. The literal score is therefore a strict serialized-string parity result, not a clean measure of pronunciation accuracy. The earlier 98.0015% / 93.4870% results came from candidate rescue plus lossy segment normalization and must not be used as Exact.
+
+**Reference eligibility:** the pinned UGTPHON split contains 103 comma-aligned multi-orthographic token entries; these are excluded by the existing single-Hangul-token eligibility filter, leaving eligible Hangul tokens with one IPA annotation each. The pinned SIGMORPHON converter emits one IPA sequence per unique Hangul word. The strict Narrow scorer rejects comma-separated references.
+
+**Verification:** benchmark scoring tests, corpus validation, strict-output validator, serialization-audit validator and artifact upload all PASS in run 46601676185. System Verify [46601676183](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46601676183) PASS: Python regression/data integrity, Browser regression/build, clean wheel. NIKL metadata-only inventory SKIPPED by policy. Independent matched Narrow gold remains BLOCKED; see the [canonical execution handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 
 ## Historical benchmark baseline — PR #465 (2026-11-10)
 
