@@ -21,26 +21,26 @@ Source-to-surface Hangul differs in 870 incorrect UGTPHON occurrences and 210 SI
 
 ## Highest-frequency segment disagreements
 
-| Dataset | Primary → reference | Occurrences | Unique token types | Context |
-|---|---|---:|---:|---|
-| UGTPHON | l → ɭ | 543 | 372 | 512 coda ㄹ; 31 onset ㄹ |
-| UGTPHON | ɛ → ɛ̝ | 463 | 328 | 448 nucleus ㅐ; 15 nucleus ㅙ |
-| UGTPHON | ɲ → n | 123 | 80 | 118 coda ㄴ before ㅈ/ㅊ/ㅉ; 5 onset ㄴ |
-| UGTPHON | h → ɦ | 96 | 86 | After coda ㄴ (33), ㅇ (30), ㄹ (26), ㅁ (7) |
-| UGTPHON | ø → ø̞ | 52 | 45 | Nucleus ㅚ |
-| UGTPHON | y → i | 37 | 34 | Nucleus ㅟ |
-| UGTPHON | s͈ → ɕ͈ | 34 | 26 | Mostly onset ㅆ + nucleus ㅣ |
-| UGTPHON | sʰ → ɕʰ | 28 | 7 | 27 of 28 at onset ㅅ + nucleus ㅕ |
-| UGTPHON | kʰ → kx | 24 | 14 | Onset ㅋ + nucleus ㅡ |
-| UGTPHON | kʰ → ç | 21 | 16 | Onset ㅋ before several front/rounded nuclei |
-| SIGMORPHON | l → ɭ | 192 | 158 | 170 coda ㄹ; 22 onset ㄹ |
-| SIGMORPHON | l → ʎ | 35 | 35 | Coda ㄹ before onset ㄹ (22), ㅈ (6), ㅉ (5), ㅊ (2) |
-| SIGMORPHON | h → ɦ | 33 | 33 | After coda ㄴ (16), ㅇ (9), ㄹ (4), ㅁ (4) |
-| SIGMORPHON | ʌ̹ → ɘː | 24 | 24 | Exact-word lexical/annotation cases; no productive context isolated |
-| SIGMORPHON | ʌ̹ː → ɘː | 15 | 15 | Quality/length annotation disagreement |
-| SIGMORPHON | y → i | 20 | 20 | Nucleus ㅟ |
+| Dataset | Primary → reference | Edit occurrences | Affected rows | Unique token types | Context |
+|---|---|---:|---:|---:|---|
+| UGTPHON | l → ɭ | 543 | 485 | 372 | 512 coda ㄹ; 31 onset ㄹ |
+| UGTPHON | ɛ → ɛ̝ | 463 | 425 | 328 | 448 nucleus ㅐ; 15 nucleus ㅙ |
+| UGTPHON | ɲ → n | 123 | 123 | 80 | 118 coda ㄴ before ㅈ/ㅊ/ㅉ; 5 onset ㄴ |
+| UGTPHON | h → ɦ | 96 | 93 | 86 | After coda ㄴ (33), ㅇ (30), ㄹ (26), ㅁ (7) |
+| UGTPHON | ø → ø̞ | 52 | 52 | 45 | Nucleus ㅚ |
+| UGTPHON | y → i | 37 | 37 | 34 | Nucleus ㅟ |
+| UGTPHON | s͈ → ɕ͈ | 34 | 34 | 26 | Mostly onset ㅆ + nucleus ㅣ |
+| UGTPHON | sʰ → ɕʰ | 28 | 28 | 7 | 27 of 28 at onset ㅅ + nucleus ㅕ |
+| UGTPHON | kʰ → kx | 24 | 17 | 14 | Onset ㅋ + nucleus ㅡ |
+| UGTPHON | kʰ → ç | 21 | 21 | 16 | Onset ㅋ before several front/rounded nuclei |
+| SIGMORPHON | l → ɭ | 192 | 158 | 158 | 170 coda ㄹ; 22 onset ㄹ |
+| SIGMORPHON | l → ʎ | 35 | 35 | 35 | Coda ㄹ before onset ㄹ (22), ㅈ (6), ㅉ (5), ㅊ (2) |
+| SIGMORPHON | h → ɦ | 33 | 33 | 33 | After coda ㄴ (16), ㅇ (9), ㄹ (4), ㅁ (4) |
+| SIGMORPHON | ʌ̹ → ɘː | 24 | 24 | 24 | Exact-word lexical/annotation cases; no productive context isolated |
+| SIGMORPHON | ʌ̹ː → ɘː | 15 | 15 | 15 | Quality/length annotation disagreement |
+| SIGMORPHON | y → i | 20 | 20 | 20 | Nucleus ㅟ |
 
-Counts are alignment edit occurrences, not unique phonetic events or independent speakers.
+Edit occurrences, affected rows and unique token types are distinct counts. One row can contain multiple edit operations from the same family; repeated corpus occurrences are retained in occurrence-weighted benchmark metrics. None of these counts is a count of independent speakers or proven phonetic events.
 
 ## Cross-corpus checks and rule decisions
 
@@ -81,3 +81,8 @@ The schema-v6 benchmark records do not contain morpheme boundaries. A separate p
 5. Python/Browser parity and the strict primary-only Exact/CER workflow pass on the final commit.
 
 **Disposition:** the error audit and context extraction are implemented; phonological rule promotion remains evidence-limited. The Narrow engine remains a research prototype, not release-ready or independently acoustic-validated.
+
+
+## Exact-head implementation verification (2026-12-01)
+
+The audit implementation and affected-row reporting passed Narrow benchmark workflow [46757449757](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46757449757) at code SHA fe6de07179cae3aa8c7635686ae53ff2cd4b616e. Artifact 15544029489 contains the full schema-v6 report and primary-only token audit JSON/Markdown. The affected-row metric is separately validated by a unit test so edit operations are not mistaken for distinct benchmark rows. System Verify and exhaustive register extraction were still running when this research note was updated; see the master handoff for final status.
