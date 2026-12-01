@@ -1329,7 +1329,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             rule_ids = ["narrow-coda-n-palatalization-before-affricate"]
             environment = "same-word coda ㄴ before alveolopalatal affricate onset ㅈ/ㅉ/ㅊ; compact [ɲ] selected, [nj] retained as a variant"
             evidence_refs = ["https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"]
-            evidence_status = "source-supported-coda-n-palatalization"
+            evidence_status = "secondary-description-coda-n-palatalization-profile-choice"
         if (index > 0 and item.onset == "ㄹ"
                 and items[index - 1].coda == "ㄹ"
                 and items[index - 1].boundary_after != "word"
