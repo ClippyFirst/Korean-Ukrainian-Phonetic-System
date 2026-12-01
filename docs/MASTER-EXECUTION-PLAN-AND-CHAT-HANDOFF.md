@@ -1,3 +1,53 @@
+## Current continuation — v33 token-level Narrow error audit (2026-12-01)
+
+**Branch:** research/narrow-v33-token-error-audit-2026-12-01 (stacked on PR #525 branch; no merge or release).
+**Parent PR:** #525 remains the upstream v33/dual-metric dependency. This continuation adds diagnostic tooling only; it does not alter Narrow primary output, scoring, normalization, or engine profile.
+**Starting parent head:** 13d61a7bc28d917eb0e023d0ca377e46a66598e.
+
+### Implementation
+
+- Added summarizeNarrowTokenErrorAudit() to scripts/benchmark_extended_ipa_ab.mjs. It consumes the exact resolved primary rows from the paired benchmark, reuses the benchmark IPA segment tokenizer/alignment, distinguishes occurrences from unique source Hangul token types, and maps edit positions to surface Hangul syllables only where dot-chunk alignment is one-to-one.
+- The audit keeps source spelling and surface Hangul separate; morphology is explicitly not inferred because schema-v6 records contain no morpheme boundaries.
+- Added tests for token/type counts, dot-only versus dot-space serialization, coda ㄴ before affricates, post-sonorant /h/, coda lateral context, and score/denominator drift.
+- Extended the Narrow benchmark workflow to validate and upload full row-level JSON and Markdown token-audit artifacts. Main benchmark report schema v6 and its scoring contract remain unchanged.
+- Added research/NARROW-V33-TOKEN-ERROR-AUDIT-2026-12-01.md and the full literature review research/NARROW-V33-LATERAL-AND-H-LENITION-EVIDENCE-REVIEW-2026-12-01.md.
+
+### Key findings
+
+| Dataset | Strict incorrect rows | Unique source token types | Dot-only | Segmentally incorrect |
+|---|---:|---:|---:|---:|
+| UGTPHON | 2,519 | 1,833 | 1,346 | 1,171 |
+| SIGMORPHON | 998 | 998 | 591 | 407 |
+
+- UGTPHON's ɲ→n edits: 118 coda ㄴ-before-affricate contexts (76 token types) plus 5 onset contexts. SIGMORPHON has 43 corresponding coda contexts (42 rows) and no matching ɲ→n segment edit. Do not globally reverse the coda nasal rule; this is a cross-corpus reference conflict.
+- The largest l→ɭ family is mainly coda ㄹ (512 UGTPHON; 170 SIGMORPHON). SIGMORPHON's separate l→ʎ family has 35 coda cases: before ㄹ (22), ㅈ (6), ㅉ (5), ㅊ (2). Evidence review finds no direct test supporting a categorical [ʎ] before alveolo-palatal affricates; coda /l/ retroflexion is gradient and context-/speaker-/prosody-conditioned.
+- h→ɦ disagreements occur after coda sonorants in both corpora (96 UGTPHON; 33 SIGMORPHON). Literature does not license universal deterministic [ɦ] transcription.
+- UGTPHON ɛ→ɛ̝ is concentrated on nuclei ㅐ/ㅙ (448/15 edits); the same family is absent in SIGMORPHON. Do not optimize the primary output to one corpus convention.
+- A separate Kiwi + MeCab formal-boundary diagnostic (run 46723993945) changed three UGTPHON words, produced no Exact gains and two higher edit distances on the paired subset; it is not evidence for a general morphology rewrite and is not a v33 Narrow score.
+
+### Task ledger
+
+| Item | Status | Acceptance / evidence |
+|---|---|---|
+| Primary-only row-level token audit implementation | PARTIAL pending exact-head CI | Added to benchmark script; workflow will run it on both pinned corpora |
+| Unit tests for context mapping and score integrity | PARTIAL pending exact-head CI | Added to benchmark test suite |
+| Full JSON/Markdown artifact generation and validation | PARTIAL pending exact-head CI | Workflow now requests and validates both artifacts |
+| High-impact phonetic rule promotion | DEFERRED / evidence-limited | No categorical rule is supported by the current corpus-only disagreement patterns |
+| Independent speaker-/dialect-/style-matched acoustic gold | BLOCKED | Requires licensed matched recordings and/or independent expert adjudication |
+| Morphological boundaries for each benchmark token | BLOCKED / missing input | Schema-v6 rows do not contain morpheme boundaries; analyzer consensus is not gold segmentation |
+
+### Verification and blockers
+
+- Local proof-of-concept audit: Node tests 7/7 PASS and full schema-v6 artifact processed; Python prototype tests 7/7 PASS. These validate the analysis logic, not the final repository implementation.
+- Final repository code must still pass the triggered GitHub Actions Narrow benchmark workflow and its new row-level audit validation. Do not mark DONE_VERIFIED until that exact-head run and artifact are inspected.
+- Local git clone was unavailable because the execution environment could not resolve github.com; repository edits were applied through the GitHub connector. This is not a code/test pass.
+- No runtime phonological rule, engine profile version, score normalization, or candidate policy was changed.
+
+**Disposition:** research/diagnostic progress only. The repository remains a research prototype; not release-ready or independently acoustic-validated.
+
+
+---
+
 ## Binding benchmark requirement — exact reference-engine parity (user-confirmed, 2026-12-01)
 
 This is a project-level acceptance constraint and must be carried into every future Narrow benchmark, report, implementation plan, and handoff:
