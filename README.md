@@ -14,7 +14,7 @@
 | UGTPHON | 183/2,702 (6.7728%) | 1,529/2,702 (56.5877%) | 24.1844% | 5.6562% |
 | SIGMORPHON | 0/998 (0%) | 591/998 (59.2184%) | 22.8199% | 6.7035% |
 
-The dot-only metric removes no phonetic symbols. It isolates the large syllable-boundary serialization effect while keeping the strict score visible. Implementation and exact-head CI are tracked in draft PR #525; no phonetic primary rules are changed without matched evidence.
+The dot-only metric removes no phonetic symbols. It isolates the large syllable-boundary serialization effect while keeping the strict score visible. Implementation and exact-head CI are verified in draft PR #525: Narrow benchmark run 46736185951 and System Verify run 46736200114 passed on code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13. No phonetic primary rules were changed without matched evidence; the multi-engine run remains blocked with zero jobs.
 
 **Latest strict benchmark:** [run 46603399715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399715), artifact `15465440360`, tested branch head `1f9c931af47db8565f6826eb35d527f69bf20016` (runtime code unchanged from `86e18a0496eaf5de734f14cc7c44da7f1ab789ac`).
 
