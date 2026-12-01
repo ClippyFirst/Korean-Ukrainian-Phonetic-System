@@ -461,23 +461,23 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   });
 
   const postAlveolar = extended('달자');
-  const postAlveolarVariant = postAlveolar.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('taɭ.'));
+  const postAlveolarVariant = postAlveolar.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('ta̠ɭ.'));
   assert.ok(postAlveolarVariant);
   assert.equal(postAlveolarVariant.source_conditioning.following_consonant_place, 'post_alveolar');
   assert.equal(postAlveolarVariant.source_conditioning.study_effects.following_place, 'not_significant_vs_alveolar_reference');
 
   const palatalizedSibilant = extended('말시');
-  const palatalizedVariant = palatalizedSibilant.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('maɭ.'));
+  const palatalizedVariant = palatalizedSibilant.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('ma̠ɭ.'));
   assert.ok(palatalizedVariant);
   assert.equal(palatalizedVariant.source_conditioning.following_consonant_place, 'post_alveolar');
 
   const plainSibilant = extended('말사');
-  const plainVariant = plainSibilant.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('maɭ.'));
+  const plainVariant = plainSibilant.variants.find(item => item.layer === 'narrow' && item.ipa.startsWith('ma̠ɭ.'));
   assert.ok(plainVariant);
   assert.equal(plainVariant.source_conditioning.following_consonant_place, 'alveolar');
 
   const polysyllabicFinal = extended('가을');
-  const finalVariant = polysyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'ka.ɯɭ');
+  const finalVariant = polysyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'ka̠.ɯɭ');
   assert.ok(finalVariant);
   assert.deepEqual(finalVariant.source_conditioning, {
     preceding_vowel_class: 'back',
@@ -538,9 +538,9 @@ test('word-medial h before rounded vowels/glides exposes optional beta and liqui
 test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', () => {
   const cases = [
     ['신혼', 'ɕʰin.ho̞n', 'ɕʰin.ɦo̞n', 'ɕʰin.o̞n', 'alveolar_nasal', 'vowel'],
-    ['감히', 'ka̠m.çi', 'kam.ʝi', 'kam.i', 'bilabial_nasal', 'vowel'],
-    ['연휴', 'jʌn.çju', 'jʌn.ʝju', 'jʌn.ju', 'alveolar_nasal', 'glide'],
-    ['영화', 'jʌŋ.hwa', 'jʌŋ.ɦwa', 'jʌŋ.wa', 'velar_nasal', 'glide']
+    ['감히', 'ka̠m.çi', 'ka̠m.ʝi', 'ka̠m.i', 'bilabial_nasal', 'vowel'],
+    ['연휴', 'jʌ̹n.çju', 'jʌ̹n.ʝju', 'jʌ̹n.ju', 'alveolar_nasal', 'glide'],
+    ['영화', 'jʌ̹ŋ.hwa̠', 'jʌ̹ŋ.ɦwa̠', 'jʌ̹ŋ.wa̠', 'velar_nasal', 'glide']
   ];
   for (const [word, primary, voicedIpa, deletedIpa, nasalPlace, following] of cases) {
     const result = extended(word);
