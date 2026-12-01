@@ -249,3 +249,25 @@ The v33 strict report's row-level output sets were inspected for the remaining `
 **Interpretation:** these are not cases where the engine simply lacks a conditional. The conditions are partly known and are already represented in the candidate generator. The missing variables (pause, dialect, speaker, morphology, speech rate, accentual phrase, or independently adjudicated release gesture) are not reliably available from ordinary Hangul text. The next legitimate promotion gate is a named speaker/dialect/prosodic profile or rights-cleared matched audio/expert narrow-IPA adjudication—not a global replacement based on benchmark frequency.
 
 **Research sources:** Kang & Lee (2019), DOI 10.17290/jlsk.2019..84.175; Um (2014), DOI 10.17959/sppm.2014.20.3.357; Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002 (CC BY 4.0); Crosby (2024), DOI 10.20405/kl.2024.02.102.63; Song, Kim & Cho (2023), DOI 10.13064/KSSS.2023.15.1.019 (CC BY-NC 4.0). These are source-backed contextual constraints, not proof that every candidate token realizes the candidate phone.
+
+
+## v33 exact-head residual review — 2026-12-01
+
+The paired v33 artifact 15527368259 (run [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899)) was reanalysed after removing only syllable dots from both primary and gold strings. This avoids Levenshtein alignment drift caused by a separator being present on only one side.
+
+| Residual family | UGTPHON aligned edits | SIGMORPHON aligned edits | Decision |
+|---|---:|---:|---|
+| [l] versus [ɭ] | 545 | 190 | Keep [ɭ] context-/speaker-/pause-conditioned; no orthography-only primary replacement |
+| [ɲ] versus [n] | 123 | 43 | Retain scoped [ɲ] primary and document corpus notation disagreement |
+| [h] versus [ɦ] | 98 | 37 | Keep [ɦ] and deletion unselected after sonorant codas |
+| Sibilant place [s] versus [ɕ] | 64 | 12 | Do not infer fortis [ɕ͈] from lenis [ɕʰ]; retain source-scoped candidates |
+| [kʰ] versus [kx]/[kç] | candidate-correlated | candidate-correlated | Keep distinct candidates; no direct matched acoustic evidence |
+| [y] versus [ɥi] | 0 | 22 | Preserve /ㅟ/ alternatives; source and cohort differences remain |
+| [ɛ] versus [ɛ̝] | 463 | 0 | Preserve corpus-specific nucleus convention; no universal choice |
+| [ʌ̹] versus [ɘː] | 0 | 24 | Treat as length-/lexeme-specific reference notation, not short-vowel allophony |
+
+Counts are character-alignment diagnostics, not independently adjudicated phone errors. In particular, [h]→[ɦ] rows are overwhelmingly coda-sonorant + ㅎ, but Kang & Lee (2019) show that voicing/deletion varies by dialect and speaker, while Um (2014) demonstrates that apparent deletion can leave measurable effects on the preceding sonorant. The benchmark transcription is not sufficient to select [ɦ] for every token.
+
+The [s͈] decision remains unchanged. Kong & Kang (2021) is not evidence for a categorical [ɕ͈] primary: the study reports age-, gender- and position-conditioned spectral variation, including younger-female word-initial fronting toward alveolar [s]. The existing [ɕ͈] remains an unselected candidate; no new primary rule is justified.
+
+**Outcome:** v33 phonetic primary rules are preserved. The only accepted change in this continuation is the separate strict and dot-normalized primary scoring contract. This is intentional evidence gating, not a claim that residual errors have been solved.
