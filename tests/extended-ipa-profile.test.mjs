@@ -321,18 +321,23 @@ test('word-final coda stops expose optional unreleased candidates without changi
   assert.ok(!nonfinal.variants.some(item => item.evidence_status === 'source-scoped-release-variation-candidate-only'));
 });
 
-test('coda /n/ before alveopalatal affricates exposes optional palatal candidates without changing primary IPA', () => {
-  const result = extended('군주');
-  assert.equal(result.layers.narrow.ipa, 'kun.d͡ʑu');
-  const palatal = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kuɲ.d͡ʑu');
-  const palatalized = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kunj.d͡ʑu');
-  assert.ok(palatal);
-  assert.ok(palatalized);
-  assert.equal(palatal.selected, false);
-  assert.equal(palatalized.selected, false);
-  assert.equal(palatal.evidence_status, 'secondary-description-candidate-only');
-  assert.equal(palatalized.evidence_status, 'secondary-description-candidate-only');
-  assert.ok(palatal.evidence_refs.some(ref => ref.includes('1324541')));
+test('same-word coda /n/ selects [ɲ] before alveolopalatal affricates and retains [nj]', () => {
+  for (const [word, primary, alternate] of [
+    ['군주', 'kuɲ.d͡ʑu', 'kunj.d͡ʑu'],
+    ['관점', 'kwa̠ɲ.d͡ʑʌ̹m', 'kwa̠nj.d͡ʑʌ̹m'],
+    ['건축학', 'kʌ̹ɲ.t͡ɕʰu.kʰa̠k̚', 'kʌ̹nj.t͡ɕʰu.kʰa̠k̚'],
+    ['권총', 'kwʌ̹ːɲ.t͡ɕʰo̞ŋ', 'kwʌ̹ːnj.t͡ɕʰo̞ŋ']
+  ]) {
+    const result = extended(word);
+    assert.equal(result.layers.narrow.ipa, primary, word);
+    const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === alternate);
+    assert.ok(candidate, word);
+    assert.equal(candidate.selected, false);
+    assert.equal(candidate.evidence_status, 'source-supported-coda-n-palatalization-variant-only');
+    assert.ok(candidate.evidence_refs.some(ref => ref.includes('1324541')));
+  }
+  assert.equal(extended('관 다').layers.narrow.ipa, 'kwa̠n ta̠');
+  assert.equal(extended('관사').layers.narrow.ipa, 'kwa̠n.sʰa̠');
 });
 
 
