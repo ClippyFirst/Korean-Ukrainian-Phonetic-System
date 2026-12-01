@@ -98,7 +98,7 @@ test('ㅟ exposes position-conditioned glide variants and ㅅ+ㅟ iterative pala
   assert.equal(glideVariant.selected, false);
 
   const interaction = extended('쉽다');
-  assert.equal(interaction.layers.narrow.ipa, 'sʰyp̚.t͈a');
+  assert.equal(interaction.layers.narrow.ipa, 'sʰyp̚.t͈a̠');
   const combined = interaction.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɕʰɥip̚.t͈a');
   assert.ok(combined);
   assert.equal(combined.selected, false);
@@ -664,7 +664,7 @@ test('word-initial ㅟ exposes [wi] and source-scoped [ɥi] candidates without s
 
 test('word-initial ㅎ+ㅚ exposes composed [ɸwe] candidate without changing primary', () => {
   const result = extended('회견');
-  assert.equal(result.layers.narrow.ipa, 'høː.ɡjʌn');
+  assert.equal(result.layers.narrow.ipa, 'høː.ɡjʌ̹n');
   const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɸweː.ɡjʌn');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
