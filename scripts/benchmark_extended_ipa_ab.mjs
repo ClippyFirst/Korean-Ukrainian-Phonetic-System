@@ -455,6 +455,35 @@ export function summarizeNarrowVariants(rows, engine) {
   };
 }
 
+export function summarizeNarrowDotNormalized(records) {
+  let scoredTokens = 0;
+  let exactMatches = 0;
+  let totalEditDistance = 0;
+  let referenceCharacters = 0;
+  for (const record of records ?? []) {
+    if (typeof record.predicted !== 'string' || typeof record.gold !== 'string') continue;
+    // This diagnostic removes exactly the literal syllable separator. NFC is
+    // retained; tie bars, aspiration, quality marks, length and tone are untouched.
+    const predicted = normalizeIpaNarrow(record.predicted).replaceAll('.', '');
+    const reference = normalizeIpaNarrow(record.gold).replaceAll('.', '');
+    scoredTokens += 1;
+    if (predicted === reference) exactMatches += 1;
+    totalEditDistance += editDistance(predicted, reference);
+    referenceCharacters += [...reference].length;
+  }
+  return {
+    scoring_contract: 'single-primary-output-dot-normalized-diagnostic-v1',
+    normalization_contract: 'nfc-remove-literal-syllable-dot-only-v1',
+    scored_tokens: scoredTokens,
+    exact_matches: exactMatches,
+    exact_match_rate: scoredTokens ? exactMatches / scoredTokens : 0,
+    total_edit_distance: totalEditDistance,
+    reference_characters: referenceCharacters,
+    character_error_rate: referenceCharacters ? totalEditDistance / referenceCharacters : 0,
+    interpretation: 'Primary-only diagnostic on the same scored rows as strict Narrow. Removes only literal syllable dots after NFC; does not remove tie bars, aspiration, diacritics, length or tone. It is not a replacement for strict Exact/CER.'
+  };
+}
+
 export function summarizeNarrowSerializationAudit(records) {
   const audit = {
     normalization_contract: 'narrow-strict-nfc-preserving-v1',
@@ -707,6 +736,7 @@ function main() {
       const standardProfile = engine.convert('가', 'strict');
       const narrowVariants = summarizeNarrowVariants(rows, engine);
       const narrowErrors = summarizeNarrowErrorPatterns(narrow.records);
+      const narrowDotNormalized = summarizeNarrowDotNormalized(narrow.records);
       if (narrowVariants.narrow_exact_scored_tokens !== narrow.scored_tokens) {
         throw new Error(name + ': candidate diagnostic denominator disagrees with primary Narrow scorer');
       }
@@ -729,7 +759,8 @@ function main() {
         extended_ipa: {
           broad: { ...summarize(broad), profile_id: broad.ipa_profile, profile_version: broad.ipa_profile_version },
           phonemic: { ...summarize(phonemic), profile_id: phonemic.ipa_profile, profile_version: phonemic.ipa_profile_version },
-          narrow: { ...summarize(narrow), profile_id: narrow.ipa_profile, profile_version: narrow.ipa_profile_version }
+          narrow: { ...summarize(narrow), profile_id: narrow.ipa_profile, profile_version: narrow.ipa_profile_version },
+          narrow_dot_normalized: narrowDotNormalized
         },
         standard_vs_extended_broad: compareRows(standard, broad),
         narrow_variant_diagnostics: narrowVariantDiagnostics,
@@ -744,7 +775,7 @@ function main() {
       };
     }
     const report = {
-      schema_version: 5,
+      schema_version: 6,
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
       narrow_exact_scoring_contract: 'single-primary-output-v1',
       narrow_cer_scoring_contract: 'single-primary-output-v1',
@@ -756,6 +787,7 @@ function main() {
         limitation: 'source annotations are not independently adjudicated speaker-matched Narrow gold'
       },
       narrow_normalization_contract: 'narrow-strict-nfc-preserving-v1',
+      narrow_dot_normalized_contract: 'nfc-remove-literal-syllable-dot-only-v1',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
       code_scope: 'Kozak Kim repository only; no second Korean engine',
@@ -769,6 +801,7 @@ function main() {
         'Narrow candidate-set recall and minimum-over-candidates CER are diagnostic-only oracle measures, reported separately with provenance and cardinality. They are not accuracy scores.',
         'UGTPHON eligible Hangul tokens have one IPA annotation; multi-orthographic comma-aligned entries are excluded by the Hangul-token eligibility rule. SIGMORPHON conversion supplies one IPA sequence per unique Hangul word. Ambiguous comma-separated references are rejected by the strict Narrow scorer.',
         'The corpora are not independently adjudicated speaker-matched Narrow gold. Strict primary scores therefore measure exact agreement with each corpus annotation, not independent acoustic accuracy.',
+        'Strict Narrow Exact/CER preserve every symbol after NFC. A second primary-only diagnostic removes only literal syllable dots; it preserves tie bars, aspiration, diacritics, length and tone and is never substituted for the strict score.',
         'Narrow error patterns are Unicode-codepoint Levenshtein diagnostics; symbol confusions are not phonological-feature judgments and remain cross-layer when no layer-matched gold exists.',
         'This report does not measure Ukrainian target transcription accuracy.'
       ]
@@ -781,6 +814,7 @@ function main() {
         extended_broad: data.extended_ipa.broad,
         extended_phonemic: data.extended_ipa.phonemic,
         extended_narrow: data.extended_ipa.narrow,
+        extended_narrow_dot_normalized: data.extended_ipa.narrow_dot_normalized,
         narrow_variant_diagnostics: data.narrow_variant_diagnostics,
         narrow_reference_serialization_audit: data.narrow_reference_serialization_audit,
         narrow_error_patterns: data.narrow_error_patterns,
