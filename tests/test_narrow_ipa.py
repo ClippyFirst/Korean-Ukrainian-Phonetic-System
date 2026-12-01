@@ -232,7 +232,7 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
         assert result["ipa"] == expected, word
         variant = next(item for item in result["variants"] if item["ipa"] == alternate)
         assert variant["selected"] is False
-        assert variant["evidence_status"] == "source-supported-coda-n-palatalization-variant-only"
+        assert variant["evidence_status"] == "secondary-description-coda-n-palatalization-variant-only"
         assert "same-word coda ㄴ before alveolopalatal affricate" in variant["environment"]
         assert any("1324541" in ref for ref in variant["evidence_refs"])
 
@@ -246,7 +246,7 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
                       if item["layer"] == "narrow" and item["source"] == "군")
     assert coda_trace["ipa"] == "kuɲ"
     assert "narrow-coda-n-palatalization-before-affricate" in coda_trace["rule_ids"]
-    assert coda_trace["evidence_status"] == "source-supported-coda-n-palatalization"
+    assert coda_trace["evidence_status"] == "secondary-description-coda-n-palatalization-profile-choice"
     assert any("1324541" in ref for ref in coda_trace["evidence_refs"])
 
 
