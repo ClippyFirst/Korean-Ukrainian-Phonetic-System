@@ -980,6 +980,16 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
         );
         if (previousNarrowTrace?.ipa?.endsWith('n')) {
           previousNarrowTrace.ipa = previousNarrowTrace.ipa.slice(0, -1) + 'ɲ';
+          previousNarrowTrace.rule_ids = [...new Set([
+            ...(Array.isArray(previousNarrowTrace.rule_ids) ? previousNarrowTrace.rule_ids : []),
+            'narrow-coda-n-palatalization-before-affricate'
+          ])];
+          previousNarrowTrace.environment = 'same-word coda ㄴ before alveolopalatal affricate onset ㅈ/ㅉ/ㅊ; compact [ɲ] selected, [nj] retained as a variant';
+          previousNarrowTrace.evidence_refs = [...new Set([
+            ...(Array.isArray(previousNarrowTrace.evidence_refs) ? previousNarrowTrace.evidence_refs : []),
+            'https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'
+          ])];
+          previousNarrowTrace.evidence_status = 'source-supported-coda-n-palatalization';
         }
       }
       if (boundarySincePrevious && currentSourceParsed?.onset === 'ㅆ'
