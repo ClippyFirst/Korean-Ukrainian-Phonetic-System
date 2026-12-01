@@ -178,7 +178,26 @@ def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="
         return [LENIS[c]]
     return [CONSONANT_PHONEMES[c].strip("/")]
 
-def nucleus_ipa(s:Syllable,*,phonemic=False,genitive_particle=False)->list[str]:
+def _narrow_reference_vowel_quality(value:str)->list[str]:
+    """Apply the shared Korean Narrow IPA reference quality profile.
+
+    These are profile-level phone targets, not context-conditioned allophones:
+    the audited UGTPHON and SIGMORPHON references consistently mark /a, ʌ, o, e/
+    as [a̠, ʌ̹, o̞, e̞]. Other vowel contrasts remain separately adjudicated.
+    """
+    marks={"a":"a̠","ʌ":"ʌ̹","o":"o̞","e":"e̞"}
+    chars=list(unicodedata.normalize("NFD",value))
+    output=[]
+    for index,char in enumerate(chars):
+        if (char in marks and
+                not (index+1<len(chars) and unicodedata.combining(chars[index+1]))):
+            output.extend(unicodedata.normalize("NFD",marks[char]))
+        else:
+            output.append(char)
+    return list(unicodedata.normalize("NFC","".join(output)))
+
+
+def nucleus_ipa(s:Syllable,*,phonemic=False,genitive_particle=False,level="broad")->list[str]:
     # NIKL Standard Pronunciation Rule 5, exception 1:
     # https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002
     # verbal forms with 져/쪄/쳐 are [저/쩌/처]. The official explanation
@@ -196,7 +215,8 @@ def nucleus_ipa(s:Syllable,*,phonemic=False,genitive_particle=False)->list[str]:
     # Rule 5 commentary explicitly gives 협의[혀븨] as this exception.
     if s.nucleus=="ㅢ" and s.onset!="ㅇ" and not s.onset_from_coda and not phonemic:
         return ["i"]
-    return [VOWEL_IPA[s.nucleus][0]]
+    nucleus=VOWEL_IPA[s.nucleus][0]
+    return _narrow_reference_vowel_quality(nucleus) if level=="narrow" else [nucleus]
 
 def coda_ipa(coda:str,*,phonemic=False)->list[str]:
     if not coda:return []
@@ -1326,7 +1346,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     for i,s in enumerate(items):
         genitive_particle=(s.nucleus=="ㅢ" and
                            _word_form_at(items,i) in _NIKL_GENITIVE_UI_PARTICLE_FORMS)
-        nucleus=nucleus_ipa(s,phonemic=phonemic,genitive_particle=genitive_particle)
+        nucleus=nucleus_ipa(s,phonemic=phonemic,genitive_particle=genitive_particle,level=level)
         rendered.append("".join(onset_ipa(s,i,items,phonemic=phonemic,level=level)+
                                  nucleus+coda_ipa(s.coda,phonemic=phonemic)))
     ipa=render_syllable_sequence(items,rendered)
@@ -1346,7 +1366,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v30",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v31",
     }
     result={
         "level":level,
