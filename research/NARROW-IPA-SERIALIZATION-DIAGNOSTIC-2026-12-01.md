@@ -187,3 +187,8 @@ The current benchmark implementation reports both metrics separately. Strict rem
 - Aspirated velar and ㅟ: [kx]/[kç] and [ɥi] remain separately labelled candidates pending matched acoustic adjudication.
 
 **Engine disposition:** no primary phonetic rule is changed by this reanalysis. The candidate/primary boundary already encodes the current evidence limits; changing primary to chase corpus annotations would overfit. The implementation change in this continuation is the durable dual-metric report and CI acceptance gate.
+
+
+### Schema-v6 implementation verification
+
+The dual-metric implementation was executed on code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13. Narrow workflow run [46736185951](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46736185951) passed and uploaded artifact 15533814636. Schema version 6 was present; the strict scores were unchanged (UGTPHON 183/2,702, CER 24.1844%; SIGMORPHON 0/998, CER 22.8199%); dot-normalized scores exactly matched the independent v33 recomputation above. System Verify [46736200114](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46736200114) passed Python regression/data integrity, Browser regression/build (1,689/1,689), and clean wheel installation. Multi-engine run 46736319338 remains without any allocated job and is not counted as a pass.
