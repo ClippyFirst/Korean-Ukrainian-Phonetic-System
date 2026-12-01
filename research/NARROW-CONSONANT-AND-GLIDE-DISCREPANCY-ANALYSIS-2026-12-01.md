@@ -93,3 +93,31 @@ Counts are segment-token substitutions / unique token types, not independent spe
 - **Keep as inspectable alternatives, not candidate-only dead ends:** coda /l/ [ɭ], high-front lateral [lʲ]/[ʎ], coda /n/ [ɲ]/[nj] before affricates, post-sonorant /h/ [ɦ]/[ʝ] and deletion, fortis [ɕ͈], aspirated velar [kx]/[cç]/[kç], and ㅟ [y]/[wi]/[ɥi]. These should be grouped by exact environment and profile; they cannot be selected from Hangul alone without choosing a speaker/reference convention.
 - **Do not conflate IPA symbols:** [ɭ] is a retroflex lateral, [ʎ] a palatal lateral; [lʲ] is a palatalized alveolar lateral. [ɲ] is a palatal nasal, [nj] is a nasal plus glide; [ɥi] and [wi] are different glide sequences. [kx], [cç] and [kç] are not interchangeable. [ɸ] and [ɸʷ] retain different labialization information.
 - The next actual engine improvement is not a blanket promotion: make each emitted alternative traceable to an exact Hangul environment, ensure Python/Browser parity, and expose profile choice explicitly when the realization depends on speaker or source convention. A candidate must not be emitted without an environment, provenance, and an explanation of why text cannot select it.
+
+
+## Addendum — current-head strict v31 acceptance rerun (2026-12-01, 17:30 local)
+
+The previously failing v31 tests were reconciled and the exact current PR head 633c3ec36ade9805a59aa5867b43227d2d5b0696 now has successful required CI:
+
+- System Verify [46678055628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678055628): Python regression/data integrity PASS; Browser regression/build PASS; clean wheel installation PASS; NIKL metadata-only inventory SKIPPED by workflow policy.
+- Strict primary Narrow Exact/CER [46678054930](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678054930): PASS, report artifact 15503762225.
+
+| Dataset | Primary Exact | Primary CER |
+|---|---:|---:|
+| UGTPHON | 183 / 2,702 (6.7728%) | 23.8984% |
+| SIGMORPHON | 0 / 998 (0%) | 23.4420% |
+
+This is the first successful strict v31 report after the stale-test failures. It does not certify acoustic correctness: these are reference-string agreement scores against corpora with differing transcription conventions and no speaker/task-matched independent Narrow gold.
+
+The strict report's character-level alignment mixes IPA phones with syllable-dot differences because the references omit syllable dots. For example, .→ɭ can appear as one edit even though the underlying phone contrast is /l/ vs [ɭ]. Do not treat the report's top character substitutions as phone-level counts; use the earlier phone-aligned diagnostic table for segment-family prioritization. The strict score itself must retain dots and all other symbols unchanged.
+
+A deliberately over-broad offline sensitivity check replacing every primary l with ɭ reduced CER from 23.8984% to 22.0527% on UGTPHON and from 23.4420% to 21.5253% on SIGMORPHON; UGTPHON Exact rose from 183 to 218, while SIGMORPHON Exact remained 0. This is not an acceptable engine rule or benchmark score: the replacement ignores the distinction between coda [ɭ], geminate/onset [l]/[ʎ], prosody and speaker variation. It demonstrates that the lateral family is high impact, not that blanket retroflexion is linguistically justified.
+
+### Updated execution ledger
+
+- DONE_VERIFIED: v31 Python and Browser regression, build and parity checks covered by System Verify; clean wheel install; strict primary Exact/CER report generated and inspected.
+- PARTIAL: contextual consonant/glide alternatives remain implemented with source environments and provenance, but their primary selection is not speaker-/audio-adjudicated.
+- BLOCKED/EVIDENCE-LIMITED: choosing coda [ɭ], [ʎ], coda [ɲ], post-sonorant [ɦ]/[β]/[ɸ], fortis [ɕ͈], [kx]/[cç], or [y]/[wi]/[ɥi] for a particular token without a named speaker/reference profile or matched audio.
+- DEFERRED: full independent speaker-/dialect-/style-matched Narrow IPA gold and acoustic validation.
+
+The current PR remains a draft stacked on PR #523. Do not merge or call the prototype release-ready solely because these CI gates passed.
