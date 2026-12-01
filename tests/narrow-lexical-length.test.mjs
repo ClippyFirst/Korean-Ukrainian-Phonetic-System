@@ -6,7 +6,7 @@ const engine=createBrowserKozakKimEngine();
 test('NIKL lexical length is preserved in Narrow and dictionary alternatives enter Narrow output_set',()=>{
  const words=["강좌","검증","경상북도","면역","반역자","반영하다","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전","부귀","비평","하야","한국어","한문","한계","한탄하다","환승하다","화면","해롭다","항목","해전","총칭","취조","취지","포기하다","파괴되다","자외선","회견","훈련","품질","응시"];
  for(const word of words){const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});const ext=buildExtendedIpaResult(word,broad);assert.ok(ext.layers.narrow.ipa.includes('ː'),word);assert.ok(ext.layers.narrow.output_set.some(v=>v.includes('ː')),word);assert.equal(broad.ukrainian,'',word);}
- for(const [word,expected] of [['계획','keː.ɦwek̚'],['교회','kjoː.ɦwe'],['된소리','tweːn.sʰo.ɾi']]){const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));assert.ok(ext.layers.narrow.output_set.includes(expected),word);const v=ext.layers.narrow.variants.find(x=>x.ipa===expected&&x.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');assert.ok(v,word);assert.equal(v.selected,false);assert.equal(v.evidence_status,'dictionary-attested-lexical-pronunciation-variant-only');}
+ for(const [word,expected] of [['계획','ke̞ː.ɦwek̚'],['교회','kjoː.ɦwe'],['된소리','tweːn.sʰo̞.ɾi']]){const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));assert.ok(ext.layers.narrow.output_set.includes(expected),word);const v=ext.layers.narrow.variants.find(x=>x.ipa===expected&&x.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');assert.ok(v,word);assert.equal(v.selected,false);assert.equal(v.evidence_status,'dictionary-attested-lexical-pronunciation-variant-only');}
 });
 
 
@@ -58,10 +58,10 @@ test('NIKL-listed 면역[며ː녁] contributes a lexical long-vowel Narrow reali
  assert.equal(broad.surfaceHangul,'며녁');
  assert.ok(broad.ipa.includes('ː'));
  const ext=buildExtendedIpaResult('면역',broad);
- assert.equal(ext.layers.narrow.ipa,'mjʌː.ɲjʌk');
+ assert.equal(ext.layers.narrow.ipa,'mjʌ̹ː.ɲjʌ̹k');
  assert.ok(ext.layers.narrow.output_set.includes('mjɘː.ɲjʌ̹k̚'));
- assert.ok(ext.layers.narrow.output_set.includes('mjʌː.ɲjʌk'));
- const release=ext.layers.narrow.variants.find(v=>v.ipa==='mjʌː.ɲjʌk̚'&&v.evidence_status==='source-scoped-release-variation-candidate-only');
+ assert.ok(ext.layers.narrow.output_set.includes('mjʌ̹ː.ɲjʌ̹k'));
+ const release=ext.layers.narrow.variants.find(v=>v.ipa==='mjʌ̹ː.ɲjʌ̹k̚'&&v.evidence_status==='source-scoped-release-variation-candidate-only');
  assert.ok(release);assert.equal(release.selected,false);
  const composed=ext.layers.narrow.variants.find(v=>v.ipa==='mjɘː.ɲjʌ̹k̚');
  assert.ok(composed);
@@ -159,7 +159,7 @@ test('NIKL long ㅠ in 유사성 remains an unselected lexical alternative',()=>
  const broad=engine.convert('유사성',{ipaProfile:'clippyfirst-korean-broad-v1'});
  assert.ok(!broad.ipa.includes('ː'));
  const narrow=buildExtendedIpaResult('유사성',broad).layers.narrow;
- assert.ok(narrow.output_set.includes('juː.sʰa.s͈ʌŋ')||narrow.output_set.some(ipa=>ipa.includes('juː')&&ipa.includes('s͈ʌŋ')));
+ assert.ok(narrow.output_set.includes('juː.sʰa̠.s͈ʌ̹ŋ')||narrow.output_set.some(ipa=>ipa.includes('juː')&&ipa.includes('s͈ʌŋ')));
  const candidate=narrow.variants.find(v=>v.ipa.includes('juː')&&v.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
  assert.ok(candidate);assert.equal(candidate.selected,false);
 });
@@ -168,8 +168,8 @@ test('NIKL Q&A lexical length enters Narrow Exact as an unselected sense-scoped 
  const broad=engine.convert('개장',{ipaProfile:'clippyfirst-korean-broad-v1'});
  assert.ok(!broad.ipa.includes('ː'));
  const narrow=buildExtendedIpaResult('개장',broad).layers.narrow;
- assert.ok(narrow.output_set.includes('kɛː.d͡ʑaŋ'));
- const candidate=narrow.variants.find(v=>v.ipa==='kɛː.d͡ʑaŋ'&&v.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
+ assert.ok(narrow.output_set.includes('kɛː.d͡ʑa̠ŋ'));
+ const candidate=narrow.variants.find(v=>v.ipa==='kɛː.d͡ʑa̠ŋ'&&v.evidence_status==='dictionary-attested-lexical-pronunciation-variant-only');
  assert.ok(candidate);assert.equal(candidate.selected,false);
 });
 
