@@ -495,13 +495,13 @@ test('browser coda retroflex candidates expose source-conditioned context metada
   });
 
   const monosyllabicFinal = extended('말');
-  const monoVariant = monosyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ');
-  assert.ok(monoVariant, JSON.stringify(narrow.variants.map(item => item.ipa)));
+  const monoVariant = monosyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'ma̠ɭ');
+  assert.ok(monoVariant, JSON.stringify(monosyllabicFinal.variants.map(item => item.ipa)));
   assert.equal(monoVariant.source_conditioning.word_position, 'monosyllabic_word_final');
   assert.equal(monoVariant.source_conditioning.study_effects.prosody, 'monosyllabic_word_final_reference');
   assert.equal(monoVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
   const geminate = extended('올린');
-  const geminateVariant = geminate.variants.find(item => item.layer === 'narrow' && item.ipa === 'oɭ.lin');
+  const geminateVariant = geminate.variants.find(item => item.layer === 'narrow' && item.ipa === 'o̞ɭ.lin');
   assert.ok(geminateVariant);
   assert.equal(geminateVariant.source_conditioning.prosodic_environment, 'geminate');
   assert.equal(geminateVariant.source_conditioning.study_effects.prosody, 'mixed_measure_specific_evidence');
