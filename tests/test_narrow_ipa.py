@@ -266,8 +266,9 @@ def test_coda_l_tap_candidate_is_jointly_conditioned_on_h_elision():
 
     palatal_h = realize_syllables(parse_syllables("말히"), level="narrow")
     assert palatal_h["ipa"] == "ma̠l.çi"
-    assert any(item["ipa"] == "ma̠ɾ.i" and not item["selected"]
-               for item in palatal_h["variants"])
+    # The cited pre-/h/ tap study does not adjudicate the palatal [ç] allophone
+    # before /i/; do not compose a tap+deletion candidate in this narrower context.
+    assert not any(item["ipa"] == "ma̠ɾ.i" for item in palatal_h["variants"])
 
     # The interaction is same-word and specific to coda ㄹ, not all sonorants.
     separated = realize_syllables(parse_syllables("말 하"), level="narrow")
