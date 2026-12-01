@@ -4227,3 +4227,65 @@ The v33 strict report's row-level output sets were inspected for the remaining `
 The verification table above now points to the latest branch head `572333af302e27f3bda1c7b7cbc011984d1bc65c` (documentation-only commits since code acceptance SHA `6f899d7c60c461bce40a75f71f9b5024e9d53cab`). The latest System Verify [46723993645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993645), strict Narrow benchmark [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899), external UGTPHON [46723993929](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993929), paired native/g2pk [46723993609](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993609), morphology consensus [46723993945](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993945), morphology adapter [46723993646](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993646), exhaustive register extraction [46723993936](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993936), and optional g2pK integrations [46723993968](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993968) all completed successfully. The strict benchmark's metrics remain exactly those tabulated above; the new run confirms, rather than changes, that mixed v33 result.
 
 The multi-engine diagnostic [46723993946](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993946) is still `pending` with zero allocated jobs. This is a CI scheduler/queue blocker, not a test pass or test failure. No source-code change was made after the tested code-acceptance SHA; these updates only synchronize evidence references and status.
+
+
+## v33 residual-error review and dual-metric continuation — 2026-12-01
+
+### Starting state and branch relationship
+
+- Continued from PR #524 head 1e2e15d3713b3454bb611ec34d36c8ffb24f2360 on fix/narrow-affricate-tiebar-serialization-2026-12-01.
+- Created dedicated continuation branch fix/narrow-fortis-sibilant-i-and-dual-metrics-2026-12-01, stacked on PR #524 because the verified v33 engine implementation exists on that unmerged branch; PR #524 itself remains stacked on PR #523. main and PR #523 were not modified.
+- Continuation PR: [#525](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/525), Draft/Open, intentionally not merged independently of #524.
+- Code/benchmark commit under exact-head verification: 527a68f51097db6d18bb8d6e0e83694ca7499e13. Documentation-only follow-up commits may advance the branch head without changing the code under test.
+
+### Recomputed v33 results
+
+Artifact 15527368259 from strict run [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899) was downloaded and all scored primary records were re-evaluated. After NFC and removal of literal syllable dots only:
+
+| Dataset | Strict Exact | Dot-normalized Exact | Strict CER | Dot-normalized CER |
+|---|---:|---:|---:|---:|
+| UGTPHON | 183/2,702 (6.7728%) | 1,529/2,702 (56.5877%) | 24.1844% | 5.6562% |
+| SIGMORPHON | 0/998 (0%) | 591/998 (59.2184%) | 22.8199% | 6.7035% |
+
+The dot-normalized metric uses the same scored primary outputs and denominator. It removes only literal dot after NFC; it does not remove tie bars, aspiration, quality diacritics, length, tone or IPA letter distinctions. It is diagnostic, not a replacement for strict scoring or an acoustic-accuracy claim.
+
+### Residual phonetic analysis and engine disposition
+
+The top residual families after dot normalization were reviewed against the pinned v33 artifact and the source register:
+
+- [l] versus [ɭ]: pause/speaker/dialect/position conditioning; do not promote globally.
+- [h] versus [ɦ]: mainly same-word sonorant coda + ㅎ; the literature establishes optional voicing/weakening/deletion, not a deterministic Hangul-only choice.
+- [ɲ] versus [n]: cross-corpus annotation difference within the existing scoped coda-affricate environment; retain the current primary and document the reference variation.
+- [s͈] versus [ɕ͈]: retain [ɕ͈] as unselected; Kong & Kang (2021) documents age/gender/position-conditioned spectral variation and does not justify categorical [ɕ͈] primary selection.
+- [ɛ̝] versus [ɛ] and [ø̞] versus [e̞]: corpus/generation/reference conventions; no orthography-only primary change.
+- [kx]/[kç] and [ɥi]: retain separately labelled candidates pending matched acoustic evidence.
+
+No primary phonetic rule was changed in this continuation. This is deliberate evidence gating; the analysis did not find a justified deterministic rule to replace the existing primary. The only runtime-adjacent change is benchmark reporting/validation.
+
+### Implementation and verification ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Reanalyse v33 artifact after removing only dots | DONE_VERIFIED | Direct per-row recomputation; counts recorded above |
+| Add primary-only dot-normalized Exact/CER diagnostic | PARTIAL | summarizeNarrowDotNormalized() added to scripts/benchmark_extended_ipa_ab.mjs; unit test added |
+| Preserve strict Exact/CER contract | DONE_VERIFIED by code inspection | NFC-only strict scorer unchanged; no candidate rescue |
+| Bump benchmark report schema and validate both metrics | PARTIAL | Schema v6 and workflow checks added; exact-head CI pending |
+| Python/Browser phonetic engine rules | DONE_VERIFIED as preserved v33 | No phonetic primary changes; existing regression suite remains required |
+| Promote residual [ɭ]/[ɦ]/[ɕ͈]/[kx]/[ɛ̝] alternatives | DEFERRED / evidence-limited | Requires matched speaker/dialect/prosody/audio or an explicit corpus-specific profile |
+| Independent acoustic validation | BLOCKED | No rights-cleared matched audio plus expert IPA adjudication |
+| Multi-engine diagnostic | BLOCKED if no job is allocated | A pending workflow without jobs is not a pass; inspect exact-head run |
+| Merge/release | DEFERRED | PR #525 stacks on #524; do not merge or publish without owner/reviewer acceptance |
+
+### Exact-head checks started
+
+On code/benchmark SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13, GitHub Actions has started:
+- Narrow primary Exact/CER benchmark — run 46736185951 (job 142960574641 allocated); another pending run 46736200070 has no job and is not counted.
+- System Verify — run 46736200114 queued; jobs include Python regression/data integrity, Browser regression/build and clean wheel.
+- Multi-engine diagnostic — run 46736200170 pending; no job allocated at the last inspection.
+- Exhaustive test-case register extraction — run 46736164094 in progress.
+
+Do not claim these checks passed until their exact-head conclusions are retrieved. Earlier test-first red runs failed at the intentionally changed expectations before the engine rollback; they are not final-state failures. The benchmark implementation now preserves the existing v33 engine output and adds only the separate dot-normalized score.
+
+### Next genuine blocker
+
+Complete the exact-head CI runs above, inspect the generated schema-v6 report artifact, confirm that strict scores are unchanged and dot-normalized scores match the independent recomputation, then update this handoff with final run IDs and outcomes. Acoustic validation remains blocked on independent matched audio; no additional orthography-only primary rules should be added without that evidence.
