@@ -455,6 +455,48 @@ export function summarizeNarrowVariants(rows, engine) {
   };
 }
 
+export function summarizeNarrowSerializationAudit(records) {
+  const audit = {
+    normalization_contract: 'narrow-strict-nfc-preserving-v1',
+    scored_tokens: 0,
+    gold_tokens_with_syllable_boundaries: 0,
+    primary_tokens_with_syllable_boundaries: 0,
+    gold_tokens_with_affricate_tie_bars: 0,
+    primary_tokens_with_affricate_tie_bars: 0,
+    gold_tokens_with_length: 0,
+    primary_tokens_with_length: 0,
+    gold_tokens_with_tone: 0,
+    primary_tokens_with_tone: 0,
+    gold_tokens_with_ipa_script_g: 0,
+    primary_tokens_with_ipa_script_g: 0,
+    gold_tokens_with_ascii_g: 0,
+    primary_tokens_with_ascii_g: 0,
+    only_syllable_dot_difference: 0
+  };
+  for (const record of records ?? []) {
+    if (typeof record.gold !== 'string' || typeof record.predicted !== 'string') continue;
+    const gold = record.gold.normalize('NFC');
+    const primary = record.predicted.normalize('NFC');
+    audit.scored_tokens += 1;
+    if (gold.includes('.')) audit.gold_tokens_with_syllable_boundaries += 1;
+    if (primary.includes('.')) audit.primary_tokens_with_syllable_boundaries += 1;
+    if (/[͜͡]/u.test(gold)) audit.gold_tokens_with_affricate_tie_bars += 1;
+    if (/[͜͡]/u.test(primary)) audit.primary_tokens_with_affricate_tie_bars += 1;
+    if (gold.includes('ː')) audit.gold_tokens_with_length += 1;
+    if (primary.includes('ː')) audit.primary_tokens_with_length += 1;
+    if (/[˥˦˧˨˩]/u.test(gold)) audit.gold_tokens_with_tone += 1;
+    if (/[˥˦˧˨˩]/u.test(primary)) audit.primary_tokens_with_tone += 1;
+    if (gold.includes('ɡ')) audit.gold_tokens_with_ipa_script_g += 1;
+    if (primary.includes('ɡ')) audit.primary_tokens_with_ipa_script_g += 1;
+    if (gold.includes('g')) audit.gold_tokens_with_ascii_g += 1;
+    if (primary.includes('g')) audit.primary_tokens_with_ascii_g += 1;
+    if (gold !== primary && gold.replaceAll('.', '') === primary.replaceAll('.', '')) {
+      audit.only_syllable_dot_difference += 1;
+    }
+  }
+  return audit;
+}
+
 function alignCodepoints(predicted, reference) {
   const a = [...predicted], b = [...reference];
   const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
@@ -691,6 +733,7 @@ function main() {
         },
         standard_vs_extended_broad: compareRows(standard, broad),
         narrow_variant_diagnostics: narrowVariantDiagnostics,
+        narrow_reference_serialization_audit: summarizeNarrowSerializationAudit(narrow.records),
         narrow_error_patterns: narrowErrors,
         records: {
           standard_ipa: standard.records,
@@ -739,6 +782,7 @@ function main() {
         extended_phonemic: data.extended_ipa.phonemic,
         extended_narrow: data.extended_ipa.narrow,
         narrow_variant_diagnostics: data.narrow_variant_diagnostics,
+        narrow_reference_serialization_audit: data.narrow_reference_serialization_audit,
         narrow_error_patterns: data.narrow_error_patterns,
         standard_vs_extended_broad: data.standard_vs_extended_broad
       }, null, 2) + '\n');
