@@ -230,12 +230,18 @@ def test_coda_nasal_palatalization_before_affricates_is_optional_only():
 
 
 def test_word_final_coda_stops_expose_unreleased_candidates_without_selecting_them():
-    for word, primary, candidate in (("낫", "na̠t̚", "na̠t"), ("밖", "pa̠k̚", "pa̠k"), ("밥", "pa̠p̚", "pa̠p"), ("닭", "ta̠k̚", "ta̠k"), ("값", "ka̠p̚", "ka̠p")):
+    for word, primary, broad_primary, candidate in (
+        ("낫", "na̠t̚", "nat̚", "na̠t"),
+        ("밖", "pa̠k̚", "pak̚", "pa̠k"),
+        ("밥", "pa̠p̚", "pap̚", "pa̠p"),
+        ("닭", "ta̠k̚", "tak̚", "ta̠k"),
+        ("값", "ka̠p̚", "kap̚", "ka̠p"),
+    ):
         parsed = parse_syllables(word)
         result = realize_syllables(parsed, level="narrow")
         broad = realize_syllables(parsed, level="broad")
         assert result["ipa"] == primary
-        assert broad["ipa"] == primary
+        assert broad["ipa"] == broad_primary
         variant = next(item for item in result["variants"] if item["ipa"] == candidate)
         assert variant["selected"] is False
         assert variant["evidence_status"] == "source-scoped-release-variation-candidate-only"
@@ -251,7 +257,7 @@ def test_word_final_coda_stops_expose_unreleased_candidates_without_selecting_th
 def test_coda_l_tap_candidate_is_jointly_conditioned_on_h_elision():
     result = realize_syllables(parse_syllables("말하"), level="narrow")
     assert result["ipa"] == "ma̠l.ha̠"
-    candidate = next(item for item in result["variants"] if item["ipa"] == "maɾ.a̠")
+    candidate = next(item for item in result["variants"] if item["ipa"] == "ma̠ɾ.a̠")
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-scoped-h-lenition-liquid-interaction-candidate-only"
     assert candidate["syllable_indices"] == [0, 1]
