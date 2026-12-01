@@ -1392,7 +1392,7 @@ No candidate above is selected by corpus frequency. The v30 affricate tie-bar se
 | ㅔ/ㅖ/ㅞ→[e̞] in Python and Browser Narrow | **IMPLEMENTED; CI pending** | Agreement 438/438 and 102/102 |
 | Adjudicate ㅐ/ㅒ/ㅙ [ɛ̝] vs [ɛ] | **EVIDENCE-LIMITED** | Corpus-level convention differs; requires named reference profile or matched audio |
 | Adjudicate ㅚ [ø̞] vs [e̞] | **EVIDENCE-LIMITED** | Corpus-level/dialect difference; requires named reference profile or matched audio |
-| Official v31 primary Exact/CER | **TODO — CI pending** | Strict NFC, single primary output; no candidate oracle or permissive normalization |
+| Official v31 primary Exact/CER | **DONE_VERIFIED** | Current-head run 46680920828; UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%; strict NFC, single primary output |
 
 See [v31 vowel-quality context analysis](../research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md).
 
