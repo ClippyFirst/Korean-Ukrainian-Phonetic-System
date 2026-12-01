@@ -1395,3 +1395,8 @@ No candidate above is selected by corpus frequency. The v30 affricate tie-bar se
 | Official v31 primary Exact/CER | **TODO — CI pending** | Strict NFC, single primary output; no candidate oracle or permissive normalization |
 
 See [v31 vowel-quality context analysis](../research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md).
+
+
+### v31 vowel-rule evidence boundary
+
+The shared v31 mappings are primary rules in the Narrow **reference** profile, not universal allophonic claims. Primary literature reports generational vowel-system change, unstable /e/–/ɛ/ distinction, loss of vowel length and age-/gender-conditioned /o/-raising (Umeda 2022; Kim & Park 2019; Kang & Kong 2016). Thus ㅗ→[o̞] is specifically a reference-transcription target despite independent evidence for Seoul /o/-raising; ㅏ→[a̠] and short ㅓ→[ʌ̹] are likewise profile-scoped. A future speaker/dialect/age profile may override them. ㅐ/ㅚ and [ɘː] remain source-/length-conditioned until the reference profile is explicitly selected or matched audio is available. See the [primary-literature interpretation](../research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md).
