@@ -1,7 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_browser.mjs';
-import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit } from '../scripts/benchmark_extended_ipa_ab.mjs';
+import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit, summarizeNarrowDotNormalized } from '../scripts/benchmark_extended_ipa_ab.mjs';
+
+
+test('dot-normalized Narrow diagnostic removes only syllable dots and preserves phonetic distinctions', () => {
+  const report = summarizeNarrowDotNormalized([
+    { token: '가나', predicted: 'a.b', gold: 'ab', pronunciation_status: 'resolved' },
+    { token: '자', predicted: 'tɕi', gold: 't͡ɕi', pronunciation_status: 'resolved' },
+    { token: '아', predicted: 'aː', gold: 'a', pronunciation_status: 'resolved' },
+    { token: '미상', predicted: '', gold: null, pronunciation_status: 'unresolved' }
+  ]);
+  assert.equal(report.scoring_contract, 'single-primary-output-dot-normalized-diagnostic-v1');
+  assert.equal(report.normalization_contract, 'nfc-remove-literal-syllable-dot-only-v1');
+  assert.equal(report.scored_tokens, 3);
+  assert.equal(report.exact_matches, 1);
+  assert.equal(report.exact_match_rate, 1 / 3);
+  assert.equal(report.total_edit_distance, 2);
+  assert.equal(report.reference_characters, 7);
+  assert.equal(report.character_error_rate, 2 / 7);
+  assert.match(report.interpretation, /does not remove tie bars, aspiration, diacritics, length or tone/);
+});
 
 test('candidate diagnostics retain strict-form provenance and cardinality without rescuing primary Exact', () => {
   const rows = [{
