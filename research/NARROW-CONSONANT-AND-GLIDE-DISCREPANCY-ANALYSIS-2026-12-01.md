@@ -121,3 +121,26 @@ A deliberately over-broad offline sensitivity check replacing every primary l wi
 - DEFERRED: full independent speaker-/dialect-/style-matched Narrow IPA gold and acoustic validation.
 
 The current PR remains a draft stacked on PR #523. Do not merge or call the prototype release-ready solely because these CI gates passed.
+
+
+### Current strict-report phone-token alignment by requested family
+
+The strict report artifact also contains a separate IPA-token alignment (longest-match affricates; dots removed for this diagnostic only; modifiers retained). This is not the scorer and does not alter Exact/CER. Counts below are phone-token substitutions / unique token types:
+
+| Family | UGTPHON | SIGMORPHON | What the distribution says |
+|---|---:|---:|---|
+| l → ɭ | 543 / 372 | 192 / 158 | High-impact coda-lateral reference difference in both sets; still not a text-only categorical rule |
+| l → ʎ | 33 / 33 | 57 / 35 | Separate palatal-lateral cluster; SIGMORPHON has more |
+| n → ɲ | not in top 25 | 43 / 42 | Almost entirely SIGMORPHON-specific; not evidence for a shared primary rule |
+| h → ɦ | 96 / 86 | 33 / 33 | Includes medial and post-sonorant contexts; separate those before any promotion |
+| h → β | 16 / 16 | 10 / 10 | Rounded-vowel/approximant contexts; existing profile has conditioned [β] elsewhere, but not all /hw/ cases |
+| h → ɸ | 11 / 6 | 11 / 11 | Primarily word-initial ㅎ + ㅘ/ㅝ/ㅙ/ㅞ reference notation; [ɸ] differs from [ɸʷ] |
+| sʰ → ɕʰ | 28 / 7 | not in top 25 | UGTPHON count is concentrated in a small repeated-type set |
+| s͈ → ɕ͈ | 34 / 26 | 7 / 7 | Cross-corpus fortis notation; cannot inherit lenis /s/ rule |
+| kʰ → kx | 24 / 14 | 11 / 11 | Recurrent before ㅡ in both, but the exact [kx] acoustic realization is not independently validated |
+| kʰ → cç | 21 / 16 | not in top 25 | Separate source-specific palatal-frication notation, not interchangeable with [kx] |
+| y → ɥi | insertions: 34 / 31 types | insertions: 22 / 22 types | The reference often includes [ɥi] where primary is [y]; [ɥ] is a glide plus [i], not a simple substitution for [y] |
+
+The UGTPHON and SIGMORPHON phone-level profiles are not symmetric: the coda nasal [ɲ] and fortis [ɕ͈] discrepancies are disproportionately SIGMORPHON, while lenis [ɕʰ] is disproportionately UGTPHON. A shared universal primary rule would therefore be a poor explanation. The [ɭ] discrepancy is shared and large, but its known pause/prosody/speaker conditioning still blocks automatic selection from spelling. The [ɸ] discrepancies cluster around /w/-initial ㅎ contexts, which should remain distinct from word-initial [ɸʷ] before ㅗ/ㅜ and intervocalic [β] before rounded nuclei.
+
+**Implementation decision after this alignment:** no new consonant rule is promoted on this evidence alone. Existing rules and candidates are preserved; next admissible change must either (a) use an independently named reference profile with an explicit convention, or (b) be supported by matched audio and speaker metadata. The exact contexts already represented in Python and Browser should continue to be regression-tested; candidate existence is not primary accuracy.
