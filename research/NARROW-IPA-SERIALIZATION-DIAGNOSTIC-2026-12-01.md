@@ -123,3 +123,31 @@ The vowel marks are systematic in the reference strings but do not establish a u
 - **BLOCKED / evidence-limited:** selecting vowel-quality, lateral, coda-nasal and post-sonorant /h/ variants as primary requires primary-source adjudication and/or speaker-/dialect-/style-matched audio.
 
 **Disposition:** the v30 serialization fix is verified in both runtimes. Strict primary agreement improved modestly on UGTPHON and CER improved on both corpora, but the large residual gap is still dominated by reference transcription conventions and phonetic differences. The engine remains a research prototype; no acoustic-accuracy or release-readiness claim follows from these benchmarks.
+
+
+## Follow-up — independent literature review of residual phonetic discrepancies (2026-12-01)
+
+A separate literature synthesis reviewed 20 papers and included 13 in its evidence review. The full response, exact quote markers, paper metadata and references are preserved verbatim in [the research review file](Research%20the%20phonetic%20causes%20of%20the%20remaining%20Korean%20Narrow%20IPA%20discrepancies%20in.md); the interactive research thread is [available in Consensus](https://consensus.app/search/research-the-phonetic-causes-of-the-remaining-kore/_thUXoBCR5KWIrl0BAO0jg/).
+
+### Evidence-gated interpretation
+
+- **Vowel marks a̠, ʌ̹, o̞, e̞, ɛ̝ and ø̞:** the reviewed studies do not establish these exact diacritic targets as universal acoustic outputs. They document active Seoul vowel change and /ɛ/–/e/ overlap/neutralization, including strong speaker and generation effects. Keep the marks as reference-convention candidates; do not select them as token-level allophones from orthography or corpus frequency.
+- **Coda /l/→[ɭ]:** articulatory and acoustic evidence supports multiple places of articulation, with retroflexion more common near utterance boundaries/pauses. This is prosody-conditioned variation, not a categorical coda rule. Keep the existing source-conditioned candidate unselected.
+- **/l/→[ʎ] before /i,j/ and geminate /ll/:** evidence supports gradient palatalization before high-front vocoids, but not a discrete obligatory [ʎ] allophone. Keep as a research candidate; do not promote.
+- **Coda /n/→[ɲ] before /tɕ,dʑ,j/:** the retrieved empirical literature does not directly test this exact palatalization environment. Defer promotion pending direct evidence and speaker-matched audio.
+- **/h/→[ɦ, ʝ, β, ɸ, ç, x]:** the retrieved review did not find direct empirical evidence covering the engine's exact position-by-vowel mapping. Keep source-scoped hypotheses unselected and audit the code's descriptive references before any promotion.
+- **/sʰ,s͈/→[ɕʰ,ɕ͈]:** acoustic work supports sibilant fronting in some Seoul Korean contexts, but effects are age-, gender- and context-conditioned. Retain optional candidates; orthography alone cannot choose the variant.
+- **/kʰ/→[kx,ç] before /ɯ,j/:** no direct empirical support for these exact environments was found in the retrieved review. Defer promotion.
+- **ㅟ→[ɥ]/[wi]:** the retrieved sources discuss Korean glides as part of the nucleus and note context variation, but do not directly adjudicate [ɥ] versus [wi] for ㅟ. Defer promotion.
+
+### Implementation disposition
+
+The v30 tie-bar change is the only residual discrepancy promoted to deterministic primary output because it corrects a profile-specific IPA representation of one affricate segment without choosing a pronunciation variant. No vowel, lateral, nasal, sibilant, /h/, aspirated-velar or ㅟ rule was promoted. The evidence review therefore confirms the current engine policy: preserve source-backed, context-rich candidates; keep them unselected where variation cannot be inferred from orthography; do not tune the primary output to a corpus's editorial transcription style.
+
+| Research item | Status | Acceptance boundary |
+|---|---|---|
+| Literature review of vowel, liquid, nasal, sibilant, /h/, aspirated-velar and ㅟ discrepancies | **DONE_VERIFIED** | Review document stored verbatim with its citations and quote markers |
+| Promote vowel diacritics to primary | **DEFERRED / evidence-limited** | Requires speaker-matched acoustic evidence and a stable target definition |
+| Promote [ɭ]/[ʎ] to primary | **DEFERRED / evidence-limited** | Requires prosodic and speaker-conditioned evidence; current studies show variation/gradient effects |
+| Promote coda [ɲ], /h/ variants, [kx]/[ç], or [ɥ]/[wi] | **BLOCKED / evidence-limited** | Exact environment lacks sufficient direct empirical adjudication in the reviewed sources |
+| Promote palatalized sibilants | **DEFERRED / evidence-limited** | Acoustic evidence exists but is socially and contextually variable; no orthography-only selection |
