@@ -278,16 +278,22 @@ function replaceInitial(ipa, oldValues, replacement) {
   for (const old of oldValues) if (ipa.startsWith(old)) return replacement + ipa.slice(old.length);
   return ipa;
 }
-function applyNarrowReferenceVowelQuality(value) {
-  const marks = Object.freeze({ a: 'a̠', 'ʌ': 'ʌ̹', o: 'o̞', e: 'e̞' });
+const NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL = Object.freeze({
+  'ㅏ': ['a', 'a̠'], 'ㅑ': ['a', 'a̠'], 'ㅘ': ['a', 'a̠'],
+  'ㅓ': ['ʌ', 'ʌ̹'], 'ㅕ': ['ʌ', 'ʌ̹'], 'ㅝ': ['ʌ', 'ʌ̹'],
+  'ㅗ': ['o', 'o̞'],
+  'ㅔ': ['e', 'e̞'], 'ㅖ': ['e', 'e̞'], 'ㅞ': ['e', 'e̞']
+});
+
+function applyNarrowReferenceVowelQuality(value, sourceNucleus) {
+  const target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[sourceNucleus];
+  if (!target) return String(value);
+  const [base, replacement] = target;
   const points = [...String(value)];
-  const output = [];
-  for (let index = 0; index < points.length; index += 1) {
-    const replacement = marks[points[index]];
-    if (replacement && !/\\p{M}/u.test(points[index + 1] || '')) output.push(replacement);
-    else output.push(points[index]);
-  }
-  return output.join('');
+  let index = points.lastIndexOf(base);
+  if (index < 0 || /\\p{M}/u.test(points[index + 1] || '')) return String(value);
+  points.splice(index, 1, replacement);
+  return points.join('');
 }
 
 function narrowSyllable(current, previous, sameWord) {
@@ -366,7 +372,7 @@ function narrowSyllable(current, previous, sameWord) {
   // Shared Narrow reference convention: /a, ʌ, o, e/ are consistently
   // transcribed [a̠, ʌ̹, o̞, e̞] in both scored reference corpora. This is a
   // profile-level quality target, not a context-conditioned allophone rule.
-  ipa = applyNarrowReferenceVowelQuality(ipa);
+  ipa = applyNarrowReferenceVowelQuality(ipa, parsed.vowel);
   for (const item of evidence) refs.push(...item.refs);
   return { ipa, rules, environment, refs, evidence };
 }
