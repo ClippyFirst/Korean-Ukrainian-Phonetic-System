@@ -17,8 +17,8 @@ Consequently, the historical v29 values 98.0015% (UGTPHON) and 93.4870% (SIGMORP
 
 **Branch:** `fix/narrow-primary-output-benchmark-2026-12-01`  
 **Verified runtime code head:** `430614ffd2c0f943f25192673a903696b1583352`  
-**Primary benchmark:** [run 46603106661](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603106661), artifact `15464143162`, report schema 5.  
-**System Verify:** [run 46603106834](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603106834) PASS — Python regression/data integrity, Browser regression/build and clean wheel. NIKL metadata-only inventory SKIPPED by policy.  
+**Primary benchmark:** [run 46603399715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399715), artifact `15465440360`, report schema 5.  
+**System Verify:** [run 46603399727](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399727) PASS — Python regression/data integrity, Browser regression/build and clean wheel. NIKL metadata-only inventory SKIPPED by policy.  
 **PR:** [#523](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/523), Draft/Open/Unmerged, stacked on the v29 branch; PR #521's code branch and parent PR #518 remain unchanged; #521's description was clarified to label its historical set-valued scores.
 
 ### Strict primary-output results
@@ -50,10 +50,10 @@ Candidate precision is micro precision over unique emitted forms: UGTPHON 203/26
 
 | Work item | Status | Evidence / remaining acceptance |
 |---|---|---|
-| Single-reference, primary-only Narrow Exact/CER | **DONE_VERIFIED** | Run 46603106661; artifact 15464143162; tests and validator PASS |
+| Single-reference, primary-only Narrow Exact/CER | **DONE_VERIFIED** | Run 46603399715; artifact 15465440360; tests and validator PASS |
 | Preserve dots, tie bars, diacritics, length, tone and exact serialized whitespace | **DONE_VERIFIED** | NFC-only normalizer; regression tests observed RED then PASS |
 | Candidate oracle Exact/CER, precision, provenance, cardinality and serialization audit | **DONE_VERIFIED** | Schema 5 artifact; diagnostics do not feed primary score |
-| Python regression, Browser regression/build, clean wheel | **DONE_VERIFIED** | System Verify 46603106834 PASS; NIKL metadata-only inventory SKIPPED |
+| Python regression, Browser regression/build, clean wheel | **DONE_VERIFIED** | System Verify 46603399727 PASS; NIKL metadata-only inventory SKIPPED |
 | Independent speaker-/dialect-/style-matched Narrow gold | **BLOCKED / evidence-limited** | Requires licensed matched audio and/or independent expert adjudication |
 | Remaining 133 WikiPron length rows and 22 exact lexical optionality cases | **TODO / evidence-limited** | Page/revision-level independent evidence required; do not promote by inference |
 
