@@ -1429,3 +1429,8 @@ The user's requested consonant/glide families were reconciled against the curren
 | `ㅟ → y / wi / ɥi` | Monophthongal and diphthongal alternatives are represented; no universal positional selector | [y]/[wi] vary by speaker/variety; [ɥ] is a glide in a monophthongal contraction path, not a blanket ㅟ phone | PARTIAL |
 
 Source and benchmark details: `research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md`. All these rows remain PARTIAL pending current-head CI and explicit cross-runtime parity evidence.
+
+
+### v31 current-head verification correction
+
+The earlier v31 CI-failure status is superseded. Current PR head 633c3ec36ade9805a59aa5867b43227d2d5b0696 passed System Verify [46678055628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678055628) (Python regression/data integrity, Browser regression/build, clean wheel installation); NIKL metadata-only inventory was skipped by policy. Strict primary Narrow Exact/CER [46678054930](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678054930) passed with inspected report artifact 15503762225: UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%. Scoring is primary-only, strict NFC. These scores measure corpus string agreement, not independent acoustic accuracy. Consonant/glide family work remains PARTIAL; no blanket lateral or other context-variable allophone was promoted.
