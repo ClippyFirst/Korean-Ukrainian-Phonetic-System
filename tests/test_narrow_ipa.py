@@ -239,6 +239,14 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
     assert realize_syllables(parse_syllables("관 다"), level="narrow")["ipa"] == "kwa̠n ta̠"
     assert realize_syllables(parse_syllables("관사"), level="narrow")["ipa"] == "kwa̠n.sʰa̠"
 
+    extended = phoneticize_korean("군주")["extended_ipa"]
+    coda_trace = next(item for item in extended["trace"]
+                      if item["layer"] == "narrow" and item["source"] == "군")
+    assert coda_trace["ipa"] == "kuɲ"
+    assert "narrow-coda-n-palatalization-before-affricate" in coda_trace["rule_ids"]
+    assert coda_trace["evidence_status"] == "source-supported-coda-n-palatalization"
+    assert any("1324541" in ref for ref in coda_trace["evidence_refs"])
+
 
 def test_word_final_coda_stops_expose_unreleased_candidates_without_selecting_them():
     for word, primary, broad_primary, candidate in (
