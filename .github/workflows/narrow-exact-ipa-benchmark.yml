@@ -171,7 +171,7 @@ jobs:
             if (narrow.cer_scoring_contract !== 'single-primary-output-v1') {
               throw new Error(name + ': Narrow CER is not primary-only');
             }
-            if (narrow.ipa_normalization_contract !== 'narrow-diacritic-preserving-segment-normalization-v1') {
+            if (narrow.ipa_normalization_contract !== 'narrow-strict-nfc-preserving-v1') {
               throw new Error(name + ': wrong Narrow normalization contract');
             }
             if (!narrow.eligible_tokens || !narrow.scored_tokens || narrow.engine_errors !== 0) {
