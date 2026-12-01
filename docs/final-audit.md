@@ -1486,16 +1486,16 @@ This section supersedes the earlier v33 snapshot above, which described CI as qu
 
 | Check | Evidence | Result |
 |---|---|---|
-| Python regression and data integrity | System Verify [46721879395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879395) | PASS |
-| Browser regression and build | System Verify [46721879395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879395) | PASS — 1,688/1,688 tests; Vite build succeeded |
-| Clean wheel installation | System Verify [46721879395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879395) | PASS |
-| Strict primary Narrow Exact/CER | [46721879464](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879464), artifact 15526974068 | PASS |
-| External UGTPHON pinned split | [46721879223](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879223) | PASS |
-| Native engine vs g2pk paired diagnostic | [46721879402](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879402) | PASS; diagnostic only, not Narrow accuracy certification |
-| MeCab-Ko/kiwi morphology adapter smoke and boundary agreement | [46721879426](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879426) | PASS |
-| Morphology consensus/license diagnostic | [46721879398](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879398) | PASS; diagnostic only |
-| Exhaustive test-case register extraction | [46721879538](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879538) | PASS |
-| Multi-engine IPA diagnostic | [46721879391](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46721879391) | PENDING — no job has been allocated; not a pass |
+| Python regression and data integrity | System Verify [46723993645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993645) | PASS |
+| Browser regression and build | System Verify [46723993645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993645) | PASS — 1,688/1,688 tests; Vite build succeeded |
+| Clean wheel installation | System Verify [46723993645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993645) | PASS |
+| Strict primary Narrow Exact/CER | [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899), artifact 15527368259 | PASS |
+| External UGTPHON pinned split | [46723993929](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993929) | PASS |
+| Native engine vs g2pk paired diagnostic | [46723993609](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993609) | PASS; diagnostic only, not Narrow accuracy certification |
+| MeCab-Ko/kiwi morphology adapter smoke and boundary agreement | [46723993646](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993646) | PASS |
+| Morphology consensus/license diagnostic | [46723993945](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993945) | PASS; diagnostic only |
+| Exhaustive test-case register extraction | [46723993936](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993936) | PASS |
+| Multi-engine IPA diagnostic | [46723993946](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993946) | PENDING — GitHub has allocated no job; not a pass |
 
 ### Strict primary benchmark — profile v33
 
@@ -1512,7 +1512,7 @@ Against the previously verified v31 baseline, Exact counts are unchanged. UGTPHO
 
 - DONE_VERIFIED: v33 Python and Browser implementation, trace/profile parity, full Python regression/data-integrity, Browser regression/build, clean wheel, strict primary benchmark, pinned UGTPHON split, paired native/g2pk diagnostic, MeCab-Ko/kiwi smoke and boundary agreement, morphology consensus, exhaustive test-register extraction.
 - PARTIAL: v33 phonetic validity. The nasal rule is based on a secondary descriptive account; categorical [ʎ] is a profile decision supported by measured gradient F2 evidence plus a secondary description, not independently verified token-level acoustic gold. Benchmark Exact did not improve.
-- BLOCKED: multi-engine IPA diagnostic run 46721879391 remains pending without an allocated job. Recheck it before claiming all diagnostics complete.
+- BLOCKED: multi-engine IPA diagnostic run 46723993946 remains pending without an allocated job. Recheck it before claiming all diagnostics complete.
 - DEFERRED: merge/release and changes to main. PR #524 remains Draft/Open and stacked on PR #523; both are intentionally unmerged. Main remains unchanged at 1f5784c5c026df94ebc6e8e116b9aff18b4bf149.
 - No local clone or local test execution is claimed; all verification above is GitHub Actions evidence.
 
@@ -1544,3 +1544,10 @@ The v33 strict report's row-level output sets were inspected for the remaining `
 **Interpretation:** these are not cases where the engine simply lacks a conditional. The conditions are partly known and are already represented in the candidate generator. The missing variables (pause, dialect, speaker, morphology, speech rate, accentual phrase, or independently adjudicated release gesture) are not reliably available from ordinary Hangul text. The next legitimate promotion gate is a named speaker/dialect/prosodic profile or rights-cleared matched audio/expert narrow-IPA adjudication—not a global replacement based on benchmark frequency.
 
 **Research sources:** Kang & Lee (2019), DOI 10.17290/jlsk.2019..84.175; Um (2014), DOI 10.17959/sppm.2014.20.3.357; Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002 (CC BY 4.0); Crosby (2024), DOI 10.20405/kl.2024.02.102.63; Song, Kim & Cho (2023), DOI 10.13064/KSSS.2023.15.1.019 (CC BY-NC 4.0). These are source-backed contextual constraints, not proof that every candidate token realizes the candidate phone.
+
+
+### Latest-head CI refresh — 2026-12-01
+
+The verification table above now points to the latest branch head `572333af302e27f3bda1c7b7cbc011984d1bc65c` (documentation-only commits since code acceptance SHA `6f899d7c60c461bce40a75f71f9b5024e9d53cab`). The latest System Verify [46723993645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993645), strict Narrow benchmark [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899), external UGTPHON [46723993929](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993929), paired native/g2pk [46723993609](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993609), morphology consensus [46723993945](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993945), morphology adapter [46723993646](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993646), exhaustive register extraction [46723993936](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993936), and optional g2pK integrations [46723993968](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993968) all completed successfully. The strict benchmark's metrics remain exactly those tabulated above; the new run confirms, rather than changes, that mixed v33 result.
+
+The multi-engine diagnostic [46723993946](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993946) is still `pending` with zero allocated jobs. This is a CI scheduler/queue blocker, not a test pass or test failure. No source-code change was made after the tested code-acceptance SHA; these updates only synchronize evidence references and status.
