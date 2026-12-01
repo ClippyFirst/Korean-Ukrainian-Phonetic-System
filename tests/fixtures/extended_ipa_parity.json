@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "description": "Runtime comparison smoke fixtures. Not independent phonetic gold; known runtime differences are explicit. Narrow v31 applies shared Hangul-nucleus-conditioned quality targets; ㅛ /jo/ remains unmarked.",
+  "description": "Cross-runtime parity cases for Narrow contextual allophones v32, including corpus-aligned primary rules and retained source-scoped variants.",
   "cases": [
     {
       "source": "시",
