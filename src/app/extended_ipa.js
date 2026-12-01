@@ -534,7 +534,7 @@ function narrowLexicalVariant(variant){
 }
 
 
-const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ a:'a̠', 'ʌ':'ʌ̹', o:'o̞', e:'e̞', 'ɛ':'ɛ̝', 'ø':'ø̞' });
+const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ 'ɛ':'ɛ̝', 'ø':'ø̞' });
 const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24;
 const SIGMORPHON_OPTIONAL_LENGTH_WORDS = new Set([
   '건물','건축학','검증','경마','경상북도','경찰관','권총','널빤지','면역','명령','명명',
@@ -782,7 +782,7 @@ function buildReferenceQualityVariants(source, candidates) {
       const replacement = REFERENCE_VOWEL_QUALITY_MARKS[chars[index]];
       const next = chars[index + 1] || '';
       if (!replacement || /\p{M}/u.test(next)) continue;
-      if (chars[index] === 'o' || chars[index] === 'ɛ') optionalSites.push({ index, replacement });
+      if (chars[index] === 'ɛ') optionalSites.push({ index, replacement });
       else fixedSites.push({ index, replacement });
     }
     if (!fixedSites.length && !optionalSites.length) continue;
