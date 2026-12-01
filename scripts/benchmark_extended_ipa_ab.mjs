@@ -766,6 +766,7 @@ function auditNarrowPrimaryRow(record) {
     primary: predicted, gold, strict_exact: Boolean(record.primary_exact ?? record.exact),
     score_flag_mismatch: strictExact !== Boolean(record.primary_exact ?? record.exact),
     dot_only_mismatch: dotOnly, dot_vs_space_boundary_only_mismatch: dotSpaceOnly,
+    other_serialization_only_mismatch: !strictExact && edits.length === 0 && !dotOnly && !dotSpaceOnly,
     segment_edit_distance: edits.length, edits,
     source_hangul_syllables: sourceSyllables, surface_hangul_syllables: surfaceSyllables,
     source_hangul_features: [...new Set(sourceSyllables.flatMap(item => [item.onset,item.nucleus,item.coda].filter(Boolean)))].sort(),
