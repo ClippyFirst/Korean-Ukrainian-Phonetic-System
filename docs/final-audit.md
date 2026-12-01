@@ -16,7 +16,7 @@
 
 ### Verified primary benchmark
 
-Narrow benchmark workflow [46758370925](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46758370925) PASS on code head e98f99b5b4dd1a26729b4dd13cc21244d945d5f6; artifact 15546150738 includes the schema-v6 report, full row-level JSON/Markdown audit and optional-length audit.
+Narrow benchmark workflow [46759068025](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46759068025) PASS on code head e98f99b5b4dd1a26729b4dd13cc21244d945d5f6; artifact 15545603149 includes the schema-v6 report, full row-level JSON/Markdown audit and optional-length audit.
 
 | Dataset | Scored | Strict primary Exact | Strict CER | Dot-normalized Exact | Dot-normalized CER |
 |---|---:|---:|---:|---:|---:|
@@ -56,12 +56,12 @@ Dot-normalized removes only literal syllable dots after NFC; it is a separate se
 | Edit occurrence vs affected-row vs unique-token counts | DONE_VERIFIED | JSON/Markdown artifacts expose separate measures; regression test checks the exact rendered row |
 | Unit tests for context mapping and score integrity | DONE_VERIFIED | Narrow scoring contract tests passed on e98f99b5 |
 | NIKL long/short lexical-length controls | DONE_VERIFIED | Python regression suite passed on e98f99b5; 14 exact long entries and optional short controls are tested |
-| Full JSON/Markdown artifact generation and validation | DONE_VERIFIED | Artifact 15546150738, produced by run 46758370925 |
-| Python regression/data integrity | DONE_VERIFIED | System Verify run 46758370752 PASS |
-| Browser regression/build | DONE_VERIFIED | System Verify run 46758370752 PASS; 1,695/1,695 tests, 0 failures; source-rights gate, production build and generated-page checks passed |
-| Clean wheel installation | DONE_VERIFIED | System Verify run 46758370752 PASS; installed wheel reports expected IPA target data and v33 profile |
-| Exhaustive test-case register extraction | DONE_VERIFIED | Run 46758370713 PASS; artifact 15545888047; loss-preserving inventory marks 3,255 unsupported assertion forms and all rows for manual review |
-| Multi-engine Korean IPA diagnostic | BLOCKED / no job allocation | Run 46758370946 is pending without allocated jobs; no diagnostic result is claimed |
+| Full JSON/Markdown artifact generation and validation | DONE_VERIFIED | Artifact 15545603149, produced by run 46759068025 |
+| Python regression/data integrity | DONE_VERIFIED | System Verify run 46759067895 PASS |
+| Browser regression/build | DONE_VERIFIED | System Verify run 46759067895 PASS; 1,695/1,695 tests, 0 failures; source-rights gate, production build and generated-page checks passed |
+| Clean wheel installation | DONE_VERIFIED | System Verify run 46759067895 PASS; installed wheel reports expected IPA target data and v33 profile |
+| Exhaustive test-case register extraction | DONE_VERIFIED | Run 46759068143 PASS; artifact 15547810600; loss-preserving inventory marks 3,256 unsupported assertion forms and 10,111 rows; 3,256 unsupported assertion forms and 1,001 unclassified; all rows require manual review |
+| Multi-engine Korean IPA diagnostic | BLOCKED / no job allocation | Run 46759067970 is pending without allocated jobs; no diagnostic result is claimed |
 | High-impact phonetic rule promotion | DEFERRED / evidence-limited | Current cross-corpus patterns and literature do not support safe categorical primary rules |
 | Independent speaker-/dialect-/style-matched acoustic gold | BLOCKED | Requires licensed matched recordings and/or independent expert adjudication |
 | Morphological boundaries for each benchmark token | BLOCKED / missing input | Schema-v6 rows do not contain morpheme boundaries; analyzer consensus is not gold segmentation |
@@ -71,6 +71,7 @@ Dot-normalized removes only literal syllable dots after NFC; it is a separate se
 - GitHub Actions ran the repository tests; local git clone was unavailable because this environment could not resolve github.com. No local test pass is claimed.
 - System Verify emitted an existing diagnostic-only Python G2PK differential warning: 18/20 compared surfaces agree; 넓죽하다 and 읽고 differ between the pinned JS port and Python G2PK/NIKL adapter. This task did not change those runtime paths; IPA gold for those cases is not independently adjudicated.
 - Multi-engine diagnostic remains pending without job allocation; it must not be represented as PASS.
+- The official NIKL source-inventory metadata-only job was SKIPPED; no external NIKL refresh or new source import is claimed. Existing exact-input lexical records were cross-checked against the repository data.
 - No runtime phonological rule, engine profile version, benchmark normalization, primary output, or candidate policy was changed.
 
 **Disposition:** this diagnostic and evidence-control batch is DONE_VERIFIED. The Korean Narrow engine remains a research prototype, not release-ready or independently acoustic-validated. The next genuine gate is speaker-/dialect-/style-matched acoustic adjudication of the largest context families, not an unsupported blanket rewrite.
