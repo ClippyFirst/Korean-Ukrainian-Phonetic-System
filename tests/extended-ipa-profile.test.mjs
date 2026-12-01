@@ -496,7 +496,7 @@ test('browser coda retroflex candidates expose source-conditioned context metada
 
   const monosyllabicFinal = extended('말');
   const monoVariant = monosyllabicFinal.variants.find(item => item.layer === 'narrow' && item.ipa === 'maɭ');
-  assert.ok(monoVariant);
+  assert.ok(monoVariant, JSON.stringify(narrow.variants.map(item => item.ipa)));
   assert.equal(monoVariant.source_conditioning.word_position, 'monosyllabic_word_final');
   assert.equal(monoVariant.source_conditioning.study_effects.prosody, 'monosyllabic_word_final_reference');
   assert.equal(monoVariant.source_conditioning.study_effects.pause, 'not_observable_from_orthography');
