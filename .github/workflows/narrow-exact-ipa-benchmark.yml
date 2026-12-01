@@ -187,6 +187,10 @@ jobs:
             if (dataset.narrow_variant_diagnostics?.candidate_oracle_exact_matches === undefined) {
               throw new Error(name + ': missing separately labelled candidate-oracle diagnostic');
             }
+            if (typeof dataset.narrow_variant_diagnostics?.candidate_set_precision !== 'number'
+                || typeof dataset.narrow_variant_diagnostics?.candidate_oracle_character_error_rate !== 'number') {
+              throw new Error(name + ': missing candidate precision or oracle CER diagnostic');
+            }
             console.log(JSON.stringify({
               dataset: name,
               eligible_tokens: narrow.eligible_tokens,
