@@ -10,10 +10,10 @@ The full row-level JSON and Markdown are emitted by the paired benchmark workflo
 
 ## Primary-output results
 
-| Dataset | Scored primary rows | Strict incorrect occurrences | Unique incorrect token types | Dot-only | Dot-vs-space only | Segmentally incorrect rows | Segment edit operations |
+| Dataset | Scored primary rows | Strict incorrect occurrences | Unique incorrect token types | Dot-only | Dot-vs-space only | Other serialization only | Segmentally incorrect rows | Segment edit operations |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| UGTPHON | 2,702 | 2,519 | 1,833 | 1,346 | 2 | 1,171 | 1,668 |
-| SIGMORPHON | 998 | 998 | 998 | 591 | 0 | 407 | 579 |
+| UGTPHON | 2,702 | 2,519 | 1,833 | 1,346 | 2 | 0 | 1,171 | 1,668 |
+| SIGMORPHON | 998 | 998 | 998 | 591 | 0 | 0 | 407 | 579 |
 
 Strict CER is 24.1844% for UGTPHON and 22.8199% for SIGMORPHON. The dot-only diagnostic CER is 5.6562% and 6.7035% respectively. Dot-only rows are not phonetic errors; the two UGTPHON dot-vs-space cases are a separate boundary-serialization mismatch. The strict metric remains unchanged.
 
@@ -58,7 +58,7 @@ Both corpora show [h]→[ɦ] disagreements after coda sonorants, especially ㄴ,
 
 ### Vowel and glide notation: do not optimize to one corpus
 
-UGTPHON's [ɛ̝] disagreements are concentrated on Hangul ㅐ/ㅙ; SIGMORPHON does not show the same edit family. Both datasets show [y]→[i] on ㅟ, with separate [ɥ] insertions in UGTPHON. These patterns may reflect reference conventions and speaker-/style-dependent realization. The 39 SIGMORPHON [ɘː] disagreements intersect the already registered optional/sense-dependent lexical-length queue; they do not license a productive obligatory-length rule.
+UGTPHON's [ɛ̝] disagreements are concentrated on Hangul ㅐ/ㅙ; SIGMORPHON does not show the same edit family. Both datasets show [y]→[i] on ㅟ, with separate [ɥ] insertions in UGTPHON. These patterns may reflect reference conventions and speaker-/style-dependent realization. The 39 SIGMORPHON [ɘː] disagreement types comprise 24 short-to-long edits (ʌ̹ → ɘː) and 15 quality-only edits where length is already marked (ʌ̹ː → ɘː). Seventeen of these lexemes have NIKL lexical entries whose length reading is sense-dependent/ambiguous; 22 remain without independent adjudication. They do not license a productive obligatory-length rule.
 
 ### Morphology: insufficient evidence for a runtime rewrite
 
