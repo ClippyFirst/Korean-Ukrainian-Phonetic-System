@@ -238,6 +238,7 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
 
     # The rule is strictly same-word and affricate-conditioned.
     assert realize_syllables(parse_syllables("관 다"), level="narrow")["ipa"] == "kwa̠n ta̠"
+    assert realize_syllables(parse_syllables("관 점"), level="narrow")["ipa"] == "kwa̠n d͡ʑʌ̹m"
     assert realize_syllables(parse_syllables("관사"), level="narrow")["ipa"] == "kwa̠n.sʰa̠"
 
     extended = phoneticize_korean("군주")["extended_ipa"]
