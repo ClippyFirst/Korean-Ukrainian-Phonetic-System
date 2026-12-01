@@ -2,6 +2,7 @@
 
 **Branch:** research/narrow-v33-token-error-audit-2026-12-01  
 **Verified code head:** e98f99b5b4dd1a26729b4dd13cc21244d945d5f6  
+**Final documentation head:** 58408b3daff06c6ca531cdbf9e15d1af39d76388 (documentation-only updates after the verified code head)  
 **Latest research-note head before this handoff refresh:** 84c5b5ff02f6053e8024eadb878c33cf67336946  
 **Parent:** PR #525 branch fix/narrow-fortis-sibilant-i-and-dual-metrics-2026-12-01; PR #526 is Draft/Open/Unmerged and stacked on #525. No merge, rebase, force-push, release or deployment.
 
@@ -60,7 +61,7 @@ Dot-normalized removes only literal syllable dots after NFC; it is a separate se
 | Python regression/data integrity | DONE_VERIFIED | System Verify run 46759067895 PASS |
 | Browser regression/build | DONE_VERIFIED | System Verify run 46759067895 PASS; 1,695/1,695 tests, 0 failures; source-rights gate, production build and generated-page checks passed |
 | Clean wheel installation | DONE_VERIFIED | System Verify run 46759067895 PASS; installed wheel reports expected IPA target data and v33 profile |
-| Exhaustive test-case register extraction | DONE_VERIFIED | Run 46759068143 PASS; artifact 15547810600; loss-preserving inventory marks 3,256 unsupported assertion forms and 10,111 rows; 3,256 unsupported assertion forms and 1,001 unclassified; all rows require manual review |
+| Exhaustive test-case register extraction | DONE_VERIFIED | Run 46759068143 PASS; artifact 15547810600; loss-preserving inventory marks 10,111 classification rows; 3,256 unsupported assertion forms; 1,001 unclassified; all rows require manual review |
 | Multi-engine Korean IPA diagnostic | BLOCKED / no job allocation | Run 46759067970 is pending without allocated jobs; no diagnostic result is claimed |
 | High-impact phonetic rule promotion | DEFERRED / evidence-limited | Current cross-corpus patterns and literature do not support safe categorical primary rules |
 | Independent speaker-/dialect-/style-matched acoustic gold | BLOCKED | Requires licensed matched recordings and/or independent expert adjudication |
