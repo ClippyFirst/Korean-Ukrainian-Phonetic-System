@@ -100,7 +100,7 @@ test('Narrow Exact does not let an emitted variant rescue a mismatching primary 
   assert.equal(narrow.scored_tokens, 1);
   assert.equal(narrow.exact_scoring_contract, 'single-primary-output-v1');
   assert.equal(narrow.cer_scoring_contract, 'single-primary-output-v1');
-  assert.equal(narrow.ipa_normalization_contract,'narrow-diacritic-preserving-segment-normalization-v1');
+  assert.equal(narrow.ipa_normalization_contract,'narrow-strict-nfc-preserving-v1');
   assert.equal(narrow.exact_matches, 0);
   const narrowSummary = summarize(narrow);
   assert.equal(narrowSummary.exact_match_rate, 0);
@@ -157,10 +157,12 @@ test('Narrow Exact normalization preserves IPA articulation diacritics ignored b
   for(const mark of ['\u031d','\u0339','\u031e','\u0320']){
     assert.equal(normalizeIpaNarrow('a'+mark),'a'+mark);
   }
-  assert.equal(normalizeIpaNarrow('t\u0361ɕ'),'tɕ');
-  assert.equal(normalizeIpaNarrow('t\u035cɕ'),'tɕ','below tie bar is a segment-joining marker too');
-  assert.equal(normalizeIpaNarrow('kʌn.mul'),'kʌnmul','boundary separators are normalized only for segment scoring');
+  assert.equal(normalizeIpaNarrow('t\u0361ɕ'),'t\u0361ɕ','affricate tie bars remain part of strict IPA serialization');
+  assert.equal(normalizeIpaNarrow('t\u035cɕ'),'t\u035cɕ','below tie bars remain part of strict IPA serialization');
+  assert.equal(normalizeIpaNarrow('kʌn.mul'),'kʌn.mul','syllable boundaries remain significant for strict Exact/CER');
   assert.equal(normalizeIpaNarrow('aː˥'),'aː˥','length and tone marks remain significant');
+  assert.equal(normalizeIpaNarrow('g'),'g','IPA g and script g are not silently conflated');
+  assert.notEqual(normalizeIpaNarrow('g'),normalizeIpaNarrow('ɡ'));
   const rows=[{id:'narrow-diacritic-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'a\u031d'}]}];
   const fixtureEngine={convert:()=>({ipa:'a',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
   const broadNormalized=evaluateRows(rows,fixtureEngine,'strict','broad-normalization fixture');
