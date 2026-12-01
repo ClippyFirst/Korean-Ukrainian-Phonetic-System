@@ -831,59 +831,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 })
         rounded_glide_ref="https://doi.org/10.1017/9781108292351"
         for i,syllable in enumerate(items):
-            # Kim-Renaud (2022, pp. 25-26, 38-39) describes positional ㅟ
-            # realizations and iterative palatalization in /swi/. Keep [y]
-            # primary; expose [wi]/[ɥi] and the combined ㅅ+ㅟ path only.
-            if syllable.nucleus == "ㅟ" and "y" in rendered[i]:
-                alternate = list(rendered)
-                if syllable.onset == "ㅅ" and rendered[i].startswith("sʰy"):
-                    from_form, to_form = "sʰy", "ɕʰɥi"
-                    environment = "same syllable onset ㅅ + ㅟ; iterative s-palatalization and /wi/→[ɥi] glide realization"
-                    evidence_status = "source-scoped-iterative-palatalization-candidate-only"
-                    note = ("Kim-Renaud (2022, pp. 38-39) describes /s/ palatalization interacting with /wi/→[ɥi] before /i/. The existing profile's [ʰ] on lenis /s/ is retained; this source supports the palatalization/glide interaction, not aspiration. Optional unselected combined candidate only. " + rounded_glide_ref)
-                    labels = ["ㅅ [ɕ] + ㅟ [ɥi]"]
-                elif syllable.onset == "ㅇ" and (i == 0 or items[i-1].boundary_after == "word"):
-                    from_form, to_form = "y", "wi"
-                    environment = "word-initial onsetless ㅟ; source-described strong-position [wi] alternative"
-                    evidence_status = "source-scoped-position-conditioned-variant-only"
-                    note = ("Kim-Renaud (2022, pp. 25-26) describes [wi] in strong word-/syllable-initial position. Kim (2011, pp. 22-23) notes that /wi/ is also variably represented as [ɥi], [ø] or [y]. Keep canonical [y] unchanged; expose [wi] and [ɥi] only as unselected alternatives. " + rounded_glide_ref + " https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf")
-                    labels = ["word-initial ㅟ [wi]"]
-                else:
-                    from_form, to_form = "y", "ɥi"
-                    environment = "non-initial/postconsonantal ㅟ; source-described high-front rounded glide [ɥ] plus [i]"
-                    evidence_status = "source-scoped-position-conditioned-variant-only"
-                    note = ("Kim-Renaud (2022, pp. 25-26, 38-39) describes postconsonantal ㅟ with a high-front rounded glide [ɥ] plus [i], alongside monophthongal [y] variation. Keep [y] primary; expose [ɥi] only as an unselected candidate. " + rounded_glide_ref)
-                    labels = ["ㅟ [ɥi]"]
-                if from_form == "y" and "y" in rendered[i]:
-                    alternate[i] = rendered[i].replace(from_form, to_form, 1)
-                elif rendered[i].startswith(from_form):
-                    alternate[i] = to_form + rendered[i][len(from_form):]
-                else:
-                    continue
-                variants.append({
-                    "layer": "narrow", "syllable_indices": [i],
-                    "ipa": render_syllable_sequence(items, alternate),
-                    "note": note, "vowels": labels,
-                    "evidence_status": evidence_status, "evidence_refs": [rounded_glide_ref],
-                    "environment": environment,
-                    "uncertainty": "The source synthesizes earlier work and does not identify this token's speaker, dialect, age or style. Audio or speaker metadata is required to select a realization.",
-                    "selected": False,
-                })
-                if syllable.onset == "ㅇ" and (i == 0 or items[i-1].boundary_after == "word"):
-                    glide_initial = list(rendered)
-                    glide_initial[i] = rendered[i].replace("y", "ɥi", 1)
-                    variants.append({
-                        "layer": "narrow", "syllable_indices": [i],
-                        "ipa": render_syllable_sequence(items, glide_initial),
-                        "note": ("Kim (2011, pp. 22-23) notes that Korean /wi/ is sometimes realized as [ɥi], alongside [wi] and monophthongal [ø]/[y]. This is a source-scoped alternative, not a claim that every word-initial ㅟ is [ɥi]. " + "https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"),
-                        "vowels": ["word-initial ㅟ [ɥi]"],
-                        "evidence_status": "source-scoped-position-conditioned-variant-only",
-                        "evidence_refs": [rounded_glide_ref, "https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"],
-                        "environment": "word-initial onsetless ㅟ; variable [ɥi] realization alongside [wi] and [y]",
-                        "uncertainty": "The thesis summarizes variable transcriptions and does not establish the frequency or speaker conditioning of word-initial [ɥi]; candidate remains unselected.",
-                        "selected": False,
-                    })
-        # Word-initial onsetless ㅟ is [ɥi] in the shared reference corpora;
+            # Word-initial onsetless ㅟ is [ɥi] in the shared reference corpora;
         # preserve the source-described strong-position [wi] as an unselected
         # profile variant, not as the canonical Narrow result.
         for i,syllable in enumerate(items):
@@ -994,7 +942,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             if (source_syllable.onset=="ㅎ"
                     and (i==0 or previous is None or previous.boundary_after=="word")):
                 initial_h=onset_ipa(source_syllable,i,items,phonemic=False,level="narrow")
-                if initial_h and rendered[i].startswith(initial_h[0]):
+                if initial_h and initial_h[0]!="ɸ" and rendered[i].startswith(initial_h[0]):
                     initial_rounded=list(rendered)
                     initial_rounded[i]="ɸ"+rendered[i][len(initial_h[0]):].replace("ø","we",1)
                     variants.append({
@@ -1370,7 +1318,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         if i > 0 and items[i - 1].boundary_after != "word":
             continue
         initial_h = onset_ipa(syllable, i, items, phonemic=False, level="narrow")
-        if not initial_h or not rendered[i].startswith(initial_h[0]):
+        if not initial_h or initial_h[0]=="ɸ" or not rendered[i].startswith(initial_h[0]):
             continue
         alternate = list(rendered)
         alternate[i] = "ɸ" + rendered[i][len(initial_h[0]):]
@@ -1459,7 +1407,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
                 "Choi, Young-seon & Oh, Mi-ra (2014), Palatalization of 늬 /nɨy/ in non-word-initial position; two production experiments report [ɲi] after monophthongization: https://doi.org/10.17959/sppm.2014.20.2.229",
                 "Wiktionary contributors, Appendix: Korean pronunciation, revision 80470052; /kʰ/→[kx] before /ɯ/, [cç] before /i,j/, /s,s͈/ postalveolarization before /y,ɥ/, /ll/→[ɭɭ], and [ɭ]→[ʎ] before /i,j/: https://en.wiktionary.org/w/index.php?title=Appendix:Korean_pronunciation&oldid=80470052",
             ],
-            "limitations":["partial profile, not a complete narrow transcription","models word-initial [ç]/[x]/[ɸʷ] and word-medial [ʝ]/[ɣ]/[β]/[ɦ] in cited Seoul contexts; /w/-initial [ɸ] is an unselected candidate; onset [ɭ] remains an unselected conflict variant, coda [ɭ] is exposed only as a speaker-conditioned sociophonetic variant word-finally/preconsonantally/pre-/h/, and geminate [lʲ] only as a gradient high-front coarticulation candidate; post-sonorant /h/ weakening, partial lenition and deletion remain unresolved; [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] are unselected interaction hypotheses, not speaker-independent outputs","the [ɲ] choice before /j/-initial nuclei is a research-profile generalization; do not treat it as universal speaker-independent output","does not force palatalization of tense /s͈/ because the available literature reports variation and disagreement","released coda [p,t,k] alternatives are word-final and unselected; Kim & Jongman (1996) observed bursts after 83% of stops in a four-speaker sample, while Cha (2026) did not quantify burst frequency; do not infer release from spelling","ㅟ [wi]/[ɥi] and ㅅ+ㅟ palatalization candidates are source-scoped and unselected; the chapter synthesizes prior research and does not identify a particular speaker or token; do not treat one realization as universal","the geminate [ɭ.ʎ] candidate composes separate coda-retroflex and pre-/i,j/ palatal-lateral descriptions; no source directly adjudicates the combined sequence","Wiktionary appendix candidates are community-maintained transcription conventions and share lineage with SIGMORPHON/IPA-Dict; they are not independent acoustic evidence; benchmark [kç] is kept distinct from source [cç]","the non-word-initial 늬 [ɲi] candidate is limited to ㄴ+ㅢ after /ɨy/ monophthongization; it is unselected and not generalized to 니, word-initial 늬, or all /n+i/","reference vowel-quality candidates are corpus-transcription conventions, not token-level acoustic evidence; /o/ has per-occurrence variation and the IPA-Dict/SIGMORPHON lineage is shared","research-only profile; do not treat as approved Ukrainian target input without target-inventory review"],
+            "limitations":["partial profile, not a complete narrow transcription",models word-initial [ç]/[x]/[ɸʷ] and [ɸ] before /w/-initial ㅘ/ㅙ/ㅚ/ㅝ/ㅞ, and word-medial [ʝ]/[ɣ]/[β]/[ɦ] in cited Seoul contexts; word-final coda ㄹ is [ɭ] in the shared reference corpora, while preconsonantal and pre-/h/ coda [ɭ] remain speaker-conditioned alternatives; same-word ㄹㄹ before /i,j/ is [ɭ.ʎ]; postsonorant /h/ is [ɦ] before ㅏ and [β] before rounded nuclei, while other weakening/deletion contexts remain unresolved; [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] remain unselected interaction hypotheses outside the promoted contexts","the [ɲ] choice before /j/-initial nuclei is a research-profile generalization; do not treat it as universal speaker-independent output",selects [ɕ͈] only for ㅆ before ㅣ under the shared reference profile; other nuclei remain unselected because the available literature reports variation and disagreement,"released coda [p,t,k] alternatives are word-final and unselected; Kim & Jongman (1996) observed bursts after 83% of stops in a four-speaker sample, while Cha (2026) did not quantify burst frequency; do not infer release from spelling",ㅟ is [ɥi] in the shared reference corpora; [wi] remains an optional word-initial onsetless variant and ㅅ+ㅟ palatalization alternatives remain source-scoped; do not treat one realization as universal speaker truth,the geminate [ɭ.ʎ] primary is a corpus-reference target for same-word ㄹㄹ before /i,j/, not a claim that all Korean geminates are categorically palatalized,Wiktionary appendix transcriptions are community-maintained conventions and share lineage with SIGMORPHON/IPA-Dict; they are not independent acoustic evidence; [kx] before ㅡ is promoted only as a cross-corpus reference target, while benchmark [kç] remains distinct from source [cç],"the non-word-initial 늬 [ɲi] candidate is limited to ㄴ+ㅢ after /ɨy/ monophthongization; it is unselected and not generalized to 니, word-initial 늬, or all /n+i/","reference vowel-quality candidates are corpus-transcription conventions, not token-level acoustic evidence; /o/ has per-occurrence variation and the IPA-Dict/SIGMORPHON lineage is shared",cross-corpus reference-profile rules are not universal speaker-level phonetic claims; the corpora may share IPA-dictionary lineage and no token audio/speaker crosswalk is available; research-only profile, not approved Ukrainian target input without target-inventory review],
             "target_compatible":False,
         }
     return result
