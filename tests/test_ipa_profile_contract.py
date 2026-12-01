@@ -168,3 +168,17 @@ def test_extended_result_layers_include_typed_segments():
         assert isinstance(extended["layers"][level]["segments"], list)
         assert extended["layers"][level]["segments"]
     assert any(item["base"] == "ɕ" for item in extended["layers"]["narrow"]["segments"] if item["kind"] == "segment")
+
+
+def test_boundary_metadata_contains_only_real_inter_syllable_and_word_boundaries():
+    assert phoneticize_korean("가")["extended_ipa"]["boundaries"] == []
+    assert phoneticize_korean("가나")["extended_ipa"]["boundaries"] == [
+        {"offset": 1, "kind": "syllable"},
+    ]
+    assert phoneticize_korean("가 나")["extended_ipa"]["boundaries"] == [
+        {"offset": 1, "kind": "word"},
+    ]
+    assert phoneticize_korean("가나 다")["extended_ipa"]["boundaries"] == [
+        {"offset": 1, "kind": "syllable"},
+        {"offset": 2, "kind": "word"},
+    ]
