@@ -1325,3 +1325,15 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - **TODO:** specify and test a source/profile-specific affricate segment inventory; preserve syllable-boundary annotation as a separate dimension and represent missing gold boundaries as unknown.
 - **BLOCKED:** independent speaker-/dialect-/style-matched Narrow gold remains unavailable. No engine behavior or scoring changed; research prototype, not release-ready.
 - Full methodology and counts: [Narrow IPA serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md).
+
+
+## 2026-12-01 — Narrow v30 affricate serialization verification
+
+- **DONE_VERIFIED:** explicit tie-bar serialization for Korean affricates implemented in both Python and Browser Narrow profiles; profile registry/version is v30. Rule matching and candidate generation happen before serialization. Broad and Phonemic are unchanged.
+- **DONE_VERIFIED:** clean wheel installation, Python regression/data integrity, Browser regression/build and redistribution-rights gate passed in System Verify [46641890276](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46641890276).
+- **DONE_VERIFIED:** strict single-primary NFC Narrow benchmark [46641890328](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46641890328), artifact 15486157200: UGTPHON 58/2,702 Exact (2.1466%), CER 32.6466%; SIGMORPHON 0/998 Exact (0%), CER 32.8249%.
+- Against v29, UGTPHON gains five primary Exact matches; SIGMORPHON remains at zero. CER improves by 3.5517 percentage points (UGTPHON) and 3.6929 points (SIGMORPHON). Tie-bar counts now match gold (870/870 and 325/325). This is serialization/reference agreement, not acoustic accuracy.
+- Remaining dominant segment edits: a→a̠ (2,058/768 occurrences), ʌ→ʌ̹ (1,266/363), o→o̞ (897/291), l→ɭ (543/192), ɛ→ɛ̝ (463/—), e→e̞ (436/92); SIGMORPHON additionally l→ʎ (57), n→ɲ (43), h→ɦ (33). These are not global normalization targets. Vowel marks may reflect reference transcription conventions; lateral/nasal/h distinctions require exact-environment primary evidence or matched audio before promotion.
+- Syllable dots remain intentionally present; gold has no explicit dots, and absent boundaries are unknown rather than absent. Typed explicit/unknown boundary representation remains **TODO**.
+- **BLOCKED:** independent speaker-/dialect-/style-matched Narrow gold/audio is still unavailable. The project remains a research prototype, not release-ready or independently acoustically certified.
+- Full counts and methodology: [Narrow IPA v30 serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md).
