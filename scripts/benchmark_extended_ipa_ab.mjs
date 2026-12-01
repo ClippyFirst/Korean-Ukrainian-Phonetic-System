@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createBrowserKozakKimEngine, evaluateRows, normalizeIpa, normalizeIpaNarrow } from './benchmark_kozak_kim_browser.mjs';
+import { createBrowserKozakKimEngine, editDistance, evaluateRows, normalizeIpa, normalizeIpaNarrow } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
 
@@ -245,6 +245,10 @@ export function summarizeNarrowVariants(rows, engine) {
   const narrowExactVariantsBySourceConditioning = new Map();
   const examples = [];
   const outputSetSizes = [];
+  let candidateSetFormCount = 0;
+  let candidateSetExactFormMatches = 0;
+  let candidateOracleCharacterErrors = 0;
+  let candidateOracleReferenceCharacters = 0;
   const compositionKindCounts = {};
   const matchProvenanceBreakdown = {
     primary_exact_matches: 0,
@@ -272,6 +276,18 @@ export function summarizeNarrowVariants(rows, engine) {
       outputSetSizes.push(outputSet.length);
       const goldVariants = String(token.phoneme).split(',').map(normalizeIpaNarrow).filter(Boolean);
       const primaryNormalized = normalizeIpaNarrow(primaryNarrow);
+      const normalizedOutputSet = [...new Set(outputSet.map(normalizeIpaNarrow).filter(Boolean))];
+      if (goldVariants.length && normalizedOutputSet.length) {
+        candidateSetFormCount += normalizedOutputSet.length;
+        candidateSetExactFormMatches += normalizedOutputSet.filter(form => goldVariants.includes(form)).length;
+        const oracleDistances = normalizedOutputSet.flatMap(form => goldVariants.map(gold => ({
+          distance: editDistance(form, gold), gold
+        })));
+        oracleDistances.sort((a, b) => a.distance - b.distance || a.gold.localeCompare(b.gold));
+        const oracleBest = oracleDistances[0];
+        candidateOracleCharacterErrors += oracleBest.distance;
+        candidateOracleReferenceCharacters += [...oracleBest.gold].length;
+      }
       const primaryExact = goldVariants.includes(primaryNormalized);
       if (goldVariants.length && primaryNormalized) {
         scoredGoldTokens += 1;
@@ -389,6 +405,16 @@ export function summarizeNarrowVariants(rows, engine) {
       tokens_over_1000: outputSetSizes.filter(size => size > 1000).length
     },
     match_provenance_breakdown: matchProvenanceBreakdown,
+    candidate_set_form_count: candidateSetFormCount,
+    candidate_set_exact_form_matches: candidateSetExactFormMatches,
+    candidate_set_precision: candidateSetFormCount
+      ? Number((candidateSetExactFormMatches / candidateSetFormCount).toFixed(6))
+      : null,
+    candidate_oracle_character_errors: candidateOracleCharacterErrors,
+    candidate_oracle_reference_characters: candidateOracleReferenceCharacters,
+    candidate_oracle_character_error_rate: candidateOracleReferenceCharacters
+      ? Number((candidateOracleCharacterErrors / candidateOracleReferenceCharacters).toFixed(6))
+      : null,
     composition_kind_counts: Object.fromEntries(Object.entries(compositionKindCounts).sort(([a],[b]) => a.localeCompare(b))),
     eligible_tokens: eligibleTokens,
     narrow_exact_interpretation: 'Candidate-oracle recall diagnostic only: a reference matches the primary Narrow form or an emitted variant. It must never be presented as primary-output Exact or accuracy. The match provenance breakdown distinguishes source-backed phonetic candidates from reference-convention-only and research-hypothesis-only matches.',
