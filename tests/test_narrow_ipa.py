@@ -349,11 +349,11 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert post_alveolar_variant["source_conditioning"]["study_effects"]["following_place"] == "not_significant_vs_alveolar_reference"
 
     palatalized_sibilant = realize_syllables(parse_syllables("말시"), level="narrow")
-    palatalized_variant = next(item for item in palatalized_sibilant["variants"] if item["ipa"].startswith("maɭ."))
+    palatalized_variant = next(item for item in palatalized_sibilant["variants"] if item["ipa"].startswith("ma̠ɭ."))
     assert palatalized_variant["source_conditioning"]["following_consonant_place"] == "post_alveolar"
 
     plain_sibilant = realize_syllables(parse_syllables("말사"), level="narrow")
-    plain_variant = next(item for item in plain_sibilant["variants"] if item["ipa"].startswith("maɭ."))
+    plain_variant = next(item for item in plain_sibilant["variants"] if item["ipa"].startswith("ma̠ɭ."))
     assert plain_variant["source_conditioning"]["following_consonant_place"] == "alveolar"
 
     polysyllabic_final = realize_syllables(parse_syllables("가을"), level="narrow")
@@ -375,7 +375,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     }
 
     monosyllabic_final = realize_syllables(parse_syllables("말"), level="narrow")
-    mono_variant = next(item for item in monosyllabic_final["variants"] if item["ipa"] == "maɭ")
+    mono_variant = next(item for item in monosyllabic_final["variants"] if item["ipa"] == "ma̠ɭ")
     assert mono_variant["source_conditioning"]["word_position"] == "monosyllabic_word_final"
     assert mono_variant["source_conditioning"]["study_effects"]["prosody"] == "monosyllabic_word_final_reference"
     assert mono_variant["source_conditioning"]["study_effects"]["pause"] == "not_observable_from_orthography"
