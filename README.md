@@ -5,14 +5,14 @@
  > **Historical browser mode semantics (merged PR #466; superseded 2026-11-29):** the three-tier design below records the earlier Strict/Soft/Super-soft implementation. Its scores and coverage contracts are retained only as historical evidence; the current public API rejects Super-soft and Soft now means Strict-preserving fallback.
 
 
-> **Current Narrow scoring contract (schema 1.4; strict primary-output gate):** Headline Narrow Exact and CER compare only the deterministic primary Narrow IPA with one source-corpus IPA annotation. Secondary variants and compositions remain available in the artifact but cannot rescue Exact or reduce headline CER. Candidate-set Exact and minimum-over-candidates CER are reported only as oracle diagnostics. Narrow normalization preserves IPA diacritics and only removes the explicitly documented segment/boundary serialization markers. UGTPHON and SIGMORPHON are source-reference agreement tests, not independently adjudicated speaker-matched Narrow gold or acoustic accuracy.
+> **Current Narrow scoring contract (benchmark report schema 4; strict primary-output gate):** Headline Narrow Exact and CER compare only the deterministic primary Narrow IPA with one source-corpus IPA annotation. Secondary variants and compositions remain available in the artifact but cannot rescue Exact or reduce headline CER. Candidate-set Exact and minimum-over-candidates CER are reported only as oracle diagnostics. Narrow normalization preserves IPA diacritics and only removes the explicitly documented segment/boundary serialization markers. UGTPHON and SIGMORPHON are source-reference agreement tests, not independently adjudicated speaker-matched Narrow gold or acoustic accuracy.
 
-**Latest strict primary-output Narrow benchmark:** run [46599033596](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599033596), artifact `15463200865`, tested code head `e921ce70ef2de48c5bf41a5c841c6ba04695fb51`.
+**Latest strict primary-output Narrow benchmark:** run [46599675668](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599675668), artifact `15462873551`, tested code head `ce1c476a04d3d7479bb6bb7dac3f691d473b3a0a`.
 
-| Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Candidate-oracle CER |
-|---|---:|---:|---:|---:|---:|
-| UGTPHON | 2,702 | **165/2,702 (6.1066%)** | **22.0786%** | 2,648/2,702 (98.0015%) | 0.3037% |
-| SIGMORPHON 2021 | 998 | **54/998 (5.4108%)** | **24.1271%** | 933/998 (93.4870%) | 0.7608% |
+| Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
+|---|---:|---:|---:|---:|---:|---:|
+| UGTPHON | 2,702 | **165/2,702 (6.1066%)** | **22.0786%** | 2,648/2,702 (98.0015%) | 0.3037% | 10.1768% |
+| SIGMORPHON 2021 | 998 | **54/998 (5.4108%)** | **24.1271%** | 933/998 (93.4870%) | 0.7608% | 12.0683% |
 
 Coverage-adjusted primary Exact is 6.1043% for UGTPHON and 5.4054% for SIGMORPHON. Candidate-oracle figures are useful for auditing the breadth of the declared variant set, not the accuracy of the selected primary engine output. Candidate cardinality remains UGTPHON median 4 / p95 36 / max 801, SIGMORPHON median 4 / p95 24 / max 90.
 
