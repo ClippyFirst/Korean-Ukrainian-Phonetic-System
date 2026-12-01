@@ -6,8 +6,9 @@
  * browser engine. Extended broad is expected to equal standard broad because
  * the Extended IPA contract wraps the same broad renderer. Phonemic and narrow
  * scores are cross-layer agreement diagnostics unless the reference layer is
- * independently documented as matching that layer. Narrow Exact is set-valued:
- * it scores the primary Narrow form and all emitted Narrow variants together.
+ * independently documented as matching that layer. Headline Narrow Exact/CER
+ * score one deterministic primary form against one canonical source annotation;
+ * emitted variants remain available only for separately labelled oracle diagnostics.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -674,11 +675,17 @@ function main() {
       };
     }
     const report = {
-      schema_version: 3,
+      schema_version: 4,
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
       narrow_exact_scoring_contract: 'single-primary-output-v1',
       narrow_cer_scoring_contract: 'single-primary-output-v1',
       narrow_candidate_diagnostic_contract: 'set-valued-oracle-diagnostic-v1',
+      narrow_reference_policy: {
+        type: 'one-canonical-source-annotation-per-eligible-token',
+        UGTPHON: 'single token.phoneme annotation; comma-aligned multi-orthographic entries are outside Hangul-token eligibility',
+        SIGMORPHON: 'single IPA sequence emitted by the pinned TSV converter for each unique Hangul word',
+        limitation: 'source annotations are not independently adjudicated speaker-matched Narrow gold'
+      },
       narrow_normalization_contract: 'narrow-diacritic-preserving-segment-normalization-v1',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
