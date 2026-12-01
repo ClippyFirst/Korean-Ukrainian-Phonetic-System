@@ -3964,3 +3964,7 @@ All 11 newly audited optional first-syllable Wiktionary entries (반주, 사실�
 | Charsiu train/dev inference and NIKL live metadata inventory | **DEFERRED/SKIPPED by policy** | Workflow skipped these; no model or live inventory result is claimed |
 
 **Current disposition:** software implementation and v29 Narrow reference-agreement benchmark are verified on PR #521's exact head. The multi-engine parity report remains pending, and independent Narrow acoustic accuracy remains blocked. The repository is still a research prototype, not release-ready or independently research-certified.
+
+## Follow-up — schema-v5 IPA serialization diagnostic (2026-12-01)
+
+The downloaded run 46603399715 artifact (15465440360) was inspected row by row. The formatting-only sensitivity calculations and the resulting canonicalization decision are recorded in [the serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md). Literal NFC-only primary Exact/CER remains unchanged. The diagnostic shows that even deleting both syllable dots and affricate tie bars would raise Exact only to 6.1066% UGTPHON and 5.4108% SIGMORPHON; this is explicitly not a valid scoring mode. Dominant residual edits are phonetic features/phones (a/a̠, ʌ/ʌ̹, o/o̞, l/ɭ, etc.), not formatting. Future work must keep segment identity, boundary annotation and phonetic features as separate dimensions; missing gold boundaries are unknown, not absent. No code or runtime behavior changed.

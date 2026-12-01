@@ -1316,3 +1316,12 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - **PARTIAL:** multi-engine parity run [46521621828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46521621828) is pending without jobs/artifact.
 - **BLOCKED:** independently adjudicated speaker-/dialect-/style-matched Narrow IPA gold/audio is unavailable. The other 133 length-bearing rows lack page-level optionality review; 22 of the 39 ɘ(ː) cases remain unpromoted without independent lexical evidence.
 - **Disposition:** software-verified research prototype; not release-ready or independently research-certified.
+
+## 2026-12-01 — Narrow IPA serialization diagnostic
+
+- **DONE_VERIFIED:** downloaded and inspected schema-v5 artifact 15465440360 from run 46603399715; formatting-only sensitivity counts were recomputed on the same scored rows.
+- Literal NFC Exact remains 53/2,702 UGTPHON (1.9615%) and 0/998 SIGMORPHON. Deleting dots and tie bars together, solely as a non-scoring diagnostic, yields 165/2,702 (6.1066%) and 54/998 (5.4108%). These counterfactuals are not Exact and must not replace the headline.
+- The artifact's largest residual segment edits are a→a̠, ʌ→ʌ̹, o→o̞, l→ɭ, ɛ→ɛ̝ and e→e̞; these encode phone/feature differences and are not serialization normalization targets.
+- **TODO:** specify and test a source/profile-specific affricate segment inventory; preserve syllable-boundary annotation as a separate dimension and represent missing gold boundaries as unknown.
+- **BLOCKED:** independent speaker-/dialect-/style-matched Narrow gold remains unavailable. No engine behavior or scoring changed; research prototype, not release-ready.
+- Full methodology and counts: [Narrow IPA serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md).

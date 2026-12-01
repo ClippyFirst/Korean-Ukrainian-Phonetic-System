@@ -1330,3 +1330,14 @@ Do not replace the v28 verified scores with the counterfactual. v29 becomes DONE
 | Independent Narrow acoustic accuracy | **BLOCKED** | Need rights-cleared matched audio or expert IPA with speaker/dialect/style/prosody context |
 
 **Interpretation:** the v29 paired benchmark is cross-layer reference agreement, not independent acoustic accuracy. Reference-convention-only matches account for 1,891/2,648 UGTPHON and 598/933 SIGMORPHON exact matches. Candidate-set cardinality and the pending multi-engine report remain explicit acceptance boundaries.
+
+## 2026-12-01 serialization diagnostic follow-up
+
+| Work item | Status | Evidence / acceptance |
+|---|---|---|
+| Recompute formatting-only sensitivity from strict schema-v5 artifact | **DONE_VERIFIED** | Artifact 15465440360; literal NFC vs dots/tie-bar counterfactuals recorded in research note |
+| Define profile-specific affricate segment tokenization | **TODO** | Distinguish single affricate from stop+fricative sequence; no global tie-bar deletion |
+| Preserve boundary annotation as explicit/unknown | **TODO** | Missing gold syllable dots must remain unknown, not be normalized away |
+| Independent matched Narrow gold | **BLOCKED / evidence-limited** | Rights-cleared matched audio or expert IPA adjudication |
+
+No counterfactual formatting-only Exact is accepted as the benchmark headline; the required score remains single-primary-output NFC literal parity.
