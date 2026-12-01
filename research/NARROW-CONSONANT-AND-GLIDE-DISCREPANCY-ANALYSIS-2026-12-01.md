@@ -178,3 +178,17 @@ Kong & Kang (2021), *Age and gender differences in the spectral characteristics 
 Source: https://doi.org/10.13064/KSSS.2021.13.1.037; full text inspected at https://www.eksss.org/archive/view_article?pid=pss-13-1-37 (especially §§1–3, 39-speaker sample, stimulus design and results). The project source register already records this source as citation-only and non-adjudicating for the benchmark cohort.
 
 **Implementation disposition:** keep s͈ → ɕ͈ as a source-scoped, unselected alternative, distinct from lenis sʰ → ɕʰ. Do not make it a global or merely /i/-conditioned primary rule without speaker/age/gender/position profile or matched audio. The same logic applies to s͈ → ʃ͈ before /y,ɥ/: it remains marginal and is not inferred from the lenis rule.
+
+
+### Lateral error decomposition: coda/geminate retroflexion is not the same rule as palatalization
+
+The v31 phone-aligned benchmark examples separate two phenomena that should not be merged:
+
+- /l/→[ɭ] examples include 사진들 (word-final coda), 굴러가고 (geminate /ll/), 클래스급 (preconsonantal/geminate sequence), and 정말 (word-final coda).
+- /l/→[ʎ] examples include 올린, 달린, 꼴리다, and 기술력인줄. These contain a lateral geminate whose second member precedes /i/ or /j/ (e.g. /ll+i/, /ll+jʌ/); the first coda member and the palatalized second member are distinct positions.
+
+Crosby & Dalola (2021), *Phonetic variation in the Korean liquid phoneme*, provides unusually useful direct evidence (12 standard-Korean speakers, six female/six male, under 40; 74 target words, with liquids in initial, intervocalic singleton, geminate, pre-coronal, pre-/h/ and word-final positions). It found: 99.3% tap intervocalically; 99.3% lateral in geminates; 100% lateral before pauses; 100% lateral before non-/h/ consonants; but word-final /l/ without a pause was only 45.5% lateral and 54.5% tap. Retroflexion was 54.839 times more likely before a pause, 3.204 times more likely preconsonantally, and 6.972 times more likely before /h/ than in the word-initial reference position. Speaker variation in utterance-final /kʌl/ ranged from 2.5% to 100% retroflex. The study also found significantly higher F2 before high-front vocoids (+254.49 Hz), supporting coarticulatory palatalization; it cites Kang (2017) for the more specific [ʎ] description before /i,j/.
+
+Sources: https://doi.org/10.3765/plsa.v6i1.5002 (full text: https://journals.linguisticsociety.org/proceedings/index.php/PLSA/article/download/5002/4592/9038), especially pp. 701–710, Tables 1–5. The paper is CC BY 4.0.
+
+**Implementation decision:** do not make [ɭ] a universal coda/geminate primary output. Text can identify coda, geminate and preconsonantal structure, but it cannot reliably infer an actual pause or the speaker-specific probability of retroflexion; punctuation is not a measured pause. A separate deterministic Narrow rule for the second member of a same-word lateral geminate before /i,j/ is a stronger next candidate for v33: its environment is text-detectable and the source explicitly reports high-front-vocoid palatalization. Before promoting [ʎ], verify the precise IPA realization and Python/Browser segment trace, and add positive cases 올린/달린/꼴리다 plus negative controls for singleton onset ㄹ and non-high-front nuclei. Keep the first coda member [l] unless an independent pause-/speaker-profile selects [ɭ].
