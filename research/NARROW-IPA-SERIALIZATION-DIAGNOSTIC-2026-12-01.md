@@ -68,3 +68,95 @@ A profile-aware segment/boundary diagnostic may be reported separately from lite
 | Obtain independent speaker-/dialect-/style-matched Narrow gold | **BLOCKED / evidence-limited** | Rights-cleared matched audio or independent expert IPA adjudication |
 
 **Disposition:** the low literal scores are not explained away by serialization. Most remaining disagreement is phonetic/segmental and cannot be fixed by a canonical string serializer. This audit changes no engine behavior, scoring, source data, candidate selection, Ukrainian target output, or release status.
+
+
+## Follow-up — Narrow v30 affricate serialization and benchmark verification (2026-12-01)
+
+### Confirmed cause and implementation
+
+The previous row-level audit showed that the engine represented Korean alveolo-palatal affricates as untied sequences (tɕ, dʑ), while the corpus IPA convention used tied single-segment spellings (t͡ɕ, d͡ʑ). This was a serialization inconsistency, not a change in the underlying consonant or its phonetic realization. Both Python and browser segment inventories already recognize tied and untied affricates as the same single affricate segment.
+
+Implemented profile v30 in both runtimes:
+- Narrow primary IPA and Narrow candidate strings now serialize affricates with explicit tie bars.
+- Internal rule matching and candidate composition remain on the pre-serialization forms; tie bars are applied only after generation.
+- Broad and Phonemic output are unchanged.
+- The segment IR continues to expose the affricate as one segment with base tɕ or dʑ, rather than splitting it into stop + fricative.
+- The strict benchmark remains literal NFC, single-primary-output Exact/CER. No permissive normalization, candidate-oracle selection, dot deletion or phonetic-feature removal was introduced.
+
+### Exact-head benchmark comparison
+
+| Dataset | v29 Exact | v30 Exact | v29 CER | v30 CER |
+|---|---:|---:|---:|---:|
+| UGTPHON | 53/2,702 (1.9615%) | **58/2,702 (2.1466%)** | 36.1983% | **32.6466%** |
+| SIGMORPHON | 0/998 (0%) | **0/998 (0%)** | 36.5178% | **32.8249%** |
+
+The improvement is attributable to consistent tie-bar serialization: the v30 audit reports exact parity in tie-bar-bearing tokens (UGTPHON 870 gold / 870 primary; SIGMORPHON 325 / 325). This is a reference-agreement improvement, not evidence of higher acoustic accuracy. The benchmark still reports no primary Exact matches on SIGMORPHON.
+
+Syllable-boundary notation remains a separate unresolved serialization difference: the references contain no explicit syllable dots, while the engine retains them. The v30 report identifies 107 UGTPHON and 54 SIGMORPHON rows whose remaining difference is only dot placement. Dots were not removed; absent reference boundaries remain unannotated/unknown, not proof that syllable boundaries do not exist.
+
+### Remaining error causes after v30
+
+The dominant segment-level differences remain phonetic-feature or phone differences, not affricate formatting:
+
+| Edit | UGTPHON occurrences / token types | SIGMORPHON occurrences / token types |
+|---|---:|---:|
+| a → a̠ | 2,058 / 1,059 | 768 / 554 |
+| ʌ → ʌ̹ | 1,266 / 743 | 363 / 310 |
+| o → o̞ | 897 / 581 | 291 / 260 |
+| l → ɭ | 543 / 372 | 192 / 158 |
+| ɛ → ɛ̝ | 463 / 328 | — |
+| e → e̞ | 436 / 324 | 92 / 89 |
+| l → ʎ | — | 57 / 35 |
+| n → ɲ | — | 43 / 42 |
+| h → ɦ | 95 / 85 | 33 / 33 |
+
+The vowel marks are systematic in the reference strings but do not establish a universal token-level allophone rule; the engine retains them as unselected reference-convention candidates. The lateral, nasal and /h/ differences are genuine phone distinctions with potentially speaker-, dialect-, prosody- or context-conditioned distributions. They remain unselected until independent primary-source review and/or speaker-matched audio supports a deterministic environment.
+
+### Verification and task ledger
+
+- **DONE_VERIFIED:** Python Narrow v30 serializer, version registry and candidate serialization.
+- **DONE_VERIFIED:** Browser Narrow v30 serializer, output-set/candidate serialization and typed segment representation.
+- **DONE_VERIFIED:** regression coverage for initial and intervocalic affricates; Broad/Phonemic invariance; tied-affricate segment parsing; lexical and composed candidate outputs.
+- **DONE_VERIFIED:** clean wheel build and install, Python regression/data-integrity suite, Browser regression suite/build and source-redistribution rights gate — System Verify run [46641890276](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46641890276).
+- **DONE_VERIFIED:** paired strict Narrow Exact/CER benchmark — run [46641890328](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46641890328), artifact 15486157200.
+- **TODO:** explicit/unknown syllable-boundary status in the typed IPA representation; retain dots until this is implemented and verified.
+- **BLOCKED / evidence-limited:** selecting vowel-quality, lateral, coda-nasal and post-sonorant /h/ variants as primary requires primary-source adjudication and/or speaker-/dialect-/style-matched audio.
+
+**Disposition:** the v30 serialization fix is verified in both runtimes. Strict primary agreement improved modestly on UGTPHON and CER improved on both corpora, but the large residual gap is still dominated by reference transcription conventions and phonetic differences. The engine remains a research prototype; no acoustic-accuracy or release-readiness claim follows from these benchmarks.
+
+
+## Follow-up — independent literature review of residual phonetic discrepancies (2026-12-01)
+
+A separate literature synthesis reviewed 20 papers and included 13 in its evidence review. The full response, exact quote markers, paper metadata and references are preserved verbatim in [the research review file](Research%20the%20phonetic%20causes%20of%20the%20remaining%20Korean%20Narrow%20IPA%20discrepancies%20in.md); the interactive research thread is [available in Consensus](https://consensus.app/search/research-the-phonetic-causes-of-the-remaining-kore/_thUXoBCR5KWIrl0BAO0jg/).
+
+### Evidence-gated interpretation
+
+- **Vowel marks a̠, ʌ̹, o̞, e̞, ɛ̝ and ø̞:** the reviewed studies do not establish these exact diacritic targets as universal acoustic outputs. They document active Seoul vowel change and /ɛ/–/e/ overlap/neutralization, including strong speaker and generation effects. Keep the marks as reference-convention candidates; do not select them as token-level allophones from orthography or corpus frequency.
+- **Coda /l/→[ɭ]:** articulatory and acoustic evidence supports multiple places of articulation, with retroflexion more common near utterance boundaries/pauses. This is prosody-conditioned variation, not a categorical coda rule. Keep the existing source-conditioned candidate unselected.
+- **/l/→[ʎ] before /i,j/ and geminate /ll/:** evidence supports gradient palatalization before high-front vocoids, but not a discrete obligatory [ʎ] allophone. Keep as a research candidate; do not promote.
+- **Coda /n/→[ɲ] before /tɕ,dʑ,j/:** the retrieved empirical literature does not directly test this exact palatalization environment. Defer promotion pending direct evidence and speaker-matched audio.
+- **/h/→[ɦ, ʝ, β, ɸ, ç, x]:** the retrieved review did not find direct empirical evidence covering the engine's exact position-by-vowel mapping. Keep source-scoped hypotheses unselected and audit the code's descriptive references before any promotion.
+- **/sʰ,s͈/→[ɕʰ,ɕ͈]:** acoustic work supports sibilant fronting in some Seoul Korean contexts, but effects are age-, gender- and context-conditioned. Retain optional candidates; orthography alone cannot choose the variant.
+- **/kʰ/→[kx,ç] before /ɯ,j/:** no direct empirical support for these exact environments was found in the retrieved review. Defer promotion.
+- **ㅟ→[ɥ]/[wi]:** the retrieved sources discuss Korean glides as part of the nucleus and note context variation, but do not directly adjudicate [ɥ] versus [wi] for ㅟ. Defer promotion.
+
+### Implementation disposition
+
+The v30 tie-bar change is the only residual discrepancy promoted to deterministic primary output because it corrects a profile-specific IPA representation of one affricate segment without choosing a pronunciation variant. No vowel, lateral, nasal, sibilant, /h/, aspirated-velar or ㅟ rule was promoted. The evidence review therefore confirms the current engine policy: preserve source-backed, context-rich candidates; keep them unselected where variation cannot be inferred from orthography; do not tune the primary output to a corpus's editorial transcription style.
+
+| Research item | Status | Acceptance boundary |
+|---|---|---|
+| Literature review of vowel, liquid, nasal, sibilant, /h/, aspirated-velar and ㅟ discrepancies | **DONE_VERIFIED** | Review document stored verbatim with its citations and quote markers |
+| Promote vowel diacritics to primary | **DEFERRED / evidence-limited** | Requires speaker-matched acoustic evidence and a stable target definition |
+| Promote [ɭ]/[ʎ] to primary | **DEFERRED / evidence-limited** | Requires prosodic and speaker-conditioned evidence; current studies show variation/gradient effects |
+| Promote coda [ɲ], /h/ variants, [kx]/[ç], or [ɥ]/[wi] | **BLOCKED / evidence-limited** | Exact environment lacks sufficient direct empirical adjudication in the reviewed sources |
+| Promote palatalized sibilants | **DEFERRED / evidence-limited** | Acoustic evidence exists but is socially and contextually variable; no orthography-only selection |
+
+
+## Follow-up — terminal boundary metadata correction (2026-12-01)
+
+The boundary audit found that pipeline.py emitted a syllable boundary after the final syllable of every word because the final Syllable retained the default same_word marker. This created a false boundary for one-syllable inputs and a false trailing boundary for every word. A test-first regression now covers a single syllable, a multisyllabic word, a two-word input and a mixed syllable/word boundary. The pipeline now emits an internal syllable boundary only when a following syllable exists, and emits word boundaries only when the parser explicitly marks one.
+
+**Verification:** Python regression/data-integrity, Browser regression/build and clean-wheel checks passed in System Verify [46644068487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068487). The strict benchmark [46644068549](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068549) also passed; the IPA string and v30 benchmark scores are unchanged.
+
+This fixes a real metadata defect but does not yet add an explicit-vs-unknown annotation status or IPA-offset map. Those remain separate schema work. Syllable dots remain in Narrow IPA until a versioned serialization decision preserves the boundaries structurally and updates consumers.

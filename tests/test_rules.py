@@ -54,8 +54,8 @@ def test_nikl_water_fish_compound_fortition_interacts_with_narrow_coda_variant()
     assert any(trace.rule_id == "R014" and trace.changed for trace in traces)
 
     narrow = realize_syllables(items, level="narrow")
-    assert narrow["ipa"] == "mul.k͈o.ɡi"
-    retroflex = next(item for item in narrow["variants"] if item["ipa"] == "muɭ.k͈o.ɡi")
+    assert narrow["ipa"] == "mul.k͈o̞.ɡi"
+    retroflex = next(item for item in narrow["variants"] if item["ipa"] == "muɭ.k͈o̞.ɡi")
     assert retroflex["selected"] is False
     assert retroflex["evidence_status"] == "speaker-conditioned-sociophonetic-variant-only"
 

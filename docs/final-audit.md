@@ -1325,3 +1325,229 @@ The previously listed v25 multi-engine run 46197072152 was cancelled during PR-h
 - **TODO:** specify and test a source/profile-specific affricate segment inventory; preserve syllable-boundary annotation as a separate dimension and represent missing gold boundaries as unknown.
 - **BLOCKED:** independent speaker-/dialect-/style-matched Narrow gold remains unavailable. No engine behavior or scoring changed; research prototype, not release-ready.
 - Full methodology and counts: [Narrow IPA serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md).
+
+
+## 2026-12-01 — Narrow v30 affricate serialization verification
+
+- **DONE_VERIFIED:** explicit tie-bar serialization for Korean affricates implemented in both Python and Browser Narrow profiles; profile registry/version is v30. Rule matching and candidate generation happen before serialization. Broad and Phonemic are unchanged.
+- **DONE_VERIFIED:** clean wheel installation, Python regression/data integrity, Browser regression/build and redistribution-rights gate passed in System Verify [46641890276](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46641890276).
+- **DONE_VERIFIED:** strict single-primary NFC Narrow benchmark [46641890328](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46641890328), artifact 15486157200: UGTPHON 58/2,702 Exact (2.1466%), CER 32.6466%; SIGMORPHON 0/998 Exact (0%), CER 32.8249%.
+- Against v29, UGTPHON gains five primary Exact matches; SIGMORPHON remains at zero. CER improves by 3.5517 percentage points (UGTPHON) and 3.6929 points (SIGMORPHON). Tie-bar counts now match gold (870/870 and 325/325). This is serialization/reference agreement, not acoustic accuracy.
+- Remaining dominant segment edits: a→a̠ (2,058/768 occurrences), ʌ→ʌ̹ (1,266/363), o→o̞ (897/291), l→ɭ (543/192), ɛ→ɛ̝ (463/—), e→e̞ (436/92); SIGMORPHON additionally l→ʎ (57), n→ɲ (43), h→ɦ (33). These are not global normalization targets. Vowel marks may reflect reference transcription conventions; lateral/nasal/h distinctions require exact-environment primary evidence or matched audio before promotion.
+- Syllable dots remain intentionally present; gold has no explicit dots, and absent boundaries are unknown rather than absent. Typed explicit/unknown boundary representation remains **TODO**.
+- **BLOCKED:** independent speaker-/dialect-/style-matched Narrow gold/audio is still unavailable. The project remains a research prototype, not release-ready or independently acoustically certified.
+- Full counts and methodology: [Narrow IPA v30 serialization diagnostic](../research/NARROW-IPA-SERIALIZATION-DIAGNOSTIC-2026-12-01.md).
+
+
+## 2026-12-01 — literature review of remaining Narrow IPA errors
+
+- **DONE_VERIFIED:** 20-paper search and synthesis (13 included) stored in [the Korean Narrow IPA evidence review](../research/Research%20the%20phonetic%20causes%20of%20the%20remaining%20Korean%20Narrow%20IPA%20discrepancies%20in.md), with exact citations and quoted evidence preserved.
+- **Decision:** no residual allophone was promoted to primary. Vowel diacritics are not established as universal acoustic targets; Seoul vowel change and /ɛ/–/e/ overlap make them unsafe as orthography-only rules. Coda [ɭ] is variable and prosody-conditioned; lateral palatalization is gradient. Direct empirical support for the exact coda [ɲ], /h/, [kx]/[ç] and ㅟ [ɥ]/[wi] environments was insufficient in the reviewed sources. Sibilant fronting is empirically supported but socially/contextually variable.
+- **Disposition:** retain evidence-backed variable candidates as unselected; defer unsupported exact-environment hypotheses. Require matched audio or direct primary evidence before deterministic promotion. The v30 tie-bar serializer remains the only new primary change from this discrepancy review.
+- Full paper list, quotes and recommendation matrix: [evidence review](../research/Research%20the%20phonetic%20causes%20of%20the%20remaining%20Korean%20Narrow%20IPA%20discrepancies%20in.md).
+
+
+## 2026-12-01 — terminal boundary metadata correction
+
+- **DONE_VERIFIED:** removed false terminal syllable boundaries. The pipeline now emits an internal syllable boundary only when a next syllable exists, and emits word boundaries only when explicitly marked by the parser.
+- Regression cases cover a one-syllable word, a multisyllabic word, a two-word input and mixed syllable/word boundaries.
+- System Verify [46644068487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068487): Python regression/data integrity, Browser regression/build and clean wheel all PASS. Official NIKL metadata-only inventory skipped by policy.
+- Strict Narrow benchmark [46644068549](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068549) PASS; v30 IPA scores unchanged.
+- **TODO:** explicit-vs-unknown boundary annotation status and IPA-offset mapping; this is distinct from the now-correct source-offset boundary list.
+
+
+## 2026-12-01 — Narrow v31 nucleus-conditioned vowel-quality rules
+
+- **IMPLEMENTED:** Python and Browser Narrow now apply the shared reference-profile mappings: ㅏ/ㅑ/ㅘ→[a̠], ㅓ/ㅕ/ㅝ→[ʌ̹], ㅗ→[o̞] (but ㅛ /jo/ remains [jo]), and ㅔ/ㅖ/ㅞ→[e̞]. Broad and Phonemic are unchanged.
+- **Evidence:** v30 scored rows show 100% agreement for each of these nucleus classes across UGTPHON and SIGMORPHON: [a̠] 2,070/2,070 and 820/820; [ʌ̹] for short vowels 1,274/1,276 and 364/403, with remaining [ɘː] cases all length-marked; [o̞] 899/899 and 313/313; [o] for ㅛ 49/49 and 32/32; [e̞] 438/438 and 102/102.
+- **Not generalized:** ㅐ/ㅒ/ㅙ and ㅚ differ systematically between corpora and remain profile/evidence-limited. Optional [ɘː] remains unselected unless engine lexical data attests length.
+- **Offline counterfactual only:** same v30 scored rows yield UGTPHON 183/2,702 Exact and 23.8984% CER; SIGMORPHON 0/998 Exact and 23.4420% CER. These are not official v31 benchmark results.
+- **Acceptance pending:** Python/browser CI and official strict v31 benchmark. Full distribution table and method: [vowel-quality context analysis](../research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md).
+
+
+## 2026-12-01 — v31 primary-literature scope clarification
+
+The earlier statement that no vowel marks were promoted is superseded by the v31 source-nucleus-conditioned reference rules. These are deterministic Narrow primary outputs, but they are reference-profile targets rather than universal acoustic laws. Umeda (2022) documents generation-conditioned changes in /əː/ and an unstable /e/–/ɛ/ contrast among younger Seoul speakers (https://doi.org/10.11435/gengo.Supplement.2.0_25); Kim & Park (2019) find vowel-length distinction in late-stage loss among Seoul/Gyeonggi speakers (https://doi.org/10.18842/klaces.2019.15.3.004); Kang & Kong (2016) report age-/gender-conditioned /o/-raising (https://doi.org/10.13064/KSSS.2016.8.4.039). The v31 [o̞] mark is therefore a corpus/reference serialization target, not a universal claim about contemporary Seoul /o/. [a̠]/[ʌ̹] remain reference targets pending matched acoustic validation; [ɛ̝]/[ɛ] and [ø̞]/[e̞] remain cross-corpus alternatives; [ɘː] requires lexical length evidence and an explicitly conservative reference profile. See the [full vowel context analysis](../research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md).
+
+
+## Follow-up — Narrow consonant and glide discrepancy reconciliation (2026-12-01)
+
+The user's requested consonant/glide families were reconciled against the current Python and Browser Narrow implementations and the existing v20–v22 evidence reviews. This is not a new engine architecture and does not duplicate the existing rule handlers. The full mapping, source scope, and acceptance boundaries are recorded in [Narrow consonant and glide discrepancy analysis](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
+
+- **Already primary in the declared Narrow profile:** vowel-conditioned word-initial /h/ [ç]/[x]/[ɸʷ]; intervocalic voiced /h/ [ʝ]/[ɣ]/[β]/[ɦ]; restricted onset ㄴ→[ɲ] before glide-initial nuclei; and restricted /s/ palatalization before ㅣ/ㅖ/ㅑ. These are source-/nucleus-/position-conditioned, not global substitutions.
+- **Already represented as unselected variants:** coda ㄹ [ɭ] with source-conditioning metadata; geminate/high-front lateral [lʲ]/[ʎ]; coda ㄴ [ɲ]/[nj] before ㅈ/ㅉ/ㅊ; post-sonorant /h/ [ɦ]/[ʝ]/deletion and ㄹ+ㅎ interactions; /s͈/→[ɕ͈] alternatives; /kʰ/→[kx] before ㅡ and [cç]/[kç] before ㅣ; and ㅟ [wi]/[ɥi] alternatives.
+- **Not promoted:** categorical coda [ɭ], generalized [ʎ], coda [ɲ] before affricates, fortis [ɕ͈], [kx]/[cç], or one universal ㅟ realization. These need exact-context, speaker/task-matched acoustic evidence or a named reference profile.
+- **Verification correction:** current-head System Verify [46654727701](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654727701) FAILED (Browser: 19 assertions; Python: 3 assertions; clean wheel installation passed). Strict primary benchmark [46654727774](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654727774) FAILED before producing its Exact/CER report; its artifact contains only the optional-length audit. Multi-engine diagnostic [46654727952](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654727952) and external UGTPHON diagnostic [46654728144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46654728144) passed, but do not satisfy strict benchmark acceptance.
+- **Historical v31 next-step note — superseded:** stale assertions were repaired; current-head System Verify and strict v31 primary Exact/CER passed (46678055628 and 46678054930). The active acceptance gate is now the v32 coda-n rule on the current PR head.
+
+
+
+## 2026-12-01 continuation — v31 and requested consonant/glide families
+
+**Audit status: PARTIAL, not release-ready.** v31 vowel-quality mappings are in the Narrow primary output in Python and Browser runtimes. The diagnostic artifact at head `10513ca51ff8258b19a06404af140cb46e24aecb` reports UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%, and SIGMORPHON 0/998 Exact, CER 23.4420%; this is diagnostic-only, not the accepted strict benchmark. A later strict benchmark failed on stale tests before producing the report; the tests were reconciled and current-head CI is pending.
+
+The expanded consonant/glide audit is documented in `research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md`. Existing deterministic Narrow rules for context-conditioned `ㅎ` and restricted lenis `ㅅ` were preserved. Coda lateral retroflexion/palatalization, coda nasal palatalization before affricates, post-sonorant `ㅎ`, fortis `ㅆ`, aspirated velar frication, and ㅟ variants remain unselected alternatives where exact realization is speaker-, dialect-, generation- or prosody-dependent.
+
+Primary-source update: Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002, supports lateral palatalization before high-front vocoids and finds retroflexion especially near pauses. Ha & Hwang (2025), DOI 10.15811/jkl.2025..115.010, reports alveolar /n/ before /i/, mostly partial /s/ retraction before /i/, and variable palatal shift of /k/ before /i/; its abstract does not support categorical [ɲ], [ɕ͈], [cç] or [kx]. The ㅟ sources confirm [y]/[wi] speaker/variety alternatives; [ɥ] belongs to a contraction path when /ㅟ/ is monophthongal, not a universal standalone output.
+
+Acceptance gates still open: current-head System Verify, Browser regression, Python regression/data integrity, strict primary Exact/CER benchmark, and Python/Browser contextual-alternative parity. Do not mark the consonant families DONE_VERIFIED until these gates and source-specific tests pass.
+
+
+## 2026-12-01 — v31 current-head verification correction
+
+The earlier note reporting v31 test failures is superseded. Current PR head 633c3ec36ade9805a59aa5867b43227d2d5b0696 passed System Verify [46678055628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678055628): Python regression/data integrity, Browser regression/build and clean wheel installation all passed; NIKL metadata-only inventory was skipped by policy. Strict primary Narrow Exact/CER [46678054930](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46678054930) also passed and produced report artifact 15503762225.
+
+Verified scores (single primary output, strict NFC-only): UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%. These are strict reference-string agreement metrics, not independent acoustic accuracy. Candidate-oracle results remain diagnostic only. No blanket l→ɭ rule was promoted: a global offline replacement improves CER but collapses coda, geminate/onset, speaker and prosodic distinctions. The exact contextual disposition and updated ledger are in [the consonant/glide discrepancy analysis](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
+
+
+
+## Final verification on the expanded-analysis head — 2026-12-01
+
+The final research addendum is committed at head b27bd024d421987e21a48275fbc2abe357661d1d. On this exact head:
+- System Verify [46680897990](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680897990) PASSED: Python regression/data integrity, Browser regression/build, clean wheel installation; NIKL metadata-only inventory skipped by policy.
+- Strict primary Narrow Exact/CER [46680920828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680920828) PASSED; inspected artifact 15504518917.
+- Results are unchanged: UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%.
+- Multi-engine diagnostic [46680920760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680920760) remained pending at final check; it is supplementary, not a release gate.
+
+
+## 2026-12-01 — v32 coda nasal palatalization implementation
+
+Implemented a new exact-environment Narrow rule: same-word coda ㄴ before ㅈ/ㅉ/ㅊ selects [ɲ], retaining [nj] as an unselected alternative. Evidence: Kim (2011, Chapter 2 §2.3, pp. 23–24) summarizes Lee (1996) as describing /n/→[nj]/[ɲ] before /i,j,tɕ,tɕ͈,tɕʰ/. This is a descriptive second-hand source, not matched acoustic evidence; the selected compact [ɲ] is a declared profile choice, not a universal speaker claim. Python and Browser implementations were changed together; profile ID/version is v32. Regression tests cover four positive forms, two negative controls, multi-site composition and lexical-length composition. Current-head System Verify and strict benchmark were pending at the time of this note; task remains PARTIAL until those gates pass. Full details: [research addendum](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
+
+
+## 2026-12-01 — v33 geminate lateral palatalization
+
+Implemented primary [ʎ] for the second member of a same-word ㄹㄹ geminate before /i,j/; [lʲ] remains an unselected gradient alternative and the first coda member remains [l]. The environment is limited to ㅣ/ㅑ/ㅒ/ㅕ/ㅖ/ㅛ/ㅠ; ㅟ and ㅡ are excluded. Crosby & Dalola (2021) provide direct F2 evidence for gradient palatalization; the categorical [ʎ] description is Kang (2017) as summarized in that study. This is a profile-level selection, not a universal speaker claim. Python/Browser trace provenance and positive/negative tests are added. Current-head System Verify and strict primary benchmark remain pending; v33 is PARTIAL until those gates pass. Details: [research analysis](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
+
+
+## v33 continuation checkpoint — regression repair and strict acceptance (2026-12-01)
+
+Current PR #524 head: `9ddd57a6e7708b8c58331e4c290b1af7ceb2e7d2` on `fix/narrow-affricate-tiebar-serialization-2026-12-01`. The code-bearing commit verified by the strict benchmark and paired g2pk run is `472ea9fba19b52acb26032ee52ba14993b80e7db`; commits after it in this checkpoint are documentation-only. Base remains PR #523 branch `fix/narrow-primary-output-benchmark-2026-12-01`; `main` was not modified. This checkpoint supersedes the earlier statement that the v33 strict benchmark was pending.
+
+### Work completed on this continuation
+
+- Repaired malformed CSV quoting in `research/SOURCE-REGISTER.csv` (comma-containing evidence-scope field); source-register integrity was a root cause of the earlier Python/Browser failure cascade.
+- Aligned clean-wheel acceptance with Narrow profile v33, including direct smoke assertions for selected `[ʎ]` and `[ɲ]` primary outputs.
+- Corrected Python and Browser geminate retroflex candidate composition: the independent source-specific `[ɭ.ɭ]` candidate is now generated for same-word `ㄹㄹ` geminates whether the second member's selected profile output is `[l]` or `[ʎ]`. The separately composed `[ɭ.ʎ]`, `[ʎ.ʎ]`, and gradient `[lʲ]` alternatives remain distinct.
+- Updated v33 regression expectations: selected `[ʎ]` before the specified /i,j/ nuclei; negative controls for `ㅟ` and `ㅡ`; `[nj]` remains an unselected secondary-description alternative; NIKL-attested length in `권총` is preserved; the negative control `관 다` correctly retains intervocalic lenis voicing.
+- Corrected the Browser repeated-coda-nasal diagnostic tests to expect the actual secondary-source evidence status and made the environment assertion robust to the emitted full context string.
+- Strict benchmark test remains primary-only; no variant is allowed to rescue Exact/CER.
+
+### Acceptance evidence for this exact HEAD
+
+| Check | Run | State |
+|---|---:|---|
+| Strict primary Narrow Exact/CER | [46719403670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719403670) | **PASS** |
+| Paired native engine vs g2pk | [46719411270](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411270) | **PASS** |
+| Python regression/data integrity | [46719411265](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411265) | QUEUED |
+| Browser regression/build | [46719411265](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411265) | QUEUED |
+| Clean wheel installation | [46719411265](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411265) | QUEUED |
+| External UGTPHON diagnostic | [46719411219](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411219) | IN_PROGRESS |
+| Multi-engine diagnostic | [46719411101](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411101) | PENDING |
+| Research morphology adapter smoke | [46719411127](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46719411127) | QUEUED |
+
+A duplicate System Verify run `46719403593` is also queued for the same HEAD. These queued/pending checks are not passes. No local clone or local test execution is claimed in this continuation; GitHub Actions is the available verification environment.
+
+### Strict primary benchmark result (run 46719403670)
+
+| Dataset | Eligible | Scored | Exact | CER |
+|---|---:|---:|---:|---:|
+| UGTPHON | 2,703 | 2,702 | 183/2,702 (6.7728%) | 24.1844% |
+| SIGMORPHON | 999 | 998 | 0/998 (0%) | 22.8199% |
+
+Comparison to the previously verified v31 baseline: UGTPHON CER regressed by 0.2860 percentage points (23.8984% → 24.1844%); SIGMORPHON CER improved by 0.6221 points (23.4420% → 22.8199%). Exact counts did not change. The report's strict NFC-preserving contract retains syllable dots; in SIGMORPHON, 998 primary outputs carry syllable boundaries while zero gold strings do, and 591 cases are classified as differing only by syllable-dot serialization. This is reported as a diagnostic, not normalized away. The strict benchmark still does not establish independent acoustic correctness or Ukrainian target accuracy.
+
+### Current task ledger
+
+- DONE_VERIFIED: v33 strict primary benchmark schema/contract and execution; benchmark report artifact for HEAD above.
+- DONE_VERIFIED: paired native engine vs g2pk diagnostic for HEAD above.
+- PARTIAL: v33 implementation and regressions; Python, Browser and clean-wheel acceptance await their queued System Verify run.
+- PARTIAL: external UGTPHON and multi-engine diagnostics; respective runs remain in progress/pending.
+- BLOCKED: local reproduction is unavailable in this session because no working local clone/runtime was established; this does not block the queued GitHub CI checks.
+- DEFERRED: merge/release and changes to `main`; PR #524 and its stacked base PR #523 remain draft/open and unmerged.
+
+Do not describe v33 as release-ready until Python, Browser, clean-wheel and the remaining relevant diagnostic checks complete on this exact HEAD. Preserve the literal primary-output benchmark contract.
+
+
+
+## v33 continuation — final acceptance snapshot (2026-12-01, HEAD 6f899d7c60c461bce40a75f71f9b5024e9d53cab)
+
+This section supersedes the earlier v33 snapshot above, which described CI as queued/pending. All acceptance evidence below is for the current PR #524 HEAD unless noted.
+
+### Implemented and corrected
+
+- Same-word coda ㄴ before ㅈ/ㅉ/ㅊ selects compact [ɲ], retaining [nj] as an unselected alternative. Evidence remains a secondary description of Lee (1996) in Kim (2011, §2.3), not speaker-matched acoustic adjudication.
+- The second member of a same-word ㄹㄹ geminate before /i,j/ selects [ʎ]; [lʲ] remains an unselected gradient alternative. The first coda member remains [l]. ㅟ and ㅡ are explicitly excluded from this palatalization rule.
+- [ɭ] remains a separate speaker-/pause-conditioned candidate; it is not globally selected or conflated with [ʎ].
+- Python and Browser sequence composition for geminate [ɭ.ɭ] no longer depends on whether the second member was already [ʎ].
+- Two Browser acceptance failures were corrected: a word-boundary negative control now expects unvoiced [t͡ɕ] across the space (the same-word nasal-conditioned case remains voiced), and the source-rights structural test now expects 14 item-level licensed records after the Crosby & Dalola CC BY 4.0 source row was added. No production output was changed by these two test-only fixes.
+
+### Verification for HEAD
+
+| Check | Evidence | Result |
+|---|---|---|
+| Python regression and data integrity | System Verify [46723993645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993645) | PASS |
+| Browser regression and build | System Verify [46723993645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993645) | PASS — 1,688/1,688 tests; Vite build succeeded |
+| Clean wheel installation | System Verify [46723993645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993645) | PASS |
+| Strict primary Narrow Exact/CER | [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899), artifact 15527368259 | PASS |
+| External UGTPHON pinned split | [46723993929](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993929) | PASS |
+| Native engine vs g2pk paired diagnostic | [46723993609](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993609) | PASS; diagnostic only, not Narrow accuracy certification |
+| MeCab-Ko/kiwi morphology adapter smoke and boundary agreement | [46723993646](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993646) | PASS |
+| Morphology consensus/license diagnostic | [46723993945](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993945) | PASS; diagnostic only |
+| Exhaustive test-case register extraction | [46723993936](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993936) | PASS |
+| Multi-engine IPA diagnostic | [46723993946](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993946) | PENDING — GitHub has allocated no job; not a pass |
+
+### Strict primary benchmark — profile v33
+
+The benchmark compares only one deterministic primary output with each corpus's pinned reference, using the strict NFC-preserving contract. Variants do not rescue Exact or CER.
+
+| Dataset | Eligible | Scored | Primary Exact | Primary CER |
+|---|---:|---:|---:|---:|
+| UGTPHON | 2,703 | 2,702 | 183/2,702 (6.7728%) | 24.1844% |
+| SIGMORPHON | 999 | 998 | 0/998 (0%) | 22.8199% |
+
+Against the previously verified v31 baseline, Exact counts are unchanged. UGTPHON CER regressed by 0.2860 percentage points (23.8984% → 24.1844%); SIGMORPHON CER improved by 0.6221 points (23.4420% → 22.8199%). Therefore v33 does not demonstrate a primary Exact improvement and has mixed corpus-level CER effects. Do not describe these changes as a general accuracy gain. The SIGMORPHON report also records 998 primary outputs with syllable dots versus zero in gold; the strict benchmark deliberately does not strip those dots.
+
+### Task ledger and release status
+
+- DONE_VERIFIED: v33 Python and Browser implementation, trace/profile parity, full Python regression/data-integrity, Browser regression/build, clean wheel, strict primary benchmark, pinned UGTPHON split, paired native/g2pk diagnostic, MeCab-Ko/kiwi smoke and boundary agreement, morphology consensus, exhaustive test-register extraction.
+- PARTIAL: v33 phonetic validity. The nasal rule is based on a secondary descriptive account; categorical [ʎ] is a profile decision supported by measured gradient F2 evidence plus a secondary description, not independently verified token-level acoustic gold. Benchmark Exact did not improve.
+- BLOCKED: multi-engine IPA diagnostic run 46723993946 remains pending without an allocated job. Recheck it before claiming all diagnostics complete.
+- DEFERRED: merge/release and changes to main. PR #524 remains Draft/Open and stacked on PR #523; both are intentionally unmerged. Main remains unchanged at 1f5784c5c026df94ebc6e8e116b9aff18b4bf149.
+- No local clone or local test execution is claimed; all verification above is GitHub Actions evidence.
+
+**Disposition:** implementation and core CI are verified, but v33 is still a research-only partial Narrow profile, not a release-ready or acoustically validated pronunciation standard. Preserve the strict primary-output benchmark contract.
+
+ 
+**Documentation-only follow-up:** subsequent commits on this branch update the README, master handoff, coverage matrix, audit and discrepancy analysis. They do not change the Python/Browser engine, datasets, profile or tests. The implementation and test state represented by this acceptance snapshot is the verified code state at `6f899d7c60c461bce40a75f71f9b5024e9d53cab`; PR #524 now has documentation-only descendants. Do not mistake the earlier 6f899d7 code SHA for the final branch HEAD.
+
+ 
+## Residual consonant-family decision gate — v33 artifact review (2026-12-01)
+
+The v33 strict report's row-level output sets were inspected for the remaining `h→ɦ`, `l→ɭ`, and aspirated-velar families. The figures below are a deliberately permissive *candidate-coverage diagnostic*: for each gold row, check whether any primary/variant output matches after removing syllable dots. This is not Exact, is not CER, is not candidate precision, and cannot change the strict NFC-preserving benchmark.
+
+| Gold sequence | Gold rows | Primary Exact | Candidate-set matches after dot removal |
+|---|---:|---:|---:|
+| `ɦ` | 164 | 0 | 152 |
+| `ɭ` | 491 | 0 | 467 |
+| `kx` | 17 | 0 | 17 |
+| `kç` | 21 | 0 | 18 |
+| `cç` | 0 | 0 | 0 |
+
+### Decisions
+
+- **Post-sonorant `h→ɦ`: keep candidate-only.** The existing generator is restricted to same-word sonorant-coda + ㅎ contexts and retains separate voiced/lenited, deletion, and composed [ʝ] hypotheses. Kang & Lee (2019) studied only three Seoul and three Gwangju speakers in their 50s reading five stories; weakening/deletion differed by dialect and was treated as optionality. Um (2014) shows that even when /h/ is not acoustically manifested, the preceding sonorant remains shorter, so an IPA deletion candidate does not mean acoustic silence. Orthographic input lacks speaker dialect, speech rate, accentual-phrase position and secure stem/non-stem affiliation. No orthography-only primary [ɦ] rule is justified.
+- **Coda `l→ɭ`: keep candidate-only.** The existing candidate conditions on preceding-vowel class, following place, syllable/word position and geminate structure. Crosby & Dalola (2021) find retroflexion particularly prevalent near pauses; Crosby (2024) reports dialect/gender/style conditioning; Crosby & Seo (2025) measure continuous CoG effects, not a categorical phone decision. Pause, speaker and dialect cannot be inferred from spelling. Do not promote all word-final or all preconsonantal codas to [ɭ].
+- **Aspirated velar `kʰ→kx/cç`: keep candidate-only and keep the symbols distinct.** The existing rule exposes [kx] before ㅡ /ɯ/ and [cç] before /i,j/, with [kç] retained separately as a benchmark-correlated notation candidate. The appendix source is community-maintained, not a speaker-matched acoustic study. Song, Kim & Cho (2023; 22 speakers) find gender-conditioned weakening of the lenis–aspirated velar distinction, but do not establish a categorical [kx] or [cç] release in those vowel contexts. The corpus's 17 [kx] and 21 [kç] rows are reference evidence, not independent acoustic confirmation; there are no [cç] gold rows in this benchmark. No new primary rule is added.
+- **Coda `n→ɲ`: v33's scoped rule remains in place**, but the five illustrative words 군주/관점/건축학/권총/한쪽 are not present in the UGTPHON scored split. Its evidence and positive/negative regression tests are therefore separate from the reported corpus score.
+
+**Interpretation:** these are not cases where the engine simply lacks a conditional. The conditions are partly known and are already represented in the candidate generator. The missing variables (pause, dialect, speaker, morphology, speech rate, accentual phrase, or independently adjudicated release gesture) are not reliably available from ordinary Hangul text. The next legitimate promotion gate is a named speaker/dialect/prosodic profile or rights-cleared matched audio/expert narrow-IPA adjudication—not a global replacement based on benchmark frequency.
+
+**Research sources:** Kang & Lee (2019), DOI 10.17290/jlsk.2019..84.175; Um (2014), DOI 10.17959/sppm.2014.20.3.357; Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002 (CC BY 4.0); Crosby (2024), DOI 10.20405/kl.2024.02.102.63; Song, Kim & Cho (2023), DOI 10.13064/KSSS.2023.15.1.019 (CC BY-NC 4.0). These are source-backed contextual constraints, not proof that every candidate token realizes the candidate phone.
+
+
+### Latest-head CI refresh — 2026-12-01
+
+The verification table above now points to the latest branch head `572333af302e27f3bda1c7b7cbc011984d1bc65c` (documentation-only commits since code acceptance SHA `6f899d7c60c461bce40a75f71f9b5024e9d53cab`). The latest System Verify [46723993645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993645), strict Narrow benchmark [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899), external UGTPHON [46723993929](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993929), paired native/g2pk [46723993609](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993609), morphology consensus [46723993945](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993945), morphology adapter [46723993646](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993646), exhaustive register extraction [46723993936](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993936), and optional g2pK integrations [46723993968](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993968) all completed successfully. The strict benchmark's metrics remain exactly those tabulated above; the new run confirms, rather than changes, that mixed v33 result.
+
+The multi-engine diagnostic [46723993946](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993946) is still `pending` with zero allocated jobs. This is a CI scheduler/queue blocker, not a test pass or test failure. No source-code change was made after the tested code-acceptance SHA; these updates only synchronize evidence references and status.

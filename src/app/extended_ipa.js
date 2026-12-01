@@ -12,9 +12,13 @@ const EVIDENCE = {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
     status: 'secondary-description-requires-primary-phonetic-review'
   },
+  'narrow-reference-vowel-quality': {
+    refs: ['SRC-IPA-DICT-KO', 'SRC-SIGMORPHON-2021-KO', 'SRC-UGTPHON-EMNLP-2026'],
+    status: 'cross-corpus-reference-profile-not-token-acoustic-measurement'
+  },
   'narrow-coda-n-palatalization-candidate': {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
-    status: 'secondary-description-candidate-only'
+    status: 'secondary-description-coda-n-palatalization-variant-only'
   },
   'narrow-noninitial-nui-palatalization-candidate': {
     refs: ['https://doi.org/10.17959/sppm.2014.20.2.229'],
@@ -124,6 +128,10 @@ const EVIDENCE = {
   'narrow-palatal-lateral-candidate': {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002'],
     status: 'source-cited-palatal-lateral-variant-only'
+  },
+  'narrow-geminate-lateral-palatalization-alternative': {
+    refs: ['https://doi.org/10.3765/plsa.v6i1.5002'],
+    status: 'gradient-coarticulation-candidate-variant-only'
   },
   'narrow-geminate-lateral-interaction-hypothesis': {
     refs: ['https://doi.org/10.3765/plsa.v6i1.5002', 'https://doi.org/10.20405/kl.2024.02.102.63'],
@@ -271,10 +279,31 @@ function findSpan(source, value, cursor) {
   }
   return null;
 }
+function serializeNarrowAffricates(ipa) {
+  return String(ipa ?? '').replace(/tɕ/g, 't͡ɕ').replace(/dʑ/g, 'd͡ʑ');
+}
 function replaceInitial(ipa, oldValues, replacement) {
   for (const old of oldValues) if (ipa.startsWith(old)) return replacement + ipa.slice(old.length);
   return ipa;
 }
+const NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL = Object.freeze({
+  'ㅏ': ['a', 'a̠'], 'ㅑ': ['a', 'a̠'], 'ㅘ': ['a', 'a̠'],
+  'ㅓ': ['ʌ', 'ʌ̹'], 'ㅕ': ['ʌ', 'ʌ̹'], 'ㅝ': ['ʌ', 'ʌ̹'],
+  'ㅗ': ['o', 'o̞'],
+  'ㅔ': ['e', 'e̞'], 'ㅖ': ['e', 'e̞'], 'ㅞ': ['e', 'e̞']
+});
+
+function applyNarrowReferenceVowelQuality(value, sourceNucleus) {
+  const target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[sourceNucleus];
+  if (!target) return String(value);
+  const [base, replacement] = target;
+  const points = [...String(value)];
+  let index = points.lastIndexOf(base);
+  if (index < 0 || /\p{M}/u.test(points[index + 1] || '')) return String(value);
+  points.splice(index, 1, replacement);
+  return points.join('');
+}
+
 function narrowSyllable(current, previous, sameWord) {
   const parsed = decompose(current.surface || current.source);
   if (!parsed || !current.ipa) return { ipa: current.ipa || '', rules: [], environment: null, refs: [], evidence: [] };
@@ -347,6 +376,18 @@ function narrowSyllable(current, previous, sameWord) {
       evidence.push(EVIDENCE['liquid-assimilation']);
       environment = 'same word: ㄹ coda + ㄹ onset';
     }
+  }
+  // Shared Narrow reference convention is conditioned by the Hangul
+  // nucleus: e.g. ㅗ→[o̞] but ㅛ /jo/ stays [jo]. This is a profile-level
+  // transcription target, not a claim of speaker-specific acoustic identity.
+  const qualityIpa = applyNarrowReferenceVowelQuality(ipa, parsed.vowel);
+  if (qualityIpa !== ipa) {
+    ipa = qualityIpa;
+    rules.push('narrow-reference-vowel-quality');
+    evidence.push(EVIDENCE['narrow-reference-vowel-quality']);
+    const target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[parsed.vowel];
+    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v33 Narrow reference profile';
+    environment = [environment, qualityEnvironment].filter(Boolean).join('; ');
   }
   for (const item of evidence) refs.push(...item.refs);
   return { ipa, rules, environment, refs, evidence };
@@ -497,7 +538,7 @@ function narrowLexicalVariant(variant){
 }
 
 
-const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ a:'a̠', 'ʌ':'ʌ̹', o:'o̞', e:'e̞', 'ɛ':'ɛ̝', 'ø':'ø̞' });
+const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ 'ɛ':'ɛ̝', 'ø':'ø̞' });
 const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24;
 const SIGMORPHON_OPTIONAL_LENGTH_WORDS = new Set([
   '건물','건축학','검증','경마','경상북도','경찰관','권총','널빤지','면역','명령','명명',
@@ -715,12 +756,17 @@ function buildReferenceQualityVariants(source, candidates) {
   for (const [candidateIndex, candidate] of bases.entries()) {
     const chars = [...candidate.ipa];
     const sites = [];
-    for (let index = 0; index < chars.length - 1; index++) {
-      if (chars[index] === 'ʌ' && chars[index + 1] === 'ː') sites.push(index);
+    for (let index = 0; index < chars.length; index++) {
+      if (chars[index] !== 'ʌ') continue;
+      let after = index + 1;
+      while (after < chars.length && /\p{M}/u.test(chars[after])) after += 1;
+      if (chars[after] === 'ː') sites.push({ index, after });
     }
     if (!sites.length) continue;
     const rendered = [...chars];
-    for (const index of sites) rendered[index] = 'ɘ';
+    for (const site of [...sites].reverse()) {
+      rendered.splice(site.index, site.after - site.index + 1, 'ɘ', 'ː');
+    }
     const ipa = rendered.join('');
     if (seenVariants.has(ipa)) continue;
     seenVariants.add(ipa);
@@ -740,7 +786,7 @@ function buildReferenceQualityVariants(source, candidates) {
       const replacement = REFERENCE_VOWEL_QUALITY_MARKS[chars[index]];
       const next = chars[index + 1] || '';
       if (!replacement || /\p{M}/u.test(next)) continue;
-      if (chars[index] === 'o' || chars[index] === 'ɛ') optionalSites.push({ index, replacement });
+      if (chars[index] === 'ɛ') optionalSites.push({ index, replacement });
       else fixedSites.push({ index, replacement });
     }
     if (!fixedSites.length && !optionalSites.length) continue;
@@ -914,18 +960,58 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       status: item.status || 'ungraded'
     });
     const derived = narrowSyllable(item, previousHangul, !boundarySincePrevious);
+    const currentParsed = decompose(item.surface || item.source);
+    const previousParsed = !boundarySincePrevious && previousHangul
+      ? decompose(previousHangul.surface || previousHangul.source) : null;
+    const previousSourceParsed = !boundarySincePrevious && previousHangul
+      ? decompose(previousHangul.source) : null;
+    const currentSourceParsed = decompose(item.source);
+    if (derived.ipa && previousParsed?.coda === 'ㄹ'
+        && currentParsed?.onset === 'ㄹ'
+        && ['ㅣ','ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(currentParsed.vowel)
+        && derived.ipa.startsWith('l')) {
+      // Kang (2017), summarized by Crosby & Dalola (2021), describes [ʎ]
+      // before /i,j/; their acoustic study independently supports F2-based
+      // palatalization. Select [ʎ] for this same-word geminate onset in v33.
+      derived.ipa = 'ʎ' + derived.ipa.slice(1);
+      derived.rules = [...new Set([...(Array.isArray(derived.rules) ? derived.rules : []),
+        'narrow-geminate-lateral-palatalization-before-high-front-vocoid'])];
+      derived.environment = 'second member of same-word ㄹㄹ geminate before /i,j/; profile selects [ʎ], with [lʲ] retained as a gradient alternative';
+      derived.refs = [...new Set([...(Array.isArray(derived.refs) ? derived.refs : []),
+        'https://doi.org/10.3765/plsa.v6i1.5002'])];
+      derived.evidence = [...(Array.isArray(derived.evidence) ? derived.evidence : []),
+        { status: 'source-supported-geminate-lateral-palatalization-profile' }];
+    }
     if (derived.ipa) {
-      const previousParsed = !boundarySincePrevious && previousHangul
-        ? decompose(previousHangul.surface || previousHangul.source) : null;
       const previousCodaNPosition = previousParsed?.coda === 'ㄴ' && previousWasHangul
         && narrowIpa.endsWith('n') ? [...narrowIpa].length - 1 : null;
       if (previousWasHangul) narrowIpa += '.';
       const ipaStart = [...narrowIpa].length;
       narrowIpa += derived.ipa;
-      const currentParsed = decompose(item.surface || item.source);
-      const previousSourceParsed = !boundarySincePrevious && previousHangul
-        ? decompose(previousHangul.source) : null;
-      const currentSourceParsed = decompose(item.source);
+      if (previousCodaNPosition !== null && ['ㅈ','ㅉ','ㅊ'].includes(currentParsed?.onset)) {
+        // Lee (1996), summarized by Kim (2011, §2.3), describes /n/ as
+        // [nj]/[ɲ] before alveolopalatal affricates. Select compact [ɲ] in
+        // this exact same-word coda context; keep [nj] as the variant below.
+        const narrowPoints = [...narrowIpa];
+        narrowPoints[previousCodaNPosition] = 'ɲ';
+        narrowIpa = narrowPoints.join('');
+        const previousNarrowTrace = trace.slice(0, -1).reverse().find(entry =>
+          entry.layer === 'narrow' && entry.source_span?.start === previousHangulSpan?.start
+        );
+        if (previousNarrowTrace?.ipa?.endsWith('n')) {
+          previousNarrowTrace.ipa = previousNarrowTrace.ipa.slice(0, -1) + 'ɲ';
+          previousNarrowTrace.rule_ids = [...new Set([
+            ...(Array.isArray(previousNarrowTrace.rule_ids) ? previousNarrowTrace.rule_ids : []),
+            'narrow-coda-n-palatalization-before-affricate'
+          ])];
+          previousNarrowTrace.environment = 'same-word coda ㄴ before alveolopalatal affricate onset ㅈ/ㅉ/ㅊ; compact [ɲ] selected, [nj] retained as a variant';
+          previousNarrowTrace.evidence_refs = [...new Set([
+            ...(Array.isArray(previousNarrowTrace.evidence_refs) ? previousNarrowTrace.evidence_refs : []),
+            'https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'
+          ])];
+          previousNarrowTrace.evidence_status = 'secondary-description-coda-n-palatalization-profile-choice';
+        }
+      }
       if (boundarySincePrevious && currentSourceParsed?.onset === 'ㅆ'
           && currentSourceParsed.vowel === 'ㅣ' && derived.ipa.startsWith('s͈')) {
         narrowVariantSites.push({
@@ -1274,32 +1360,30 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           environment: 'same-word intervocalic onset ㄹ; Lee (1993) [ɭ] vs Crosby & Dalola (2021) predominantly [ɾ]' });
       }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === 'ㄹ'
-          && !boundarySincePrevious && derived.ipa.startsWith('l')) {
+          && !boundarySincePrevious && (derived.ipa.startsWith('ʎ') || derived.ipa.startsWith('l'))) {
         const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
         const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
         if (ipaStart >= 2 && narrowIpa[ipaStart - 2] === 'l' && narrowIpa[ipaStart - 1] === '.') {
-          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.l', to: 'ɭ.ɭ',
+          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.' + (derived.ipa.startsWith('ʎ') ? 'ʎ' : 'l'), to: 'ɭ.ɭ',
             evidence: 'narrow-geminate-retroflex-lateral-candidate',
             environment: 'same-word coda ㄹ + onset ㄹ; appendix describes geminate /ll/ as [ɭɭ], with optional [ʎ] before /i,j/' });
         }
       }
       if (currentParsed?.onset === 'ㄹ' && previousParsed?.coda === 'ㄹ'
-          && ['ㅣ','ㅟ','ㅡ', ...GLIDE_NUCLEI].includes(currentParsed.vowel) && derived.ipa.startsWith('l')) {
-        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'l', to: 'lʲ',
-          evidence: 'narrow-lateral-palatalization-candidate',
-          environment: 'geminate lateral before high-front vocoid /i,j/' });
-        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'l', to: 'ʎ',
-          evidence: 'narrow-palatal-lateral-candidate',
-          environment: 'geminate lateral before /i,j/; cited [ʎ] description, not categorical acoustic adjudication' });
+          && ['ㅣ','ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ'].includes(currentParsed.vowel)
+          && derived.ipa.startsWith('ʎ')) {
+        narrowVariantSites.push({ ipaStart, sourceSpan: span, from: 'ʎ', to: 'lʲ',
+          evidence: 'narrow-geminate-lateral-palatalization-alternative',
+          environment: 'second member of same-word ㄹㄹ geminate before /i,j/; conservative [lʲ] alternative to profile [ʎ]' });
         const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
         const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
         if (ipaStart >= 2 && narrowIpa[ipaStart - 2] === 'l' && narrowIpa[ipaStart - 1] === '.') {
-          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.l', to: 'ɭ.ʎ',
+          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.ʎ', to: 'ɭ.ʎ',
             evidence: 'narrow-geminate-lateral-interaction-hypothesis',
-            environment: 'same-word coda ㄹ + onset ㄹ before /i,j/; composed [ɭ]+[ʎ] candidate' });
-          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.l', to: 'ʎ.ʎ',
+            environment: 'same-word coda ㄹ + palatalized onset ㄹ before /i,j/; optional coda [ɭ] + primary [ʎ]' });
+          narrowVariantSites.push({ ipaStart: ipaStart - 2, sourceSpan: combinedSpan, from: 'l.ʎ', to: 'ʎ.ʎ',
             evidence: 'narrow-geminate-palatalization-interaction-hypothesis',
-            environment: 'same-word coda ㄴ/ㄹ + onset ㄹ after R006 liquid assimilation, before /i,j/; composed [ʎ.ʎ] candidate' });
+            environment: 'same-word coda ㄹ + onset ㄹ before /i,j/; optional [ʎ] on both geminate members' });
         }
       }
       if (currentSourceParsed?.onset === 'ㄴ' && currentSourceParsed?.vowel === 'ㅢ'
@@ -1351,16 +1435,12 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         }
       }
       if (previousCodaNPosition !== null && ['ㅈ','ㅉ','ㅊ'].includes(currentParsed?.onset)) {
-        const sourceSpan = trace.at(-1)?.source_span ?? span;
+        const sourceSpan = previousHangulSpan && span
+          ? { start: previousHangulSpan.start, end: span.end } : (trace.at(-1)?.source_span ?? span);
         narrowVariantSites.push({
-          ipaStart: previousCodaNPosition, sourceSpan, from: 'n', to: 'ɲ',
+          ipaStart: previousCodaNPosition, sourceSpan, from: 'ɲ', to: 'nj',
           evidence: 'narrow-coda-n-palatalization-candidate',
-          environment: 'same-word coda ㄴ before alveopalatal affricate ㅈ/ㅉ/ㅊ'
-        });
-        narrowVariantSites.push({
-          ipaStart: previousCodaNPosition, sourceSpan, from: 'n', to: 'nj',
-          evidence: 'narrow-coda-n-palatalization-candidate',
-          environment: 'same-word coda ㄴ before alveopalatal affricate ㅈ/ㅉ/ㅊ'
+          environment: 'same-word coda ㄴ selected [ɲ] before alveolopalatal affricate ㅈ/ㅉ/ㅊ; [nj] retained as an unselected source-described variant'
         });
       }
       if (previousParsed?.coda === 'ㄹ' && !boundarySincePrevious
@@ -1504,7 +1584,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
               : site.evidence === 'narrow-coda-stop-release-candidate'
           ? 'Lee (1993) illustrates unreleased coda stops, while Kim & Jongman (1996) observed bursts after 83% of word-final stops in a four-speaker sample; Cha (2026) did not quantify burst frequency. Both released [p,t,k] and unreleased [p̚,t̚,k̚] are optional word-final candidates; release cannot be inferred or selected from text alone.'
           : site.evidence === 'narrow-coda-n-palatalization-candidate'
-          ? 'Secondary description in Lee (1996), summarized by Kim (2011, p.23); not direct acoustic evidence for this specific coda context, so candidates remain unselected.'
+          ? 'Lee (1996), summarized by Kim (2011, §2.3, p.23), describes /n/ as [nj]/[ɲ] before /tɕ, tɕ͈, tɕʰ/. This profile selects compact [ɲ] in the exact same-word coda-before-affricate environment and retains [nj] as an unselected variant; it is not a speaker-specific acoustic measurement.'
            : site.evidence === 'narrow-geminate-retroflex-lateral-candidate'
            ? 'Wiktionary Appendix:Korean pronunciation (note 8) describes /ll/ as [ɭɭ]. This is a source-specific unselected candidate; the page is community-maintained and shares lineage with SIGMORPHON/IPA-Dict, so it is not independent speaker-matched acoustic evidence.'
            : site.evidence === 'narrow-kasp-velar-frication-before-eu'
@@ -1533,8 +1613,10 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
               ? 'Kim-Renaud (2022) synthesizes position-conditioned [wi]/[ɥi] and monophthongal [y] variation; the token speaker, dialect, age and style are unknown, so no variant is selected.'
               : site.evidence === 'narrow-sibilant-rounded-glide-interaction'
                 ? 'Kim-Renaud (2022) describes iterative /s/ palatalization with /wi/→[ɥi], while the Wiktionary appendix describes [ʃʰ,ʃ͈] before /y,ɥ/. Their combined [ɕ/ʃ + ɥi] sequences are explicit interaction candidates, not independently acoustically adjudicated; [ʃ͈] remains marginal.'
-                : site.evidence === 'narrow-palatal-lateral-candidate'
-                  ? 'Kang (2017), as summarized by Crosby & Dalola (2021), describes [ʎ] before /i,j/; the 2021 study independently supports gradient F2 palatalization, not categorical [ʎ]. Candidate only.'
+                : site.evidence === 'narrow-geminate-lateral-palatalization-alternative'
+                  ? 'Crosby & Dalola (2021) measured significantly higher F2 before high-front vocoids, supporting coarticulatory palatalization; [lʲ] is retained as a conservative unselected alternative to the profile target [ʎ].'
+                  : site.evidence === 'narrow-palatal-lateral-candidate'
+                    ? 'Kang (2017), as summarized by Crosby & Dalola (2021), describes [ʎ] before /i,j/; the 2021 study independently supports gradient F2 palatalization, not categorical [ʎ]. Candidate only.'
                   : site.evidence === 'narrow-geminate-lateral-interaction-hypothesis'
                     ? 'This composes separately described preconsonantal retroflex [ɭ] and pre-/i,j/ palatal lateral [ʎ] tendencies; the sources do not directly adjudicate this combined token, so it remains an unselected hypothesis.'
                     : site.evidence === 'narrow-geminate-palatalization-interaction-hypothesis'
@@ -1811,8 +1893,15 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       source_span: sourceSpan, selected: variant.selected === true
     };
   }).concat(narrowVariantsWithLexicalProvenance, lexicalNarrowVariantsWithLexicalProvenance, broadRuleNarrowVariants, referenceQualityVariants);
-  const narrowLayerVariants = declaredVariants.filter(variant => variant.layer === 'narrow');
-  const narrowOutputSet = [...new Set([narrowIpa, ...narrowLayerVariants.map(variant => variant.ipa)]
+  // Serialize narrow affricates with explicit tie bars only after all
+  // candidate composition has finished; rule matching continues to use the
+  // untied internal forms, while Broad and Phonemic remain unchanged.
+  const serializedNarrowIpa = serializeNarrowAffricates(narrowIpa);
+  const serializedDeclaredVariants = declaredVariants.map(variant => variant.layer === 'narrow'
+    ? { ...variant, ipa: serializeNarrowAffricates(variant.ipa) }
+    : variant);
+  const narrowLayerVariants = serializedDeclaredVariants.filter(variant => variant.layer === 'narrow');
+  const narrowOutputSet = [...new Set([serializedNarrowIpa, ...narrowLayerVariants.map(variant => variant.ipa)]
     .filter(value => typeof value === 'string' && value.length))];
   const result = {
     schema_version: '1.3',
@@ -1839,13 +1928,13 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         target_compatible: false
       },
       narrow: {
-        ipa: narrowIpa,
+        ipa: serializedNarrowIpa,
         output_kind: 'set-valued',
         output_set_scope: 'eojeol-local-evidence-group-composition-v2',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v29',
-        profile_version: 29,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v33',
+        profile_version: 33,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
@@ -1858,7 +1947,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       prosodic_position: null, recording_conditions: null
     },
     acoustic_annotations: [],
-    variants: declaredVariants,
+    variants: serializedDeclaredVariants,
     boundaries: [...new Map(boundaries.map(item => [item.offset + ':' + item.kind, item])).values()],
     trace,
     target_adapter: {

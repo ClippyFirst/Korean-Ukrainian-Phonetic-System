@@ -33,7 +33,7 @@ test('candidate diagnostics retain strict-form provenance and cardinality withou
   assert.ok(report.candidate_oracle_character_error_rate > 0);
   assert.ok(report.candidate_set_form_count > 0);
   assert.equal(Object.hasOwn(report, 'narrow_variant_set_exact_rescues'), false);
-  assert.ok(report.by_environment['geminate lateral before high-front vocoid /i,j/'] >= 1);
+  assert.ok(Object.keys(report.by_environment).some(environment => environment.includes('geminate') && environment.includes('/i,j/')));
   assert.ok(report.by_environment['coda ㄹ before same-word consonant'] >= 1);
   assert.ok(report.by_environment['word-final coda ㄹ'] >= 1);
   assert.ok(report.by_environment['word-final coda ㅅ; optional released [t] candidate'] >= 1);

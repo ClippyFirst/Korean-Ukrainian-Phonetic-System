@@ -6,7 +6,7 @@ def test_intervocalic_lenis_voicing(): assert "ɡ" in phoneticize_korean("아가
 def test_ipa_level_is_explicit(): assert phoneticize_korean("가",ipa_level="phonemic")["ipa"]["level"]=="phonemic"
 def test_narrow_ipa_is_explicitly_partial_and_source_scoped():
     narrow = phoneticize_korean("사", ipa_level="narrow")["ipa"]
-    assert narrow["ipa"] == "sʰa"
+    assert narrow["ipa"] == "sʰa̠"
     assert narrow["level"] == "narrow"
     assert narrow["realization_status"] == "partial-narrow-research-profile"
     assert narrow["transcription_profile"]["target_compatible"] is False
@@ -224,12 +224,12 @@ def test_python_ipa_results_expose_a_versioned_profile_contract():
     expected = {
         "phonemic": ("clippyfirst-korean-phonemic-v1", "phonemic"),
         "broad": ("clippyfirst-korean-broad-v1", "broad"),
-        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v29", "narrow"),
+        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v33", "narrow"),
     }
     for level, (profile_id, profile_level) in expected.items():
         result = phoneticize_korean("씨", ipa_level=level)["ipa"]
         assert result["ipa_profile"] == profile_id
-        assert result["ipa_profile_version"] == (29 if level == "narrow" else 1)
+        assert result["ipa_profile_version"] == (33 if level == "narrow" else 1)
         assert result["ipa_profile_level"] == profile_level
         assert result["ipa_profile_status"] == (
             "partial-research-only" if level == "narrow"
@@ -255,10 +255,10 @@ def test_narrow_nasal_glide_rule_is_scoped_and_does_not_leak_to_broad_ipa():
     # Teacher-guided candidate is narrow/research-only: [ɲ] before selected
     # glide nuclei, not a general replacement for Korean onset /n/.
     narrow_expected = {
-        "냐": "ɲja",
+        "냐": "ɲja̠",
         "얘": "jɛ",  # no onset ㄴ: must not synthesize a nasal
-        "녀": "ɲjʌ",
-        "녜": "ɲje",
+        "녀": "ɲjʌ̹",
+        "녜": "ɲje̞",
         "뇨": "ɲjo",
         "뉴": "ɲju",
     }
@@ -267,7 +267,7 @@ def test_narrow_nasal_glide_rule_is_scoped_and_does_not_leak_to_broad_ipa():
 
     # Negative controls: /n/ before ㅣ and a non-glide context stays [n].
     assert phoneticize_korean("니", ipa_level="narrow")["ipa"]["ipa"] == "ni"
-    assert phoneticize_korean("난", ipa_level="narrow")["ipa"]["ipa"] == "nan"
+    assert phoneticize_korean("난", ipa_level="narrow")["ipa"]["ipa"] == "na̠n"
 
     # The research allophone must not leak into broad or phonemic output.
     assert phoneticize_korean("냐", ipa_level="broad")["ipa"]["ipa"] == "nja"
@@ -278,9 +278,9 @@ def test_narrow_h_after_sonorant_retains_uncertainty_instead_of_forcing_voiced_a
     # The partial profile therefore keeps [h] in its default string and does
     # not invent [ɦ] without token-specific speaker/acoustic evidence.
     expected = {
-        "감히": "kam.çi",
-        "간호원": "kan.ho.wʌn",
-        "영화": "jʌŋ.hwa",
+        "감히": "ka̠m.çi",
+        "간호원": "ka̠n.ho̞.wʌ̹n",
+        "영화": "jʌ̹ŋ.hwa̠",
     }
     for word, ipa in expected.items():
         result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
@@ -289,8 +289,8 @@ def test_narrow_h_after_sonorant_retains_uncertainty_instead_of_forcing_voiced_a
         assert "ɦ" not in result["ipa"]
 
     # Negative controls: no preceding sonorant coda, or a word boundary.
-    assert phoneticize_korean("하", ipa_level="narrow")["ipa"]["ipa"] == "ha"
-    assert phoneticize_korean("감 하", ipa_level="narrow")["ipa"]["ipa"] == "kam ha"
+    assert phoneticize_korean("하", ipa_level="narrow")["ipa"]["ipa"] == "ha̠"
+    assert phoneticize_korean("감 하", ipa_level="narrow")["ipa"]["ipa"] == "ka̠m ha̠"
 
     # The default broad and underlying phonemic representations remain stable.
     assert phoneticize_korean("감히", ipa_level="broad")["ipa"]["ipa"] == "kam.hi"
@@ -321,9 +321,9 @@ def test_narrow_h_has_context_conditioned_palatal_and_velar_allophones():
 
     assert phoneticize_korean("히", ipa_level="narrow")["ipa"]["ipa"] == "çi"
     assert phoneticize_korean("후", ipa_level="narrow")["ipa"]["ipa"] == "ɸʷu"
-    assert phoneticize_korean("호", ipa_level="narrow")["ipa"]["ipa"] == "ɸʷo"
+    assert phoneticize_korean("호", ipa_level="narrow")["ipa"]["ipa"] == "ɸʷo̞"
     assert phoneticize_korean("흐", ipa_level="narrow")["ipa"]["ipa"] == "xɯ"
-    assert phoneticize_korean("하", ipa_level="narrow")["ipa"]["ipa"] == "ha"
+    assert phoneticize_korean("하", ipa_level="narrow")["ipa"]["ipa"] == "ha̠"
 
 
 
@@ -384,8 +384,8 @@ def test_same_word_coda_liquid_plus_h_exposes_retained_lenition_candidate():
     from korean_ukrainian.pipeline import phoneticize_korean
 
     for word, primary, expected in (
-        ("말하", "mal.ha", "maɾ.ɦa"),
-        ("말히", "mal.çi", "maɾ.ʝi"),
+        ("말하", "ma̠l.ha̠", "ma̠ɾ.ɦa̠"),
+        ("말히", "ma̠l.çi", "ma̠ɾ.ʝi"),
     ):
         result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
         assert result["ipa"] == primary
@@ -397,9 +397,27 @@ def test_same_word_coda_liquid_plus_h_exposes_retained_lenition_candidate():
 def test_same_word_coda_liquid_plus_h_exposes_retroflex_retained_lenition_hypothesis():
     from korean_ukrainian.pipeline import phoneticize_korean
 
-    for word, expected in (("말하", "maɭ.ɦa"), ("말히", "maɭ.ʝi")):
+    for word, expected in (("말하", "ma̠ɭ.ɦa̠"), ("말히", "ma̠ɭ.ʝi")):
         result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
         candidate = next(item for item in result["variants"] if item["ipa"] == expected)
         assert candidate["selected"] is False
         assert candidate["evidence_status"] == "source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only"
         assert candidate["syllable_indices"] == [0, 1]
+
+
+def test_narrow_ipa_serializes_korean_affricates_with_explicit_tie_bars():
+    from korean_ukrainian.pipeline import phoneticize_korean
+
+    expected = {
+        "자": "t͡ɕa̠",
+        "짜": "t͡ɕ͈a̠",
+        "차": "t͡ɕʰa̠",
+        "아자": "a̠.d͡ʑa̠",
+    }
+    for word, ipa in expected.items():
+        assert phoneticize_korean(word, ipa_level="narrow")["ipa"]["ipa"] == ipa, word
+
+    # The serialization change is narrow-profile-only; broad and phonemic
+    # representations keep their existing contracts.
+    assert phoneticize_korean("차")["ipa"]["ipa"] == "tɕʰa"
+    assert phoneticize_korean("차", ipa_level="phonemic")["ipa"]["ipa"] == "tɕʰa"

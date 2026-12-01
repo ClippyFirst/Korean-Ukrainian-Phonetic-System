@@ -42,10 +42,10 @@ def test_extended_ipa_result_exposes_segment_ir_with_source_and_rule_provenance(
     from korean_ukrainian.pipeline import phoneticize_korean
     result = phoneticize_korean("녀")["extended_ipa"]
     segments = result["layers"]["narrow"]["segments"]
-    assert [item["ipa"] for item in segments if item["kind"] == "segment"] == ["ɲ", "j", "ʌ"]
+    assert [item["ipa"] for item in segments if item["kind"] == "segment"] == ["ɲ", "j", "ʌ̹"]
     assert all(item["source_span"] == {"start": 0, "end": 1} for item in segments if item["kind"] == "segment")
     assert all(item["source_alignment"] == "syllable-span" for item in segments if item["kind"] == "segment")
-    assert segments[0]["provenance"]["rule_ids"] == ["narrow-nasal-palatalization"]
+    assert segments[0]["provenance"]["rule_ids"] == ["narrow-nasal-palatalization", "narrow-reference-vowel-quality"]
 
 
 def test_engine_generates_existing_expanded_korean_ipa_realizations_by_layer():
@@ -53,13 +53,13 @@ def test_engine_generates_existing_expanded_korean_ipa_realizations_by_layer():
     def layer(source, level):
         return phoneticize_korean(source)["extended_ipa"]["layers"][level]["ipa"]
     assert layer("코", "broad") == "kʰo"
-    assert layer("사", "narrow") == "sʰa"
-    assert layer("녀", "narrow") == "ɲjʌ"
-    assert layer("나라", "narrow") == "na.ɾa"
+    assert layer("사", "narrow") == "sʰa̠"
+    assert layer("녀", "narrow") == "ɲjʌ̹"
+    assert layer("나라", "narrow") == "na̠.ɾa̠"
     liquid_result = phoneticize_korean("나라")["extended_ipa"]
-    assert any(item["layer"] == "narrow" and item["ipa"] == "na.ɭa" and item["selected"] is False
+    assert any(item["layer"] == "narrow" and item["ipa"] == "na̠.ɭa̠" and item["selected"] is False
                for item in liquid_result["variants"])
-    assert layer("아하", "narrow") == "a.ɦa"
+    assert layer("아하", "narrow") == "a̠.ɦa̠"
     assert layer("히", "narrow") == "çi"
     assert layer("후", "narrow") == "ɸʷu"
     assert "ɦ" not in layer("안하", "narrow")

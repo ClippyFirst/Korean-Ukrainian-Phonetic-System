@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "description": "Runtime comparison smoke fixtures. Not independent phonetic gold; known runtime differences are explicit.",
+  "description": "Runtime comparison smoke fixtures. Not independent phonetic gold; known runtime differences are explicit. Narrow v31 applies shared Hangul-nucleus-conditioned quality targets; ㅛ /jo/ remains unmarked.",
   "cases": [
     {
       "source": "시",
@@ -21,12 +21,12 @@
       "python": {
         "phonemic": "kam.hi",
         "broad": "kam.hi",
-        "narrow": "kam.çi"
+        "narrow": "ka̠m.çi"
       },
       "browser": {
         "phonemic": "kam.hi",
         "broad": "kam.hi",
-        "narrow": "kam.çi"
+        "narrow": "ka̠m.çi"
       },
       "known_differences": []
     },
@@ -35,12 +35,26 @@
       "python": {
         "phonemic": "an.ha",
         "broad": "an.ha",
-        "narrow": "an.ha"
+        "narrow": "a̠n.ha̠"
       },
       "browser": {
         "phonemic": "an.ha",
         "broad": "an.ha",
-        "narrow": "an.ha"
+        "narrow": "a̠n.ha̠"
+      },
+      "known_differences": []
+    },
+    {
+      "source": "가서소세야여요예",
+      "python": {
+        "phonemic": "ka.sʌ.so.se.ja.jʌ.jo.je",
+        "broad": "ka.sʌ.so.se.ja.jʌ.jo.je",
+        "narrow": "ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo.je̞"
+      },
+      "browser": {
+        "phonemic": "ka.sʌ.so.se.ja.jʌ.jo.je",
+        "broad": "ka.sʌ.so.se.ja.jʌ.jo.je",
+        "narrow": "ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo.je̞"
       },
       "known_differences": []
     }

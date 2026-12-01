@@ -36,8 +36,8 @@ test('NIKL Q&A 335858 composes §28 compound fortition with the Narrow coda-vari
 
   const extended = buildExtendedForInteraction(result);
   const narrow = extended.layers.narrow;
-  assert.equal(narrow.ipa, 'mul.k͈o.ɡi');
-  const retroflex = extended.variants.find(item => item.ipa === 'muɭ.k͈o.ɡi');
+  assert.equal(narrow.ipa, 'mul.k͈o̞.ɡi');
+  const retroflex = extended.variants.find(item => item.ipa === 'muɭ.k͈o̞.ɡi');
   assert.ok(retroflex);
   assert.equal(retroflex.selected, false);
 

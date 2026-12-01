@@ -812,7 +812,7 @@ def test_narrow_research_ipa_never_leaks_into_accepted_ukrainian_output():
     from korean_ukrainian.pipeline import transliterate_korean
 
     result = transliterate_korean("녀", ipa_level="narrow")
-    assert result["ipa"]["ipa"] == "ɲjʌ"
+    assert result["ipa"]["ipa"] == "ɲjʌ̹"
     assert result["ipa"]["transcription_profile"]["target_compatible"] is False
     assert result["ukrainian_orthography"] is None
     assert result["target_status"] == "unavailable"

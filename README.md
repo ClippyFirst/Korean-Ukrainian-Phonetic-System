@@ -952,3 +952,11 @@ A draft, opt-in Extended IPA research view is being developed under Kozak Kim's 
 Current limitations are explicit: the browser phonemic display is a deterministic underlying onset–nucleus–coda inventory adapter (not independently adjudicated phonemic gold); the broad layer now uses the shared versioned strict profile in both runtimes, with canonical /s/ and an optional source-scoped [ɕ] variant before /i, ye, ya/; the narrow contextual profile remains partial/research-only and is not approved as input to the Ukrainian target adapter. The Extended IPA panel uses its own strict broad profile and does not inherit Soft fallback heuristics. Text-only input does not invent speaker or acoustic data. The existing Ukrainian output and practical g2pK mode remain separate; the active research morphology modes are Strict and Soft only.
 
 The feature is under draft PR #509 and is not release-ready. See docs/EXTENDED-IPA-EVIDENCE-REVIEW-2026-11-26.md, docs/KOREAN-IPA-RUNTIME-PROFILE-CONTRACT-2026-10-27.md and schemas/ipa-profile-result.schema.json for scope, evidence, contract and acceptance gates.
+
+
+## Narrow IPA profile v33
+
+The research-only Narrow profile now selects [ɲ] for same-word coda ㄴ immediately before ㅈ/ㅉ/ㅊ, retaining [nj] as an unselected alternative. This follows a descriptive account in Lee (1996), summarized by Kim (2011, §2.3); it is not a speaker-matched acoustic claim and is not generalized to other following consonants or word boundaries. The profile remains partial and not target-compatible. Current implementation acceptance is tracked by PR #524 and the research handoff.
+
+ 
+Current v33 implementation and CI status: the same-word coda ㄴ→[ɲ] rule before ㅈ/ㅉ/ㅊ is now implemented in Python and Browser, with [nj] retained as an unselected alternative. The second member of a same-word ㄹㄹ geminate before /i,j/ selects [ʎ], retaining [lʲ] as an unselected gradient alternative; ㅟ and ㅡ are excluded. Coda [ɭ] remains a separate speaker-/pause-conditioned candidate. Python, Browser (1,688 tests), clean-wheel, and strict primary Exact/CER checks pass on PR #524 HEAD. v33 remains research-only: Exact counts did not improve over v31, and CER effects are mixed across UGTPHON and SIGMORPHON. See the current-head acceptance record in the master handoff and Narrow discrepancy analysis.

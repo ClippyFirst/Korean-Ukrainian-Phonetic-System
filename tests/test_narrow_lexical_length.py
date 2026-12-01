@@ -8,18 +8,20 @@ def test_dictionary_lexical_length_reaches_python_narrow_layer_and_output_set():
         assert "ː" in narrow["ipa"], word
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
         assert any("ː" in value for value in narrow_set), word
-    for word,ipa in {"계획":"keː.ɦwek̚","교회":"kjoː.ɦwe","된소리":"tweːn.sʰo.ɾi"}.items():
+    for word,ipa in {"계획":"kje̞ː.ɦwek̚","교회":"kjoː.ɦwe","된소리":"tweːn.sʰo̞.ɾi"}.items():
         result=phoneticize_korean(word)
         narrow = result["extended_ipa"]["layers"]["narrow"]
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
         assert ipa in narrow_set, word
 
 
-def test_reference_vowel_quality_candidates_are_inside_python_narrow_variant_set():
-    for word, mark in [("가능", "a̠"), ("가볍다", "ʌ̹"), ("가오", "o̞"), ("에에", "e̞"), ("대", "ɛ̝"), ("외국", "ø̞")]:
+def test_shared_vowel_quality_rules_are_primary_and_cross_corpus_marks_remain_candidates():
+    for word, mark in [("가능", "a̠"), ("가볍다", "ʌ̹"), ("가오", "o̞"), ("에에", "e̞")]:
+        result = phoneticize_korean(word)
+        assert mark in result["extended_ipa"]["layers"]["narrow"]["ipa"], word
+    for word, mark in [("대", "ɛ̝"), ("외국", "ø̞")]:
         result = phoneticize_korean(word)
         variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
-        assert any(mark in v["ipa"] for v in variants), word
         assert any(
             v.get("evidence_status") == "reference-transcription-convention-candidate-only"
             and mark in v["ipa"]
@@ -38,7 +40,7 @@ def test_long_uh_reference_notation_is_optional_and_only_follows_lexical_length(
 
 
 def test_homonymous_long_vowel_readings_remain_unselected_narrow_alternatives():
-    for word, long_form in [("깨다", "k͈ɛː.da"), ("전철", "tɕʌːn.tɕʰʌl"), ("전사", "tɕʌːn.sʰa")]:
+    for word, long_form in [("깨다", "k͈ɛː.da̠"), ("전철", "t͡ɕʌ̹ːɲ.t͡ɕʰʌ̹l"), ("전사", "t͡ɕʌ̹ːn.sʰa̠")]:
         result = phoneticize_korean(word)
         narrow = result["extended_ipa"]["layers"]["narrow"]
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
@@ -280,15 +282,9 @@ def test_wiktionary_optional_first_syllable_length_entries_enter_python_narrow_e
         assert candidate["ipa"] in narrow_set, word
 
 
-def test_python_reference_vowel_quality_applies_fixed_marks_as_a_group():
+def test_python_reference_vowel_quality_is_nucleus_conditioned_primary_not_global_candidate():
     result = phoneticize_korean("가나다")
-    quality_variants = [
-        variant for variant in result["extended_ipa"]["variants"]
-        if variant.get("layer") == "narrow"
-        and variant.get("evidence_status") == "reference-transcription-convention-candidate-only"
-        and "Coherent reference-IPA convention candidate" in variant.get("environment", "")
-    ]
-    assert quality_variants
-    counts = [variant["ipa"].count("a̠") for variant in quality_variants]
-    assert all(count in (0, 3) for count in counts)
-    assert any(count == 3 for count in counts)
+    narrow = result["extended_ipa"]["layers"]["narrow"]
+    assert narrow["ipa"] == "ka̠.na̠.da̠"
+    assert narrow["profile_version"] == 33
+    assert result["extended_ipa"]["layers"]["broad"]["ipa"] == result["ipa"]["ipa"]

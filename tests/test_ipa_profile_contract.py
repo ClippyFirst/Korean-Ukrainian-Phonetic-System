@@ -20,14 +20,14 @@ def test_phoneticize_exposes_all_three_extended_ipa_layers_without_changing_lega
 
 
 def test_extended_ipa_retains_existing_narrow_contextual_realizations():
-    assert phoneticize_korean("사")["extended_ipa"]["layers"]["narrow"]["ipa"] == "sʰa"
+    assert phoneticize_korean("사")["extended_ipa"]["layers"]["narrow"]["ipa"] == "sʰa̠"
     assert phoneticize_korean("쇼")["extended_ipa"]["layers"]["narrow"]["ipa"] == "sʰjo"
-    assert phoneticize_korean("녀")["extended_ipa"]["layers"]["narrow"]["ipa"] == "ɲjʌ"
+    assert phoneticize_korean("녀")["extended_ipa"]["layers"]["narrow"]["ipa"] == "ɲjʌ̹"
     assert phoneticize_korean("니")["extended_ipa"]["layers"]["narrow"]["ipa"] == "ni"
-    assert phoneticize_korean("아하")["extended_ipa"]["layers"]["narrow"]["ipa"] == "a.ɦa"
+    assert phoneticize_korean("아하")["extended_ipa"]["layers"]["narrow"]["ipa"] == "a̠.ɦa̠"
     result = phoneticize_korean("나라")["extended_ipa"]
-    assert result["layers"]["narrow"]["ipa"] == "na.ɾa"
-    variant = next(item for item in result["variants"] if item["layer"] == "narrow" and item["ipa"] == "na.ɭa")
+    assert result["layers"]["narrow"]["ipa"] == "na̠.ɾa̠"
+    variant = next(item for item in result["variants"] if item["layer"] == "narrow" and item["ipa"] == "na̠.ɭa̠")
     assert variant["selected"] is False
     assert variant["evidence_status"] == "conflicting-source-descriptions-variant-only"
 
@@ -113,7 +113,7 @@ def test_extended_ipa_trace_marks_post_sonorant_h_as_unresolved_variation():
         if "narrow-h-sonorant-variation-unresolved" in trace["rule_ids"]
     )
     assert item["status"] == "unresolved-variation"
-    assert len(item["evidence_refs"]) == 2
+    assert len(item["evidence_refs"]) >= 2
     assert "speaker-/dialect-conditioned" in item["environment"]
 
 def test_extended_ipa_matches_python_side_of_runtime_comparison_fixtures():
@@ -156,8 +156,7 @@ def test_extended_phonemic_layer_keeps_source_attested_vowel_length():
     assert any(
         variant.get("ipa") == "juː.sʰa̠.s͈ʌ̹ŋ"
         and variant.get("selected") is False
-        and variant.get("evidence_status") == "reference-transcription-convention-candidate-only"
-        and "dictionary-attested-lexical-pronunciation-variant-only" in variant.get("component_evidence_statuses", [])
+        and variant.get("evidence_status") == "dictionary-attested-lexical-pronunciation-variant-only"
         for variant in narrow_variants
     )
 
@@ -168,3 +167,49 @@ def test_extended_result_layers_include_typed_segments():
         assert isinstance(extended["layers"][level]["segments"], list)
         assert extended["layers"][level]["segments"]
     assert any(item["base"] == "ɕ" for item in extended["layers"]["narrow"]["segments"] if item["kind"] == "segment")
+
+
+def test_boundary_metadata_contains_only_real_inter_syllable_and_word_boundaries():
+    assert phoneticize_korean("가")["extended_ipa"]["boundaries"] == []
+    assert phoneticize_korean("가나")["extended_ipa"]["boundaries"] == [
+        {"offset": 1, "kind": "syllable"},
+    ]
+    assert phoneticize_korean("가 나")["extended_ipa"]["boundaries"] == [
+        {"offset": 1, "kind": "word"},
+    ]
+    assert phoneticize_korean("가나 다")["extended_ipa"]["boundaries"] == [
+        {"offset": 1, "kind": "syllable"},
+        {"offset": 2, "kind": "word"},
+    ]
+
+
+def test_narrow_primary_uses_shared_korean_reference_vowel_quality_targets():
+    result = phoneticize_korean("가서소세야여요예")
+    layers = result["extended_ipa"]["layers"]
+    assert layers["narrow"]["ipa"] == "ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo.je̞"
+    assert layers["broad"]["ipa"] == result["ipa"]["ipa"]
+    assert layers["phonemic"]["ipa"] == "ka.sʌ.so.se.ja.jʌ.jo.je"
+    assert layers["narrow"]["profile_version"] == 33
+    assert layers["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
+
+
+def test_lexical_long_schwa_keeps_length_and_exposes_reference_quality_candidate():
+    result = phoneticize_korean("없다")["extended_ipa"]
+    assert result["layers"]["narrow"]["ipa"] == "ʌ̹ːp̚.t͈a̠"
+    assert any(
+        item.get("ipa") == "ɘːp̚.t͈a̠"
+        and item.get("selected") is False
+        and item.get("evidence_status") == "reference-transcription-convention-candidate-only"
+        for item in result["variants"]
+    )
+
+
+def test_narrow_vowel_quality_rule_is_exposed_in_trace_provenance():
+    result = phoneticize_korean("가")
+    item = next(
+        trace for trace in result["extended_ipa"]["trace"]
+        if trace.get("layer") == "narrow" and trace.get("source") == "가"
+    )
+    assert "narrow-reference-vowel-quality" in item["rule_ids"]
+    assert "Hangul nucleus ㅏ → [a̠]" in item["environment"]
+    assert "SRC-UGTPHON-EMNLP-2026" in item["evidence_refs"]
