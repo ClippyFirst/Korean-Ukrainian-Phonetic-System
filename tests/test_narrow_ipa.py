@@ -684,3 +684,29 @@ def test_same_word_nasal_geminate_before_j_exposes_depalatalization_hypothesis()
     assert "nnj" in candidate["ipa"].replace(".", "")
     assert candidate["selected"] is False
 
+
+
+def test_narrow_geminate_lateral_before_high_front_vocoids_selects_palatal_lateral():
+    for word, expected in (
+        ("올린", "o̞l.ʎin"),
+        ("달린", "ta̠l.ʎin"),
+        ("꼴리다", "k͈o̞l.ʎi.da̠"),
+        ("달려", "ta̠l.ʎjʌ̹"),
+    ):
+        result = realize_syllables(parse_syllables(word), level="narrow")
+        assert result["ipa"] == expected, word
+        conservative = expected.replace("ʎ", "lʲ", 1)
+        assert any(item["ipa"] == conservative and not item["selected"]
+                   and item["evidence_status"] == "gradient-coarticulation-candidate-variant-only"
+                   for item in result["variants"]), word
+
+    # Do not palatalize a geminate before a non-high-front vowel, or a singleton onset.
+    assert realize_syllables(parse_syllables("몰라"), level="narrow")["ipa"] == "mo̞l.la̠"
+    assert realize_syllables(parse_syllables("라면"), level="narrow")["ipa"].startswith("ɾa̠")
+
+    extended = phoneticize_korean("올린")["extended_ipa"]
+    trace = next(item for item in extended["trace"]
+                 if item["layer"] == "narrow" and item["source"] == "린")
+    assert trace["ipa"] == "ʎin"
+    assert "narrow-geminate-lateral-palatalization-before-high-front-vocoid" in trace["rule_ids"]
+    assert trace["evidence_status"] == "source-supported-geminate-lateral-palatalization-profile"
