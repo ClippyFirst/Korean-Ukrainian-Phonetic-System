@@ -151,3 +151,12 @@ The v30 tie-bar change is the only residual discrepancy promoted to deterministi
 | Promote [ɭ]/[ʎ] to primary | **DEFERRED / evidence-limited** | Requires prosodic and speaker-conditioned evidence; current studies show variation/gradient effects |
 | Promote coda [ɲ], /h/ variants, [kx]/[ç], or [ɥ]/[wi] | **BLOCKED / evidence-limited** | Exact environment lacks sufficient direct empirical adjudication in the reviewed sources |
 | Promote palatalized sibilants | **DEFERRED / evidence-limited** | Acoustic evidence exists but is socially and contextually variable; no orthography-only selection |
+
+
+## Follow-up — terminal boundary metadata correction (2026-12-01)
+
+The boundary audit found that pipeline.py emitted a syllable boundary after the final syllable of every word because the final Syllable retained the default same_word marker. This created a false boundary for one-syllable inputs and a false trailing boundary for every word. A test-first regression now covers a single syllable, a multisyllabic word, a two-word input and a mixed syllable/word boundary. The pipeline now emits an internal syllable boundary only when a following syllable exists, and emits word boundaries only when the parser explicitly marks one.
+
+**Verification:** Python regression/data-integrity, Browser regression/build and clean-wheel checks passed in System Verify [46644068487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068487). The strict benchmark [46644068549](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46644068549) also passed; the IPA string and v30 benchmark scores are unchanged.
+
+This fixes a real metadata defect but does not yet add an explicit-vs-unknown annotation status or IPA-offset map. Those remain separate schema work. Syllable dots remain in Narrow IPA until a versioned serialization decision preserves the boundaries structurally and updates consumers.
