@@ -122,8 +122,8 @@ test('geminate lateral exposes cited [ʎ] and a combined [ɭ.ʎ] interaction hyp
 
 test('liquid assimilation plus geminate palatalization exposes an unselected [ʎ.ʎ] hypothesis', () => {
   const result = extended('관리자');
-  assert.equal(result.layers.narrow.ipa, 'kwal.li.dʑa');
-  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kwaʎ.ʎi.dʑa');
+  assert.equal(result.layers.narrow.ipa, 'kwal.li.d͡ʑa');
+  const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kwaʎ.ʎi.d͡ʑa');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
   assert.equal(candidate.evidence_status, 'source-scoped-geminate-palatalization-interaction-hypothesis-only');
@@ -319,9 +319,9 @@ test('word-final coda stops expose optional unreleased candidates without changi
 
 test('coda /n/ before alveopalatal affricates exposes optional palatal candidates without changing primary IPA', () => {
   const result = extended('군주');
-  assert.equal(result.layers.narrow.ipa, 'kun.dʑu');
-  const palatal = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kuɲ.dʑu');
-  const palatalized = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kunj.dʑu');
+  assert.equal(result.layers.narrow.ipa, 'kun.d͡ʑu');
+  const palatal = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kuɲ.d͡ʑu');
+  const palatalized = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kunj.d͡ʑu');
   assert.ok(palatal);
   assert.ok(palatalized);
   assert.equal(palatal.selected, false);
@@ -732,7 +732,7 @@ test('Narrow layer owns an explicit set-valued output including every emitted Na
 
 test('Narrow output set composes independent licensed variants in one pronunciation',()=>{
   const result=extended('첫사회생활');
-  const composed='tɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ';
+  const composed='t͡ɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ';
   assert.ok(result.layers.narrow.output_set.includes(composed),'independent ㅎ+ㅚ and coda ㄹ variants must compose');
   const variant=result.layers.narrow.variants.find(item=>item.ipa===composed);
   assert.ok(variant);
@@ -744,8 +744,8 @@ test('Narrow output set composes independent licensed variants in one pronunciat
 
 test('Narrow output combinations stay local to each eojeol',()=>{
   const result=extended('첫사회생활 첫사회생활');
-  const primary='tɕʰʌt̚.s͈a.ɦø.sʰɛŋ.hwal';
-  const composed='tɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ';
+  const primary='t͡ɕʰʌt̚.s͈a.ɦø.sʰɛŋ.hwal';
+  const composed='t͡ɕʰʌt̚.s͈a.βwe.sʰɛŋ.hwaɭ';
   assert.equal(result.layers.narrow.output_set_scope,'eojeol-local-evidence-group-composition-v2');
   assert.ok(result.layers.narrow.output_set.includes(composed+' '+primary));
   assert.ok(result.layers.narrow.output_set.includes(primary+' '+composed));
@@ -909,4 +909,22 @@ test('same-word nasal geminate before /j/ exposes benchmark-correlated depalatal
  );
  assert.ok(candidate);
  assert.equal(candidate.selected,false);
+});
+
+
+test('Narrow serializes Korean affricates with explicit tie bars without changing Broad', () => {
+  const initial = extended('자');
+  assert.equal(initial.layers.broad.ipa, 'tɕa');
+  assert.equal(initial.layers.narrow.ipa, 't͡ɕa');
+  assert.equal(initial.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v30');
+  assert.equal(initial.layers.narrow.profile_version, 30);
+  const affricate = initial.layers.narrow.segments.find(item => item.kind === 'segment');
+  assert.equal(affricate.ipa, 't͡ɕ');
+  assert.equal(affricate.base, 'tɕ');
+  assert.equal(affricate.features.manner, 'affricate');
+
+  const medial = extended('아자');
+  assert.equal(medial.layers.broad.ipa, 'a.dʑa');
+  assert.equal(medial.layers.narrow.ipa, 'a.d͡ʑa');
+  assert.ok(medial.layers.narrow.output_set.includes('a.d͡ʑa'));
 });
