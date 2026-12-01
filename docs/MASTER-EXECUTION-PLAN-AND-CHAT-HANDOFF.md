@@ -10,16 +10,16 @@ This is a project-level acceptance constraint and must be carried into every fut
 - Headline CER must be calculated from the single primary output against the designated canonical reference. Any minimum-over-candidates CER is diagnostic only and must be labelled oracle CER.
 - A benchmark lacking a defensible single canonical reference is **not eligible to certify Narrow exact accuracy**. It may be retained as a cross-layer/reference-agreement diagnostic, explicitly labelled as such.
 
-Consequently, the historical v29 values 98.0015% (UGTPHON) and 93.4870% (SIGMORPHON) are **set-valued oracle-agreement diagnostics, not the required primary Exact score**. Do not present them as Narrow accuracy or as evidence that the selected engine output matches the reference exactly. Preserve historical reports for reproducibility, but the strict primary benchmark must be implemented and independently verified before any accuracy claim or release gate relies on it.
+Consequently, the historical v29 values 98.0015% (UGTPHON) and 93.4870% (SIGMORPHON) are **set-valued oracle-agreement diagnostics, not the required primary Exact score**. Do not present them as Narrow accuracy or as evidence that the selected engine output matches the reference exactly. Preserve historical reports for reproducibility. The strict primary benchmark has now been implemented and verified; its measured results and remaining research limitations are recorded in the current continuation below.
 
 
 ## Current continuation — strict primary-output Narrow benchmark implemented (2026-12-01)
 
 **Branch:** `fix/narrow-primary-output-benchmark-2026-12-01`  
 **Benchmark code head:** `ce1c476a04d3d7479bb6bb7dac3f691d473b3a0a`  
-**Latest documentation head at this handoff:** pending final docs commit  
+**Latest full benchmark code head:** `ce1c476a04d3d7479bb6bb7dac3f691d473b3a0a`  
 **Primary benchmark:** [run 46599675668](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599675668), artifact `15462873551`, report schema 4.  
-**System Verify:** [run 46599611031](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599611031) passed Python regression/data integrity, Browser regression/build, and clean wheel installation; NIKL live inventory was skipped under metadata-only policy.
+**System Verify:** [run 46599675635](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46599675635) passed Python regression/data integrity, Browser regression/build, and clean wheel installation; NIKL live inventory was skipped under metadata-only policy.
 
 ### Strict primary-output results
 
