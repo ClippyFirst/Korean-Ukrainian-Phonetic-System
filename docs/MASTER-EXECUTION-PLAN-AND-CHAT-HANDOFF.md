@@ -4068,3 +4068,13 @@ Correction to the preceding handoff: the earlier v31 CI failure is historical an
 The strict report's character alignment is affected by syllable dots absent from the gold strings. The independent phone-aligned diagnostic remains the right source for segment-family counts. A deliberately global l→ɭ offline sensitivity transform improves CER but is linguistically invalid because it ignores coda/onset/geminate distinctions and speaker/prosodic conditioning. No blanket lateral rule was promoted.
 
 Updated ledger: DONE_VERIFIED — v31 Python/Browser System Verify, clean wheel, strict primary benchmark/report. PARTIAL — consonant/glide alternatives and their evidence/provenance; no new categorical rules promoted. BLOCKED/EVIDENCE-LIMITED — token-level selection of pause-/speaker-/dialect-/prosody-dependent variants without matched audio or a named reference profile. DEFERRED — independent speaker-/dialect-/style-matched Narrow gold. PR #524 remains Draft and stacked on #523; main unchanged. Full detail: [consonant/glide discrepancy analysis](../research/NARROW-CONSONANT-AND-GLIDE-DISCREPANCY-ANALYSIS-2026-12-01.md).
+
+
+
+## Final verification on the expanded-analysis head — 2026-12-01
+
+The final research addendum is committed at head b27bd024d421987e21a48275fbc2abe357661d1d. On this exact head:
+- System Verify [46680897990](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680897990) PASSED: Python regression/data integrity, Browser regression/build, clean wheel installation; NIKL metadata-only inventory skipped by policy.
+- Strict primary Narrow Exact/CER [46680920828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680920828) PASSED; inspected artifact 15504518917.
+- Results are unchanged: UGTPHON 183/2,702 Exact (6.7728%), CER 23.8984%; SIGMORPHON 0/998 Exact, CER 23.4420%.
+- Multi-engine diagnostic [46680920760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46680920760) remained pending at final check; it is supplementary, not a release gate.
