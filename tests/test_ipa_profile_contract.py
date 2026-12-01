@@ -203,3 +203,14 @@ def test_lexical_long_schwa_keeps_length_and_exposes_reference_quality_candidate
         and item.get("evidence_status") == "reference-transcription-convention-candidate-only"
         for item in result["variants"]
     )
+
+
+def test_narrow_vowel_quality_rule_is_exposed_in_trace_provenance():
+    result = phoneticize_korean("가")
+    item = next(
+        trace for trace in result["extended_ipa"]["trace"]
+        if trace.get("layer") == "narrow" and trace.get("source") == "가"
+    )
+    assert "narrow-reference-vowel-quality" in item["rule_ids"]
+    assert "Hangul nucleus ㅏ → [a̠]" in item["environment"]
+    assert "SRC-UGTPHON-EMNLP-2026" in item["evidence_refs"]
