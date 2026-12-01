@@ -403,3 +403,21 @@ def test_same_word_coda_liquid_plus_h_exposes_retroflex_retained_lenition_hypoth
         assert candidate["selected"] is False
         assert candidate["evidence_status"] == "source-scoped-h-lenition-retroflex-liquid-interaction-candidate-only"
         assert candidate["syllable_indices"] == [0, 1]
+
+
+def test_narrow_ipa_serializes_korean_affricates_with_explicit_tie_bars():
+    from korean_ukrainian.pipeline import phoneticize_korean
+
+    expected = {
+        "자": "t͡ɕa",
+        "짜": "t͡ɕ͈a",
+        "차": "t͡ɕʰa",
+        "아자": "a.d͡ʑa",
+    }
+    for word, ipa in expected.items():
+        assert phoneticize_korean(word, ipa_level="narrow")["ipa"]["ipa"] == ipa, word
+
+    # The serialization change is narrow-profile-only; broad and phonemic
+    # representations keep their existing contracts.
+    assert phoneticize_korean("차")["ipa"]["ipa"] == "tɕʰa"
+    assert phoneticize_korean("차", ipa_level="phonemic")["ipa"]["ipa"] == "tɕʰa"
