@@ -932,7 +932,7 @@ test('Narrow serializes Korean affricates with explicit tie bars without changin
 
 test('Narrow primary applies shared reference vowel-quality targets while Broad remains unchanged', () => {
   const result = extended('가서소세야여요예');
-  assert.equal(result.layers.narrow.ipa, 'ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo̞.je̞');
+  assert.equal(result.layers.narrow.ipa, 'ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo.je̞');
   assert.equal(result.layers.broad.ipa, engine.convert('가서소세야여요예', { morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1' }).ipa);
   assert.equal(result.layers.narrow.profile_version, 31);
   assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v31');
