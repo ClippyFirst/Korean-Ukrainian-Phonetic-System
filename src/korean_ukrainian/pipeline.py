@@ -7,7 +7,7 @@ from pathlib import Path
 from .hangul import decompose_hangul, compose_hangul
 from .phonology import parse_syllables, L_JAMO, V_JAMO, T_JAMO
 from .rules import apply_ordered_rules
-from .ipa import generate_vowel_variants, realize_syllables, nucleus_ipa, render_syllable_sequence
+from .ipa import generate_vowel_variants, realize_syllables, nucleus_ipa, render_syllable_sequence, NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL
 from .ipa_profiles import PROFILE_REGISTRY, build_extended_ipa_result
 from .ukrainian_adapter import UkrainianTargetAdapter
 from .orthography import render_sequence
@@ -1288,6 +1288,21 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             environment = "position-conditioned lateral token; not assigned by the text-only narrow profile"
             evidence_refs = ["https://doi.org/10.1017/S0025100300004758", "https://doi.org/10.3765/plsa.v6i1.5002"]
             evidence_status = "conflicting-source-descriptions-variant-only"
+        quality_target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(item.nucleus)
+        if quality_target and quality_target[1] in narrow_value:
+            rule_ids.append("narrow-reference-vowel-quality")
+            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v31 Narrow reference profile"
+            environment = "; ".join(value for value in (environment, quality_environment) if value)
+            evidence_refs.extend([
+                "SRC-IPA-DICT-KO",
+                "SRC-SIGMORPHON-2021-KO",
+                "SRC-UGTPHON-EMNLP-2026",
+            ])
+            evidence_status = (
+                "cross-corpus-reference-profile"
+                if evidence_status == "no-narrow-rule-applied"
+                else evidence_status + ";cross-corpus-reference-profile"
+            )
         if index > 0 and item.onset == "ㅎ":
             previous = items[index - 1]
             if previous.boundary_after != "word" and previous.coda in {"ㄴ", "ㄹ", "ㅁ", "ㅇ", "ㄵ", "ㄶ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㅀ"}:
