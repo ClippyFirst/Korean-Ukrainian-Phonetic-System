@@ -85,7 +85,7 @@ def test_pair_ledger_never_promotes_a_rule():
         "per_occurrence": [{
             "occurrence_id": "0",
             "row_id": "row-1",
-            "clippyfirst_native": {"status": "scored", "ipa": "sʰa", "exact": True, "distance": 0},
+            "clippyfirst_native": {"status": "scored", "ipa": "sʰa̠", "exact": True, "distance": 0},
         }]
     }
     broad_profile_report = {
