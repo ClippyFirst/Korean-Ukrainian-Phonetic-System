@@ -178,7 +178,7 @@ def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="
         return [LENIS[c]]
     return [CONSONANT_PHONEMES[c].strip("/")]
 
-_NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL = {
+NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL = {
     "ㅏ": ("a", "a̠"), "ㅑ": ("a", "a̠"), "ㅘ": ("a", "a̠"),
     "ㅓ": ("ʌ", "ʌ̹"), "ㅕ": ("ʌ", "ʌ̹"), "ㅝ": ("ʌ", "ʌ̹"),
     "ㅗ": ("o", "o̞"),
@@ -195,7 +195,7 @@ def _narrow_reference_vowel_quality(value:str, source_nucleus:str)->list[str]:
     there. These are profile-level IPA phone targets conditioned by the
     Hangul nucleus, not speaker-specific acoustic measurements.
     """
-    target=_NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(source_nucleus)
+    target=NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(source_nucleus)
     if not target:
         return [value]
     base,replacement=target
