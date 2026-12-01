@@ -86,3 +86,15 @@ The schema-v6 benchmark records do not contain morpheme boundaries. A separate p
 ## Exact-head implementation verification (2026-12-01)
 
 The audit implementation and affected-row reporting passed Narrow benchmark workflow [46757449757](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46757449757) at code SHA fe6de07179cae3aa8c7635686ae53ff2cd4b616e. Artifact 15544029489 contains the full schema-v6 report and primary-only token audit JSON/Markdown. The affected-row metric is separately validated by a unit test so edit operations are not mistaken for distinct benchmark rows. System Verify and exhaustive register extraction were still running when this research note was updated; see the master handoff for final status.
+
+
+## Lexical-length cross-check — exact NIKL entries vs WikiPron optional notation
+
+A second cross-check compared the 39 SIGMORPHON/WikiPron [ɘ(ː)] rows with the repository's exact-headword NIKL pronunciation lexicon (data/korean/lexical_pronunciations.csv):
+
+- 16 of the 39 have an exact-input lexical_pronunciations.csv entry.
+- For 14 of those 16, the Narrow primary already contains first-syllable length [ʌ̹ː]; the remaining SIGMORPHON edit is [ʌ̹ː] → [ɘː], i.e. vowel-quality/reference notation, not missing length.
+- The two exceptions, 전사 and 전철, have short first-syllable NIKL lexicon IPA and remain short in primary Narrow. The SIGMORPHON [ɘː] alternative remains an unselected reference candidate; do not add length to the primary from WikiPron optional-parenthesis serialization.
+- This confirms that the highest-frequency [ɘː] family is not a single length error. It mixes an already-preserved lexical length with a separate quality/serialization convention and two NIKL-short lexical forms.
+
+Expanded tests in tests/test_narrow_lexical_length.py now check all 14 NIKL-long exact forms and explicitly require short primary output for the unselected homonymous long variants (including 전사 and 전철). Python regression/data integrity, Browser regression/build (1,695/1,695), clean wheel, and Narrow paired benchmark all passed on code head e98f99b5b4dd1a26729b4dd13cc21244d945d5f6. No runtime rule was changed.
