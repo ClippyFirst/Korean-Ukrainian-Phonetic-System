@@ -1,3 +1,38 @@
+## Continuation audit — 2026-12-03 — Seoul/K-SPAN set-valued Narrow evaluation
+
+**Scope:** preserve all benchmark inputs, gold annotations, primary IPA and existing Primary Exact/CER. Add a retained aggregate-only view of the already implemented eojeol-local, context-composed Narrow output-set oracle for Seoul SLR113, K-SPAN Modern and K-SPAN Conservative. Work is on the existing stacked PR [#531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531), not a new competing benchmark branch.
+
+### Task ledger
+
+- **DONE_VERIFIED — source v35 output-set oracle calculations:** successful six-corpus run [46966030176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46966030176), step 24. Exact/CER, candidate-form precision, output-set cardinality and provenance breakdown for the three requested tracks are recorded in [the v35 benchmark note](NARROW-V35-SIX-CORPUS-BENCHMARK-2026-12-02.md).
+- **DONE_VERIFIED — primary score isolation:** the headline scorer remains single-primary-output; the set-valued oracle is a separate diagnostic and cannot change or rescue Primary Exact/CER.
+- **DONE_VERIFIED — regression added:** a test verifies that a declared context-scoped variant can improve the oracle view while Primary Exact/CER remains unchanged.
+- **PARTIAL — durable aggregate artifact:** PR #531 extends the six-corpus summary to retain set-valued Exact/CER, candidate precision/cardinality and match provenance for exactly Seoul and both K-SPAN tracks. Exact-head CI and artifact inspection after the latest workflow change are pending.
+- **BLOCKED — acoustic interpretation:** Seoul is phonemic word-level reference, not Narrow phonetic gold. K-SPAN is surface-phonetic but not independently speaker-matched/adjudicated Narrow gold; the 22,843 key/WorldBet cross-check warning remains.
+- **BLOCKED — reference alternatives:** the prepared Seoul and K-SPAN inputs provide one canonical IPA reference per scored occurrence. No multiple gold readings are fabricated. This run evaluates the engine's declared output set against that single corpus reference.
+- **DEFERRED — changing corpus preparation or gold:** not in scope; no source corpus, row, reference field or denominator is altered.
+
+### Measured set-valued results from run 46966030176
+
+| Track | Scored | Primary strict Exact / CER | Set-valued oracle Exact / CER | Candidate-form precision | Exact provenance: primary / source-backed / reference-convention / hypothesis |
+|---|---:|---:|---:|---:|---:|
+| Seoul | 966 | 0.6211% / 96.1689% | 1.8634% / 85.5541% | 0.6466% | 6 / 2 / 0 / 10 |
+| K-SPAN Modern | 994 | 0.0000% / 85.4414% | 0.0000% / 73.8830% | 0.0000% | 0 / 0 / 0 / 0 |
+| K-SPAN Conservative | 993 | 0.0000% / 81.1964% | 0.4028% / 70.6407% | 0.0690% | 0 / 3 / 1 / 0 |
+
+The oracle is best-of-declared-output-set per occurrence, not deployable top-one accuracy. Candidate precision and provenance prevent the recall gain from being mistaken for reliable pronunciation accuracy. In particular, Seoul's ten research-hypothesis exact matches are not source-backed acoustic confirmations.
+
+### Acceptance / next blocker
+
+- Exact-head multi-engine workflow must complete on the updated PR #531 head.
+- Step 24 must validate all three set-valued denominators against their existing primary scored denominators.
+- The uploaded aggregate artifact must contain only the aggregate metrics and provenance summaries; no token-level predictions or corpus labels.
+- Run the targeted regression and inspect the generated JSON/artifact before marking durable retention **DONE_VERIFIED**.
+
+No runtime IPA rule, corpus, source join, gold annotation, primary score or external branch was changed. Repository readiness remains a software-verified research prototype, not independently Narrow-IPA-certified or release-ready.
+
+---
+
 ## Continuation audit — 2026-12-03 — Narrow v35 admitted to all six benchmark tracks
 
 **Current benchmark work:** [PR #531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531), draft/open branch `benchmark/narrow-v35-common-normalization-six-corpus-2026-12-03`, stacked on the artifact-retention PR #530 and the v35 CI-gate PR #529. The branch preserves the v35 implementation from PR #528; it does not merge or retarget those existing PRs.
