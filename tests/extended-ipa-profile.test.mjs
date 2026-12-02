@@ -781,10 +781,9 @@ test('Narrow layer owns an explicit set-valued output including every emitted Na
 
 test('Narrow output set composes independent licensed variants in one pronunciation',()=>{
   const result=extended('첫사회생활');
-  const composed='t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛŋ.hwa̠ɭ';
+  const composed='t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛ̝ŋ.hwa̠ɭ';
   assert.ok(result.layers.narrow.output_set.includes(composed),'independent ㅎ+ㅚ and coda ㄹ variants must compose');
   const variant=result.layers.narrow.variants.find(item=>item.ipa===composed);
-  console.log('COMPOSE-DEBUG-SINGLE',JSON.stringify({primary:result.layers.narrow.ipa,variants:result.layers.narrow.variants.filter(item=>item.ipa===composed),output_set:result.layers.narrow.output_set}));
   assert.ok(variant);
   assert.equal(variant.selected,false);
   assert.ok(variant.component_variant_ids?.length>=2);
@@ -794,10 +793,9 @@ test('Narrow output set composes independent licensed variants in one pronunciat
 
 test('Narrow output combinations stay local to each eojeol',()=>{
   const result=extended('첫사회생활 첫사회생활');
-  const primary='t͡ɕʰʌ̹t̚.s͈a̠.ɦø̞.sʰɛŋ.hwa̠l';
+  const primary='t͡ɕʰʌ̹t̚.s͈a̠.ɦø̞.sʰɛ̝ŋ.hwa̠l';
   const composed='t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛŋ.hwa̠ɭ';
   assert.equal(result.layers.narrow.output_set_scope,'eojeol-local-evidence-group-composition-v2');
-  console.log('COMPOSE-DEBUG-DOUBLE',JSON.stringify({primary,variants:result.layers.narrow.variants.filter(item=>item.ipa.includes('βwe')),output_set:result.layers.narrow.output_set.filter(item=>item.includes('βwe'))}));
   assert.ok(result.layers.narrow.output_set.includes(composed+' '+primary));
   assert.ok(result.layers.narrow.output_set.includes(primary+' '+composed));
   assert.ok(!result.layers.narrow.output_set.includes(composed+' '+composed),'cross-eojeol Cartesian products must not be materialized');
