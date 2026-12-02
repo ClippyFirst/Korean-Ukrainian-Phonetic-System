@@ -1991,7 +1991,10 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
   const lexicalNarrowVariants = [];
   if (/^[가-힣]+$/u.test(source)) {
     for (const [index, variant] of (Array.isArray(engineResult.variants) ? engineResult.variants : []).entries()) {
-      const sourceUrl = variant?.source_url || engineResult.lexical_provenance?.source_url;
+      const inheritedLexicalSource = Array.isArray(engineResult.lexical_provenance)
+        ? engineResult.lexical_provenance.find(item => item?.source_url)?.source_url
+        : engineResult.lexical_provenance?.source_url;
+      const sourceUrl = variant?.source_url || inheritedLexicalSource;
       if (!['lexical','lexical-review'].includes(variant?.status) || variant.source !== source || !sourceUrl || !variant.surface) continue;
       const ipa = narrowLexicalVariant(variant);
       if (!ipa) continue;
