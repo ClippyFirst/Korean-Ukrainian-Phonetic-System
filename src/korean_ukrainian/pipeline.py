@@ -345,7 +345,7 @@ SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
 
 
 def _apply_narrow_reference_quality_to_sequence(items, ipa):
-    """Apply the v33 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
+    """Apply the v34 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
     parts = re.split(r"([.\\s])", str(ipa))
     syllable_index = 0
     for index, part in enumerate(parts):
@@ -956,6 +956,119 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             existing["evidence_status"] = ui_candidate["evidence_status"]
             existing["selected"] = False
         seen_variants.add(candidate_ipa)
+    # Keep corpus notation differences as a separate, nucleus-scoped
+    # candidate-oracle layer. Generate after lexical length and composed
+    # alternatives so each complete candidate receives the same treatment.
+    source_syllables = parse_syllables(source_text) if source_text else items
+    reference_alternates = {
+        "ㅐ": ("ɛ̝", "ɛ"),
+        "ㅒ": ("ɛ̝", "ɛ"),
+        "ㅙ": ("ɛ̝", "ɛ"),
+        "ㅚ": ("ø̞", "e̞"),
+    }
+    candidate_bases = [str(ipa_result.get("ipa") or "")]
+    candidate_bases.extend(
+        str(variant.get("ipa") or "")
+        for variant in variants
+        if isinstance(variant, dict) and variant.get("layer") in (None, "narrow")
+    )
+    seen_reference_candidates = set(seen_variants)
+    reference_variant_count = 0
+    for base_index, base_ipa in enumerate(dict.fromkeys(value for value in candidate_bases if value), start=1):
+        if base_index > REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT or reference_variant_count >= 64:
+            break
+        parts = re.split(r"([.\\s])", base_ipa)
+        sites = []
+        syllable_index = 0
+        for part_index, part in enumerate(parts):
+            if not part or part in {".", " "}:
+                continue
+            if syllable_index < len(source_syllables):
+                source_nucleus = source_syllables[syllable_index].nucleus
+                pair = reference_alternates.get(source_nucleus)
+                if pair and pair[0] in part:
+                    sites.append({
+                        "part_index": part_index,
+                        "syllable_index": syllable_index,
+                        "nucleus": source_nucleus,
+                        "primary": pair[0],
+                        "alternate": pair[1],
+                    })
+            syllable_index += 1
+        if not sites:
+            continue
+        if len(sites) <= 6:
+            masks = range(1, 1 << len(sites))
+        else:
+            masks = list(1 << index for index in range(len(sites))) + [(1 << len(sites)) - 1]
+        for mask_index, mask in enumerate(masks, start=1):
+            changed_parts = list(parts)
+            selected_sites = [site for bit, site in enumerate(sites) if mask & (1 << bit)]
+            for site in selected_sites:
+                changed_parts[site["part_index"]] = changed_parts[site["part_index"]].replace(
+                    site["primary"], site["alternate"], 1
+                )
+            candidate_ipa = "".join(changed_parts)
+            if candidate_ipa in seen_reference_candidates:
+                continue
+            seen_reference_candidates.add(candidate_ipa)
+            base_meta = collect_base_provenance(base_ipa)
+            changed_indices = sorted({site["syllable_index"] for site in selected_sites})
+            conditioning = {
+                "source_nuclei": [
+                    {
+                        "syllable_index": site["syllable_index"],
+                        "hangul_nucleus": site["nucleus"],
+                        "selected_primary": site["primary"],
+                        "reference_alternative": site["alternate"],
+                    }
+                    for site in selected_sites
+                ],
+                "reference_corpora": ["UGTPHON-EMNLP-2026", "SIGMORPHON-2021/WikiPron"],
+                "selection": "unselected-candidate-oracle-only",
+            }
+            alt_description = "; ".join(
+                f"{site['nucleus']} [{site['alternate']}] alternative to v34 primary [{site['primary']}]"
+                for site in selected_sites
+            )
+            reference_variant = {
+                "id": f"narrow-reference-convention-v34-{base_index}-{mask_index}",
+                "layer": "narrow",
+                "syllable_indices": sorted(set(base_meta["syllable_indices"] + changed_indices)),
+                "ipa": candidate_ipa,
+                "evidence_status": "reference-transcription-convention-candidate-only",
+                "evidence_refs": list(dict.fromkeys(base_meta["refs"] + list(REFERENCE_QUALITY_EVIDENCE_REFS))),
+                "environment": "; ".join(base_meta["environments"] + [
+                    "Source-Hangul-nucleus-conditioned corpus notation alternative: " + alt_description
+                ]),
+                "uncertainty": " ".join(base_meta["uncertainties"] + [
+                    "UGTPHON and SIGMORPHON encode different vowel-quality conventions for these nuclei. This is not speaker-matched acoustic gold and does not override the selected v34 primary."
+                ]),
+                "note": "; ".join(base_meta["notes"] + [
+                    "Unselected v34 reference-convention alternative: " + alt_description
+                ]),
+                "vowels": list(dict.fromkeys(base_meta["vowels"] + [
+                    f"{site['nucleus']} [{site['alternate']}] reference-convention alternative"
+                    for site in selected_sites
+                ])),
+                "source_span": {"start": 0, "end": len(source_text.strip())},
+                "source_conditioning": conditioning,
+                "component_source_conditioning": list({
+                    json.dumps(item, sort_keys=True, ensure_ascii=False): item
+                    for item in base_meta["conditioning"] + [conditioning]
+                }.values()),
+                "component_evidence_statuses": list(dict.fromkeys(
+                    base_meta["statuses"] + ["reference-transcription-convention-candidate-only"]
+                )),
+                "composed_from_variant_ids": base_meta["ids"],
+                "selected": False,
+            }
+            variants.append(reference_variant)
+            reference_variant_count += 1
+            if reference_variant_count >= 64:
+                break
+        if reference_variant_count >= 64:
+            break
     ipa_result["variants"] = variants
     return ipa_result
 
