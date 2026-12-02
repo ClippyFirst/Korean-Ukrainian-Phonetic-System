@@ -1,3 +1,51 @@
+# v34 continuation — primary nucleus-conditioned vowel-quality rules (2026-12-02)
+
+**Branch:** `feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02`  
+**Parent:** PR #526 head `733f486984916baea6f9987036f4cb409d865746` (itself stacked on PR #525). This is a follow-up stack; it does not change `main`, merge PRs, or alter the release state.  
+**Implementation commits:** `c8e9519e` (Python primary), `5ed024b9` (Browser primary), `72dac425` (profile registry), `cb652f66` (Python tests), `f7f9aa40` (Browser tests), `31ee4eb5` (benchmark contract).
+
+### Owner decision and implementation
+
+The owner explicitly selected the reference-profile convention as the Narrow primary for the two unresolved nucleus classes:
+
+- `ㅐ/ㅒ/ㅙ → [ɛ̝]` (replacing the former primary [ɛ]); source-nucleus-scoped, not a global IPA character replacement.
+- `ㅚ → [ø̞]` (replacing the former primary [ø]); source-nucleus-scoped, not a global IPA character replacement.
+
+Python `nucleus_ipa()` and Browser `narrowSyllable()` now apply these targets at the nucleus boundary. Narrow profile version is v34. Broad and Phonemic layers remain unchanged; the IPA output remains research-only and is not promoted as Ukrainian target input.
+
+### Benchmark treatment
+
+Strict primary Exact/CER remains unchanged in meaning: it scores exactly one selected primary string and does not accept variants. The incomplete cross-corpus reference annotations are handled in the separate set-valued candidate-oracle diagnostic:
+
+- [ɛ] remains an unselected, nucleus-scoped reference-convention alternative for ㅐ/ㅒ/ㅙ.
+- [e̞] remains an unselected, nucleus-scoped reference-convention alternative for ㅚ.
+- A gold match to either alternative is counted under `reference_convention_only_matches`, not under primary Exact and not as a source-backed phonetic variant.
+- The benchmark report records the selected primary and accepted diagnostic alternative explicitly. Candidate-oracle recall/minimum CER remains diagnostic-only and must not be reported as strict accuracy.
+
+This preserves the distinction between the engine's deterministic profile decision and a reference corpus that does not encode the same level or convention. It does not rewrite gold labels or infer acoustic truth from spelling.
+
+### Evidence and limits
+
+The paired reference audit found UGTPHON [ɛ̝] for 466/467 observed ㅐ-series nuclei and [ø̞] for 53/53 ㅚ nuclei; SIGMORPHON instead records [ɛ] for 22/22 ㅐ-series nuclei and [e̞] for 23/23 ㅚ nuclei. These are corpus annotation distributions, not independent matched-acoustic measurements. The selected v34 primary is an explicit project profile decision, not a claim of universal Seoul phonetics.
+
+### Task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Python nucleus-conditioned primary rules | PARTIAL pending CI | Code updated; exact-head Python regression and data-integrity workflow must pass |
+| Browser nucleus-conditioned primary rules | PARTIAL pending CI | Code updated; Browser parity/profile tests and production build must pass |
+| Reference-convention alternatives | PARTIAL pending CI | Explicit [ɛ]/[e̞] alternatives emitted with candidate-only provenance; benchmark oracle test added |
+| Strict primary scoring contract | DONE_VERIFIED by design preservation; exact-head run pending | Strict scorer untouched; only candidate diagnostic contract metadata and variants changed |
+| Python/Browser parity | TODO pending CI | Same expected outputs for 대/얘/왜/외 and trace rule IDs required |
+| Narrow paired benchmark | TODO pending CI | Must rerun on v34; strict Exact/CER and candidate-oracle reference-only counts both required |
+| Updated generated report/artifact | TODO pending CI | Exact-head workflow must generate and validate artifacts |
+| Acoustic universality claim | DEFERRED | No speaker-/dialect-/style-matched acoustic gold; profile choice is not a universal phonetic claim |
+
+### Verification boundary
+
+No local clone or local tests are claimed. GitHub Actions acceptance has not yet run on the final v34 branch head. Until exact-head CI passes, the implementation remains PARTIAL and the benchmark results remain unmeasured. Do not reuse v33 benchmark scores as v34 results.
+
+
 ## Current continuation — v33 token-level Narrow error audit (2026-12-01)
 
 **Branch:** research/narrow-v33-token-error-audit-2026-12-01  
