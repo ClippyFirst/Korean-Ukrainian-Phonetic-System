@@ -346,7 +346,7 @@ SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
 
 def _apply_narrow_reference_quality_to_sequence(items, ipa):
     """Apply the v34 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
-    parts = re.split(r"([.\\s])", str(ipa))
+    parts = re.split(r"([.\s])", str(ipa))
     syllable_index = 0
     for index, part in enumerate(parts):
         if not part or part in {".", " "}:
@@ -977,7 +977,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
     for base_index, base_ipa in enumerate(dict.fromkeys(value for value in candidate_bases if value), start=1):
         if base_index > REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT or reference_variant_count >= 64:
             break
-        parts = re.split(r"([.\\s])", base_ipa)
+        parts = re.split(r"([.\s])", base_ipa)
         sites = []
         syllable_index = 0
         for part_index, part in enumerate(parts):
