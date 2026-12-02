@@ -41,7 +41,7 @@ The existing Narrow v35 report also evaluates the declared eojeol-local output s
 
 Output-set cardinality (including the primary): Seoul mean 2.784 / median 2 / p95 8 / max 50; K-SPAN Modern mean 5.724 / median 4 / p95 18 / max 108; K-SPAN Conservative mean 5.800 / median 4 / p95 19 / max 160.
 
-The oracle CER is the minimum Unicode-codepoint edit distance over the declared output set for each scored occurrence, divided by the same reference-character denominator. It is not the sum of errors across candidate forms. Candidate-form precision is exact matching forms divided by all distinct normalized forms in the output sets; it exposes the cost of a large candidate set.
+The oracle CER is the minimum Unicode-codepoint edit distance over the declared output set for each scored occurrence, divided by the same reference-character denominator. It is not the sum of errors across candidate forms. Candidate-form precision is exact matching forms divided by the per-occurrence de-duplicated normalized forms accumulated across the scored corpus; it exposes the cost of a large candidate set.
 
 **Provenance matters:** Seoul's 12 variant-only exact rescues consist of 2 source-backed phonetic candidates and 10 research-hypothesis candidates. K-SPAN Modern has no exact match in its declared output sets. K-SPAN Conservative has 3 source-backed phonetic matches and 1 explicit reference-convention match. These categories must not be collapsed into one claim of verified acoustic accuracy.
 
