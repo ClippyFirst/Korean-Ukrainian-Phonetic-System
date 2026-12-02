@@ -559,6 +559,37 @@ export function summarizeNarrowDotNormalized(records) {
   };
 }
 
+export function summarizeNarrowSharedNormalized(records) {
+  let scoredTokens = 0;
+  let exactMatches = 0;
+  let totalEditDistance = 0;
+  let referenceCharacters = 0;
+  for (const record of records ?? []) {
+    if (typeof record.predicted !== 'string' || typeof record.gold !== 'string') continue;
+    // Apply the exact legacy broad IPA normalizer used by the multi-engine
+    // benchmark. This is a cross-profile comparison diagnostic, not a
+    // replacement for strict Narrow or the dot-only diagnostic.
+    const predicted = normalizeIpa(record.predicted);
+    const reference = normalizeIpa(record.gold);
+    if (!predicted || !reference) continue;
+    scoredTokens += 1;
+    if (predicted === reference) exactMatches += 1;
+    totalEditDistance += editDistance(predicted, reference);
+    referenceCharacters += [...reference].length;
+  }
+  return {
+    scoring_contract: 'single-primary-output-shared-normalization-diagnostic-v1',
+    normalization_contract: 'multi-engine-legacy-ipa-normalization-v1',
+    scored_tokens: scoredTokens,
+    exact_matches: exactMatches,
+    exact_match_rate: scoredTokens ? exactMatches / scoredTokens : 0,
+    total_edit_distance: totalEditDistance,
+    reference_characters: referenceCharacters,
+    character_error_rate: referenceCharacters ? totalEditDistance / referenceCharacters : 0,
+    interpretation: 'Primary-only Narrow diagnostic using the same IPA normalizer as Native and external engines in the multi-engine benchmark. The Narrow-specific reference policy and scored cohort remain unchanged; this does not replace strict Narrow Exact/CER.'
+  };
+}
+
 export function summarizeNarrowSerializationAudit(records) {
   const audit = {
     normalization_contract: 'narrow-strict-nfc-preserving-v1',
@@ -1060,7 +1091,8 @@ function main() {
           broad: { ...summarize(broad), profile_id: broad.ipa_profile, profile_version: broad.ipa_profile_version },
           phonemic: { ...summarize(phonemic), profile_id: phonemic.ipa_profile, profile_version: phonemic.ipa_profile_version },
           narrow: { ...summarize(narrow), profile_id: narrow.ipa_profile, profile_version: narrow.ipa_profile_version },
-          narrow_dot_normalized: narrowDotNormalized
+          narrow_dot_normalized: narrowDotNormalized,
+          narrow_shared_normalized: summarizeNarrowSharedNormalized(narrow.records)
         },
         standard_vs_extended_broad: compareRows(standard, broad),
         narrow_variant_diagnostics: narrowVariantDiagnostics,
@@ -1097,6 +1129,7 @@ function main() {
       },
       narrow_normalization_contract: 'narrow-strict-nfc-preserving-v1',
       narrow_dot_normalized_contract: 'nfc-remove-literal-syllable-dot-only-v1',
+      narrow_shared_normalization_contract: 'multi-engine-legacy-ipa-normalization-v1',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
       code_scope: 'Kozak Kim repository only; no second Korean engine',
