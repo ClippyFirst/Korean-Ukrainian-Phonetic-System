@@ -8,9 +8,17 @@ This section supersedes every older three-mode statement below. Historical three
 | **Soft** | Runs Strict first, preserves all Strict-resolved IPA unchanged, and fills only Strict-unresolved spans with a typed, low-confidence nearest fallback. Target: 100% IPA output coverage. | PARTIAL until exact-head benchmarks prove monotonic Strict coverage and 100% Soft output coverage on pinned compatible splits |
 | **Super-soft** | Retired; not a public mode, not a benchmark configuration, and not an acceptance target. | DEFERRED / retired |
 
-Narrow IPA is a separate transcription-profile dimension. The current Narrow Exact benchmark contract is set-valued: Exact/CER score the primary Narrow form plus every context-licensed Narrow variant emitted by the engine. This is not a single-speaker selection claim; reference labels are never used to choose runtime output. Independent audio-backed, layer-matched Narrow gold remains a separate research requirement.
+Narrow IPA is a separate transcription-profile dimension. **Current v34 strict Exact/CER contract:** score exactly one selected primary Narrow output per token; variants never rescue a strict primary mismatch. A separate candidate-oracle diagnostic reports matches across emitted, provenance-tagged variants. A separately labelled reference-convention-tolerant Exact/CER view may accept only the selected primary plus the explicitly source-nucleus-conditioned [ɛ]/[e̞] reference alternatives. It must not be reported as strict accuracy or as source-backed phonetic-variant accuracy. No gold labels are rewritten and reference annotations never choose runtime output. The set-valued Exact/CER contract documented in the archived v27 section below is historical and does not define v34 strict scoring. Independent audio-backed, layer-matched Narrow gold remains a separate research requirement.
 
 
+
+## Narrow v34 — nucleus-conditioned primary vowel rules (2026-12-02)
+
+- `ㅐ/ㅒ/ㅙ → [ɛ̝]` and `ㅚ → [ø̞]` are selected primary outputs in the research-only Narrow v34 profile, conditioned on source Hangul nuclei in Python and Browser runtimes.
+- `[ɛ]` and `[e̞]` remain unselected, source-nucleus-conditioned reference-convention alternatives. Only the candidate-oracle and separately labelled reference-convention-tolerant views may accept them.
+- Strict primary Exact/CER remains single-output. Candidate-oracle recall/minimum CER and reference-convention-tolerant Exact/CER are separate diagnostics.
+- Exact-head CI is still being repaired and rerun on `51d10d8c4780c94ddae548f322de2a49c0bfd152`. Until the Python, Browser, clean-wheel, and paired Narrow benchmark workflows pass on one identical final SHA, the v34 acceptance state is PARTIAL and no v34 benchmark score is certified.
+- The profile choice follows corpus annotation distributions, not speaker-/dialect-/style-matched acoustic gold. Universal Seoul phonetic claims remain DEFERRED.
 
 ## Narrow v27 Exact/CER benchmark — 2026-11-29
 
