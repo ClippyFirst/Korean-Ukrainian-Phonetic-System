@@ -660,8 +660,7 @@ function buildReferenceQualityVariants(source, candidates) {
         const parsed = decompose(syllable);
         const alternate = parsed?.vowel && ['ㅐ','ㅒ','ㅙ'].includes(parsed.vowel)
           ? ['ɛ̝','ɛ']
-          : parsed?.vowel === 'ㅚ' ? ['ø̞','e̞']
-            : parsed?.vowel && ['ㅔ','ㅖ','ㅞ'].includes(parsed.vowel) ? ['e̞','e'] : null;
+          : parsed?.vowel === 'ㅚ' ? ['ø̞','e̞'] : null;
         if (!alternate || !chunks[syllableIndex].includes(alternate[0])) continue;
         const changed = [...chunks];
         changed[syllableIndex] = changed[syllableIndex].replace(alternate[0], alternate[1]);
