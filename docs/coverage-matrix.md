@@ -37,6 +37,17 @@ Output-set cardinality: UGTPHON median 2, p95 14, max 278 (4 tokens over 100); S
 
 This is ClippyFirst Native Broad profile clippyfirst-korean-broad-v1, not Narrow v34. K-SPAN retains all 63,836 joined rows and zero unmatched WordNums; parallel key/WorldBet discrepancies remain WARN at 22,843 (Modern 13,078; Conservative 9,765). Seoul references are phonemic; K-SPAN references are lexical surface-phonetic; IPA-Dict shares Wiktionary lineage with SIGMORPHON. Do not pool these scores or treat them as acoustic adjudication.
 
+### Mismatch-ledger review — run 46889211871
+
+- Exporter completed: 1,280 annotated mismatch rows; 25 unmapped Broad occurrences / 44 fragments; zero missing context lookups.
+- The 25-row queue matched the tracked 2026-11-05 queue exactly. All rows remain UNADJUDICATED_DIAGNOSTIC / NO_CHANGE_PENDING_SOURCE_AND_IPA_REVIEW; contexts were found, but rule adjudication is still open.
+- Row-level CSVs and reviewer packets are intentionally not uploaded by workflow policy; they remain in CI temporary storage. The aggregate and log summary are available, so the overall export is DONE_VERIFIED but exhaustive row-level review is PARTIAL/evidence-limited.
+- Broad candidate sensitivity is 2,328/2,702 Exact (86.1584%) / 2.1456% CER, versus strict Native Broad 52.6277% / 9.0217%. This profile removes annotated features and is not a primary accuracy score.
+- The Broad sensitivity report removes 167 h-voicing, 89 h-place, 43 h-place/manner, 29 h-place/voicing/manner and 9 h-labialization reference feature events; it also removes 856 fricative-aspiration and 5,206 segmental-quality-diacritic events. These are feature-loss events, not unique tokens.
+- h examples [ɦ]→[h] (위해/시위하는/귀농하셧냐) and [ç]→[h] (휴) are Broad-profile feature collapse. The 8 C02_h_realization occurrences in the unmapped queue remain unadjudicated. Do not promote post-sonorant [ɦ] or coda-sonorant [β] to universal Narrow primary rules.
+- The C04 aspiration/affricate cluster is not evidence for primary kʰ→x/ç. kʰ remains primary; x/ç spellings are candidate-only alternatives.
+- The exporter flags 칡칡이 as an unresolved complex-coda liaison/compound-boundary case; source-backed lexical pronunciation evidence is required before adding an entry.
+
 **Pinned multi-engine core result — UGTPHON (run [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871), job 143488971666):** 2,703 eligible occurrences / 1,907 unique words. ClippyFirst Native: 2,702 scored (one abstention), 1,422 Exact (52.6277%), CER 9.0217%, PER 9.5549%; g2pk 0.9.4: 2,703 scored, 1,435 Exact (53.0892%), CER 9.2285%, PER 9.6472%. Paired 2,702-row delta (g2pk minus Native): Exact +0.4811 pp, CI [-0.0360, +1.2939] pp; CER +0.2077 pp, CI [+0.0629, +0.3417] pp. Exact advantage is not resolved; Native has lower paired CER. Other pinned engines: g2p-ko 52.4602% Exact / 9.3885% CER; KoG2Padvanced 47.3178% / 10.6772%; phonemize 42.5453% / 14.3531%; KoG2P 27.3030% / 19.5122%; kokorog2p 18.3130% / 26.5352%; HAMA 16.9071% / 25.1081%; hangul_to_ipa 16.2412% / 24.8054%; eSpeak NG 8.1391% / 33.6101%. These are cross-reference agreement metrics, not independent acoustic accuracy; model errors were zero for the listed engines. Native's one abstention means its raw Exact denominator is 2,702; coverage-adjusted Exact is 52.6082%.
 
 **v33 two-metric sensitivity from artifact 15527368259 (run [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899)):**

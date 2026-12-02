@@ -2,7 +2,7 @@
 
 ## Current status correction — 2026-12-02
 
-Starting HEAD: e518e52f687ae9bb81dc360b7eca9702bdbb2c01; current HEAD: 39f56bffba128bd68fe279737f408e6dbad368b2 on feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02.
+Starting HEAD: e518e52f687ae9bb81dc360b7eca9702bdbb2c01; current HEAD: d864640fb5a6d81ececbb8d07e2a0e98ab0b98b2 on feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02.
 Default branch: main at 1f5784c5c026df94ebc6e8e116b9aff18b4bf149; PR #527 remains Draft/Open/Unmerged, with no review threads. The branch is 1,906 commits ahead and 2 behind. The two newer main commits add a separate smaller Extended IPA module/UI test; the PR branch already has a richer implementation and its own test. No blind merge/cherry-pick was made.
 Verification: System Verify [46902261075](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261075) PASS (Python regression/data integrity, Browser regression/build including new candidate-only assertions, clean wheel); paired Narrow Exact/CER [46902261065](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261065) PASS. Standard-vs-Extended artifact [15613715074](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) uploaded and inspected; Broad is identical by contract, and Extended Narrow remains a separate research layer.
 Multi-engine matrix: run [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) completed all 25 main-job steps on ancestor d29904c8; aggregate artifact 15611134507 was downloaded and inspected (ZIP SHA-256 21fd6ec45525f0344fce9c4c5dbd510ce27b296f99ee28c66b8db22d834ca973). Comparison d29904c8..e518e52f contains only documentation changes, so the measured runtime and benchmark inputs are identical to the current code head. Ancestor rerun [46893746818](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) on e518e52f was in progress at the Seoul/K-SPAN/IPA-Dict matrix step at this audit checkpoint; its A/B artifact is uploaded, but no final rerun aggregate is claimed.
@@ -428,6 +428,10 @@ Soft adds output availability only; its source-resolved Exact/CER are unchanged.
 - No phonological rewrite semantics, rule contents, Ukrainian target correspondences, practical g2pK baseline, vendor files, UI or deployment settings were changed.
 - No PR was merged, no branch deleted, no force-push and no release/deployment were performed.
 - Other previously reviewed PRs #505, #506 and #507 remain untouched because their scopes overlap or are independent of this continuation.
+
+### Mismatch-ledger disposition
+
+Run 46889211871 generated 1,280 annotated mismatch rows. The 25-row unmapped Broad queue (44 fragments) had zero missing context lookups and matched the tracked 2026-11-05 queue exactly. All rows remain unadjudicated; the row-level CSV/reviewer packets are intentionally CI-temp-only, so exhaustive review is PARTIAL/evidence-limited. Broad candidate sensitivity 86.1584% Exact / 2.1456% CER is lossy and not a primary score; h-voicing/place feature losses (167/89 events) show why it cannot validate Narrow h rules. The examples [ɦ]→[h] and [ç]→[h] are Broad-profile collapses. Post-sonorant [ɦ] remains candidate-only; aspirated kʰ remains primary and x/ç candidates remain unselected. The unresolved lexical item 칡칡이 needs source-backed liaison evidence.
 
 **Readiness:** software-verified deterministic rule-execution increment; not release-ready or independently research-certified. The next real blocker is the absence of reviewed teacher-pattern outputs and typed shared IPA analysis—not a need to embed a neural model in the runtime.
 

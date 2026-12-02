@@ -32,6 +32,10 @@ Narrow IPA is a separate transcription-profile dimension. **Current v34 strict E
 - Aspiration ʰ → x/ç remains candidate-only notation: kʰ is primary in 크다, 키, and 큐; kx, cç, kç, cçj, and kçj are emitted only as unselected alternatives. Do not globally replace the aspiration diacritic or promote these candidates to primary.
 - Regression evidence already exists in tests/test_narrow_ipa.py: intervocalic 아하/아히/으흐/오호, word-initial 하/히/후/호/흐, post-nasal-sonorant 신혼/감히/연휴/영화, coda-liquid 말하/말히, and aspirated-velar 크다/키/큐. Candidate assertions require selected=false where applicable.
 
+### Mismatch-ledger acceptance boundary
+
+The mismatch export and tracked-queue comparison are DONE_VERIFIED (1,280 rows; 25 unmapped Broad occurrences / 44 fragments; zero context lookup misses; unchanged 2026-11-05 queue). Exhaustive row-level review is PARTIAL because token-level CSVs and reviewer packets are intentionally CI-temp-only and not uploaded. Broad candidate sensitivity is diagnostic only; its feature losses (including 167 h-voicing and 89 h-place events) must not be treated as accuracy or used to promote Narrow rules. No post-sonorant [ɦ] primary promotion is accepted.
+
 ## Narrow v27 Exact/CER benchmark — 2026-11-29
 
 The Narrow Exact score is set-valued, not a primary-form-only score and not a separate alternative-coverage uplift. Schema 1.3 `layers.narrow.output_set` includes the primary IPA, emitted evidence-tagged Narrow variants and compatible non-overlapping compositions within the same eojeol. Exact matches any member; CER uses the minimum edit distance over the same set. Phonetic diacritics remain significant.

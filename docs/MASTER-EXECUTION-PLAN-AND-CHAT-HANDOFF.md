@@ -3,7 +3,7 @@
 **Branch:** `feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02`  
 **Starting head for this continuation:** `d399e61f2166e29edbe9b295792782d69fc3e0fd`  
 **Latest exact-head verified code/test SHA:** `39f56bffba128bd68fe279737f408e6dbad368b2`  
-**PR:** #527, Draft/Open/Unmerged, based on PR #526 head `733f486984916baea6f9987036f4cb409d865746`; #526 is stacked on #525. Current main is `1f5784c5`; this branch is 1,907 commits ahead and 2 behind. The two newer main commits add a separate 1,004-line `src/app/extended_ipa.js` and UI test; this branch already has a richer 2,182-line implementation and its own corresponding UI test. They were not blindly cherry-picked or merged because they touch the same feature path and require deliberate reconciliation. PR #527 has no review threads. #525/#526 remain untouched. No merge, rebase, force-push/deletion, release or deployment was performed.
+**PR:** #527, Draft/Open/Unmerged, based on PR #526 head `733f486984916baea6f9987036f4cb409d865746`; #526 is stacked on #525. Current main is `1f5784c5`; this branch was 1,908 commits ahead and 2 behind at the latest comparison. The two newer main commits add a separate 1,004-line `src/app/extended_ipa.js` and UI test; this branch already has a richer 2,182-line implementation and its own corresponding UI test. They were not blindly cherry-picked or merged because they touch the same feature path and require deliberate reconciliation. PR #527 has no review threads. #525/#526 remain untouched. No merge, rebase, force-push/deletion, release or deployment was performed.
 
 ### Owner decision and implemented behavior
 
@@ -21,6 +21,14 @@ These are primary outputs in Python and Browser, not audit-only suggestions. The
 - After nasal coda sonorants, [ɦ]/[ʝ] voicing and /h/-deletion remain unselected candidates. Kang & Lee (2019, DOI 10.17290/jlsk.2019..84.175) report dialect-conditioned weakening/deletion; Um (2014, DOI 10.17959/sppm.2014.20.3.357) shows the preceding sonorant can shorten even when /h/ is not acoustically manifested. Coda ㄹ + ㅎ has separate liquid-interaction candidates.
 - Aspirated kʰ remains primary. kx before /ɯ/, cç/kç before /i/, and cçj/kçj before /j/ are candidate-only notations; no global replacement of aspiration ʰ with x or ç is permitted.
 - Regression coverage is already present in tests/test_narrow_ipa.py and tests/extended-ipa-profile.test.mjs for intervocalic, word-initial, post-nasal, coda-liquid and aspirated-velar contexts. Candidate tests assert selected=false where applicable.
+
+### Mismatch ledger interpretation — run 46889211871
+
+The exporter produced 1,280 annotated mismatch rows; its unmapped Broad queue has 25 occurrences / 44 fragments, all with source context FOUND and zero context_lookup_missing. The queue is identical to the tracked 2026-11-05 review queue. All 25 remain UNADJUDICATED_DIAGNOSTIC with NO_CHANGE_PENDING_SOURCE_AND_IPA_REVIEW. Token-level CSVs and reviewer packets are intentionally not uploaded; exhaustive row-level review is therefore PARTIAL/evidence-limited, even though the export and queue comparison passed.
+
+Broad candidate sensitivity (86.1584% Exact / 2.1456% CER) is a lossy feature-collapse diagnostic, not a primary result. It removes 167 h-voicing and 89 h-place reference feature events (plus 43 h-place/manner, 29 h-place/voicing/manner, 9 h-labialization); the main profile remains Native Broad 52.6277% Exact / 9.0217% CER. Examples [ɦ]→[h] (위해, 시위하는, 귀농하셧냐) and [ç]→[h] (휴) are Broad-profile losses. Post-sonorant [ɦ] remains candidate-only; no deterministic rule promotion is supported. C04 aspiration/affricate differences do not justify replacing aspirated velar kʰ with x/ç.
+
+One unresolved lexical example, 칡칡이, involves complex-coda liaison across formal/substantive morpheme boundaries and remains source-evidence-limited.
 
 ### Implementation and integration repairs
 
