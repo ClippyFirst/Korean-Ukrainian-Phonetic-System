@@ -4532,3 +4532,14 @@ New v35 behavior:
 **Acceptance:** exact-head System Verify (Python regression/data integrity, Browser regression/build, clean-wheel install); paired Narrow strict Exact/CER and dot-only diagnostic; candidate-oracle diagnostics; confirm profile metadata v35, denominators and zero engine errors. The six-corpus scorer must report all six tracks if preparation succeeds; no conflation with Broad or previous v34 metrics. Independent audio-backed Narrow adjudication remains a separate research blocker.
 
 See [Narrow v35 rule/evidence note](../research/NARROW-V35-CODA-N-H-REFERENCE-VARIANTS-2026-12-02.md).
+
+
+## Final v35 verification and handoff — 2026-12-02
+
+Implementation head `50970a88e31bf366902e1b98249f123a78077778` is DONE_VERIFIED for the coda-`ㄴ` [n] reference candidate, post-sonorant [ɦ]/[ʝ] candidate extension, profile v35 metadata, Python/Browser parity, and lexical-length preservation. Exact-head System Verify run `46959447761` passed Python regression/data integrity, Browser tests/build, redistribution-rights gate, generated-page verification and clean-wheel installation. Exact-head paired Narrow run `46959447672` passed all dataset preparation, scoring contracts, primary Exact/CER and token-error audit steps. Dot-normalized primary results: UGTPHON 1,849/2,702 (68.43%), CER 3.90%; SIGMORPHON 580/998 (58.12%), CER 6.61%; zero engine errors.
+
+Remaining primary mismatch edit counts (segment occurrences, not unique words): `ɲ→n` UGTPHON 123; `h→ɦ` UGTPHON 96 / SIGMORPHON 33; `ø̞→e̞` SIGMORPHON 17; `ʌ̹→ɘː` 24; `ʌ̹ː→ɘː` 15; `ɛ̝ː→ɛː` 14; `ɛ̝→ɛː` 8. The new [n] and [ɦ]/[ʝ] outputs are intentionally unselected, so strict primary scores continue to count these differences.
+
+**BLOCKED/PENDING:** multi-engine six-corpus v35 workflow run `46959447690` is queued behind earlier long-running v34-checkout run `46957136060` because the workflow deliberately serializes non-cancelling runs. The workflow gate itself has been updated to require profile v35. No v35 scores are claimed for Seoul, K-SPAN Modern, K-SPAN Conservative or IPA-Dict until the queued run uploads the aggregate artifact. Independent audio-backed Narrow adjudication is still required before release claims.
+
+**Next benchmark:** use only explicitly tagged and context-matching variants, not the full output set. The current broad candidate set has low precision (UGTPHON 239/12,677 = 1.89%; SIGMORPHON 0/3,566), so it must not be treated as a general oracle. Keep primary-only Exact/CER and alternative-aware scoring as separate views.

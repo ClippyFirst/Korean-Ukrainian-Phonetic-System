@@ -54,3 +54,47 @@ The changes and regression tests are committed on the v35 branch. No exact-head 
 | v35 benchmark verification | BLOCKED | Run exact-head paired Narrow workflow; inspect strict primary, dot-only, candidate-oracle metrics and all six corpus tracks if the six-track workflow is available. |
 | Independent acoustic adjudication | BLOCKED | Obtain speaker-matched audio and qualified independent Narrow IPA review for each environment. |
 
+
+## Final v35 verification — 2026-12-02
+
+**Implementation head:** `50970a88e31bf366902e1b98249f123a78077778`  
+**Core CI:** DONE_VERIFIED on the exact implementation head.
+
+- System Verify PR run `46959447761`: PASS — Python regression/data integrity, Browser regression tests/build, source redistribution rights gate, generated public pages, and clean-wheel v35 profile check.
+- Paired Narrow PR run `46959447672`: PASS — pinned UGTPHON and SIGMORPHON splits, optional-length audit, scoring contract tests, primary Exact/CER, full token-error audit, and artifact upload.
+- Paired native-vs-g2pk diagnostic run `46959447664`: PASS.
+- Master table/research corpus artifact run `46959431066`: PASS.
+- Exact-head Narrow artifact: `narrow-exact-report.json`; profile version 35; zero engine errors.
+
+### Dot-normalized primary results
+
+| Corpus | Scored | Dot-normalized Exact | Dot-normalized CER |
+|---|---:|---:|---:|
+| UGTPHON | 2,702 | 1,849 / 2,702 (**68.43%**) | **3.90%** |
+| SIGMORPHON | 998 | 580 / 998 (**58.12%**) | **6.61%** |
+
+These are strict single-primary-output scores after NFC and removal of syllable dots. They do not count unselected variants.
+
+### Remaining primary-output segment substitutions
+
+| Pattern | UGTPHON | SIGMORPHON |
+|---|---:|---:|
+| `ɲ → n` | 123 | 0 |
+| `h → ɦ` | 96 | 33 |
+| `ø̞ → e̞` | 0 | 17 |
+| `ʌ̹ → ɘː` | 0 | 24 |
+| `ʌ̹ː → ɘː` | 0 | 15 |
+| `ɛ̝ː → ɛː` | 0 | 14 |
+| `ɛ̝ → ɛː` | 0 | 8 |
+
+Counts are segment-level edit occurrences, not unique words. They remain in strict primary metrics by design because the new [n] and [ɦ]/[ʝ] paths are unselected candidates. The vowel-reference alternatives are also separate from primary scoring.
+
+### Remaining workflow gate
+
+The six-corpus multi-engine workflow was advanced to v35 in the workflow file. The previous long-running run `46957136060` was still executing its multi-engine comparison from an earlier v34 checkout; the v35 run `46959447690` is queued behind it under the workflow's non-cancelling concurrency policy. Therefore the six-corpus summary is **BLOCKED/PENDING**, not failed and not passed. Do not claim Seoul, K-SPAN Modern, K-SPAN Conservative, or IPA-Dict v35 scores until that queued v35 run produces its artifact.
+
+### Alternative-aware benchmark guidance
+
+Do not use the entire candidate output set as an unrestricted oracle: the current candidate set contains 12,677 forms for UGTPHON with 239 exact-form hits (1.89% precision) and 3,566 forms for SIGMORPHON with no whole-form exact hits. The next benchmark should accept only explicitly tagged, context-matching alternatives for the relevant rule family, while keeping strict primary Exact/CER as a separate metric. This is precisely where the new coda-`ㄴ` `[n]`, post-sonorant `[ɦ]/[ʝ]`, vowel convention and lexical-length variants can be credited without rewarding unrelated candidates.
+
+**Final task statuses:** DONE_VERIFIED — v35 engine integration, Python/Browser parity tests, clean wheel, paired Narrow benchmark and dot-normalized report. BLOCKED — six-corpus multi-engine v35 artifact (queued behind prior long run) and independent speaker-matched acoustic adjudication. DEFERRED — alternative-aware scoring contract for the next benchmark; the engine candidates are now ready for that separate scorer.

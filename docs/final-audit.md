@@ -1780,3 +1780,10 @@ The v35 continuation implements two missing, tightly scoped candidate paths iden
 The v34 `[ɛ̝]`/`[ø̞]` primary targets and `[ɛ]`/`[e̞]` reference alternatives are preserved. The two `[ɘː]` patterns remain limited to the exact 39-word optional-length subset or an already dictionary-length-marked lexical candidate. No general short-`[ʌ̹]` lengthening rule was introduced.
 
 **Status:** PARTIAL — Python and Browser implementations, provenance metadata, v35 profile identifiers, and regression tests are committed in PR #528. Exact-head CI is not available yet; local tests could not run because the session has no GitHub DNS/network checkout. Do not report v35 benchmark gains or mark the new rules DONE_VERIFIED until exact-head CI and the paired Narrow artifacts are inspected.
+
+
+## v35 final verification
+
+Exact implementation head `50970a88e31bf366902e1b98249f123a78077778` passed System Verify and paired Narrow workflows. Python and Browser regression suites, clean-wheel profile check, redistribution-rights gate, generated-page verification, pinned corpus preparation, optional-length audit, scoring contract, primary Exact/CER and full token-error audit all passed. Dot-normalized primary results: UGTPHON 68.43% Exact / 3.90% CER; SIGMORPHON 58.12% Exact / 6.61% CER; no engine errors.
+
+The six-corpus multi-engine workflow has been updated from v34 to v35 but is still queued behind an older long-running run. Its six dataset scores remain BLOCKED/PENDING. The repository is therefore research-ready for the next benchmark iteration, not release-ready: independent audio-backed adjudication and Ukrainian target-adaptation validation remain outstanding.

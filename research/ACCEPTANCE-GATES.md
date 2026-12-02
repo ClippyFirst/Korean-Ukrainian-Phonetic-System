@@ -2913,3 +2913,13 @@ Interpretation limits:
 - Independent speaker-matched acoustic adjudication remains a research blocker; benchmark notation alternatives must not be described as verified acoustic allophones.
 
 See [Narrow v35 evidence note](NARROW-V35-CODA-N-H-REFERENCE-VARIANTS-2026-12-02.md).
+
+
+## v35 acceptance result — 2026-12-02
+
+- **DONE_VERIFIED** — v35 profile metadata, Python and Browser implementation parity, regression suites, clean-wheel install, redistribution gate and generated-page verification (System Verify `46959447761`).
+- **DONE_VERIFIED** — pinned UGTPHON/SIGMORPHON Narrow primary Exact/CER and dot-normalized diagnostic; optional-length audit and full token-error audit (run `46959447672`).
+- **DONE_VERIFIED** — dot-normalized primary results: UGTPHON 68.43% Exact / 3.90% CER; SIGMORPHON 58.12% Exact / 6.61% CER; zero engine errors.
+- **BLOCKED/PENDING** — six-corpus multi-engine v35 run `46959447690` is queued behind a prior in-flight v34-checkout run under non-cancelling concurrency. Workflow assertions and artifact names have been advanced to v35.
+- **DEFERRED** — alternative-aware benchmark scoring; implement as a separate context-scoped oracle over tagged variants. Do not use all 12,677/3,566 candidate forms as a generic oracle.
+- **BLOCKED** — independent speaker-matched audio adjudication for post-sonorant voicing, coda nasal realization and vowel-length conventions.
