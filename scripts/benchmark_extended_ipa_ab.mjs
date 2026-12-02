@@ -1019,14 +1019,15 @@ function main() {
       narrow_exact_scoring_contract: 'single-primary-output-v1',
       narrow_cer_scoring_contract: 'single-primary-output-v1',
       narrow_candidate_diagnostic_contract: 'set-valued-oracle-diagnostic-v2-with-nucleus-scoped-reference-conventions',
+      narrow_reference_convention_scoring_contract: 'primary-plus-explicit-nucleus-scoped-reference-conventions-v1',
       narrow_reference_policy: {
         type: 'one-canonical-source-annotation-per-eligible-token',
         UGTPHON: 'single token.phoneme annotation; comma-aligned multi-orthographic entries are outside Hangul-token eligibility',
         SIGMORPHON: 'single IPA sequence emitted by the pinned TSV converter for each unique Hangul word',
         limitation: 'source annotations are not independently adjudicated speaker-matched Narrow gold',
         nucleus_quality_conventions: {
-          'ㅐ/ㅒ/ㅙ': { primary: 'ɛ̝', accepted_reference_alternative: 'ɛ', scope: 'reference-convention-only candidate oracle' },
-          'ㅚ': { primary: 'ø̞', accepted_reference_alternative: 'e̞', scope: 'reference-convention-only candidate oracle' }
+          'ㅐ/ㅒ/ㅙ': { primary: 'ɛ̝', accepted_reference_alternative: 'ɛ', scope: 'reference-convention-tolerant diagnostic; never strict primary' },
+          'ㅚ': { primary: 'ø̞', accepted_reference_alternative: 'e̞', scope: 'reference-convention-tolerant diagnostic; never strict primary' }
         }
       },
       narrow_normalization_contract: 'narrow-strict-nfc-preserving-v1',
