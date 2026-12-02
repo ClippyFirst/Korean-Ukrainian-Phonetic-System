@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   compareRows, scoreLayer, summarize, summarizeNarrowErrorPatterns, prepareSingleReferenceRows,
-  summarizeCandidateSegmentGain, summarizeNarrowSharedNormalized, tokenizeIpaSegments,
+  summarizeCandidateSegmentGain, summarizeNarrowSharedNormalized, summarizeNarrowVariants, tokenizeIpaSegments,
   isSourceBackedPhoneticStatus, classifyNarrowMatchProvenance
 } from '../scripts/benchmark_extended_ipa_ab.mjs';
 import {
@@ -107,6 +107,26 @@ test('candidate segment gain detects partial improvements without claiming exact
   assert.equal(exact.error_reduction, 2);
 });
 
+
+test('set-valued Narrow oracle scores the primary plus context-scoped variants without changing primary Exact/CER', () => {
+  const rows = [{
+    id: 'narrow-set-valued-oracle',
+    lang: 'ko',
+    split: 'test',
+    tokens: [{ canonical: '팔', phoneme: 'pʰaɭ' }]
+  }];
+  const engine = createBrowserKozakKimEngine();
+  const primary = scoreLayer(rows, engine, 'narrow', 'set-valued oracle fixture');
+  const oracle = summarizeNarrowVariants(rows, engine);
+  assert.equal(primary.exact_scoring_contract, 'single-primary-output-v1');
+  assert.equal(primary.exact_matches, 0, 'the primary-only score remains unchanged');
+  assert.equal(oracle.output_set_scope, 'eojeol-local-evidence-group-composition-v2');
+  assert.equal(oracle.narrow_exact_scored_tokens, primary.scored_tokens);
+  assert.equal(oracle.narrow_exact_matches, 1, 'a declared context-scoped variant may rescue the oracle view');
+  assert.equal(oracle.narrow_exact_rate, 1);
+  assert.ok(oracle.candidate_oracle_character_error_rate <= primary.character_error_rate,
+    'best-of-set CER cannot be worse than the primary-only CER because the primary is in output_set');
+});
 
 test('Narrow Exact does not let an emitted variant rescue a mismatching primary output', () => {
   const rows = [{
