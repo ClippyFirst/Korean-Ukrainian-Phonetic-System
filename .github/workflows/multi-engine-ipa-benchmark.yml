@@ -721,6 +721,8 @@ jobs:
           # Token-level labels, predictions, mismatch queues and reviewer packets remain in CI temp storage.
           path: |
             ${{ runner.temp }}/korean-benchmark-aggregate-summary.json
+            ${{ runner.temp }}/narrow-v35-six-corpus-summary.json
+            ${{ runner.temp }}/narrow-v35-six-corpus-status.json
             ${{ runner.temp }}/open-korean-benchmarks-work/prepared/source-sha256.txt
             ${{ runner.temp }}/open-korean-benchmark-status.json
           if-no-files-found: warn

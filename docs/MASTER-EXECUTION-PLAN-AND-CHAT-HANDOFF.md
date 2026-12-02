@@ -4543,3 +4543,50 @@ Remaining primary mismatch edit counts (segment occurrences, not unique words): 
 **BLOCKED/PENDING:** multi-engine six-corpus v35 workflow run `46959447690` is queued behind earlier long-running v34-checkout run `46957136060` because the workflow deliberately serializes non-cancelling runs. The workflow gate itself has been updated to require profile v35. No v35 scores are claimed for Seoul, K-SPAN Modern, K-SPAN Conservative or IPA-Dict until the queued run uploads the aggregate artifact. Independent audio-backed Narrow adjudication is still required before release claims.
 
 **Next benchmark:** use only explicitly tagged and context-matching variants, not the full output set. The current broad candidate set has low precision (UGTPHON 239/12,677 = 1.89%; SIGMORPHON 0/3,566), so it must not be treated as a general oracle. Keep primary-only Exact/CER and alternative-aware scoring as separate views.
+
+
+## 2026-12-02 — six-corpus v35 scoring and ten-engine comparison (verified from CI)
+
+**Benchmark run:** [46966030176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46966030176), exact head `0a7b86956e2b01b87718b2efc670ce1dd06295b3`, conclusion `success`. The main job completed all 26 steps. It ran (a) a ten-engine, six-track common Broad-IPA comparison and (b) Narrow v35 primary Exact/CER plus dot-only diagnostics on all six prepared corpora. The multi-engine aggregate artifact is `15655720661`; the paired Narrow v35 artifact from the earlier dedicated run is `15648258305` (UGTPHON/SIGMORPHON only).
+
+### Narrow v35 — primary-only, dot-only diagnostic
+
+The six-corpus Narrow v35 scoring step in run `46966030176` passed profile/version, primary-only contract, denominator parity and zero-engine-error assertions. The aggregate-only summary was printed in the CI log but was omitted from the uploaded artifact; exact metrics below were extracted from that successful step log. Dot-only normalization is NFC followed by removal of literal syllable `.` only; all other IPA distinctions remain significant.
+
+| Corpus | Scored | Dot-only Exact | Dot-only CER | Character similarity (100−CER) |
+|---|---:|---:|---:|---:|
+| UGTPHON | 2,702 | 68.43% | 3.90% | 96.10% |
+| SIGMORPHON | 998 | 58.12% | 6.61% | 93.39% |
+| Seoul Corpus SLR113 | 966 | 0.62% | 72.96% | 27.04% |
+| K-SPAN Modern | 994 | 0.60% | 61.44% | 38.56% |
+| K-SPAN Conservative | 993 | 0.60% | 58.57% | 41.43% |
+| IPA-Dict Korean | 943 | 58.54% | 4.64% | 95.36% |
+
+Strict Narrow CER remains separately available: UGTPHON 23.65%; SIGMORPHON 22.88%; Seoul 96.17%; K-SPAN Modern 85.44%; K-SPAN Conservative 81.20%; IPA-Dict 23.45%. These strict figures must not be confused with dot-only results. Seoul is phonemic word-level reference, not Narrow phonetic gold; K-SPAN is surface-phonetic but its key/WorldBet cross-check has 22,843 mismatches (WARN); IPA-Dict is Wiktionary-derived and not independent from SIGMORPHON, with orthographic overlap excluded.
+
+### Ten-engine common Broad-IPA comparison — all six tracks
+
+The same successful run evaluated ClippyFirst Native plus `g2pk 0.9.4`, `g2p-ko 1.0.0`, `KoG2P 2019`, HAMA 1.7.0, kokorog2p 0.9.15, KoG2Padvanced 2022, hangul_to_ipa 2026, eSpeak NG Korean and phonemize 2.0.1. Primary cross-engine CER-derived character similarity (100−CER) leaders:
+
+| Track | Best observed engine | Character similarity |
+|---|---|---:|
+| UGTPHON | ClippyFirst Native | 90.98% |
+| SIGMORPHON | ClippyFirst Native | 86.81% |
+| Seoul SLR113 | KoG2P 2019 | 67.98% |
+| K-SPAN Modern | KoG2P 2019 | 84.35% |
+| K-SPAN Conservative | KoG2P 2019 | 83.85% |
+| IPA-Dict Korean | ClippyFirst Native | 90.07% |
+
+On the paired UGTPHON subset, g2pk has slightly higher Exact (53.11% vs 52.63%) while ClippyFirst has lower CER (9.02% vs 9.23%; similarity 90.98% vs 90.77%). The Exact difference is small and its reported bootstrap intervals overlap. On SIGMORPHON, ClippyFirst leads g2pk in both Exact and CER under this Broad-IPA comparison. These are reference-agreement diagnostics, not independently adjudicated acoustic accuracy.
+
+A separate `broad_candidate` sensitivity profile produces higher values but is explicitly research-only and lossy: it collapses selected allophones (including `ɲ→n`, several `h` realizations→`h`, `ɭ/ʎ→l`), removes selected diacritics, stress, tie bars, separators and fricative aspiration. Do not present it as strict IPA accuracy or as a substitute for Narrow scoring.
+
+### Runtime and CI status
+
+- Browser Kozak Kim Strict/Soft reports were generated for five datasets (UGTPHON, SIGMORPHON, K-SPAN Modern, K-SPAN Conservative, IPA-Dict). Soft preserved all Strict-resolved IPA and raised output availability to 100%; it did not change Exact/CER.
+- Optional ByT5 and CharsiuG2P inference jobs were skipped by workflow configuration; no neural comparison is claimed.
+- PR #530 (`benchmark/persist-narrow-v35-six-corpus-summary-2026-12-02`, head `554520f08e2eab22490e406741883fbfe23df4e9`) adds the already validated aggregate-only `narrow-v35-six-corpus-summary.json` to the workflow artifact. This closes an evidence-retention gap without changing scoring or runtime. System Verify run `46978106437` passed; exact-head multi-engine run `46978106413` is in progress at this handoff.
+- PR #530 is Draft/Open and stacked on PR #529; neither is merged. Do not merge the stacked benchmark change independently of its base.
+
+**Task ledger:** DONE_VERIFIED — ten-engine Broad-IPA matrix on six tracks; ClippyFirst Narrow v35 scoring on all six prepared corpora; Browser Strict/Soft reports; exact values and denominators inspected from CI output. PARTIAL — durable Narrow six-corpus summary artifact is being added in PR #530 and awaits exact-head multi-engine CI. BLOCKED — ByT5/Charsiu inference is not enabled by the PR-triggered workflow; independent speaker-/dialect-/style-matched acoustic gold remains unavailable; Seoul/K-SPAN reference-level limitations remain. No claim of universal best engine or release readiness is made.
+
