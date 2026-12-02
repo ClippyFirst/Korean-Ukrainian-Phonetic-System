@@ -79,6 +79,8 @@ PR [#531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/5
 ## Status
 
 - Six-corpus Narrow v35 execution and strict/dot-only score generation: **DONE_VERIFIED**.
-- Shared-normalization comparison view: **PARTIAL / CI pending** in PR #531.
+- Shared-normalization comparison view: **PARTIAL / multi-engine exact-head rerun pending** in PR #531; the code path and regression/build gates pass, but no new shared-normalization scores are claimed until the six-corpus run and artifact are inspected.
+- Set-valued Seoul/K-SPAN oracle calculation: **DONE_VERIFIED** in run [46966030176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46966030176), step 24; aggregate-only retention is **PARTIAL** pending the updated multi-engine artifact.
+- PR #531 exact-head System Verify [46987278424](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278424) and paired Narrow scoring/tests [46987278257](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278257) passed on code/test head `6c32c25b99a0b848d9174dd05e13290252ddbce8`.
 - Independent speaker-/dialect-/style-matched Narrow IPA gold: **BLOCKED** pending qualified acoustic/source adjudication.
 - Ukrainian target quality: **not measured by these benchmarks**.
