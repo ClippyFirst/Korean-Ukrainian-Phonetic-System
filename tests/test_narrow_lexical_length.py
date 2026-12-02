@@ -19,12 +19,14 @@ def test_shared_vowel_quality_rules_are_primary_and_cross_corpus_marks_remain_ca
     for word, mark in [("가능", "a̠"), ("가볍다", "ʌ̹"), ("가오", "o̞"), ("에에", "e̞")]:
         result = phoneticize_korean(word)
         assert mark in result["extended_ipa"]["layers"]["narrow"]["ipa"], word
-    for word, mark in [("대", "ɛ̝"), ("외국", "ø̞")]:
+    for word, primary, alternate in [("대", "tɛ̝", "tɛ"), ("외국", "ø̞.ɡuk̚", "e̞.ɡuk̚")]:
         result = phoneticize_korean(word)
+        narrow = result["extended_ipa"]["layers"]["narrow"]
+        assert narrow["ipa"] == primary
         variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
         assert any(
             v.get("evidence_status") == "reference-transcription-convention-candidate-only"
-            and mark in v["ipa"]
+            and v["ipa"] == alternate
             and not v.get("selected")
             for v in variants
         ), word
