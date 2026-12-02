@@ -23,22 +23,22 @@ The reference-convention-tolerant view yielded 197/2,702 (7.2909%), CER 23.1901%
 | UGTPHON | 183/2,702 (6.7728%) | 1,529/2,702 (56.5877%) | 24.1844% | 5.6562% |
 | SIGMORPHON | 0/998 (0%) | 591/998 (59.2184%) | 22.8199% | 6.7035% |
 
-The v33 dot-only metric above is historical and isolates syllable-boundary serialization. v34 is implemented in draft PR #527, stacked on #526 and #525; exact-head System Verify [46893746378](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746378), paired Narrow Exact/CER [46893746452](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746452), and clean-wheel install all passed on e518e52f. The completed multi-engine matrix [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) is on ancestor d29904c8; only documentation changed between that run and e518e52f, so its runtime results remain applicable. Exact-head rerun 46893746818 is still executing step 23; no rerun aggregate is claimed yet.
+The v33 dot-only metric above is historical and isolates syllable-boundary serialization. v34 is implemented in draft PR #527, stacked on #526 and #525; exact-head System Verify [46902261075](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261075), paired Narrow Exact/CER [46902261065](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261065), and clean-wheel install all passed on 39f56bff. The completed multi-engine matrix [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) is on ancestor d29904c8; only documentation changed between that run and e518e52f, so its runtime results remain applicable. The 46893746818 rerun on ancestor e518e52f was still executing step 23 at this update; its aggregate is not used as acceptance evidence.
 
 ### Completed independent multi-engine matrix — run 46889211871
 
-The 10-engine comparison completed all 25 main-job steps and uploaded aggregate artifact [15611134507](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871). The artifact was downloaded and inspected (ZIP SHA-256 21fd6ec45525f0344fce9c4c5dbd510ce27b296f99ee28c66b8db22d834ca973). Exact-match and CER values below are source-annotation agreement, not independent acoustic accuracy.
+The 10-engine comparison uses ClippyFirst Native Broad profile clippyfirst-korean-broad-v1 (status unadjudicated-cross-runtime), not Narrow v34. It completed all 25 main-job steps and uploaded aggregate artifact [15611134507](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871). The artifact was downloaded and inspected (ZIP SHA-256 21fd6ec45525f0344fce9c4c5dbd510ce27b296f99ee28c66b8db22d834ca973). Exact-match and CER values below are source-annotation agreement, not independent acoustic accuracy.
 
-| Track | Native scored | Native Exact | Native CER | Highest Exact engine |
+| Track | Native Broad scored | Native Broad Exact | Native Broad CER | Highest Broad Exact engine |
 |---|---:|---:|---:|---|
 | UGTPHON | 2,702/2,703 | 52.6277% | 9.0217% | g2pk 0.9.4 — 53.0892% |
-| SIGMORPHON | 998/999 | 39.7796% | 13.1929% | Native — 39.7796% |
+| SIGMORPHON | 998/999 | 39.7796% | 13.1929% | Native Broad — 39.7796% |
 | Seoul phonemic IPA | 966/1,000 | 14.8033% | 39.8430% | KoG2P — 21.2000% |
 | K-SPAN Modern | 994/1,000 | 10.8652% | 27.7790% | KoG2P — 25.0000% |
 | K-SPAN Conservative | 993/1,000 | 7.5529% | 27.4537% | KoG2P — 18.8000% |
-| IPA-Dict Korean | 996/1,000 | 41.2651% | 9.9335% | Native — 41.2651% |
+| IPA-Dict Korean | 996/1,000 | 41.2651% | 9.9335% | Native Broad — 41.2651% |
 
-Native leads the Exact ranking on SIGMORPHON and IPA-Dict. On UGTPHON, g2pk's Exact lead is only +0.4811 percentage points and its 95% paired interval crosses zero; Native has the lower paired CER by 0.2077 points (95% CI +0.0629 to +0.3417 points for g2pk minus Native). The six tracks have different annotation layers and conventions and must not be collapsed into a single leaderboard.
+Native Broad leads the Exact ranking on SIGMORPHON and IPA-Dict. On UGTPHON, g2pk's Exact lead is only +0.4811 percentage points and its 95% paired interval crosses zero; Native Broad has the lower paired CER by 0.2077 points (95% CI +0.0629 to +0.3417 points for g2pk minus Native). The six tracks have different annotation layers and conventions and must not be collapsed into a single leaderboard.
 
 K-SPAN source integrity remains WARN, not PASS: 22,843 differences between parallel key and WorldBet fields (Modern 13,078; Conservative 9,765). Scoring uses the source WorldBet fields and retains all rows; no silent reconciliation is applied. Seoul is phonemic IPA; K-SPAN is lexical surface-phonetic; IPA-Dict shares Wiktionary lineage with SIGMORPHON. Optional CharsiuG2P and ByT5 inference, and metadata-only NIKL inventory, were skipped by policy—not passed.
 

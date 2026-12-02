@@ -2,7 +2,7 @@
 
 **DONE_VERIFIED — v34 exact-head acceptance:** strict Narrow Exact/CER scores one selected primary output per token; emitted variants never rescue a strict mismatch. Strict normalization is NFC only, preserving syllable dots, tie bars, diacritics, length, tone, internal whitespace and `g`/`ɡ`. Candidate-oracle and reference-convention-tolerant metrics are separate, explicitly labelled diagnostics. Comma-separated references fail closed.
 
-Latest exact-head code SHA e518e52f: System Verify [46893746378](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746378) PASS (Browser, Python, clean wheel); paired Narrow primary Exact/CER [46893746452](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746452) PASS. The complete six-track, ten-engine workflow [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) completed all 25 main-job steps and uploaded aggregate artifact 15611134507; comparison d29904c8..e518e52f contains documentation-only changes, so runtime and benchmark inputs are identical. Exact-head rerun [46893746818](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) was on step 23 (Seoul/K-SPAN/IPA-Dict) at this checkpoint; no rerun aggregate is claimed.
+Latest exact-head code/test SHA 39f56bff: System Verify [46902261075](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261075) PASS (Browser, Python, clean wheel); paired Narrow primary Exact/CER [46902261065](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261065) PASS. The complete six-track, ten-engine workflow [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) completed all 25 main-job steps and uploaded aggregate artifact 15611134507; comparison d29904c8..e518e52f contains documentation-only changes, so runtime and benchmark inputs are identical. Exact-head rerun [46893746818](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) was on step 23 (Seoul/K-SPAN/IPA-Dict) at this checkpoint; no rerun aggregate is claimed.
 
 | Dataset | Scored | Strict primary Exact | Strict primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
 |---|---:|---:|---:|---:|---:|---:|
@@ -26,16 +26,16 @@ Output-set cardinality: UGTPHON median 2, p95 14, max 278 (4 tokens over 100); S
 
 ### Full six-track / ten-engine result — run 46889211871
 
-| Track | Native scored / eligible | Native Exact | Native CER | Exact leader |
+| Track | Native Broad scored / eligible | Native Broad Exact | Native Broad CER | Highest Broad Exact |
 |---|---:|---:|---:|---|
 | UGTPHON | 2,702/2,703 | 52.6277% | 9.0217% | g2pk 53.0892% |
-| SIGMORPHON | 998/999 | 39.7796% | 13.1929% | Native 39.7796% |
+| SIGMORPHON | 998/999 | 39.7796% | 13.1929% | Native Broad 39.7796% |
 | Seoul phonemic IPA | 966/1,000 | 14.8033% | 39.8430% | KoG2P 21.2000% |
 | K-SPAN Modern | 994/1,000 | 10.8652% | 27.7790% | KoG2P 25.0000% |
 | K-SPAN Conservative | 993/1,000 | 7.5529% | 27.4537% | KoG2P 18.8000% |
-| IPA-Dict Korean | 996/1,000 | 41.2651% | 9.9335% | Native 41.2651% |
+| IPA-Dict Korean | 996/1,000 | 41.2651% | 9.9335% | Native Broad 41.2651% |
 
-K-SPAN retains all 63,836 joined rows and zero unmatched WordNums; parallel key/WorldBet discrepancies remain WARN at 22,843 (Modern 13,078; Conservative 9,765). Seoul references are phonemic; K-SPAN references are lexical surface-phonetic; IPA-Dict shares Wiktionary lineage with SIGMORPHON. Do not pool these scores or treat them as acoustic adjudication.
+This is ClippyFirst Native Broad profile clippyfirst-korean-broad-v1, not Narrow v34. K-SPAN retains all 63,836 joined rows and zero unmatched WordNums; parallel key/WorldBet discrepancies remain WARN at 22,843 (Modern 13,078; Conservative 9,765). Seoul references are phonemic; K-SPAN references are lexical surface-phonetic; IPA-Dict shares Wiktionary lineage with SIGMORPHON. Do not pool these scores or treat them as acoustic adjudication.
 
 **Pinned multi-engine core result — UGTPHON (run [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871), job 143488971666):** 2,703 eligible occurrences / 1,907 unique words. ClippyFirst Native: 2,702 scored (one abstention), 1,422 Exact (52.6277%), CER 9.0217%, PER 9.5549%; g2pk 0.9.4: 2,703 scored, 1,435 Exact (53.0892%), CER 9.2285%, PER 9.6472%. Paired 2,702-row delta (g2pk minus Native): Exact +0.4811 pp, CI [-0.0360, +1.2939] pp; CER +0.2077 pp, CI [+0.0629, +0.3417] pp. Exact advantage is not resolved; Native has lower paired CER. Other pinned engines: g2p-ko 52.4602% Exact / 9.3885% CER; KoG2Padvanced 47.3178% / 10.6772%; phonemize 42.5453% / 14.3531%; KoG2P 27.3030% / 19.5122%; kokorog2p 18.3130% / 26.5352%; HAMA 16.9071% / 25.1081%; hangul_to_ipa 16.2412% / 24.8054%; eSpeak NG 8.1391% / 33.6101%. These are cross-reference agreement metrics, not independent acoustic accuracy; model errors were zero for the listed engines. Native's one abstention means its raw Exact denominator is 2,702; coverage-adjusted Exact is 52.6082%.
 

@@ -2,21 +2,21 @@
 
 ## Current status correction — 2026-12-02
 
-Starting HEAD: e518e52f687ae9bb81dc360b7eca9702bdbb2c01 on feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02.
+Starting HEAD: e518e52f687ae9bb81dc360b7eca9702bdbb2c01; current HEAD: 39f56bffba128bd68fe279737f408e6dbad368b2 on feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02.
 Default branch: main at 1f5784c5c026df94ebc6e8e116b9aff18b4bf149; PR #527 remains Draft/Open/Unmerged, with no review threads. The branch is 1,906 commits ahead and 2 behind. The two newer main commits add a separate smaller Extended IPA module/UI test; the PR branch already has a richer implementation and its own test. No blind merge/cherry-pick was made.
-Verification: System Verify [46893746378](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746378) PASS (Python regression/data integrity, Browser regression/build, clean wheel); paired Narrow Exact/CER [46893746452](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746452) PASS. Standard-vs-Extended artifact [15613715074](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) uploaded and inspected; Broad is identical by contract, and Extended Narrow remains a separate research layer.
-Multi-engine matrix: run [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) completed all 25 main-job steps on ancestor d29904c8; aggregate artifact 15611134507 was downloaded and inspected (ZIP SHA-256 21fd6ec45525f0344fce9c4c5dbd510ce27b296f99ee28c66b8db22d834ca973). Comparison d29904c8..e518e52f contains only documentation changes, so the measured runtime and benchmark inputs are identical to the current code head. Exact-doc-head rerun [46893746818](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) was in progress at the Seoul/K-SPAN/IPA-Dict matrix step at this audit checkpoint; its A/B artifact is uploaded, but no final rerun aggregate is claimed.
+Verification: System Verify [46902261075](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261075) PASS (Python regression/data integrity, Browser regression/build including new candidate-only assertions, clean wheel); paired Narrow Exact/CER [46902261065](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261065) PASS. Standard-vs-Extended artifact [15613715074](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) uploaded and inspected; Broad is identical by contract, and Extended Narrow remains a separate research layer.
+Multi-engine matrix: run [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) completed all 25 main-job steps on ancestor d29904c8; aggregate artifact 15611134507 was downloaded and inspected (ZIP SHA-256 21fd6ec45525f0344fce9c4c5dbd510ce27b296f99ee28c66b8db22d834ca973). Comparison d29904c8..e518e52f contains only documentation changes, so the measured runtime and benchmark inputs are identical to the current code head. Ancestor rerun [46893746818](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) on e518e52f was in progress at the Seoul/K-SPAN/IPA-Dict matrix step at this audit checkpoint; its A/B artifact is uploaded, but no final rerun aggregate is claimed.
 
-| Track | Native Exact | Native CER | Highest Exact engine |
+| Track | Native Broad Exact | Native Broad CER | Highest Broad Exact engine |
 |---|---:|---:|---|
 | UGTPHON | 52.6277% | 9.0217% | g2pk 53.0892% |
-| SIGMORPHON | 39.7796% | 13.1929% | Native 39.7796% |
+| SIGMORPHON | 39.7796% | 13.1929% | Native Broad 39.7796% |
 | Seoul phonemic IPA | 14.8033% | 39.8430% | KoG2P 21.2000% |
 | K-SPAN Modern | 10.8652% | 27.7790% | KoG2P 25.0000% |
 | K-SPAN Conservative | 7.5529% | 27.4537% | KoG2P 18.8000% |
-| IPA-Dict Korean | 41.2651% | 9.9335% | Native 41.2651% |
+| IPA-Dict Korean | 41.2651% | 9.9335% | Native Broad 41.2651% |
 
-K-SPAN's 22,843 parallel key/WorldBet differences remain WARN (Modern 13,078; Conservative 9,765). Seoul is phonemic; K-SPAN is lexical surface-phonetic; IPA-Dict shares Wiktionary lineage with SIGMORPHON. These scores are corpus-reference agreement, not acoustic accuracy. CharsiuG2P, ByT5 and metadata-only NIKL jobs were skipped by policy, not passed.
+K-SPAN's 22,843 parallel key/WorldBet differences remain WARN (Modern 13,078; Conservative 9,765). Seoul is phonemic; K-SPAN is lexical surface-phonetic; IPA-Dict shares Wiktionary lineage with SIGMORPHON. These are Native Broad profile scores (clippyfirst-korean-broad-v1), not Narrow v34 scores; they measure corpus-reference agreement, not acoustic accuracy. CharsiuG2P, ByT5 and metadata-only NIKL jobs were skipped by policy, not passed.
 
 ### Current task ledger
 
@@ -27,7 +27,7 @@ K-SPAN's 22,843 parallel key/WorldBet differences remain WARN (Modern 13,078; Co
 | h allophone context rules | DONE_VERIFIED | Existing tests cover intervocalic [ɦ]/[ʝ]/[ɣ]/[β], word-initial [ç]/[x]/[ɸʷ]/[h], post-nasal candidates and ㄹ interaction |
 | Aspirated velar x/ç spellings | DONE_VERIFIED as candidate-only | Existing tests keep kʰ primary and kx/cç/kç variants unselected |
 | Six-track, ten-engine comparison | DONE_VERIFIED | Run 46889211871 all 25 steps PASS; aggregate artifact inspected |
-| Exact-doc-head multi-engine rerun | PARTIAL / IN_PROGRESS at checkpoint | Run 46893746818 at Seoul/K-SPAN/IPA-Dict matrix step; wait for final matrix/aggregate if retained |
+| Ancestor multi-engine rerun | PARTIAL / IN_PROGRESS at checkpoint | Run 46893746818 at Seoul/K-SPAN/IPA-Dict matrix step; wait for final matrix/aggregate if retained |
 | Independent speaker-/dialect-/style-matched Narrow gold | BLOCKED / evidence-limited | Requires licensed matched audio or qualified independent IPA adjudication |
 | K-SPAN key/WorldBet reconciliation | BLOCKED / WARN | 22,843 source-field differences; retain source fields and resolve provenance/semantics before any normalization |
 | Ukrainian target adaptation and release promotion | DEFERRED | Requires separate adjudicated target references and target-layer acceptance |
