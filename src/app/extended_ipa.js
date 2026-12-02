@@ -684,7 +684,66 @@ function buildReferenceQualityVariants(source, candidates) {
       composed_from_variant_ids: base.ids
     };
   };
-  const qualityBases = [...bases];
+  const qualityBases = [];
+  const sourceQualitySyllables = /^[가-힣]+$/u.test(String(source)) ? [...String(source)] : [];
+  for (const [candidateIndex, candidate] of bases.entries()) {
+    qualityBases.push(candidate);
+    if (!sourceQualitySyllables.length) continue;
+    const chunks = String(candidate.ipa).split('.');
+    if (chunks.length !== sourceQualitySyllables.length) continue;
+    const changedSites = [];
+    const transformedChunks = chunks.map((chunk, syllableIndex) => {
+      const vowel = decompose(sourceQualitySyllables[syllableIndex])?.vowel;
+      const transformed = applyNarrowReferenceVowelQuality(chunk, vowel);
+      if (transformed !== chunk) changedSites.push({ syllableIndex, vowel });
+      return transformed;
+    });
+    const transformedIpa = transformedChunks.join('.');
+    if (transformedIpa === candidate.ipa) continue;
+    const qualityStatus = 'source-nucleus-conditioned-narrow-profile-variant-only';
+    const conditioning = {
+      rule_id: 'narrow-reference-vowel-quality-by-hangul-nucleus-v34',
+      source_nuclei: changedSites.map(site => ({
+        syllable_index: site.syllableIndex,
+        hangul_nucleus: site.vowel,
+        selected_profile: NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[site.vowel]
+      })),
+      selection: 'unselected-composed-narrow-candidate'
+    };
+    const base = provenanceFor(candidate);
+    const promoted = makeProvenance(
+      candidate,
+      'narrow-source-nucleus-quality-v34-' + (candidateIndex + 1),
+      transformedIpa,
+      'v34 primary vowel quality applied only at the corresponding source Hangul nuclei',
+      'Profile-level reference convention; not a speaker-specific acoustic measurement.'
+    );
+    promoted.evidence_status = qualityStatus;
+    promoted.component_evidence_statuses = mergeUnique(base.statuses, [qualityStatus]);
+    promoted.source_conditioning = conditioning;
+    promoted.component_source_conditioning = mergeUnique(base.conditioning, [conditioning]);
+    promoted.syllable_indices = [...new Set([
+      ...(Array.isArray(candidate.provenance?.syllable_indices) ? candidate.provenance.syllable_indices : []),
+      ...changedSites.map(site => site.syllableIndex)
+    ])].sort((a,b) => a-b);
+    promoted.vowels = [...new Set([
+      ...(Array.isArray(candidate.provenance?.vowels) ? candidate.provenance.vowels : []),
+      ...changedSites.map(site => site.vowel + ' v34 primary quality')
+    ])];
+    promoted.note = [candidate.provenance?.note, 'Source-nucleus-conditioned v34 primary quality applied to a composed candidate.']
+      .filter(Boolean).join('; ');
+    const existing = variants.find(item => item?.ipa === transformedIpa);
+    if (existing) {
+      Object.assign(existing, mergeCandidateProvenance(existing, promoted));
+      qualityBases.push({ ipa: transformedIpa, provenance: existing });
+    } else if (!seenVariants.has(transformedIpa)) {
+      variants.push(promoted);
+      seenVariants.add(transformedIpa);
+      qualityBases.push({ ipa: transformedIpa, provenance: promoted });
+    } else {
+      qualityBases.push({ ipa: transformedIpa, provenance: promoted });
+    }
+  }
   const optionalLengthProfile = SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.get(String(source).trim());
   if (optionalLengthProfile) {
     const vowelBases = new Set([...'aeiouʌɘɛøæɯɨɐɑɒɜɤɞɵʉyɪʊɚɝ']);
