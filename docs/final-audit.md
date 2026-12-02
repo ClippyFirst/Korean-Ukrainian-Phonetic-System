@@ -1752,3 +1752,10 @@ The dot-normalized result is a diagnostic, not a new strict score and not an aco
 
 **Status:** DONE_VERIFIED for the dual-metric implementation on code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13. Narrow benchmark run 46736185951 PASS (schema v6; artifact 15533814636); System Verify run 46736200114 PASS (Python regression/data integrity, Browser 1,689/1,689, clean wheel); exhaustive test-case register extraction run 46736200054 PASS. Multi-engine diagnostic run 46736319338 remains BLOCKED/CANCELLED before any job was allocated. The acoustic-validation gate remains BLOCKED on independent matched audio/expert adjudication.
 
+## 2026-12-02 — Narrow v34 six-corpus scoring gate
+
+The former paired Narrow v34 workflow reported only UGTPHON and SIGMORPHON, while the repository's pinned open-corpus preparation already produced Seoul SLR113, K-SPAN Modern, K-SPAN Conservative, and IPA-Dict Korean. The benchmark CLI now accepts all six tracks, and the existing multi-engine workflow invokes the same Browser Narrow v34 scorer after the four supplemental corpora have been prepared.
+
+The benchmark preserves two distinct metrics: strict NFC primary-only Exact/CER and a diagnostic that removes only literal syllable dots. IPA-Dict multi-pronunciation entries are excluded from primary-only scoring with explicit counts; the code never chooses the first variant as if it were canonical. Seoul's gold is phonemic word-level IPA, not narrow phonetic gold. These are reference-agreement measurements, not independent acoustic accuracy.
+
+**Audit disposition: PARTIAL / verification pending.** The code and test changes are committed on PR #527 at implementation checkpoint `0e8fe9bf4c9bbb973f321a7a1293917cc1977633`. No six-corpus run or scores have yet been verified. The workflow is configured to upload only the six-track aggregate metrics and a machine-readable BLOCKED status if supplemental preparation is unavailable. Release readiness is unchanged: Narrow remains a research profile pending independent acoustic adjudication and other existing release gates.
