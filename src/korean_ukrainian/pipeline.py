@@ -395,6 +395,94 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 break
     seen_variants = set(seen_bases)
     quality_bases = []
+
+    def collect_base_provenance(candidate_ipa):
+        matching = [
+            (index, variant)
+            for index, variant in enumerate(variants, start=1)
+            if isinstance(variant, dict) and variant.get("ipa") == candidate_ipa
+        ]
+        refs, statuses, conditioning, ids = [], [], [], []
+        syllable_indices, vowels, notes, environments, uncertainties = [], [], [], [], []
+        for matching_index, base_variant in matching:
+            refs.extend(
+                ref for ref in base_variant.get("evidence_refs", [])
+                if isinstance(ref, str) and ref
+            )
+            existing_statuses = base_variant.get("component_evidence_statuses", [])
+            if isinstance(existing_statuses, list):
+                statuses.extend(existing_statuses)
+            if base_variant.get("evidence_status"):
+                statuses.extend(
+                    status.strip() for status in str(base_variant["evidence_status"]).split(";")
+                    if status.strip()
+                )
+            existing_conditioning = base_variant.get("component_source_conditioning", [])
+            if isinstance(existing_conditioning, list):
+                conditioning.extend(item for item in existing_conditioning if isinstance(item, dict))
+            direct_conditioning = base_variant.get("source_conditioning")
+            if isinstance(direct_conditioning, dict):
+                conditioning.append(direct_conditioning)
+            for field in ("composed_from_variant_ids", "component_variant_ids"):
+                value = base_variant.get(field, [])
+                if isinstance(value, list):
+                    ids.extend(value)
+            ids.append(base_variant.get("id") or f"narrow-variant-{matching_index}")
+            for field, target in (
+                ("syllable_indices", syllable_indices), ("vowels", vowels),
+                ("note", notes), ("environment", environments), ("uncertainty", uncertainties),
+            ):
+                value = base_variant.get(field)
+                if isinstance(value, list) and field in {"syllable_indices", "vowels"}:
+                    target.extend(value)
+                elif isinstance(value, str) and value:
+                    target.append(value)
+        conditioning = list({
+            json.dumps(item, sort_keys=True, ensure_ascii=False): item for item in conditioning
+        }.values())
+        return {
+            "refs": list(dict.fromkeys(refs)),
+            "statuses": list(dict.fromkeys(statuses)),
+            "conditioning": conditioning,
+            "ids": list(dict.fromkeys(ids)),
+            "syllable_indices": sorted(set(syllable_indices)),
+            "vowels": list(dict.fromkeys(vowels)),
+            "notes": list(dict.fromkeys(notes)),
+            "environments": list(dict.fromkeys(environments)),
+            "uncertainties": list(dict.fromkeys(uncertainties)),
+        }
+
+    def merge_variant_provenance(existing, extra):
+        for field in (
+            "evidence_refs", "component_evidence_statuses", "composed_from_variant_ids",
+            "syllable_indices", "vowels",
+        ):
+            left = existing.get(field, [])
+            right = extra.get(field, [])
+            if isinstance(left, list) and isinstance(right, list):
+                existing[field] = list(dict.fromkeys(left + right))
+        left_conditioning = existing.get("component_source_conditioning", [])
+        right_conditioning = extra.get("component_source_conditioning", [])
+        conditions = (
+            (left_conditioning if isinstance(left_conditioning, list) else [])
+            + ([existing["source_conditioning"]] if isinstance(existing.get("source_conditioning"), dict) else [])
+            + (right_conditioning if isinstance(right_conditioning, list) else [])
+            + ([extra["source_conditioning"]] if isinstance(extra.get("source_conditioning"), dict) else [])
+        )
+        existing["component_source_conditioning"] = list({
+            json.dumps(item, sort_keys=True, ensure_ascii=False): item
+            for item in conditions if isinstance(item, dict)
+        }.values())
+        if isinstance(extra.get("source_conditioning"), dict):
+            existing["source_conditioning"] = extra["source_conditioning"]
+        for field in ("environment", "uncertainty", "note"):
+            values = [existing.get(field), extra.get(field)]
+            existing[field] = "; ".join(dict.fromkeys(
+                value for value in values if isinstance(value, str) and value
+            ))
+        if not existing.get("source_conditioning") and isinstance(extra.get("source_conditioning"), dict):
+            existing["source_conditioning"] = extra["source_conditioning"]
+
     for candidate_index, candidate in enumerate(bases, start=1):
         transformed = _apply_narrow_reference_quality_to_sequence(
             quality_source_items, candidate, source_items=quality_source_items
@@ -640,93 +728,6 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 existing["selected"] = False
             seen_variants.add(ipa)
             quality_bases.append(ipa)
-    def collect_base_provenance(candidate_ipa):
-        matching = [
-            (index, variant)
-            for index, variant in enumerate(variants, start=1)
-            if isinstance(variant, dict) and variant.get("ipa") == candidate_ipa
-        ]
-        refs, statuses, conditioning, ids = [], [], [], []
-        syllable_indices, vowels, notes, environments, uncertainties = [], [], [], [], []
-        for matching_index, base_variant in matching:
-            refs.extend(
-                ref for ref in base_variant.get("evidence_refs", [])
-                if isinstance(ref, str) and ref
-            )
-            existing_statuses = base_variant.get("component_evidence_statuses", [])
-            if isinstance(existing_statuses, list):
-                statuses.extend(existing_statuses)
-            if base_variant.get("evidence_status"):
-                statuses.extend(
-                    status.strip() for status in str(base_variant["evidence_status"]).split(";")
-                    if status.strip()
-                )
-            existing_conditioning = base_variant.get("component_source_conditioning", [])
-            if isinstance(existing_conditioning, list):
-                conditioning.extend(item for item in existing_conditioning if isinstance(item, dict))
-            direct_conditioning = base_variant.get("source_conditioning")
-            if isinstance(direct_conditioning, dict):
-                conditioning.append(direct_conditioning)
-            for field in ("composed_from_variant_ids", "component_variant_ids"):
-                value = base_variant.get(field, [])
-                if isinstance(value, list):
-                    ids.extend(value)
-            ids.append(base_variant.get("id") or f"narrow-variant-{matching_index}")
-            for field, target in (
-                ("syllable_indices", syllable_indices), ("vowels", vowels),
-                ("note", notes), ("environment", environments), ("uncertainty", uncertainties),
-            ):
-                value = base_variant.get(field)
-                if isinstance(value, list) and field in {"syllable_indices", "vowels"}:
-                    target.extend(value)
-                elif isinstance(value, str) and value:
-                    target.append(value)
-        conditioning = list({
-            json.dumps(item, sort_keys=True, ensure_ascii=False): item for item in conditioning
-        }.values())
-        return {
-            "refs": list(dict.fromkeys(refs)),
-            "statuses": list(dict.fromkeys(statuses)),
-            "conditioning": conditioning,
-            "ids": list(dict.fromkeys(ids)),
-            "syllable_indices": sorted(set(syllable_indices)),
-            "vowels": list(dict.fromkeys(vowels)),
-            "notes": list(dict.fromkeys(notes)),
-            "environments": list(dict.fromkeys(environments)),
-            "uncertainties": list(dict.fromkeys(uncertainties)),
-        }
-
-    def merge_variant_provenance(existing, extra):
-        for field in (
-            "evidence_refs", "component_evidence_statuses", "composed_from_variant_ids",
-            "syllable_indices", "vowels",
-        ):
-            left = existing.get(field, [])
-            right = extra.get(field, [])
-            if isinstance(left, list) and isinstance(right, list):
-                existing[field] = list(dict.fromkeys(left + right))
-        left_conditioning = existing.get("component_source_conditioning", [])
-        right_conditioning = extra.get("component_source_conditioning", [])
-        conditions = (
-            (left_conditioning if isinstance(left_conditioning, list) else [])
-            + ([existing["source_conditioning"]] if isinstance(existing.get("source_conditioning"), dict) else [])
-            + (right_conditioning if isinstance(right_conditioning, list) else [])
-            + ([extra["source_conditioning"]] if isinstance(extra.get("source_conditioning"), dict) else [])
-        )
-        existing["component_source_conditioning"] = list({
-            json.dumps(item, sort_keys=True, ensure_ascii=False): item
-            for item in conditions if isinstance(item, dict)
-        }.values())
-        if isinstance(extra.get("source_conditioning"), dict):
-            existing["source_conditioning"] = extra["source_conditioning"]
-        for field in ("environment", "uncertainty", "note"):
-            values = [existing.get(field), extra.get(field)]
-            existing[field] = "; ".join(dict.fromkeys(
-                value for value in values if isinstance(value, str) and value
-            ))
-        if not existing.get("source_conditioning") and isinstance(extra.get("source_conditioning"), dict):
-            existing["source_conditioning"] = extra["source_conditioning"]
-
     quality_bases = list(bases)
     # Preserve the same all-occurrences [ɘː] convention as Browser Narrow,
     # and do so before any source-nucleus reference alternatives so both can compose.
