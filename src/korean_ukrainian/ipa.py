@@ -274,6 +274,12 @@ def _word_form_at(items:list[Syllable],index:int)->str:
         end+=1
     return "".join(item.text for item in items[start:end+1])
 
+def _oe_diphthong_variant(ipa: str) -> str:
+    """Replace the full monophthongal ㅚ target; never leak its [ ̞ ] mark onto [we]."""
+    value = str(ipa)
+    return value.replace("ø̞", "we", 1) if "ø̞" in value else value.replace("ø", "we", 1)
+
+
 def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="broad",source_items:list[Syllable]|None=None)->list[dict]:
     if level=="narrow":
         source_items=source_items if source_items is not None else items
@@ -932,7 +938,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             if source_syllable.nucleus!="ㅚ" or "ø" not in rendered[i]:
                 continue
             alternate=list(rendered)
-            alternate[i]=rendered[i].replace("ø","we",1)
+            alternate[i]=_oe_diphthong_variant(rendered[i])
             variants.append({
                 "layer":"narrow", "syllable_indices":[i],
                 "ipa":render_syllable_sequence(items,alternate),
@@ -950,7 +956,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 initial_h=onset_ipa(source_syllable,i,items,phonemic=False,level="narrow")
                 if initial_h and rendered[i].startswith(initial_h[0]):
                     initial_rounded=list(rendered)
-                    initial_rounded[i]="ɸ"+rendered[i][len(initial_h[0]):].replace("ø","we",1)
+                    initial_rounded[i]="ɸ"+_oe_diphthong_variant(rendered[i][len(initial_h[0]):])
                     variants.append({
                         "layer":"narrow", "syllable_indices":[i],
                         "ipa":render_syllable_sequence(items,initial_rounded),
@@ -968,7 +974,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 h_onset=onset_ipa(source_syllable,i,items,phonemic=False,level="narrow")
                 if h_onset and rendered[i].startswith(h_onset[0]):
                     combined=list(rendered)
-                    combined[i]="β"+rendered[i][len(h_onset[0]):].replace("ø","we",1)
+                    combined[i]="β"+_oe_diphthong_variant(rendered[i][len(h_onset[0]):])
                     variants.append({
                         "layer":"narrow", "syllable_indices":[i],
                         "ipa":render_syllable_sequence(items,combined),
@@ -1140,7 +1146,98 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "base_candidate_index":candidate_index,
                     "quality_mask_index":mask_index,
                 })
-        return variants
+        if level=="narrow":
+        reference_alternates={
+            "ㅐ":("ɛ̝","ɛ"),"ㅒ":("ɛ̝","ɛ"),"ㅙ":("ɛ̝","ɛ"),"ㅚ":("ø̞","e̞")
+        }
+        source_nuclei=source_items if source_items and len(source_items)==len(items) else items
+        candidate_bases=[render_syllable_sequence(items,rendered)]
+        candidate_bases.extend(
+            item.get("ipa") for item in variants
+            if isinstance(item,dict) and item.get("layer")=="narrow" and item.get("ipa")
+        )
+        seen_reference_ipa={item.get("ipa") for item in variants if isinstance(item,dict)}
+        reference_refs=["SRC-IPA-DICT-KO","SRC-SIGMORPHON-2021-KO","SRC-UGTPHON-EMNLP-2026"]
+        reference_count=0
+        for candidate_index,candidate_ipa in enumerate(dict.fromkeys(candidate_bases),start=1):
+            if reference_count>=64:
+                break
+            chunks=candidate_ipa.split(".")
+            if len(chunks)!=len(items):
+                continue
+            sites=[]
+            for syllable_index,source_syllable in enumerate(source_nuclei):
+                pair=reference_alternates.get(source_syllable.nucleus)
+                if not pair:
+                    continue
+                primary,alternate=pair
+                has_primary=primary in chunks[syllable_index]
+                already_alternate=(
+                    not has_primary and alternate in chunks[syllable_index]
+                    and not (source_syllable.nucleus=="ㅚ" and alternate=="e̞" and "we̞" in chunks[syllable_index])
+                )
+                if has_primary or already_alternate:
+                    sites.append({
+                        "syllable_index":syllable_index,"nucleus":source_syllable.nucleus,
+                        "primary":primary,"alternate":alternate,"already_alternate":already_alternate,
+                    })
+            if not sites:
+                continue
+            masks=range(1,1<<len(sites)) if len(sites)<=6 else [*(1<<i for i in range(len(sites))),(1<<len(sites))-1]
+            for mask_index,mask in enumerate(masks,start=1):
+                selected_sites=[site for bit,site in enumerate(sites) if mask&(1<<bit)]
+                changed=list(chunks)
+                for site in selected_sites:
+                    if not site["already_alternate"]:
+                        changed[site["syllable_index"]]=changed[site["syllable_index"]].replace(site["primary"],site["alternate"],1)
+                alternate_ipa=render_syllable_sequence(items,changed)
+                alt_description="; ".join(
+                    f"{site['nucleus']} [{site['alternate']}] alternative to v34 primary [{site['primary']}]"
+                    for site in selected_sites
+                )
+                conditioning={
+                    "rule_id":"narrow-reference-vowel-quality-by-hangul-nucleus-v34",
+                    "source_nuclei":[
+                        {"syllable_index":site["syllable_index"],"hangul_nucleus":site["nucleus"],
+                         "selected_primary":site["primary"],"reference_alternative":site["alternate"]}
+                        for site in selected_sites
+                    ],
+                    "reference_corpora":["UGTPHON-EMNLP-2026","SIGMORPHON-2021/WikiPron"],
+                    "selection":"unselected-candidate-oracle-only",
+                }
+                reference_variant={
+                    "id":f"narrow-reference-convention-v34-{candidate_index}-{mask_index}",
+                    "layer":"narrow",
+                    "syllable_indices":[site["syllable_index"] for site in selected_sites],
+                    "ipa":alternate_ipa,
+                    "evidence_status":"reference-transcription-convention-candidate-only",
+                    "component_evidence_statuses":["reference-transcription-convention-candidate-only"],
+                    "evidence_refs":reference_refs,
+                    "source_conditioning":conditioning,
+                    "component_source_conditioning":[conditioning],
+                    "environment":"Source-Hangul-nucleus-conditioned corpus notation alternative: "+alt_description,
+                    "uncertainty":"UGTPHON and SIGMORPHON differ in reference transcription convention for these nuclei; this is not speaker-matched acoustic gold and does not override the selected v34 primary.",
+                    "note":"Unselected v34 reference-convention alternative: "+alt_description,
+                    "vowels":[f"{site['nucleus']} [{site['alternate']}] reference-convention alternative" for site in selected_sites],
+                    "selected":False,
+                }
+                existing=next((item for item in variants if isinstance(item,dict) and item.get("ipa")==alternate_ipa),None)
+                if existing is not None:
+                    for field in ("evidence_refs","component_evidence_statuses","component_source_conditioning","syllable_indices","vowels"):
+                        values=list(existing.get(field) or [])+list(reference_variant.get(field) or [])
+                        existing[field]=list(dict.fromkeys(values))
+                    if not existing.get("source_conditioning"):
+                        existing["source_conditioning"]=conditioning
+                    for field in ("environment","uncertainty","note"):
+                        values=[value for value in (existing.get(field),reference_variant.get(field)) if isinstance(value,str) and value]
+                        existing[field]="; ".join(dict.fromkeys(values))
+                elif alternate_ipa not in seen_reference_ipa:
+                    variants.append(reference_variant)
+                    seen_reference_ipa.add(alternate_ipa)
+                reference_count+=1
+                if reference_count>=64:
+                    break
+    return variants
     if level!="broad":
         return []
     sites=[]
