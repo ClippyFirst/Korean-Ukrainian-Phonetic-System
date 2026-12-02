@@ -544,7 +544,7 @@ function narrowLexicalVariant(variant){
 }
 
 
-const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24;
+const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 64;
 const SIGMORPHON_OPTIONAL_LENGTH_WORDS = new Set([
   '건물','건축학','검증','경마','경상북도','경찰관','권총','널빤지','면역','명령','명명',
   '벌이다','범어','변화하다','별자리','서사시','서식지','섣달','성감','성자','성체',
