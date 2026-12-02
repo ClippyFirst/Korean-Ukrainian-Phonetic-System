@@ -1071,7 +1071,12 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
             item.get("ipa") for item in variants[:23]
             if isinstance(item,dict) and isinstance(item.get("ipa"),str) and item.get("ipa")
         )
-        quality_bases=list(dict.fromkeys(quality_bases))[:24]
+        quality_bases.extend(
+            item.get("ipa") for item in variants
+            if isinstance(item,dict) and item.get("layer")=="narrow"
+            and isinstance(item.get("ipa"),str) and "ː" in item.get("ipa","")
+        )
+        quality_bases=list(dict.fromkeys(quality_bases))[:64]
         # Build lexically length-licensed [ɘː] candidates before quality marks,
         # so the long-vowel and the other segmental/vowel features can compose.
         long_quality_bases=list(quality_bases)
@@ -1237,6 +1242,48 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 reference_count+=1
                 if reference_count>=64:
                     break
+        # Earlier lexical/segmental candidates can share the same IPA string as
+        # a reference-convention candidate. Preserve nucleus-level provenance
+        # on that existing candidate instead of relying on list position or on
+        # whichever generator happened to create the string first.
+        for item in variants:
+            if not isinstance(item,dict) or item.get("layer")!="narrow":
+                continue
+            chunks=item.get("ipa","").split(".")
+            if len(chunks)!=len(items):
+                continue
+            conditioned_indices=[]
+            for syllable_index,source_syllable in enumerate(source_nuclei):
+                pair=reference_alternates.get(source_syllable.nucleus)
+                if not pair:
+                    continue
+                primary,alternate=pair
+                if alternate in chunks[syllable_index] and primary not in chunks[syllable_index]:
+                    conditioned_indices.append(syllable_index)
+            if conditioned_indices:
+                item["syllable_indices"]=sorted(set(item.get("syllable_indices") or []) | set(conditioned_indices))
+                item["component_evidence_statuses"]=list(dict.fromkeys([
+                    *(item.get("component_evidence_statuses") or []),
+                    "reference-transcription-convention-candidate-only",
+                ]))
+                item["component_source_conditioning"]=list(item.get("component_source_conditioning") or [])
+                conditioning={
+                    "rule_id":"narrow-reference-vowel-quality-by-hangul-nucleus-v34",
+                    "source_nuclei":[
+                        {"syllable_index":index,"hangul_nucleus":source_nuclei[index].nucleus,
+                         "selected_primary":reference_alternates[source_nuclei[index].nucleus][0],
+                         "reference_alternative":reference_alternates[source_nuclei[index].nucleus][1]}
+                        for index in conditioned_indices
+                    ],
+                    "reference_corpora":["UGTPHON-EMNLP-2026","SIGMORPHON-2021/WikiPron"],
+                    "selection":"unselected-candidate-oracle-only",
+                }
+                if conditioning not in item["component_source_conditioning"]:
+                    item["component_source_conditioning"].append(conditioning)
+                if not item.get("source_conditioning"):
+                    item["source_conditioning"]=conditioning
+                if item.get("evidence_status") not in {"reference-transcription-convention-candidate-only"}:
+                    item["evidence_status"]=item.get("evidence_status") or "reference-transcription-convention-candidate-only"
         return variants
     if level!="broad":
         return []
