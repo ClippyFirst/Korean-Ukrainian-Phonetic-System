@@ -1419,7 +1419,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":33 if level=="narrow" else 1,
+        "ipa_profile_version":34 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
