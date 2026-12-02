@@ -29,6 +29,26 @@ The Narrow scorer compares exactly one deterministic primary IPA output against 
 **Strict contract:** NFC only; preserve syllable dots, tie bars, diacritics, length and tone.  
 **Dot-only diagnostic:** NFC, then remove only literal syllable dots. All other symbols remain significant. CER uses reference-character count and Unicode-codepoint Levenshtein distance.
 
+## Set-valued Narrow alternative diagnostic — Seoul and K-SPAN (2026-12-03)
+
+The existing Narrow v35 report also evaluates the declared eojeol-local output set (primary plus context-composed variants) against each occurrence's corpus reference. This is a **best-of-set oracle diagnostic**, not primary-output accuracy: it allows the reference to select the closest emitted candidate. The primary-only strict Exact/CER above remains unchanged.
+
+| Track | Scored | Primary strict Exact / CER | Set-valued oracle Exact / CER | Exact provenance: primary / source-backed / reference-convention / hypothesis | Candidate forms: total / exact (form precision) |
+|---|---:|---:|---:|---:|---:|
+| Seoul | 966 | 0.6211% / 96.1689% | **1.8634% / 85.5541%** | 6 / 2 / 0 / 10 | 2,784 / 18 (0.6466%) |
+| K-SPAN Modern | 994 | 0.0000% / 85.4414% | **0.0000% / 73.8830%** | 0 / 0 / 0 / 0 | 5,724 / 0 (0.0000%) |
+| K-SPAN Conservative | 993 | 0.0000% / 81.1964% | **0.4028% / 70.6407%** | 0 / 3 / 1 / 0 | 5,800 / 4 (0.0690%) |
+
+Output-set cardinality (including the primary): Seoul mean 2.784 / median 2 / p95 8 / max 50; K-SPAN Modern mean 5.724 / median 4 / p95 18 / max 108; K-SPAN Conservative mean 5.800 / median 4 / p95 19 / max 160.
+
+The oracle CER is the minimum Unicode-codepoint edit distance over the declared output set for each scored occurrence, divided by the same reference-character denominator. It is not the sum of errors across candidate forms. Candidate-form precision is exact matching forms divided by all distinct normalized forms in the output sets; it exposes the cost of a large candidate set.
+
+**Provenance matters:** Seoul's 12 variant-only exact rescues consist of 2 source-backed phonetic candidates and 10 research-hypothesis candidates. K-SPAN Modern has no exact match in its declared output sets. K-SPAN Conservative has 3 source-backed phonetic matches and 1 explicit reference-convention match. These categories must not be collapsed into one claim of verified acoustic accuracy.
+
+The prepared Seoul and K-SPAN rows contain one canonical IPA reference per scored occurrence; they do not supply a list of multiple gold pronunciations for each occurrence. Therefore this evaluation is multi-output Narrow versus the corpus's single reference, not invented multi-reference gold. Seoul's reference remains phonemic word-level IPA rather than Narrow phonetic gold; K-SPAN remains surface-phonetic but not independently speaker-matched/adjudicated Narrow gold. The K-SPAN key/WorldBet source discrepancy warning is unchanged.
+
+These values were extracted from the successful v35 six-corpus CI run [46966030176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46966030176), step 24's narrow_variant_diagnostics. PR [#531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531) now adds these three tracks' aggregate-only oracle metrics to the retained summary artifact; exact-head verification of that retention change is pending. No source corpora, gold annotations, primary IPA, or scoring denominators are changed.
+
 ## Context against Native and KoG2P
 
 The following Native and KoG2P scores come from the same multi-engine run and its shared legacy IPA normalization. They are shown beside Narrow's dot-only values to expose the corpus pattern, **not as a final apples-to-apples ranking**: Narrow's dot-only diagnostic uses a stricter, different normalization contract and IPA-Dict uses a smaller single-reference cohort.
