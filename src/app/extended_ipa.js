@@ -1991,10 +1991,11 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
   const lexicalNarrowVariants = [];
   if (/^[가-힣]+$/u.test(source)) {
     for (const [index, variant] of (Array.isArray(engineResult.variants) ? engineResult.variants : []).entries()) {
-      if (!['lexical','lexical-review'].includes(variant?.status) || variant.source !== source || !variant.source_url || !variant.surface) continue;
+      const sourceUrl = variant?.source_url || engineResult.lexical_provenance?.source_url;
+      if (!['lexical','lexical-review'].includes(variant?.status) || variant.source !== source || !sourceUrl || !variant.surface) continue;
       const ipa = narrowLexicalVariant(variant);
       if (!ipa) continue;
-      lexicalNarrowVariants.push({id:'narrow-lexical-variant-'+(index+1),layer:'narrow',ipa,evidence_status:'dictionary-attested-lexical-pronunciation-variant-only',evidence_refs:[variant.source_url],environment:variant.note||'Exact NIKL dictionary-listed alternate Hangul pronunciation; IPA is project-derived.',uncertainty:'NIKL supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.',source_span:{start:0,end:[...source].length},selected:false});
+      lexicalNarrowVariants.push({id:'narrow-lexical-variant-'+(index+1),layer:'narrow',ipa,evidence_status:'dictionary-attested-lexical-pronunciation-variant-only',evidence_refs:[sourceUrl],environment:variant.note||'Exact NIKL dictionary-listed alternate Hangul pronunciation; IPA is project-derived.',uncertainty:'NIKL supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.',source_span:{start:0,end:[...source].length},selected:false});
     }
   }
   const lexicalProvenance = Array.isArray(engineResult.lexical_provenance)
