@@ -743,8 +743,12 @@ function buildReferenceQualityVariants(source, candidates) {
       ])];
       variant.vowels = selectedSites.map(site => site.nucleus + ' [' + site.alternate + '] reference-convention alternative');
       const existing = variants.find(item => item?.ipa === ipa);
-      if (existing) Object.assign(existing, mergeCandidateProvenance(existing, variant));
-      else if (!seenVariants.has(ipa)) { variants.push(variant); seenVariants.add(ipa); }
+      if (existing) {
+        Object.assign(existing, mergeCandidateProvenance(existing, variant));
+        if (baseStatuses.includes('dictionary-attested-lexical-pronunciation-variant-only')) {
+          existing.evidence_status = 'dictionary-attested-lexical-pronunciation-variant-only';
+        }
+      } else if (!seenVariants.has(ipa)) { variants.push(variant); seenVariants.add(ipa); }
       qualityBases.push({ ipa, provenance: variant });
     }
   }
