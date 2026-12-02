@@ -431,6 +431,10 @@ Soft adds output availability only; its source-resolved Exact/CER are unchanged.
 - No PR was merged, no branch deleted, no force-push and no release/deployment were performed.
 - Other previously reviewed PRs #505, #506 and #507 remain untouched because their scopes overlap or are independent of this continuation.
 
+### Narrow v34 h/aspiration error interpretation
+
+Run 46906304431 strict primary error audit reports UGTPHON h→ɦ 96, h→β 16, h→ɸ 11, ʰ→x 24, ʰ→ç 21; SIGMORPHON h→ɦ 33, h→β 10, h→ɸ 12, ʰ→x 11, ʰ→ç 0. These are annotation edit operations, not acoustic error counts. Postsonorant h→ɦ remains unselected; the context-conditioned open-syllable [ɦ] primary is already implemented. Aspirated kʰ remains primary; x/ç are output-set alternatives only and do not rescue strict Exact. The token-error audit now dynamically labels the active profile version; artifact 15617897680 correctly identifies Narrow v34.
+
 ### Mismatch-ledger disposition
 
 Run 46889211871 generated 1,280 annotated mismatch rows. The 25-row unmapped Broad queue (44 fragments) had zero missing context lookups and matched the tracked 2026-11-05 queue exactly. All rows remain unadjudicated; the row-level CSV/reviewer packets are intentionally CI-temp-only, so exhaustive review is PARTIAL/evidence-limited. Broad candidate sensitivity 86.1584% Exact / 2.1456% CER is lossy and not a primary score; h-voicing/place feature losses (167/89 events) show why it cannot validate Narrow h rules. The examples [ɦ]→[h] and [ç]→[h] are Broad-profile collapses. Post-sonorant [ɦ] remains candidate-only; aspirated kʰ remains primary and x/ç candidates remain unselected. The unresolved lexical item 칡칡이 needs source-backed liaison evidence.

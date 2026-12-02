@@ -1,11 +1,11 @@
 # v34 continuation — verified primary nucleus-conditioned vowel-quality rules (2026-12-02)
 
 **Branch:** `feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02`  
-**Starting head:** `d399e61f2166e29edbe9b295792782d69fc3e0fd`; **exact-head verified code/test SHA:** `3dc6fc108b30f46e0c31be4e0ee09b16ea0bbf29`. PR #527 remains Draft/Open/Unmerged, stacked on #526 and #525.
+**Starting head:** `d399e61f2166e29edbe9b295792782d69fc3e0fd`; **latest verified code/test SHA:** `852996301902763721ab55935462bbcdc316337c`. PR #527 remains Draft/Open/Unmerged, stacked on #526 and #525.
 
 The v34 primary is source-Hangul-nucleus-conditioned: `ㅐ/ㅒ/ㅙ → [ɛ̝]`, `ㅚ → [ø̞]`. Unselected `[ɛ]` and `[e̞]` alternatives are emitted only at matching nuclei with explicit reference-convention provenance. Strict primary Exact/CER scores one selected output; candidate-oracle and reference-convention-tolerant metrics are separate diagnostics.
 
-**Exact-head evidence:** System Verify [46887376177](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887376177) PASS (Browser, Python, clean wheel); Narrow primary Exact/CER [46887376191](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887376191), artifact `15607601862`, PASS; master/research artifacts [46887363912](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887363912) PASS. External UGTPHON, native-vs-g2pk, optional g2pK, morphology smoke/consensus, and exhaustive test-case register extraction also PASS. Charsiu and metadata-only NIKL jobs were skipped by policy. Multi-engine run 46887376232 remains BLOCKED/PENDING with zero jobs.
+**Exact-head evidence:** System Verify [46906326573](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46906326573) PASS (Browser, Python, clean wheel); Narrow primary Exact/CER [46906304431](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46906304431), artifact `15617897680`, PASS; the generated Markdown/JSON audit now records Narrow v34 from the active profile. External UGTPHON, paired native-vs-g2pk, optional g2pK, morphology smoke/consensus, and exhaustive test-case register extraction also PASS. Charsiu and metadata-only NIKL jobs were skipped by policy. Multi-engine run 46893746818 completed all 29 Python-job steps with artifact 15617906090; non-runtime metrics match run 46889211871. A duplicate current-head matrix run 46906326374 remained pending with zero jobs at the checkpoint; no result is claimed from it.
 
 | Dataset | Strict primary Exact | Strict CER | Dot-normalized Exact | Dot-normalized CER | Candidate-oracle Exact |
 |---|---:|---:|---:|---:|---:|
@@ -14,7 +14,7 @@ The v34 primary is source-Hangul-nucleus-conditioned: `ㅐ/ㅒ/ㅙ → [ɛ̝]`, 
 
 Reference-convention-tolerant CER is 23.1901% for UGTPHON and 21.3447% for SIGMORPHON; exact counts remain 197 and 0 respectively, with zero reference-convention-only exact matches. Compared with v33, UGTPHON strict Exact rises 183→197 and dot-normalized Exact 1,529→1,849; SIGMORPHON dot-normalized Exact changes 591→580 while CER improves 6.7035%→6.6131%. These are corpus-agreement diagnostics, not independent speaker-matched phonetic accuracy.
 
-**Research boundary:** v34 implementation/CI/benchmark acceptance is DONE_VERIFIED. Independent speaker-/dialect-/style-matched Narrow gold remains BLOCKED/evidence-limited; multi-engine comparison remains BLOCKED; universal Seoul claims and Ukrainian target promotion remain DEFERRED. The repository remains a research-stage partial prototype, not release-ready.
+**Research boundary:** v34 implementation/CI/benchmark acceptance and the independent six-track multi-engine comparison are DONE_VERIFIED. Independent speaker-/dialect-/style-matched Narrow gold remains BLOCKED/evidence-limited; exhaustive row-level mismatch adjudication remains PARTIAL because token-level CSVs are CI-temp-only; universal Seoul claims and Ukrainian target promotion remain DEFERRED. The repository remains a research-stage partial prototype, not release-ready.
 
 ---
 

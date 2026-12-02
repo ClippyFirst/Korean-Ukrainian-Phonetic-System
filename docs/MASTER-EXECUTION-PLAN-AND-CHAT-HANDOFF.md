@@ -22,6 +22,12 @@ These are primary outputs in Python and Browser, not audit-only suggestions. The
 - Aspirated kʰ remains primary. kx before /ɯ/, cç/kç before /i/, and cçj/kçj before /j/ are candidate-only notations; no global replacement of aspiration ʰ with x or ç is permitted.
 - Regression coverage is already present in tests/test_narrow_ipa.py and tests/extended-ipa-profile.test.mjs for intervocalic, word-initial, post-nasal, coda-liquid and aspirated-velar contexts. Candidate tests assert selected=false where applicable.
 
+### Narrow v34 h/aspiration mismatch diagnostics — run 46906304431
+
+Strict primary-vs-reference edit operations: UGTPHON h→ɦ 96, h→β 16, h→ɸ 11, ʰ→x 24, ʰ→ç 21; SIGMORPHON h→ɦ 33, h→β 10, h→ɸ 12, ʰ→x 11, ʰ→ç 0. These are corpus-annotation edit operations, not acoustic error counts. The h→ɦ counts are the post-coda-sonorant disagreements; the deterministic same-word medial [ɦ] rule after a preceding open syllable remains primary only in its licensed context. Postsonorant [ɦ]/[ʝ] remains unselected. Aspirated kʰ remains primary; x/ç spellings stay alternatives and are present in the output set without rescuing strict Exact.
+
+The strict Narrow scores are UGTPHON 197/2,702 (7.2909%; CER 23.6498%) and SIGMORPHON 0/998 (CER 22.8801%). Removing only syllable dots gives diagnostic Exact 1,849/2,702 (68.4308%) and 580/998 (58.1162%); this does not replace strict scoring. The new audit-generator test verifies that the report title follows the active profile version; artifact 15617897680 now labels Narrow v34.
+
 ### Mismatch ledger interpretation — run 46889211871
 
 The exporter produced 1,280 annotated mismatch rows; its unmapped Broad queue has 25 occurrences / 44 fragments, all with source context FOUND and zero context_lookup_missing. The queue is identical to the tracked 2026-11-05 review queue. All 25 remain UNADJUDICATED_DIAGNOSTIC with NO_CHANGE_PENDING_SOURCE_AND_IPA_REVIEW. Token-level CSVs and reviewer packets are intentionally not uploaded; exhaustive row-level review is therefore PARTIAL/evidence-limited, even though the export and queue comparison passed.

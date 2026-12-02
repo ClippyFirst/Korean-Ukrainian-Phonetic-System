@@ -16,6 +16,19 @@ Latest exact-head code/test SHA 39f56bff: System Verify [46902261075](https://gi
 | UGTPHON | 1,849/2,702 (68.4308%) | 3.8957% |
 | SIGMORPHON 2021 | 580/998 (58.1162%) | 6.6131% |
 
+### Narrow v34 primary error families — artifact 15617897680
+
+Counts below are Unicode edit operations in the strict primary-vs-corpus-reference audit, not acoustic error counts or necessarily unique tokens.
+
+| Dataset | h → ɦ | h → β | h → ɸ | ʰ → x | ʰ → ç |
+|---|---:|---:|---:|---:|---:|
+| UGTPHON | 96 | 16 | 11 | 24 | 21 |
+| SIGMORPHON 2021 | 33 | 10 | 12 | 11 | 0 |
+
+The 96/33 h→ɦ disagreements are the post-coda-sonorant cases already held as unselected variants; they do not justify a universal primary [ɦ] rule. The engine already selects the context-conditioned same-word medial [ɦ] after an open syllable, with [ʝ]/[ɣ]/[β] in the licensed following-vowel environments. The ʰ→x/ç edits are strict-primary mismatches because the selected aspirated velar remains kʰ; x/ç and cç/kç spellings remain emitted, unselected alternatives. The output-set variants do not rescue strict Exact.
+
+The audit report title is now derived from `profile_version`; artifact 15617897680 correctly says `Narrow v34`, and its JSON includes `profile_id`, `profile_version` and `profile_label`. The report's strict and dot-normalized scores are identical to the preceding v34 artifact.
+
 The separately labelled reference-convention-tolerant view accepts only the selected primary or explicit nucleus-conditioned [ɛ]/[e̞] alternatives. It produced 197/2,702 (7.2909%) and CER 23.1901% for UGTPHON; 0/998 and CER 21.3447% for SIGMORPHON. There were **zero reference-convention-only exact matches** in this artifact. This is a valid diagnostic result, not a reason to weaken the contract.
 
 Compared with v33 dot-normalized sensitivity (UGTPHON 1,529/2,702; SIGMORPHON 591/998), v34 adds 320 UGTPHON dot-normalized exact matches and has 11 fewer SIGMORPHON dot-normalized exact matches. Strict UGTPHON Exact rises from 183 to 197; strict SIGMORPHON Exact remains zero. Do not describe candidate-oracle Exact as model accuracy or infer speaker-level phonetic truth from either corpus.
