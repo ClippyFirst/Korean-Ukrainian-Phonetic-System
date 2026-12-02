@@ -852,8 +852,8 @@ function buildReferenceQualityVariants(source, candidates) {
       if (vowelIndex < 0) continue;
       let after = vowelIndex + 1;
       while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
-      const observedBase = chars.slice(vowelIndex, after).join('').normalize('NFD').replace(/\\p{M}/gu, '');
-      const expectedBase = String(optionalLengthProfile.vowel).normalize('NFD').replace(/\\p{M}/gu, '');
+      const observedBase = chars.slice(vowelIndex, after).join('').normalize('NFD').replace(/\p{M}/gu, '');
+      const expectedBase = String(optionalLengthProfile.vowel).normalize('NFD').replace(/\p{M}/gu, '');
       if (observedBase !== expectedBase) continue;
       if (chars[after] === 'ː') continue;
       matchingBases.push(candidate);
@@ -867,8 +867,8 @@ function buildReferenceQualityVariants(source, candidates) {
       if (vowelIndex < 0) continue;
       let after = vowelIndex + 1;
       while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
-      const observedBase = chars.slice(vowelIndex, after).join('').normalize('NFD').replace(/\\p{M}/gu, '');
-      const expectedBase = String(optionalLengthProfile.vowel).normalize('NFD').replace(/\\p{M}/gu, '');
+      const observedBase = chars.slice(vowelIndex, after).join('').normalize('NFD').replace(/\p{M}/gu, '');
+      const expectedBase = String(optionalLengthProfile.vowel).normalize('NFD').replace(/\p{M}/gu, '');
       if (observedBase !== expectedBase || chars[after] === 'ː') continue;
       const ipa = [...chars.slice(0, after), 'ː', ...chars.slice(after)].join('');
       const exactConditioning = {
