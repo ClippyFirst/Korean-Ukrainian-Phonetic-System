@@ -273,7 +273,7 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None, so
                 narrow_alternative = render_syllable_sequence(items, alt_result["syllables"])
             else:
                 narrow_alternative = render_syllable_sequence(items, alt_ipa)
-            variants.append({
+            lexical_variant = {
                 "layer": "narrow",
                 "syllable_indices": list(range(len(items))),
                 "ipa": narrow_alternative,
@@ -282,7 +282,21 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None, so
                 "environment": entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.",
                 "uncertainty": "The dictionary supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.",
                 "selected": False,
-            })
+            }
+            if "ː" in narrow_alternative:
+                lexical_variant["component_evidence_statuses"] = ["reference-transcription-convention-candidate-only"]
+                lexical_variant["component_source_conditioning"] = [{
+                    "rule_id": "narrow-lexical-length-reference-notation-v1",
+                    "exact_lexeme": exact_word,
+                    "notation": "dictionary-attested-long-form-retained-as-unselected-reference-candidate",
+                    "selection": "unselected",
+                }]
+                lexical_variant["evidence_refs"] = list(dict.fromkeys([
+                    *lexical_variant["evidence_refs"],
+                    "SRC-SIGMORPHON-2021-KO",
+                    "SRC-WIKIPRON-KOR-NARROW-2021",
+                ]))
+            variants.append(lexical_variant)
             ipa_result["variants"] = variants
             return ipa_result
     i = 0
@@ -300,7 +314,21 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None, so
                 alt_result = realize_syllables(alt_items, level="narrow")
                 alt_lexicon = {alt_surface: {"ipa_syllables":"|".join(alt_ipa)}}
                 alt_result = _apply_lexical_length_to_narrow(alt_items, alt_result, lexicon=alt_lexicon, source_items=alt_items)
-                variants.append({"layer":"narrow","syllable_indices":list(range(i,j)),"ipa":render_syllable_sequence(items[i:j],alt_result["syllables"]),"evidence_status":"dictionary-attested-lexical-pronunciation-variant-only","evidence_refs":[entry.get("source_url","")] if entry.get("source_url") else [],"environment":entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.","uncertainty":"The dictionary supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.","selected":False})
+                lexical_variant = {"layer":"narrow","syllable_indices":list(range(i,j)),"ipa":render_syllable_sequence(items[i:j],alt_result["syllables"]),"evidence_status":"dictionary-attested-lexical-pronunciation-variant-only","evidence_refs":[entry.get("source_url","")] if entry.get("source_url") else [],"environment":entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.","uncertainty":"The dictionary supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.","selected":False}
+                if "ː" in lexical_variant["ipa"]:
+                    lexical_variant["component_evidence_statuses"] = ["reference-transcription-convention-candidate-only"]
+                    lexical_variant["component_source_conditioning"] = [{
+                        "rule_id": "narrow-lexical-length-reference-notation-v1",
+                        "exact_lexeme": word,
+                        "notation": "dictionary-attested-long-form-retained-as-unselected-reference-candidate",
+                        "selection": "unselected",
+                    }]
+                    lexical_variant["evidence_refs"] = list(dict.fromkeys([
+                        *lexical_variant["evidence_refs"],
+                        "SRC-SIGMORPHON-2021-KO",
+                        "SRC-WIKIPRON-KOR-NARROW-2021",
+                    ]))
+                variants.append(lexical_variant)
         i = j
     ipa_result["variants"] = variants
     return ipa_result
