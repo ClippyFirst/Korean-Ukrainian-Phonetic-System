@@ -2901,3 +2901,15 @@ Interpretation limits:
 - The exact-head multi-engine Strict/Soft comparison [46272187601](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46272187601) is queued behind run 46269579361; no new paired Strict/Soft result is accepted until that artifact completes and is inspected.
 
 **Status:** set-valued compositional Narrow Exact implementation and CI = DONE_VERIFIED; independent Narrow accuracy = BLOCKED by gold/audio adjudication; paired multi-engine Strict/Soft = TODO / concurrency wait; release readiness = research prototype, not release-ready.
+
+
+## Narrow v35 — contextual coda-n and post-sonorant h candidates (2026-12-02)
+
+- Preserve v34 selected `[ɛ̝]` and `[ø̞]` nucleus targets and their `[ɛ]`/`[e̞]` unselected reference alternatives.
+- **PARTIAL** — coda `ㄴ` before `ㅈ/ㅉ/ㅊ` preserves selected `[ɲ]` and exposes benchmark-correlated `[n]` as an unselected reference notation alternative; `[nj]` remains separately available.
+- **PARTIAL** — post-sonorant `ㅎ` after same-word coda `ㄹ` now exposes `[ɦ]` (or compositional `[ʝ]` after `[ç]`) without selecting it; primary `[h]/[ç]` remains unchanged.
+- **DONE_VERIFIED (existing exact-lexeme scope)** — `[ɘː]` notation remains limited to the pinned 39-word optional-length subset or dictionary-attested lexical-length candidates. Do not lengthen arbitrary short `[ʌ̹]`.
+- **BLOCKED** — exact-head v35 System Verify, paired Narrow benchmark, and six-corpus rerun have no current artifact. Acceptance requires Python and Browser regression/build, clean wheel, profile metadata v35, primary-only strict metrics, dot-only metrics, candidate-oracle diagnostics, six dataset keys where preparation succeeds, stable denominators, and zero engine errors.
+- Independent speaker-matched acoustic adjudication remains a research blocker; benchmark notation alternatives must not be described as verified acoustic allophones.
+
+See [Narrow v35 evidence note](NARROW-V35-CODA-N-H-REFERENCE-VARIANTS-2026-12-02.md).

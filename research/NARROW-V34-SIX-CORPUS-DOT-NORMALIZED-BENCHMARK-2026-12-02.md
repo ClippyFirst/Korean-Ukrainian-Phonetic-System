@@ -53,3 +53,10 @@ The scorer now checks single-Hangul-token eligibility before treating comma-sepa
 - Corrected-head CI: not yet available at the time of this update; no six-corpus scores are claimed.
 
 **Acceptance remains PARTIAL.** Require paired Narrow and multi-engine workflows on the corrected head, then inspect all six datasets, v34 metadata, primary-only strict metrics, dot-only diagnostics, exclusions, denominators, and engine-error counts.
+
+
+## Profile continuation — v35 supersedes v34 metadata
+
+The six-corpus workflow and scorer remain primary-only. The runtime profile has since advanced to v35 to expose two additional provenance-tagged candidate families: coda `ㄴ` before alveolopalatal affricates has a corpus-correlated `[n]` notation alternative to primary `[ɲ]`; post-sonorant `ㅎ` after coda `ㄹ` has an unselected `[ɦ]/[ʝ]` candidate. Existing `[ɛ̝]`/`[ø̞]` primaries and exact-lexeme `[ɘː]` candidates are preserved.
+
+No v35 six-corpus scores are claimed. The acceptance gate must now check profile v35 metadata and verify that strict primary-only scores are unchanged in definition; the candidate-oracle view may include the newly emitted alternatives but must remain a separate diagnostic. See [Narrow v35 evidence note](NARROW-V35-CODA-N-H-REFERENCE-VARIANTS-2026-12-02.md).

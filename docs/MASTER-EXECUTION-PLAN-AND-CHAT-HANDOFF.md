@@ -4512,3 +4512,23 @@ The scorer now checks single-Hangul-token eligibility before applying the ambigu
 **Verification status:** PARTIAL. On the failed head, the paired Narrow contract tests passed 24/24 and the multi-engine benchmark adapter tests passed 14/14; both scoring steps failed on the filter bug, so no metrics were produced and all downstream multi-engine steps were skipped. System Verify, morphology consensus, UGTPHON diagnostic, register extraction, and several integration jobs passed on that failed head. The corrected head is `22dcd978eca7c97346ac8f91e1218fc5590b9de6`; at handoff time GitHub had not yet exposed any Actions runs for that exact SHA, and the available GitHub connection has no workflow-dispatch action. Do not treat the corrected code or regression fixture as CI-verified until exact-head Actions completes.
 
 **Task ledger:** DONE_VERIFIED — root cause identified from both job logs; eligibility-first correction and exact regression fixture committed. PARTIAL — correction is not yet executed by CI. TODO — rerun paired Narrow and multi-engine workflows on the corrected head, inspect the six-track aggregate artifact, and update metrics only from that artifact. BLOCKED — exact-head workflow dispatch is unavailable through the connected GitHub actions; wait for PR-triggered Actions or use the repository Actions UI. No benchmark score is claimed from the failed run.
+
+
+## 2026-12-02 follow-up — Narrow v35 coda-n and post-sonorant h candidates
+
+**Branch:** `feat/narrow-sonorant-nasal-reference-variants-v35-2026-12-02`  
+**Stacked PR:** #528 → #527 (Draft/Open; not merged).  
+**Implementation head at this update:** `be0bee88e686061950d66792cb6b3c5b7e848939` before this documentation commit.
+
+The six audited edit families were separated into selected nucleus-conditioned profile rules, context-sensitive phonetic candidates, and reference-serialization alternatives. v34's selected `[ɛ̝]` for `ㅐ/ㅒ/ㅙ` and `[ø̞]` for `ㅚ` remain primary; `[ɛ]` and `[e̞]` remain unselected source-nucleus alternatives. The exact 39-word `[ɘː]` optional-length path and already-long lexical conversion are preserved without adding length to unadjudicated short `[ʌ̹]`.
+
+New v35 behavior:
+- Same-word coda `ㄴ` before `ㅈ/ㅉ/ㅊ`: keep primary `[ɲ]`; add `[n]` as a corpus-reference alternative because UGTPHON uses `[n]` in this family while SIGMORPHON aligns with `[ɲ]`. Existing `[nj]` remains.
+- Same-word coda sonorant `ㄴ/ㄹ/ㅁ/ㅇ` + onset `ㅎ`: expose unselected `[ɦ]` (or provisional `[ʝ]` where the base onset is independently palatalized `[ç]`). Keep `[h]/[ç]` primary. The coda-`ㄹ` candidate is separate from joint liquid-tap/retroflex interaction candidates.
+- Strict benchmark scoring remains primary-only; variants do not rescue strict Exact/CER.
+
+**Task ledger:** DONE_VERIFIED — v34 vowel-quality and lexical-length behavior preserved from the earlier exact-head verification. PARTIAL — Python/Browser v35 coda-`ㄴ` `[n]` candidate and coda-`ㄹ` post-sonorant `[ɦ]/[ʝ]` candidate plus regression tests are committed. BLOCKED — no current exact-head CI run/artifact is available; local checkout and test execution are unavailable because GitHub DNS resolution failed in this session. No v35 benchmark scores are claimed.
+
+**Acceptance:** exact-head System Verify (Python regression/data integrity, Browser regression/build, clean-wheel install); paired Narrow strict Exact/CER and dot-only diagnostic; candidate-oracle diagnostics; confirm profile metadata v35, denominators and zero engine errors. The six-corpus scorer must report all six tracks if preparation succeeds; no conflation with Broad or previous v34 metrics. Independent audio-backed Narrow adjudication remains a separate research blocker.
+
+See [Narrow v35 rule/evidence note](../research/NARROW-V35-CODA-N-H-REFERENCE-VARIANTS-2026-12-02.md).
