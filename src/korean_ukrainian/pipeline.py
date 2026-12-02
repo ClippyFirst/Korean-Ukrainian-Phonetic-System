@@ -342,15 +342,16 @@ SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
 }
 
 
-def _apply_narrow_reference_quality_to_sequence(items, ipa):
+def _apply_narrow_reference_quality_to_sequence(items, ipa, *, source_items=None):
     """Apply the v34 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
+    nuclei = source_items if source_items and len(source_items) == len(items) else items
     parts = re.split(r"([.\s])", str(ipa))
     syllable_index = 0
     for index, part in enumerate(parts):
         if not part or part in {".", " "}:
             continue
         if syllable_index < len(items):
-            target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(items[syllable_index].nucleus)
+            target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(nuclei[syllable_index].nucleus)
             if target:
                 base, replacement = target
                 chars = list(unicodedata.normalize("NFD", part))
@@ -364,16 +365,17 @@ def _apply_narrow_reference_quality_to_sequence(items, ipa):
     return "".join(parts)
 
 
-def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_text=""):
+def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_text="", source_items=None):
     """Add source-observed IPA notation candidates to Narrow's own variant set."""
     variants = list(ipa_result.get("variants", []))
+    quality_source_items = source_items if source_items and len(source_items) == len(items) else items
     broad_candidates = generate_vowel_variants(
-        items, ipa_result.get("syllables", []), level="broad", source_items=items
+        items, ipa_result.get("syllables", []), level="broad", source_items=quality_source_items
     )
     promoted_broad_candidates = [
         {
             **candidate,
-            "ipa": _apply_narrow_reference_quality_to_sequence(items, candidate.get("ipa", "")),
+            "ipa": _apply_narrow_reference_quality_to_sequence(quality_source_items, candidate.get("ipa", ""), source_items=quality_source_items),
             "layer": "narrow",
             "selected": False,
         }
@@ -392,9 +394,86 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             if len(bases) >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT:
                 break
     seen_variants = set(seen_bases)
-    quality_bases = list(bases)
+    quality_bases = []
+    for candidate_index, candidate in enumerate(bases, start=1):
+        transformed = _apply_narrow_reference_quality_to_sequence(
+            quality_source_items, candidate, source_items=quality_source_items
+        )
+        for value in (candidate, transformed):
+            if value and value not in quality_bases:
+                quality_bases.append(value)
+        if transformed == candidate:
+            continue
+        parts = re.split(r"([.\\s])", candidate)
+        syllable_index = 0
+        changed_sites = []
+        for part_index, part in enumerate(parts):
+            if not part or part == "." or part.isspace():
+                continue
+            if syllable_index < len(quality_source_items):
+                source_nucleus = quality_source_items[syllable_index].nucleus
+                target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(source_nucleus)
+                if target and target[0] in part:
+                    changed_sites.append({
+                        "syllable_index": syllable_index,
+                        "hangul_nucleus": source_nucleus,
+                        "base": target[0],
+                        "replacement": target[1],
+                    })
+            syllable_index += 1
+        if not changed_sites:
+            continue
+        base_meta = collect_base_provenance(candidate)
+        conditioning = {
+            "rule_id": "narrow-reference-vowel-quality-by-hangul-nucleus-v34",
+            "source_nuclei": changed_sites,
+            "selection": "unselected-composed-narrow-candidate",
+        }
+        quality_status = "source-nucleus-conditioned-narrow-profile-variant-only"
+        quality_variant = {
+            "id": f"narrow-source-nucleus-quality-v34-{candidate_index}",
+            "layer": "narrow",
+            "syllable_indices": sorted(set(base_meta["syllable_indices"] + [
+                site["syllable_index"] for site in changed_sites
+            ])),
+            "ipa": transformed,
+            "evidence_status": quality_status,
+            "component_evidence_statuses": list(dict.fromkeys(base_meta["statuses"] + [quality_status])),
+            "evidence_refs": list(dict.fromkeys(base_meta["refs"] + list(REFERENCE_QUALITY_EVIDENCE_REFS))),
+            "source_conditioning": conditioning,
+            "component_source_conditioning": list({
+                json.dumps(item, sort_keys=True, ensure_ascii=False): item
+                for item in base_meta["conditioning"] + [conditioning]
+            }.values()),
+            "composed_from_variant_ids": base_meta["ids"],
+            "environment": "; ".join(base_meta["environments"] + [
+                "v34 vowel quality is applied only at the corresponding source Hangul nucleus"
+            ]),
+            "uncertainty": " ".join(base_meta["uncertainties"] + [
+                "Profile-level reference convention; not a speaker-specific acoustic measurement."
+            ]),
+            "note": "; ".join(base_meta["notes"] + [
+                "Source-nucleus-conditioned v34 primary quality applied to a composed candidate."
+            ]),
+            "vowels": list(dict.fromkeys(base_meta["vowels"] + [
+                f"{site['hangul_nucleus']} [{site['replacement']}] v34 primary"
+                for site in changed_sites
+            ])),
+            "source_span": {"start": 0, "end": len(source_text.strip())},
+            "selected": False,
+        }
+        existing_quality_variant = next(
+            (variant for variant in variants if isinstance(variant, dict) and variant.get("ipa") == transformed),
+            None,
+        )
+        if existing_quality_variant is not None:
+            merge_variant_provenance(existing_quality_variant, quality_variant)
+        elif transformed not in seen_variants:
+            variants.append(quality_variant)
+            seen_variants.add(transformed)
+    quality_bases = list(dict.fromkeys(quality_bases))
     if source_text.strip() in SIGMORPHON_OPTIONAL_LENGTH_WORDS:
-        for candidate_index, candidate in enumerate(bases, start=1):
+        for candidate_index, candidate in enumerate(quality_bases, start=1):
             chars = list(candidate)
             first_syllable_end = next(
                 (index for index, char in enumerate(chars) if char == "." or char.isspace()),
@@ -867,7 +946,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
     # Keep corpus notation differences as a separate, nucleus-scoped
     # candidate-oracle layer. Generate after lexical length and composed
     # alternatives so each complete candidate receives the same treatment.
-    source_syllables = parse_syllables(source_text) if source_text else items
+    source_syllables = quality_source_items
     reference_alternates = {
         "ㅐ": ("ɛ̝", "ɛ"),
         "ㅒ": ("ɛ̝", "ɛ"),
@@ -1204,7 +1283,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
     narrow_layer = realize_syllables(items, level="narrow", source_items=underlying_items)
     narrow_layer = _apply_lexical_length_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_items=underlying_items)
     narrow_layer = _apply_lexical_alternatives_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_text=text)
-    narrow_layer = _apply_reference_quality_variants_to_narrow(items, narrow_layer, source_text=text)
+    narrow_layer = _apply_reference_quality_variants_to_narrow(items, narrow_layer, source_text=text, source_items=underlying_items)
     layer_payloads = {}
     for level, layer_result in (
         ("phonemic", phonemic_layer), ("broad", broad_layer), ("narrow", narrow_layer)
