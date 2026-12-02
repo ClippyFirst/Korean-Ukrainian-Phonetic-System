@@ -113,7 +113,7 @@ test('set-valued Narrow oracle scores the primary plus context-scoped variants w
     id: 'narrow-set-valued-oracle',
     lang: 'ko',
     split: 'test',
-    tokens: [{ canonical: '팔', phoneme: 'pʰaɭ' }]
+    tokens: [{ canonical: '팔', phoneme: 'pʰa̠ɭ' }]
   }];
   const engine = createBrowserKozakKimEngine();
   const primary = scoreLayer(rows, engine, 'narrow', 'set-valued oracle fixture');
