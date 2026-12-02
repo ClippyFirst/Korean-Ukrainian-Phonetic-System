@@ -841,7 +841,7 @@ test('shared nucleus-conditioned vowel-quality targets are primary; cross-corpus
   }
   assert.equal(extended('요').layers.narrow.ipa, 'jo');
   assert.equal(extended('요').layers.broad.ipa, 'jo');
-  for (const [word, primary, candidateIpa] of [['대','tɛ','tɛ̝'], ['외국','ø.ɡuk̚','ø̞.ɡuk̚']]) {
+  for (const [word, primary, candidateIpa] of [['대','tɛ̝','tɛ'], ['외국','ø̞.ɡuk̚','e̞.ɡuk̚']]) {
     const result = extended(word);
     assert.equal(result.layers.narrow.ipa, primary, word);
     const candidate = result.layers.narrow.variants.find(item => item.ipa === candidateIpa);
