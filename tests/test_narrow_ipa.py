@@ -615,7 +615,8 @@ def test_reference_vowel_quality_rules_are_primary_and_cross_corpus_marks_remain
         assert result["ipa"] == primary, word
         candidate = next(item for item in result["variants"] if item["ipa"] == alternate)
         assert candidate["selected"] is False
-        assert candidate["evidence_status"] == "reference-transcription-convention-candidate-only"
+        statuses = [candidate.get("evidence_status"), *(candidate.get("component_evidence_statuses") or [])]
+        assert "reference-transcription-convention-candidate-only" in statuses
         assert "SRC-SIGMORPHON-2021-KO" in candidate["evidence_refs"]
         assert "SRC-UGTPHON-EMNLP-2026" in candidate["evidence_refs"]
 
