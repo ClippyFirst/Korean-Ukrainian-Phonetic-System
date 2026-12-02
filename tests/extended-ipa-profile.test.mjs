@@ -652,7 +652,7 @@ test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => 
 
 test('browser Narrow exposes source-scoped ㅚ [we] and composed [βwe] candidates', () => {
   const result = extended('교회');
-  assert.equal(result.layers.narrow.ipa, 'kjoː.ɦø');
+  assert.equal(result.layers.narrow.ipa, 'kjoː.ɦø̞');
   assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v34');
   assert.equal(result.layers.narrow.profile_version, 34);
   const oe = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjoː.ɦwe' && item.evidence_status === 'source-scoped-oe-diphthong-variant-only');
@@ -712,7 +712,7 @@ test('word-initial ㅟ exposes [wi] and source-scoped [ɥi] candidates without s
 
 test('word-initial ㅎ+ㅚ exposes composed [ɸwe] candidate without changing primary', () => {
   const result = extended('회견');
-  assert.equal(result.layers.narrow.ipa, 'høː.ɡjʌ̹n');
+  assert.equal(result.layers.narrow.ipa, 'hø̞ː.ɡjʌ̹n');
   const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɸweː.ɡjʌ̹n');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
