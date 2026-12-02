@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Paired standard-IPA vs Extended-IPA layer diagnostic.\n * Run on pinned UGTPHON and SIGMORPHON test splits in CI.
+ * Paired standard-IPA vs Extended-IPA layer diagnostic.\n * Run on the pinned six-track Korean corpus matrix in CI.
  *
  * All modes run on the same ordered corpus occurrences and the same strict
  * browser engine. Extended broad is expected to equal standard broad because
@@ -1077,8 +1077,12 @@ function main() {
       narrow_reference_convention_scoring_contract: 'primary-plus-explicit-nucleus-scoped-reference-conventions-v1',
       narrow_reference_policy: {
         type: 'one-canonical-source-annotation-per-eligible-token',
+        datasets: ['UGTPHON', 'SIGMORPHON', 'Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative', 'IPA-Dict Korean'],
         UGTPHON: 'single token.phoneme annotation; comma-aligned multi-orthographic entries are outside Hangul-token eligibility',
         SIGMORPHON: 'single IPA sequence emitted by the pinned TSV converter for each unique Hangul word',
+        Seoul: 'phonemic word-level IPA reference; not Narrow phonetic gold',
+        K_SPAN: 'Modern and Conservative surface-phonetic tracks are scored separately',
+        IPA_Dict: 'multi-pronunciation tokens are excluded from primary-only scoring and counted; no variant is selected by order',
         limitation: 'source annotations are not independently adjudicated speaker-matched Narrow gold',
         nucleus_quality_conventions: {
           'ㅐ/ㅒ/ㅙ': { primary: 'ɛ̝', accepted_reference_alternative: 'ɛ', scope: 'reference-convention-tolerant diagnostic; never strict primary' },
