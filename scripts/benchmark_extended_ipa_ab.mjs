@@ -51,6 +51,32 @@ export function summarize(report) {
   };
 }
 
+export function prepareSingleReferenceRows(rows, { excludeAmbiguous = false } = {}) {
+  let ambiguousReferenceTokens = 0;
+  const prepared = [];
+  for (const row of rows) {
+    const tokens = [];
+    for (const token of row.tokens ?? []) {
+      const gold = token?.phoneme;
+      if (typeof gold === 'string' && gold.includes(',')) {
+        if (!excludeAmbiguous) {
+          throw new TypeError('Narrow benchmark requires one canonical reference per token; found comma-separated annotations for ' + token.canonical);
+        }
+        ambiguousReferenceTokens += 1;
+        continue;
+      }
+      tokens.push(token);
+    }
+    if (tokens.length) prepared.push({ ...row, tokens });
+  }
+  return {
+    rows: prepared,
+    input_token_occurrences: rows.reduce((sum, row) => sum + (row.tokens?.length ?? 0), 0),
+    ambiguous_reference_tokens_excluded: ambiguousReferenceTokens,
+    retained_token_occurrences: prepared.reduce((sum, row) => sum + row.tokens.length, 0)
+  };
+}
+
 export function scoreLayer(rows, engine, layer, datasetName) {
   const wrapped = {
     convert(source, options) {
@@ -968,14 +994,18 @@ function main() {
   const args = process.argv.slice(2);
   const value = name => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : null; };
   const inputs = [
-    ['UGTPHON', value('--ugtphon')],
-    ['SIGMORPHON', value('--sigmorphon')]
+    ['UGTPHON', value('--ugtphon'), false],
+    ['SIGMORPHON', value('--sigmorphon'), false],
+    ['Seoul Corpus SLR113', value('--seoul'), false],
+    ['K-SPAN Modern', value('--kspan-modern'), false],
+    ['K-SPAN Conservative', value('--kspan-conservative'), false],
+    ['IPA-Dict Korean', value('--ipa-dict'), true]
   ].filter(([, path]) => Boolean(path));
   const output = value('--output');
   const tokenAuditOutput = value('--token-audit-output');
   const tokenAuditMarkdown = value('--token-audit-markdown');
   if (!inputs.length || !output) {
-    process.stderr.write('Usage: node scripts/benchmark_extended_ipa_ab.mjs --ugtphon ko-test.json [--sigmorphon sigmorphon-kor-test.json] --output report.json\n');
+    process.stderr.write('Usage: node scripts/benchmark_extended_ipa_ab.mjs --ugtphon ko-test.json [--sigmorphon sigmorphon-kor-test.json] [--seoul seoul-ipa.json] [--kspan-modern kspan-modern.json] [--kspan-conservative kspan-conservative.json] [--ipa-dict ipa-dict-ko.json] --output report.json\n');
     process.exitCode = 2;
     return;
   }
@@ -1060,7 +1090,7 @@ function main() {
         'Extended narrow is a partial research allophone profile. Headline Narrow Exact/CER compare only its deterministic primary output with one canonical reference; no emitted variant may rescue the primary score.',
         'Narrow candidate-set recall and minimum-over-candidates CER are diagnostic-only oracle measures, reported separately with provenance and cardinality. They are not accuracy scores.',
         'The nucleus-scoped [ɛ̝] and [ø̞] primaries retain [ɛ] and [e̞] as explicit cross-corpus reference-convention alternatives; matches count only in reference_convention_only_matches within the candidate-oracle diagnostic, never in strict primary Exact/CER.',
-        'UGTPHON eligible Hangul tokens have one IPA annotation; multi-orthographic comma-aligned entries are excluded by the Hangul-token eligibility rule. SIGMORPHON conversion supplies one IPA sequence per unique Hangul word. Ambiguous comma-separated references are rejected by the strict Narrow scorer.',
+        'UGTPHON and SIGMORPHON use one canonical annotation per eligible token. IPA-Dict can contain multiple pronunciations; those ambiguous tokens are excluded from primary-only scoring rather than selecting an arbitrary variant, and the excluded count is reported.',
         'The corpora are not independently adjudicated speaker-matched Narrow gold. Strict primary scores therefore measure exact agreement with each corpus annotation, not independent acoustic accuracy.',
         'Strict Narrow Exact/CER preserve every symbol after NFC. A second primary-only diagnostic removes only literal syllable dots; it preserves tie bars, aspiration, diacritics, length and tone and is never substituted for the strict score.',
         'Narrow error patterns are Unicode-codepoint Levenshtein diagnostics; symbol confusions are not phonological-feature judgments and remain cross-layer when no layer-matched gold exists.',
