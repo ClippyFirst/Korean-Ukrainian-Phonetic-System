@@ -39,7 +39,7 @@ test('nucleus-scoped reference alternatives count in the reference-convention or
   assert.equal(report.reference_convention_tolerant.exact_match_rate, 1);
   assert.equal(report.reference_convention_tolerant.character_error_rate, 0);
   assert.equal(report.reference_convention_tolerant.reference_convention_only_matches, 3);
-  assert.match(report.interpretation, /not the headline Exact\/CER/);
+  assert.match(report.interpretation, /Neither replaces strict single-primary Exact\/CER/);
 });
 
 test('candidate diagnostics retain strict-form provenance and cardinality without rescuing primary Exact', () => {
