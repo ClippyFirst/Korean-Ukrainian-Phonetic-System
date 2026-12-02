@@ -20,6 +20,7 @@ Strict primary Exact/CER remains unchanged in meaning: it scores exactly one sel
 - [ɛ] remains an unselected, nucleus-scoped reference-convention alternative for ㅐ/ㅒ/ㅙ.
 - [e̞] remains an unselected, nucleus-scoped reference-convention alternative for ㅚ.
 - A gold match to either alternative is counted under `reference_convention_only_matches`, not under primary Exact and not as a source-backed phonetic variant.
+- A separate `reference_convention_tolerant` Exact/CER view accepts either the selected primary or these explicitly tagged alternatives. It is distinct from strict primary Exact/CER and the broader all-variant candidate oracle; its score must always be labelled reference-convention-tolerant.
 - The benchmark report records the selected primary and accepted diagnostic alternative explicitly. Candidate-oracle recall/minimum CER remains diagnostic-only and must not be reported as strict accuracy.
 
 This preserves the distinction between the engine's deterministic profile decision and a reference corpus that does not encode the same level or convention. It does not rewrite gold labels or infer acoustic truth from spelling.
@@ -35,10 +36,11 @@ The paired reference audit found UGTPHON [ɛ̝] for 466/467 observed ㅐ-series 
 | Python nucleus-conditioned primary rules | PARTIAL pending CI | Code updated; exact-head Python regression and data-integrity workflow must pass |
 | Browser nucleus-conditioned primary rules | PARTIAL pending CI | Code updated; Browser parity/profile tests and production build must pass |
 | Reference-convention alternatives | PARTIAL pending CI | Explicit [ɛ]/[e̞] alternatives emitted with candidate-only provenance; benchmark oracle test added |
-| Strict primary scoring contract | DONE_VERIFIED by design preservation; exact-head run pending | Strict scorer untouched; only candidate diagnostic contract metadata and variants changed |
+| Strict primary scoring contract | PARTIAL pending CI | Strict scorer remains single-primary; tolerant scoring is a separate additional view |
 | Python/Browser parity | TODO pending CI | Same expected outputs for 대/얘/왜/외 and trace rule IDs required |
-| Narrow paired benchmark | TODO pending CI | Must rerun on v34; strict Exact/CER and candidate-oracle reference-only counts both required |
-| Updated generated report/artifact | TODO pending CI | Exact-head workflow must generate and validate artifacts |
+| Narrow paired benchmark | TODO pending CI | Rerun v34 strict primary Exact/CER, reference-convention-tolerant Exact/CER, and general candidate-oracle diagnostics |
+| Updated generated report/artifact | TODO pending CI | Exact-head workflow must generate and validate strict, reference-convention-tolerant, and candidate-oracle metrics |
+| Reference-convention-tolerant Exact/CER | PARTIAL pending CI | Accepts only the selected primary plus explicit nucleus-scoped [ɛ]/[e̞] conventions; separate from strict primary accuracy |
 | Acoustic universality claim | DEFERRED | No speaker-/dialect-/style-matched acoustic gold; profile choice is not a universal phonetic claim |
 
 ### Verification boundary
