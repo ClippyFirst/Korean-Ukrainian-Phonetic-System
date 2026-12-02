@@ -564,7 +564,6 @@ const SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = new Map([
   ['곰쥐', { vowel:'o̞', wiktionaryRevision:'81884582' }],
   ['문의', { vowel:'u', wiktionaryRevision:'66073146' }]
 ]);
-const REFERENCE_QUALITY_MAX_OPTIONAL_SITES = 6;
 const REFERENCE_QUALITY_EVIDENCE_REFS = Object.freeze([
   'SRC-IPA-DICT-KO',
   'SRC-SIGMORPHON-2021-KO',
