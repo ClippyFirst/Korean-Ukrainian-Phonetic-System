@@ -1146,7 +1146,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "base_candidate_index":candidate_index,
                     "quality_mask_index":mask_index,
                 })
-        if level=="narrow":
+    if level=="narrow":
         reference_alternates={
             "ㅐ":("ɛ̝","ɛ"),"ㅒ":("ɛ̝","ɛ"),"ㅙ":("ɛ̝","ɛ"),"ㅚ":("ø̞","e̞")
         }
