@@ -296,5 +296,5 @@ def test_python_reference_vowel_quality_is_nucleus_conditioned_primary_not_globa
     result = phoneticize_korean("가나다")
     narrow = result["extended_ipa"]["layers"]["narrow"]
     assert narrow["ipa"] == "ka̠.na̠.da̠"
-    assert narrow["profile_version"] == 33
+    assert narrow["profile_version"] == 34
     assert result["extended_ipa"]["layers"]["broad"]["ipa"] == result["ipa"]["ipa"]
