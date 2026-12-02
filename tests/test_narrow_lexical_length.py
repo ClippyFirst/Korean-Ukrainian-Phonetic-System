@@ -50,7 +50,12 @@ def test_homonymous_long_vowel_readings_remain_unselected_narrow_alternatives():
         assert "ː" not in narrow["ipa"], word
         variant = next(v for v in result["extended_ipa"]["variants"] if v.get("ipa") == long_form)
         assert variant.get("selected") is False
-        assert variant.get("evidence_status") == "dictionary-attested-lexical-pronunciation-variant-only"
+        statuses = [
+            variant.get("evidence_status"),
+            *(variant.get("component_evidence_statuses") or []),
+        ]
+        assert "dictionary-attested-lexical-pronunciation-variant-only" in statuses
+        assert "reference-transcription-convention-candidate-only" in statuses
 
 
 def test_nikl_multiple_pronunciations_are_kept_inside_narrow_output_set():
