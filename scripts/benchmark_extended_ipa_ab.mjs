@@ -58,7 +58,13 @@ export function prepareSingleReferenceRows(rows, { excludeAmbiguous = false } = 
     const tokens = [];
     for (const token of row.tokens ?? []) {
       const gold = token?.phoneme;
-      if (typeof gold === 'string' && gold.includes(',')) {
+      // UGTPHON can serialize aligned multi-orthographic forms as a comma-
+      // separated canonical string (e.g. "크크,키키,킥킥"). Such rows are not
+      // single Hangul-token occurrences and must be left to the scorer's
+      // existing eligibility filter before applying the IPA ambiguity policy.
+      const isEligibleHangulToken = typeof token?.canonical === 'string'
+        && HANGUL_TOKEN.test(token.canonical);
+      if (isEligibleHangulToken && typeof gold === 'string' && gold.includes(',')) {
         if (!excludeAmbiguous) {
           throw new TypeError('Narrow benchmark requires one canonical reference per token; found comma-separated annotations for ' + token.canonical);
         }
