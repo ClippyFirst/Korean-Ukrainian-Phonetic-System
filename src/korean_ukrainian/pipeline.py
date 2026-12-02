@@ -893,13 +893,19 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             if syllable_index < len(source_syllables):
                 source_nucleus = source_syllables[syllable_index].nucleus
                 pair = reference_alternates.get(source_nucleus)
-                if pair and pair[0] in part:
+                has_primary = bool(pair and pair[0] in part)
+                has_alternate = bool(
+                    pair and not has_primary and pair[1] in part
+                    and not (source_nucleus == "ㅚ" and pair[1] == "e̞" and "we̞" in part)
+                )
+                if pair and (has_primary or has_alternate):
                     sites.append({
                         "part_index": part_index,
                         "syllable_index": syllable_index,
                         "nucleus": source_nucleus,
                         "primary": pair[0],
                         "alternate": pair[1],
+                        "already_alternate": has_alternate,
                     })
             syllable_index += 1
         if not sites:
@@ -912,9 +918,10 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             changed_parts = list(parts)
             selected_sites = [site for bit, site in enumerate(sites) if mask & (1 << bit)]
             for site in selected_sites:
-                changed_parts[site["part_index"]] = changed_parts[site["part_index"]].replace(
-                    site["primary"], site["alternate"], 1
-                )
+                if not site["already_alternate"]:
+                    changed_parts[site["part_index"]] = changed_parts[site["part_index"]].replace(
+                        site["primary"], site["alternate"], 1
+                    )
             candidate_ipa = "".join(changed_parts)
             base_meta = collect_base_provenance(base_ipa)
             changed_indices = sorted({site["syllable_index"] for site in selected_sites})
