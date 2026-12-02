@@ -8,7 +8,7 @@ def test_dictionary_lexical_length_reaches_python_narrow_layer_and_output_set():
         assert "ː" in narrow["ipa"], word
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
         assert any("ː" in value for value in narrow_set), word
-    for word,ipa in {"계획":"kje̞ː.ɦwek̚","교회":"kjoː.ɦwe","된소리":"tweːn.sʰo̞.ɾi"}.items():
+    for word,ipa in {"계획":"kje̞ː.ɦwe̞k̚","교회":"kjoː.ɦwe̞","된소리":"tweːn.sʰo̞.ɾi"}.items():
         result=phoneticize_korean(word)
         narrow = result["extended_ipa"]["layers"]["narrow"]
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
