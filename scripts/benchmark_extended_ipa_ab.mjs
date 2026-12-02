@@ -975,12 +975,16 @@ function main() {
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
       narrow_exact_scoring_contract: 'single-primary-output-v1',
       narrow_cer_scoring_contract: 'single-primary-output-v1',
-      narrow_candidate_diagnostic_contract: 'set-valued-oracle-diagnostic-v1',
+      narrow_candidate_diagnostic_contract: 'set-valued-oracle-diagnostic-v2-with-nucleus-scoped-reference-conventions',
       narrow_reference_policy: {
         type: 'one-canonical-source-annotation-per-eligible-token',
         UGTPHON: 'single token.phoneme annotation; comma-aligned multi-orthographic entries are outside Hangul-token eligibility',
         SIGMORPHON: 'single IPA sequence emitted by the pinned TSV converter for each unique Hangul word',
-        limitation: 'source annotations are not independently adjudicated speaker-matched Narrow gold'
+        limitation: 'source annotations are not independently adjudicated speaker-matched Narrow gold',
+        nucleus_quality_conventions: {
+          'ㅐ/ㅒ/ㅙ': { primary: 'ɛ̝', accepted_reference_alternative: 'ɛ', scope: 'reference-convention-only candidate oracle' },
+          'ㅚ': { primary: 'ø̞', accepted_reference_alternative: 'e̞', scope: 'reference-convention-only candidate oracle' }
+        }
       },
       narrow_normalization_contract: 'narrow-strict-nfc-preserving-v1',
       narrow_dot_normalized_contract: 'nfc-remove-literal-syllable-dot-only-v1',
@@ -995,6 +999,7 @@ function main() {
         'Extended phonemic is a deterministic underlying Hangul inventory. Its agreement with a corpus reference is meaningful only if that reference is phonemic and uses a compatible inventory/segmentation convention.',
         'Extended narrow is a partial research allophone profile. Headline Narrow Exact/CER compare only its deterministic primary output with one canonical reference; no emitted variant may rescue the primary score.',
         'Narrow candidate-set recall and minimum-over-candidates CER are diagnostic-only oracle measures, reported separately with provenance and cardinality. They are not accuracy scores.',
+        'The nucleus-scoped [ɛ̝] and [ø̞] primaries retain [ɛ] and [e̞] as explicit cross-corpus reference-convention alternatives; matches count only in reference_convention_only_matches within the candidate-oracle diagnostic, never in strict primary Exact/CER.',
         'UGTPHON eligible Hangul tokens have one IPA annotation; multi-orthographic comma-aligned entries are excluded by the Hangul-token eligibility rule. SIGMORPHON conversion supplies one IPA sequence per unique Hangul word. Ambiguous comma-separated references are rejected by the strict Narrow scorer.',
         'The corpora are not independently adjudicated speaker-matched Narrow gold. Strict primary scores therefore measure exact agreement with each corpus annotation, not independent acoustic accuracy.',
         'Strict Narrow Exact/CER preserve every symbol after NFC. A second primary-only diagnostic removes only literal syllable dots; it preserves tie bars, aspiration, diacritics, length and tone and is never substituted for the strict score.',
