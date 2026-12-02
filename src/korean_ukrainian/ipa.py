@@ -1139,44 +1139,6 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "base_candidate_index":candidate_index,
                     "quality_mask_index":mask_index,
                 })
-        # Emit the two owner-approved corpus-convention alternatives after
-        # all existing candidate composition is complete. This includes
-        # lexically length-marked candidates and does not shift bounded bases.
-        reference_alternates={"ㅐ":("ɛ̝","ɛ"),"ㅒ":("ɛ̝","ɛ"),"ㅙ":("ɛ̝","ɛ"),"ㅚ":("ø̞","e̞")}
-        candidate_bases=[render_syllable_sequence(items,rendered)]
-        candidate_bases.extend(
-            item.get("ipa") for item in variants
-            if isinstance(item,dict) and item.get("layer")=="narrow"
-            and isinstance(item.get("ipa"),str) and item.get("ipa")
-        )
-        for candidate_ipa in dict.fromkeys(candidate_bases):
-            chunks=candidate_ipa.split(".")
-            if len(chunks)!=len(items):
-                continue
-            for syllable_index, syllable in enumerate(items):
-                alternate_pair=reference_alternates.get(syllable.nucleus)
-                if not alternate_pair:
-                    continue
-                primary_quality, alternate_quality=alternate_pair
-                if primary_quality not in chunks[syllable_index]:
-                    continue
-                alternate_rendered=list(chunks)
-                alternate_rendered[syllable_index]=alternate_rendered[syllable_index].replace(primary_quality,alternate_quality,1)
-                alternate_ipa=render_syllable_sequence(items,alternate_rendered)
-                if alternate_ipa in seen_quality_variants:
-                    continue
-                seen_quality_variants.add(alternate_ipa)
-                variants.append({
-                    "layer":"narrow","syllable_indices":[syllable_index],
-                    "ipa":alternate_ipa,
-                    "note":f"Hangul nucleus {syllable.nucleus}: retained corpus-specific reference notation [{alternate_quality}] as an unselected benchmark alternative to selected primary [{primary_quality}].",
-                    "vowels":[f"{syllable.nucleus} [{alternate_quality}] reference-convention alternative"],
-                    "evidence_status":"reference-transcription-convention-candidate-only",
-                    "evidence_refs":quality_refs,
-                    "environment":f"Source Hangul nucleus {syllable.nucleus}; alternate reference notation [{alternate_quality}] is accepted only in the labelled candidate-oracle diagnostic.",
-                    "uncertainty":"UGTPHON and SIGMORPHON differ in reference transcription convention; these annotations are not speaker-matched acoustic gold and do not override the selected engine primary.",
-                    "selected":False,
-                })
         return variants
     if level!="broad":
         return []
