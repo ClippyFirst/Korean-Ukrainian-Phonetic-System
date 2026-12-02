@@ -1835,7 +1835,39 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         points.splice(item.start, item.end - item.start, ...[...item.site.to]);
       }
       const ipa = points.join('');
-      if (!ipa || ipa === narrowIpa || emittedForms.has(ipa)) return;
+      if (!ipa || ipa === narrowIpa) return;
+      if (emittedForms.has(ipa)) {
+        // The same composed surface can be reached through more than one
+        // compatible path. Merge its component provenance instead of silently
+        // dropping the independent composition because the string already exists.
+        const existing = narrowVariants.find(item => item.ipa === ipa);
+        if (existing) {
+          const componentVariants = selected.map(item => item.variant);
+          existing.component_variant_ids = [...new Set([
+            ...(existing.component_variant_ids || []),
+            ...componentVariants.map(item => item.id)
+          ])];
+          existing.component_evidence_statuses = [...new Set([
+            ...(existing.component_evidence_statuses || []),
+            ...componentVariants.map(item => item.evidence_status)
+          ])];
+          existing.component_source_conditioning = [
+            ...(existing.component_source_conditioning || []),
+            ...componentVariants.map(item => item.source_conditioning ?? null)
+          ];
+          existing.composition_site_count = Math.max(existing.composition_site_count || 0, selected.length);
+          existing.composition_kind = new Set(selected.map(item => evidenceGroupKey(item))).size === 1
+            ? 'coherent-evidence-group-profile'
+            : new Set(selected.map(item => evidenceGroupKey(item))).size === 2
+              ? 'pairwise-evidence-group-composition'
+              : 'three-group-evidence-composition';
+          existing.composition_evidence_groups = [...new Set([
+            ...(existing.composition_evidence_groups || []),
+            ...selected.map(item => item.site.evidence || item.variant.evidence_status || 'unspecified-evidence')
+          ])];
+        }
+        return;
+      }
       emittedForms.add(ipa);
       composedIndex += 1;
       const componentVariants = selected.map(item => item.variant);
