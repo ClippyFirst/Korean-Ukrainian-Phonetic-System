@@ -518,6 +518,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             "selection": "unselected-composed-narrow-candidate",
         }
         quality_status = "source-nucleus-conditioned-narrow-profile-variant-only"
+        reference_convention_status = "reference-transcription-convention-candidate-only"
         quality_variant = {
             "id": f"narrow-source-nucleus-quality-v34-{candidate_index}",
             "layer": "narrow",
@@ -526,7 +527,9 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             ])),
             "ipa": transformed,
             "evidence_status": quality_status,
-            "component_evidence_statuses": list(dict.fromkeys(base_meta["statuses"] + [quality_status])),
+            "component_evidence_statuses": list(dict.fromkeys(
+                base_meta["statuses"] + [quality_status, reference_convention_status]
+            )),
             "evidence_refs": list(dict.fromkeys(base_meta["refs"] + list(REFERENCE_QUALITY_EVIDENCE_REFS))),
             "source_conditioning": conditioning,
             "component_source_conditioning": list({
@@ -1070,6 +1073,41 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 break
         if reference_variant_count >= 64:
             break
+    # Preserve source-nucleus provenance when a reference IPA form already exists
+    # as a lexical or independently generated candidate.
+    reference_alternates = {"ㅐ": ("ɛ̝", "ɛ"), "ㅒ": ("ɛ̝", "ɛ"), "ㅙ": ("ɛ̝", "ɛ"), "ㅚ": ("ø̞", "e̞")}
+    for variant in variants:
+        if not isinstance(variant, dict):
+            continue
+        statuses = [
+            *(variant.get("component_evidence_statuses") or []),
+            *str(variant.get("evidence_status") or "").split(";"),
+        ]
+        if not any(str(status).strip().startswith("reference-transcription-convention") for status in statuses):
+            continue
+        indices = set(variant.get("syllable_indices") or [])
+        conditioning = [
+            *(variant.get("component_source_conditioning") or []),
+            *([variant["source_conditioning"]] if isinstance(variant.get("source_conditioning"), dict) else []),
+        ]
+        for item in conditioning:
+            for site in item.get("source_nuclei", []) if isinstance(item, dict) else []:
+                if isinstance(site, dict) and isinstance(site.get("syllable_index"), int):
+                    indices.add(site["syllable_index"])
+        chunks = str(variant.get("ipa") or "").split(".")
+        for index, source_syllable in enumerate(quality_source_items):
+            if index >= len(chunks):
+                break
+            pair = reference_alternates.get(source_syllable.nucleus)
+            if not pair:
+                continue
+            alternate = pair[1]
+            if alternate in chunks[index] and not (
+                source_syllable.nucleus == "ㅚ" and alternate == "e̞" and "we̞" in chunks[index]
+            ):
+                indices.add(index)
+        if indices:
+            variant["syllable_indices"] = sorted(indices)
     ipa_result["variants"] = variants
     return ipa_result
 
