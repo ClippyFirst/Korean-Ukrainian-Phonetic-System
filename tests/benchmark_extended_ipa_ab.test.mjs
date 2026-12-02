@@ -34,6 +34,11 @@ test('nucleus-scoped reference alternatives count in the reference-convention or
   assert.equal(report.match_provenance_breakdown.primary_exact_matches, 0);
   assert.equal(report.match_provenance_breakdown.reference_convention_only_matches, 3);
   assert.equal(report.match_provenance_breakdown.source_backed_phonetic_variant_matches, 0);
+  assert.equal(report.reference_convention_tolerant.scored_tokens, 3);
+  assert.equal(report.reference_convention_tolerant.exact_matches, 3);
+  assert.equal(report.reference_convention_tolerant.exact_match_rate, 1);
+  assert.equal(report.reference_convention_tolerant.character_error_rate, 0);
+  assert.equal(report.reference_convention_tolerant.reference_convention_only_matches, 3);
   assert.match(report.interpretation, /not the headline Exact\/CER/);
 });
 
