@@ -1,5 +1,46 @@
 # v34 continuation — primary nucleus-conditioned vowel-quality rules (2026-12-02)
 
+## Current status correction — 2026-12-02
+
+Starting HEAD: e518e52f687ae9bb81dc360b7eca9702bdbb2c01 on feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02.
+Default branch: main at 1f5784c5c026df94ebc6e8e116b9aff18b4bf149; PR #527 remains Draft/Open/Unmerged, with no review threads. The branch is 1,906 commits ahead and 2 behind. The two newer main commits add a separate smaller Extended IPA module/UI test; the PR branch already has a richer implementation and its own test. No blind merge/cherry-pick was made.
+Verification: System Verify [46893746378](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746378) PASS (Python regression/data integrity, Browser regression/build, clean wheel); paired Narrow Exact/CER [46893746452](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746452) PASS. Standard-vs-Extended artifact [15613715074](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) uploaded and inspected; Broad is identical by contract, and Extended Narrow remains a separate research layer.
+Multi-engine matrix: run [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) completed all 25 main-job steps on ancestor d29904c8; aggregate artifact 15611134507 was downloaded and inspected (ZIP SHA-256 21fd6ec45525f0344fce9c4c5dbd510ce27b296f99ee28c66b8db22d834ca973). Comparison d29904c8..e518e52f contains only documentation changes, so the measured runtime and benchmark inputs are identical to the current code head. Exact-doc-head rerun [46893746818](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) was in progress at the Seoul/K-SPAN/IPA-Dict matrix step at this audit checkpoint; its A/B artifact is uploaded, but no final rerun aggregate is claimed.
+
+| Track | Native Exact | Native CER | Highest Exact engine |
+|---|---:|---:|---|
+| UGTPHON | 52.6277% | 9.0217% | g2pk 53.0892% |
+| SIGMORPHON | 39.7796% | 13.1929% | Native 39.7796% |
+| Seoul phonemic IPA | 14.8033% | 39.8430% | KoG2P 21.2000% |
+| K-SPAN Modern | 10.8652% | 27.7790% | KoG2P 25.0000% |
+| K-SPAN Conservative | 7.5529% | 27.4537% | KoG2P 18.8000% |
+| IPA-Dict Korean | 41.2651% | 9.9335% | Native 41.2651% |
+
+K-SPAN's 22,843 parallel key/WorldBet differences remain WARN (Modern 13,078; Conservative 9,765). Seoul is phonemic; K-SPAN is lexical surface-phonetic; IPA-Dict shares Wiktionary lineage with SIGMORPHON. These scores are corpus-reference agreement, not acoustic accuracy. CharsiuG2P, ByT5 and metadata-only NIKL jobs were skipped by policy, not passed.
+
+### Current task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| v34 primary vowel rules and Python/Browser parity | DONE_VERIFIED | Exact-head System Verify and clean-wheel run 46893746378 PASS |
+| Narrow primary Exact/CER and diagnostics | DONE_VERIFIED | Run 46893746452 PASS; schema-v6 report and validators |
+| h allophone context rules | DONE_VERIFIED | Existing tests cover intervocalic [ɦ]/[ʝ]/[ɣ]/[β], word-initial [ç]/[x]/[ɸʷ]/[h], post-nasal candidates and ㄹ interaction |
+| Aspirated velar x/ç spellings | DONE_VERIFIED as candidate-only | Existing tests keep kʰ primary and kx/cç/kç variants unselected |
+| Six-track, ten-engine comparison | DONE_VERIFIED | Run 46889211871 all 25 steps PASS; aggregate artifact inspected |
+| Exact-doc-head multi-engine rerun | PARTIAL / IN_PROGRESS at checkpoint | Run 46893746818 at Seoul/K-SPAN/IPA-Dict matrix step; wait for final matrix/aggregate if retained |
+| Independent speaker-/dialect-/style-matched Narrow gold | BLOCKED / evidence-limited | Requires licensed matched audio or qualified independent IPA adjudication |
+| K-SPAN key/WorldBet reconciliation | BLOCKED / WARN | 22,843 source-field differences; retain source fields and resolve provenance/semantics before any normalization |
+| Ukrainian target adaptation and release promotion | DEFERRED | Requires separate adjudicated target references and target-layer acceptance |
+
+### h and aspiration decision record
+
+- Same-word medial /h/ after a preceding open syllable follows the vowel-conditioned voiced series: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] in the remaining licensed contexts. This is contextual, not a global h-to-ɦ rewrite.
+- Word-initial /h/ is separate: [ç] before /i,j/, [x] before /ɯ/, [ɸʷ] before /o,u/, otherwise [h].
+- After nasal coda sonorants, [ɦ]/[ʝ] voicing and deletion remain unselected candidates. Kang & Lee (2019, DOI 10.17290/jlsk.2019..84.175) report dialect-conditioned weakening/deletion; Um (2014, DOI 10.17959/sppm.2014.20.3.357) finds that the preceding sonorant may shorten even when /h/ is not acoustically manifested. Coda ㄹ + ㅎ is a separate interaction.
+- For aspirated velars, kʰ remains primary. kx, cç and kç are alternative candidate spellings only; no global conversion of the aspiration mark ʰ is permitted.
+
+Readiness: still a research-stage partial prototype, not release-ready or independently research-certified. The exact-head software gates and completed multi-engine matrix are verified; independent acoustic IPA gold, K-SPAN source reconciliation and Ukrainian target validation remain open.
+
 **Branch:** `feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02`  
 **Parent:** PR #526 head `733f486984916baea6f9987036f4cb409d865746` (itself stacked on PR #525). This is a follow-up stack; it does not change `main`, merge PRs, or alter the release state.  
 **Implementation commits:** `c8e9519e` (Python primary), `5ed024b9` (Browser primary), `72dac425` (profile registry), `cb652f66` (Python tests), `f7f9aa40` (Browser tests), `31ee4eb5` (benchmark contract).
@@ -29,7 +70,7 @@ This preserves the distinction between the engine's deterministic profile decisi
 
 The paired reference audit found UGTPHON [ɛ̝] for 466/467 observed ㅐ-series nuclei and [ø̞] for 53/53 ㅚ nuclei; SIGMORPHON instead records [ɛ] for 22/22 ㅐ-series nuclei and [e̞] for 23/23 ㅚ nuclei. These are corpus annotation distributions, not independent matched-acoustic measurements. The selected v34 primary is an explicit project profile decision, not a claim of universal Seoul phonetics.
 
-### Task ledger
+### Historical v34 task ledger (superseded by the current status correction above)
 
 | Task | Status | Evidence / acceptance |
 |---|---|---|
@@ -43,9 +84,9 @@ The paired reference audit found UGTPHON [ɛ̝] for 466/467 observed ㅐ-series 
 | Reference-convention-tolerant Exact/CER | PARTIAL pending CI | Accepts only the selected primary plus explicit nucleus-scoped [ɛ]/[e̞] conventions; separate from strict primary accuracy |
 | Acoustic universality claim | DEFERRED | No speaker-/dialect-/style-matched acoustic gold; profile choice is not a universal phonetic claim |
 
-### Verification boundary
+### Historical verification boundary (superseded)
 
-No local clone or local tests are claimed. GitHub Actions acceptance has not yet run on the final v34 branch head. Until exact-head CI passes, the implementation remains PARTIAL and the benchmark results remain unmeasured. Do not reuse v33 benchmark scores as v34 results.
+The former pending-CI statement is superseded by the current status correction at the top of this audit. No local clone or local pytest/npm execution is claimed; the cited GitHub Actions runs are the actual verification evidence.
 
 
 ## Current continuation — v33 token-level Narrow error audit (2026-12-01)

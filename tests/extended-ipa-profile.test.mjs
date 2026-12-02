@@ -876,11 +876,19 @@ test('source-scoped Korean narrow allophones cover geminate ㄹㄹ and aspirated
   assert.equal(velarFricative.selected, false);
 
   const velarBeforeI = extended('키');
-  assert.ok(velarBeforeI.layers.narrow.output_set.includes('cçi'));
-  assert.ok(velarBeforeI.layers.narrow.output_set.includes('kçi'));
+  assert.equal(velarBeforeI.layers.narrow.ipa, 'kʰi');
+  for (const ipa of ['cçi', 'kçi']) {
+    const candidate = velarBeforeI.layers.narrow.variants.find(item => item.ipa === ipa);
+    assert.ok(candidate, ipa);
+    assert.equal(candidate.selected, false, ipa);
+  }
   const velarBeforeJ = extended('큐');
-  assert.ok(velarBeforeJ.layers.narrow.output_set.includes('cçju'));
-  assert.ok(velarBeforeJ.layers.narrow.output_set.includes('kçju'));
+  assert.equal(velarBeforeJ.layers.narrow.ipa, 'kʰju');
+  for (const ipa of ['cçju', 'kçju']) {
+    const candidate = velarBeforeJ.layers.narrow.variants.find(item => item.ipa === ipa);
+    assert.ok(candidate, ipa);
+    assert.equal(candidate.selected, false, ipa);
+  }
 });
 
 test('source-scoped sibilant palatalization composes with the rounded-vowel glide', () => {
