@@ -280,7 +280,7 @@ def test_post_sonorant_h_voicing_candidate_includes_coda_lateral_without_selecti
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-supported-postsonorant-h-voicing-candidate-only"
     assert candidate["source_conditioning"]["preceding_sonorant_place"] == "lateral"
-    assert "coda ㄹ" in candidate["environment"]
+    assert "ㄴ/ㄹ/ㅁ/ㅇ" in candidate["environment"]
 
 
 def test_word_final_coda_stops_expose_unreleased_candidates_without_selecting_them():

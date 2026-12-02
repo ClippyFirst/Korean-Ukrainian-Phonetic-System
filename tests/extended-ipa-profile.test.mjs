@@ -629,8 +629,21 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
   }
   const liquid = extended('말하');
   assert.equal(liquid.layers.narrow.ipa, 'ma̠l.ha̠');
+  const voicedLiquid = liquid.variants.find(item => item.layer === 'narrow' && item.ipa === 'ma̠l.ɦa̠');
+  assert.ok(voicedLiquid);
+  assert.equal(voicedLiquid.selected, false);
+  assert.equal(voicedLiquid.evidence_status, 'source-supported-postsonorant-h-voicing-candidate-only');
+  assert.deepEqual(voicedLiquid.source_conditioning, {
+    preceding_sonorant_place: 'lateral',
+    following_segment_class: 'vowel',
+    word_position: 'same_word_medial',
+    dialect: 'unknown',
+    morphological_status: 'not_inferred',
+    accentual_phrase_position: 'unknown',
+    speech_rate: 'unknown'
+  });
   assert.ok(!liquid.variants.some(item => item.layer === 'narrow'
-    && item.evidence_status?.startsWith('source-supported-postsonorant-h-')));
+    && item.evidence_status === 'source-supported-postsonorant-h-deletion-candidate-only'));
 });
 
 
