@@ -290,7 +290,9 @@ const NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL = Object.freeze({
   'ㅏ': ['a', 'a̠'], 'ㅑ': ['a', 'a̠'], 'ㅘ': ['a', 'a̠'],
   'ㅓ': ['ʌ', 'ʌ̹'], 'ㅕ': ['ʌ', 'ʌ̹'], 'ㅝ': ['ʌ', 'ʌ̹'],
   'ㅗ': ['o', 'o̞'],
-  'ㅔ': ['e', 'e̞'], 'ㅖ': ['e', 'e̞'], 'ㅞ': ['e', 'e̞']
+  'ㅔ': ['e', 'e̞'], 'ㅖ': ['e', 'e̞'], 'ㅞ': ['e', 'e̞'],
+  'ㅐ': ['ɛ', 'ɛ̝'], 'ㅒ': ['ɛ', 'ɛ̝'], 'ㅙ': ['ɛ', 'ɛ̝'],
+  'ㅚ': ['ø', 'ø̞']
 });
 
 function applyNarrowReferenceVowelQuality(value, sourceNucleus) {
@@ -383,10 +385,14 @@ function narrowSyllable(current, previous, sameWord) {
   const qualityIpa = applyNarrowReferenceVowelQuality(ipa, parsed.vowel);
   if (qualityIpa !== ipa) {
     ipa = qualityIpa;
-    rules.push('narrow-reference-vowel-quality');
+    const qualityRule = ['ㅐ','ㅒ','ㅙ'].includes(parsed.vowel)
+      ? 'narrow-reference-vowel-quality-epsilon-raised'
+      : parsed.vowel === 'ㅚ' ? 'narrow-reference-vowel-quality-oe-lowered'
+        : 'narrow-reference-vowel-quality';
+    rules.push(qualityRule);
     evidence.push(EVIDENCE['narrow-reference-vowel-quality']);
     const target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[parsed.vowel];
-    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v33 Narrow reference profile';
+    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v34 Narrow reference profile';
     environment = [environment, qualityEnvironment].filter(Boolean).join('; ');
   }
   for (const item of evidence) refs.push(...item.refs);
@@ -538,7 +544,7 @@ function narrowLexicalVariant(variant){
 }
 
 
-const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ 'ɛ':'ɛ̝', 'ø':'ø̞' });
+const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({});
 const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24;
 const SIGMORPHON_OPTIONAL_LENGTH_WORDS = new Set([
   '건물','건축학','검증','경마','경상북도','경찰관','권총','널빤지','면역','명령','명명',
@@ -643,6 +649,38 @@ function buildReferenceQualityVariants(source, candidates) {
   }
   const variants = [];
   const seenVariants = new Set(seenBases);
+  // The selected targets are source-nucleus rules. Retain competing corpus
+  // notations only as typed, unselected alternatives for the oracle diagnostic.
+  if (/^[가-힣]+$/u.test(String(source))) {
+    const sourceSyllables = [...String(source)];
+    for (const [candidateIndex, candidate] of bases.entries()) {
+      const chunks = String(candidate.ipa).split('.');
+      if (chunks.length !== sourceSyllables.length) continue;
+      for (const [syllableIndex, syllable] of sourceSyllables.entries()) {
+        const parsed = decompose(syllable);
+        const alternate = parsed?.vowel && ['ㅐ','ㅒ','ㅙ'].includes(parsed.vowel)
+          ? ['ɛ̝','ɛ']
+          : parsed?.vowel === 'ㅚ' ? ['ø̞','e̞'] : null;
+        if (!alternate || !chunks[syllableIndex].includes(alternate[0])) continue;
+        const changed = [...chunks];
+        changed[syllableIndex] = changed[syllableIndex].replace(alternate[0], alternate[1]);
+        const ipa = changed.join('.');
+        if (seenVariants.has(ipa)) continue;
+        seenVariants.add(ipa);
+        variants.push({
+          id: 'narrow-nucleus-reference-alternative-' + candidateIndex + '-' + syllableIndex,
+          layer: 'narrow', ipa,
+          evidence_status: 'reference-transcription-convention-candidate-only',
+          evidence_refs: [...REFERENCE_QUALITY_EVIDENCE_REFS],
+          environment: 'Hangul nucleus ' + parsed.vowel + '; corpus-specific alternate [' + alternate[1] + '] to primary [' + alternate[0] + ']',
+          uncertainty: 'UGTPHON and SIGMORPHON differ in reference transcription convention; this is not speaker-matched acoustic gold and does not override the selected engine primary.',
+          source_span: { start: 0, end: [...source].length },
+          selected: false,
+          syllable_indices: [syllableIndex]
+        });
+      }
+    }
+  }
   const provenanceFor = (candidate) => {
     const provenance = candidate?.provenance || null;
     const refs = [...new Set([
@@ -1933,8 +1971,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         output_set_scope: 'eojeol-local-evidence-group-composition-v2',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v33',
-        profile_version: 33,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v34',
+        profile_version: 34,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
