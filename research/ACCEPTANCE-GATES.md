@@ -17,7 +17,7 @@ Narrow IPA is a separate transcription-profile dimension. **Current v34 strict E
 - `ㅐ/ㅒ/ㅙ → [ɛ̝]` and `ㅚ → [ø̞]` are selected primary outputs in the research-only Narrow v34 profile, conditioned on source Hangul nuclei in Python and Browser runtimes.
 - `[ɛ]` and `[e̞]` remain unselected, source-nucleus-conditioned reference-convention alternatives. Only the candidate-oracle and separately labelled reference-convention-tolerant views may accept them.
 - Strict primary Exact/CER remains single-output. Candidate-oracle recall/minimum CER and reference-convention-tolerant Exact/CER are separate diagnostics.
-- Exact-head CI is still being repaired and rerun on `51d10d8c4780c94ddae548f322de2a49c0bfd152`. Until the Python, Browser, clean-wheel, and paired Narrow benchmark workflows pass on one identical final SHA, the v34 acceptance state is PARTIAL and no v34 benchmark score is certified.
+- <DONE_VERIFIED> Exact-head acceptance on `3dc6fc108b30f46e0c31be4e0ee09b16ea0bbf29`: System Verify [46887376177](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887376177), paired Narrow Exact/CER [46887376191](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887376191), and master-table/research artifact generation [46887363912](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887363912) all PASS. See `docs/coverage-matrix.md` and the v34 handoff for the inspected scores and exact contract.
 - The profile choice follows corpus annotation distributions, not speaker-/dialect-/style-matched acoustic gold. Universal Seoul phonetic claims remain DEFERRED.
 
 ## Narrow v27 Exact/CER benchmark — 2026-11-29
