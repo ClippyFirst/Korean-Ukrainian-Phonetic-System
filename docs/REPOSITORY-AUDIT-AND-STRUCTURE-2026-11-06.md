@@ -1,3 +1,23 @@
+## Continuation audit — 2026-12-03 — Narrow v35 admitted to all six benchmark tracks
+
+**Current benchmark work:** [PR #531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531), draft/open branch `benchmark/narrow-v35-common-normalization-six-corpus-2026-12-03`, stacked on the artifact-retention PR #530 and the v35 CI-gate PR #529. The branch preserves the v35 implementation from PR #528; it does not merge or retarget those existing PRs.
+
+### Task ledger
+
+- **DONE_VERIFIED — six-corpus Narrow v35 scoring:** run [46966030176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46966030176), exact code head `0a7b86956e2b01b87718b2efc670ce1dd06295b3`. Main job completed successfully; step 24 scored all six prepared tracks with profile v35 and zero engine errors. Strict primary-only and dot-only scores are recorded in [the benchmark note](NARROW-V35-SIX-CORPUS-BENCHMARK-2026-12-02.md) and the [benchmark suite register](KOREAN-BENCHMARK-SUITE-REGISTER-2026-10-24.md).
+- **DONE_VERIFIED — regression and build gates for PR #531 head:** System Verify [46982291260](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46982291260) passed Python regression/data integrity, Browser regression/build, clean-wheel installation, source redistribution gate and generated-page verification. The targeted Narrow primary Exact/CER workflow [46982291240](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46982291240) passed; exhaustive register extraction [46982291243](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46982291243) passed.
+- **PARTIAL — cross-engine normalization parity:** PR #531 adds a primary-only Narrow diagnostic using the exact legacy IPA normalizer used by Native and external engines. Strict NFC-only and dot-only metrics remain unchanged. Exact-head multi-engine run [46982291248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46982291248) is still in progress; no shared-normalization scores are claimed until step 24, aggregate validation and artifact inspection complete.
+- **BLOCKED — independent Narrow phonetic accuracy:** no speaker-/dialect-/style-matched independently adjudicated Narrow IPA gold is available. Seoul's scored IPA tier is explicitly phonemic, not Narrow phonetic gold. Corpus agreement must not be described as acoustic accuracy.
+- **DEFERRED — optional neural inference:** CharsiuG2P and licensed ByT5 jobs were skipped by workflow policy in the current PR run; no neural result is claimed.
+
+### Interpretation and readiness
+
+Narrow v35 now has a real six-track benchmark record and must remain in the comparison portfolio. Its dot-only scores are not directly comparable to Native/KoG2P because their normalizer differs; PR #531 addresses that reporting gap without weakening strict Narrow. IPA-Dict's Narrow scorer excludes 54 ambiguous multi-pronunciation tokens and therefore has a smaller cohort than the general multi-engine report. The K-SPAN key/WorldBet discrepancy warning remains separate and unresolved.
+
+**Readiness:** benchmark software execution is verified for the six Narrow v35 tracks; the common-normalization rerun is pending. The repository remains a research prototype, not release-ready or independently Narrow-IPA-certified. Ukrainian target quality is not measured by these Korean IPA benchmarks.
+
+---
+
 ## Continuation audit — 2026-11-29 — Strict/Soft and Narrow output-set scoring
 
 **Default branch:** `main` at `97bb411df8b998b22cd58adda015fb941201950c`.  
