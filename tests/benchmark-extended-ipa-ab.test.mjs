@@ -1,0 +1,252 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  compareRows, scoreLayer, summarize, summarizeNarrowErrorPatterns, prepareSingleReferenceRows,
+  summarizeCandidateSegmentGain, tokenizeIpaSegments,
+  isSourceBackedPhoneticStatus, classifyNarrowMatchProvenance
+} from '../scripts/benchmark_extended_ipa_ab.mjs';
+import {
+  createBrowserKozakKimEngine, evaluateRows, normalizeIpaNarrow
+} from '../scripts/benchmark_kozak_kim_browser.mjs';
+
+const rows = [{
+  id: 'paired-fixture-001',
+  lang: 'ko',
+  split: 'test',
+  tokens: [{ canonical: '시', phoneme: 'si' }]
+}];
+
+test('standard IPA and Extended broad are scored on identical paired occurrences', () => {
+  const engine = createBrowserKozakKimEngine();
+  const standard = evaluateRows(rows, engine, 'strict', 'fixture standard', 'fixture');
+  const extendedBroad = scoreLayer(rows, engine, 'broad', 'fixture');
+  assert.deepEqual(compareRows(standard, extendedBroad), {
+    paired_occurrences: 1,
+    prediction_differences: 0,
+    status_differences: 0,
+    identical_by_contract: true
+  });
+  assert.equal(summarize(standard).exact_match_rate, 1);
+  assert.equal(summarize(extendedBroad).exact_match_rate, 1);
+});
+
+test('multi-corpus Narrow input filtering never chooses an arbitrary IPA-Dict pronunciation', () => {
+  const rows = [
+    { id: 'single', tokens: [{ canonical: '가', phoneme: 'ka' }] },
+    { id: 'ambiguous', tokens: [{ canonical: '나', phoneme: 'na, nɐ' }] },
+    // UGTPHON's aligned multi-orthographic records are not eligible
+    // single-Hangul tokens; their comma-aligned phoneme field is not IPA-Dict
+    // multi-pronunciation ambiguity and must reach the eligibility filter.
+    { id: 'multi-orthographic', tokens: [{ canonical: '크크,키키,킥킥', phoneme: 'kʰɯkʰɯ,kʰikʰi,kʰikʰikʰ' }] }
+  ];
+  assert.throws(() => prepareSingleReferenceRows(rows), /one canonical reference/);
+  const filtered = prepareSingleReferenceRows(rows, { excludeAmbiguous: true });
+  assert.equal(filtered.input_token_occurrences, 3);
+  assert.equal(filtered.ambiguous_reference_tokens_excluded, 1);
+  assert.equal(filtered.retained_token_occurrences, 2);
+  assert.deepEqual(filtered.rows.flatMap(row => row.tokens.map(token => token.canonical)), ['가', '크크,키키,킥킥']);
+});
+
+test('phonemic and narrow layers are independently surfaced, not conflated with broad', () => {
+  const engine = createBrowserKozakKimEngine();
+  const phonemic = scoreLayer(rows, engine, 'phonemic', 'fixture');
+  const narrow = scoreLayer(rows, engine, 'narrow', 'fixture');
+  assert.equal(phonemic.records[0].predicted, 'si');
+  assert.equal(narrow.records[0].predicted, 'ɕʰi');
+  assert.equal(phonemic.scored_tokens, 1);
+  assert.equal(narrow.scored_tokens, 1);
+  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v35');
+  assert.equal(narrow.ipa_profile_version, 35);
+  assert.equal(narrow.ipa_profile_level, 'narrow');
+});
+
+
+test('IPA segment diagnostics keep affricates and length/fortis modifiers attached', () => {
+  assert.deepEqual(tokenizeIpaSegments('tɕʰɘːs͈'), ['tɕʰ', 'ɘː', 's͈']);
+  const report = summarizeNarrowErrorPatterns([{
+    token: '건물', predicted: 'kʌn.mul', gold: 'kɘːnmuɭ',
+    normalized_predicted: 'kʌnmul', closest_normalized_gold: 'kɘːnmuɭ'
+  }]);
+  const substitutions = report.segment_level.top_substitutions.map(item => item.edit);
+  assert.ok(substitutions.includes('ʌ → ɘː'));
+  assert.ok(substitutions.includes('l → ɭ'));
+  assert.equal(report.segment_level.diagnostic_schema_version, 2);
+  assert.ok(!substitutions.includes('ʌ → ː'));
+});
+
+test('Narrow provenance requires explicit source status and retained evidence references',()=>{
+ assert.equal(isSourceBackedPhoneticStatus('secondary-description-candidate-only'),true);
+ assert.equal(isSourceBackedPhoneticStatus('source-scoped-coda-n-palatalization-candidate-only'),true);
+ assert.equal(isSourceBackedPhoneticStatus('reference-transcription-convention-candidate-only'),false);
+ assert.equal(isSourceBackedPhoneticStatus('browser-runtime-rule-trace-requires-review'),false);
+ assert.equal(isSourceBackedPhoneticStatus('no-narrow-rule-applied'),false);
+ assert.equal(isSourceBackedPhoneticStatus('research-hypothesis-only'),false);
+ assert.equal(classifyNarrowMatchProvenance([{
+  evidence_refs:['EV-NIKL-001'],
+  component_evidence_statuses:['secondary-description-candidate-only','reference-transcription-convention-candidate-only']
+ }]),'source_backed_phonetic_variant_matches');
+ assert.equal(classifyNarrowMatchProvenance([{
+  evidence_refs:[],
+  component_evidence_statuses:['browser-runtime-rule-trace-requires-review','reference-transcription-convention-candidate-only']
+ }]),'reference_convention_only_matches');
+ assert.equal(classifyNarrowMatchProvenance([{
+  evidence_refs:['EV-HYP-001'],evidence_status:'research-hypothesis-only'
+ }]),'research_hypothesis_only_matches');
+});
+
+test('candidate segment gain detects partial improvements without claiming exact rescue', () => {
+  const partial = summarizeCandidateSegmentGain('kʌnmul', ['kʌnmuɭ'], ['kɘːnmuɭ']);
+  assert.deepEqual(partial, {
+    primary_segment_distance: 2,
+    best_candidate_segment_distance: 1,
+    error_reduction: 1,
+    improved: true
+  });
+  const exact = summarizeCandidateSegmentGain('kʌnmul', ['kɘːnmuɭ'], ['kɘːnmuɭ']);
+  assert.equal(exact.best_candidate_segment_distance, 0);
+  assert.equal(exact.error_reduction, 2);
+});
+
+
+test('Narrow Exact does not let an emitted variant rescue a mismatching primary output', () => {
+  const rows = [{
+    id: 'narrow-set-valued-exact', lang: 'ko', split: 'test',
+    tokens: [{ canonical: '팔', phoneme: 'pʰaɭ' }]
+  }];
+  const narrow = scoreLayer(rows, createBrowserKozakKimEngine(), 'narrow', 'fixture');
+  assert.equal(narrow.scored_tokens, 1);
+  assert.equal(narrow.exact_scoring_contract, 'single-primary-output-v1');
+  assert.equal(narrow.cer_scoring_contract, 'single-primary-output-v1');
+  assert.equal(narrow.ipa_normalization_contract,'narrow-strict-nfc-preserving-v1');
+  assert.equal(narrow.exact_matches, 0);
+  const narrowSummary = summarize(narrow);
+  assert.equal(narrowSummary.exact_match_rate, 0);
+  assert.equal(narrowSummary.output_set_scope, 'eojeol-local-evidence-group-composition-v2');
+  assert.ok(narrowSummary.character_error_rate > 0);
+  assert.equal(Object.hasOwn(narrowSummary, 'primary_single_form_exact_match_rate'), false);
+  assert.equal(Object.hasOwn(narrowSummary, 'variant_set_exact_rescues'), false);
+  assert.equal(narrow.records[0].score_variant_source, 'primary');
+  assert.equal(narrow.records[0].matched_ipa, narrow.records[0].predicted);
+  assert.ok(narrow.records[0].ipa_output_set.includes(narrow.records[0].predicted));
+  assert.ok(narrow.records[0].ipa_output_set.includes('pʰa̠ɭ'));
+  assert.ok(narrow.character_error_rate > 0);
+  assert.equal(narrow.coverage_adjusted_exact_match_rate, 0);
+});
+
+
+
+test('strict Narrow scoring compares only primary output and keeps variants diagnostic', () => {
+  const engine = {
+    convert: () => ({
+      ipa: 'primary',
+      ipa_variants: ['candidate'],
+      pronunciation_status: 'resolved',
+      ipa_profile: 'fixture-narrow',
+      ipa_profile_level: 'narrow',
+      ipa_profile_version: 1,
+      trace: []
+    })
+  };
+  const report = evaluateRows(
+    [{ id: 'primary-only', tokens: [{ canonical: '가', phoneme: 'candidate' }] }],
+    engine, 'strict', 'primary-only fixture', null,
+    { normalizer: value => value, includeVariants: false, referencePolicy: 'single' }
+  );
+  assert.equal(report.exact_matches, 0);
+  assert.equal(report.records[0].primary_exact, false);
+  assert.equal(report.records[0].score_variant_source, 'primary');
+  assert.equal(report.records[0].matched_ipa, 'primary');
+  assert.deepEqual(report.records[0].ipa_output_set, ['primary', 'candidate']);
+  assert.equal(report.exact_scoring_contract, 'single-primary-output-v1');
+  assert.equal(report.cer_scoring_contract, 'single-primary-output-v1');
+});
+
+test('strict Narrow scoring rejects ambiguous comma-separated references', () => {
+  const engine = { convert: () => ({ ipa: 'a', pronunciation_status: 'resolved', trace: [] }) };
+  assert.throws(() => evaluateRows(
+    [{ tokens: [{ canonical: '가', phoneme: 'a,b' }] }],
+    engine, 'strict', 'ambiguous reference fixture', null,
+    { normalizer: value => value, includeVariants: false, referencePolicy: 'single' }
+  ), /single canonical reference/);
+});
+
+test('Narrow Exact normalization preserves all phonetic and boundary distinctions',()=>{
+  for(const mark of ['\u031d','\u0339','\u031e','\u0320']){
+    assert.equal(normalizeIpaNarrow('a'+mark),'a'+mark);
+  }
+  assert.equal(normalizeIpaNarrow('t\u0361ɕ'),'t\u0361ɕ','affricate tie bars remain part of strict IPA serialization');
+  assert.equal(normalizeIpaNarrow('t\u035cɕ'),'t\u035cɕ','below tie bars remain part of strict IPA serialization');
+  assert.equal(normalizeIpaNarrow('kʌn.mul'),'kʌn.mul','syllable boundaries remain significant for strict Exact/CER');
+  assert.equal(normalizeIpaNarrow('aː˥'),'aː˥','length and tone marks remain significant');
+  assert.equal(normalizeIpaNarrow('g'),'g','IPA g and script g are not silently conflated');
+  assert.notEqual(normalizeIpaNarrow('g'),normalizeIpaNarrow('ɡ'));
+  assert.equal(normalizeIpaNarrow(' a '),' a ','strict normalization does not trim serialized input');
+  assert.notEqual(normalizeIpaNarrow(' a '),normalizeIpaNarrow('a'));
+  const rows=[{id:'narrow-diacritic-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'a\u031d'}]}];
+  const fixtureEngine={convert:()=>({ipa:'a',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
+  const broadNormalized=evaluateRows(rows,fixtureEngine,'strict','broad-normalization fixture');
+  const narrowExact=evaluateRows(rows,fixtureEngine,'strict','narrow-normalization fixture',null,{normalizer:normalizeIpaNarrow});
+  assert.equal(broadNormalized.exact_matches,1,'legacy broad normalization remains unchanged');
+  assert.equal(narrowExact.exact_matches,0,'Narrow Exact must not erase meaningful IPA diacritics');
+  assert.equal(narrowExact.cer_scoring_contract,'set-valued-narrow-cer-v1');
+  const boundaryRows=[{id:'narrow-boundary-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'ab'}]}];
+  const boundaryEngine={convert:()=>({ipa:'a.b',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
+  const boundaryScore=evaluateRows(boundaryRows,boundaryEngine,'strict','boundary fixture',null,{normalizer:normalizeIpaNarrow});
+  assert.equal(boundaryScore.exact_matches,0,'syllable boundary differences remain visible in strict Exact');
+  assert.equal(boundaryScore.records[0].ipa_output_set[0],'a.b','raw Narrow output preserves the syllable boundary');
+  assert.equal(boundaryScore.records[0].ipa_output_set_normalized[0],'a.b');
+
+});
+
+
+test('Narrow Exact scores palatalization composed with glide and post-coda fortition', () => {
+  const report = scoreLayer([{
+    id: 'narrow-palatalization-interaction',
+    lang: 'ko',
+    split: 'test',
+    tokens: [
+      { canonical: '쇼', phoneme: 'ɕʰjo' },
+      { canonical: '쇼', phoneme: 'ɕʰo' },
+      { canonical: '쑈', phoneme: 'ɕ͈jo' },
+      { canonical: '쑈', phoneme: 'ɕ͈o' },
+      { canonical: '랍시고', phoneme: 'ɾap̚ɕ͈iɡo' }
+    ]
+  }], createBrowserKozakKimEngine(), 'narrow', 'palatalization interaction fixture');
+  assert.equal(report.scored_tokens, 5);
+  assert.equal(report.exact_matches, report.records.filter(item => item.primary_exact).length);
+  assert.ok(report.records.every(item => item.score_variant_source === 'primary'));
+});
+
+test('Narrow Exact scores compatible combinations of independently licensed variants',()=>{
+  const token='첫사회생활';
+  const expected='tɕʰʌt̚s͈aβwesʰɛŋhwaɭ';
+  const report=scoreLayer([{id:'composed-narrow-variant',lang:'ko',split:'test',tokens:[{canonical:token,phoneme:expected}]}],createBrowserKozakKimEngine(),'narrow','composed Narrow fixture');
+  assert.equal(report.exact_scoring_contract,'single-primary-output-v1');
+  assert.equal(report.exact_matches,0,'a compatible candidate composition cannot rescue the primary output');
+  assert.equal(report.records[0].score_variant_source,'primary');
+  assert.ok(report.records[0].ipa_output_set_normalized.includes('t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛŋ.hwa̠ɭ'));
+});
+
+
+
+test('Narrow Exact scores a coherent all-occurrences evidence-group profile',()=>{
+  const token='크크크크크크크크퐁퐁이햄';
+  const expected='kxɯkxɯkxɯkxɯkxɯkxɯkxɯkxɯpʰoŋpʰoŋiɦɛm';
+  const report=scoreLayer([{id:'coherent-rule-profile',lang:'ko',split:'test',tokens:[{canonical:token,phoneme:expected}]}],createBrowserKozakKimEngine(),'narrow','coherent profile fixture');
+  assert.equal(report.exact_matches,0);
+  assert.equal(report.records[0].score_variant_source,'primary');
+  assert.ok(report.records[0].ipa_output_set_normalized.includes('kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.kxɯ.pʰo̞ŋ.pʰo̞ŋ.i.ɦɛm'));
+});
+
+test('Strict and Soft benchmark reports expose Hangul-unit rule and output coverage',()=>{
+  const rows=[{id:'mode-coverage-fixture',lang:'ko',split:'test',tokens:[{canonical:'칡칡이',phoneme:'test'}]}];
+  const engine=createBrowserKozakKimEngine();
+  const strict=evaluateRows(rows,engine,'strict','Strict coverage fixture','fixture');
+  const soft=evaluateRows(rows,engine,'soft','Soft coverage fixture','fixture');
+  assert.ok(strict.input_hangul_units>0);
+  assert.ok(Math.abs(strict.rule_coverage_rate-strict.rule_covered_units/strict.input_hangul_units)<1e-6);
+  assert.ok(Math.abs(soft.rule_coverage_rate-strict.rule_coverage_rate)<1e-9,'Soft must preserve the exact Strict rule-covered spans');
+  assert.equal(soft.output_coverage_rate,1,'Soft must emit IPA for every eligible Hangul syllable');
+  assert.equal(soft.output_covered_units,soft.input_hangul_units);
+  assert.ok(soft.fallback_coverage_rate>0,'Soft must account for fallback-filled spans separately');
+});

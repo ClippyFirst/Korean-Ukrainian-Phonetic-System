@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Корейська вимова українською: фонетичний запис, IPA та поскладовий аналіз.">
+  <meta name="theme-color" content="#efede6">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none';">
+  <title>한국어 / УКРАЇНСЬКА</title>
+  <link rel="stylesheet" href="./src/styles/main.css?v=20261112-ukrainian-font-focus">
+  <link rel="stylesheet" href="./src/styles/spelling-suggestions.css">
+  <link rel="stylesheet" href="./src/styles/editorial.css?v=20261112-readable-jogakbo">
+</head>
+<body>
+<a class="skip-link" href="#input-heading">Перейти до інструмента</a>
+<main class="page-shell editorial-site" data-visual-system="jogakbo-editorial">
+  <header class="site-header">
+    <div class="topline">
+      <a class="brand" href="./index.html" aria-label="Корейсько-українська система">
+        <span class="brand-mark" aria-hidden="true">한</span>
+        <span>한국어 / УКРАЇНСЬКА</span>
+      </a>
+      <nav class="site-nav" aria-label="Основна навігація">
+        <a class="nav-active" aria-current="page" href="./index.html">Сервіс</a>
+        <a href="./system.html">Методологія</a>
+      </nav>
+    </div>
+    <div class="jogakbo-band" aria-hidden="true">
+      <span class="jogakbo-patch patch-a"></span>
+      <span class="jogakbo-patch patch-b"></span>
+      <span class="jogakbo-patch patch-c"></span>
+      <span class="jogakbo-patch patch-d"></span>
+      <span class="jogakbo-patch patch-e"></span>
+      <span class="jogakbo-patch patch-f"></span>
+      <span class="jogakbo-patch patch-g"></span>
+      <span class="jogakbo-patch patch-h"></span>
+    </div>
+    <div class="hero hero-home">
+      <div class="hero-copy">
+        <h1>Корейська вимова українським письмом</h1>
+        <p class="subtitle">Введіть корейський текст — отримайте український запис вимови. Це транскрипція, не переклад.</p>
+      </div>
+      <aside class="hero-specimen" aria-label="Приклад шляху транскрипції">
+        <div class="specimen-flow" role="group" aria-label="Послідовність: корейське написання, IPA, українська адаптація">
+          <p class="specimen-patch specimen-patch-hangul"><span class="specimen-label">01 · Написання</span><span class="specimen-value specimen-glyph" lang="ko">시</span></p>
+          <p class="specimen-patch specimen-patch-ipa"><span class="specimen-label">02 · Вимова · IPA</span><span class="specimen-value specimen-ipa">/ɕi/</span></p>
+          <p class="specimen-patch specimen-patch-ukrainian"><span class="specimen-label">03 · Український запис</span><span class="specimen-value specimen-ua">ші</span></p>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <div class="workspace-layout">
+  <section class="workbench" aria-labelledby="input-heading">
+    <h2 id="input-heading">Корейський текст</h2>
+    <label class="sr-only" for="source-input">Корейський текст</label>
+    <div class="input-shell">
+      <textarea id="source-input" rows="5" spellcheck="false" lang="ko" aria-describedby="input-guidance"></textarea>
+      <div class="input-hint"><span id="character-count">0 символів</span><span class="mode-note"><i aria-hidden="true"></i> Українське читання</span></div>
+      <section id="spelling-suggestions" class="spelling-suggestions" aria-label="Підказки щодо написання" aria-live="polite" hidden>
+        <div class="spelling-suggestions-heading">
+          <strong>Підказки до написання</strong>
+          <span>Сервіс не змінює введений текст самостійно. Застосуйте підказку лише тоді, коли вона відповідає тому, що ви хотіли написати.</span>
+        </div>
+        <div id="spelling-suggestions-list" class="spelling-suggestions-list"></div>
+      </section>
+    </div>
+    <div id="input-module-guidance" class="module-guidance module-guidance-dark"><p class="input-guidance" id="input-guidance">Введіть корейський текст або виберіть приклад, а потім натисніть «Перетворити». Поскладовий розбір покаже, як сформовано запис.</p></div>
+      <div class="chip-row" role="group" aria-label="Швидкі приклади">
+        <button class="mini-button" data-example="현대 한국어의 표준 발음" type="button">현대 한국어의 표준 발음</button>
+        <button class="mini-button" data-example="값이" type="button">값이</button>
+        <button class="mini-button" data-example="옷이" type="button">옷이</button>
+        <button class="mini-button" data-example="시" type="button">시</button>
+        <button class="mini-button" id="nikl-stress-example" type="button">Довгий тестовий текст · 5 198 символів</button>
+      </div>
+      <p class="input-hint">Довгий тестовий текст потрібен для перевірки роботи сервісу на великих уривках; обробка може тривати довше.</p>
+      <fieldset class="mode-fieldset" id="transliteration-mode">
+        <legend class="mode-legend">Спосіб обробки</legend>
+        <label class="mode-option" for="mode-practical">
+          <input type="radio" name="transliteration-mode" id="mode-practical" value="practical" checked />
+          <span><strong>Звичайний режим</strong>
+          <em>Для повсякденного використання: показує українське читання та основні відомості про вимову.</em></span>
+        </label>
+        <details class="mode-disclosure"><summary>Як працює звичайний режим</summary><p class="practical-mode-hint">Сервіс автоматично визначає вимову за набором правил і словникових винятків. Для частини слів результат може бути неточним, особливо якщо вимова залежить від будови слова або контексту. Докладніше про рушій, джерела й обмеження — на сторінці <a href="./system.html">«Методологія»</a>.</p></details>
+        <label class="mode-option" for="mode-research">
+          <input type="radio" name="transliteration-mode" id="mode-research" value="research" />
+          <span><strong>Режим докладного аналізу</strong>
+          <em>Для перевірки правил, невизначеностей і альтернативних вимов.</em></span>
+        </label>
+        <details class="mode-disclosure"><summary>Чим відрізняється докладний аналіз</summary><p>На відміну від звичайного режиму на g2pK, режим докладного аналізу перемикається на власний детермінований рушій Козака Кіма, розроблений у цьому проєкті. Він має строгий, м’який і суперм’який режими: від джерельно підтверджених правил до явно позначених евристичних кандидатів. Для окремих морфологічно складних форм це дає змогу отримати обґрунтованіший результат і побачити, як його сформовано; це не обіцянка вищої точності для кожного слова. <a href="./system.html#methodology-02c-kozak-kim">Порівняння рушіїв і методологія Козака Кіма</a>.</p></details>
+      </fieldset>
+      <div id="research-options" class="research-options" hidden>
+        <div class="morphology-control">
+          <div class="morphology-control-heading">
+            <label for="morphology-level">Рівень припущень</label>
+            <output id="morphology-level-value" for="morphology-level">Строгий</output>
+          </div>
+          <input id="morphology-level" type="range" min="0" max="1" step="1" value="0" list="morphology-levels" aria-valuetext="Строгий" aria-describedby="morphology-level-guidance">
+          <datalist id="morphology-levels"><option value="0" label="Строгий"></option><option value="1" label="М’який"></option></datalist>
+          <div class="morphology-level-labels" aria-hidden="true"><span>Строгий</span><span>М’який</span></div>
+          <p id="morphology-level-guidance" class="soft-morphology-hint" aria-live="polite">Лише правила з належним джерельним обґрунтуванням. Найвища обережність; невирішені випадки залишаються невизначеними.</p>
+        </div>
+        <div hidden aria-hidden="true">
+          <input type="checkbox" id="soft-morphology" hidden>
+        </div>
+        <p class="soft-morphology-hint">Детальні правила й межі впевненості — <a href="./system.html#methodology-02c-kozak-kim">у методології</a>.</p>
+        <label class="extended-ipa-toggle" for="extended-ipa-enabled">
+          <input id="extended-ipa-enabled" type="checkbox">
+          <span><strong>Розширений IPA</strong><small>Окремі фонемний, широкий і частковий вузький рівні з поясненнями та джерельними позначками. Не змінює український результат.</small></span>
+        </label>
+      </div>
+    <div class="action-row">
+<div class="action-cell">
+        <button id="example-button" class="button button-primary" type="button">Перетворити</button>
+        <button id="clear-button" class="button button-secondary" type="button">Очистити</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="output-workspace" aria-label="Результат перетворення">
+  <h2 class="output-module-title">Результат</h2>
+  <p id="output-module-guidance" class="module-guidance module-guidance-light">Український запис — головний результат. Нижче можна перевірити IPA, романізацію, словникові підказки та поскладовий розбір.</p>
+  <section id="empty-state" class="empty-state" aria-live="polite"><p>Після введення тексту або вибору прикладу тут з’явиться українське читання.</p></section>
+
+  <section id="results" class="results" aria-labelledby="results-heading" hidden>
+    <h2 id="results-heading" class="sr-only">Результат перетворення</h2>
+    <div class="result-grid">
+<article id="panel-ukrainian" class="result-card" data-result-panel="ukrainian">
+        <h3 class="result-heading"><strong id="ukrainian-output-label">Український запис</strong></h3>
+        <div class="ua-output-switch" role="group" aria-label="Стан українського запису"><button id="ua-unconfirmed-button" class="ua-output-option is-active" type="button" aria-pressed="true">Основний результат</button><button id="ua-candidate-button" class="ua-output-option" type="button" aria-pressed="false" disabled>Дослідницький результат</button></div>
+        <p id="result-ukrainian" class="result-body"></p>
+        <p id="target-status-note" class="results-note target-status-note" hidden><span class="status-meta-label">Стан запису</span><span id="target-status-value" class="status-meta-value"></span></p>
+<button id="ukrainian-copy-button" class="copy-button" data-copy="ukrainian" type="button">Копіювати</button>
+        <button id="ukrainian-clean-copy-button" class="copy-button" data-copy="ukrainian-clean" type="button" hidden>Копіювати без дужок</button>
+        <div id="surface-reading" class="surface-reading" hidden><span>Поверхнева форма</span><strong id="result-surface"></strong></div>
+        <span id="candidate-value" hidden aria-hidden="true"></span>
+        <p id="candidate-note" class="candidate-footnote" hidden>Це попередній варіант, а не підтверджена нормативна передача. Його варто перевірити за IPA та правилами української адаптації.</p>
+        
+      </article>
+<article id="panel-ipa" class="result-card" data-result-panel="ipa">
+        <h3 class="result-heading"><strong>Широкий IPA</strong></h3>
+        <p id="result-ipa" class="result-body ipa"></p>
+        <p id="phonology-status-note" class="results-note result-provenance phonology-provenance"><span class="status-meta-label">Режим / вимова</span><span id="phonology-status-value" class="status-meta-value"></span><span id="phonology-coverage-label" class="status-meta-label" hidden>Метрики</span><span id="phonology-coverage-value" class="status-meta-detail" hidden></span></p>
+<button class="copy-button" data-copy="ipa" type="button">Копіювати</button>
+      </article>
+<article id="panel-romanization" class="result-card romanization-card" data-result-panel="romanization">
+        <h3 class="result-heading"><strong>Романізація (RR)</strong></h3>
+        <p id="result-romanization" class="result-body romanization" lang="ko-Latn"></p>
+<button class="copy-button" data-copy="romanization" type="button">Копіювати</button>
+        <p class="romanization-note">Додатковий запис корейської вимови латинськими літерами. Він не призначений для читання за правилами англійської мови й не використовується для побудови українського результату.</p>
+      </article>
+<article id="panel-hanja" class="result-card hanja-card" data-result-panel="hanja">
+        <h3 class="result-heading"><strong>Ханча · словникова анотація</strong></h3>
+        <p id="result-hanja" class="result-body hanja" lang="ko"></p>
+<button class="copy-button" data-copy="hanja" type="button">Копіювати</button>
+        <p id="hanja-engine-status" class="hanja-engine-status" role="status">Базовий словник</p>
+        <p class="hanja-note">Ханча — це словникова підказка: вона показує ієрогліфи для тих слів, для яких їх знайдено у словнику. Не всі корейські слова мають ханча; невідомі слова та граматичні частки залишаються хангилем.</p>
+      </article>
+<article id="panel-analysis" class="result-card" data-result-panel="analysis">
+        <h3 class="result-heading"><strong>Аналіз</strong></h3>
+        <p id="result-analysis" class="result-body analysis"></p>
+<button class="copy-button" data-copy="analysis" type="button">Копіювати</button>
+      </article>
+    </div>
+
+    <section id="panel-extended-ipa" class="extended-ipa-panel result-card" aria-labelledby="extended-ipa-heading" hidden>
+      <h3 id="extended-ipa-heading">Розширений IPA · дослідницький перегляд</h3>
+      <p class="extended-ipa-caveat">Рівні не є взаємозамінними. Вузька транскрипція поки часткова й не пройшла незалежну фонетичну перевірку; вона не є автоматично точнішою.</p>
+      <div class="extended-ipa-layers">
+        <article><h4>Фонемний рівень · underlying inventory</h4><p id="extended-ipa-phonemic" class="result-body ipa"></p><p id="extended-ipa-phonemic-status" class="results-note"></p></article>
+        <article><h4>Широкий IPA</h4><p id="extended-ipa-broad" class="result-body ipa"></p></article>
+        <article><h4>Вузький IPA · множина реалізацій</h4><p id="extended-ipa-narrow" class="result-body ipa"></p></article>
+      </div>
+      <p id="extended-ipa-status" class="results-note"></p>
+      <details><summary>Варіанти</summary><div id="extended-ipa-variants"></div></details>
+      <details><summary>Правила, контексти й джерела</summary><div id="extended-ipa-trace"></div></details>
+      <details><summary>Акустичні вимірювання й контекст мовця</summary><p id="extended-ipa-context"></p></details>
+    </section>
+    <p id="copy-feedback" class="copy-feedback" role="status" hidden></p>
+    <div id="issue-state" class="issue-state" hidden><p id="issue-text"></p></div>
+    <details id="variant-panel" class="trace-panel trace-disclosure variant-panel" hidden>
+      <summary class="trace-summary"><span class="trace-summary-copy"><strong>Альтернативні читання</strong><small>Показати інші варіанти вимови та пояснення, наскільки вони підтверджені.</small></span></summary>
+      <div class="trace-details">
+        <p class="trace-explainer">Альтернативи відокремлено від основного результату. Пояснення до кожної з них указує, чому її запропоновано та наскільки вона надійна.</p>
+        <div id="variant-list" class="trace-list"></div>
+      </div>
+    </details>
+    <details class="trace-panel trace-disclosure">
+      <summary class="trace-summary"><span class="trace-summary-copy"><strong>Поскладовий розбір</strong><small>Показати, як кожен склад перетворюється з корейського написання на український запис.</small></span></summary>
+      <div class="trace-details">
+      <p class="trace-explainer">У таблиці показано шлях кожного сегмента: корейське написання → визначена вимова → IPA → відповідність звуків українським літерам. Так можна побачити, на якому етапі виникла невизначеність або спрацювало окреме правило.</p>
+      <div id="trace-list" class="trace-list" aria-label="Корейський сегмент · вхід; Корейська вимова; IPA; IPA-токен → графема; Український запис; Нюанс / правило; Статус"></div>
+      </div>
+    </details>
+  </section>
+
+  </section>
+  </div>
+  <footer class="site-footer">
+    <div><strong>한국어 / УКРАЇНСЬКА</strong><span>Інструмент для передачі корейської вимови українськими літерами.</span></div>
+    <div><span>Сервіс передає вимову, а не значення тексту. Деякі українські відповідники мають попередній статус.</span><span><a href="./system.html">Методологія</a> · <a href="https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002" rel="noreferrer">Стандарт вимови NIKL</a> · <a href="https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System">GitHub</a></span></div>
+  </footer>
+  <div id="live-region" class="sr-only" aria-live="polite"></div>
+</main>
+<script type="module" src="./src/main.js"></script>
+<script type="module" src="./src/spelling-suggestions.js"></script>
+</body>
+</html>
