@@ -1,11 +1,26 @@
-## Mandatory benchmark acceptance gate — 2026-12-01
+## Mandatory benchmark acceptance gate — 2026-12-02
 
-**DONE_VERIFIED — strict primary-output parity remains the binding score; dual-metric extension is in PR #525 (verification pending):** `evaluateRows()` uses a single reference and only the deterministic primary output for Narrow. Strict normalization remains Unicode NFC only; syllable dots, tie bars, diacritics, length, tone, internal whitespace and `g`/`ɡ` remain significant. Benchmark schema v6 adds a separately labelled diagnostic that removes literal syllable dots only, on the same primary rows and denominator. The CI gate validates both contracts independently. Comma-separated references fail closed.
+**DONE_VERIFIED — v34 exact-head acceptance:** strict Narrow Exact/CER scores one selected primary output per token; emitted variants never rescue a strict mismatch. Strict normalization is NFC only, preserving syllable dots, tie bars, diacritics, length, tone, internal whitespace and `g`/`ɡ`. Candidate-oracle and reference-convention-tolerant metrics are separate, explicitly labelled diagnostics. Comma-separated references fail closed.
 
-| Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
+Exact-head code SHA `3dc6fc108b30f46e0c31be4e0ee09b16ea0bbf29`; System Verify [run 46887376177](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887376177) PASS; Narrow primary Exact/CER [run 46887376191](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887376191), artifact `15607601862`, PASS; generated master-table/research artifacts [run 46887363912](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887363912) PASS.
+
+| Dataset | Scored | Strict primary Exact | Strict primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
 |---|---:|---:|---:|---:|---:|---:|
-| UGTPHON | 2,702 | **53 (1.9615%)** | **36.1983%** | 203 (7.5130%) | 23.6941% | 0.7802% |
-| SIGMORPHON 2021 | 998 | **0 (0%)** | **36.5178%** | 0 (0%) | 21.0035% | 0% |
+| UGTPHON | 2,702 | **197 (7.2909%)** | **23.6498%** | 239 (8.8453%) | 20.5203% | 1.9666% |
+| SIGMORPHON 2021 | 998 | **0 (0%)** | **22.8801%** | 0 (0%) | 17.4310% | 0% |
+
+**v34 dot-normalized primary-only diagnostic** (removes only literal syllable dots after NFC; not a replacement for strict scoring):
+
+| Dataset | Dot-normalized Exact | Dot-normalized CER |
+|---|---:|---:|
+| UGTPHON | 1,849/2,702 (68.4308%) | 3.8957% |
+| SIGMORPHON 2021 | 580/998 (58.1162%) | 6.6131% |
+
+The separately labelled reference-convention-tolerant view accepts only the selected primary or explicit nucleus-conditioned [ɛ]/[e̞] alternatives. It produced 197/2,702 (7.2909%) and CER 23.1901% for UGTPHON; 0/998 and CER 21.3447% for SIGMORPHON. There were **zero reference-convention-only exact matches** in this artifact. This is a valid diagnostic result, not a reason to weaken the contract.
+
+Compared with v33 dot-normalized sensitivity (UGTPHON 1,529/2,702; SIGMORPHON 591/998), v34 adds 320 UGTPHON dot-normalized exact matches and has 11 fewer SIGMORPHON dot-normalized exact matches. Strict UGTPHON Exact rises from 183 to 197; strict SIGMORPHON Exact remains zero. Do not describe candidate-oracle Exact as model accuracy or infer speaker-level phonetic truth from either corpus.
+
+Output-set cardinality: UGTPHON median 2, p95 14, max 278 (4 tokens over 100); SIGMORPHON median 2, p95 11, max 38. Independent speaker-/dialect-/style-matched Narrow gold remains **BLOCKED / evidence-limited**. The multi-engine diagnostic workflow on this SHA remains pending with zero jobs; Charsiu and metadata-only NIKL jobs are skipped by workflow policy, not passed.
 
 **v33 two-metric sensitivity from artifact 15527368259 (run [46723993899](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46723993899)):**
 
