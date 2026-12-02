@@ -40,3 +40,16 @@ Seoul SLR113 is phonemic word-level gold, not Narrow phonetic gold. K-SPAN Moder
 **PARTIAL — CI evidence pending.** The CLI accepts all six tracks; a regression test verifies ambiguous IPA-Dict entries are excluded without arbitrary variant selection; the workflow runs the scorer after the existing pinned corpus-preparation step and uploads aggregate-only six-track metrics. If preparation reports an external blocker, the workflow writes a machine-readable BLOCKED status and must not claim scores.
 
 No six-corpus results are recorded in this document until an exact-head CI artifact has been inspected. Acceptance requires all six dataset keys, Narrow v34 profile metadata, primary-only scoring, strict and dot-only metrics with identical denominators, zero engine errors, explicit ambiguous IPA-Dict counts, and no loss of the separate K-SPAN tracks.
+
+
+## CI feedback and correction — 2026-12-02
+
+The first CI attempt on `7bc9ad843b957b32caf44a01ac1b59c18bbeb344` exposed a false-positive ambiguity check: UGTPHON serializes aligned multi-orthographic entries such as `크크,키키,킥킥` with comma-separated canonical/phoneme fields. The scorer checked commas before checking that the canonical form was a single Hangul token. Both benchmark workflows therefore stopped before scoring. Their benchmark contract/adapter tests passed (24/24 and 14/14), but no scores were generated.
+
+The scorer now checks single-Hangul-token eligibility before treating comma-separated IPA as a pronunciation ambiguity. Multi-orthographic rows remain for the existing eligibility filter; genuinely ambiguous eligible Hangul tokens remain fail-closed unless the dataset explicitly opts into counted exclusion. A regression fixture covers the exact UGTPHON shape.
+
+- Scorer correction: `292907fab358698e1e2c978c2a4232070f0904af`
+- Regression test: `22dcd978eca7c97346ac8f91e1218fc5590b9de6`
+- Corrected-head CI: not yet available at the time of this update; no six-corpus scores are claimed.
+
+**Acceptance remains PARTIAL.** Require paired Narrow and multi-engine workflows on the corrected head, then inspect all six datasets, v34 metadata, primary-only strict metrics, dot-only diagnostics, exclusions, denominators, and engine-error counts.
