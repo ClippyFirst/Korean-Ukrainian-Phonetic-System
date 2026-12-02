@@ -653,31 +653,50 @@ function buildReferenceQualityVariants(source, candidates) {
   // notations only as typed, unselected alternatives for the oracle diagnostic.
   if (/^[가-힣]+$/u.test(String(source))) {
     const sourceSyllables = [...String(source)];
+    let referenceVariantCount = 0;
     for (const [candidateIndex, candidate] of bases.entries()) {
+      if (referenceVariantCount >= 64) break;
       const chunks = String(candidate.ipa).split('.');
       if (chunks.length !== sourceSyllables.length) continue;
+      const sites = [];
       for (const [syllableIndex, syllable] of sourceSyllables.entries()) {
         const parsed = decompose(syllable);
         const alternate = parsed?.vowel && ['ㅐ','ㅒ','ㅙ'].includes(parsed.vowel)
           ? ['ɛ̝','ɛ']
           : parsed?.vowel === 'ㅚ' ? ['ø̞','e̞'] : null;
-        if (!alternate || !chunks[syllableIndex].includes(alternate[0])) continue;
+        if (alternate && chunks[syllableIndex].includes(alternate[0])) {
+          sites.push({ syllableIndex, vowel: parsed.vowel, primary: alternate[0], alternate: alternate[1] });
+        }
+      }
+      if (!sites.length) continue;
+      const masks = sites.length <= 6
+        ? Array.from({ length: (1 << sites.length) - 1 }, (_, index) => index + 1)
+        : [...sites.map((_, index) => 1 << index), (1 << sites.length) - 1];
+      for (const [maskIndex, mask] of masks.entries()) {
+        const selectedSites = sites.filter((_, bit) => mask & (1 << bit));
         const changed = [...chunks];
-        changed[syllableIndex] = changed[syllableIndex].replace(alternate[0], alternate[1]);
+        for (const site of selectedSites) {
+          changed[site.syllableIndex] = changed[site.syllableIndex].replace(site.primary, site.alternate);
+        }
         const ipa = changed.join('.');
         if (seenVariants.has(ipa)) continue;
         seenVariants.add(ipa);
+        const altDescription = selectedSites.map(site =>
+          site.vowel + ' [' + site.alternate + '] alternative to v34 primary [' + site.primary + ']'
+        ).join('; ');
         variants.push({
-          id: 'narrow-nucleus-reference-alternative-' + candidateIndex + '-' + syllableIndex,
+          id: 'narrow-nucleus-reference-alternative-' + candidateIndex + '-' + (maskIndex + 1),
           layer: 'narrow', ipa,
           evidence_status: 'reference-transcription-convention-candidate-only',
           evidence_refs: [...REFERENCE_QUALITY_EVIDENCE_REFS],
-          environment: 'Hangul nucleus ' + parsed.vowel + '; corpus-specific alternate [' + alternate[1] + '] to primary [' + alternate[0] + ']',
+          environment: 'Source-Hangul-nucleus-conditioned corpus notation alternative: ' + altDescription,
           uncertainty: 'UGTPHON and SIGMORPHON differ in reference transcription convention; this is not speaker-matched acoustic gold and does not override the selected engine primary.',
           source_span: { start: 0, end: [...source].length },
           selected: false,
-          syllable_indices: [syllableIndex]
+          syllable_indices: selectedSites.map(site => site.syllableIndex)
         });
+        referenceVariantCount += 1;
+        if (referenceVariantCount >= 64) break;
       }
     }
   }
