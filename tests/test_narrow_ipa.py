@@ -621,7 +621,7 @@ def test_reference_vowel_quality_rules_are_primary_and_cross_corpus_marks_remain
 
 
 
-def test_v34_nucleus_quality_targets_do_not_change_broad_or_phonemic_layers():
+def test_v34_nucleus_quality_targets_do_not_change_broad_output():
     assert _ipa("대", "broad")["ipa"] == "tɛ"
     assert _ipa("외", "broad")["ipa"] == "ø"
 
