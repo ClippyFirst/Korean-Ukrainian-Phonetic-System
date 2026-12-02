@@ -888,7 +888,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
         sites = []
         syllable_index = 0
         for part_index, part in enumerate(parts):
-            if not part or part in {".", " "}:
+            if not part or part == "." or part.isspace():
                 continue
             if syllable_index < len(source_syllables):
                 source_nucleus = source_syllables[syllable_index].nucleus
