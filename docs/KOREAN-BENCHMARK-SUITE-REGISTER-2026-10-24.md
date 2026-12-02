@@ -742,3 +742,26 @@ The observed project scores are not comparable to model-card WER/PER without mat
 
 **Readiness:** benchmark scoring is completed as software diagnostics. The repository remains a research prototype, not release-ready or independently research-certified. Independent Korean IPA gold, independent Ukrainian target review, the historical 236/239 selector proof, raw ㅠ offset validation, and restricted-corpus access/terms remain separate gates. Optional ByT5 and CharsiuG2P inference were skipped, not passed.
 
+
+
+
+## 2026-12-02 — Narrow v35 six-corpus primary-only benchmark
+
+**Execution:** [multi-engine run 46966030176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46966030176), exact head `0a7b86956e2b01b87718b2efc670ce1dd06295b3`. The six-corpus Narrow v35 scoring step 24 passed; profile `clippyfirst-korean-narrow-contextual-allophones-v35`, version 35; zero engine errors. All six prepared tracks were scored: UGTPHON, SIGMORPHON 2021 Korean, Seoul Corpus SLR113 phonemic IPA, K-SPAN Modern, K-SPAN Conservative, and IPA-Dict Korean.
+
+| Track | Eligible / scored | Strict primary Exact | Strict CER | Dot-only Exact | Dot-only CER |
+|---|---:|---:|---:|---:|---:|
+| UGTPHON | 2,703 / 2,702 | 7.2909% | 23.6498% | 68.4308% | 3.8957% |
+| SIGMORPHON 2021 | 999 / 998 | 0.0000% | 22.8801% | 58.1162% | 6.6131% |
+| Seoul Corpus SLR113 | 1,000 / 966 | 0.6211% | 96.1689% | 0.6211% | 72.9583% |
+| K-SPAN Modern | 1,000 / 994 | 0.0000% | 85.4414% | 0.6036% | 61.4397% |
+| K-SPAN Conservative | 1,000 / 993 | 0.0000% | 81.1964% | 0.6042% | 58.5707% |
+| IPA-Dict Korean | 946 / 943 | 1.4846% | 23.4459% | 58.5366% | 4.6362% |
+
+The strict contract uses NFC only. The dot-only diagnostic removes exactly the literal syllable separator after NFC and preserves all other distinctions. These are primary-only corpus-agreement diagnostics; no unselected variant can rescue a score.
+
+**Interpretation:** Seoul's reference is phonemic word-level IPA, not Narrow phonetic gold. The other corpus annotations are not independently adjudicated speaker-matched Narrow gold. IPA-Dict excludes 54 multi-pronunciation tokens rather than selecting an arbitrary reading. The low Seoul/K-SPAN dot-only agreement is a measured result under this contract, not a claim of acoustic Narrow error. None of these scores measures Ukrainian target quality.
+
+**Cross-engine normalization:** Native and external engines in the six-track multi-engine report use the shared legacy IPA normalizer, while the above dot-only Narrow diagnostic does not. Therefore these dot-only values must not be used as a final three-engine leaderboard. PR [#531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531) adds a separately labelled Narrow primary-only diagnostic using the multi-engine normalizer; its exact-head CI run [46982291248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46982291248) is pending at this register update. Preserve strict and dot-only metrics unchanged and do not publish shared-normalization values until the exact-head run and artifact are inspected.
+
+Full method, reference-layer statuses, exact counts and comparison caveats: [Narrow v35 six-corpus benchmark note](NARROW-V35-SIX-CORPUS-BENCHMARK-2026-12-02.md).
