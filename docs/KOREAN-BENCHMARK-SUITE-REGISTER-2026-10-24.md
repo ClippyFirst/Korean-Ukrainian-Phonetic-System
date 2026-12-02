@@ -765,3 +765,22 @@ The strict contract uses NFC only. The dot-only diagnostic removes exactly the l
 **Cross-engine normalization:** Native and external engines in the six-track multi-engine report use the shared legacy IPA normalizer, while the above dot-only Narrow diagnostic does not. Therefore these dot-only values must not be used as a final three-engine leaderboard. PR [#531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531) adds a separately labelled Narrow primary-only diagnostic using the multi-engine normalizer; its exact-head CI run [46982291248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46982291248) is pending at this register update. Preserve strict and dot-only metrics unchanged and do not publish shared-normalization values until the exact-head run and artifact are inspected.
 
 Full method, reference-layer statuses, exact counts and comparison caveats: [Narrow v35 six-corpus benchmark note](NARROW-V35-SIX-CORPUS-BENCHMARK-2026-12-02.md).
+
+
+## 2026-12-03 — Narrow v35 set-valued oracle view for Seoul and K-SPAN
+
+The six-corpus v35 report already computes a separate best-of-output-set diagnostic over the eojeol-local, context-composed Narrow output set. The diagnostic is now being retained in the aggregate-only six-corpus summary by PR [#531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531); it does not replace or alter primary-only Exact/CER.
+
+| Track | Scored | Primary Exact / CER | Set-valued oracle Exact / CER | Candidate forms exact / total | Form precision |
+|---|---:|---:|---:|---:|---:|
+| Seoul SLR113 | 966 | 0.6211% / 96.1689% | 1.8634% / 85.5541% | 18 / 2,784 | 0.6466% |
+| K-SPAN Modern | 994 | 0.0000% / 85.4414% | 0.0000% / 73.8830% | 0 / 5,724 | 0.0000% |
+| K-SPAN Conservative | 993 | 0.0000% / 81.1964% | 0.4028% / 70.6407% | 4 / 5,800 | 0.0690% |
+
+Exact-match provenance (primary / source-backed phonetic variant / reference-convention variant / research hypothesis): Seoul 6/2/0/10; K-SPAN Modern 0/0/0/0; K-SPAN Conservative 0/3/1/0.
+
+**Interpretation:** these are oracle upper-bound diagnostics because the reference selects the best emitted candidate. They are not primary-output accuracy and not independent acoustic Narrow accuracy. Seoul remains phonemic word-level gold; K-SPAN remains non-adjudicated surface-phonetic reference with the existing 22,843 key/WorldBet discrepancy warning. Prepared Seoul/K-SPAN rows provide one canonical reference per occurrence, not multiple gold IPA alternatives.
+
+Evidence: successful six-corpus v35 run [46966030176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46966030176), step 24. The PR #531 exact-head rerun and aggregate artifact inspection are required before durable metric retention is marked DONE_VERIFIED.
+
+See [Narrow v35 six-corpus benchmark note](NARROW-V35-SIX-CORPUS-BENCHMARK-2026-12-02.md) for method and limitations.
