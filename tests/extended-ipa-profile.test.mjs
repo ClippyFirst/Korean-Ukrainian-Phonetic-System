@@ -100,6 +100,8 @@ test('ㅐ-series and ㅚ use nucleus-conditioned primary quality rules with expl
   ];
   for (const [source, primary, alternate, ruleId] of cases) {
     const result = extended(source);
+    const broadExpected = { '대':'tɛ', '얘':'jɛ', '왜':'wɛ', '외':'ø' }[source];
+    assert.equal(result.layers.broad.ipa, broadExpected, source + ' broad output must remain unchanged');
     assert.equal(result.layers.narrow.ipa, primary, source);
     const trace = result.trace.find(item => item.layer === 'narrow' && item.source === source);
     assert.ok(trace?.rule_ids.includes(ruleId), source);
