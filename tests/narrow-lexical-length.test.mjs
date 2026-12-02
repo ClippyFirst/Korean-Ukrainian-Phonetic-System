@@ -10,7 +10,7 @@ test('NIKL lexical length is preserved in Narrow and dictionary alternatives ent
 });
 
 
-test('Narrow v34 selects nucleus-scoped ㅐ-series and ㅚ quality; reference notations remain alternatives',()=>{
+test('Narrow v35 selects nucleus-scoped ㅐ-series and ㅚ quality; reference notations remain alternatives',()=>{
  for(const [word,mark] of [['가능','a̠'],['가볍다','ʌ̹'],['가오','o̞'],['에에','e̞']]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
   assert.ok(ext.layers.narrow.ipa.includes(mark),word+': missing primary '+mark);

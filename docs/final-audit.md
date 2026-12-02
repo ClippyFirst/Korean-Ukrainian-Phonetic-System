@@ -1768,3 +1768,22 @@ The first exact-head CI attempt (`7bc9ad843b957b32caf44a01ac1b59c18bbeb344`) fai
 The scorer now checks `canonical` against the single-Hangul-token contract first. Ineligible multi-orthographic rows proceed to the existing scorer eligibility filter; ambiguous IPA references on eligible Hangul tokens are still not resolved by arbitrary first-choice selection. The exact-shape regression test is committed. Scorer commit `292907fab358698e1e2c978c2a4232070f0904af`; test commit/current head `22dcd978eca7c97346ac8f91e1218fc5590b9de6`.
 
 **Status: PARTIAL.** Corrected-head CI is not yet available through the connected GitHub API, and no workflow-dispatch action is exposed. The paired Narrow and full multi-engine workflows must run on the corrected SHA before six-corpus scores can be accepted. No score is inferred from the failed attempt.
+
+
+## 2026-12-02 — Narrow v35 contextual mismatch-rule integration
+
+The v35 continuation implements two missing, tightly scoped candidate paths identified by the v34 mismatch audit:
+
+- `ɲ → n`: same-word coda `ㄴ` before `ㅈ/ㅉ/ㅊ` now exposes unselected `[n]` alongside primary `[ɲ]` and existing `[nj]`. This is specifically a UGTPHON-correlated reference-notation alternative; SIGMORPHON aligns with `[ɲ]`. It is not selected as a universal phonetic realization.
+- `h → ɦ`: post-sonorant voicing candidates now include same-word coda `ㄹ` as well as `ㄴ/ㅁ/ㅇ`; `[ʝ]` remains a compositional hypothesis only when the onset is already palatalized `[ç]`. Primary `[h]/[ç]` is unchanged. Existing liquid interaction candidates remain distinct.
+
+The v34 `[ɛ̝]`/`[ø̞]` primary targets and `[ɛ]`/`[e̞]` reference alternatives are preserved. The two `[ɘː]` patterns remain limited to the exact 39-word optional-length subset or an already dictionary-length-marked lexical candidate. No general short-`[ʌ̹]` lengthening rule was introduced.
+
+**Status:** PARTIAL — Python and Browser implementations, provenance metadata, v35 profile identifiers, and regression tests are committed in PR #528. Exact-head CI is not available yet; local tests could not run because the session has no GitHub DNS/network checkout. Do not report v35 benchmark gains or mark the new rules DONE_VERIFIED until exact-head CI and the paired Narrow artifacts are inspected.
+
+
+## v35 final verification
+
+Exact implementation head `50970a88e31bf366902e1b98249f123a78077778` passed System Verify and paired Narrow workflows. Python and Browser regression suites, clean-wheel profile check, redistribution-rights gate, generated-page verification, pinned corpus preparation, optional-length audit, scoring contract, primary Exact/CER and full token-error audit all passed. Dot-normalized primary results: UGTPHON 68.43% Exact / 3.90% CER; SIGMORPHON 58.12% Exact / 6.61% CER; no engine errors.
+
+The six-corpus multi-engine workflow has been updated from v34 to v35 but is still queued behind an older long-running run. Its six dataset scores remain BLOCKED/PENDING. The repository is therefore research-ready for the next benchmark iteration, not release-ready: independent audio-backed adjudication and Ukrainian target-adaptation validation remain outstanding.

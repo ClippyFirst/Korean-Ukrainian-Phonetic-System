@@ -189,10 +189,10 @@ NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL = {
 
 
 def _narrow_reference_vowel_quality(value:str, source_nucleus:str)->list[str]:
-    """Apply the v34 source-nucleus-conditioned Narrow reference profile.
+    """Apply the v35 source-nucleus-conditioned Narrow reference profile.
 
     The /a/, /ʌ/, /o/ and /e/ series retain their established shared targets.
-    v34 additionally selects [ɛ̝] for ㅐ/ㅒ/ㅙ and [ø̞] for ㅚ as the project's
+    v35 additionally selects [ɛ̝] for ㅐ/ㅒ/ㅙ and [ø̞] for ㅚ as the project's
     primary reference-profile convention. SIGMORPHON's [ɛ] and [e̞] notations
     remain separate candidate-oracle alternatives. These are profile decisions,
     not claims of universal or speaker-matched acoustic realization.
@@ -580,6 +580,33 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "uncertainty":"The source is a descriptive account summarized by a secondary review, not a matched acoustic experiment; [ɲ] is a declared profile target, not a speaker-specific measurement.",
                     "selected":False,
                 })
+            # UGTPHON repeatedly writes the same coda-n-before-affricate
+            # environment as [n], while SIGMORPHON retains the compact [ɲ].
+            # Expose [n] as a corpus-reference notation alternative only; do
+            # not change the primary or claim a speaker-independent allophone.
+            if (syllable.coda=="ㄴ" and rendered[i].endswith("ɲ")
+                    and i+1<len(items) and syllable.boundary_after!="word"
+                    and items[i+1].onset in {"ㅈ","ㅉ","ㅊ"}):
+                alternate=list(rendered)
+                alternate[i]=alternate[i][:-1]+"n"
+                variants.append({
+                    "layer":"narrow","syllable_indices":[i],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":"UGTPHON's coda ㄴ-before-affricate references repeatedly use [n], while SIGMORPHON aligns with the selected [ɲ]. Expose [n] only as an unselected corpus-reference transcription alternative; the corpora are not speaker-matched acoustic gold.",
+                    "vowels":["coda ㄴ [n] reference notation before affricate; primary [ɲ]"],
+                    "evidence_status":"benchmark-correlated-coda-n-depalatalization-reference-candidate-only",
+                    "evidence_refs":["https://github.com/naver-ai/UGTPHON","https://github.com/sigmorphon/2021-task1","https://aclanthology.org/2026.findings-emnlp.1020/"],
+                    "environment":"same-word coda ㄴ before alveolopalatal affricate ㅈ/ㅉ/ㅊ; reference [n] alternative to primary [ɲ]",
+                    "source_conditioning":{
+                        "source_coda":"ㄴ","following_onset":items[i+1].onset,
+                        "selected_primary":"ɲ","reference_alternative":"n",
+                        "reference_corpora":["UGTPHON"],
+                        "contrasting_corpora":["SIGMORPHON"],
+                        "selection":"unselected-reference-notation-candidate"
+                    },
+                    "uncertainty":"The [n] correspondence is concentrated in UGTPHON; SIGMORPHON's same orthographic environments align with [ɲ]. This is a reference-convention alternative, not independent evidence for categorical depalatalization.",
+                    "selected":False,
+                })
             # Choi & Oh (2014) directly tested non-word-initial /nɨy/ (늬) in two
             # production experiments. After /ɨy/ monophthongizes to [i], they report
             # [ɲi], not [ni]. Keep the primary unchanged and expose only this exact
@@ -863,7 +890,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                         "uncertainty": "The thesis summarizes variable transcriptions and does not establish the frequency or speaker conditioning of word-initial [ɥi]; candidate remains unselected.",
                         "selected": False,
                     })
-        # Same-word nasal-coda + onset ㅎ: voiced and segmentally deleted
+        # Same-word sonorant-coda + onset ㅎ: voiced and (for nasal codas) segmentally deleted
         # realizations are attested, but neither can be selected without
         # speaker/dialect/prosodic evidence. Deletion does not encode residual
         # breathiness or shortening of the preceding sonorant.
@@ -876,10 +903,10 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
         h_palatalization_refs=[lee_ref,"https://doi.org/10.1017/CBO9781139342858.006","https://linguistics.uconn.edu/wp-content/uploads/sites/1842/2020/05/ChungI-2007-Ecology-of-PF-A-study-of-Korean-Phonology-and-Morphology-in-a-Derivational-Approach.pdf"]
         h_deletion_refs=[cha_sonorant_ref,oh_h_ref,kang_lee_h_ref,um_h_ref,nikl_h_survey_ref]
         h_glide_nuclei={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"}
-        nasal_places={"ㅁ":"bilabial_nasal","ㄴ":"alveolar_nasal","ㅇ":"velar_nasal"}
+        sonorant_places={"ㄹ":"lateral","ㅁ":"bilabial_nasal","ㄴ":"alveolar_nasal","ㅇ":"velar_nasal"}
         for i,syllable in enumerate(items[:-1]):
             next_syllable=items[i+1]
-            if (syllable.boundary_after=="word" or syllable.coda not in nasal_places
+            if (syllable.boundary_after=="word" or syllable.coda not in sonorant_places
                     or next_syllable.onset!="ㅎ"):
                 continue
             h_onset=onset_ipa(next_syllable,i+1,items,phonemic=False,level=level)
@@ -887,7 +914,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 continue
             following_segment_class="glide" if next_syllable.nucleus in h_glide_nuclei else "vowel"
             source_conditioning={
-                "preceding_sonorant_place":nasal_places[syllable.coda],
+                "preceding_sonorant_place":sonorant_places[syllable.coda],
                 "following_segment_class":following_segment_class,
                 "word_position":"same_word_medial",
                 "dialect":"unknown",
@@ -908,25 +935,26 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 "vowels":["post-sonorant ㅎ voiced candidate"],
                 "evidence_status":voiced_status,
                 "evidence_refs":voiced_refs,
-                "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative",
+                "environment":"same-word coda ㄴ/ㄹ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative",
                 "source_conditioning":source_conditioning,
                 "uncertainty":("The [ʝ] candidate composes the independently described [ç] allophone with variable post-sonorant voicing; no cited study directly adjudicates [ʝ] in this exact environment. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected." if h_onset[0]=="ç" else "The cited work reports variable post-sonorant voicing/weakening, not a universal [ɦ] rule. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected."),
                 "selected":False,
             })
-            alternate=list(rendered)
-            alternate[i+1]=alternate[i+1][len(h_onset[0]):]
-            variants.append({
-                "layer":"narrow", "syllable_indices":[i,i+1],
-                "ipa":render_syllable_sequence(items,alternate),
-                "note":("Cha, Jung & Shin (2003; ten Standard Korean speakers) found /h/-deletion conditioned by preceding segment (lateral > nasal > vowel; among nasals /m > n > ŋ/), following vowel > glide, speech rate and Accentual Phrase position. Um (2014) found the preceding sonorant is shorter even when /h/ is not acoustically manifested. This is a segmental deletion candidate, not a claim of complete acoustic absence. The NIKL 2023 pronunciation survey (3,000 respondents) reports lower deletion-response rates for 방해 (36.2%→9.1%) and 결혼 (90.6%→72.0%) than in 2016; these are survey responses for two lexical items, not acoustic production rates or general rates for all nasal contexts. " + " ".join(h_deletion_refs)),
-                "vowels":["post-sonorant ㅎ segmental deletion candidate"],
-                "evidence_status":"source-supported-postsonorant-h-deletion-candidate-only",
-                "evidence_refs":h_deletion_refs,
-                "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative",
-                "source_conditioning":source_conditioning,
-                "uncertainty":"The preceding sonorant may remain shortened and/or breathy even when /h/ is not acoustically manifested; the IPA omission does not encode that residual effect. The NIKL survey reports only respondent choices for two words and shows weakening of deletion; it is not a token-level acoustic rate. Dialect, morphology, speech rate and Accentual Phrase position are unknown from text; candidate remains unselected.",
-                "selected":False,
-            })
+            if syllable.coda != "ㄹ":
+                alternate=list(rendered)
+                alternate[i+1]=alternate[i+1][len(h_onset[0]):]
+                variants.append({
+                    "layer":"narrow", "syllable_indices":[i,i+1],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":("Cha, Jung & Shin (2003; ten Standard Korean speakers) found /h/-deletion conditioned by preceding segment (lateral > nasal > vowel; among nasals /m > n > ŋ/), following vowel > glide, speech rate and Accentual Phrase position. Um (2014) found the preceding sonorant is shorter even when /h/ is not acoustically manifested. This is a segmental deletion candidate, not a claim of complete acoustic absence. The NIKL 2023 pronunciation survey (3,000 respondents) reports lower deletion-response rates for 방해 (36.2%→9.1%) and 결혼 (90.6%→72.0%) than in 2016; these are survey responses for two lexical items, not acoustic production rates or general rates for all nasal contexts. " + " ".join(h_deletion_refs)),
+                    "vowels":["post-sonorant ㅎ segmental deletion candidate"],
+                    "evidence_status":"source-supported-postsonorant-h-deletion-candidate-only",
+                    "evidence_refs":h_deletion_refs,
+                    "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative",
+                    "source_conditioning":source_conditioning,
+                    "uncertainty":"The preceding sonorant may remain shortened and/or breathy even when /h/ is not acoustically manifested; the IPA omission does not encode that residual effect. The NIKL survey reports only respondent choices for two words and shows weakening of deletion; it is not a token-level acoustic rate. Dialect, morphology, speech rate and Accentual Phrase position are unknown from text; candidate remains unselected.",
+                    "selected":False,
+                })
 
         # Korean ㅚ has both monophthongal [ø] and diphthongal [we] descriptions.
         # Keep [ø] as the existing primary form and expose [we] as an optional
@@ -1141,11 +1169,11 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "layer":"narrow",
                     "syllable_indices":list(range(len(items))),
                     "ipa":candidate,
-                    "note":"Coherent reference-IPA transcription convention candidate: the established a→a̠, ʌ→ʌ̹ and o→o̞ marks are applied together; /o/→[o̞] remains optional per occurrence. The v34 ㅐ-series and ㅚ conventions are handled separately by source-nucleus-scoped alternatives. Lexically attested /ʌː/ may additionally use [ɘː]. This is not a selected token-level allophone.",
+                    "note":"Coherent reference-IPA transcription convention candidate: the established a→a̠, ʌ→ʌ̹ and o→o̞ marks are applied together; /o/→[o̞] remains optional per occurrence. The v35 ㅐ-series and ㅚ conventions are handled separately by source-nucleus-scoped alternatives. Lexically attested /ʌː/ may additionally use [ɘː]. This is not a selected token-level allophone.",
                     "vowels":["coherent reference-transcription vowel-quality convention"],
                     "evidence_status":"reference-transcription-convention-candidate-only",
                     "evidence_refs":quality_refs,
-                    "environment":"The established a-, ʌ- and o-series fixed marks are applied together; /o/ may vary per occurrence; v34 ㅐ-series and ㅚ alternatives are generated separately from their source nuclei; lexical [ɘː] candidates are created only from source length.",
+                    "environment":"The established a-, ʌ- and o-series fixed marks are applied together; /o/ may vary per occurrence; v35 ㅐ-series and ㅚ alternatives are generated separately from their source nuclei; lexical [ɘː] candidates are created only from source length.",
                     "uncertainty":"This is a cross-corpus transcription convention, not a speaker-independent phonetic rule. IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication is available.",
                     "selected":False,
                     "base_candidate_index":candidate_index,
@@ -1197,11 +1225,11 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                         changed[site["syllable_index"]]=changed[site["syllable_index"]].replace(site["primary"],site["alternate"],1)
                 alternate_ipa=render_syllable_sequence(items,changed)
                 alt_description="; ".join(
-                    f"{site['nucleus']} [{site['alternate']}] alternative to v34 primary [{site['primary']}]"
+                    f"{site['nucleus']} [{site['alternate']}] alternative to v35 primary [{site['primary']}]"
                     for site in selected_sites
                 )
                 conditioning={
-                    "rule_id":"narrow-reference-vowel-quality-by-hangul-nucleus-v34",
+                    "rule_id":"narrow-reference-vowel-quality-by-hangul-nucleus-v35",
                     "source_nuclei":[
                         {"syllable_index":site["syllable_index"],"hangul_nucleus":site["nucleus"],
                          "selected_primary":site["primary"],"reference_alternative":site["alternate"]}
@@ -1211,7 +1239,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "selection":"unselected-candidate-oracle-only",
                 }
                 reference_variant={
-                    "id":f"narrow-reference-convention-v34-{candidate_index}-{mask_index}",
+                    "id":f"narrow-reference-convention-v35-{candidate_index}-{mask_index}",
                     "layer":"narrow",
                     "syllable_indices":[site["syllable_index"] for site in selected_sites],
                     "ipa":alternate_ipa,
@@ -1221,8 +1249,8 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                     "source_conditioning":conditioning,
                     "component_source_conditioning":[conditioning],
                     "environment":"Source-Hangul-nucleus-conditioned corpus notation alternative: "+alt_description,
-                    "uncertainty":"UGTPHON and SIGMORPHON differ in reference transcription convention for these nuclei; this is not speaker-matched acoustic gold and does not override the selected v34 primary.",
-                    "note":"Unselected v34 reference-convention alternative: "+alt_description,
+                    "uncertainty":"UGTPHON and SIGMORPHON differ in reference transcription convention for these nuclei; this is not speaker-matched acoustic gold and does not override the selected v35 primary.",
+                    "note":"Unselected v35 reference-convention alternative: "+alt_description,
                     "vowels":[f"{site['nucleus']} [{site['alternate']}] reference-convention alternative" for site in selected_sites],
                     "selected":False,
                 }
@@ -1268,7 +1296,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 ]))
                 item["component_source_conditioning"]=list(item.get("component_source_conditioning") or [])
                 conditioning={
-                    "rule_id":"narrow-reference-vowel-quality-by-hangul-nucleus-v34",
+                    "rule_id":"narrow-reference-vowel-quality-by-hangul-nucleus-v35",
                     "source_nuclei":[
                         {"syllable_index":index,"hangul_nucleus":source_nuclei[index].nucleus,
                          "selected_primary":reference_alternates[source_nuclei[index].nucleus][0],
@@ -1534,12 +1562,12 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
         "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v34",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v35",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":34 if level=="narrow" else 1,
+        "ipa_profile_version":35 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
@@ -1553,7 +1581,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     }
     if level=="narrow":
         result["transcription_profile"]={
-            "name":"korean-narrow-contextual-allophones-v34",
+            "name":"korean-narrow-contextual-allophones-v35",
             "scope":["explicit IPA tie-bar serialization for affricates","aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ",
                 "same-word coda ㄴ before ㅈ/ㅉ/ㅊ selects [ɲ], with [nj] retained as an unselected alternative (Lee 1996, summarized by Kim 2011 §2.3); no generalization before other consonants","word-initial ㅎ is [ç] before /i,j/, [x] before /ɯ/, and [ɸʷ] before /u,o/; /w/-initial ㅘ/ㅙ/ㅝ/ㅞ expose optional [ɸ] candidates; word-medial voiced counterparts remain separate","after a same-word sonorant coda, /h/ may weaken, partially lenite or delete variably; same-word coda ㄹ + onset ㅎ exposes unselected [ɾ.ɦ]/[ɾ.ʝ] and [ɭ.ɦ]/[ɭ.ʝ] interaction candidates plus a separate [ɾ] + /h/-deletion path; no candidate is selected without token-specific speaker/audio evidence","same-word intervocalic ㅎ is vowel-conditioned: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] elsewhere (Shin, Kiaer & Cha 2012); word-initial [ç]/[x] remain separate","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed","coda ㄹ exposes optional [ɭ] variants word-finally, before same-word consonants and before ㅎ; candidates carry preceding-vowel, following-place and word-length evidence context from Crosby & Dalola (2021), Crosby (2024), and Crosby & Seo (2025); never selected without speaker/dialect/audio evidence","second member of a same-word ㄹㄹ geminate before /i,j/ selects [ʎ] in v33; [lʲ] remains an unselected gradient alternative; first coda member remains [l] unless a speaker/pause profile selects [ɭ] (Kang 2017, summarized by Crosby & Dalola 2021)","word-final coda stops retain the conventional unreleased [p̚,t̚,k̚] primary but expose optional released [p,t,k] alternatives; release is not selected from text because burst occurrence varies by study/task and no token audio is available","ㅟ retains primary [y] but exposes source-scoped [wi] in strong onsetless initial position, [ɥi] in non-initial/postconsonantal position, and a combined [ɕʰɥi] candidate for ㅅ+ㅟ; none is selected without speaker/audio evidence","second member of same-word geminate ㄹ before /i,j/ selects [ʎ] in v33; [lʲ] is an unselected gradient alternative; coda [ɭ] remains a separate pause-/speaker-conditioned variant","non-word-initial ㄴ+ㅢ (늬) exposes a source-supported optional [ɲi] candidate after /ɨy/→[i] monophthongization; primary [ni] remains unchanged and 니/word-initial 늬 are excluded","same-word geminate ㄹㄹ exposes source-specific [ɭ.ɭ] as an unselected candidate; before /i,j/, [ɭ]→[ʎ] and existing [lʲ]/[ɭ.ʎ]/[ʎ.ʎ] candidates remain separate","/kʰ/ before ㅡ exposes [kx]; before ㅣ or /j/-initial nuclei it exposes source [cç] and separate benchmark-style [kç] notation candidates; none is selected","/s,s͈/ before ㅟ exposes [ʃʰ]/[ʃ͈] postalveolar candidates alongside existing [ɕ] candidates; [ʃ͈] is marginal and unselected","shared Narrow nucleus-conditioned quality targets: ㅏ/ㅑ/ㅘ [a̠], ㅓ/ㅕ/ㅝ [ʌ̹], ㅗ [o̞] but ㅛ /jo/ [jo], ㅔ/ㅖ/ㅞ [e̞], ㅐ/ㅒ/ㅙ [ɛ̝], and ㅚ [ø̞]; cross-corpus [ɛ] and [e̞] notations remain explicit unselected alternatives"],
             "sources":[

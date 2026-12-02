@@ -1660,3 +1660,27 @@ The report must preserve strict NFC Exact/CER and separately calculate dot-only 
 The first exact-head run exposed that comma-aligned UGTPHON multi-orthographic rows such as `크크,키키,킥킥` were being mistaken for ambiguous IPA pronunciations. The scorer now checks whether `canonical` is one Hangul token before applying the comma-reference rule; these multi-orthographic rows are left to the established eligibility filter. Eligible Hangul tokens with genuinely ambiguous references remain fail-closed except where a dataset explicitly opts into counted exclusion. A regression fixture was added. Code/test commits: `292907fab358698e1e2c978c2a4232070f0904af` and `22dcd978eca7c97346ac8f91e1218fc5590b9de6`.
 
 The first attempt's two benchmark jobs failed at scoring after their contract/adapter tests passed; no scores were produced. Corrected-head CI is not yet visible, so status remains PARTIAL pending exact-head verification.
+
+
+## 2026-12-02 — Narrow v35 coda-n and post-sonorant h candidate coverage
+
+| Rule family | Python | Browser | Primary output changed? | Alternative / status |
+|---|---|---|---|---|
+| `ㅐ/ㅒ/ㅙ → [ɛ̝]` | Preserved | Preserved | No | `[ɛ]` remains unselected corpus notation candidate. |
+| `ㅚ → [ø̞]` | Preserved | Preserved | No | `[e̞]` remains unselected corpus notation candidate. |
+| Coda `ㄴ` before `ㅈ/ㅉ/ㅊ` | Added | Added | No; `[ɲ]` stays primary | `[n]` benchmark-correlated reference alternative; `[nj]` source-described alternative remains. |
+| Coda `ㄹ` + onset `ㅎ` | Added | Added | No; `[h]`/`[ç]` stays primary | `[ɦ]`/`[ʝ]` candidate-only, speaker/dialect/prosody unknown. |
+| Exact-lexeme `[ɘː]` | Preserved | Preserved | No | Optional length remains exact-lexeme/dictionary-scoped; no global short-to-long rule. |
+
+**Status:** PARTIAL until exact-head v35 CI passes. Regression tests are committed, but no current CI run or v35 benchmark artifact is available. Strict primary scoring remains unchanged and candidate alternatives are diagnostic only. See [v35 evidence note](../research/NARROW-V35-CODA-N-H-REFERENCE-VARIANTS-2026-12-02.md).
+
+
+## v35 verification evidence — final implementation head
+
+- **DONE_VERIFIED:** Python regression/data integrity, Browser regression/build, source redistribution gate, generated-page checks, and clean-wheel v35 installation — System Verify PR run `46959447761`.
+- **DONE_VERIFIED:** pinned UGTPHON/SIGMORPHON preparation, optional-length audit, Narrow scoring contract, primary Exact/CER, token-error audit and artifact upload — run `46959447672`.
+- **DONE_VERIFIED:** native-vs-g2pk paired diagnostic — run `46959447664`.
+- **DONE_VERIFIED:** master table/research corpus artifacts — run `46959431066`.
+- **BLOCKED/PENDING:** six-corpus multi-engine v35 workflow `46959447690`, queued behind stale long-running v34-checkout run `46957136060`; the workflow's profile check and output names now require v35.
+- Dot-normalized primary Exact/CER: UGTPHON 68.43% / 3.90% CER (2,702 rows); SIGMORPHON 58.12% / 6.61% CER (998 rows); zero engine errors.
+- Strict metrics remain primary-only. Do not count unselected candidates until the alternative-aware benchmark defines context-scoped acceptance.

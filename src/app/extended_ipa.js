@@ -20,6 +20,10 @@ const EVIDENCE = {
     refs: ['https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf'],
     status: 'secondary-description-coda-n-palatalization-variant-only'
   },
+  'narrow-coda-n-depalatalization-reference-candidate': {
+    refs: ['https://github.com/naver-ai/UGTPHON', 'https://github.com/sigmorphon/2021-task1', 'https://aclanthology.org/2026.findings-emnlp.1020/'],
+    status: 'benchmark-correlated-coda-n-depalatalization-reference-candidate-only'
+  },
   'narrow-noninitial-nui-palatalization-candidate': {
     refs: ['https://doi.org/10.17959/sppm.2014.20.2.229'],
     status: 'source-supported-nui-palatalization-candidate-only'
@@ -392,7 +396,7 @@ function narrowSyllable(current, previous, sameWord) {
     rules.push(qualityRule);
     evidence.push(EVIDENCE['narrow-reference-vowel-quality']);
     const target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[parsed.vowel];
-    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v34 Narrow reference profile';
+    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v35 Narrow reference profile';
     environment = [environment, qualityEnvironment].filter(Boolean).join('; ');
   }
   for (const item of evidence) refs.push(...item.refs);
@@ -686,7 +690,7 @@ function buildReferenceQualityVariants(source, candidates) {
   const referenceAlternates = new Map([
     ['ㅐ', ['ɛ̝','ɛ']], ['ㅒ', ['ɛ̝','ɛ']], ['ㅙ', ['ɛ̝','ɛ']], ['ㅚ', ['ø̞','e̞']]
   ]);
-  // Keep the selected v34 primary in the engine, but explicitly emit the
+  // Keep the selected v35 primary in the engine, but explicitly emit the
   // corpus's lower-detail convention as an unselected candidate. This is
   // nucleus-scoped and composes with lexical length and other licensed variants.
   for (const [candidateIndex, candidate] of bases.entries()) {
@@ -713,7 +717,7 @@ function buildReferenceQualityVariants(source, candidates) {
       }
       const ipa = changed.join('.');
       const conditioning = {
-        rule_id: 'narrow-reference-vowel-quality-by-hangul-nucleus-v34',
+        rule_id: 'narrow-reference-vowel-quality-by-hangul-nucleus-v35',
         source_nuclei: selectedSites.map(site => ({
           syllable_index: site.syllableIndex, hangul_nucleus: site.nucleus,
           selected_primary: site.primary, reference_alternative: site.alternate
@@ -722,8 +726,8 @@ function buildReferenceQualityVariants(source, candidates) {
         selection: 'unselected-candidate-oracle-only'
       };
       const variant = makeProvenance(
-        candidate, 'narrow-reference-convention-v34-' + (candidateIndex + 1) + '-' + (maskIndex + 1), ipa,
-        'Source-Hangul-nucleus-conditioned v34 reference transcription alternative: ' +
+        candidate, 'narrow-reference-convention-v35-' + (candidateIndex + 1) + '-' + (maskIndex + 1), ipa,
+        'Source-Hangul-nucleus-conditioned v35 reference transcription alternative: ' +
           selectedSites.map(site => site.nucleus + ' [' + site.alternate + ']').join('; '),
         'Corpus transcription convention only; not speaker-matched acoustic gold and not selected as the Narrow primary.'
       );
@@ -855,7 +859,7 @@ function buildReferenceQualityVariants(source, candidates) {
     if (transformedIpa === candidate.ipa) continue;
     const qualityStatus = 'source-nucleus-conditioned-narrow-profile-variant-only';
     const conditioning = {
-      rule_id: 'narrow-reference-vowel-quality-by-hangul-nucleus-v34',
+      rule_id: 'narrow-reference-vowel-quality-by-hangul-nucleus-v35',
       source_nuclei: changedSites.map(site => ({
         syllable_index: site.syllableIndex,
         hangul_nucleus: site.vowel,
@@ -866,9 +870,9 @@ function buildReferenceQualityVariants(source, candidates) {
     const base = provenanceFor(candidate);
     const promoted = makeProvenance(
       candidate,
-      'narrow-source-nucleus-quality-v34-' + (candidateIndex + 1),
+      'narrow-source-nucleus-quality-v35-' + (candidateIndex + 1),
       transformedIpa,
-      'v34 primary vowel quality applied only at the corresponding source Hangul nuclei',
+      'v35 primary vowel quality applied only at the corresponding source Hangul nuclei',
       'Profile-level reference convention; not a speaker-specific acoustic measurement.'
     );
     promoted.evidence_status = qualityStatus;
@@ -881,9 +885,9 @@ function buildReferenceQualityVariants(source, candidates) {
     ])].sort((a,b) => a-b);
     promoted.vowels = [...new Set([
       ...(Array.isArray(candidate.provenance?.vowels) ? candidate.provenance.vowels : []),
-      ...changedSites.map(site => site.vowel + ' v34 primary quality')
+      ...changedSites.map(site => site.vowel + ' v35 primary quality')
     ])];
-    promoted.note = [candidate.provenance?.note, 'Source-nucleus-conditioned v34 primary quality applied to a composed candidate.']
+    promoted.note = [candidate.provenance?.note, 'Source-nucleus-conditioned v35 primary quality applied to a composed candidate.']
       .filter(Boolean).join('; ');
     const existing = variants.find(item => item?.ipa === transformedIpa);
     if (existing) {
@@ -1004,7 +1008,7 @@ function buildReferenceQualityVariants(source, candidates) {
       variants.push(optionalCandidate);
     }
   }
-  // Add the v34 corpus notation alternatives only after lexical and
+  // Add the v35 corpus notation alternatives only after lexical and
   // composed candidate construction, preserving each base candidate's evidence.
   if (/^[가-힣]+$/u.test(String(source))) {
     const sourceSyllables = [...String(source)];
@@ -1057,7 +1061,7 @@ function buildReferenceQualityVariants(source, candidates) {
         }
         const ipa = changed.join('.');
         const altDescription = selectedSites.map(site =>
-          site.vowel + ' [' + site.alternate + '] alternative to v34 primary [' + site.primary + ']'
+          site.vowel + ' [' + site.alternate + '] alternative to v35 primary [' + site.primary + ']'
         ).join('; ');
         const conditioning = {
           source_nuclei: selectedSites.map(site => ({
@@ -1086,7 +1090,7 @@ function buildReferenceQualityVariants(source, candidates) {
           ...(Array.isArray(candidate.provenance?.vowels) ? candidate.provenance.vowels : []),
           ...selectedSites.map(site => site.vowel + ' [' + site.alternate + '] reference-convention alternative')
         ])];
-        variant.note = [candidate.provenance?.note, 'Unselected v34 reference-convention alternative: ' + altDescription]
+        variant.note = [candidate.provenance?.note, 'Unselected v35 reference-convention alternative: ' + altDescription]
           .filter(Boolean).join('; ');
         const existingVariant = variants.find(item => item?.ipa === ipa);
         if (existingVariant) {
@@ -1338,13 +1342,14 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         }
       }
       if (currentSourceParsed?.onset === 'ㅎ'
-          && ['ㄴ','ㅁ','ㅇ'].includes(previousSourceParsed?.coda)) {
+          && ['ㄴ','ㄹ','ㅁ','ㅇ'].includes(previousSourceParsed?.coda)) {
         const hOnset = derived.ipa.startsWith('ç') ? 'ç' : derived.ipa.startsWith('h') ? 'h' : null;
         if (hOnset) {
           const previousSpan = previousHangulSpan ?? sourceTrace[sourceIndex - 1]?.source_span ?? sourceTrace[sourceIndex - 1]?.sourceSpan ?? null;
           const combinedSpan = previousSpan && span ? { start: previousSpan.start, end: span.end } : span;
-          const precedingSonorantPlace = previousSourceParsed.coda === 'ㅁ' ? 'bilabial_nasal'
-            : previousSourceParsed.coda === 'ㄴ' ? 'alveolar_nasal' : 'velar_nasal';
+          const precedingSonorantPlace = previousSourceParsed.coda === 'ㄹ' ? 'lateral'
+            : previousSourceParsed.coda === 'ㅁ' ? 'bilabial_nasal'
+              : previousSourceParsed.coda === 'ㄴ' ? 'alveolar_nasal' : 'velar_nasal';
           const followingSegmentClass = new Set(['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ','ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ'])
             .has(currentSourceParsed.vowel) ? 'glide' : 'vowel';
           const sourceConditioning = {
@@ -1359,15 +1364,17 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           narrowVariantSites.push({
             ipaStart, sourceSpan: combinedSpan, from: hOnset, to: hOnset === 'ç' ? 'ʝ' : 'ɦ',
             evidence: hOnset === 'ç' ? 'narrow-postsonorant-palatalized-h-voicing-hypothesis' : 'narrow-postsonorant-h-voicing-candidate',
-            environment: 'same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative',
+            environment: 'same-word coda ㄴ/ㄹ/ㅁ/ㅇ + onset ㅎ; optional voiced [ɦ]/[ʝ] alternative',
             sourceConditioning
           });
-          narrowVariantSites.push({
-            ipaStart, sourceSpan: combinedSpan, from: hOnset, to: '',
-            evidence: 'narrow-postsonorant-h-deletion-candidate',
-            environment: 'same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative',
-            sourceConditioning
-          });
+          if (previousSourceParsed.coda !== 'ㄹ') {
+            narrowVariantSites.push({
+              ipaStart, sourceSpan: combinedSpan, from: hOnset, to: '',
+              evidence: 'narrow-postsonorant-h-deletion-candidate',
+              environment: 'same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative',
+              sourceConditioning
+            });
+          }
         }
       }
       // Chung (2007, Chapter 2 §4, pp. 27–31) describes palatal
@@ -1621,6 +1628,19 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           evidence: 'narrow-coda-n-palatalization-candidate',
           environment: 'same-word coda ㄴ selected [ɲ] before alveolopalatal affricate ㅈ/ㅉ/ㅊ; [nj] retained as an unselected source-described variant'
         });
+        narrowVariantSites.push({
+          ipaStart: previousCodaNPosition, sourceSpan: previousHangulSpan,
+          from: 'ɲ', to: 'n',
+          evidence: 'narrow-coda-n-depalatalization-reference-candidate',
+          environment: 'same-word coda ㄴ before alveolopalatal affricate onset ㅈ/ㅉ/ㅊ; UGTPHON [n] reference notation alternative to primary [ɲ]',
+          sourceConditioning: {
+            source_coda: 'ㄴ', following_onset: currentParsed.onset,
+            selected_primary: 'ɲ', reference_alternative: 'n',
+            reference_corpora: ['UGTPHON'],
+            contrasting_corpora: ['SIGMORPHON'],
+            selection: 'unselected-reference-notation-candidate'
+          }
+        });
       }
       if (previousParsed?.coda === 'ㄹ' && !boundarySincePrevious
           && ['ㅈ','ㅉ','ㅊ'].includes(currentParsed?.onset)
@@ -1756,6 +1776,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             ? 'This composes Crosby & Dalola (2021) variable pre-/h/ liquid realization with Shin, Kiaer & Cha (2012) word-medial [β] before rounded contexts. The combined [ɾβ] sequence is not directly adjudicated; candidate only.'
           : site.evidence === 'narrow-postsonorant-h-voicing-candidate'
           ? 'Kang & Lee (2019) report variable post-sonorant /h/ voicing/weakening in a small Seoul/Gwangju reading sample; Oh (2008) describes non-stem-final /h/ as more vowel-like or lenited next to sonorants. [ɦ] is an optional IPA approximation, not a token-level acoustic adjudication. Dialect, morphology, accentual-phrase position and speech rate are unknown.'
+          : site.evidence === 'narrow-coda-n-depalatalization-reference-candidate'
+            ? 'UGTPHON references repeatedly use [n] for coda ㄴ before affricates, while SIGMORPHON aligns with [ɲ]. This is an explicitly corpus-conditioned reference notation alternative, not independent acoustic evidence or a selected primary phone.'
           : site.evidence === 'narrow-postsonorant-palatalized-h-voicing-hypothesis'
             ? 'This composes the source-described palatal [ç] allophone with variable post-sonorant voicing. The cited sources do not directly adjudicate [ʝ] in this exact environment; candidate only.'
             : site.evidence === 'narrow-postsonorant-h-deletion-candidate'
@@ -2149,8 +2171,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         output_set_scope: 'eojeol-local-evidence-group-composition-v2',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v34',
-        profile_version: 34,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v35',
+        profile_version: 35,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',

@@ -371,7 +371,7 @@ SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
 
 
 def _apply_narrow_reference_quality_to_sequence(items, ipa, *, source_items=None):
-    """Apply the v34 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
+    """Apply the v35 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
     nuclei = source_items if source_items and len(source_items) == len(items) else items
     parts = re.split(r"([.\s])", str(ipa))
     syllable_index = 0
@@ -541,14 +541,14 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             continue
         base_meta = collect_base_provenance(candidate)
         conditioning = {
-            "rule_id": "narrow-reference-vowel-quality-by-hangul-nucleus-v34",
+            "rule_id": "narrow-reference-vowel-quality-by-hangul-nucleus-v35",
             "source_nuclei": changed_sites,
             "selection": "unselected-composed-narrow-candidate",
         }
         quality_status = "source-nucleus-conditioned-narrow-profile-variant-only"
         reference_convention_status = "reference-transcription-convention-candidate-only"
         quality_variant = {
-            "id": f"narrow-source-nucleus-quality-v34-{candidate_index}",
+            "id": f"narrow-source-nucleus-quality-v35-{candidate_index}",
             "layer": "narrow",
             "syllable_indices": sorted(set(base_meta["syllable_indices"] + [
                 site["syllable_index"] for site in changed_sites
@@ -566,16 +566,16 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             }.values()),
             "composed_from_variant_ids": base_meta["ids"],
             "environment": "; ".join(base_meta["environments"] + [
-                "v34 vowel quality is applied only at the corresponding source Hangul nucleus"
+                "v35 vowel quality is applied only at the corresponding source Hangul nucleus"
             ]),
             "uncertainty": " ".join(base_meta["uncertainties"] + [
                 "Profile-level reference convention; not a speaker-specific acoustic measurement."
             ]),
             "note": "; ".join(base_meta["notes"] + [
-                "Source-nucleus-conditioned v34 primary quality applied to a composed candidate."
+                "Source-nucleus-conditioned v35 primary quality applied to a composed candidate."
             ]),
             "vowels": list(dict.fromkeys(base_meta["vowels"] + [
-                f"{site['hangul_nucleus']} [{site['replacement']}] v34 primary"
+                f"{site['hangul_nucleus']} [{site['replacement']}] v35 primary"
                 for site in changed_sites
             ])),
             "source_span": {"start": 0, "end": len(source_text.strip())},
@@ -1052,11 +1052,11 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 "selection": "unselected-candidate-oracle-only",
             }
             alt_description = "; ".join(
-                f"{site['nucleus']} [{site['alternate']}] alternative to v34 primary [{site['primary']}]"
+                f"{site['nucleus']} [{site['alternate']}] alternative to v35 primary [{site['primary']}]"
                 for site in selected_sites
             )
             reference_variant = {
-                "id": f"narrow-reference-convention-v34-{base_index}-{mask_index}",
+                "id": f"narrow-reference-convention-v35-{base_index}-{mask_index}",
                 "layer": "narrow",
                 "syllable_indices": sorted(set(base_meta["syllable_indices"] + changed_indices)),
                 "ipa": candidate_ipa,
@@ -1066,10 +1066,10 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                     "Source-Hangul-nucleus-conditioned corpus notation alternative: " + alt_description
                 ]),
                 "uncertainty": " ".join(base_meta["uncertainties"] + [
-                    "UGTPHON and SIGMORPHON encode different vowel-quality conventions for these nuclei. This is not speaker-matched acoustic gold and does not override the selected v34 primary."
+                    "UGTPHON and SIGMORPHON encode different vowel-quality conventions for these nuclei. This is not speaker-matched acoustic gold and does not override the selected v35 primary."
                 ]),
                 "note": "; ".join(base_meta["notes"] + [
-                    "Unselected v34 reference-convention alternative: " + alt_description
+                    "Unselected v35 reference-convention alternative: " + alt_description
                 ]),
                 "vowels": list(dict.fromkeys(base_meta["vowels"] + [
                     f"{site['nucleus']} [{site['alternate']}] reference-convention alternative"
@@ -1534,7 +1534,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         quality_target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(item.nucleus)
         if quality_target and quality_target[1] in narrow_value:
             rule_ids.append("narrow-reference-vowel-quality")
-            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v34 Narrow reference profile"
+            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v35 Narrow reference profile"
             environment = "; ".join(value for value in (environment, quality_environment) if value)
             evidence_refs.extend([
                 "SRC-IPA-DICT-KO",

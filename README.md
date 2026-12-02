@@ -1003,3 +1003,8 @@ The research-only Narrow profile now selects [ɲ] for same-word coda ㄴ immedia
 
  
 Current v33 implementation and CI status: the same-word coda ㄴ→[ɲ] rule before ㅈ/ㅉ/ㅊ is now implemented in Python and Browser, with [nj] retained as an unselected alternative. The second member of a same-word ㄹㄹ geminate before /i,j/ selects [ʎ], retaining [lʲ] as an unselected gradient alternative; ㅟ and ㅡ are excluded. Coda [ɭ] remains a separate speaker-/pause-conditioned candidate. Python, Browser (1,688 tests), clean-wheel, and strict primary Exact/CER checks pass on PR #524 HEAD. v33 remains research-only: Exact counts did not improve over v31, and CER effects are mixed across UGTPHON and SIGMORPHON. See the current-head acceptance record in the master handoff and Narrow discrepancy analysis.
+
+
+## Narrow IPA profile v35 — coda-n and post-sonorant h alternatives
+
+The research-only Narrow v35 profile preserves v34 selected vowel primaries `ㅐ/ㅒ/ㅙ → [ɛ̝]` and `ㅚ → [ø̞]`, with `[ɛ]` and `[e̞]` as source-nucleus-conditioned unselected reference alternatives. It adds an unselected corpus-reference `[n]` alternative for same-word coda `ㄴ` before `ㅈ/ㅉ/ㅊ` (primary remains `[ɲ]`) and extends the post-sonorant `[ɦ]/[ʝ]` candidate to coda `ㄹ` as well as nasals (primary remains `[h]/[ç]`). Lexical `[ɘː]` remains limited to exact documented optional-length/lexical-length candidates; no short vowel receives global length insertion. Strict benchmark scoring remains primary-only. Core v35 System Verify and paired Narrow CI pass; the six-corpus multi-engine v35 run remains queued behind an earlier long-running benchmark. See [the v35 rule/evidence note](research/NARROW-V35-CODA-N-H-REFERENCE-VARIANTS-2026-12-02.md).
