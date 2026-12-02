@@ -973,9 +973,13 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
         if isinstance(variant, dict) and variant.get("layer") in (None, "narrow")
     )
     seen_reference_candidates = set(seen_variants)
+    seen_reference_candidates.update(
+        variant.get("ipa") for variant in variants
+        if isinstance(variant, dict) and isinstance(variant.get("ipa"), str)
+    )
     reference_variant_count = 0
     for base_index, base_ipa in enumerate(dict.fromkeys(value for value in candidate_bases if value), start=1):
-        if base_index > REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT or reference_variant_count >= 64:
+        if base_index > 64 or reference_variant_count >= 64:
             break
         parts = re.split(r"([.\s])", base_ipa)
         sites = []
