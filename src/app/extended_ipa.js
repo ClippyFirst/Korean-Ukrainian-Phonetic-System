@@ -727,6 +727,12 @@ function buildReferenceQualityVariants(source, candidates) {
           selectedSites.map(site => site.nucleus + ' [' + site.alternate + ']').join('; '),
         'Corpus transcription convention only; not speaker-matched acoustic gold and not selected as the Narrow primary.'
       );
+      // A dictionary-attested lexical reading remains the primary provenance
+      // of the composed form; the reference convention is a component status.
+      const baseStatuses = provenanceFor(candidate).statuses;
+      if (baseStatuses.includes('dictionary-attested-lexical-pronunciation-variant-only')) {
+        variant.evidence_status = 'dictionary-attested-lexical-pronunciation-variant-only';
+      }
       variant.source_conditioning = conditioning;
       variant.component_source_conditioning = mergeUnique(
         provenanceFor(candidate).conditioning, [conditioning]
