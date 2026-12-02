@@ -1653,3 +1653,10 @@ The Narrow benchmark CLI and existing multi-engine workflow are now connected so
 The report must preserve strict NFC Exact/CER and separately calculate dot-only Exact/CER (NFC plus removal of literal syllable dots only). IPA-Dict rows with multiple comma-separated pronunciations are excluded from primary-only scoring and counted explicitly; no pronunciation is selected by order. Seoul is a phonemic reference and must not be interpreted as Narrow acoustic gold. All resulting values remain corpus-reference agreement diagnostics.
 
 **Status:** PARTIAL until current-head CI and all six score outputs are inspected. Implementation checkpoint `0e8fe9bf4c9bbb973f321a7a1293917cc1977633` on PR #527. Acceptance requires six dataset entries, Narrow profile v34, identical scored denominators for strict and dot-only metrics, primary-only scoring contract, no engine errors, explicit IPA-Dict exclusions, and aggregate-only artifact. No six-corpus scores are claimed yet.
+
+
+### CI feedback: multi-orthographic eligibility filter correction (2026-12-02)
+
+The first exact-head run exposed that comma-aligned UGTPHON multi-orthographic rows such as `크크,키키,킥킥` were being mistaken for ambiguous IPA pronunciations. The scorer now checks whether `canonical` is one Hangul token before applying the comma-reference rule; these multi-orthographic rows are left to the established eligibility filter. Eligible Hangul tokens with genuinely ambiguous references remain fail-closed except where a dataset explicitly opts into counted exclusion. A regression fixture was added. Code/test commits: `292907fab358698e1e2c978c2a4232070f0904af` and `22dcd978eca7c97346ac8f91e1218fc5590b9de6`.
+
+The first attempt's two benchmark jobs failed at scoring after their contract/adapter tests passed; no scores were produced. Corrected-head CI is not yet visible, so status remains PARTIAL pending exact-head verification.
