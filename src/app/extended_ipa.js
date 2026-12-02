@@ -1193,7 +1193,7 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
 if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         const oeOffset = [...derived.ipa].indexOf('ø');
         narrowVariantSites.push({
-          ipaStart: ipaStart + oeOffset, sourceSpan: span, from: 'ø', to: 'we',
+          ipaStart: ipaStart + oeOffset, sourceSpan: span, from: 'ø̞', to: 'we',
           evidence: 'narrow-oe-diphthong-variant',
           environment: 'same syllable ㅚ; optional diphthongal [we] alongside monophthongal [ø]'
         });
@@ -1205,7 +1205,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         if (currentSourceParsed.onset === 'ㅎ' && wordInitial && hOnset) {
           narrowVariantSites.push({
             ipaStart, sourceSpan: span, from: derived.ipa,
-            to: 'ɸ' + derived.ipa.slice(hOnset.length).replace('ø', 'we'),
+            to: 'ɸ' + derived.ipa.slice(hOnset.length).replace('ø̞', 'we').replace('ø', 'we'),
             evidence: 'narrow-word-initial-h-oe-interaction-hypothesis',
             environment: 'word-initial onset ㅎ + ㅚ; composed [ɸwe] candidate'
           });
@@ -1213,7 +1213,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         if (currentSourceParsed.onset === 'ㅎ' && sameWordMedial && hOnset) {
           narrowVariantSites.push({
             ipaStart, sourceSpan: span, from: derived.ipa,
-            to: 'β' + derived.ipa.slice(hOnset.length).replace('ø', 'we'),
+            to: 'β' + derived.ipa.slice(hOnset.length).replace('ø̞', 'we').replace('ø', 'we'),
             evidence: 'narrow-h-oe-interaction-hypothesis',
             environment: 'same-word medial onset ㅎ + ㅚ after a vowel or sonorant coda; composed [βwe] candidate',
             sourceConditioning: {
@@ -1974,8 +1974,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
     });
   const referenceQualityVariants = buildReferenceQualityVariants(source, [
     primaryQualityBase,
-    ...narrowVariantsWithLexicalProvenance,
     ...lexicalNarrowVariantsWithLexicalProvenance,
+    ...narrowVariantsWithLexicalProvenance,
     ...broadRuleNarrowVariants,
     ...(Array.isArray(engineResult.variants) ? engineResult.variants.filter(variant => variant?.layer === 'narrow').map(attachLexicalProvenance) : [])
   ]);
