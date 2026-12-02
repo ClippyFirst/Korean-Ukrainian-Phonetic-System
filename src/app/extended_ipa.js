@@ -881,8 +881,6 @@ function buildReferenceQualityVariants(source, candidates) {
           changed[site.syllableIndex] = changed[site.syllableIndex].replace(site.primary, site.alternate);
         }
         const ipa = changed.join('.');
-        if (seenVariants.has(ipa)) continue;
-        seenVariants.add(ipa);
         const altDescription = selectedSites.map(site =>
           site.vowel + ' [' + site.alternate + '] alternative to v34 primary [' + site.primary + ']'
         ).join('; ');
@@ -915,7 +913,13 @@ function buildReferenceQualityVariants(source, candidates) {
         ])];
         variant.note = [candidate.provenance?.note, 'Unselected v34 reference-convention alternative: ' + altDescription]
           .filter(Boolean).join('; ');
-        variants.push(variant);
+        const existingVariant = variants.find(item => item?.ipa === ipa);
+        if (existingVariant) {
+          Object.assign(existingVariant, mergeCandidateProvenance(existingVariant, variant));
+        } else {
+          variants.push(variant);
+        }
+        seenVariants.add(ipa);
         referenceVariantCount += 1;
         if (referenceVariantCount >= 64) break;
       }
