@@ -77,7 +77,7 @@ test('candidate diagnostics retain strict-form provenance and cardinality withou
   assert.ok(report.by_environment['word-final coda ㄹ'] >= 1);
   assert.ok(report.by_environment['word-final coda ㅅ; optional released [t] candidate'] >= 1);
   assert.ok(report.by_environment['coda ㄹ before same-word onset ㅎ'] >= 1);
-  assert.match(report.interpretation, /oracle diagnostic/);
+  assert.match(report.interpretation, /candidate-oracle/);
   assert.match(report.narrow_exact_interpretation, /must never be presented as primary-output Exact/);
   assert.equal(report.source_conditioning_groups_overlap, true);
   const monosyllabicFinal = report.variants_by_source_conditioning.find(item =>
