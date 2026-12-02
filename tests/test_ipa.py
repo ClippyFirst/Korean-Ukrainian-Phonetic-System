@@ -224,12 +224,12 @@ def test_python_ipa_results_expose_a_versioned_profile_contract():
     expected = {
         "phonemic": ("clippyfirst-korean-phonemic-v1", "phonemic"),
         "broad": ("clippyfirst-korean-broad-v1", "broad"),
-        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v33", "narrow"),
+        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v34", "narrow"),
     }
     for level, (profile_id, profile_level) in expected.items():
         result = phoneticize_korean("씨", ipa_level=level)["ipa"]
         assert result["ipa_profile"] == profile_id
-        assert result["ipa_profile_version"] == (33 if level == "narrow" else 1)
+        assert result["ipa_profile_version"] == (34 if level == "narrow" else 1)
         assert result["ipa_profile_level"] == profile_level
         assert result["ipa_profile_status"] == (
             "partial-research-only" if level == "narrow"
@@ -256,7 +256,7 @@ def test_narrow_nasal_glide_rule_is_scoped_and_does_not_leak_to_broad_ipa():
     # glide nuclei, not a general replacement for Korean onset /n/.
     narrow_expected = {
         "냐": "ɲja̠",
-        "얘": "jɛ",  # no onset ㄴ: must not synthesize a nasal
+        "얘": "jɛ̝",  # no onset ㄴ: must not synthesize a nasal
         "녀": "ɲjʌ̹",
         "녜": "ɲje̞",
         "뇨": "ɲjo",
@@ -330,7 +330,7 @@ def test_narrow_h_has_context_conditioned_palatal_and_velar_allophones():
 def test_yae_and_unreviewed_glide_contexts_do_not_receive_sibilant_candidate():
     from korean_ukrainian.pipeline import phoneticize_korean
 
-    assert phoneticize_korean("섀", ipa_level="narrow")["ipa"]["ipa"] == "sʰjɛ"
+    assert phoneticize_korean("섀", ipa_level="narrow")["ipa"]["ipa"] == "sʰjɛ̝"
     broad = phoneticize_korean("섀")["ipa"]
     assert broad["ipa"] == "sjɛ"
     assert not any(variant["ipa"] == "ɕjɛ" for variant in broad["variants"])

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  compareRows, scoreLayer, summarize, summarizeNarrowErrorPatterns,
+  compareRows, scoreLayer, summarize, summarizeNarrowErrorPatterns, prepareSingleReferenceRows,
   summarizeCandidateSegmentGain, tokenizeIpaSegments,
   isSourceBackedPhoneticStatus, classifyNarrowMatchProvenance
 } from '../scripts/benchmark_extended_ipa_ab.mjs';
@@ -30,6 +30,23 @@ test('standard IPA and Extended broad are scored on identical paired occurrences
   assert.equal(summarize(extendedBroad).exact_match_rate, 1);
 });
 
+test('multi-corpus Narrow input filtering never chooses an arbitrary IPA-Dict pronunciation', () => {
+  const rows = [
+    { id: 'single', tokens: [{ canonical: '가', phoneme: 'ka' }] },
+    { id: 'ambiguous', tokens: [{ canonical: '나', phoneme: 'na, nɐ' }] },
+    // UGTPHON's aligned multi-orthographic records are not eligible
+    // single-Hangul tokens; their comma-aligned phoneme field is not IPA-Dict
+    // multi-pronunciation ambiguity and must reach the eligibility filter.
+    { id: 'multi-orthographic', tokens: [{ canonical: '크크,키키,킥킥', phoneme: 'kʰɯkʰɯ,kʰikʰi,kʰikʰikʰ' }] }
+  ];
+  assert.throws(() => prepareSingleReferenceRows(rows), /one canonical reference/);
+  const filtered = prepareSingleReferenceRows(rows, { excludeAmbiguous: true });
+  assert.equal(filtered.input_token_occurrences, 3);
+  assert.equal(filtered.ambiguous_reference_tokens_excluded, 1);
+  assert.equal(filtered.retained_token_occurrences, 2);
+  assert.deepEqual(filtered.rows.flatMap(row => row.tokens.map(token => token.canonical)), ['가', '크크,키키,킥킥']);
+});
+
 test('phonemic and narrow layers are independently surfaced, not conflated with broad', () => {
   const engine = createBrowserKozakKimEngine();
   const phonemic = scoreLayer(rows, engine, 'phonemic', 'fixture');
@@ -38,8 +55,8 @@ test('phonemic and narrow layers are independently surfaced, not conflated with 
   assert.equal(narrow.records[0].predicted, 'ɕʰi');
   assert.equal(phonemic.scored_tokens, 1);
   assert.equal(narrow.scored_tokens, 1);
-  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v33');
-  assert.equal(narrow.ipa_profile_version, 33);
+  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v34');
+  assert.equal(narrow.ipa_profile_version, 34);
   assert.equal(narrow.ipa_profile_level, 'narrow');
 });
 

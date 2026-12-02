@@ -6,20 +6,20 @@ const engine=createBrowserKozakKimEngine();
 test('NIKL lexical length is preserved in Narrow and dictionary alternatives enter Narrow output_set',()=>{
  const words=["강좌","검증","경상북도","면역","반역자","반영하다","들소","모기","모레","미소년","미인","방문하다","배반","사무실","사용","성자","세다","야망","어른","얘기하다","영원","예상","연출","오미자","용하다","요금","유리하다","이유","의욕","의도","응모자","야간","전당포","예전","부귀","비평","하야","한국어","한문","한계","한탄하다","환승하다","화면","해롭다","항목","해전","총칭","취조","취지","포기하다","파괴되다","자외선","회견","훈련","품질","응시"];
  for(const word of words){const broad=engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'});const ext=buildExtendedIpaResult(word,broad);assert.ok(ext.layers.narrow.ipa.includes('ː'),word);assert.ok(ext.layers.narrow.output_set.some(v=>v.includes('ː')),word);assert.equal(broad.ukrainian,'',word);}
- for(const [word,expected] of [['계획','ke̞ː.ɦwe̞k̚'],['교회','kjoː.ɦwe'],['된소리','tweːn.sʰo̞.ɾi']]){const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));assert.ok(ext.layers.narrow.output_set.includes(expected),word+': expected '+expected+'; primary '+ext.layers.narrow.ipa+'; outputs '+JSON.stringify(ext.layers.narrow.output_set));const candidates=ext.layers.narrow.variants.filter(x=>x.ipa===expected);if(candidates.length){assert.ok(candidates.some(v=>v.evidence_refs.some(ref=>/krdict|nikl/i.test(ref))),word+': candidate lacks lexical source provenance '+JSON.stringify(candidates));assert.ok(candidates.every(v=>v.selected===false));}else{assert.equal(ext.layers.narrow.ipa,expected,word);}}
+ for(const [word,expected] of [['계획','ke̞ː.ɦwe̞k̚'],['교회','kjoː.ɦwe̞'],['된소리','twe̞ːn.sʰo̞.ɾi']]){const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));assert.ok(ext.layers.narrow.output_set.includes(expected),word+': expected '+expected+'; primary '+ext.layers.narrow.ipa+'; outputs '+JSON.stringify(ext.layers.narrow.output_set));const candidates=ext.layers.narrow.variants.filter(x=>x.ipa===expected);if(candidates.length){assert.ok(candidates.some(v=>v.evidence_refs.some(ref=>/krdict|nikl/i.test(ref))),word+': candidate lacks lexical source provenance '+JSON.stringify(candidates));assert.ok(candidates.every(v=>v.selected===false));}else{assert.equal(ext.layers.narrow.ipa,expected,word);}}
 });
 
 
-test('Narrow v31 shared vowel-quality marks are primary; only cross-corpus marks remain candidates',()=>{
+test('Narrow v34 selects nucleus-scoped ㅐ-series and ㅚ quality; reference notations remain alternatives',()=>{
  for(const [word,mark] of [['가능','a̠'],['가볍다','ʌ̹'],['가오','o̞'],['에에','e̞']]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
   assert.ok(ext.layers.narrow.ipa.includes(mark),word+': missing primary '+mark);
   assert.ok(!ext.layers.narrow.variants.some(v=>v.evidence_status==='reference-transcription-convention-candidate-only'&&v.ipa.includes(mark)),word+': shared mark must not be candidate-only');
  }
- for(const [word,mark] of [['대','ɛ̝'],['외국','ø̞']]){
+ for(const [word,primary,alternate] of [['대','tɛ̝','tɛ'],['외국','ø̞.ɡuk̚','e̞.ɡuk̚']]){
   const ext=buildExtendedIpaResult(word,engine.convert(word,{ipaProfile:'clippyfirst-korean-broad-v1'}));
-  assert.ok(ext.layers.narrow.output_set.some(ipa=>ipa.includes(mark)),word+': missing '+mark);
-  assert.ok(ext.layers.narrow.variants.some(v=>v.evidence_status==='reference-transcription-convention-candidate-only'&&v.ipa.includes(mark)),word+': cross-corpus provenance missing');
+  assert.equal(ext.layers.narrow.ipa,primary,word+': primary quality target mismatch');
+  assert.ok(ext.layers.narrow.variants.some(v=>v.evidence_status==='reference-transcription-convention-candidate-only'&&v.ipa===alternate),word+': reference alternative provenance missing');
  }
 });
 

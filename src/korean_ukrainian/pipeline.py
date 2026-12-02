@@ -273,7 +273,7 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None, so
                 narrow_alternative = render_syllable_sequence(items, alt_result["syllables"])
             else:
                 narrow_alternative = render_syllable_sequence(items, alt_ipa)
-            variants.append({
+            lexical_variant = {
                 "layer": "narrow",
                 "syllable_indices": list(range(len(items))),
                 "ipa": narrow_alternative,
@@ -282,7 +282,21 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None, so
                 "environment": entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.",
                 "uncertainty": "The dictionary supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.",
                 "selected": False,
-            })
+            }
+            if "ː" in narrow_alternative:
+                lexical_variant["component_evidence_statuses"] = ["reference-transcription-convention-candidate-only"]
+                lexical_variant["component_source_conditioning"] = [{
+                    "rule_id": "narrow-lexical-length-reference-notation-v1",
+                    "exact_lexeme": exact_word,
+                    "notation": "dictionary-attested-long-form-retained-as-unselected-reference-candidate",
+                    "selection": "unselected",
+                }]
+                lexical_variant["evidence_refs"] = list(dict.fromkeys([
+                    *lexical_variant["evidence_refs"],
+                    "SRC-SIGMORPHON-2021-KO",
+                    "SRC-WIKIPRON-KOR-NARROW-2021",
+                ]))
+            variants.append(lexical_variant)
             ipa_result["variants"] = variants
             return ipa_result
     i = 0
@@ -300,16 +314,28 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None, so
                 alt_result = realize_syllables(alt_items, level="narrow")
                 alt_lexicon = {alt_surface: {"ipa_syllables":"|".join(alt_ipa)}}
                 alt_result = _apply_lexical_length_to_narrow(alt_items, alt_result, lexicon=alt_lexicon, source_items=alt_items)
-                variants.append({"layer":"narrow","syllable_indices":list(range(i,j)),"ipa":render_syllable_sequence(items[i:j],alt_result["syllables"]),"evidence_status":"dictionary-attested-lexical-pronunciation-variant-only","evidence_refs":[entry.get("source_url","")] if entry.get("source_url") else [],"environment":entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.","uncertainty":"The dictionary supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.","selected":False})
+                lexical_variant = {"layer":"narrow","syllable_indices":list(range(i,j)),"ipa":render_syllable_sequence(items[i:j],alt_result["syllables"]),"evidence_status":"dictionary-attested-lexical-pronunciation-variant-only","evidence_refs":[entry.get("source_url","")] if entry.get("source_url") else [],"environment":entry.get("variant_note") or entry.get("rule_notes") or "Exact dictionary-listed alternate Hangul pronunciation; IPA is project-derived.","uncertainty":"The dictionary supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.","selected":False}
+                if "ː" in lexical_variant["ipa"]:
+                    lexical_variant["component_evidence_statuses"] = ["reference-transcription-convention-candidate-only"]
+                    lexical_variant["component_source_conditioning"] = [{
+                        "rule_id": "narrow-lexical-length-reference-notation-v1",
+                        "exact_lexeme": word,
+                        "notation": "dictionary-attested-long-form-retained-as-unselected-reference-candidate",
+                        "selection": "unselected",
+                    }]
+                    lexical_variant["evidence_refs"] = list(dict.fromkeys([
+                        *lexical_variant["evidence_refs"],
+                        "SRC-SIGMORPHON-2021-KO",
+                        "SRC-WIKIPRON-KOR-NARROW-2021",
+                    ]))
+                variants.append(lexical_variant)
         i = j
     ipa_result["variants"] = variants
     return ipa_result
 
 
 
-REFERENCE_VOWEL_QUALITY_MARKS = {"ɛ": "ɛ̝", "ø": "ø̞"}
 REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24
-REFERENCE_QUALITY_MAX_OPTIONAL_SITES = 6
 REFERENCE_QUALITY_EVIDENCE_REFS = (
     "SRC-IPA-DICT-KO",
     "SRC-SIGMORPHON-2021-KO",
@@ -344,15 +370,16 @@ SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
 }
 
 
-def _apply_narrow_reference_quality_to_sequence(items, ipa):
-    """Apply the v33 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
-    parts = re.split(r"([.\\s])", str(ipa))
+def _apply_narrow_reference_quality_to_sequence(items, ipa, *, source_items=None):
+    """Apply the v34 Hangul-nucleus map to a candidate sequence without global IPA replacement."""
+    nuclei = source_items if source_items and len(source_items) == len(items) else items
+    parts = re.split(r"([.\s])", str(ipa))
     syllable_index = 0
     for index, part in enumerate(parts):
         if not part or part in {".", " "}:
             continue
         if syllable_index < len(items):
-            target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(items[syllable_index].nucleus)
+            target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(nuclei[syllable_index].nucleus)
             if target:
                 base, replacement = target
                 chars = list(unicodedata.normalize("NFD", part))
@@ -366,16 +393,17 @@ def _apply_narrow_reference_quality_to_sequence(items, ipa):
     return "".join(parts)
 
 
-def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_text=""):
+def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_text="", source_items=None):
     """Add source-observed IPA notation candidates to Narrow's own variant set."""
     variants = list(ipa_result.get("variants", []))
+    quality_source_items = source_items if source_items and len(source_items) == len(items) else items
     broad_candidates = generate_vowel_variants(
-        items, ipa_result.get("syllables", []), level="broad", source_items=items
+        items, ipa_result.get("syllables", []), level="broad", source_items=quality_source_items
     )
     promoted_broad_candidates = [
         {
             **candidate,
-            "ipa": _apply_narrow_reference_quality_to_sequence(items, candidate.get("ipa", "")),
+            "ipa": _apply_narrow_reference_quality_to_sequence(quality_source_items, candidate.get("ipa", ""), source_items=quality_source_items),
             "layer": "narrow",
             "selected": False,
         }
@@ -394,9 +422,177 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             if len(bases) >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT:
                 break
     seen_variants = set(seen_bases)
-    quality_bases = list(bases)
+    quality_bases = []
+
+    def collect_base_provenance(candidate_ipa):
+        matching = [
+            (index, variant)
+            for index, variant in enumerate(variants, start=1)
+            if isinstance(variant, dict) and variant.get("ipa") == candidate_ipa
+        ]
+        refs, statuses, conditioning, ids = [], [], [], []
+        syllable_indices, vowels, notes, environments, uncertainties = [], [], [], [], []
+        for matching_index, base_variant in matching:
+            refs.extend(
+                ref for ref in base_variant.get("evidence_refs", [])
+                if isinstance(ref, str) and ref
+            )
+            existing_statuses = base_variant.get("component_evidence_statuses", [])
+            if isinstance(existing_statuses, list):
+                statuses.extend(existing_statuses)
+            if base_variant.get("evidence_status"):
+                statuses.extend(
+                    status.strip() for status in str(base_variant["evidence_status"]).split(";")
+                    if status.strip()
+                )
+            existing_conditioning = base_variant.get("component_source_conditioning", [])
+            if isinstance(existing_conditioning, list):
+                conditioning.extend(item for item in existing_conditioning if isinstance(item, dict))
+            direct_conditioning = base_variant.get("source_conditioning")
+            if isinstance(direct_conditioning, dict):
+                conditioning.append(direct_conditioning)
+            for field in ("composed_from_variant_ids", "component_variant_ids"):
+                value = base_variant.get(field, [])
+                if isinstance(value, list):
+                    ids.extend(value)
+            ids.append(base_variant.get("id") or f"narrow-variant-{matching_index}")
+            for field, target in (
+                ("syllable_indices", syllable_indices), ("vowels", vowels),
+                ("note", notes), ("environment", environments), ("uncertainty", uncertainties),
+            ):
+                value = base_variant.get(field)
+                if isinstance(value, list) and field in {"syllable_indices", "vowels"}:
+                    target.extend(value)
+                elif isinstance(value, str) and value:
+                    target.append(value)
+        conditioning = list({
+            json.dumps(item, sort_keys=True, ensure_ascii=False): item for item in conditioning
+        }.values())
+        return {
+            "refs": list(dict.fromkeys(refs)),
+            "statuses": list(dict.fromkeys(statuses)),
+            "conditioning": conditioning,
+            "ids": list(dict.fromkeys(ids)),
+            "syllable_indices": sorted(set(syllable_indices)),
+            "vowels": list(dict.fromkeys(vowels)),
+            "notes": list(dict.fromkeys(notes)),
+            "environments": list(dict.fromkeys(environments)),
+            "uncertainties": list(dict.fromkeys(uncertainties)),
+        }
+
+    def merge_variant_provenance(existing, extra):
+        for field in (
+            "evidence_refs", "component_evidence_statuses", "composed_from_variant_ids",
+            "syllable_indices", "vowels",
+        ):
+            left = existing.get(field, [])
+            right = extra.get(field, [])
+            if isinstance(left, list) and isinstance(right, list):
+                existing[field] = list(dict.fromkeys(left + right))
+        left_conditioning = existing.get("component_source_conditioning", [])
+        right_conditioning = extra.get("component_source_conditioning", [])
+        conditions = (
+            (left_conditioning if isinstance(left_conditioning, list) else [])
+            + ([existing["source_conditioning"]] if isinstance(existing.get("source_conditioning"), dict) else [])
+            + (right_conditioning if isinstance(right_conditioning, list) else [])
+            + ([extra["source_conditioning"]] if isinstance(extra.get("source_conditioning"), dict) else [])
+        )
+        existing["component_source_conditioning"] = list({
+            json.dumps(item, sort_keys=True, ensure_ascii=False): item
+            for item in conditions if isinstance(item, dict)
+        }.values())
+        if isinstance(extra.get("source_conditioning"), dict):
+            existing["source_conditioning"] = extra["source_conditioning"]
+        for field in ("environment", "uncertainty", "note"):
+            values = [existing.get(field), extra.get(field)]
+            existing[field] = "; ".join(dict.fromkeys(
+                value for value in values if isinstance(value, str) and value
+            ))
+        if not existing.get("source_conditioning") and isinstance(extra.get("source_conditioning"), dict):
+            existing["source_conditioning"] = extra["source_conditioning"]
+
+    for candidate_index, candidate in enumerate(bases, start=1):
+        transformed = _apply_narrow_reference_quality_to_sequence(
+            quality_source_items, candidate, source_items=quality_source_items
+        )
+        for value in (candidate, transformed):
+            if value and value not in quality_bases:
+                quality_bases.append(value)
+        if transformed == candidate:
+            continue
+        parts = re.split(r"([.\s])", candidate)
+        syllable_index = 0
+        changed_sites = []
+        for part_index, part in enumerate(parts):
+            if not part or part == "." or part.isspace():
+                continue
+            if syllable_index < len(quality_source_items):
+                source_nucleus = quality_source_items[syllable_index].nucleus
+                target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(source_nucleus)
+                if target and target[0] in part:
+                    changed_sites.append({
+                        "syllable_index": syllable_index,
+                        "hangul_nucleus": source_nucleus,
+                        "base": target[0],
+                        "replacement": target[1],
+                    })
+            syllable_index += 1
+        if not changed_sites:
+            continue
+        base_meta = collect_base_provenance(candidate)
+        conditioning = {
+            "rule_id": "narrow-reference-vowel-quality-by-hangul-nucleus-v34",
+            "source_nuclei": changed_sites,
+            "selection": "unselected-composed-narrow-candidate",
+        }
+        quality_status = "source-nucleus-conditioned-narrow-profile-variant-only"
+        reference_convention_status = "reference-transcription-convention-candidate-only"
+        quality_variant = {
+            "id": f"narrow-source-nucleus-quality-v34-{candidate_index}",
+            "layer": "narrow",
+            "syllable_indices": sorted(set(base_meta["syllable_indices"] + [
+                site["syllable_index"] for site in changed_sites
+            ])),
+            "ipa": transformed,
+            "evidence_status": quality_status,
+            "component_evidence_statuses": list(dict.fromkeys(
+                base_meta["statuses"] + [quality_status, reference_convention_status]
+            )),
+            "evidence_refs": list(dict.fromkeys(base_meta["refs"] + list(REFERENCE_QUALITY_EVIDENCE_REFS))),
+            "source_conditioning": conditioning,
+            "component_source_conditioning": list({
+                json.dumps(item, sort_keys=True, ensure_ascii=False): item
+                for item in base_meta["conditioning"] + [conditioning]
+            }.values()),
+            "composed_from_variant_ids": base_meta["ids"],
+            "environment": "; ".join(base_meta["environments"] + [
+                "v34 vowel quality is applied only at the corresponding source Hangul nucleus"
+            ]),
+            "uncertainty": " ".join(base_meta["uncertainties"] + [
+                "Profile-level reference convention; not a speaker-specific acoustic measurement."
+            ]),
+            "note": "; ".join(base_meta["notes"] + [
+                "Source-nucleus-conditioned v34 primary quality applied to a composed candidate."
+            ]),
+            "vowels": list(dict.fromkeys(base_meta["vowels"] + [
+                f"{site['hangul_nucleus']} [{site['replacement']}] v34 primary"
+                for site in changed_sites
+            ])),
+            "source_span": {"start": 0, "end": len(source_text.strip())},
+            "selected": False,
+        }
+        existing_quality_variant = next(
+            (variant for variant in variants if isinstance(variant, dict) and variant.get("ipa") == transformed),
+            None,
+        )
+        if existing_quality_variant is not None:
+            merge_variant_provenance(existing_quality_variant, quality_variant)
+        elif transformed not in seen_variants:
+            variants.append(quality_variant)
+            seen_variants.add(transformed)
+    quality_bases = list(dict.fromkeys(quality_bases))
     if source_text.strip() in SIGMORPHON_OPTIONAL_LENGTH_WORDS:
-        for candidate_index, candidate in enumerate(bases, start=1):
+        for candidate_index, candidate in enumerate(quality_bases, start=1):
             chars = list(candidate)
             first_syllable_end = next(
                 (index for index, char in enumerate(chars) if char == "." or char.isspace()),
@@ -563,108 +759,9 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 existing["selected"] = False
             seen_variants.add(ipa)
             quality_bases.append(ipa)
-    def collect_base_provenance(candidate_ipa):
-        matching = [
-            (index, variant)
-            for index, variant in enumerate(variants, start=1)
-            if isinstance(variant, dict) and variant.get("ipa") == candidate_ipa
-        ]
-        refs, statuses, conditioning, ids = [], [], [], []
-        syllable_indices, vowels, notes, environments, uncertainties = [], [], [], [], []
-        for matching_index, base_variant in matching:
-            refs.extend(
-                ref for ref in base_variant.get("evidence_refs", [])
-                if isinstance(ref, str) and ref
-            )
-            existing_statuses = base_variant.get("component_evidence_statuses", [])
-            if isinstance(existing_statuses, list):
-                statuses.extend(existing_statuses)
-            if base_variant.get("evidence_status"):
-                statuses.extend(
-                    status.strip() for status in str(base_variant["evidence_status"]).split(";")
-                    if status.strip()
-                )
-            existing_conditioning = base_variant.get("component_source_conditioning", [])
-            if isinstance(existing_conditioning, list):
-                conditioning.extend(item for item in existing_conditioning if isinstance(item, dict))
-            direct_conditioning = base_variant.get("source_conditioning")
-            if isinstance(direct_conditioning, dict):
-                conditioning.append(direct_conditioning)
-            for field in ("composed_from_variant_ids", "component_variant_ids"):
-                value = base_variant.get(field, [])
-                if isinstance(value, list):
-                    ids.extend(value)
-            ids.append(base_variant.get("id") or f"narrow-variant-{matching_index}")
-            for field, target in (
-                ("syllable_indices", syllable_indices), ("vowels", vowels),
-                ("note", notes), ("environment", environments), ("uncertainty", uncertainties),
-            ):
-                value = base_variant.get(field)
-                if isinstance(value, list) and field in {"syllable_indices", "vowels"}:
-                    target.extend(value)
-                elif isinstance(value, str) and value:
-                    target.append(value)
-        conditioning = list({
-            json.dumps(item, sort_keys=True, ensure_ascii=False): item for item in conditioning
-        }.values())
-        return {
-            "refs": list(dict.fromkeys(refs)),
-            "statuses": list(dict.fromkeys(statuses)),
-            "conditioning": conditioning,
-            "ids": list(dict.fromkeys(ids)),
-            "syllable_indices": sorted(set(syllable_indices)),
-            "vowels": list(dict.fromkeys(vowels)),
-            "notes": list(dict.fromkeys(notes)),
-            "environments": list(dict.fromkeys(environments)),
-            "uncertainties": list(dict.fromkeys(uncertainties)),
-        }
-
-    def merge_variant_provenance(existing, extra):
-        for field in (
-            "evidence_refs", "component_evidence_statuses", "composed_from_variant_ids",
-            "syllable_indices", "vowels",
-        ):
-            left = existing.get(field, [])
-            right = extra.get(field, [])
-            if isinstance(left, list) and isinstance(right, list):
-                existing[field] = list(dict.fromkeys(left + right))
-        left_conditioning = existing.get("component_source_conditioning", [])
-        right_conditioning = extra.get("component_source_conditioning", [])
-        conditions = (
-            (left_conditioning if isinstance(left_conditioning, list) else [])
-            + ([existing["source_conditioning"]] if isinstance(existing.get("source_conditioning"), dict) else [])
-            + (right_conditioning if isinstance(right_conditioning, list) else [])
-            + ([extra["source_conditioning"]] if isinstance(extra.get("source_conditioning"), dict) else [])
-        )
-        existing["component_source_conditioning"] = list({
-            json.dumps(item, sort_keys=True, ensure_ascii=False): item
-            for item in conditions if isinstance(item, dict)
-        }.values())
-        if isinstance(extra.get("source_conditioning"), dict):
-            existing["source_conditioning"] = extra["source_conditioning"]
-        for field in ("environment", "uncertainty", "note"):
-            values = [existing.get(field), extra.get(field)]
-            existing[field] = "; ".join(dict.fromkeys(
-                value for value in values if isinstance(value, str) and value
-            ))
-        if not existing.get("source_conditioning") and isinstance(extra.get("source_conditioning"), dict):
-            existing["source_conditioning"] = extra["source_conditioning"]
-
-    quality_environment = (
-        "Coherent reference-IPA convention candidate: a→a̠, ʌ→ʌ̹, e→e̞ and ø→ø̞ "
-        "are applied together; /o/→[o̞] and /ɛ/→[ɛ̝] are optional per occurrence "
-        "because the two benchmark references differ in their marking of these vowels. "
-        "Lexically attested /ʌː/ also exposes an optional [ɘː] convention. "
-        "These are transcription-style candidates, not selected token-level allophones."
-    )
-    quality_uncertainty = (
-        "Not a speaker-independent phonetic rule. The pattern is observed in UGTPHON and "
-        "SIGMORPHON reference IPA, while IPA-Dict and SIGMORPHON share Wiktionary lineage. "
-        "No speaker-matched audio or independent Narrow IPA adjudication is available; keep unselected."
-    )
-
+    quality_bases = list(bases)
     # Preserve the same all-occurrences [ɘː] convention as Browser Narrow,
-    # and do so before vowel-quality variants so the two can compose.
+    # and do so before any source-nucleus reference alternatives so both can compose.
     long_quality_environment = (
         "Optional [ɘː] notation candidate for lexically long /ʌː/, observed in Korean reference IPA. "
         "It is included only when the source IPA already carries dictionary-attested length."
@@ -719,84 +816,6 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
         variants.append(long_candidate)
         quality_bases.append(ipa)
 
-    # Shared a/ʌ/o/e targets have already been applied per Hangul nucleus,
-    # including on promoted candidates. Only cross-corpus ɛ variation is
-    # per-occurrence optional; ø remains an unselected profile alternative.
-    # Bound optional combinations to avoid an exponential cross-product.
-    for candidate_index, candidate in enumerate(quality_bases, start=1):
-        chars = list(candidate)
-        fixed_sites, optional_sites = [], []
-        for index, char in enumerate(chars):
-            replacement = REFERENCE_VOWEL_QUALITY_MARKS.get(char)
-            next_char = chars[index + 1] if index + 1 < len(chars) else ""
-            if not replacement or (next_char and unicodedata.combining(next_char)):
-                continue
-            site = (index, replacement)
-            if char == "ɛ":
-                optional_sites.append(site)
-            else:
-                fixed_sites.append(site)
-        if not fixed_sites and not optional_sites:
-            continue
-        base_rendered = list(chars)
-        for index, replacement in fixed_sites:
-            base_rendered[index] = replacement
-        if len(optional_sites) <= REFERENCE_QUALITY_MAX_OPTIONAL_SITES:
-            masks = [
-                [site for bit, site in enumerate(optional_sites) if mask & (1 << bit)]
-                for mask in range(1 << len(optional_sites))
-            ]
-        else:
-            masks = [[], optional_sites]
-            for site in optional_sites:
-                masks.extend((
-                    [site],
-                    [item for item in optional_sites if item[0] != site[0]],
-                ))
-        base_meta = collect_base_provenance(candidate)
-        for mask_index, selected_sites in enumerate(masks, start=1):
-            rendered = list(base_rendered)
-            for index, replacement in selected_sites:
-                rendered[index] = replacement
-            ipa = "".join(rendered)
-            if ipa in seen_variants:
-                existing = next((v for v in variants if v.get("ipa") == ipa), None)
-                if existing:
-                    extra = {
-                        "evidence_refs": list(dict.fromkeys(base_meta["refs"] + list(REFERENCE_QUALITY_EVIDENCE_REFS))),
-                        "component_evidence_statuses": list(dict.fromkeys(
-                            base_meta["statuses"] + ["reference-transcription-convention-candidate-only"]
-                        )),
-                        "component_source_conditioning": base_meta["conditioning"],
-                        "composed_from_variant_ids": base_meta["ids"],
-                        "syllable_indices": list(range(len(items))),
-                        "vowels": ["reference vowel-quality notation"],
-                        "environment": "; ".join(base_meta["environments"] + [quality_environment]),
-                        "uncertainty": " ".join(base_meta["uncertainties"] + [quality_uncertainty]),
-                        "note": quality_environment,
-                    }
-                    merge_variant_provenance(existing, extra)
-                continue
-            seen_variants.add(ipa)
-            variants.append({
-                "id": f"narrow-reference-quality-{candidate_index}-{mask_index}",
-                "layer": "narrow",
-                "syllable_indices": sorted(set(base_meta["syllable_indices"] + list(range(len(items))))),
-                "ipa": ipa,
-                "evidence_status": "reference-transcription-convention-candidate-only",
-                "evidence_refs": list(dict.fromkeys(base_meta["refs"] + list(REFERENCE_QUALITY_EVIDENCE_REFS))),
-                "component_evidence_statuses": list(dict.fromkeys(
-                    base_meta["statuses"] + ["reference-transcription-convention-candidate-only"]
-                )),
-                "component_source_conditioning": base_meta["conditioning"],
-                "composed_from_variant_ids": base_meta["ids"],
-                "environment": "; ".join(base_meta["environments"] + [quality_environment]),
-                "uncertainty": " ".join(base_meta["uncertainties"] + [quality_uncertainty]),
-                "note": "; ".join(base_meta["notes"] + [quality_environment]),
-                "vowels": list(dict.fromkeys(base_meta["vowels"] + ["reference vowel-quality notation"])),
-                "source_span": {"start": 0, "end": len(source_text.strip())},
-                "selected": False,
-            })
     optional_profile = SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.get(source_text.strip())
     if optional_profile:
         vowel_bases = frozenset("aeiouʌɘɛøæɯɨɐɑɒɜɤɞɵʉyɪʊɚɝ")
@@ -956,6 +975,167 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             existing["evidence_status"] = ui_candidate["evidence_status"]
             existing["selected"] = False
         seen_variants.add(candidate_ipa)
+    # Keep corpus notation differences as a separate, nucleus-scoped
+    # candidate-oracle layer. Generate after lexical length and composed
+    # alternatives so each complete candidate receives the same treatment.
+    source_syllables = quality_source_items
+    reference_alternates = {
+        "ㅐ": ("ɛ̝", "ɛ"),
+        "ㅒ": ("ɛ̝", "ɛ"),
+        "ㅙ": ("ɛ̝", "ɛ"),
+        "ㅚ": ("ø̞", "e̞"),
+    }
+    candidate_bases = [str(ipa_result.get("ipa") or "")]
+    candidate_bases.extend(
+        str(variant.get("ipa") or "")
+        for variant in variants
+        if isinstance(variant, dict) and variant.get("layer") in (None, "narrow")
+    )
+    reference_variant_count = 0
+    for base_index, base_ipa in enumerate(dict.fromkeys(value for value in candidate_bases if value), start=1):
+        if reference_variant_count >= 64:
+            break
+        if not any(mark in base_ipa for mark in ("ɛ̝", "ɛ", "ø̞", "e̞")):
+            continue
+        parts = re.split(r"([.\s])", base_ipa)
+        sites = []
+        syllable_index = 0
+        for part_index, part in enumerate(parts):
+            if not part or part == "." or part.isspace():
+                continue
+            if syllable_index < len(source_syllables):
+                source_nucleus = source_syllables[syllable_index].nucleus
+                pair = reference_alternates.get(source_nucleus)
+                has_primary = bool(pair and pair[0] in part)
+                has_alternate = bool(
+                    pair and not has_primary and pair[1] in part
+                    and not (source_nucleus == "ㅚ" and pair[1] == "e̞" and "we̞" in part)
+                )
+                if pair and (has_primary or has_alternate):
+                    sites.append({
+                        "part_index": part_index,
+                        "syllable_index": syllable_index,
+                        "nucleus": source_nucleus,
+                        "primary": pair[0],
+                        "alternate": pair[1],
+                        "already_alternate": has_alternate,
+                    })
+            syllable_index += 1
+        if not sites:
+            continue
+        if len(sites) <= 6:
+            masks = range(1, 1 << len(sites))
+        else:
+            masks = list(1 << index for index in range(len(sites))) + [(1 << len(sites)) - 1]
+        for mask_index, mask in enumerate(masks, start=1):
+            changed_parts = list(parts)
+            selected_sites = [site for bit, site in enumerate(sites) if mask & (1 << bit)]
+            for site in selected_sites:
+                if not site["already_alternate"]:
+                    changed_parts[site["part_index"]] = changed_parts[site["part_index"]].replace(
+                        site["primary"], site["alternate"], 1
+                    )
+            candidate_ipa = "".join(changed_parts)
+            base_meta = collect_base_provenance(base_ipa)
+            changed_indices = sorted({site["syllable_index"] for site in selected_sites})
+            conditioning = {
+                "source_nuclei": [
+                    {
+                        "syllable_index": site["syllable_index"],
+                        "hangul_nucleus": site["nucleus"],
+                        "selected_primary": site["primary"],
+                        "reference_alternative": site["alternate"],
+                    }
+                    for site in selected_sites
+                ],
+                "reference_corpora": ["UGTPHON-EMNLP-2026", "SIGMORPHON-2021/WikiPron"],
+                "selection": "unselected-candidate-oracle-only",
+            }
+            alt_description = "; ".join(
+                f"{site['nucleus']} [{site['alternate']}] alternative to v34 primary [{site['primary']}]"
+                for site in selected_sites
+            )
+            reference_variant = {
+                "id": f"narrow-reference-convention-v34-{base_index}-{mask_index}",
+                "layer": "narrow",
+                "syllable_indices": sorted(set(base_meta["syllable_indices"] + changed_indices)),
+                "ipa": candidate_ipa,
+                "evidence_status": "reference-transcription-convention-candidate-only",
+                "evidence_refs": list(dict.fromkeys(base_meta["refs"] + list(REFERENCE_QUALITY_EVIDENCE_REFS))),
+                "environment": "; ".join(base_meta["environments"] + [
+                    "Source-Hangul-nucleus-conditioned corpus notation alternative: " + alt_description
+                ]),
+                "uncertainty": " ".join(base_meta["uncertainties"] + [
+                    "UGTPHON and SIGMORPHON encode different vowel-quality conventions for these nuclei. This is not speaker-matched acoustic gold and does not override the selected v34 primary."
+                ]),
+                "note": "; ".join(base_meta["notes"] + [
+                    "Unselected v34 reference-convention alternative: " + alt_description
+                ]),
+                "vowels": list(dict.fromkeys(base_meta["vowels"] + [
+                    f"{site['nucleus']} [{site['alternate']}] reference-convention alternative"
+                    for site in selected_sites
+                ])),
+                "source_span": {"start": 0, "end": len(source_text.strip())},
+                "source_conditioning": conditioning,
+                "component_source_conditioning": list({
+                    json.dumps(item, sort_keys=True, ensure_ascii=False): item
+                    for item in base_meta["conditioning"] + [conditioning]
+                }.values()),
+                "component_evidence_statuses": list(dict.fromkeys(
+                    base_meta["statuses"] + ["reference-transcription-convention-candidate-only"]
+                )),
+                "composed_from_variant_ids": base_meta["ids"],
+                "selected": False,
+            }
+            existing_reference_variant = next(
+                (variant for variant in variants
+                 if isinstance(variant, dict) and variant.get("ipa") == candidate_ipa),
+                None,
+            )
+            if existing_reference_variant is not None:
+                merge_variant_provenance(existing_reference_variant, reference_variant)
+            else:
+                variants.append(reference_variant)
+            reference_variant_count += 1
+            if reference_variant_count >= 64:
+                break
+        if reference_variant_count >= 64:
+            break
+    # Preserve source-nucleus provenance when a reference IPA form already exists
+    # as a lexical or independently generated candidate.
+    reference_alternates = {"ㅐ": ("ɛ̝", "ɛ"), "ㅒ": ("ɛ̝", "ɛ"), "ㅙ": ("ɛ̝", "ɛ"), "ㅚ": ("ø̞", "e̞")}
+    for variant in variants:
+        if not isinstance(variant, dict):
+            continue
+        statuses = [
+            *(variant.get("component_evidence_statuses") or []),
+            *str(variant.get("evidence_status") or "").split(";"),
+        ]
+        if not any(str(status).strip().startswith("reference-transcription-convention") for status in statuses):
+            continue
+        indices = set(variant.get("syllable_indices") or [])
+        conditioning = [
+            *(variant.get("component_source_conditioning") or []),
+            *([variant["source_conditioning"]] if isinstance(variant.get("source_conditioning"), dict) else []),
+        ]
+        for item in conditioning:
+            for site in item.get("source_nuclei", []) if isinstance(item, dict) else []:
+                if isinstance(site, dict) and isinstance(site.get("syllable_index"), int):
+                    indices.add(site["syllable_index"])
+        chunks = str(variant.get("ipa") or "").split(".")
+        for index, source_syllable in enumerate(quality_source_items):
+            if index >= len(chunks):
+                break
+            pair = reference_alternates.get(source_syllable.nucleus)
+            if not pair:
+                continue
+            alternate = pair[1]
+            if alternate in chunks[index] and not (
+                source_syllable.nucleus == "ㅚ" and alternate == "e̞" and "we̞" in chunks[index]
+            ):
+                indices.add(index)
+        if indices:
+            variant["syllable_indices"] = sorted(indices)
     ipa_result["variants"] = variants
     return ipa_result
 
@@ -1170,7 +1350,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
     narrow_layer = realize_syllables(items, level="narrow", source_items=underlying_items)
     narrow_layer = _apply_lexical_length_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_items=underlying_items)
     narrow_layer = _apply_lexical_alternatives_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_text=text)
-    narrow_layer = _apply_reference_quality_variants_to_narrow(items, narrow_layer, source_text=text)
+    narrow_layer = _apply_reference_quality_variants_to_narrow(items, narrow_layer, source_text=text, source_items=underlying_items)
     layer_payloads = {}
     for level, layer_result in (
         ("phonemic", phonemic_layer), ("broad", broad_layer), ("narrow", narrow_layer)
@@ -1244,6 +1424,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 "uncertainty": variant.get("uncertainty") or "Speaker-specific realization is not identified by this result.",
                 "source_span": span,
                 "selected": variant.get("selected") is True,
+                **({"syllable_indices": sorted(set(valid_indices))} if valid_indices else {}),
                 **({"source_conditioning": variant["source_conditioning"]} if isinstance(variant.get("source_conditioning"), dict) else {}),
                 **({"component_source_conditioning": variant["component_source_conditioning"]}
                    if isinstance(variant.get("component_source_conditioning"), list) else {}),
@@ -1353,7 +1534,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         quality_target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(item.nucleus)
         if quality_target and quality_target[1] in narrow_value:
             rule_ids.append("narrow-reference-vowel-quality")
-            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v33 Narrow reference profile"
+            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v34 Narrow reference profile"
             environment = "; ".join(value for value in (environment, quality_environment) if value)
             evidence_refs.extend([
                 "SRC-IPA-DICT-KO",

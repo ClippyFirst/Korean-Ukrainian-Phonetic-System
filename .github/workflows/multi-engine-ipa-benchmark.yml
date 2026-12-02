@@ -215,6 +215,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check scripts/benchmark_phonemize_adapter.cjs
+          node --test tests/benchmark-extended-ipa-ab.test.mjs
           node --test tests/kozak-kim-ipa-first-benchmark.test.mjs
           python -m pytest tests/test_multi_engine_benchmark.py tests/test_kozak_kim_runtime_parity.py tests/test_ipa_holdout_review_packets.py tests/test_sigmorphon_benchmark.py tests/test_contextual_g2p_benchmark.py tests/test_charsiu_g2p_benchmark.py tests/test_compare_neural_with_multiengine.py tests/test_v3_training_readiness.py tests/test_export_kozak_kim_mismatch_fragments.py tests/test_korean_open_benchmarks.py tests/test_summarize_korean_benchmark_reports.py tests/test_full_korean_benchmark_summary.py
 
@@ -645,6 +646,62 @@ jobs:
             --workdir "$RUNNER_TEMP/open-korean-benchmarks-work" \
             --sample-size 1000 \
             --seed 20261108
+
+      - name: Score Narrow v34 primary Exact/CER and dot-only diagnostic on all six prepared corpora
+        if: success()
+        run: |
+          set -euo pipefail
+          PREPARED="$RUNNER_TEMP/open-korean-benchmarks-work/prepared"
+          if [ -f "$RUNNER_TEMP/open-korean-benchmark-status.json" ]; then
+            echo '{"status":"BLOCKED","reason":"open Korean corpus preparation or matrix reported an external blocker; no six-corpus Narrow scores were produced","required_datasets":["UGTPHON","SIGMORPHON","Seoul Corpus SLR113","K-SPAN Modern","K-SPAN Conservative","IPA-Dict Korean"]}' > "$RUNNER_TEMP/narrow-v34-six-corpus-status.json"
+            cat "$RUNNER_TEMP/narrow-v34-six-corpus-status.json"
+            exit 0
+          fi
+          for file in seoul-ipa.json kspan-modern.json kspan-conservative.json ipa-dict-ko.json; do
+            test -s "$PREPARED/$file" || { echo "Missing prepared Narrow corpus: $file"; exit 1; }
+          done
+          node scripts/benchmark_extended_ipa_ab.mjs \
+            --ugtphon "$RUNNER_TEMP/ko-test.json" \
+            --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.json" \
+            --seoul "$PREPARED/seoul-ipa.json" \
+            --kspan-modern "$PREPARED/kspan-modern.json" \
+            --kspan-conservative "$PREPARED/kspan-conservative.json" \
+            --ipa-dict "$PREPARED/ipa-dict-ko.json" \
+            --output "$RUNNER_TEMP/narrow-v34-six-corpus-report.json" \
+            --token-audit-output "$RUNNER_TEMP/narrow-v34-six-corpus-token-audit.json" \
+            --token-audit-markdown "$RUNNER_TEMP/narrow-v34-six-corpus-token-audit.md"
+          node - "$RUNNER_TEMP/narrow-v34-six-corpus-report.json" "$RUNNER_TEMP/narrow-v34-six-corpus-summary.json" <<'JS'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const expected = ['UGTPHON', 'SIGMORPHON', 'Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative', 'IPA-Dict Korean'];
+          if (report.schema_version !== 6 || !report.datasets || Object.keys(report.datasets).length !== 6) {
+            throw new Error('Expected six-corpus Narrow v34 report');
+          }
+          const summary = { schema_version: 1, profile_id: null, profile_version: null, strict_contract: report.narrow_normalization_contract, dot_only_contract: report.narrow_dot_normalized_contract, datasets: {} };
+          for (const name of expected) {
+            const d = report.datasets[name];
+            if (!d) throw new Error('Missing Narrow dataset: ' + name);
+            const n = d.extended_ipa.narrow, dot = d.extended_ipa.narrow_dot_normalized;
+            if (n.profile_version !== 34 || !n.profile_id?.endsWith('-v34')) throw new Error(name + ': expected Narrow v34');
+            if (n.exact_scoring_contract !== 'single-primary-output-v1' || n.cer_scoring_contract !== 'single-primary-output-v1') throw new Error(name + ': not primary-only scoring');
+            if (!n.scored_tokens || n.engine_errors !== 0) throw new Error(name + ': invalid scored denominator or engine errors');
+            if (dot?.scoring_contract !== 'single-primary-output-dot-normalized-diagnostic-v1' || dot.scored_tokens !== n.scored_tokens) throw new Error(name + ': missing dot-only diagnostic');
+            summary.profile_id = n.profile_id; summary.profile_version = n.profile_version;
+            summary.datasets[name] = {
+              reference_layer_status: d.reference_layer_status,
+              input_reference_filter: d.input_reference_filter,
+              eligible_tokens: n.eligible_tokens, scored_tokens: n.scored_tokens,
+              exact_matches: n.exact_matches, exact_match_rate: n.exact_match_rate,
+              character_error_rate: n.character_error_rate,
+              dot_normalized_exact_matches: dot.exact_matches,
+              dot_normalized_exact_match_rate: dot.exact_match_rate,
+              dot_normalized_character_error_rate: dot.character_error_rate,
+              dot_normalization_contract: dot.normalization_contract
+            };
+          }
+          fs.writeFileSync(process.argv[3], JSON.stringify(summary, null, 2) + '\n');
+          console.log(JSON.stringify(summary, null, 2));
+          JS
 
       - name: Build one aggregate-only summary for all benchmark tracks
         run: |

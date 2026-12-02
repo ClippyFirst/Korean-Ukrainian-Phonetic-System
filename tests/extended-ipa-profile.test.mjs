@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createEngine } from '../src/app/engine.js';
 import { buildExtendedIpaResult, validateExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
+import { summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown } from '../scripts/benchmark_extended_ipa_ab.mjs';
 
 const canonical = readFileSync(new URL('../data/korean/canonical_correspondence.csv', import.meta.url), 'utf8');
 const lexical = readFileSync(new URL('../data/korean/lexical_pronunciations.csv', import.meta.url), 'utf8');
@@ -80,6 +81,38 @@ test('narrow /s/ and /n/ retain the currently source-scoped contextual restricti
   assert.equal(extended('쇼').layers.narrow.ipa, 'sʰjo');
   assert.equal(extended('녀').layers.narrow.ipa, 'ɲjʌ̹');
   assert.equal(extended('니').layers.narrow.ipa, 'ni');
+});
+
+test('reference-convention alternatives compose across repeated nuclei', () => {
+  const result = extended('대애');
+  assert.equal(result.layers.narrow.ipa, 'tɛ̝.ɛ̝');
+  const variant = result.layers.narrow.variants.find(item => item.ipa === 'tɛ.ɛ');
+  assert.ok(variant);
+  assert.ok([variant.evidence_status, ...(variant.component_evidence_statuses || [])].includes('reference-transcription-convention-candidate-only'));
+  assert.equal(variant.selected, false);
+  assert.deepEqual(variant.syllable_indices, [0, 1]);
+});
+test('ㅐ-series and ㅚ use nucleus-conditioned primary quality rules with explicit corpus alternatives', () => {
+  const cases = [
+    ['대', 'tɛ̝', 'tɛ', 'narrow-reference-vowel-quality-epsilon-raised'],
+    ['얘', 'jɛ̝', 'jɛ', 'narrow-reference-vowel-quality-epsilon-raised'],
+    ['왜', 'wɛ̝', 'wɛ', 'narrow-reference-vowel-quality-epsilon-raised'],
+    ['외', 'ø̞', 'e̞', 'narrow-reference-vowel-quality-oe-lowered']
+  ];
+  for (const [source, primary, alternate, ruleId] of cases) {
+    const result = extended(source);
+    const broadExpected = { '대':'tɛ', '얘':'jɛ', '왜':'wɛ', '외':'ø' }[source];
+    assert.equal(result.layers.broad.ipa, broadExpected, source + ' broad output must remain unchanged');
+    assert.equal(result.layers.narrow.ipa, primary, source);
+    const trace = result.trace.find(item => item.layer === 'narrow' && item.source === source);
+    assert.ok(trace?.rule_ids.includes(ruleId), source);
+    const variant = result.layers.narrow.variants.find(item => item.ipa === alternate);
+    assert.ok(variant, source + ' must retain the cross-corpus reference alternative');
+    assert.equal(variant.selected, false);
+    assert.ok([variant.evidence_status, ...(variant.component_evidence_statuses || [])].includes('reference-transcription-convention-candidate-only'));
+    assert.ok(variant.evidence_refs.includes('SRC-SIGMORPHON-2021-KO'));
+    assert.ok(variant.evidence_refs.includes('SRC-UGTPHON-EMNLP-2026'));
+  }
 });
 
 
@@ -412,8 +445,8 @@ test('same-word coda ㄹ + onset ㅎ exposes a joint tap + h-deletion candidate 
 test('browser coda retroflex candidates expose source-conditioned context metadata', () => {
   const preH = extended('말하');
   assert.equal(preH.layers.narrow.ipa, 'ma̠l.ha̠');
-  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
-  assert.equal(preH.layers.narrow.profile_version, 33);
+  assert.equal(preH.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v34');
+  assert.equal(preH.layers.narrow.profile_version, 34);
   const preHVariant = preH.variants.find(item => item.layer === 'narrow' && item.ipa === 'ma̠ɭ.ha̠');
   assert.ok(preHVariant);
   assert.equal(preHVariant.selected, false);
@@ -557,8 +590,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
   for (const [word, primary, voicedIpa, deletedIpa, nasalPlace, following] of cases) {
     const result = extended(word);
     assert.equal(result.layers.narrow.ipa, primary);
-    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
-    assert.equal(result.layers.narrow.profile_version, 33);
+    assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v34');
+    assert.equal(result.layers.narrow.profile_version, 34);
     const byIpa = new Map(result.variants.filter(item => item.layer === 'narrow').map(item => [item.ipa, item]));
     for (const [ipa, status] of [
       [voicedIpa, voicedIpa.includes('ɦ')
@@ -604,8 +637,8 @@ test('browser exposes post-sonorant nasal /h/ voicing and deletion candidates', 
 test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => {
   const result = extended('무늬');
   assert.equal(result.layers.narrow.ipa, 'mu.ni');
-  assert.equal(result.layers.narrow.profile_version, 33);
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
+  assert.equal(result.layers.narrow.profile_version, 34);
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v34');
   const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'mu.ɲi');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
@@ -620,9 +653,9 @@ test('non-word-initial 늬 exposes only a source-scoped [ɲi] candidate', () => 
 
 test('browser Narrow exposes source-scoped ㅚ [we] and composed [βwe] candidates', () => {
   const result = extended('교회');
-  assert.equal(result.layers.narrow.ipa, 'kjoː.ɦø');
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
-  assert.equal(result.layers.narrow.profile_version, 33);
+  assert.equal(result.layers.narrow.ipa, 'kjoː.ɦø̞');
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v34');
+  assert.equal(result.layers.narrow.profile_version, 34);
   const oe = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'kjoː.ɦwe' && item.evidence_status === 'source-scoped-oe-diphthong-variant-only');
   assert.ok(oe);
   assert.equal(oe.selected, false);
@@ -680,7 +713,7 @@ test('word-initial ㅟ exposes [wi] and source-scoped [ɥi] candidates without s
 
 test('word-initial ㅎ+ㅚ exposes composed [ɸwe] candidate without changing primary', () => {
   const result = extended('회견');
-  assert.equal(result.layers.narrow.ipa, 'høː.ɡjʌ̹n');
+  assert.equal(result.layers.narrow.ipa, 'hø̞ː.ɡjʌ̹n');
   const candidate = result.variants.find(item => item.layer === 'narrow' && item.ipa === 'ɸweː.ɡjʌ̹n');
   assert.ok(candidate);
   assert.equal(candidate.selected, false);
@@ -749,7 +782,7 @@ test('Narrow layer owns an explicit set-valued output including every emitted Na
 
 test('Narrow output set composes independent licensed variants in one pronunciation',()=>{
   const result=extended('첫사회생활');
-  const composed='t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛŋ.hwa̠ɭ';
+  const composed='t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛ̝ŋ.hwa̠ɭ';
   assert.ok(result.layers.narrow.output_set.includes(composed),'independent ㅎ+ㅚ and coda ㄹ variants must compose');
   const variant=result.layers.narrow.variants.find(item=>item.ipa===composed);
   assert.ok(variant);
@@ -761,8 +794,8 @@ test('Narrow output set composes independent licensed variants in one pronunciat
 
 test('Narrow output combinations stay local to each eojeol',()=>{
   const result=extended('첫사회생활 첫사회생활');
-  const primary='t͡ɕʰʌ̹t̚.s͈a̠.ɦø.sʰɛŋ.hwa̠l';
-  const composed='t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛŋ.hwa̠ɭ';
+  const primary='t͡ɕʰʌ̹t̚.s͈a̠.ɦø̞.sʰɛ̝ŋ.hwa̠l';
+  const composed='t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛ̝ŋ.hwa̠ɭ';
   assert.equal(result.layers.narrow.output_set_scope,'eojeol-local-evidence-group-composition-v2');
   assert.ok(result.layers.narrow.output_set.includes(composed+' '+primary));
   assert.ok(result.layers.narrow.output_set.includes(primary+' '+composed));
@@ -809,12 +842,12 @@ test('shared nucleus-conditioned vowel-quality targets are primary; cross-corpus
   }
   assert.equal(extended('요').layers.narrow.ipa, 'jo');
   assert.equal(extended('요').layers.broad.ipa, 'jo');
-  for (const [word, primary, candidateIpa] of [['대','tɛ','tɛ̝'], ['외국','ø.ɡuk̚','ø̞.ɡuk̚']]) {
+  for (const [word, primary, candidateIpa] of [['대','tɛ̝','tɛ'], ['외국','ø̞.ɡuk̚','e̞.ɡuk̚']]) {
     const result = extended(word);
     assert.equal(result.layers.narrow.ipa, primary, word);
     const candidate = result.layers.narrow.variants.find(item => item.ipa === candidateIpa);
     assert.ok(candidate, word);
-    assert.equal(candidate.evidence_status, 'reference-transcription-convention-candidate-only');
+    assert.ok([candidate.evidence_status, ...(candidate.component_evidence_statuses || [])].includes('reference-transcription-convention-candidate-only'));
     assert.equal(candidate.selected, false);
   }
 });
@@ -844,11 +877,19 @@ test('source-scoped Korean narrow allophones cover geminate ㄹㄹ and aspirated
   assert.equal(velarFricative.selected, false);
 
   const velarBeforeI = extended('키');
-  assert.ok(velarBeforeI.layers.narrow.output_set.includes('cçi'));
-  assert.ok(velarBeforeI.layers.narrow.output_set.includes('kçi'));
+  assert.equal(velarBeforeI.layers.narrow.ipa, 'kʰi');
+  for (const ipa of ['cçi', 'kçi']) {
+    const candidate = velarBeforeI.layers.narrow.variants.find(item => item.ipa === ipa);
+    assert.ok(candidate, ipa);
+    assert.equal(candidate.selected, false, ipa);
+  }
   const velarBeforeJ = extended('큐');
-  assert.ok(velarBeforeJ.layers.narrow.output_set.includes('cçju'));
-  assert.ok(velarBeforeJ.layers.narrow.output_set.includes('kçju'));
+  assert.equal(velarBeforeJ.layers.narrow.ipa, 'kʰju');
+  for (const ipa of ['cçju', 'kçju']) {
+    const candidate = velarBeforeJ.layers.narrow.variants.find(item => item.ipa === ipa);
+    assert.ok(candidate, ipa);
+    assert.equal(candidate.selected, false, ipa);
+  }
 });
 
 test('source-scoped sibilant palatalization composes with the rounded-vowel glide', () => {
@@ -938,8 +979,8 @@ test('Narrow serializes Korean affricates with explicit tie bars without changin
   const initial = extended('자');
   assert.equal(initial.layers.broad.ipa, 'tɕa');
   assert.equal(initial.layers.narrow.ipa, 't͡ɕa̠');
-  assert.equal(initial.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
-  assert.equal(initial.layers.narrow.profile_version, 33);
+  assert.equal(initial.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v34');
+  assert.equal(initial.layers.narrow.profile_version, 34);
   const affricate = initial.layers.narrow.segments.find(item => item.kind === 'segment');
   assert.equal(affricate.ipa, 't͡ɕ');
   assert.equal(affricate.base, 'tɕ');
@@ -956,8 +997,8 @@ test('Narrow primary applies shared reference vowel-quality targets while Broad 
   const result = extended('가서소세야여요예');
   assert.equal(result.layers.narrow.ipa, 'ka̠.sʰʌ̹.sʰo̞.sʰe̞.ja̠.jʌ̹.jo.je̞');
   assert.equal(result.layers.broad.ipa, engine.convert('가서소세야여요예', { morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1' }).ipa);
-  assert.equal(result.layers.narrow.profile_version, 33);
-  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v33');
+  assert.equal(result.layers.narrow.profile_version, 34);
+  assert.equal(result.layers.narrow.profile_id, 'clippyfirst-korean-narrow-contextual-allophones-v34');
 });
 
 test('dictionary-attested long /ʌː/ keeps lexical length and the optional [ɘː] reference candidate', () => {
@@ -1003,4 +1044,25 @@ test('same-word geminate lateral selects [ʎ] before /i,j/ and preserves [lʲ] a
   assert.equal(trace.ipa, 'ʎin');
   assert.ok(trace.rule_ids.includes('narrow-geminate-lateral-palatalization-before-high-front-vocoid'));
   assert.ok(trace.evidence_status.includes('source-supported-geminate-lateral-palatalization-profile'));
+});
+
+test('Narrow token error audit heading follows the active profile version', () => {
+  const profile = {
+    profile_id: 'test-narrow-contextual-allophones-v35',
+    profile_version: 35,
+    scored_tokens: 0,
+    exact_matches: 0,
+    character_error_rate: 0
+  };
+  const datasets = Object.fromEntries(['UGTPHON', 'SIGMORPHON'].map(name => [name, {
+    extended_ipa: {
+      narrow: profile,
+      narrow_dot_normalized: { exact_matches: 0, character_error_rate: 0 }
+    },
+    records: { extended_narrow: [] }
+  }]));
+  const audit = summarizeNarrowTokenErrorAudit(datasets);
+  assert.equal(audit.profile_id, profile.profile_id);
+  assert.equal(audit.profile_version, 35);
+  assert.match(narrowTokenErrorAuditMarkdown(audit), /^# Narrow v35 primary-output token error audit/m);
 });

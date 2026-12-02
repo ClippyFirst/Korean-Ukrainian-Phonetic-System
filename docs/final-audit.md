@@ -1,3 +1,96 @@
+# v34 continuation — primary nucleus-conditioned vowel-quality rules (2026-12-02)
+
+## Current status correction — 2026-12-02
+
+Starting HEAD: e518e52f687ae9bb81dc360b7eca9702bdbb2c01; pre-final-audit HEAD: 9d13c1fc8069568802a7408d5cc9d574e23afe9e on feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02.
+Default branch: main at 1f5784c5c026df94ebc6e8e116b9aff18b4bf149; PR #527 remains Draft/Open/Unmerged, with no review threads. At the comparison of 9d13c1fc, the branch was 1,909 commits ahead and 2 behind. The two newer main commits add a separate smaller Extended IPA module/UI test; the PR branch already has a richer implementation and its own test. No blind merge/cherry-pick was made.
+Verification: System Verify [46902261075](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261075) PASS (Python regression/data integrity, Browser regression/build including new candidate-only assertions, clean wheel); paired Narrow Exact/CER [46902261065](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261065) PASS. Standard-vs-Extended artifact [15613715074](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) uploaded and inspected; Broad is identical by contract, and Extended Narrow remains a separate research layer.
+Multi-engine matrix: run [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) completed all 25 main-job steps on ancestor d29904c8; aggregate artifact 15611134507 was downloaded and inspected (ZIP SHA-256 21fd6ec45525f0344fce9c4c5dbd510ce27b296f99ee28c66b8db22d834ca973). Changes d29904c8..e518e52f are documentation-only; e518e52f..39f56bff adds Browser test assertions only; d864640f and 9d13c1fc are documentation/research-only. Runtime and benchmark inputs are unchanged. Ancestor rerun [46893746818](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) on e518e52f completed all 29 Python-job steps and uploaded aggregate artifact 15617906090. Its manifest and all non-runtime multi-engine metrics match run 46889211871; only latency measurements differ. Duplicate run 46902260846 was cancelled before job allocation by PR concurrency, not a benchmark failure.
+
+| Track | Native Broad Exact | Native Broad CER | Highest Broad Exact engine |
+|---|---:|---:|---|
+| UGTPHON | 52.6277% | 9.0217% | g2pk 53.0892% |
+| SIGMORPHON | 39.7796% | 13.1929% | Native Broad 39.7796% |
+| Seoul phonemic IPA | 14.8033% | 39.8430% | KoG2P 21.2000% |
+| K-SPAN Modern | 10.8652% | 27.7790% | KoG2P 25.0000% |
+| K-SPAN Conservative | 7.5529% | 27.4537% | KoG2P 18.8000% |
+| IPA-Dict Korean | 41.2651% | 9.9335% | Native Broad 41.2651% |
+
+K-SPAN's 22,843 parallel key/WorldBet differences remain WARN (Modern 13,078; Conservative 9,765). Seoul is phonemic; K-SPAN is lexical surface-phonetic; IPA-Dict shares Wiktionary lineage with SIGMORPHON. These are Native Broad profile scores (clippyfirst-korean-broad-v1), not Narrow v34 scores; they measure corpus-reference agreement, not acoustic accuracy. CharsiuG2P, ByT5 and metadata-only NIKL jobs were skipped by policy, not passed.
+
+### Current task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| v34 primary vowel rules and Python/Browser parity | DONE_VERIFIED | Exact-head System Verify 46902261075 PASS; clean-wheel and new Browser assertions included |
+| Narrow primary Exact/CER and diagnostics | DONE_VERIFIED | Run 46902261065 PASS; schema-v6 report and validators |
+| h allophone context rules | DONE_VERIFIED | Existing tests cover intervocalic [ɦ]/[ʝ]/[ɣ]/[β], word-initial [ç]/[x]/[ɸʷ]/[h], post-nasal candidates and ㄹ interaction |
+| Aspirated velar x/ç spellings | DONE_VERIFIED as candidate-only | Existing tests keep kʰ primary and kx/cç/kç variants unselected |
+| Six-track, ten-engine comparison | DONE_VERIFIED | Run 46889211871 all 25 steps PASS; aggregate artifact inspected |
+| Exact-doc-head multi-engine rerun | DONE_VERIFIED | Run 46893746818 success; aggregate artifact 15617906090; non-runtime metrics match 46889211871 |
+| Mismatch export and tracked-queue comparison | DONE_VERIFIED | 1,280 rows generated; 25 unmapped occurrences / 44 fragments; zero context misses; tracked queue unchanged |
+| Exhaustive row-level mismatch adjudication | PARTIAL / EVIDENCE-LIMITED | Token-level CSV/reviewer packets intentionally CI-temp-only; full row-level review not retained in artifact |
+| Independent speaker-/dialect-/style-matched Narrow gold | BLOCKED / evidence-limited | Requires licensed matched audio or qualified independent IPA adjudication |
+| K-SPAN key/WorldBet reconciliation | BLOCKED / WARN | 22,843 source-field differences; retain source fields and resolve provenance/semantics before any normalization |
+| Ukrainian target adaptation and release promotion | DEFERRED | Requires separate adjudicated target references and target-layer acceptance |
+
+### h and aspiration decision record
+
+- Same-word medial /h/ after a preceding open syllable follows the vowel-conditioned voiced series: [ʝ] before /i,j/, [ɣ] before /ɯ/, [β] before /o,u/, and [ɦ] in the remaining licensed contexts. This is contextual, not a global h-to-ɦ rewrite.
+- Word-initial /h/ is separate: [ç] before /i,j/, [x] before /ɯ/, [ɸʷ] before /o,u/, otherwise [h].
+- After nasal coda sonorants, [ɦ]/[ʝ] voicing and deletion remain unselected candidates. Kang & Lee (2019, DOI 10.17290/jlsk.2019..84.175) report dialect-conditioned weakening/deletion; Um (2014, DOI 10.17959/sppm.2014.20.3.357) finds that the preceding sonorant may shorten even when /h/ is not acoustically manifested. Coda ㄹ + ㅎ is a separate interaction.
+- For aspirated velars, kʰ remains primary. kx, cç and kç are alternative candidate spellings only; no global conversion of the aspiration mark ʰ is permitted.
+
+Readiness: still a research-stage partial prototype, not release-ready or independently research-certified. The exact-head software gates and completed multi-engine matrix are verified; independent acoustic IPA gold, K-SPAN source reconciliation and Ukrainian target validation remain open.
+
+**Branch:** `feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02`  
+**Parent:** PR #526 head `733f486984916baea6f9987036f4cb409d865746` (itself stacked on PR #525). This is a follow-up stack; it does not change `main`, merge PRs, or alter the release state.  
+**Implementation commits:** `c8e9519e` (Python primary), `5ed024b9` (Browser primary), `72dac425` (profile registry), `cb652f66` (Python tests), `f7f9aa40` (Browser tests), `31ee4eb5` (benchmark contract).
+
+### Owner decision and implementation
+
+The owner explicitly selected the reference-profile convention as the Narrow primary for the two unresolved nucleus classes:
+
+- `ㅐ/ㅒ/ㅙ → [ɛ̝]` (replacing the former primary [ɛ]); source-nucleus-scoped, not a global IPA character replacement.
+- `ㅚ → [ø̞]` (replacing the former primary [ø]); source-nucleus-scoped, not a global IPA character replacement.
+
+Python `nucleus_ipa()` and Browser `narrowSyllable()` now apply these targets at the nucleus boundary. Narrow profile version is v34. Broad and Phonemic layers remain unchanged; the IPA output remains research-only and is not promoted as Ukrainian target input.
+
+### Benchmark treatment
+
+Strict primary Exact/CER remains unchanged in meaning: it scores exactly one selected primary string and does not accept variants. The incomplete cross-corpus reference annotations are handled in the separate set-valued candidate-oracle diagnostic:
+
+- [ɛ] remains an unselected, nucleus-scoped reference-convention alternative for ㅐ/ㅒ/ㅙ.
+- [e̞] remains an unselected, nucleus-scoped reference-convention alternative for ㅚ.
+- A gold match to either alternative is counted under `reference_convention_only_matches`, not under primary Exact and not as a source-backed phonetic variant.
+- A separate `reference_convention_tolerant` Exact/CER view accepts either the selected primary or these explicitly tagged alternatives. It is distinct from strict primary Exact/CER and the broader all-variant candidate oracle; its score must always be labelled reference-convention-tolerant.
+- The benchmark report records the selected primary and accepted diagnostic alternative explicitly. Candidate-oracle recall/minimum CER remains diagnostic-only and must not be reported as strict accuracy.
+
+This preserves the distinction between the engine's deterministic profile decision and a reference corpus that does not encode the same level or convention. It does not rewrite gold labels or infer acoustic truth from spelling.
+
+### Evidence and limits
+
+The paired reference audit found UGTPHON [ɛ̝] for 466/467 observed ㅐ-series nuclei and [ø̞] for 53/53 ㅚ nuclei; SIGMORPHON instead records [ɛ] for 22/22 ㅐ-series nuclei and [e̞] for 23/23 ㅚ nuclei. These are corpus annotation distributions, not independent matched-acoustic measurements. The selected v34 primary is an explicit project profile decision, not a claim of universal Seoul phonetics.
+
+### Historical v34 task ledger (superseded by the current status correction above)
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Python nucleus-conditioned primary rules | PARTIAL pending CI | Code updated; exact-head Python regression and data-integrity workflow must pass |
+| Browser nucleus-conditioned primary rules | PARTIAL pending CI | Code updated; Browser parity/profile tests and production build must pass |
+| Reference-convention alternatives | PARTIAL pending CI | Explicit [ɛ]/[e̞] alternatives emitted with candidate-only provenance; benchmark oracle test added |
+| Strict primary scoring contract | PARTIAL pending CI | Strict scorer remains single-primary; tolerant scoring is a separate additional view |
+| Python/Browser parity | TODO pending CI | Same expected outputs for 대/얘/왜/외 and trace rule IDs required |
+| Narrow paired benchmark | TODO pending CI | Rerun v34 strict primary Exact/CER, reference-convention-tolerant Exact/CER, and general candidate-oracle diagnostics |
+| Updated generated report/artifact | TODO pending CI | Exact-head workflow must generate and validate strict, reference-convention-tolerant, and candidate-oracle metrics |
+| Reference-convention-tolerant Exact/CER | PARTIAL pending CI | Accepts only the selected primary plus explicit nucleus-scoped [ɛ]/[e̞] conventions; separate from strict primary accuracy |
+| Acoustic universality claim | DEFERRED | No speaker-/dialect-/style-matched acoustic gold; profile choice is not a universal phonetic claim |
+
+### Historical verification boundary (superseded)
+
+The former pending-CI statement is superseded by the current status correction at the top of this audit. No local clone or local pytest/npm execution is claimed; the cited GitHub Actions runs are the actual verification evidence.
+
+
 ## Current continuation — v33 token-level Narrow error audit (2026-12-01)
 
 **Branch:** research/narrow-v33-token-error-audit-2026-12-01  
@@ -337,6 +430,14 @@ Soft adds output availability only; its source-resolved Exact/CER are unchanged.
 - No phonological rewrite semantics, rule contents, Ukrainian target correspondences, practical g2pK baseline, vendor files, UI or deployment settings were changed.
 - No PR was merged, no branch deleted, no force-push and no release/deployment were performed.
 - Other previously reviewed PRs #505, #506 and #507 remain untouched because their scopes overlap or are independent of this continuation.
+
+### Narrow v34 h/aspiration error interpretation
+
+Run 46906304431 strict primary error audit reports UGTPHON h→ɦ 96, h→β 16, h→ɸ 11, ʰ→x 24, ʰ→ç 21; SIGMORPHON h→ɦ 33, h→β 10, h→ɸ 12, ʰ→x 11, ʰ→ç 0. These are annotation edit operations, not acoustic error counts. Postsonorant h→ɦ remains unselected; the context-conditioned open-syllable [ɦ] primary is already implemented. Aspirated kʰ remains primary; x/ç are output-set alternatives only and do not rescue strict Exact. The token-error audit now dynamically labels the active profile version; artifact 15617897680 correctly identifies Narrow v34.
+
+### Mismatch-ledger disposition
+
+Run 46889211871 generated 1,280 annotated mismatch rows. The 25-row unmapped Broad queue (44 fragments) had zero missing context lookups and matched the tracked 2026-11-05 queue exactly. All rows remain unadjudicated; the row-level CSV/reviewer packets are intentionally CI-temp-only, so exhaustive review is PARTIAL/evidence-limited. Broad candidate sensitivity 86.1584% Exact / 2.1456% CER is lossy and not a primary score; h-voicing/place feature losses (167/89 events) show why it cannot validate Narrow h rules. The examples [ɦ]→[h] and [ç]→[h] are Broad-profile collapses. Post-sonorant [ɦ] remains candidate-only; aspirated kʰ remains primary and x/ç candidates remain unselected. The unresolved lexical item 칡칡이 needs source-backed liaison evidence.
 
 **Readiness:** software-verified deterministic rule-execution increment; not release-ready or independently research-certified. The next real blocker is the absence of reviewed teacher-pattern outputs and typed shared IPA analysis—not a need to embed a neural model in the runtime.
 
@@ -1651,3 +1752,19 @@ The dot-normalized result is a diagnostic, not a new strict score and not an aco
 
 **Status:** DONE_VERIFIED for the dual-metric implementation on code SHA 527a68f51097db6d18bb8d6e0e83694ca7499e13. Narrow benchmark run 46736185951 PASS (schema v6; artifact 15533814636); System Verify run 46736200114 PASS (Python regression/data integrity, Browser 1,689/1,689, clean wheel); exhaustive test-case register extraction run 46736200054 PASS. Multi-engine diagnostic run 46736319338 remains BLOCKED/CANCELLED before any job was allocated. The acoustic-validation gate remains BLOCKED on independent matched audio/expert adjudication.
 
+## 2026-12-02 — Narrow v34 six-corpus scoring gate
+
+The former paired Narrow v34 workflow reported only UGTPHON and SIGMORPHON, while the repository's pinned open-corpus preparation already produced Seoul SLR113, K-SPAN Modern, K-SPAN Conservative, and IPA-Dict Korean. The benchmark CLI now accepts all six tracks, and the existing multi-engine workflow invokes the same Browser Narrow v34 scorer after the four supplemental corpora have been prepared.
+
+The benchmark preserves two distinct metrics: strict NFC primary-only Exact/CER and a diagnostic that removes only literal syllable dots. IPA-Dict multi-pronunciation entries are excluded from primary-only scoring with explicit counts; the code never chooses the first variant as if it were canonical. Seoul's gold is phonemic word-level IPA, not narrow phonetic gold. These are reference-agreement measurements, not independent acoustic accuracy.
+
+**Audit disposition: PARTIAL / verification pending.** The code and test changes are committed on PR #527 at implementation checkpoint `0e8fe9bf4c9bbb973f321a7a1293917cc1977633`. No six-corpus run or scores have yet been verified. The workflow is configured to upload only the six-track aggregate metrics and a machine-readable BLOCKED status if supplemental preparation is unavailable. Release readiness is unchanged: Narrow remains a research profile pending independent acoustic adjudication and other existing release gates.
+
+
+### 2026-12-02 CI feedback — scorer eligibility ordering
+
+The first exact-head CI attempt (`7bc9ad843b957b32caf44a01ac1b59c18bbeb344`) failed in both Narrow benchmark workflows because the ambiguity filter inspected comma-separated IPA before checking Hangul-token eligibility. UGTPHON's aligned multi-orthographic record `크크,키키,킥킥` therefore triggered a false ambiguous-reference error. Contract/adapter tests themselves passed (24/24 and 14/14 respectively); no benchmark metrics were produced and downstream multi-engine jobs were skipped.
+
+The scorer now checks `canonical` against the single-Hangul-token contract first. Ineligible multi-orthographic rows proceed to the existing scorer eligibility filter; ambiguous IPA references on eligible Hangul tokens are still not resolved by arbitrary first-choice selection. The exact-shape regression test is committed. Scorer commit `292907fab358698e1e2c978c2a4232070f0904af`; test commit/current head `22dcd978eca7c97346ac8f91e1218fc5590b9de6`.
+
+**Status: PARTIAL.** Corrected-head CI is not yet available through the connected GitHub API, and no workflow-dispatch action is exposed. The paired Narrow and full multi-engine workflows must run on the corrected SHA before six-corpus scores can be accepted. No score is inferred from the failed attempt.

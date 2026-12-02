@@ -1,3 +1,23 @@
+# v34 continuation — verified primary nucleus-conditioned vowel-quality rules (2026-12-02)
+
+**Branch:** `feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02`  
+**Starting head:** `d399e61f2166e29edbe9b295792782d69fc3e0fd`; **latest verified code/test SHA:** `852996301902763721ab55935462bbcdc316337c`. PR #527 remains Draft/Open/Unmerged, stacked on #526 and #525.
+
+The v34 primary is source-Hangul-nucleus-conditioned: `ㅐ/ㅒ/ㅙ → [ɛ̝]`, `ㅚ → [ø̞]`. Unselected `[ɛ]` and `[e̞]` alternatives are emitted only at matching nuclei with explicit reference-convention provenance. Strict primary Exact/CER scores one selected output; candidate-oracle and reference-convention-tolerant metrics are separate diagnostics.
+
+**Exact-head evidence:** System Verify [46906326573](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46906326573) PASS (Browser, Python, clean wheel); Narrow primary Exact/CER [46906304431](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46906304431), artifact `15617897680`, PASS; the generated Markdown/JSON audit now records Narrow v34 from the active profile. External UGTPHON, paired native-vs-g2pk, optional g2pK, morphology smoke/consensus, and exhaustive test-case register extraction also PASS. Charsiu and metadata-only NIKL jobs were skipped by policy. Multi-engine run 46893746818 completed all 29 Python-job steps with artifact 15617906090; non-runtime metrics match run 46889211871. A duplicate current-head matrix run 46906326374 remained pending with zero jobs at the checkpoint; no result is claimed from it.
+
+| Dataset | Strict primary Exact | Strict CER | Dot-normalized Exact | Dot-normalized CER | Candidate-oracle Exact |
+|---|---:|---:|---:|---:|---:|
+| UGTPHON | 197/2,702 (7.2909%) | 23.6498% | 1,849/2,702 (68.4308%) | 3.8957% | 239/2,702 (8.8453%) |
+| SIGMORPHON | 0/998 (0%) | 22.8801% | 580/998 (58.1162%) | 6.6131% | 0/998 (0%) |
+
+Reference-convention-tolerant CER is 23.1901% for UGTPHON and 21.3447% for SIGMORPHON; exact counts remain 197 and 0 respectively, with zero reference-convention-only exact matches. Compared with v33, UGTPHON strict Exact rises 183→197 and dot-normalized Exact 1,529→1,849; SIGMORPHON dot-normalized Exact changes 591→580 while CER improves 6.7035%→6.6131%. These are corpus-agreement diagnostics, not independent speaker-matched phonetic accuracy.
+
+**Research boundary:** v34 implementation/CI/benchmark acceptance and the independent six-track multi-engine comparison are DONE_VERIFIED. Independent speaker-/dialect-/style-matched Narrow gold remains BLOCKED/evidence-limited; exhaustive row-level mismatch adjudication remains PARTIAL because token-level CSVs are CI-temp-only; universal Seoul claims and Ukrainian target promotion remain DEFERRED. The repository remains a research-stage partial prototype, not release-ready.
+
+---
+
 # Narrow v33 primary-output token error audit — 2026-12-01
 
 ## Scope and method
@@ -98,3 +118,17 @@ A second cross-check compared the 39 SIGMORPHON/WikiPron [ɘ(ː)] rows with the 
 - This confirms that the highest-frequency [ɘː] family is not a single length error. It mixes an already-preserved lexical length with a separate quality/serialization convention and two NIKL-short lexical forms.
 
 Expanded tests in tests/test_narrow_lexical_length.py now check all 14 NIKL-long exact forms and explicitly require short primary output for the unselected homonymous long variants (including 전사 and 전철). Python regression/data integrity, Browser regression/build (1,695/1,695), clean wheel, and Narrow paired benchmark all passed on code head e98f99b5b4dd1a26729b4dd13cc21244d945d5f6. No runtime rule was changed.
+
+## 2026-12-02 multi-engine mismatch-ledger follow-up
+
+Run 46889211871 completed the mismatch-fragment export and the comparison against the tracked unmapped review queue. The exporter generated 1,280 annotated mismatch rows. The unmapped Broad review queue contains 25 occurrences across 44 fragments; all 25 have context_lookup_status=FOUND, review_status=UNADJUDICATED_DIAGNOSTIC and production_action=NO_CHANGE_PENDING_SOURCE_AND_IPA_REVIEW. The queue comparison against research/kozak-kim-unmapped-mismatch-review-queue-2026-11-05.csv passed unchanged; context_lookup_missing=0. This means no new context lookup failure was found, not that the 25 cases have been adjudicated.
+
+The full row-level mismatch CSV, review queue and reviewer packets are intentionally retained only in CI temporary storage by the workflow; they are not uploaded as downloadable artifacts. The uploaded aggregate is inspectable, and the workflow logs retain the export summary and worst-mismatch examples, but exhaustive review of all 1,280 rows remains PARTIAL/evidence-limited until the private/temporary row-level ledger is available in an approved review context.
+
+The Broad candidate-sensitivity pass scored 2,328/2,702 Exact (86.1584%) with CER 2.1456%, versus the strict Native Broad result 1,422/2,702 (52.6277%) and CER 9.0217%. This is a deliberately lossy sensitivity profile, not an improved primary engine or an accuracy claim. Its reference-feature-loss events include h_voicing 167, h_place 89, h_place_and_manner 43, h_place_voicing_and_manner 29, h_labialization 9, fricative_aspiration 856, lateral_retroflexion 548 and selected_segmental_quality_diacritics 5,206; the prediction-side fricative_aspiration loss count is 205. These are feature events, not unique-token counts.
+
+The h-related mismatches include [ɦ] vs [h] in 위해/시위하는, [ç] vs [h] in 휴, and post-coda-sonorant [ɦ] vs [h] in 귀농하셧냐; other queue rows include [β] vs [h] in labialized contexts such as 문화체험공간 and 홍콩영화들. These demonstrate Broad-profile feature collapse and source-convention differences, not a reason to promote post-sonorant [ɦ] or [β] to universal Narrow primary outputs. The separate token audit records 96 UGTPHON and 33 SIGMORPHON post-sonorant h→ɦ disagreements (UGTPHON coda ㄴ/ㅇ/ㄹ/ㅁ: 33/30/26/7; SIGMORPHON: 16/9/4/4). The existing evidence review recommends holding deterministic promotion because voicing/deletion is speaker-/dialect-conditioned and the [ɦ] label is partly a transcription choice.
+
+The C04_aspiration_affricate_notation cluster in this ledger concerns affricate/sibilant aspiration and notation; it is not evidence for replacing aspirated velar kʰ with x/ç. Keep kʰ primary and kx/cç/kç as unselected candidate notation only. The Browser regression now asserts this explicitly.
+
+The one unresolved lexical example highlighted by the exporter is 칡칡이, where complex-coda liaison differs across formal/substantive morpheme boundaries. No lexical pronunciation entry is added without a source-backed pronunciation and adjudicated IPA.

@@ -290,7 +290,9 @@ const NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL = Object.freeze({
   'ㅏ': ['a', 'a̠'], 'ㅑ': ['a', 'a̠'], 'ㅘ': ['a', 'a̠'],
   'ㅓ': ['ʌ', 'ʌ̹'], 'ㅕ': ['ʌ', 'ʌ̹'], 'ㅝ': ['ʌ', 'ʌ̹'],
   'ㅗ': ['o', 'o̞'],
-  'ㅔ': ['e', 'e̞'], 'ㅖ': ['e', 'e̞'], 'ㅞ': ['e', 'e̞']
+  'ㅔ': ['e', 'e̞'], 'ㅖ': ['e', 'e̞'], 'ㅞ': ['e', 'e̞'],
+  'ㅐ': ['ɛ', 'ɛ̝'], 'ㅒ': ['ɛ', 'ɛ̝'], 'ㅙ': ['ɛ', 'ɛ̝'],
+  'ㅚ': ['ø', 'ø̞']
 });
 
 function applyNarrowReferenceVowelQuality(value, sourceNucleus) {
@@ -383,10 +385,14 @@ function narrowSyllable(current, previous, sameWord) {
   const qualityIpa = applyNarrowReferenceVowelQuality(ipa, parsed.vowel);
   if (qualityIpa !== ipa) {
     ipa = qualityIpa;
-    rules.push('narrow-reference-vowel-quality');
+    const qualityRule = ['ㅐ','ㅒ','ㅙ'].includes(parsed.vowel)
+      ? 'narrow-reference-vowel-quality-epsilon-raised'
+      : parsed.vowel === 'ㅚ' ? 'narrow-reference-vowel-quality-oe-lowered'
+        : 'narrow-reference-vowel-quality';
+    rules.push(qualityRule);
     evidence.push(EVIDENCE['narrow-reference-vowel-quality']);
     const target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[parsed.vowel];
-    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v33 Narrow reference profile';
+    const qualityEnvironment = 'Hangul nucleus ' + parsed.vowel + ' → [' + target[1] + '] under the shared v34 Narrow reference profile';
     environment = [environment, qualityEnvironment].filter(Boolean).join('; ');
   }
   for (const item of evidence) refs.push(...item.refs);
@@ -538,8 +544,7 @@ function narrowLexicalVariant(variant){
 }
 
 
-const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({ 'ɛ':'ɛ̝', 'ø':'ø̞' });
-const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24;
+const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 64;
 const SIGMORPHON_OPTIONAL_LENGTH_WORDS = new Set([
   '건물','건축학','검증','경마','경상북도','경찰관','권총','널빤지','면역','명령','명명',
   '벌이다','범어','변화하다','별자리','서사시','서식지','섣달','성감','성자','성체',
@@ -559,7 +564,6 @@ const SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = new Map([
   ['곰쥐', { vowel:'o̞', wiktionaryRevision:'81884582' }],
   ['문의', { vowel:'u', wiktionaryRevision:'66073146' }]
 ]);
-const REFERENCE_QUALITY_MAX_OPTIONAL_SITES = 6;
 const REFERENCE_QUALITY_EVIDENCE_REFS = Object.freeze([
   'SRC-IPA-DICT-KO',
   'SRC-SIGMORPHON-2021-KO',
@@ -589,11 +593,7 @@ function buildReferenceQualityVariants(source, candidates) {
       const values = mergeUnique(left[field], right[field]);
       if (values.length) merged[field] = values;
     }
-    const statuses = mergeUnique(
-      String(left.evidence_status || '').split(';').filter(Boolean),
-      String(right.evidence_status || '').split(';').filter(Boolean)
-    );
-    if (statuses.length) merged.evidence_status = statuses.join(';');
+    if (!merged.evidence_status && right.evidence_status) merged.evidence_status = right.evidence_status;
     for (const field of ['environment', 'note', 'uncertainty']) {
       const values = mergeUnique(
         [left[field], right[field]].filter(value => typeof value === 'string' && value.trim()),
@@ -680,13 +680,83 @@ function buildReferenceQualityVariants(source, candidates) {
       composed_from_variant_ids: base.ids
     };
   };
-  const qualityEnvironment = 'Coherent reference-IPA convention candidate: a→a̠, ʌ→ʌ̹, e→e̞ and ø→ø̞ are applied together; /o/→[o̞] and /ɛ/→[ɛ̝] are optional per occurrence because the two benchmark references differ in their marking of these vowels. Lexically attested /ʌː/ also exposes an optional [ɘː] convention. These are transcription-style candidates, not selected token-level allophones.';
-  const qualityUncertainty = 'Not a speaker-independent phonetic rule. The pattern is observed in UGTPHON and SIGMORPHON reference IPA, while IPA-Dict and SIGMORPHON share Wiktionary lineage. No speaker-matched audio or independent Narrow IPA adjudication is available; keep unselected.';
   const qualityBases = [...bases];
-  // The pinned SIGMORPHON/WikiPron source audit verifies optional Wiktionary
-  // [ɘ(ː)] notation for this exact 39-word list. Preserve it as an unselected
-  // reference-serialization candidate, never as mandatory lexical length.
-  if (SIGMORPHON_OPTIONAL_LENGTH_WORDS.has(String(source).trim())) {
+  const sourceText = String(source).trim();
+  const sourceQualitySyllables = /^[가-힣]+$/u.test(String(source)) ? [...String(source)] : [];
+  const referenceAlternates = new Map([
+    ['ㅐ', ['ɛ̝','ɛ']], ['ㅒ', ['ɛ̝','ɛ']], ['ㅙ', ['ɛ̝','ɛ']], ['ㅚ', ['ø̞','e̞']]
+  ]);
+  // Keep the selected v34 primary in the engine, but explicitly emit the
+  // corpus's lower-detail convention as an unselected candidate. This is
+  // nucleus-scoped and composes with lexical length and other licensed variants.
+  for (const [candidateIndex, candidate] of bases.entries()) {
+    if (!sourceQualitySyllables.length) continue;
+    const chunks = String(candidate.ipa).split('.');
+    if (chunks.length !== sourceQualitySyllables.length) continue;
+    const sites = [];
+    for (let syllableIndex = 0; syllableIndex < sourceQualitySyllables.length; syllableIndex += 1) {
+      const nucleus = decompose(sourceQualitySyllables[syllableIndex])?.vowel;
+      const pair = referenceAlternates.get(nucleus);
+      if (!pair) continue;
+      const [primary, alternate] = pair;
+      if (chunks[syllableIndex].includes(primary)) sites.push({ syllableIndex, nucleus, primary, alternate });
+    }
+    if (!sites.length) continue;
+    const masks = sites.length <= 6
+      ? Array.from({ length: (1 << sites.length) - 1 }, (_, index) => index + 1)
+      : sites.map((_, index) => 1 << index);
+    for (const [maskIndex, mask] of masks.entries()) {
+      const selectedSites = sites.filter((_, bit) => mask & (1 << bit));
+      const changed = [...chunks];
+      for (const site of selectedSites) {
+        changed[site.syllableIndex] = changed[site.syllableIndex].replace(site.primary, site.alternate);
+      }
+      const ipa = changed.join('.');
+      const conditioning = {
+        rule_id: 'narrow-reference-vowel-quality-by-hangul-nucleus-v34',
+        source_nuclei: selectedSites.map(site => ({
+          syllable_index: site.syllableIndex, hangul_nucleus: site.nucleus,
+          selected_primary: site.primary, reference_alternative: site.alternate
+        })),
+        reference_corpora: ['UGTPHON-EMNLP-2026','SIGMORPHON-2021/WikiPron'],
+        selection: 'unselected-candidate-oracle-only'
+      };
+      const variant = makeProvenance(
+        candidate, 'narrow-reference-convention-v34-' + (candidateIndex + 1) + '-' + (maskIndex + 1), ipa,
+        'Source-Hangul-nucleus-conditioned v34 reference transcription alternative: ' +
+          selectedSites.map(site => site.nucleus + ' [' + site.alternate + ']').join('; '),
+        'Corpus transcription convention only; not speaker-matched acoustic gold and not selected as the Narrow primary.'
+      );
+      // A dictionary-attested lexical reading remains the primary provenance
+      // of the composed form; the reference convention is a component status.
+      const baseStatuses = provenanceFor(candidate).statuses;
+      if (baseStatuses.includes('dictionary-attested-lexical-pronunciation-variant-only')) {
+        variant.evidence_status = 'dictionary-attested-lexical-pronunciation-variant-only';
+      }
+      variant.source_conditioning = conditioning;
+      variant.component_source_conditioning = mergeUnique(
+        provenanceFor(candidate).conditioning, [conditioning]
+      );
+      variant.syllable_indices = [...new Set([
+        ...(Array.isArray(candidate.provenance?.syllable_indices) ? candidate.provenance.syllable_indices : []),
+        ...selectedSites.map(site => site.syllableIndex)
+      ])];
+      variant.vowels = selectedSites.map(site => site.nucleus + ' [' + site.alternate + '] reference-convention alternative');
+      const existing = variants.find(item => item?.ipa === ipa);
+      if (existing) {
+        Object.assign(existing, mergeCandidateProvenance(existing, variant));
+        if (baseStatuses.includes('dictionary-attested-lexical-pronunciation-variant-only')) {
+          existing.evidence_status = 'dictionary-attested-lexical-pronunciation-variant-only';
+        }
+      } else if (!seenVariants.has(ipa)) { variants.push(variant); seenVariants.add(ipa); }
+      qualityBases.push({ ipa, provenance: variant });
+    }
+  }
+  const optional39Refs = [
+    'SRC-SIGMORPHON-2021-KO', 'SRC-WIKIPRON-KOR-NARROW-2021',
+    'SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX', 'EV-WIKIPRON-OPTIONAL-LENGTH-39'
+  ];
+  if (SIGMORPHON_OPTIONAL_LENGTH_WORDS.has(sourceText)) {
     for (const [candidateIndex, candidate] of bases.entries()) {
       const chars = [...candidate.ipa];
       const boundary = chars.findIndex(char => char === '.' || /\s/u.test(char));
@@ -696,67 +766,56 @@ function buildReferenceQualityVariants(source, candidates) {
       let after = index + 1;
       while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
       const ipa = [
-        ...chars.slice(0, index),
-        'ɘ', 'ː',
+        ...chars.slice(0, index), 'ɘ', 'ː',
         ...chars.slice(after + (chars[after] === 'ː' ? 1 : 0))
       ].join('');
       const exactConditioning = {
-        exact_lexeme: String(source).trim(),
-        first_syllable: true,
-        notation: 'optional-ɘ(ː)',
-        reference_corpus: 'SIGMORPHON-2021/WikiPron-pinned-2021',
+        exact_lexeme: sourceText, first_syllable: true,
+        notation: 'optional-ɘ(ː)', reference_corpus: 'SIGMORPHON-2021/WikiPron-pinned-2021',
         selection: 'unselected'
       };
-      // Keep the source candidate's provenance when adding the optional
-      // WikiPron notation. This candidate may already compose a separate
-      // phonetic variant (e.g. coda release or [ɭ]); dropping its metadata
-      // would make the composed Narrow output uninspectable.
-      const baseProvenance = provenanceFor(candidate);
-      const provenance = {
+      const base = provenanceFor(candidate);
+      const wrapped = {
         provenance: {
-          evidence_refs: [
-            ...baseProvenance.refs,
-            'SRC-SIGMORPHON-2021-KO',
-            'SRC-WIKIPRON-KOR-NARROW-2021',
-            'SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX',
-            'EV-WIKIPRON-OPTIONAL-LENGTH-39'
-          ],
-          component_evidence_statuses: baseProvenance.statuses,
-          component_source_conditioning: [
-            ...baseProvenance.conditioning,
-            exactConditioning
-          ],
-          composed_from_variant_ids: baseProvenance.ids,
+          evidence_refs: [...base.refs, ...optional39Refs],
+          component_evidence_statuses: base.statuses,
+          component_source_conditioning: [...base.conditioning, exactConditioning],
+          composed_from_variant_ids: base.ids,
           source_conditioning: exactConditioning,
-          environment: baseProvenance.environment,
-          uncertainty: baseProvenance.uncertainty
+          environment: base.environment,
+          uncertainty: base.uncertainty
         }
       };
-      const optionalLengthCandidate = makeProvenance(
-        provenance,
-        'narrow-wikipron-optional-length-' + (candidateIndex + 1),
-        ipa,
-        'Exact 39-word SIGMORPHON/WikiPron subset; the corresponding Wiktionary headword marks first-syllable [ɘ(ː)] length as optional and the WikiPron scrape retains the parenthesized content.',
-        'Reference-serialization candidate only, not obligatory contemporary Seoul vowel length. SIGMORPHON and IPA-Dict share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication is available.'
+      const optionalCandidate = makeProvenance(
+        wrapped, 'narrow-wikipron-optional-length-' + (candidateIndex + 1), ipa,
+        'Exact 39-word SIGMORPHON/WikiPron subset; first-syllable [ɘ(ː)] is an unselected reference-serialization alternative.',
+        'Reference-serialization candidate only; not obligatory contemporary Seoul vowel length. No speaker-matched audio or independent Narrow IPA adjudication is available.'
       );
+      optionalCandidate.source_conditioning = exactConditioning;
+      optionalCandidate.component_source_conditioning = mergeUnique(base.conditioning, [exactConditioning]);
+      optionalCandidate.syllable_indices = [...new Set([
+        ...(Array.isArray(candidate.provenance?.syllable_indices) ? candidate.provenance.syllable_indices : []), 0
+      ])];
+      optionalCandidate.vowels = [...new Set([
+        ...(Array.isArray(candidate.provenance?.vowels) ? candidate.provenance.vowels : []),
+        'optional first-syllable [ɘ(ː)] notation'
+      ])];
       const existing = variants.find(variant => variant?.ipa === ipa);
-      if (existing) {
-        Object.assign(existing, mergeCandidateProvenance(existing, optionalLengthCandidate));
-        existing.source_conditioning = exactConditioning;
-        existing.selected = false;
-      } else {
-        seenVariants.add(ipa);
-        variants.push(optionalLengthCandidate);
-      }
-      qualityBases.push({ ipa, provenance: optionalLengthCandidate });
+      if (existing) Object.assign(existing, mergeCandidateProvenance(existing, optionalCandidate));
+      else if (!seenVariants.has(ipa)) { variants.push(optionalCandidate); seenVariants.add(ipa); }
+      qualityBases.push({ ipa, provenance: optionalCandidate });
     }
   }
-  // Preserve a separately attested [ɘː] transcription candidate before applying
-  // the other vowel marks, so forms such as [tɕɘː...a̠] remain composable.
+  // Convert only already-long lexical candidates to the optional [ɘː] convention.
   for (const [candidateIndex, candidate] of bases.entries()) {
+    const base = provenanceFor(candidate);
+    if (!base.statuses.some(status => [
+      'dictionary-attested-lexical-pronunciation-variant-only',
+      'dictionary-attested-lexical-length-primary'
+    ].includes(status))) continue;
     const chars = [...candidate.ipa];
     const sites = [];
-    for (let index = 0; index < chars.length; index++) {
+    for (let index = 0; index < chars.length; index += 1) {
       if (chars[index] !== 'ʌ') continue;
       let after = index + 1;
       while (after < chars.length && /\p{M}/u.test(chars[after])) after += 1;
@@ -764,58 +823,78 @@ function buildReferenceQualityVariants(source, candidates) {
     }
     if (!sites.length) continue;
     const rendered = [...chars];
-    for (const site of [...sites].reverse()) {
-      rendered.splice(site.index, site.after - site.index + 1, 'ɘ', 'ː');
-    }
+    for (const site of sites.reverse()) rendered.splice(site.index, site.after - site.index + 1, 'ɘ', 'ː');
     const ipa = rendered.join('');
-    if (seenVariants.has(ipa)) continue;
-    seenVariants.add(ipa);
     const longCandidate = makeProvenance(
       candidate, 'narrow-reference-long-schwa-quality-' + (candidateIndex + 1), ipa,
-      'Optional [ɘː] notation candidate only where the source IPA already carries dictionary-attested lexical length.',
-      'IPA-Dict and SIGMORPHON share Wiktionary lineage; no speaker-matched audio or independent Narrow IPA adjudication is available.'
+      'Optional [ɘː] notation candidate only where an exact lexical pronunciation candidate already carries dictionary-attested length.',
+      'Reference-transcription candidate only; no speaker-matched audio or independent Narrow IPA adjudication is available.'
     );
-    variants.push(longCandidate);
+    longCandidate.syllable_indices = Array.isArray(candidate.provenance?.syllable_indices)
+      ? [...candidate.provenance.syllable_indices] : [];
+    longCandidate.vowels = [...new Set([
+      ...(Array.isArray(candidate.provenance?.vowels) ? candidate.provenance.vowels : []),
+      'lexically long /ʌː/ → optional [ɘː] notation'
+    ])];
+    if (!seenVariants.has(ipa)) { variants.push(longCandidate); seenVariants.add(ipa); }
     qualityBases.push({ ipa, provenance: longCandidate });
   }
-  for (const [candidateIndex, candidate] of qualityBases.entries()) {
-    const chars = [...candidate.ipa];
-    const fixedSites = [];
-    const optionalSites = [];
-    for (let index = 0; index < chars.length; index++) {
-      const replacement = REFERENCE_VOWEL_QUALITY_MARKS[chars[index]];
-      const next = chars[index + 1] || '';
-      if (!replacement || /\p{M}/u.test(next)) continue;
-      if (chars[index] === 'ɛ') optionalSites.push({ index, replacement });
-      else fixedSites.push({ index, replacement });
-    }
-    if (!fixedSites.length && !optionalSites.length) continue;
-    const baseRendered = [...chars];
-    for (const site of fixedSites) baseRendered[site.index] = site.replacement;
-    let masks = [];
-    if (optionalSites.length <= REFERENCE_QUALITY_MAX_OPTIONAL_SITES) {
-      for (let mask = 0; mask < 2 ** optionalSites.length; mask++) {
-        masks.push(optionalSites.filter((_, bit) => (mask & (2 ** bit)) !== 0));
-      }
+  for (const [candidateIndex, candidate] of bases.entries()) {
+    qualityBases.push(candidate);
+    if (!sourceQualitySyllables.length) continue;
+    const chunks = String(candidate.ipa).split('.');
+    if (chunks.length !== sourceQualitySyllables.length) continue;
+    const changedSites = [];
+    const transformedChunks = chunks.map((chunk, syllableIndex) => {
+      const vowel = decompose(sourceQualitySyllables[syllableIndex])?.vowel;
+      const transformed = applyNarrowReferenceVowelQuality(chunk, vowel);
+      if (transformed !== chunk) changedSites.push({ syllableIndex, vowel });
+      return transformed;
+    });
+    const transformedIpa = transformedChunks.join('.');
+    if (transformedIpa === candidate.ipa) continue;
+    const qualityStatus = 'source-nucleus-conditioned-narrow-profile-variant-only';
+    const conditioning = {
+      rule_id: 'narrow-reference-vowel-quality-by-hangul-nucleus-v34',
+      source_nuclei: changedSites.map(site => ({
+        syllable_index: site.syllableIndex,
+        hangul_nucleus: site.vowel,
+        selected_profile: NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL[site.vowel]
+      })),
+      selection: 'unselected-composed-narrow-candidate'
+    };
+    const base = provenanceFor(candidate);
+    const promoted = makeProvenance(
+      candidate,
+      'narrow-source-nucleus-quality-v34-' + (candidateIndex + 1),
+      transformedIpa,
+      'v34 primary vowel quality applied only at the corresponding source Hangul nuclei',
+      'Profile-level reference convention; not a speaker-specific acoustic measurement.'
+    );
+    promoted.evidence_status = qualityStatus;
+    promoted.component_evidence_statuses = mergeUnique(base.statuses, [qualityStatus]);
+    promoted.source_conditioning = conditioning;
+    promoted.component_source_conditioning = mergeUnique(base.conditioning, [conditioning]);
+    promoted.syllable_indices = [...new Set([
+      ...(Array.isArray(candidate.provenance?.syllable_indices) ? candidate.provenance.syllable_indices : []),
+      ...changedSites.map(site => site.syllableIndex)
+    ])].sort((a,b) => a-b);
+    promoted.vowels = [...new Set([
+      ...(Array.isArray(candidate.provenance?.vowels) ? candidate.provenance.vowels : []),
+      ...changedSites.map(site => site.vowel + ' v34 primary quality')
+    ])];
+    promoted.note = [candidate.provenance?.note, 'Source-nucleus-conditioned v34 primary quality applied to a composed candidate.']
+      .filter(Boolean).join('; ');
+    const existing = variants.find(item => item?.ipa === transformedIpa);
+    if (existing) {
+      Object.assign(existing, mergeCandidateProvenance(existing, promoted));
+      qualityBases.push({ ipa: transformedIpa, provenance: existing });
+    } else if (!seenVariants.has(transformedIpa)) {
+      variants.push(promoted);
+      seenVariants.add(transformedIpa);
+      qualityBases.push({ ipa: transformedIpa, provenance: promoted });
     } else {
-      masks = [[], optionalSites];
-      for (const site of optionalSites) {
-        masks.push([site], optionalSites.filter(item => item.index !== site.index));
-      }
-    }
-    for (const [maskIndex, selectedSites] of masks.entries()) {
-      const rendered = [...baseRendered];
-      for (const site of selectedSites) rendered[site.index] = site.replacement;
-      const ipa = rendered.join('');
-      if (seenVariants.has(ipa)) continue;
-      seenVariants.add(ipa);
-      variants.push(makeProvenance(
-        candidate,
-        'narrow-reference-quality-' + (candidateIndex + 1) + '-' + (maskIndex + 1),
-        ipa,
-        qualityEnvironment,
-        qualityUncertainty
-      ));
+      qualityBases.push({ ipa: transformedIpa, provenance: promoted });
     }
   }
   const optionalLengthProfile = SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.get(String(source).trim());
@@ -845,7 +924,9 @@ function buildReferenceQualityVariants(source, candidates) {
       if (vowelIndex < 0) continue;
       let after = vowelIndex + 1;
       while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
-      if (chars.slice(vowelIndex, after).join('') !== optionalLengthProfile.vowel) continue;
+      const observedBase = chars.slice(vowelIndex, after).join('').normalize('NFD').replace(/\p{M}/gu, '');
+      const expectedBase = String(optionalLengthProfile.vowel).normalize('NFD').replace(/\p{M}/gu, '');
+      if (observedBase !== expectedBase) continue;
       if (chars[after] === 'ː') continue;
       matchingBases.push(candidate);
       if (matchingBases.length >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT) break;
@@ -858,7 +939,9 @@ function buildReferenceQualityVariants(source, candidates) {
       if (vowelIndex < 0) continue;
       let after = vowelIndex + 1;
       while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
-      if (chars.slice(vowelIndex, after).join('') !== optionalLengthProfile.vowel || chars[after] === 'ː') continue;
+      const observedBase = chars.slice(vowelIndex, after).join('').normalize('NFD').replace(/\p{M}/gu, '');
+      const expectedBase = String(optionalLengthProfile.vowel).normalize('NFD').replace(/\p{M}/gu, '');
+      if (observedBase !== expectedBase || chars[after] === 'ː') continue;
       const ipa = [...chars.slice(0, after), 'ː', ...chars.slice(after)].join('');
       const exactConditioning = {
         exact_lexeme: String(source).trim(),
@@ -919,6 +1002,102 @@ function buildReferenceQualityVariants(source, candidates) {
       }
       seenVariants.add(ipa);
       variants.push(optionalCandidate);
+    }
+  }
+  // Add the v34 corpus notation alternatives only after lexical and
+  // composed candidate construction, preserving each base candidate's evidence.
+  if (/^[가-힣]+$/u.test(String(source))) {
+    const sourceSyllables = [...String(source)];
+    for (const variant of variants) {
+      if (typeof variant?.ipa === 'string' && variant.ipa) seenVariants.add(variant.ipa);
+    }
+    const candidateMap = new Map();
+    for (const candidate of [
+      ...bases,
+      ...variants.map(variant => ({ ipa: variant.ipa, provenance: variant }))
+    ]) {
+      if (typeof candidate?.ipa === 'string' && candidate.ipa && !candidateMap.has(candidate.ipa)) {
+        candidateMap.set(candidate.ipa, candidate);
+      }
+    }
+    let referenceVariantCount = 0;
+    for (const [candidateIndex, candidate] of [...candidateMap.values()].slice(0, 64).entries()) {
+      if (referenceVariantCount >= 64) break;
+      const chunks = String(candidate.ipa).split('.');
+      if (chunks.length !== sourceSyllables.length) continue;
+      const sites = [];
+      for (const [syllableIndex, syllable] of sourceSyllables.entries()) {
+        const parsed = decompose(syllable);
+        const alternate = parsed?.vowel && ['ㅐ','ㅒ','ㅙ'].includes(parsed.vowel)
+          ? ['ɛ̝','ɛ']
+          : parsed?.vowel === 'ㅚ' ? ['ø̞','e̞'] : null;
+        const hasPrimary = Boolean(alternate && chunks[syllableIndex].includes(alternate[0]));
+        const alreadyAlternate = Boolean(
+          alternate && !hasPrimary && chunks[syllableIndex].includes(alternate[1])
+          && !(parsed.vowel === 'ㅚ' && alternate[1] === 'e̞' && chunks[syllableIndex].includes('we̞'))
+        );
+        if (alternate && (hasPrimary || alreadyAlternate)) {
+          sites.push({
+            syllableIndex, vowel: parsed.vowel, primary: alternate[0],
+            alternate: alternate[1], alreadyAlternate
+          });
+        }
+      }
+      if (!sites.length) continue;
+      const masks = sites.length <= 6
+        ? Array.from({ length: (1 << sites.length) - 1 }, (_, index) => index + 1)
+        : [...sites.map((_, index) => 1 << index), (1 << sites.length) - 1];
+      for (const [maskIndex, mask] of masks.entries()) {
+        const selectedSites = sites.filter((_, bit) => mask & (1 << bit));
+        const changed = [...chunks];
+        for (const site of selectedSites) {
+          if (!site.alreadyAlternate) {
+            changed[site.syllableIndex] = changed[site.syllableIndex].replace(site.primary, site.alternate);
+          }
+        }
+        const ipa = changed.join('.');
+        const altDescription = selectedSites.map(site =>
+          site.vowel + ' [' + site.alternate + '] alternative to v34 primary [' + site.primary + ']'
+        ).join('; ');
+        const conditioning = {
+          source_nuclei: selectedSites.map(site => ({
+            syllable_index: site.syllableIndex,
+            hangul_nucleus: site.vowel,
+            selected_primary: site.primary,
+            reference_alternative: site.alternate
+          })),
+          reference_corpora: ['UGTPHON-EMNLP-2026', 'SIGMORPHON-2021/WikiPron'],
+          selection: 'unselected-candidate-oracle-only'
+        };
+        const variant = makeProvenance(
+          candidate,
+          'narrow-nucleus-reference-alternative-' + (candidateIndex + 1) + '-' + (maskIndex + 1),
+          ipa,
+          'Source-Hangul-nucleus-conditioned corpus notation alternative: ' + altDescription,
+          'UGTPHON and SIGMORPHON differ in reference transcription convention; this is not speaker-matched acoustic gold and does not override the selected engine primary.'
+        );
+        variant.source_conditioning = conditioning;
+        variant.component_source_conditioning = mergeUnique(variant.component_source_conditioning, [conditioning]);
+        variant.syllable_indices = [...new Set([
+          ...(Array.isArray(candidate.provenance?.syllable_indices) ? candidate.provenance.syllable_indices : []),
+          ...selectedSites.map(site => site.syllableIndex)
+        ])].sort((a,b) => a-b);
+        variant.vowels = [...new Set([
+          ...(Array.isArray(candidate.provenance?.vowels) ? candidate.provenance.vowels : []),
+          ...selectedSites.map(site => site.vowel + ' [' + site.alternate + '] reference-convention alternative')
+        ])];
+        variant.note = [candidate.provenance?.note, 'Unselected v34 reference-convention alternative: ' + altDescription]
+          .filter(Boolean).join('; ');
+        const existingVariant = variants.find(item => item?.ipa === ipa);
+        if (existingVariant) {
+          Object.assign(existingVariant, mergeCandidateProvenance(existingVariant, variant));
+        } else {
+          variants.push(variant);
+        }
+        seenVariants.add(ipa);
+        referenceVariantCount += 1;
+        if (referenceVariantCount >= 64) break;
+      }
     }
   }
   return variants;
@@ -1086,7 +1265,7 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
 if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         const oeOffset = [...derived.ipa].indexOf('ø');
         narrowVariantSites.push({
-          ipaStart: ipaStart + oeOffset, sourceSpan: span, from: 'ø', to: 'we',
+          ipaStart: ipaStart + oeOffset, sourceSpan: span, from: 'ø̞', to: 'we',
           evidence: 'narrow-oe-diphthong-variant',
           environment: 'same syllable ㅚ; optional diphthongal [we] alongside monophthongal [ø]'
         });
@@ -1098,7 +1277,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         if (currentSourceParsed.onset === 'ㅎ' && wordInitial && hOnset) {
           narrowVariantSites.push({
             ipaStart, sourceSpan: span, from: derived.ipa,
-            to: 'ɸ' + derived.ipa.slice(hOnset.length).replace('ø', 'we'),
+            to: 'ɸ' + derived.ipa.slice(hOnset.length).replace('ø̞', 'we').replace('ø', 'we'),
             evidence: 'narrow-word-initial-h-oe-interaction-hypothesis',
             environment: 'word-initial onset ㅎ + ㅚ; composed [ɸwe] candidate'
           });
@@ -1106,7 +1285,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         if (currentSourceParsed.onset === 'ㅎ' && sameWordMedial && hOnset) {
           narrowVariantSites.push({
             ipaStart, sourceSpan: span, from: derived.ipa,
-            to: 'β' + derived.ipa.slice(hOnset.length).replace('ø', 'we'),
+            to: 'β' + derived.ipa.slice(hOnset.length).replace('ø̞', 'we').replace('ø', 'we'),
             evidence: 'narrow-h-oe-interaction-hypothesis',
             environment: 'same-word medial onset ㅎ + ㅚ after a vowel or sonorant coda; composed [βwe] candidate',
             sourceConditioning: {
@@ -1656,7 +1835,39 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         points.splice(item.start, item.end - item.start, ...[...item.site.to]);
       }
       const ipa = points.join('');
-      if (!ipa || ipa === narrowIpa || emittedForms.has(ipa)) return;
+      if (!ipa || ipa === narrowIpa) return;
+      if (emittedForms.has(ipa)) {
+        // The same composed surface can be reached through more than one
+        // compatible path. Merge its component provenance instead of silently
+        // dropping the independent composition because the string already exists.
+        const existing = narrowVariants.find(item => item.ipa === ipa);
+        if (existing) {
+          const componentVariants = selected.map(item => item.variant);
+          existing.component_variant_ids = [...new Set([
+            ...(existing.component_variant_ids || []),
+            ...componentVariants.map(item => item.id)
+          ])];
+          existing.component_evidence_statuses = [...new Set([
+            ...(existing.component_evidence_statuses || []),
+            ...componentVariants.map(item => item.evidence_status)
+          ])];
+          existing.component_source_conditioning = [
+            ...(existing.component_source_conditioning || []),
+            ...componentVariants.map(item => item.source_conditioning ?? null)
+          ];
+          existing.composition_site_count = Math.max(existing.composition_site_count || 0, selected.length);
+          existing.composition_kind = new Set(selected.map(item => evidenceGroupKey(item))).size === 1
+            ? 'coherent-evidence-group-profile'
+            : new Set(selected.map(item => evidenceGroupKey(item))).size === 2
+              ? 'pairwise-evidence-group-composition'
+              : 'three-group-evidence-composition';
+          existing.composition_evidence_groups = [...new Set([
+            ...(existing.composition_evidence_groups || []),
+            ...selected.map(item => item.site.evidence || item.variant.evidence_status || 'unspecified-evidence')
+          ])];
+        }
+        return;
+      }
       emittedForms.add(ipa);
       composedIndex += 1;
       const componentVariants = selected.map(item => item.variant);
@@ -1822,10 +2033,14 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
   const lexicalNarrowVariants = [];
   if (/^[가-힣]+$/u.test(source)) {
     for (const [index, variant] of (Array.isArray(engineResult.variants) ? engineResult.variants : []).entries()) {
-      if (!['lexical','lexical-review'].includes(variant?.status) || variant.source !== source || !variant.source_url || !variant.surface) continue;
+      const inheritedLexicalSource = Array.isArray(engineResult.lexical_provenance)
+        ? engineResult.lexical_provenance.find(item => item?.source_url)?.source_url
+        : engineResult.lexical_provenance?.source_url;
+      const sourceUrl = variant?.source_url || inheritedLexicalSource;
+      if (!['lexical','lexical-review'].includes(variant?.status) || variant.source !== source || !sourceUrl || !variant.surface) continue;
       const ipa = narrowLexicalVariant(variant);
       if (!ipa) continue;
-      lexicalNarrowVariants.push({id:'narrow-lexical-variant-'+(index+1),layer:'narrow',ipa,evidence_status:'dictionary-attested-lexical-pronunciation-variant-only',evidence_refs:[variant.source_url],environment:variant.note||'Exact NIKL dictionary-listed alternate Hangul pronunciation; IPA is project-derived.',uncertainty:'NIKL supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.',source_span:{start:0,end:[...source].length},selected:false});
+      lexicalNarrowVariants.push({id:'narrow-lexical-variant-'+(index+1),layer:'narrow',ipa,evidence_status:'dictionary-attested-lexical-pronunciation-variant-only',evidence_refs:[sourceUrl],environment:variant.note||'Exact NIKL dictionary-listed alternate Hangul pronunciation; IPA is project-derived.',uncertainty:'NIKL supplies Hangul pronunciation, not IPA. Narrow realization is project-derived and not speaker- or token-acoustically adjudicated.',source_span:{start:0,end:[...source].length},selected:false});
     }
   }
   const lexicalProvenance = Array.isArray(engineResult.lexical_provenance)
@@ -1837,6 +2052,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
   const primaryQualityBase = lexicalSourceRefs.length ? {
     ipa: narrowIpa, id: 'narrow-primary-lexical-source',
     evidence_refs: lexicalSourceRefs,
+    ...(narrowIpa.includes('ː') ? { component_evidence_statuses: ['dictionary-attested-lexical-length-primary'] } : {}),
     environment: lexicalSourceNotes.join('; '),
     uncertainty: lexicalSourceUncertainty
   } : narrowIpa;
@@ -1867,8 +2083,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
     });
   const referenceQualityVariants = buildReferenceQualityVariants(source, [
     primaryQualityBase,
-    ...narrowVariantsWithLexicalProvenance,
     ...lexicalNarrowVariantsWithLexicalProvenance,
+    ...narrowVariantsWithLexicalProvenance,
     ...broadRuleNarrowVariants,
     ...(Array.isArray(engineResult.variants) ? engineResult.variants.filter(variant => variant?.layer === 'narrow').map(attachLexicalProvenance) : [])
   ]);
@@ -1933,8 +2149,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         output_set_scope: 'eojeol-local-evidence-group-composition-v2',
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
-        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v33',
-        profile_version: 33,
+        profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v34',
+        profile_version: 34,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',

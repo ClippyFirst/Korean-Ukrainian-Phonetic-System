@@ -22,6 +22,26 @@ test('dot-normalized Narrow diagnostic removes only syllable dots and preserves 
   assert.match(report.interpretation, /does not remove tie bars, aspiration, diacritics, length or tone/);
 });
 
+test('nucleus-scoped reference alternatives count in the reference-convention oracle bucket only', () => {
+  const rows = [{ id: 'vowel-reference-conventions', tokens: [
+    { canonical: '대', phoneme: 'tɛ' },
+    { canonical: '외', phoneme: 'e̞' },
+    { canonical: '대애', phoneme: 'tɛ.ɛ' }
+  ] }];
+  const report = summarizeNarrowVariants(rows, createBrowserKozakKimEngine());
+  assert.equal(report.eligible_tokens, 3);
+  assert.equal(report.narrow_exact_matches, 3);
+  assert.equal(report.match_provenance_breakdown.primary_exact_matches, 0);
+  assert.equal(report.match_provenance_breakdown.reference_convention_only_matches, 3);
+  assert.equal(report.match_provenance_breakdown.source_backed_phonetic_variant_matches, 0);
+  assert.equal(report.reference_convention_tolerant.scored_tokens, 3);
+  assert.equal(report.reference_convention_tolerant.exact_matches, 3);
+  assert.equal(report.reference_convention_tolerant.exact_match_rate, 1);
+  assert.equal(report.reference_convention_tolerant.character_error_rate, 0);
+  assert.equal(report.reference_convention_tolerant.reference_convention_only_matches, 3);
+  assert.match(report.interpretation, /Neither replaces strict single-primary Exact\/CER/);
+});
+
 test('candidate diagnostics retain strict-form provenance and cardinality without rescuing primary Exact', () => {
   const rows = [{
     id: 'narrow-variant-contexts',
@@ -57,7 +77,7 @@ test('candidate diagnostics retain strict-form provenance and cardinality withou
   assert.ok(report.by_environment['word-final coda ㄹ'] >= 1);
   assert.ok(report.by_environment['word-final coda ㅅ; optional released [t] candidate'] >= 1);
   assert.ok(report.by_environment['coda ㄹ before same-word onset ㅎ'] >= 1);
-  assert.match(report.interpretation, /oracle diagnostic/);
+  assert.match(report.interpretation, /candidate-oracle/);
   assert.match(report.narrow_exact_interpretation, /must never be presented as primary-output Exact/);
   assert.equal(report.source_conditioning_groups_overlap, true);
   const monosyllabicFinal = report.variants_by_source_conditioning.find(item =>

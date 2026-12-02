@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_cha̠nging_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa̠"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v33"
-    assert narrow["ipa_profile_version"] == 33
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v34"
+    assert narrow["ipa_profile_version"] == 34
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -33,7 +33,7 @@ def test_narrow_profile_palatalizes_sibilants_only_in_reviewed_contexts():
     # does not license a generalization to other /j/-initial nuclei.
     assert _ipa("쇼", "narrow")["ipa"] == "sʰjo"
     assert _ipa("슈", "narrow")["ipa"] == "sʰju"
-    assert _ipa("섀", "narrow")["ipa"] == "sʰjɛ"
+    assert _ipa("섀", "narrow")["ipa"] == "sʰjɛ̝"
 
 
 def test_narrow_profile_palatalizes_n_before_glide_nuclei_but_not_before_i():
@@ -406,8 +406,8 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["evidence_status"] == "source-scoped-geminate-retroflex-lateral-candidate-only"
     assert "same-word coda ㄹ + onset ㄹ geminate" in geminate_variant["environment"]
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 34
 
 
 def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
@@ -489,8 +489,8 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     assert liquid["ipa"] == "ma̠l.ha̠"
     assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
                    for item in liquid["variants"])
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 34
 
 
 def test_noninitial_nui_ha̠s_a_source_supported_palatalized_candidate_only():
@@ -508,7 +508,7 @@ def test_noninitial_nui_ha̠s_a_source_supported_palatalized_candidate_only():
 
 def test_narrow_oe_ha̠s_diphthong_and_medial_h_interaction_candidates():
     result = realize_syllables(parse_syllables("교회"), level="narrow")
-    assert result["ipa"] == "kjo.ɦø"
+    assert result["ipa"] == "kjo.ɦø̞"
     by_ipa = {item["ipa"]: item for item in result["variants"]}
     oe = by_ipa["kjo.ɦwe"]
     assert oe["selected"] is False
@@ -519,8 +519,8 @@ def test_narrow_oe_ha̠s_diphthong_and_medial_h_interaction_candidates():
     assert combined["evidence_status"] == "source-scoped-h-oe-interaction-hypothesis-only"
     assert "CBO9781139342858.006" in " ".join(combined["evidence_refs"])
     assert combined["syllable_indices"] == [1]
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 34
 
 
 def test_lexical_vowel_length_errors_do_not_create_a_grapheme_wide_automatic_rule():
@@ -540,7 +540,7 @@ def test_word_initial_ㅟ_exposes_both_wi_and_ɥi_without_selecting_either():
 
 def test_word_initial_ㅎ_plus_ㅚ_exposes_composed_ɸwe_candidate_only():
     result = _ipa("회견", "narrow")
-    assert result["ipa"] == "hø.ɡjʌ̹n"
+    assert result["ipa"] == "hø̞.ɡjʌ̹n"
     candidate = next(item for item in result["variants"] if item["ipa"] == "ɸwe.ɡjʌ̹n")
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-scoped-word-initial-h-oe-interaction-hypothesis-only"
@@ -581,6 +581,20 @@ def test_medial_fortis_sibilant_palatalization_before_i_is_a_chung_candidate():
     assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
 
 
+def test_reference_convention_alternatives_compose_across_repeated_nuclei():
+    result = phoneticize_korean("대애", ipa_level="narrow")
+    narrow = result["extended_ipa"]["layers"]["narrow"]
+    assert narrow["ipa"] == "tɛ̝.ɛ̝"
+    candidate = next(
+        item for item in result["extended_ipa"]["variants"]
+        if item.get("layer") == "narrow" and item.get("ipa") == "tɛ.ɛ"
+    )
+    statuses = [candidate.get("evidence_status"), *(candidate.get("component_evidence_statuses") or [])]
+    assert "reference-transcription-convention-candidate-only" in statuses
+    assert candidate["selected"] is False
+    assert candidate["syllable_indices"] == [0, 1]
+
+
 def test_reference_vowel_quality_rules_are_primary_and_cross_corpus_marks_remain_candidates():
     primary_cases = {
         "범": "pʌ̹m",
@@ -590,15 +604,28 @@ def test_reference_vowel_quality_rules_are_primary_and_cross_corpus_marks_remain
     }
     for word, expected in primary_cases.items():
         assert _ipa(word, "narrow")["ipa"] == expected, word
-    for word, primary, expected in (("대", "tɛ", "tɛ̝"), ("외국", "ø.ɡuk̚", "ø̞.ɡuk̚")):
+    primary_cases = {"대":"tɛ̝", "얘":"jɛ̝", "왜":"wɛ̝", "외국":"ø̞.ɡuk̚"}
+    for word, expected in primary_cases.items():
+        assert _ipa(word, "narrow")["ipa"] == expected, word
+    for word, primary, alternate in (
+        ("대","tɛ̝","tɛ"), ("얘","jɛ̝","jɛ"), ("왜","wɛ̝","wɛ"),
+        ("외국","ø̞.ɡuk̚","e̞.ɡuk̚"),
+    ):
         result = _ipa(word, "narrow")
         assert result["ipa"] == primary, word
-        candidate = next(item for item in result["variants"] if item["ipa"] == expected)
+        candidate = next(item for item in result["variants"] if item["ipa"] == alternate)
         assert candidate["selected"] is False
-        assert candidate["evidence_status"] == "reference-transcription-convention-candidate-only"
+        statuses = [candidate.get("evidence_status"), *(candidate.get("component_evidence_statuses") or [])]
+        assert "reference-transcription-convention-candidate-only" in statuses
         assert "SRC-SIGMORPHON-2021-KO" in candidate["evidence_refs"]
         assert "SRC-UGTPHON-EMNLP-2026" in candidate["evidence_refs"]
 
+
+
+
+def test_v34_nucleus_quality_targets_do_not_change_broad_output():
+    assert _ipa("대", "broad")["ipa"] == "tɛ"
+    assert _ipa("외", "broad")["ipa"] == "ø"
 
 def test_reference_quality_primary_is_stable_for_long_vowel_sequences():
     result = _ipa("아아아아아아아아아아", "narrow")

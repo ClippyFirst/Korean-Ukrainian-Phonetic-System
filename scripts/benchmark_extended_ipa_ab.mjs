@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Paired standard-IPA vs Extended-IPA layer diagnostic.\n * Run on pinned UGTPHON and SIGMORPHON test splits in CI.
+ * Paired standard-IPA vs Extended-IPA layer diagnostic.\n * Run on the pinned six-track Korean corpus matrix in CI.
  *
  * All modes run on the same ordered corpus occurrences and the same strict
  * browser engine. Extended broad is expected to equal standard broad because
@@ -48,6 +48,38 @@ export function summarize(report) {
     partial_tokens: report.partial_tokens,
     heuristic_tokens: report.heuristic_tokens,
     engine_errors: report.engine_errors
+  };
+}
+
+export function prepareSingleReferenceRows(rows, { excludeAmbiguous = false } = {}) {
+  let ambiguousReferenceTokens = 0;
+  const prepared = [];
+  for (const row of rows) {
+    const tokens = [];
+    for (const token of row.tokens ?? []) {
+      const gold = token?.phoneme;
+      // UGTPHON can serialize aligned multi-orthographic forms as a comma-
+      // separated canonical string (e.g. "크크,키키,킥킥"). Such rows are not
+      // single Hangul-token occurrences and must be left to the scorer's
+      // existing eligibility filter before applying the IPA ambiguity policy.
+      const isEligibleHangulToken = typeof token?.canonical === 'string'
+        && HANGUL_TOKEN.test(token.canonical);
+      if (isEligibleHangulToken && typeof gold === 'string' && gold.includes(',')) {
+        if (!excludeAmbiguous) {
+          throw new TypeError('Narrow benchmark requires one canonical reference per token; found comma-separated annotations for ' + token.canonical);
+        }
+        ambiguousReferenceTokens += 1;
+        continue;
+      }
+      tokens.push(token);
+    }
+    if (tokens.length) prepared.push({ ...row, tokens });
+  }
+  return {
+    rows: prepared,
+    input_token_occurrences: rows.reduce((sum, row) => sum + (row.tokens?.length ?? 0), 0),
+    ambiguous_reference_tokens_excluded: ambiguousReferenceTokens,
+    retained_token_occurrences: prepared.reduce((sum, row) => sum + row.tokens.length, 0)
   };
 }
 
@@ -249,6 +281,10 @@ export function summarizeNarrowVariants(rows, engine) {
   let candidateSetExactFormMatches = 0;
   let candidateOracleCharacterErrors = 0;
   let candidateOracleReferenceCharacters = 0;
+  let referenceConventionTolerantScoredTokens = 0;
+  let referenceConventionTolerantExactMatches = 0;
+  let referenceConventionTolerantCharacterErrors = 0;
+  let referenceConventionTolerantReferenceCharacters = 0;
   const compositionKindCounts = {};
   const matchProvenanceBreakdown = {
     primary_exact_matches: 0,
@@ -291,6 +327,30 @@ export function summarizeNarrowVariants(rows, engine) {
       const primaryExact = goldVariants.includes(primaryNormalized);
       if (goldVariants.length && primaryNormalized) {
         scoredGoldTokens += 1;
+      }
+      const referenceConventionVariants = variants.filter(variant => {
+        const statuses = [
+          ...(Array.isArray(variant?.component_evidence_statuses) ? variant.component_evidence_statuses : []),
+          ...(typeof variant?.evidence_status === 'string' ? variant.evidence_status.split(';') : [])
+        ].map(status => String(status).trim()).filter(Boolean);
+        return statuses.some(status => status.startsWith('reference-transcription-convention'));
+      });
+      const referenceConventionOutputSet = [...new Set([
+        primaryNormalized,
+        ...referenceConventionVariants.map(variant => normalizeIpaNarrow(variant.ipa))
+      ].filter(Boolean))];
+      if (goldVariants.length && referenceConventionOutputSet.length) {
+        referenceConventionTolerantScoredTokens += 1;
+        if (referenceConventionOutputSet.some(form => goldVariants.includes(form))) {
+          referenceConventionTolerantExactMatches += 1;
+        }
+        const referenceDistances = referenceConventionOutputSet.flatMap(form => goldVariants.map(gold => ({
+          distance: editDistance(form, gold), gold
+        })));
+        referenceDistances.sort((a, b) => a.distance - b.distance || a.gold.localeCompare(b.gold));
+        const bestReferenceDistance = referenceDistances[0];
+        referenceConventionTolerantCharacterErrors += bestReferenceDistance.distance;
+        referenceConventionTolerantReferenceCharacters += [...bestReferenceDistance.gold].length;
       }
       // Narrow Exact is evaluated over the declared output set (primary plus
       // evidence-tagged variants). Variants remain typed and inspectable; the
@@ -389,7 +449,7 @@ export function summarizeNarrowVariants(rows, engine) {
     ? sortedOutputSetSizes[Math.min(sortedOutputSetSizes.length - 1, Math.ceil((sortedOutputSetSizes.length - 1) * value))]
     : 0;
   return {
-    interpretation: 'Candidate-only oracle diagnostic: compares the corpus reference with the primary Narrow IPA plus emitted evidence-tagged variants to measure candidate coverage. It is not the headline Exact/CER score and cannot certify that the primary output matches. Variant provenance remains inspectable below.',
+    interpretation: 'Two separate diagnostics are reported: (1) general candidate-oracle coverage across all emitted variants; and (2) reference-convention-tolerant Exact/CER, which accepts only the selected primary or explicitly nucleus-scoped reference-transcription-convention alternatives. Neither replaces strict single-primary Exact/CER. Variant provenance remains inspectable below.',
     output_set_scope: 'eojeol-local-evidence-group-composition-v2',
     output_set_cardinality: {
       tokens: sortedOutputSetSizes.length,
@@ -415,6 +475,21 @@ export function summarizeNarrowVariants(rows, engine) {
     candidate_oracle_character_error_rate: candidateOracleReferenceCharacters
       ? Number((candidateOracleCharacterErrors / candidateOracleReferenceCharacters).toFixed(6))
       : null,
+    reference_convention_tolerant: {
+      scoring_contract: 'primary-plus-explicit-nucleus-scoped-reference-conventions-v1',
+      scored_tokens: referenceConventionTolerantScoredTokens,
+      exact_matches: referenceConventionTolerantExactMatches,
+      exact_match_rate: referenceConventionTolerantScoredTokens
+        ? Number((referenceConventionTolerantExactMatches / referenceConventionTolerantScoredTokens).toFixed(6))
+        : null,
+      total_edit_distance: referenceConventionTolerantCharacterErrors,
+      reference_characters: referenceConventionTolerantReferenceCharacters,
+      character_error_rate: referenceConventionTolerantReferenceCharacters
+        ? Number((referenceConventionTolerantCharacterErrors / referenceConventionTolerantReferenceCharacters).toFixed(6))
+        : null,
+      reference_convention_only_matches: matchProvenanceBreakdown.reference_convention_only_matches,
+      interpretation: 'Counts a token as an exact match when its gold equals the selected primary or an explicitly tagged source-nucleus reference-convention alternative ([ɛ] for the ㅐ-series; [e̞] for ㅚ). This is a separate acceptance view for incomplete/mixed reference notation, not strict primary accuracy.'
+    },
     composition_kind_counts: Object.fromEntries(Object.entries(compositionKindCounts).sort(([a],[b]) => a.localeCompare(b))),
     eligible_tokens: eligibleTokens,
     narrow_exact_interpretation: 'Candidate-oracle recall diagnostic only: a reference matches the primary Narrow form or an emitted variant. It must never be presented as primary-output Exact or accuracy. The match provenance breakdown distinguishes source-backed phonetic candidates from reference-convention-only and research-hypothesis-only matches.',
@@ -778,6 +853,19 @@ function auditNarrowPrimaryRow(record) {
 }
 
 export function summarizeNarrowTokenErrorAudit(datasets) {
+  const narrowProfiles = Object.values(datasets ?? {})
+    .map(dataset => dataset.extended_ipa?.narrow)
+    .filter(profile => profile && typeof profile === 'object');
+  const profileIds = [...new Set(narrowProfiles.map(profile => profile.profile_id)
+    .filter(value => typeof value === 'string' && value))];
+  const profileVersions = [...new Set(narrowProfiles.map(profile => profile.profile_version)
+    .filter(Number.isInteger))];
+  if (profileIds.length > 1 || profileVersions.length > 1) {
+    throw new Error('Narrow token audit datasets must use one shared profile id/version');
+  }
+  const profileId = profileIds[0] ?? null;
+  const profileVersion = profileVersions[0] ?? null;
+  const profileLabel = Number.isInteger(profileVersion) ? 'Narrow v' + profileVersion : 'Narrow';
   const output = {};
   for (const [datasetName, dataset] of Object.entries(datasets ?? {})) {
     const records = dataset.records?.extended_narrow;
@@ -844,7 +932,8 @@ export function summarizeNarrowTokenErrorAudit(datasets) {
     };
   }
   return {
-    schema_version: '1.0', status: 'PRIMARY_OUTPUT_ERROR_AUDIT_DIAGNOSTIC_ONLY',
+    schema_version: '1.0', profile_id: profileId, profile_version: profileVersion, profile_label: profileLabel,
+    status: 'PRIMARY_OUTPUT_ERROR_AUDIT_DIAGNOSTIC_ONLY',
     benchmark_report_schema_version: 6,
     scoring_contract: 'same resolved primary rows; no variants; no gold-informed selection; segment alignment ignores syllable dots and tie-bar codepoints only for diagnosis',
     datasets: output,
@@ -859,7 +948,9 @@ export function summarizeNarrowTokenErrorAudit(datasets) {
 }
 
 export function narrowTokenErrorAuditMarkdown(report) {
-  const lines = ['# Narrow v33 primary-output token error audit','','Status: diagnostic only. Primary output and scoring are unchanged.','',
+  const profileLabel = report.profile_label
+    ?? (Number.isInteger(report.profile_version) ? 'Narrow v' + report.profile_version : 'Narrow');
+  const lines = ['# ' + profileLabel + ' primary-output token error audit','','Status: diagnostic only. Primary output and scoring are unchanged.','',
     'Occurrence counts and unique Hangul token types are reported separately. Segment contexts are mapped only where IPA syllable chunks align one-to-one with surface Hangul syllables.',''];
   for (const [name,data] of Object.entries(report.datasets)) {
     lines.push('## ' + name,'','- Scored primary rows: ' + data.scored_primary_rows,
@@ -909,22 +1000,29 @@ function main() {
   const args = process.argv.slice(2);
   const value = name => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : null; };
   const inputs = [
-    ['UGTPHON', value('--ugtphon')],
-    ['SIGMORPHON', value('--sigmorphon')]
+    ['UGTPHON', value('--ugtphon'), false],
+    ['SIGMORPHON', value('--sigmorphon'), false],
+    ['Seoul Corpus SLR113', value('--seoul'), false],
+    ['K-SPAN Modern', value('--kspan-modern'), false],
+    ['K-SPAN Conservative', value('--kspan-conservative'), false],
+    ['IPA-Dict Korean', value('--ipa-dict'), true]
   ].filter(([, path]) => Boolean(path));
   const output = value('--output');
   const tokenAuditOutput = value('--token-audit-output');
   const tokenAuditMarkdown = value('--token-audit-markdown');
   if (!inputs.length || !output) {
-    process.stderr.write('Usage: node scripts/benchmark_extended_ipa_ab.mjs --ugtphon ko-test.json [--sigmorphon sigmorphon-kor-test.json] --output report.json\n');
+    process.stderr.write('Usage: node scripts/benchmark_extended_ipa_ab.mjs --ugtphon ko-test.json [--sigmorphon sigmorphon-kor-test.json] [--seoul seoul-ipa.json] [--kspan-modern kspan-modern.json] [--kspan-conservative kspan-conservative.json] [--ipa-dict ipa-dict-ko.json] --output report.json\n');
     process.exitCode = 2;
     return;
   }
   try {
     const engine = createBrowserKozakKimEngine();
     const datasets = {};
-    for (const [name, path] of inputs) {
-      const rows = loadRows(resolve(ROOT, path));
+    for (const [name, path, excludeAmbiguous] of inputs) {
+      const rawRows = loadRows(resolve(ROOT, path));
+      const referenceFilter = prepareSingleReferenceRows(rawRows, { excludeAmbiguous });
+      const rows = referenceFilter.rows;
+      if (!rows.length) throw new Error(name + ': no single-reference Hangul tokens remain after reference filtering');
       const standard = evaluateRows(rows, engine, 'strict', name + ' / standard IPA', 'Pinned corpus');
       const broad = scoreLayer(rows, engine, 'broad', name);
       const phonemic = scoreLayer(rows, engine, 'phonemic', name);
@@ -945,8 +1043,14 @@ function main() {
       delete narrowVariantDiagnostics.narrow_exact_scored_tokens;
       delete narrowVariantDiagnostics.narrow_exact_rate;
       datasets[name] = {
-        occurrence_policy: 'same source rows, token order, eligibility and gold strings across all four passes',
-        reference_layer_status: name === 'Seoul Corpus' ? 'phonemic-word-level-reference' : 'reference-layer-not-independently-adjudicated-here',
+        occurrence_policy: 'same retained source rows, token order, eligibility and gold strings across all IPA passes',
+        input_reference_filter: {
+          input_token_occurrences: referenceFilter.input_token_occurrences,
+          ambiguous_reference_tokens_excluded: referenceFilter.ambiguous_reference_tokens_excluded,
+          retained_token_occurrences: referenceFilter.retained_token_occurrences,
+          policy: excludeAmbiguous ? 'exclude-multi-pronunciation-tokens-without-selecting-a-pronunciation' : 'require-one-canonical-reference-per-token'
+        },
+        reference_layer_status: name.startsWith('Seoul Corpus') ? 'phonemic-word-level-reference-not-narrow-phonetic-gold' : 'reference-layer-not-independently-adjudicated-here',
         standard_ipa: {
           ...summarize(standard),
           profile_id: standardProfile.ipa_profile ?? null,
@@ -975,12 +1079,21 @@ function main() {
       benchmark: 'standard-vs-extended-ipa-paired-layer-diagnostic',
       narrow_exact_scoring_contract: 'single-primary-output-v1',
       narrow_cer_scoring_contract: 'single-primary-output-v1',
-      narrow_candidate_diagnostic_contract: 'set-valued-oracle-diagnostic-v1',
+      narrow_candidate_diagnostic_contract: 'set-valued-oracle-diagnostic-v2-with-nucleus-scoped-reference-conventions',
+      narrow_reference_convention_scoring_contract: 'primary-plus-explicit-nucleus-scoped-reference-conventions-v1',
       narrow_reference_policy: {
         type: 'one-canonical-source-annotation-per-eligible-token',
+        datasets: ['UGTPHON', 'SIGMORPHON', 'Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative', 'IPA-Dict Korean'],
         UGTPHON: 'single token.phoneme annotation; comma-aligned multi-orthographic entries are outside Hangul-token eligibility',
         SIGMORPHON: 'single IPA sequence emitted by the pinned TSV converter for each unique Hangul word',
-        limitation: 'source annotations are not independently adjudicated speaker-matched Narrow gold'
+        Seoul: 'phonemic word-level IPA reference; not Narrow phonetic gold',
+        K_SPAN: 'Modern and Conservative surface-phonetic tracks are scored separately',
+        IPA_Dict: 'multi-pronunciation tokens are excluded from primary-only scoring and counted; no variant is selected by order',
+        limitation: 'source annotations are not independently adjudicated speaker-matched Narrow gold',
+        nucleus_quality_conventions: {
+          'ㅐ/ㅒ/ㅙ': { primary: 'ɛ̝', accepted_reference_alternative: 'ɛ', scope: 'reference-convention-tolerant diagnostic; never strict primary' },
+          'ㅚ': { primary: 'ø̞', accepted_reference_alternative: 'e̞', scope: 'reference-convention-tolerant diagnostic; never strict primary' }
+        }
       },
       narrow_normalization_contract: 'narrow-strict-nfc-preserving-v1',
       narrow_dot_normalized_contract: 'nfc-remove-literal-syllable-dot-only-v1',
@@ -995,7 +1108,8 @@ function main() {
         'Extended phonemic is a deterministic underlying Hangul inventory. Its agreement with a corpus reference is meaningful only if that reference is phonemic and uses a compatible inventory/segmentation convention.',
         'Extended narrow is a partial research allophone profile. Headline Narrow Exact/CER compare only its deterministic primary output with one canonical reference; no emitted variant may rescue the primary score.',
         'Narrow candidate-set recall and minimum-over-candidates CER are diagnostic-only oracle measures, reported separately with provenance and cardinality. They are not accuracy scores.',
-        'UGTPHON eligible Hangul tokens have one IPA annotation; multi-orthographic comma-aligned entries are excluded by the Hangul-token eligibility rule. SIGMORPHON conversion supplies one IPA sequence per unique Hangul word. Ambiguous comma-separated references are rejected by the strict Narrow scorer.',
+        'The nucleus-scoped [ɛ̝] and [ø̞] primaries retain [ɛ] and [e̞] as explicit cross-corpus reference-convention alternatives; matches count only in reference_convention_only_matches within the candidate-oracle diagnostic, never in strict primary Exact/CER.',
+        'UGTPHON and SIGMORPHON use one canonical annotation per eligible token. IPA-Dict can contain multiple pronunciations; those ambiguous tokens are excluded from primary-only scoring rather than selecting an arbitrary variant, and the excluded count is reported.',
         'The corpora are not independently adjudicated speaker-matched Narrow gold. Strict primary scores therefore measure exact agreement with each corpus annotation, not independent acoustic accuracy.',
         'Strict Narrow Exact/CER preserve every symbol after NFC. A second primary-only diagnostic removes only literal syllable dots; it preserves tie bars, aspiration, diacritics, length and tone and is never substituted for the strict score.',
         'Narrow error patterns are Unicode-codepoint Levenshtein diagnostics; symbol confusions are not phonological-feature judgments and remain cross-layer when no layer-matched gold exists.',

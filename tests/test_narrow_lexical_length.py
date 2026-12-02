@@ -8,7 +8,7 @@ def test_dictionary_lexical_length_reaches_python_narrow_layer_and_output_set():
         assert "ː" in narrow["ipa"], word
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
         assert any("ː" in value for value in narrow_set), word
-    for word,ipa in {"계획":"kje̞ː.ɦwek̚","교회":"kjoː.ɦwe","된소리":"tweːn.sʰo̞.ɾi"}.items():
+    for word,ipa in {"계획":"kje̞ː.ɦwe̞k̚","교회":"kjoː.ɦwe̞","된소리":"twe̞ːn.sʰo̞.ɾi"}.items():
         result=phoneticize_korean(word)
         narrow = result["extended_ipa"]["layers"]["narrow"]
         narrow_set = [narrow["ipa"], *[v["ipa"] for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]]
@@ -19,12 +19,14 @@ def test_shared_vowel_quality_rules_are_primary_and_cross_corpus_marks_remain_ca
     for word, mark in [("가능", "a̠"), ("가볍다", "ʌ̹"), ("가오", "o̞"), ("에에", "e̞")]:
         result = phoneticize_korean(word)
         assert mark in result["extended_ipa"]["layers"]["narrow"]["ipa"], word
-    for word, mark in [("대", "ɛ̝"), ("외국", "ø̞")]:
+    for word, primary, alternate in [("대", "tɛ̝", "tɛ"), ("외국", "ø̞.ɡuk̚", "e̞.ɡuk̚")]:
         result = phoneticize_korean(word)
+        narrow = result["extended_ipa"]["layers"]["narrow"]
+        assert narrow["ipa"] == primary
         variants = [v for v in result["extended_ipa"]["variants"] if v.get("layer") == "narrow"]
         assert any(
             v.get("evidence_status") == "reference-transcription-convention-candidate-only"
-            and mark in v["ipa"]
+            and v["ipa"] == alternate
             and not v.get("selected")
             for v in variants
         ), word
@@ -48,7 +50,12 @@ def test_homonymous_long_vowel_readings_remain_unselected_narrow_alternatives():
         assert "ː" not in narrow["ipa"], word
         variant = next(v for v in result["extended_ipa"]["variants"] if v.get("ipa") == long_form)
         assert variant.get("selected") is False
-        assert variant.get("evidence_status") == "dictionary-attested-lexical-pronunciation-variant-only"
+        statuses = [
+            variant.get("evidence_status"),
+            *(variant.get("component_evidence_statuses") or []),
+        ]
+        assert "dictionary-attested-lexical-pronunciation-variant-only" in statuses
+        assert "reference-transcription-convention-candidate-only" in statuses
 
 
 def test_nikl_multiple_pronunciations_are_kept_inside_narrow_output_set():
@@ -296,5 +303,5 @@ def test_python_reference_vowel_quality_is_nucleus_conditioned_primary_not_globa
     result = phoneticize_korean("가나다")
     narrow = result["extended_ipa"]["layers"]["narrow"]
     assert narrow["ipa"] == "ka̠.na̠.da̠"
-    assert narrow["profile_version"] == 33
+    assert narrow["profile_version"] == 34
     assert result["extended_ipa"]["layers"]["broad"]["ipa"] == result["ipa"]["ipa"]
