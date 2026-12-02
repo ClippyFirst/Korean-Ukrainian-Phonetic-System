@@ -1396,6 +1396,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 "uncertainty": variant.get("uncertainty") or "Speaker-specific realization is not identified by this result.",
                 "source_span": span,
                 "selected": variant.get("selected") is True,
+                **({"syllable_indices": sorted(set(valid_indices))} if valid_indices else {}),
                 **({"source_conditioning": variant["source_conditioning"]} if isinstance(variant.get("source_conditioning"), dict) else {}),
                 **({"component_source_conditioning": variant["component_source_conditioning"]}
                    if isinstance(variant.get("component_source_conditioning"), list) else {}),
