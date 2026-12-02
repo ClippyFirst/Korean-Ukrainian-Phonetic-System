@@ -25,7 +25,7 @@ The reference-convention-tolerant view yielded 197/2,702 (7.2909%), CER 23.1901%
 
 The v33 dot-only metric above is historical and isolates syllable-boundary serialization. v34 is implemented in draft PR #527, stacked on #526 and #525; exact-head implementation and benchmark gates passed. The profile follows the observed UGTPHON/SIGMORPHON annotation distributions, while independent speaker-/dialect-/style-matched Narrow gold remains blocked. The multi-engine diagnostic still has zero jobs and is not claimed as passed.
 
-**Latest strict benchmark:** [run 46603399715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399715), artifact `15465440360`, tested branch head `1f9c931af47db8565f6826eb35d527f69bf20016` (runtime code unchanged from `86e18a0496eaf5de734f14cc7c44da7f1ab789ac`).
+**Historical schema-5 strict benchmark (pre-v34; superseded by the schema-6 v34 report above):** [run 46603399715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46603399715), artifact `15465440360`, tested branch head `1f9c931af47db8565f6826eb35d527f69bf20016` (runtime code unchanged from `86e18a0496eaf5de734f14cc7c44da7f1ab789ac`).
 
 | Dataset | Scored | Primary Exact | Primary CER | Candidate-oracle Exact | Oracle CER | Candidate precision |
 |---|---:|---:|---:|---:|---:|---:|
