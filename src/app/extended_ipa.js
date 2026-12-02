@@ -682,6 +682,66 @@ function buildReferenceQualityVariants(source, candidates) {
   };
   const qualityBases = [...bases];
   const sourceText = String(source).trim();
+  const sourceQualitySyllables = /^[가-힣]+$/u.test(String(source)) ? [...String(source)] : [];
+  const referenceAlternates = new Map([
+    ['ㅐ', ['ɛ̝','ɛ']], ['ㅒ', ['ɛ̝','ɛ']], ['ㅙ', ['ɛ̝','ɛ']], ['ㅚ', ['ø̞','e̞']]
+  ]);
+  // Keep the selected v34 primary in the engine, but explicitly emit the
+  // corpus's lower-detail convention as an unselected candidate. This is
+  // nucleus-scoped and composes with lexical length and other licensed variants.
+  for (const [candidateIndex, candidate] of bases.entries()) {
+    if (!sourceQualitySyllables.length) continue;
+    const chunks = String(candidate.ipa).split('.');
+    if (chunks.length !== sourceQualitySyllables.length) continue;
+    const sites = [];
+    for (let syllableIndex = 0; syllableIndex < sourceQualitySyllables.length; syllableIndex += 1) {
+      const nucleus = decompose(sourceQualitySyllables[syllableIndex])?.vowel;
+      const pair = referenceAlternates.get(nucleus);
+      if (!pair) continue;
+      const [primary, alternate] = pair;
+      if (chunks[syllableIndex].includes(primary)) sites.push({ syllableIndex, nucleus, primary, alternate });
+    }
+    if (!sites.length) continue;
+    const masks = sites.length <= 6
+      ? Array.from({ length: (1 << sites.length) - 1 }, (_, index) => index + 1)
+      : sites.map((_, index) => 1 << index);
+    for (const [maskIndex, mask] of masks.entries()) {
+      const selectedSites = sites.filter((_, bit) => mask & (1 << bit));
+      const changed = [...chunks];
+      for (const site of selectedSites) {
+        changed[site.syllableIndex] = changed[site.syllableIndex].replace(site.primary, site.alternate);
+      }
+      const ipa = changed.join('.');
+      const conditioning = {
+        rule_id: 'narrow-reference-vowel-quality-by-hangul-nucleus-v34',
+        source_nuclei: selectedSites.map(site => ({
+          syllable_index: site.syllableIndex, hangul_nucleus: site.nucleus,
+          selected_primary: site.primary, reference_alternative: site.alternate
+        })),
+        reference_corpora: ['UGTPHON-EMNLP-2026','SIGMORPHON-2021/WikiPron'],
+        selection: 'unselected-candidate-oracle-only'
+      };
+      const variant = makeProvenance(
+        candidate, 'narrow-reference-convention-v34-' + (candidateIndex + 1) + '-' + (maskIndex + 1), ipa,
+        'Source-Hangul-nucleus-conditioned v34 reference transcription alternative: ' +
+          selectedSites.map(site => site.nucleus + ' [' + site.alternate + ']').join('; '),
+        'Corpus transcription convention only; not speaker-matched acoustic gold and not selected as the Narrow primary.'
+      );
+      variant.source_conditioning = conditioning;
+      variant.component_source_conditioning = mergeUnique(
+        provenanceFor(candidate).conditioning, [conditioning]
+      );
+      variant.syllable_indices = [...new Set([
+        ...(Array.isArray(candidate.provenance?.syllable_indices) ? candidate.provenance.syllable_indices : []),
+        ...selectedSites.map(site => site.syllableIndex)
+      ])];
+      variant.vowels = selectedSites.map(site => site.nucleus + ' [' + site.alternate + '] reference-convention alternative');
+      const existing = variants.find(item => item?.ipa === ipa);
+      if (existing) Object.assign(existing, mergeCandidateProvenance(existing, variant));
+      else if (!seenVariants.has(ipa)) { variants.push(variant); seenVariants.add(ipa); }
+      qualityBases.push({ ipa, provenance: variant });
+    }
+  }
   const optional39Refs = [
     'SRC-SIGMORPHON-2021-KO', 'SRC-WIKIPRON-KOR-NARROW-2021',
     'SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX', 'EV-WIKIPRON-OPTIONAL-LENGTH-39'
@@ -766,7 +826,6 @@ function buildReferenceQualityVariants(source, candidates) {
     if (!seenVariants.has(ipa)) { variants.push(longCandidate); seenVariants.add(ipa); }
     qualityBases.push({ ipa, provenance: longCandidate });
   }
-  const sourceQualitySyllables = /^[가-힣]+$/u.test(String(source)) ? [...String(source)] : [];
   for (const [candidateIndex, candidate] of bases.entries()) {
     qualityBases.push(candidate);
     if (!sourceQualitySyllables.length) continue;
