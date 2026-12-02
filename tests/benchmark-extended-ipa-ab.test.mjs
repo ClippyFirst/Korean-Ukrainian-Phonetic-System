@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   compareRows, scoreLayer, summarize, summarizeNarrowErrorPatterns, prepareSingleReferenceRows,
-  summarizeCandidateSegmentGain, tokenizeIpaSegments,
+  summarizeCandidateSegmentGain, summarizeNarrowSharedNormalized, tokenizeIpaSegments,
   isSourceBackedPhoneticStatus, classifyNarrowMatchProvenance
 } from '../scripts/benchmark_extended_ipa_ab.mjs';
 import {
-  createBrowserKozakKimEngine, evaluateRows, normalizeIpaNarrow
+  createBrowserKozakKimEngine, evaluateRows, normalizeIpa, normalizeIpaNarrow
 } from '../scripts/benchmark_kozak_kim_browser.mjs';
 
 const rows = [{
@@ -168,6 +168,23 @@ test('strict Narrow scoring rejects ambiguous comma-separated references', () =>
     engine, 'strict', 'ambiguous reference fixture', null,
     { normalizer: value => value, includeVariants: false, referencePolicy: 'single' }
   ), /single canonical reference/);
+});
+
+test('Narrow shared-normalization diagnostic uses the same normalizer as multi-engine scoring', () => {
+  const records = [
+    { predicted: 'kʌn.mul', gold: 'kʌnmul' },
+    { predicted: 'a̞ː', gold: 'aː' },
+    { predicted: 't͡ɕʰi', gold: 'tɕʰi' }
+  ];
+  const report = summarizeNarrowSharedNormalized(records);
+  assert.equal(report.scoring_contract, 'single-primary-output-shared-normalization-diagnostic-v1');
+  assert.equal(report.normalization_contract, 'multi-engine-legacy-ipa-normalization-v1');
+  assert.equal(report.scored_tokens, 3);
+  assert.equal(report.exact_matches, 3);
+  assert.equal(report.exact_match_rate, 1);
+  assert.equal(report.character_error_rate, 0);
+  assert.equal(normalizeIpa('a̞ː'), 'aː');
+  assert.equal(normalizeIpaNarrow('a̞ː'), 'a̞ː');
 });
 
 test('Narrow Exact normalization preserves all phonetic and boundary distinctions',()=>{
