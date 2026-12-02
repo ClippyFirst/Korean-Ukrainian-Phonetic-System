@@ -404,7 +404,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 quality_bases.append(value)
         if transformed == candidate:
             continue
-        parts = re.split(r"([.\\s])", candidate)
+        parts = re.split(r"([.\s])", candidate)
         syllable_index = 0
         changed_sites = []
         for part_index, part in enumerate(parts):
