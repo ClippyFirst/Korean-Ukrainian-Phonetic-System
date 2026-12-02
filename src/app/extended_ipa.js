@@ -544,7 +544,6 @@ function narrowLexicalVariant(variant){
 }
 
 
-const REFERENCE_VOWEL_QUALITY_MARKS = Object.freeze({});
 const REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24;
 const SIGMORPHON_OPTIONAL_LENGTH_WORDS = new Set([
   '건물','건축학','검증','경마','경상북도','경찰관','권총','널빤지','면역','명령','명명',
