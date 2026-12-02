@@ -593,11 +593,7 @@ function buildReferenceQualityVariants(source, candidates) {
       const values = mergeUnique(left[field], right[field]);
       if (values.length) merged[field] = values;
     }
-    const statuses = mergeUnique(
-      String(left.evidence_status || '').split(';').filter(Boolean),
-      String(right.evidence_status || '').split(';').filter(Boolean)
-    );
-    if (statuses.length) merged.evidence_status = statuses.join(';');
+    if (!merged.evidence_status && right.evidence_status) merged.evidence_status = right.evidence_status;
     for (const field of ['environment', 'note', 'uncertainty']) {
       const values = mergeUnique(
         [left[field], right[field]].filter(value => typeof value === 'string' && value.trim()),
@@ -684,7 +680,92 @@ function buildReferenceQualityVariants(source, candidates) {
       composed_from_variant_ids: base.ids
     };
   };
-  const qualityBases = [];
+  const qualityBases = [...bases];
+  const sourceText = String(source).trim();
+  const optional39Refs = [
+    'SRC-SIGMORPHON-2021-KO', 'SRC-WIKIPRON-KOR-NARROW-2021',
+    'SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX', 'EV-WIKIPRON-OPTIONAL-LENGTH-39'
+  ];
+  if (SIGMORPHON_OPTIONAL_LENGTH_WORDS.has(sourceText)) {
+    for (const [candidateIndex, candidate] of bases.entries()) {
+      const chars = [...candidate.ipa];
+      const boundary = chars.findIndex(char => char === '.' || /\\s/u.test(char));
+      const firstSyllableEnd = boundary < 0 ? chars.length : boundary;
+      const index = chars.findIndex((char, i) => i < firstSyllableEnd && char === 'ʌ');
+      if (index < 0) continue;
+      let after = index + 1;
+      while (after < firstSyllableEnd && /\\p{M}/u.test(chars[after])) after += 1;
+      const ipa = [
+        ...chars.slice(0, index), 'ɘ', 'ː',
+        ...chars.slice(after + (chars[after] === 'ː' ? 1 : 0))
+      ].join('');
+      const exactConditioning = {
+        exact_lexeme: sourceText, first_syllable: true,
+        notation: 'optional-ɘ(ː)', reference_corpus: 'SIGMORPHON-2021/WikiPron-pinned-2021',
+        selection: 'unselected'
+      };
+      const base = provenanceFor(candidate);
+      const wrapped = {
+        provenance: {
+          evidence_refs: [...base.refs, ...optional39Refs],
+          component_evidence_statuses: base.statuses,
+          component_source_conditioning: [...base.conditioning, exactConditioning],
+          composed_from_variant_ids: base.ids,
+          source_conditioning: exactConditioning,
+          environment: base.environment,
+          uncertainty: base.uncertainty
+        }
+      };
+      const optionalCandidate = makeProvenance(
+        wrapped, 'narrow-wikipron-optional-length-' + (candidateIndex + 1), ipa,
+        'Exact 39-word SIGMORPHON/WikiPron subset; first-syllable [ɘ(ː)] is an unselected reference-serialization alternative.',
+        'Reference-serialization candidate only; not obligatory contemporary Seoul vowel length. No speaker-matched audio or independent Narrow IPA adjudication is available.'
+      );
+      optionalCandidate.source_conditioning = exactConditioning;
+      optionalCandidate.component_source_conditioning = mergeUnique(base.conditioning, [exactConditioning]);
+      optionalCandidate.syllable_indices = [...new Set([
+        ...(Array.isArray(candidate.provenance?.syllable_indices) ? candidate.provenance.syllable_indices : []), 0
+      ])];
+      optionalCandidate.vowels = [...new Set([
+        ...(Array.isArray(candidate.provenance?.vowels) ? candidate.provenance.vowels : []),
+        'optional first-syllable [ɘ(ː)] notation'
+      ])];
+      const existing = variants.find(variant => variant?.ipa === ipa);
+      if (existing) Object.assign(existing, mergeCandidateProvenance(existing, optionalCandidate));
+      else if (!seenVariants.has(ipa)) { variants.push(optionalCandidate); seenVariants.add(ipa); }
+      qualityBases.push({ ipa, provenance: optionalCandidate });
+    }
+  }
+  // Convert only already-long lexical candidates to the optional [ɘː] convention.
+  for (const [candidateIndex, candidate] of bases.entries()) {
+    const base = provenanceFor(candidate);
+    if (!base.statuses.includes('dictionary-attested-lexical-pronunciation-variant-only')) continue;
+    const chars = [...candidate.ipa];
+    const sites = [];
+    for (let index = 0; index < chars.length; index += 1) {
+      if (chars[index] !== 'ʌ') continue;
+      let after = index + 1;
+      while (after < chars.length && /\\p{M}/u.test(chars[after])) after += 1;
+      if (chars[after] === 'ː') sites.push({ index, after });
+    }
+    if (!sites.length) continue;
+    const rendered = [...chars];
+    for (const site of sites.reverse()) rendered.splice(site.index, site.after - site.index + 1, 'ɘ', 'ː');
+    const ipa = rendered.join('');
+    const longCandidate = makeProvenance(
+      candidate, 'narrow-reference-long-schwa-quality-' + (candidateIndex + 1), ipa,
+      'Optional [ɘː] notation candidate only where an exact lexical pronunciation candidate already carries dictionary-attested length.',
+      'Reference-transcription candidate only; no speaker-matched audio or independent Narrow IPA adjudication is available.'
+    );
+    longCandidate.syllable_indices = Array.isArray(candidate.provenance?.syllable_indices)
+      ? [...candidate.provenance.syllable_indices] : [];
+    longCandidate.vowels = [...new Set([
+      ...(Array.isArray(candidate.provenance?.vowels) ? candidate.provenance.vowels : []),
+      'lexically long /ʌː/ → optional [ɘː] notation'
+    ])];
+    if (!seenVariants.has(ipa)) { variants.push(longCandidate); seenVariants.add(ipa); }
+    qualityBases.push({ ipa, provenance: longCandidate });
+  }
   const sourceQualitySyllables = /^[가-힣]+$/u.test(String(source)) ? [...String(source)] : [];
   for (const [candidateIndex, candidate] of bases.entries()) {
     qualityBases.push(candidate);
@@ -771,7 +852,9 @@ function buildReferenceQualityVariants(source, candidates) {
       if (vowelIndex < 0) continue;
       let after = vowelIndex + 1;
       while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
-      if (chars.slice(vowelIndex, after).join('') !== optionalLengthProfile.vowel) continue;
+      const observedBase = chars.slice(vowelIndex, after).join('').normalize('NFD').replace(/\\p{M}/gu, '');
+      const expectedBase = String(optionalLengthProfile.vowel).normalize('NFD').replace(/\\p{M}/gu, '');
+      if (observedBase !== expectedBase) continue;
       if (chars[after] === 'ː') continue;
       matchingBases.push(candidate);
       if (matchingBases.length >= REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT) break;
@@ -784,7 +867,9 @@ function buildReferenceQualityVariants(source, candidates) {
       if (vowelIndex < 0) continue;
       let after = vowelIndex + 1;
       while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
-      if (chars.slice(vowelIndex, after).join('') !== optionalLengthProfile.vowel || chars[after] === 'ː') continue;
+      const observedBase = chars.slice(vowelIndex, after).join('').normalize('NFD').replace(/\\p{M}/gu, '');
+      const expectedBase = String(optionalLengthProfile.vowel).normalize('NFD').replace(/\\p{M}/gu, '');
+      if (observedBase !== expectedBase || chars[after] === 'ː') continue;
       const ipa = [...chars.slice(0, after), 'ː', ...chars.slice(after)].join('');
       const exactConditioning = {
         exact_lexeme: String(source).trim(),
