@@ -251,6 +251,37 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
     assert any("1324541" in ref for ref in coda_trace["evidence_refs"])
 
 
+
+def test_coda_n_before_affricate_exposes_reference_n_alternative_without_changing_primary():
+    result = realize_syllables(parse_syllables("군주"), level="narrow")
+    assert result["ipa"] == "kuɲ.d͡ʑu"
+    candidate = next(item for item in result["variants"] if item["ipa"] == "kun.d͡ʑu")
+    assert candidate["selected"] is False
+    assert candidate["evidence_status"] == "benchmark-correlated-coda-n-depalatalization-reference-candidate-only"
+    assert candidate["source_conditioning"]["selected_primary"] == "ɲ"
+    assert candidate["source_conditioning"]["reference_alternative"] == "n"
+    assert candidate["source_conditioning"]["reference_corpora"] == ["UGTPHON", "SIGMORPHON"]
+
+    # The notation alternative is limited to same-word coda ㄴ before an affricate.
+    assert not any(
+        item.get("evidence_status") == "benchmark-correlated-coda-n-depalatalization-reference-candidate-only"
+        for item in realize_syllables(parse_syllables("관사"), level="narrow")["variants"]
+    )
+    assert not any(
+        item.get("evidence_status") == "benchmark-correlated-coda-n-depalatalization-reference-candidate-only"
+        for item in realize_syllables(parse_syllables("관 점"), level="narrow")["variants"]
+    )
+
+
+def test_post_sonorant_h_voicing_candidate_includes_coda_lateral_without_selecting_it():
+    result = realize_syllables(parse_syllables("말하"), level="narrow")
+    assert result["ipa"] == "ma̠l.ha̠"
+    candidate = next(item for item in result["variants"] if item["ipa"] == "ma̠l.ɦa̠")
+    assert candidate["selected"] is False
+    assert candidate["evidence_status"] == "source-supported-postsonorant-h-voicing-candidate-only"
+    assert candidate["source_conditioning"]["preceding_sonorant_place"] == "lateral"
+    assert "same-word coda ㄹ + onset ㅎ" in candidate["environment"]
+
 def test_word_final_coda_stops_expose_unreleased_candidates_without_selecting_them():
     for word, primary, broad_primary, candidate in (
         ("낫", "na̠t̚", "nat̚", "na̠t"),

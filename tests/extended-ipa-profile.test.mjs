@@ -1066,3 +1066,26 @@ test('Narrow token error audit heading follows the active profile version', () =
   assert.equal(audit.profile_version, 35);
   assert.match(narrowTokenErrorAuditMarkdown(audit), /^# Narrow v35 primary-output token error audit/m);
 });
+
+
+test('coda ㄴ before an affricate exposes benchmark-reference [n] without changing primary [ɲ]', () => {
+  const result = extended('군주');
+  assert.equal(result.layers.narrow.ipa, 'kuɲ.d͡ʑu');
+  const candidate = result.layers.narrow.variants.find(item => item.ipa === 'kun.d͡ʑu');
+  assert.ok(candidate);
+  assert.equal(candidate.selected, false);
+  assert.equal(candidate.evidence_status, 'benchmark-correlated-coda-n-depalatalization-reference-candidate-only');
+  assert.equal(candidate.source_conditioning.selected_primary, 'ɲ');
+  assert.equal(candidate.source_conditioning.reference_alternative, 'n');
+  assert.deepEqual(candidate.source_conditioning.reference_corpora, ['UGTPHON', 'SIGMORPHON']);
+});
+
+test('post-sonorant ㅎ exposes a direct [ɦ] candidate after coda ㄹ without selecting it', () => {
+  const result = extended('말하');
+  assert.equal(result.layers.narrow.ipa, 'ma̠l.ha̠');
+  const candidate = result.layers.narrow.variants.find(item => item.ipa === 'ma̠l.ɦa̠');
+  assert.ok(candidate);
+  assert.equal(candidate.selected, false);
+  assert.equal(candidate.evidence_status, 'source-supported-postsonorant-h-voicing-candidate-only');
+  assert.equal(candidate.source_conditioning.preceding_sonorant_place, 'lateral');
+});
