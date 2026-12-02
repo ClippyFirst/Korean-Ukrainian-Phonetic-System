@@ -39,13 +39,18 @@ The engine now applies this shared, nucleus-conditioned Narrow reference profile
 
 The rule is applied only to the Narrow IPA layer. Phonemic and Broad output are unchanged. It runs within nucleus realization, before candidate composition, so candidate-site offsets and typed IPA segment alignment remain valid. The profile is versioned as clippyfirst-korean-narrow-contextual-allophones-v31.
 
-## Deliberately not promoted
+## v34 primary disposition — owner-approved reference-profile choice
 
-- ㅐ / ㅒ / ㅙ: UGTPHON consistently uses [ɛ̝], SIGMORPHON consistently uses [ɛ]. This is a cross-corpus transcription-style difference; no speaker-matched audio establishes which should be universal.
-- ㅚ: UGTPHON uses [ø̞], SIGMORPHON uses [e̞]. This could reflect dialect/generation or reference convention; orthography alone cannot select one.
-- Optional [ɘː]: all observed examples are long-marked, but SIGMORPHON's pinned source marks the first-syllable [ɘ(ː)] as optional. The engine keeps this as a candidate unless its own lexical pronunciation record attests length.
+The project owner selected the UGTPHON-style notation as the deterministic Narrow profile primary for these two nucleus classes. This is a profile decision, not an assertion that the notation is universally or acoustically correct for every speaker:
 
-These remaining differences are not abandoned: they have explicit distributions and known reasons for not being collapsed into a universal orthography-only rule.
+- ㅐ / ㅒ / ㅙ → primary [ɛ̝]; SIGMORPHON-style [ɛ] remains an explicit unselected reference-convention alternative.
+- ㅚ → primary [ø̞]; SIGMORPHON-style [e̞] remains an explicit unselected reference-convention alternative.
+- Rules are source-nucleus-conditioned in both Python and Browser. No global replacement of IPA [ɛ] or [ø] is allowed.
+- The two alternatives are counted only in the labelled reference-convention portion of the candidate-oracle benchmark diagnostic. They do not rescue strict primary Exact/CER.
+
+Optional [ɘː] remains separate: all observed examples are long-marked, but SIGMORPHON's pinned source marks first-syllable [ɘ(ː)] as optional. The engine keeps it as a candidate unless its own lexical pronunciation record attests length.
+
+The v34 default therefore resolves the engine's profile choice while preserving the known cross-corpus annotation mismatch and the lack of independent matched-acoustic evidence.
 
 ## Benchmark counterfactual before CI
 
@@ -61,7 +66,7 @@ This is a deterministic offline counterfactual, not the final CI benchmark. The 
 ## Acceptance and remaining research
 
 - **DONE_VERIFIED after CI:** same rule and outputs in Python and Browser; Broad/Phonemic invariance; strict benchmark rerun.
-- **Still evidence-limited:** select [ɛ̝] vs [ɛ] and [ø̞] vs [e̞] without corpus-specific mode. Acceptance requires a declared reference profile or speaker-/dialect-matched audio.
+- **DONE as an explicit profile decision; acoustic universality remains evidence-limited:** v34 selects [ɛ̝] for ㅐ/ㅒ/ㅙ and [ø̞] for ㅚ, while retaining [ɛ] and [e̞] as reference-convention alternatives for the labelled candidate-oracle diagnostic. This does not claim matched-speaker acoustic validation.
 - **Still evidence-limited:** choose optional [ɘː] as primary beyond dictionary-attested lexical length. Acceptance requires mandatory, not parenthesized/optional, source length or matched audio.
 - Do not globally replace IPA characters; the rule is explicitly Hangul-nucleus-conditioned and preserves /jo/ [o].
 
