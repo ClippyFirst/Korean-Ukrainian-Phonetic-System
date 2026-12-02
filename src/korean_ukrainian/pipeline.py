@@ -882,8 +882,10 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
     )
     reference_variant_count = 0
     for base_index, base_ipa in enumerate(dict.fromkeys(value for value in candidate_bases if value), start=1):
-        if base_index > 64 or reference_variant_count >= 64:
+        if reference_variant_count >= 64:
             break
+        if not any(mark in base_ipa for mark in ("ɛ̝", "ɛ", "ø̞", "e̞")):
+            continue
         parts = re.split(r"([.\s])", base_ipa)
         sites = []
         syllable_index = 0
