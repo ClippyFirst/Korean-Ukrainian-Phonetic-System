@@ -189,13 +189,14 @@ NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL = {
 
 
 def _narrow_reference_vowel_quality(value:str, source_nucleus:str)->list[str]:
-    """Apply empirically shared, source-nucleus-conditioned Narrow IPA quality marks.
+    """Apply the v34 source-nucleus-conditioned Narrow reference profile.
 
-    UGTPHON and SIGMORPHON consistently mark /a/-series nuclei as [a̠],
-    /ʌ/-series as [ʌ̹], /o/ as [o̞], and /e/-series as [e̞]. The glide-bearing
-    /jo/ nucleus ㅛ is deliberately excluded: both references retain [o]
-    there. These are profile-level IPA phone targets conditioned by the
-    Hangul nucleus, not speaker-specific acoustic measurements.
+    The /a/, /ʌ/, /o/ and /e/ series retain their established shared targets.
+    v34 additionally selects [ɛ̝] for ㅐ/ㅒ/ㅙ and [ø̞] for ㅚ as the project's
+    primary reference-profile convention. SIGMORPHON's [ɛ] and [e̞] notations
+    remain separate candidate-oracle alternatives. These are profile decisions,
+    not claims of universal or speaker-matched acoustic realization.
+    The glide-bearing /jo/ nucleus ㅛ remains [jo], not [jo̞].
     """
     target=NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(source_nucleus)
     if not target:
