@@ -33,7 +33,7 @@ def test_narrow_profile_palatalizes_sibilants_only_in_reviewed_contexts():
     # does not license a generalization to other /j/-initial nuclei.
     assert _ipa("쇼", "narrow")["ipa"] == "sʰjo"
     assert _ipa("슈", "narrow")["ipa"] == "sʰju"
-    assert _ipa("섀", "narrow")["ipa"] == "sʰjɛ"
+    assert _ipa("섀", "narrow")["ipa"] == "sʰjɛ̝"
 
 
 def test_narrow_profile_palatalizes_n_before_glide_nuclei_but_not_before_i():
@@ -508,7 +508,7 @@ def test_noninitial_nui_ha̠s_a_source_supported_palatalized_candidate_only():
 
 def test_narrow_oe_ha̠s_diphthong_and_medial_h_interaction_candidates():
     result = realize_syllables(parse_syllables("교회"), level="narrow")
-    assert result["ipa"] == "kjo.ɦø"
+    assert result["ipa"] == "kjo.ɦø̞"
     by_ipa = {item["ipa"]: item for item in result["variants"]}
     oe = by_ipa["kjo.ɦwe"]
     assert oe["selected"] is False
@@ -540,7 +540,7 @@ def test_word_initial_ㅟ_exposes_both_wi_and_ɥi_without_selecting_either():
 
 def test_word_initial_ㅎ_plus_ㅚ_exposes_composed_ɸwe_candidate_only():
     result = _ipa("회견", "narrow")
-    assert result["ipa"] == "hø.ɡjʌ̹n"
+    assert result["ipa"] == "hø̞.ɡjʌ̹n"
     candidate = next(item for item in result["variants"] if item["ipa"] == "ɸwe.ɡjʌ̹n")
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-scoped-word-initial-h-oe-interaction-hypothesis-only"
