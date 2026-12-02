@@ -22,6 +22,20 @@ test('dot-normalized Narrow diagnostic removes only syllable dots and preserves 
   assert.match(report.interpretation, /does not remove tie bars, aspiration, diacritics, length or tone/);
 });
 
+test('nucleus-scoped reference alternatives count in the reference-convention oracle bucket only', () => {
+  const rows = [{ id: 'vowel-reference-conventions', tokens: [
+    { canonical: '대', phoneme: 'tɛ' },
+    { canonical: '외', phoneme: 'e̞' }
+  ] }];
+  const report = summarizeNarrowVariants(rows, createBrowserKozakKimEngine());
+  assert.equal(report.eligible_tokens, 2);
+  assert.equal(report.narrow_exact_matches, 2);
+  assert.equal(report.match_provenance_breakdown.primary_exact_matches, 0);
+  assert.equal(report.match_provenance_breakdown.reference_convention_only_matches, 2);
+  assert.equal(report.match_provenance_breakdown.source_backed_phonetic_variant_matches, 0);
+  assert.match(report.interpretation, /not the headline Exact\/CER/);
+});
+
 test('candidate diagnostics retain strict-form provenance and cardinality without rescuing primary Exact', () => {
   const rows = [{
     id: 'narrow-variant-contexts',
