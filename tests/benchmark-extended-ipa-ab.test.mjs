@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  compareRows, scoreLayer, summarize, summarizeNarrowErrorPatterns,
+  compareRows, scoreLayer, summarize, summarizeNarrowErrorPatterns, prepareSingleReferenceRows,
   summarizeCandidateSegmentGain, tokenizeIpaSegments,
   isSourceBackedPhoneticStatus, classifyNarrowMatchProvenance
 } from '../scripts/benchmark_extended_ipa_ab.mjs';
@@ -28,6 +28,19 @@ test('standard IPA and Extended broad are scored on identical paired occurrences
   });
   assert.equal(summarize(standard).exact_match_rate, 1);
   assert.equal(summarize(extendedBroad).exact_match_rate, 1);
+});
+
+test('multi-corpus Narrow input filtering never chooses an arbitrary IPA-Dict pronunciation', () => {
+  const rows = [
+    { id: 'single', tokens: [{ canonical: '가', phoneme: 'ka' }] },
+    { id: 'ambiguous', tokens: [{ canonical: '나', phoneme: 'na, nɐ' }] }
+  ];
+  assert.throws(() => prepareSingleReferenceRows(rows), /one canonical reference/);
+  const filtered = prepareSingleReferenceRows(rows, { excludeAmbiguous: true });
+  assert.equal(filtered.input_token_occurrences, 2);
+  assert.equal(filtered.ambiguous_reference_tokens_excluded, 1);
+  assert.equal(filtered.retained_token_occurrences, 1);
+  assert.deepEqual(filtered.rows.map(row => row.tokens[0].canonical), ['가']);
 });
 
 test('phonemic and narrow layers are independently surfaced, not conflated with broad', () => {
