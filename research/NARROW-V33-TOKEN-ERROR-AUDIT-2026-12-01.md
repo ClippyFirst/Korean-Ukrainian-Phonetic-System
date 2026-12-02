@@ -15,7 +15,7 @@ Python `nucleus_ipa()` and Browser `narrowSyllable()` now apply these targets at
 
 ### Benchmark treatment
 
-Strict primary Exact/CER remains unchanged in meaning: it scores exactly one selected primary string and does not accept variants. The incomplete cross-corpus reference annotations are handled in the separate set-valued candidate-oracle diagnostic:
+Strict primary Exact/CER scores exactly one selected primary string and does not accept variants. The incomplete cross-corpus reference annotations are handled separately in the candidate-oracle diagnostic and the explicitly labelled reference-convention-tolerant view:
 
 - [ɛ] remains an unselected, nucleus-scoped reference-convention alternative for ㅐ/ㅒ/ㅙ.
 - [e̞] remains an unselected, nucleus-scoped reference-convention alternative for ㅚ.
