@@ -1237,7 +1237,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 reference_count+=1
                 if reference_count>=64:
                     break
-    return variants
+        return variants
     if level!="broad":
         return []
     sites=[]
