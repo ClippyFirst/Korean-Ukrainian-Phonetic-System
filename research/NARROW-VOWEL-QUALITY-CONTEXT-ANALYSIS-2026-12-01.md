@@ -46,11 +46,11 @@ The project owner selected the UGTPHON-style notation as the deterministic Narro
 - ㅐ / ㅒ / ㅙ → primary [ɛ̝]; SIGMORPHON-style [ɛ] remains an explicit unselected reference-convention alternative.
 - ㅚ → primary [ø̞]; SIGMORPHON-style [e̞] remains an explicit unselected reference-convention alternative.
 - Rules are source-nucleus-conditioned in both Python and Browser. No global replacement of IPA [ɛ] or [ø] is allowed.
-- The two alternatives are counted only in the labelled reference-convention portion of the candidate-oracle benchmark diagnostic. They do not rescue strict primary Exact/CER.
+- The two alternatives are counted in `reference_convention_only_matches` and a separate `reference_convention_tolerant` Exact/CER view. Neither rescues strict primary Exact/CER.
 
 Optional [ɘː] remains separate: all observed examples are long-marked, but SIGMORPHON's pinned source marks first-syllable [ɘ(ː)] as optional. The engine keeps it as a candidate unless its own lexical pronunciation record attests length.
 
-The v34 default therefore resolves the engine's profile choice while preserving the known cross-corpus annotation mismatch and the lack of independent matched-acoustic evidence.
+The v34 default therefore resolves the engine's profile choice while preserving the known cross-corpus annotation mismatch and the lack of independent matched-acoustic evidence. The tolerant score treats these alternatives as correct only in its explicitly labelled convention-aware view.
 
 ## Benchmark counterfactual before CI
 
@@ -61,12 +61,12 @@ Applying only the v31 source-nucleus mapping to the exact v30 scored primary row
 | UGTPHON | 58/2,702 Exact; CER 32.6466% | 183/2,702 Exact; CER 23.8984% |
 | SIGMORPHON | 0/998 Exact; CER 32.8249% | 0/998 Exact; CER 23.4421% |
 
-This is a deterministic offline counterfactual, not the final CI benchmark. The official v31 run is the acceptance evidence. Exact remains limited by syllable dots and other phone-level differences; zero SIGMORPHON Exact does not mean the vowel rules failed.
+This is a historical v31 deterministic offline counterfactual, not the v34 benchmark. v34 strict primary Exact/CER, reference-convention-tolerant Exact/CER, and candidate-oracle outputs must be regenerated on the exact PR head before acceptance. Exact remains limited by syllable dots and other phone-level differences; zero SIGMORPHON Exact does not mean the vowel rules failed.
 
 ## Acceptance and remaining research
 
-- **DONE_VERIFIED after CI:** same rule and outputs in Python and Browser; Broad/Phonemic invariance; strict benchmark rerun.
-- **DONE as an explicit profile decision; acoustic universality remains evidence-limited:** v34 selects [ɛ̝] for ㅐ/ㅒ/ㅙ and [ø̞] for ㅚ, while retaining [ɛ] and [e̞] as reference-convention alternatives for the labelled candidate-oracle diagnostic. This does not claim matched-speaker acoustic validation.
+- **PARTIAL pending exact-head CI:** same rule and outputs in Python and Browser; Broad/Phonemic invariance; strict and reference-convention-tolerant benchmark rerun.
+- **DONE as an explicit profile decision; acoustic universality remains evidence-limited:** v34 selects [ɛ̝] for ㅐ/ㅒ/ㅙ and [ø̞] for ㅚ, while retaining [ɛ] and [e̞] as reference-convention alternatives for the labelled candidate-oracle and reference-convention-tolerant diagnostics. This does not claim matched-speaker acoustic validation.
 - **Still evidence-limited:** choose optional [ɘː] as primary beyond dictionary-attested lexical length. Acceptance requires mandatory, not parenthesized/optional, source length or matched audio.
 - Do not globally replace IPA characters; the rule is explicitly Hangul-nucleus-conditioned and preserves /jo/ [o].
 
