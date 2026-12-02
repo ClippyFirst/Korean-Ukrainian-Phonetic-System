@@ -2,7 +2,7 @@
 
 **Branch:** `feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02`  
 **Starting head for this continuation:** `d399e61f2166e29edbe9b295792782d69fc3e0fd`  
-**Exact-head verified code/test SHA:** `3dc6fc108b30f46e0c31be4e0ee09b16ea0bbf29`  
+**Latest exact-head verified code/test SHA:** `03ec41856c5a38a1d0d6d773d83a73172eb23032`  
 **PR:** #527, Draft/Open/Unmerged, based on PR #526 head `733f486984916baea6f9987036f4cb409d865746`; #526 is stacked on #525. The default branch was inspected and is behind this research stack. No PR was merged, no branch was force-pushed/deleted, and no release/deployment was published.
 
 ### Owner decision and implemented behavior
@@ -27,7 +27,7 @@ These are primary outputs in Python and Browser, not audit-only suggestions. The
 
 Strict primary Exact/CER scores exactly one selected Narrow primary per token. Variants do not rescue strict mismatches. Two separate diagnostics remain available: (1) all-variant candidate-oracle recall/minimum CER, and (2) reference-convention-tolerant Exact/CER accepting only the selected primary plus explicit nucleus-scoped `[ɛ]`/`[e̞]` alternatives. Neither diagnostic is strict accuracy.
 
-Exact-head Narrow benchmark [run 46887376191](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887376191), artifact `15607601862`, on SHA `3dc6fc108b30f46e0c31be4e0ee09b16ea0bbf29`:
+Latest exact-head Narrow benchmark [run 46888636910](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888636910), artifact `15607502481`, on SHA `03ec41856c5a38a1d0d6d773d83a73172eb23032` (schema 6; paired UGTPHON/SIGMORPHON; strict primary-only scoring):
 
 | Dataset | Strict Exact | Strict CER | Dot-normalized Exact | Dot-normalized CER | Candidate-oracle Exact |
 |---|---:|---:|---:|---:|---:|
@@ -40,12 +40,14 @@ Compared with v33 dot-normalized sensitivity, UGTPHON rises from 1,529 to 1,849 
 
 ### Exact-head verification
 
-- System Verify [run 46887376177](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887376177): **PASS** — Browser regression/build, Python regression/data integrity, and clean wheel installation.
-- Narrow primary Exact/CER [run 46887376191](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887376191): **PASS** — strict, dot-normalized, candidate-oracle, and reference-convention-tolerant report generated and inspected.
-- Master-table/research artifacts [run 46887363912](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887363912): **PASS**.
-- External UGTPHON diagnostic, paired native-vs-g2pk, optional g2pK integration, research morphology smoke, Korean morphology consensus, and exhaustive test-case register extraction: **PASS** on the same code/test SHA.
+- System Verify [run 46888637304](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888637304): **PASS** on exact SHA `03ec4185` — Browser regression/build, Python regression/data integrity, and clean wheel installation.
+- Duplicate System Verify [run 46888623943](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888623943): **PASS** on the same SHA.
+- Narrow primary Exact/CER [run 46888636910](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888636910), artifact `15607502481`: **PASS** — schema-v6 strict primary, dot-normalized, candidate-oracle, reference-convention and token-error audit validators passed; 2,702 UGTPHON and 998 SIGMORPHON scored rows, zero engine errors.
+- Master-table/research artifacts [run 46888623801](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888623801): **PASS**.
+- External UGTPHON diagnostic [run 46888637064](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888637064), paired native-vs-g2pk [run 46888637261](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888637261), and optional g2pK integration [run 46888636884](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888636884): **PASS**.
+- Research morphology adapter smoke [run 46888637193](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888637193), Korean morphology consensus [run 46888637218](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888637218), and exhaustive test-case register extraction [run 46888637449](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888637449): **RUNNING at last inspection; not counted as passed**.
 - Charsiu train-dev rule-review and official NIKL metadata-only job: **SKIPPED by workflow policy**, not passed.
-- Multi-engine IPA diagnostic [run 46887376232](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46887376232): **BLOCKED/PENDING** — workflow returned zero jobs; no second-engine comparison is claimed.
+- Multi-engine IPA diagnostic [run 46888637032](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46888637032): **PENDING**; no second-engine matrix result is claimed.
 - No local clone or local pytest/npm execution is claimed; verification was performed by GitHub Actions.
 
 ### Task ledger
@@ -57,8 +59,8 @@ Compared with v33 dot-normalized sensitivity, UGTPHON rises from 1,529 to 1,849 
 | Reference-convention alternatives and provenance | **DONE_VERIFIED** | Python/Browser tests and paired report PASS; alternatives remain unselected |
 | Lexical-length composition and candidate metadata | **DONE_VERIFIED** | Python regression, Browser regression and clean wheel PASS |
 | Strict primary scoring / separate diagnostics | **DONE_VERIFIED** | Exact-head schema-v6 benchmark PASS; artifact inspected |
-| Generated master/research artifacts | **DONE_VERIFIED** | Workflow run 46887363912 PASS |
-| Multi-engine comparison | **BLOCKED** | Workflow run has zero jobs; acceptance requires a real second-engine job and comparable pinned inputs |
+| Generated master/research artifacts | **DONE_VERIFIED** | Workflow run 46888623801 PASS on exact SHA `03ec4185` |
+| Multi-engine comparison | **BLOCKED / PENDING** | Run 46888637032 pending at last inspection; acceptance requires completed second-engine jobs and comparable pinned inputs |
 | Independent speaker-/dialect-/style-matched Narrow gold | **BLOCKED / evidence-limited** | Requires licensed matched audio or qualified independent phonetic adjudication |
 | Ukrainian target adaptation/release promotion | **DEFERRED** | Outside this v34 IPA-profile change; requires separate target-layer validation |
 
