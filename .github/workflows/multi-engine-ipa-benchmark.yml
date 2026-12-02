@@ -682,7 +682,7 @@ jobs:
             const d = report.datasets[name];
             if (!d) throw new Error('Missing Narrow dataset: ' + name);
             const n = d.extended_ipa.narrow, dot = d.extended_ipa.narrow_dot_normalized;
-            if (n.profile_version !== 34 || !n.profile_id?.endsWith('-v35')) throw new Error(name + ': expected Narrow v35');
+            if (n.profile_version !== 35 || !n.profile_id?.endsWith('-v35')) throw new Error(name + ': expected Narrow v35');
             if (n.exact_scoring_contract !== 'single-primary-output-v1' || n.cer_scoring_contract !== 'single-primary-output-v1') throw new Error(name + ': not primary-only scoring');
             if (!n.scored_tokens || n.engine_errors !== 0) throw new Error(name + ': invalid scored denominator or engine errors');
             if (dot?.scoring_contract !== 'single-primary-output-dot-normalized-diagnostic-v1' || dot.scored_tokens !== n.scored_tokens) throw new Error(name + ': missing dot-only diagnostic');
