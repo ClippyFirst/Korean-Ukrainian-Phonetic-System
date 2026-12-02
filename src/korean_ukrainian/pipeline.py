@@ -972,11 +972,6 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
         for variant in variants
         if isinstance(variant, dict) and variant.get("layer") in (None, "narrow")
     )
-    seen_reference_candidates = set(seen_variants)
-    seen_reference_candidates.update(
-        variant.get("ipa") for variant in variants
-        if isinstance(variant, dict) and isinstance(variant.get("ipa"), str)
-    )
     reference_variant_count = 0
     for base_index, base_ipa in enumerate(dict.fromkeys(value for value in candidate_bases if value), start=1):
         if base_index > 64 or reference_variant_count >= 64:
@@ -1013,9 +1008,6 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                     site["primary"], site["alternate"], 1
                 )
             candidate_ipa = "".join(changed_parts)
-            if candidate_ipa in seen_reference_candidates:
-                continue
-            seen_reference_candidates.add(candidate_ipa)
             base_meta = collect_base_provenance(base_ipa)
             changed_indices = sorted({site["syllable_index"] for site in selected_sites})
             conditioning = {
