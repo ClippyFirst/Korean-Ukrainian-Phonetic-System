@@ -33,14 +33,18 @@ test('standard IPA and Extended broad are scored on identical paired occurrences
 test('multi-corpus Narrow input filtering never chooses an arbitrary IPA-Dict pronunciation', () => {
   const rows = [
     { id: 'single', tokens: [{ canonical: '가', phoneme: 'ka' }] },
-    { id: 'ambiguous', tokens: [{ canonical: '나', phoneme: 'na, nɐ' }] }
+    { id: 'ambiguous', tokens: [{ canonical: '나', phoneme: 'na, nɐ' }] },
+    // UGTPHON's aligned multi-orthographic records are not eligible
+    // single-Hangul tokens; their comma-aligned phoneme field is not IPA-Dict
+    // multi-pronunciation ambiguity and must reach the eligibility filter.
+    { id: 'multi-orthographic', tokens: [{ canonical: '크크,키키,킥킥', phoneme: 'kʰɯkʰɯ,kʰikʰi,kʰikʰikʰ' }] }
   ];
   assert.throws(() => prepareSingleReferenceRows(rows), /one canonical reference/);
   const filtered = prepareSingleReferenceRows(rows, { excludeAmbiguous: true });
-  assert.equal(filtered.input_token_occurrences, 2);
+  assert.equal(filtered.input_token_occurrences, 3);
   assert.equal(filtered.ambiguous_reference_tokens_excluded, 1);
-  assert.equal(filtered.retained_token_occurrences, 1);
-  assert.deepEqual(filtered.rows.map(row => row.tokens[0].canonical), ['가']);
+  assert.equal(filtered.retained_token_occurrences, 2);
+  assert.deepEqual(filtered.rows.flatMap(row => row.tokens.map(token => token.canonical)), ['가', '크크,키키,킥킥']);
 });
 
 test('phonemic and narrow layers are independently surfaced, not conflated with broad', () => {
