@@ -581,6 +581,19 @@ def test_medial_fortis_sibilant_palatalization_before_i_is_a_chung_candidate():
     assert any("ChungI-2007-Ecology-of-PF" in ref for ref in candidate["evidence_refs"])
 
 
+def test_reference_convention_alternatives_compose_across_repeated_nuclei():
+    result = phoneticize_korean("대애", ipa_level="narrow")
+    narrow = result["extended_ipa"]["layers"]["narrow"]
+    assert narrow["ipa"] == "tɛ̝.ɛ̝"
+    candidate = next(
+        item for item in result["extended_ipa"]["variants"]
+        if item.get("layer") == "narrow" and item.get("ipa") == "tɛ.ɛ"
+    )
+    assert candidate["evidence_status"] == "reference-transcription-convention-candidate-only"
+    assert candidate["selected"] is False
+    assert candidate["syllable_indices"] == [0, 1]
+
+
 def test_reference_vowel_quality_rules_are_primary_and_cross_corpus_marks_remain_candidates():
     primary_cases = {
         "범": "pʌ̹m",
