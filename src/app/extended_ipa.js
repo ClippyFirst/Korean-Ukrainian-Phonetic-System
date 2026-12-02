@@ -689,12 +689,12 @@ function buildReferenceQualityVariants(source, candidates) {
   if (SIGMORPHON_OPTIONAL_LENGTH_WORDS.has(sourceText)) {
     for (const [candidateIndex, candidate] of bases.entries()) {
       const chars = [...candidate.ipa];
-      const boundary = chars.findIndex(char => char === '.' || /\\s/u.test(char));
+      const boundary = chars.findIndex(char => char === '.' || /\s/u.test(char));
       const firstSyllableEnd = boundary < 0 ? chars.length : boundary;
       const index = chars.findIndex((char, i) => i < firstSyllableEnd && char === 'ʌ');
       if (index < 0) continue;
       let after = index + 1;
-      while (after < firstSyllableEnd && /\\p{M}/u.test(chars[after])) after += 1;
+      while (after < firstSyllableEnd && /\p{M}/u.test(chars[after])) after += 1;
       const ipa = [
         ...chars.slice(0, index), 'ɘ', 'ː',
         ...chars.slice(after + (chars[after] === 'ː' ? 1 : 0))
@@ -745,7 +745,7 @@ function buildReferenceQualityVariants(source, candidates) {
     for (let index = 0; index < chars.length; index += 1) {
       if (chars[index] !== 'ʌ') continue;
       let after = index + 1;
-      while (after < chars.length && /\\p{M}/u.test(chars[after])) after += 1;
+      while (after < chars.length && /\p{M}/u.test(chars[after])) after += 1;
       if (chars[after] === 'ː') sites.push({ index, after });
     }
     if (!sites.length) continue;
