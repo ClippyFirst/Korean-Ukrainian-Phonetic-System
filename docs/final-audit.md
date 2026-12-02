@@ -2,10 +2,10 @@
 
 ## Current status correction — 2026-12-02
 
-Starting HEAD: e518e52f687ae9bb81dc360b7eca9702bdbb2c01; current HEAD: d864640fb5a6d81ececbb8d07e2a0e98ab0b98b2 on feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02.
-Default branch: main at 1f5784c5c026df94ebc6e8e116b9aff18b4bf149; PR #527 remains Draft/Open/Unmerged, with no review threads. The branch is 1,906 commits ahead and 2 behind. The two newer main commits add a separate smaller Extended IPA module/UI test; the PR branch already has a richer implementation and its own test. No blind merge/cherry-pick was made.
+Starting HEAD: e518e52f687ae9bb81dc360b7eca9702bdbb2c01; pre-final-audit HEAD: 9d13c1fc8069568802a7408d5cc9d574e23afe9e on feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02.
+Default branch: main at 1f5784c5c026df94ebc6e8e116b9aff18b4bf149; PR #527 remains Draft/Open/Unmerged, with no review threads. At the comparison of 9d13c1fc, the branch was 1,909 commits ahead and 2 behind. The two newer main commits add a separate smaller Extended IPA module/UI test; the PR branch already has a richer implementation and its own test. No blind merge/cherry-pick was made.
 Verification: System Verify [46902261075](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261075) PASS (Python regression/data integrity, Browser regression/build including new candidate-only assertions, clean wheel); paired Narrow Exact/CER [46902261065](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46902261065) PASS. Standard-vs-Extended artifact [15613715074](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) uploaded and inspected; Broad is identical by contract, and Extended Narrow remains a separate research layer.
-Multi-engine matrix: run [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) completed all 25 main-job steps on ancestor d29904c8; aggregate artifact 15611134507 was downloaded and inspected (ZIP SHA-256 21fd6ec45525f0344fce9c4c5dbd510ce27b296f99ee28c66b8db22d834ca973). Comparison d29904c8..e518e52f contains only documentation changes, so the measured runtime and benchmark inputs are identical to the current code head. Ancestor rerun [46893746818](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) on e518e52f was in progress at the Seoul/K-SPAN/IPA-Dict matrix step at this audit checkpoint; its A/B artifact is uploaded, but no final rerun aggregate is claimed.
+Multi-engine matrix: run [46889211871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46889211871) completed all 25 main-job steps on ancestor d29904c8; aggregate artifact 15611134507 was downloaded and inspected (ZIP SHA-256 21fd6ec45525f0344fce9c4c5dbd510ce27b296f99ee28c66b8db22d834ca973). Changes d29904c8..e518e52f are documentation-only; e518e52f..39f56bff adds Browser test assertions only; d864640f and 9d13c1fc are documentation/research-only. Runtime and benchmark inputs are unchanged. Ancestor rerun [46893746818](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46893746818) on e518e52f completed all 29 Python-job steps and uploaded aggregate artifact 15617906090. Its manifest and all non-runtime multi-engine metrics match run 46889211871; only latency measurements differ. Duplicate run 46902260846 was cancelled before job allocation by PR concurrency, not a benchmark failure.
 
 | Track | Native Broad Exact | Native Broad CER | Highest Broad Exact engine |
 |---|---:|---:|---|
@@ -22,12 +22,14 @@ K-SPAN's 22,843 parallel key/WorldBet differences remain WARN (Modern 13,078; Co
 
 | Task | Status | Evidence / acceptance |
 |---|---|---|
-| v34 primary vowel rules and Python/Browser parity | DONE_VERIFIED | Exact-head System Verify and clean-wheel run 46893746378 PASS |
-| Narrow primary Exact/CER and diagnostics | DONE_VERIFIED | Run 46893746452 PASS; schema-v6 report and validators |
+| v34 primary vowel rules and Python/Browser parity | DONE_VERIFIED | Exact-head System Verify 46902261075 PASS; clean-wheel and new Browser assertions included |
+| Narrow primary Exact/CER and diagnostics | DONE_VERIFIED | Run 46902261065 PASS; schema-v6 report and validators |
 | h allophone context rules | DONE_VERIFIED | Existing tests cover intervocalic [ɦ]/[ʝ]/[ɣ]/[β], word-initial [ç]/[x]/[ɸʷ]/[h], post-nasal candidates and ㄹ interaction |
 | Aspirated velar x/ç spellings | DONE_VERIFIED as candidate-only | Existing tests keep kʰ primary and kx/cç/kç variants unselected |
 | Six-track, ten-engine comparison | DONE_VERIFIED | Run 46889211871 all 25 steps PASS; aggregate artifact inspected |
-| Ancestor multi-engine rerun | PARTIAL / IN_PROGRESS at checkpoint | Run 46893746818 at Seoul/K-SPAN/IPA-Dict matrix step; wait for final matrix/aggregate if retained |
+| Exact-doc-head multi-engine rerun | DONE_VERIFIED | Run 46893746818 success; aggregate artifact 15617906090; non-runtime metrics match 46889211871 |
+| Mismatch export and tracked-queue comparison | DONE_VERIFIED | 1,280 rows generated; 25 unmapped occurrences / 44 fragments; zero context misses; tracked queue unchanged |
+| Exhaustive row-level mismatch adjudication | PARTIAL / EVIDENCE-LIMITED | Token-level CSV/reviewer packets intentionally CI-temp-only; full row-level review not retained in artifact |
 | Independent speaker-/dialect-/style-matched Narrow gold | BLOCKED / evidence-limited | Requires licensed matched audio or qualified independent IPA adjudication |
 | K-SPAN key/WorldBet reconciliation | BLOCKED / WARN | 22,843 source-field differences; retain source fields and resolve provenance/semantics before any normalization |
 | Ukrainian target adaptation and release promotion | DEFERRED | Requires separate adjudicated target references and target-layer acceptance |
