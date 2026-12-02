@@ -280,7 +280,7 @@ def test_post_sonorant_h_voicing_candidate_includes_coda_lateral_without_selecti
     assert candidate["selected"] is False
     assert candidate["evidence_status"] == "source-supported-postsonorant-h-voicing-candidate-only"
     assert candidate["source_conditioning"]["preceding_sonorant_place"] == "lateral"
-    assert "same-word coda ㄹ + onset ㅎ" in candidate["environment"]
+    assert "coda ㄹ" in candidate["environment"]
 
 
 def test_word_final_coda_stops_expose_unreleased_candidates_without_selecting_them():
@@ -519,7 +519,9 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     # Specialized coda ㄹ + ㅎ candidates remain separate and are not duplicated.
     liquid = realize_syllables(parse_syllables("말하"), level="narrow")
     assert liquid["ipa"] == "ma̠l.ha̠"
-    assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
+    assert any(item["evidence_status"] == "source-supported-postsonorant-h-voicing-candidate-only"
+                   and item["ipa"] == "ma̠l.ɦa̠" for item in liquid["variants"])
+    assert not any(item["evidence_status"] == "source-supported-postsonorant-h-deletion-candidate-only"
                    for item in liquid["variants"])
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v35"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 35

@@ -889,7 +889,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                         "uncertainty": "The thesis summarizes variable transcriptions and does not establish the frequency or speaker conditioning of word-initial [ɥi]; candidate remains unselected.",
                         "selected": False,
                     })
-        # Same-word nasal-coda + onset ㅎ: voiced and segmentally deleted
+        # Same-word sonorant-coda + onset ㅎ: voiced and (for nasal codas) segmentally deleted
         # realizations are attested, but neither can be selected without
         # speaker/dialect/prosodic evidence. Deletion does not encode residual
         # breathiness or shortening of the preceding sonorant.
@@ -939,20 +939,21 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
                 "uncertainty":("The [ʝ] candidate composes the independently described [ç] allophone with variable post-sonorant voicing; no cited study directly adjudicates [ʝ] in this exact environment. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected." if h_onset[0]=="ç" else "The cited work reports variable post-sonorant voicing/weakening, not a universal [ɦ] rule. Dialect, speaker, morphology and accentual-phrase position are unknown; candidate remains unselected."),
                 "selected":False,
             })
-            alternate=list(rendered)
-            alternate[i+1]=alternate[i+1][len(h_onset[0]):]
-            variants.append({
-                "layer":"narrow", "syllable_indices":[i,i+1],
-                "ipa":render_syllable_sequence(items,alternate),
-                "note":("Cha, Jung & Shin (2003; ten Standard Korean speakers) found /h/-deletion conditioned by preceding segment (lateral > nasal > vowel; among nasals /m > n > ŋ/), following vowel > glide, speech rate and Accentual Phrase position. Um (2014) found the preceding sonorant is shorter even when /h/ is not acoustically manifested. This is a segmental deletion candidate, not a claim of complete acoustic absence. The NIKL 2023 pronunciation survey (3,000 respondents) reports lower deletion-response rates for 방해 (36.2%→9.1%) and 결혼 (90.6%→72.0%) than in 2016; these are survey responses for two lexical items, not acoustic production rates or general rates for all nasal contexts. " + " ".join(h_deletion_refs)),
-                "vowels":["post-sonorant ㅎ segmental deletion candidate"],
-                "evidence_status":"source-supported-postsonorant-h-deletion-candidate-only",
-                "evidence_refs":h_deletion_refs,
-                "environment":"same-word coda ㄴ/ㄹ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative",
-                "source_conditioning":source_conditioning,
-                "uncertainty":"The preceding sonorant may remain shortened and/or breathy even when /h/ is not acoustically manifested; the IPA omission does not encode that residual effect. The NIKL survey reports only respondent choices for two words and shows weakening of deletion; it is not a token-level acoustic rate. Dialect, morphology, speech rate and Accentual Phrase position are unknown from text; candidate remains unselected.",
-                "selected":False,
-            })
+            if syllable.coda != "ㄹ":
+                alternate=list(rendered)
+                alternate[i+1]=alternate[i+1][len(h_onset[0]):]
+                variants.append({
+                    "layer":"narrow", "syllable_indices":[i,i+1],
+                    "ipa":render_syllable_sequence(items,alternate),
+                    "note":("Cha, Jung & Shin (2003; ten Standard Korean speakers) found /h/-deletion conditioned by preceding segment (lateral > nasal > vowel; among nasals /m > n > ŋ/), following vowel > glide, speech rate and Accentual Phrase position. Um (2014) found the preceding sonorant is shorter even when /h/ is not acoustically manifested. This is a segmental deletion candidate, not a claim of complete acoustic absence. The NIKL 2023 pronunciation survey (3,000 respondents) reports lower deletion-response rates for 방해 (36.2%→9.1%) and 결혼 (90.6%→72.0%) than in 2016; these are survey responses for two lexical items, not acoustic production rates or general rates for all nasal contexts. " + " ".join(h_deletion_refs)),
+                    "vowels":["post-sonorant ㅎ segmental deletion candidate"],
+                    "evidence_status":"source-supported-postsonorant-h-deletion-candidate-only",
+                    "evidence_refs":h_deletion_refs,
+                    "environment":"same-word coda ㄴ/ㅁ/ㅇ + onset ㅎ; segmental /h/-deletion alternative",
+                    "source_conditioning":source_conditioning,
+                    "uncertainty":"The preceding sonorant may remain shortened and/or breathy even when /h/ is not acoustically manifested; the IPA omission does not encode that residual effect. The NIKL survey reports only respondent choices for two words and shows weakening of deletion; it is not a token-level acoustic rate. Dialect, morphology, speech rate and Accentual Phrase position are unknown from text; candidate remains unselected.",
+                    "selected":False,
+                })
 
         # Korean ㅚ has both monophthongal [ø] and diphthongal [we] descriptions.
         # Keep [ø] as the existing primary form and expose [we] as an optional
@@ -1565,7 +1566,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":34 if level=="narrow" else 1,
+        "ipa_profile_version":35 if level=="narrow" else 1,
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"

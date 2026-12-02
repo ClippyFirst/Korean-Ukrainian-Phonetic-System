@@ -2171,7 +2171,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         output_set: narrowOutputSet,
         variants: narrowLayerVariants,
         profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v35',
-        profile_version: 34,
+        profile_version: 35,
         level: 'narrow',
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
