@@ -677,6 +677,7 @@ jobs:
           if (report.schema_version !== 6 || !report.datasets || Object.keys(report.datasets).length !== 6) {
             throw new Error('Expected six-corpus Narrow v35 report');
           }
+          // Keep this best-of-output-set oracle separate from primary Exact/CER; its provenance is diagnostic, not gold adjudication.
           const setValuedTracks = new Set(['Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative']);
           const summary = { schema_version: 3, profile_id: null, profile_version: null, strict_contract: report.narrow_normalization_contract, dot_only_contract: report.narrow_dot_normalized_contract, shared_normalization_contract: report.narrow_shared_normalization_contract, set_valued_contract: 'eojeol-local-set-valued-oracle-v1', datasets: {} };
           for (const name of expected) {
