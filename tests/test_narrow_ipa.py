@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_cha̠nging_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa̠"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v33"
-    assert narrow["ipa_profile_version"] == 33
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v34"
+    assert narrow["ipa_profile_version"] == 34
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -406,7 +406,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["evidence_status"] == "source-scoped-geminate-retroflex-lateral-candidate-only"
     assert "same-word coda ㄹ + onset ㄹ geminate" in geminate_variant["environment"]
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
 
 
@@ -489,7 +489,7 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     assert liquid["ipa"] == "ma̠l.ha̠"
     assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
                    for item in liquid["variants"])
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
 
 
@@ -519,7 +519,7 @@ def test_narrow_oe_ha̠s_diphthong_and_medial_h_interaction_candidates():
     assert combined["evidence_status"] == "source-scoped-h-oe-interaction-hypothesis-only"
     assert "CBO9781139342858.006" in " ".join(combined["evidence_refs"])
     assert combined["syllable_indices"] == [1]
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v33"
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
     assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
 
 
@@ -590,10 +590,16 @@ def test_reference_vowel_quality_rules_are_primary_and_cross_corpus_marks_remain
     }
     for word, expected in primary_cases.items():
         assert _ipa(word, "narrow")["ipa"] == expected, word
-    for word, primary, expected in (("대", "tɛ", "tɛ̝"), ("외국", "ø.ɡuk̚", "ø̞.ɡuk̚")):
+    primary_cases = {"대":"tɛ̝", "얘":"jɛ̝", "왜":"wɛ̝", "외국":"ø̞.ɡuk̚"}
+    for word, expected in primary_cases.items():
+        assert _ipa(word, "narrow")["ipa"] == expected, word
+    for word, primary, alternate in (
+        ("대","tɛ̝","tɛ"), ("얘","jɛ̝","jɛ"), ("왜","wɛ̝","wɛ"),
+        ("외국","ø̞.ɡuk̚","e̞.ɡuk̚"),
+    ):
         result = _ipa(word, "narrow")
         assert result["ipa"] == primary, word
-        candidate = next(item for item in result["variants"] if item["ipa"] == expected)
+        candidate = next(item for item in result["variants"] if item["ipa"] == alternate)
         assert candidate["selected"] is False
         assert candidate["evidence_status"] == "reference-transcription-convention-candidate-only"
         assert "SRC-SIGMORPHON-2021-KO" in candidate["evidence_refs"]
