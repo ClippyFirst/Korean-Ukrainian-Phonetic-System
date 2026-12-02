@@ -799,7 +799,10 @@ function buildReferenceQualityVariants(source, candidates) {
   // Convert only already-long lexical candidates to the optional [ɘː] convention.
   for (const [candidateIndex, candidate] of bases.entries()) {
     const base = provenanceFor(candidate);
-    if (!base.statuses.includes('dictionary-attested-lexical-pronunciation-variant-only')) continue;
+    if (!base.statuses.some(status => [
+      'dictionary-attested-lexical-pronunciation-variant-only',
+      'dictionary-attested-lexical-length-primary'
+    ].includes(status))) continue;
     const chars = [...candidate.ipa];
     const sites = [];
     for (let index = 0; index < chars.length; index += 1) {
@@ -2003,6 +2006,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
   const primaryQualityBase = lexicalSourceRefs.length ? {
     ipa: narrowIpa, id: 'narrow-primary-lexical-source',
     evidence_refs: lexicalSourceRefs,
+    ...(narrowIpa.includes('ː') ? { component_evidence_statuses: ['dictionary-attested-lexical-length-primary'] } : {}),
     environment: lexicalSourceNotes.join('; '),
     uncertainty: lexicalSourceUncertainty
   } : narrowIpa;
