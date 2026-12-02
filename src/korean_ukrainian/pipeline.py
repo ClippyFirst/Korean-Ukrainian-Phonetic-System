@@ -307,7 +307,6 @@ def _apply_lexical_alternatives_to_narrow(items, ipa_result, *, lexicon=None, so
 
 
 
-REFERENCE_VOWEL_QUALITY_MARKS = {"ɛ": "ɛ̝", "ø": "ø̞"}
 REFERENCE_QUALITY_BASE_CANDIDATE_LIMIT = 24
 REFERENCE_QUALITY_EVIDENCE_REFS = (
     "SRC-IPA-DICT-KO",
@@ -1379,7 +1378,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         quality_target = NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL.get(item.nucleus)
         if quality_target and quality_target[1] in narrow_value:
             rule_ids.append("narrow-reference-vowel-quality")
-            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v33 Narrow reference profile"
+            quality_environment = f"Hangul nucleus {item.nucleus} → [{quality_target[1]}] under the shared v34 Narrow reference profile"
             environment = "; ".join(value for value in (environment, quality_environment) if value)
             evidence_refs.extend([
                 "SRC-IPA-DICT-KO",
