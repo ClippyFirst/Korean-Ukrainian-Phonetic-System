@@ -821,6 +821,19 @@ function auditNarrowPrimaryRow(record) {
 }
 
 export function summarizeNarrowTokenErrorAudit(datasets) {
+  const narrowProfiles = Object.values(datasets ?? {})
+    .map(dataset => dataset.extended_ipa?.narrow)
+    .filter(profile => profile && typeof profile === 'object');
+  const profileIds = [...new Set(narrowProfiles.map(profile => profile.profile_id)
+    .filter(value => typeof value === 'string' && value))];
+  const profileVersions = [...new Set(narrowProfiles.map(profile => profile.profile_version)
+    .filter(Number.isInteger))];
+  if (profileIds.length > 1 || profileVersions.length > 1) {
+    throw new Error('Narrow token audit datasets must use one shared profile id/version');
+  }
+  const profileId = profileIds[0] ?? null;
+  const profileVersion = profileVersions[0] ?? null;
+  const profileLabel = Number.isInteger(profileVersion) ? 'Narrow v' + profileVersion : 'Narrow';
   const output = {};
   for (const [datasetName, dataset] of Object.entries(datasets ?? {})) {
     const records = dataset.records?.extended_narrow;
@@ -887,7 +900,8 @@ export function summarizeNarrowTokenErrorAudit(datasets) {
     };
   }
   return {
-    schema_version: '1.0', status: 'PRIMARY_OUTPUT_ERROR_AUDIT_DIAGNOSTIC_ONLY',
+    schema_version: '1.0', profile_id: profileId, profile_version: profileVersion, profile_label: profileLabel,
+    status: 'PRIMARY_OUTPUT_ERROR_AUDIT_DIAGNOSTIC_ONLY',
     benchmark_report_schema_version: 6,
     scoring_contract: 'same resolved primary rows; no variants; no gold-informed selection; segment alignment ignores syllable dots and tie-bar codepoints only for diagnosis',
     datasets: output,
@@ -902,7 +916,9 @@ export function summarizeNarrowTokenErrorAudit(datasets) {
 }
 
 export function narrowTokenErrorAuditMarkdown(report) {
-  const lines = ['# Narrow v33 primary-output token error audit','','Status: diagnostic only. Primary output and scoring are unchanged.','',
+  const profileLabel = report.profile_label
+    ?? (Number.isInteger(report.profile_version) ? 'Narrow v' + report.profile_version : 'Narrow');
+  const lines = ['# ' + profileLabel + ' primary-output token error audit','','Status: diagnostic only. Primary output and scoring are unchanged.','',
     'Occurrence counts and unique Hangul token types are reported separately. Segment contexts are mapped only where IPA syllable chunks align one-to-one with surface Hangul syllables.',''];
   for (const [name,data] of Object.entries(report.datasets)) {
     lines.push('## ' + name,'','- Scored primary rows: ' + data.scored_primary_rows,

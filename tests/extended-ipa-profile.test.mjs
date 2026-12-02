@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createEngine } from '../src/app/engine.js';
 import { buildExtendedIpaResult, validateExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
+import { summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown } from '../scripts/benchmark_extended_ipa_ab.mjs';
 
 const canonical = readFileSync(new URL('../data/korean/canonical_correspondence.csv', import.meta.url), 'utf8');
 const lexical = readFileSync(new URL('../data/korean/lexical_pronunciations.csv', import.meta.url), 'utf8');
@@ -1043,4 +1044,25 @@ test('same-word geminate lateral selects [ʎ] before /i,j/ and preserves [lʲ] a
   assert.equal(trace.ipa, 'ʎin');
   assert.ok(trace.rule_ids.includes('narrow-geminate-lateral-palatalization-before-high-front-vocoid'));
   assert.ok(trace.evidence_status.includes('source-supported-geminate-lateral-palatalization-profile'));
+});
+
+test('Narrow token error audit heading follows the active profile version', () => {
+  const profile = {
+    profile_id: 'test-narrow-contextual-allophones-v35',
+    profile_version: 35,
+    scored_tokens: 0,
+    exact_matches: 0,
+    character_error_rate: 0
+  };
+  const datasets = Object.fromEntries(['UGTPHON', 'SIGMORPHON'].map(name => [name, {
+    extended_ipa: {
+      narrow: profile,
+      narrow_dot_normalized: { exact_matches: 0, character_error_rate: 0 }
+    },
+    records: { extended_narrow: [] }
+  }]));
+  const audit = summarizeNarrowTokenErrorAudit(datasets);
+  assert.equal(audit.profile_id, profile.profile_id);
+  assert.equal(audit.profile_version, 35);
+  assert.match(narrowTokenErrorAuditMarkdown(audit), /^# Narrow v35 primary-output token error audit/m);
 });
