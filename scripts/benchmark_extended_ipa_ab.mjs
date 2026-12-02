@@ -249,6 +249,10 @@ export function summarizeNarrowVariants(rows, engine) {
   let candidateSetExactFormMatches = 0;
   let candidateOracleCharacterErrors = 0;
   let candidateOracleReferenceCharacters = 0;
+  let referenceConventionTolerantScoredTokens = 0;
+  let referenceConventionTolerantExactMatches = 0;
+  let referenceConventionTolerantCharacterErrors = 0;
+  let referenceConventionTolerantReferenceCharacters = 0;
   const compositionKindCounts = {};
   const matchProvenanceBreakdown = {
     primary_exact_matches: 0,
@@ -291,6 +295,30 @@ export function summarizeNarrowVariants(rows, engine) {
       const primaryExact = goldVariants.includes(primaryNormalized);
       if (goldVariants.length && primaryNormalized) {
         scoredGoldTokens += 1;
+      }
+      const referenceConventionVariants = variants.filter(variant => {
+        const statuses = [
+          ...(Array.isArray(variant?.component_evidence_statuses) ? variant.component_evidence_statuses : []),
+          ...(typeof variant?.evidence_status === 'string' ? variant.evidence_status.split(';') : [])
+        ].map(status => String(status).trim()).filter(Boolean);
+        return statuses.some(status => status.startsWith('reference-transcription-convention'));
+      });
+      const referenceConventionOutputSet = [...new Set([
+        primaryNormalized,
+        ...referenceConventionVariants.map(variant => normalizeIpaNarrow(variant.ipa))
+      ].filter(Boolean))];
+      if (goldVariants.length && referenceConventionOutputSet.length) {
+        referenceConventionTolerantScoredTokens += 1;
+        if (referenceConventionOutputSet.some(form => goldVariants.includes(form))) {
+          referenceConventionTolerantExactMatches += 1;
+        }
+        const referenceDistances = referenceConventionOutputSet.flatMap(form => goldVariants.map(gold => ({
+          distance: editDistance(form, gold), gold
+        })));
+        referenceDistances.sort((a, b) => a.distance - b.distance || a.gold.localeCompare(b.gold));
+        const bestReferenceDistance = referenceDistances[0];
+        referenceConventionTolerantCharacterErrors += bestReferenceDistance.distance;
+        referenceConventionTolerantReferenceCharacters += [...bestReferenceDistance.gold].length;
       }
       // Narrow Exact is evaluated over the declared output set (primary plus
       // evidence-tagged variants). Variants remain typed and inspectable; the
@@ -389,7 +417,7 @@ export function summarizeNarrowVariants(rows, engine) {
     ? sortedOutputSetSizes[Math.min(sortedOutputSetSizes.length - 1, Math.ceil((sortedOutputSetSizes.length - 1) * value))]
     : 0;
   return {
-    interpretation: 'Candidate-only oracle diagnostic: compares the corpus reference with the primary Narrow IPA plus emitted evidence-tagged variants to measure candidate coverage. It is not the headline Exact/CER score and cannot certify that the primary output matches. Variant provenance remains inspectable below.',
+    interpretation: 'Two separate diagnostics are reported: (1) general candidate-oracle coverage across all emitted variants; and (2) reference-convention-tolerant Exact/CER, which accepts only the selected primary or explicitly nucleus-scoped reference-transcription-convention alternatives. Neither replaces strict single-primary Exact/CER. Variant provenance remains inspectable below.',
     output_set_scope: 'eojeol-local-evidence-group-composition-v2',
     output_set_cardinality: {
       tokens: sortedOutputSetSizes.length,
@@ -415,6 +443,21 @@ export function summarizeNarrowVariants(rows, engine) {
     candidate_oracle_character_error_rate: candidateOracleReferenceCharacters
       ? Number((candidateOracleCharacterErrors / candidateOracleReferenceCharacters).toFixed(6))
       : null,
+    reference_convention_tolerant: {
+      scoring_contract: 'primary-plus-explicit-nucleus-scoped-reference-conventions-v1',
+      scored_tokens: referenceConventionTolerantScoredTokens,
+      exact_matches: referenceConventionTolerantExactMatches,
+      exact_match_rate: referenceConventionTolerantScoredTokens
+        ? Number((referenceConventionTolerantExactMatches / referenceConventionTolerantScoredTokens).toFixed(6))
+        : null,
+      total_edit_distance: referenceConventionTolerantCharacterErrors,
+      reference_characters: referenceConventionTolerantReferenceCharacters,
+      character_error_rate: referenceConventionTolerantReferenceCharacters
+        ? Number((referenceConventionTolerantCharacterErrors / referenceConventionTolerantReferenceCharacters).toFixed(6))
+        : null,
+      reference_convention_only_matches: matchProvenanceBreakdown.reference_convention_only_matches,
+      interpretation: 'Counts a token as an exact match when its gold equals the selected primary or an explicitly tagged source-nucleus reference-convention alternative ([ɛ] for the ㅐ-series; [e̞] for ㅚ). This is a separate acceptance view for incomplete/mixed reference notation, not strict primary accuracy.'
+    },
     composition_kind_counts: Object.fromEntries(Object.entries(compositionKindCounts).sort(([a],[b]) => a.localeCompare(b))),
     eligible_tokens: eligibleTokens,
     narrow_exact_interpretation: 'Candidate-oracle recall diagnostic only: a reference matches the primary Narrow form or an emitted variant. It must never be presented as primary-output Exact or accuracy. The match provenance breakdown distinguishes source-backed phonetic candidates from reference-convention-only and research-hypothesis-only matches.',
