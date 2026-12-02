@@ -652,7 +652,8 @@ jobs:
           set -euo pipefail
           PREPARED="$RUNNER_TEMP/open-korean-benchmarks-work/prepared"
           if [ -f "$RUNNER_TEMP/open-korean-benchmark-status.json" ]; then
-            echo "Supplemental corpus preparation is BLOCKED; six-corpus Narrow scoring is not run."
+            echo '{"status":"BLOCKED","reason":"open Korean corpus preparation or matrix reported an external blocker; no six-corpus Narrow scores were produced","required_datasets":["UGTPHON","SIGMORPHON","Seoul Corpus SLR113","K-SPAN Modern","K-SPAN Conservative","IPA-Dict Korean"]}' > "$RUNNER_TEMP/narrow-v34-six-corpus-status.json"
+            cat "$RUNNER_TEMP/narrow-v34-six-corpus-status.json"
             exit 0
           fi
           for file in seoul-ipa.json kspan-modern.json kspan-conservative.json ipa-dict-ko.json; do
@@ -672,7 +673,7 @@ jobs:
           const fs = require('node:fs');
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           const expected = ['UGTPHON', 'SIGMORPHON', 'Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative', 'IPA-Dict Korean'];
-          if (report.schema_version !== 6 || report.datasets && Object.keys(report.datasets).length !== 6) {
+          if (report.schema_version !== 6 || !report.datasets || Object.keys(report.datasets).length !== 6) {
             throw new Error('Expected six-corpus Narrow v34 report');
           }
           const summary = { schema_version: 1, profile_id: null, profile_version: null, strict_contract: report.narrow_normalization_contract, dot_only_contract: report.narrow_dot_normalized_contract, datasets: {} };
