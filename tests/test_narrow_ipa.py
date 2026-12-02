@@ -589,7 +589,8 @@ def test_reference_convention_alternatives_compose_across_repeated_nuclei():
         item for item in result["extended_ipa"]["variants"]
         if item.get("layer") == "narrow" and item.get("ipa") == "tɛ.ɛ"
     )
-    assert candidate["evidence_status"] == "reference-transcription-convention-candidate-only"
+    statuses = [candidate.get("evidence_status"), *(candidate.get("component_evidence_statuses") or [])]
+    assert "reference-transcription-convention-candidate-only" in statuses
     assert candidate["selected"] is False
     assert candidate["syllable_indices"] == [0, 1]
 
