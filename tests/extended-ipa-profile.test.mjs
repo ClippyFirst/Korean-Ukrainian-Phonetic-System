@@ -794,7 +794,7 @@ test('Narrow output set composes independent licensed variants in one pronunciat
 test('Narrow output combinations stay local to each eojeol',()=>{
   const result=extended('첫사회생활 첫사회생활');
   const primary='t͡ɕʰʌ̹t̚.s͈a̠.ɦø̞.sʰɛ̝ŋ.hwa̠l';
-  const composed='t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛŋ.hwa̠ɭ';
+  const composed='t͡ɕʰʌ̹t̚.s͈a̠.βwe.sʰɛ̝ŋ.hwa̠ɭ';
   assert.equal(result.layers.narrow.output_set_scope,'eojeol-local-evidence-group-composition-v2');
   assert.ok(result.layers.narrow.output_set.includes(composed+' '+primary));
   assert.ok(result.layers.narrow.output_set.includes(primary+' '+composed));
