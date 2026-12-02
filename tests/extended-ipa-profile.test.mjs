@@ -82,6 +82,15 @@ test('narrow /s/ and /n/ retain the currently source-scoped contextual restricti
   assert.equal(extended('니').layers.narrow.ipa, 'ni');
 });
 
+test('reference-convention alternatives compose across repeated nuclei', () => {
+  const result = extended('대애');
+  assert.equal(result.layers.narrow.ipa, 'tɛ̝.ɛ̝');
+  const variant = result.layers.narrow.variants.find(item => item.ipa === 'tɛ.ɛ');
+  assert.ok(variant);
+  assert.equal(variant.evidence_status, 'reference-transcription-convention-candidate-only');
+  assert.equal(variant.selected, false);
+  assert.deepEqual(variant.syllable_indices, [0, 1]);
+});
 test('ㅐ-series and ㅚ use nucleus-conditioned primary quality rules with explicit corpus alternatives', () => {
   const cases = [
     ['대', 'tɛ̝', 'tɛ', 'narrow-reference-vowel-quality-epsilon-raised'],
