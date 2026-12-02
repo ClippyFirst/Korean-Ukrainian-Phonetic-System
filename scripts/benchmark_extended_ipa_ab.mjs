@@ -1012,8 +1012,11 @@ function main() {
   try {
     const engine = createBrowserKozakKimEngine();
     const datasets = {};
-    for (const [name, path] of inputs) {
-      const rows = loadRows(resolve(ROOT, path));
+    for (const [name, path, excludeAmbiguous] of inputs) {
+      const rawRows = loadRows(resolve(ROOT, path));
+      const referenceFilter = prepareSingleReferenceRows(rawRows, { excludeAmbiguous });
+      const rows = referenceFilter.rows;
+      if (!rows.length) throw new Error(name + ': no single-reference Hangul tokens remain after reference filtering');
       const standard = evaluateRows(rows, engine, 'strict', name + ' / standard IPA', 'Pinned corpus');
       const broad = scoreLayer(rows, engine, 'broad', name);
       const phonemic = scoreLayer(rows, engine, 'phonemic', name);
@@ -1034,8 +1037,14 @@ function main() {
       delete narrowVariantDiagnostics.narrow_exact_scored_tokens;
       delete narrowVariantDiagnostics.narrow_exact_rate;
       datasets[name] = {
-        occurrence_policy: 'same source rows, token order, eligibility and gold strings across all four passes',
-        reference_layer_status: name === 'Seoul Corpus' ? 'phonemic-word-level-reference' : 'reference-layer-not-independently-adjudicated-here',
+        occurrence_policy: 'same retained source rows, token order, eligibility and gold strings across all IPA passes',
+        input_reference_filter: {
+          input_token_occurrences: referenceFilter.input_token_occurrences,
+          ambiguous_reference_tokens_excluded: referenceFilter.ambiguous_reference_tokens_excluded,
+          retained_token_occurrences: referenceFilter.retained_token_occurrences,
+          policy: excludeAmbiguous ? 'exclude-multi-pronunciation-tokens-without-selecting-a-pronunciation' : 'require-one-canonical-reference-per-token'
+        },
+        reference_layer_status: name.startsWith('Seoul Corpus') ? 'phonemic-word-level-reference-not-narrow-phonetic-gold' : 'reference-layer-not-independently-adjudicated-here',
         standard_ipa: {
           ...summarize(standard),
           profile_id: standardProfile.ipa_profile ?? null,
