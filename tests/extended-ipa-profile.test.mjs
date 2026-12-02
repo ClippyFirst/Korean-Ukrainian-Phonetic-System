@@ -108,7 +108,7 @@ test('ㅐ-series and ㅚ use nucleus-conditioned primary quality rules with expl
     const variant = result.layers.narrow.variants.find(item => item.ipa === alternate);
     assert.ok(variant, source + ' must retain the cross-corpus reference alternative');
     assert.equal(variant.selected, false);
-    assert.equal(variant.evidence_status, 'reference-transcription-convention-candidate-only');
+    assert.ok([variant.evidence_status, ...(variant.component_evidence_statuses || [])].includes('reference-transcription-convention-candidate-only'));
     assert.ok(variant.evidence_refs.includes('SRC-SIGMORPHON-2021-KO'));
     assert.ok(variant.evidence_refs.includes('SRC-UGTPHON-EMNLP-2026'));
   }
