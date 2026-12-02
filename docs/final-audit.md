@@ -1759,3 +1759,12 @@ The former paired Narrow v34 workflow reported only UGTPHON and SIGMORPHON, whil
 The benchmark preserves two distinct metrics: strict NFC primary-only Exact/CER and a diagnostic that removes only literal syllable dots. IPA-Dict multi-pronunciation entries are excluded from primary-only scoring with explicit counts; the code never chooses the first variant as if it were canonical. Seoul's gold is phonemic word-level IPA, not narrow phonetic gold. These are reference-agreement measurements, not independent acoustic accuracy.
 
 **Audit disposition: PARTIAL / verification pending.** The code and test changes are committed on PR #527 at implementation checkpoint `0e8fe9bf4c9bbb973f321a7a1293917cc1977633`. No six-corpus run or scores have yet been verified. The workflow is configured to upload only the six-track aggregate metrics and a machine-readable BLOCKED status if supplemental preparation is unavailable. Release readiness is unchanged: Narrow remains a research profile pending independent acoustic adjudication and other existing release gates.
+
+
+### 2026-12-02 CI feedback — scorer eligibility ordering
+
+The first exact-head CI attempt (`7bc9ad843b957b32caf44a01ac1b59c18bbeb344`) failed in both Narrow benchmark workflows because the ambiguity filter inspected comma-separated IPA before checking Hangul-token eligibility. UGTPHON's aligned multi-orthographic record `크크,키키,킥킥` therefore triggered a false ambiguous-reference error. Contract/adapter tests themselves passed (24/24 and 14/14 respectively); no benchmark metrics were produced and downstream multi-engine jobs were skipped.
+
+The scorer now checks `canonical` against the single-Hangul-token contract first. Ineligible multi-orthographic rows proceed to the existing scorer eligibility filter; ambiguous IPA references on eligible Hangul tokens are still not resolved by arbitrary first-choice selection. The exact-shape regression test is committed. Scorer commit `292907fab358698e1e2c978c2a4232070f0904af`; test commit/current head `22dcd978eca7c97346ac8f91e1218fc5590b9de6`.
+
+**Status: PARTIAL.** Corrected-head CI is not yet available through the connected GitHub API, and no workflow-dispatch action is exposed. The paired Narrow and full multi-engine workflows must run on the corrected SHA before six-corpus scores can be accepted. No score is inferred from the failed attempt.
