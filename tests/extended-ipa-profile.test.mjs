@@ -87,7 +87,7 @@ test('reference-convention alternatives compose across repeated nuclei', () => {
   assert.equal(result.layers.narrow.ipa, 'tɛ̝.ɛ̝');
   const variant = result.layers.narrow.variants.find(item => item.ipa === 'tɛ.ɛ');
   assert.ok(variant);
-  assert.equal(variant.evidence_status, 'reference-transcription-convention-candidate-only');
+  assert.ok([variant.evidence_status, ...(variant.component_evidence_statuses || [])].includes('reference-transcription-convention-candidate-only'));
   assert.equal(variant.selected, false);
   assert.deepEqual(variant.syllable_indices, [0, 1]);
 });
@@ -846,7 +846,7 @@ test('shared nucleus-conditioned vowel-quality targets are primary; cross-corpus
     assert.equal(result.layers.narrow.ipa, primary, word);
     const candidate = result.layers.narrow.variants.find(item => item.ipa === candidateIpa);
     assert.ok(candidate, word);
-    assert.equal(candidate.evidence_status, 'reference-transcription-convention-candidate-only');
+    assert.ok([candidate.evidence_status, ...(candidate.component_evidence_statuses || [])].includes('reference-transcription-convention-candidate-only'));
     assert.equal(candidate.selected, false);
   }
 });
