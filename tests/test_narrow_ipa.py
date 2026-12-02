@@ -407,7 +407,7 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert "same-word coda ㄹ + onset ㄹ geminate" in geminate_variant["environment"]
 
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 34
 
 
 def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
@@ -490,7 +490,7 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
     assert not any(item["evidence_status"].startswith("source-supported-postsonorant-h-")
                    for item in liquid["variants"])
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 34
 
 
 def test_noninitial_nui_ha̠s_a_source_supported_palatalized_candidate_only():
@@ -520,7 +520,7 @@ def test_narrow_oe_ha̠s_diphthong_and_medial_h_interaction_candidates():
     assert "CBO9781139342858.006" in " ".join(combined["evidence_refs"])
     assert combined["syllable_indices"] == [1]
     assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v34"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 33
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 34
 
 
 def test_lexical_vowel_length_errors_do_not_create_a_grapheme_wide_automatic_rule():
@@ -605,6 +605,12 @@ def test_reference_vowel_quality_rules_are_primary_and_cross_corpus_marks_remain
         assert "SRC-SIGMORPHON-2021-KO" in candidate["evidence_refs"]
         assert "SRC-UGTPHON-EMNLP-2026" in candidate["evidence_refs"]
 
+
+
+
+def test_v34_nucleus_quality_targets_do_not_change_broad_or_phonemic_layers():
+    assert _ipa("대", "broad")["ipa"] == "tɛ"
+    assert _ipa("외", "broad")["ipa"] == "ø"
 
 def test_reference_quality_primary_is_stable_for_long_vowel_sequences():
     result = _ipa("아아아아아아아아아아", "narrow")
