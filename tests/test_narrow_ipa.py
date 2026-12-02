@@ -260,7 +260,8 @@ def test_coda_n_before_affricate_exposes_reference_n_alternative_without_changin
     assert candidate["evidence_status"] == "benchmark-correlated-coda-n-depalatalization-reference-candidate-only"
     assert candidate["source_conditioning"]["selected_primary"] == "ɲ"
     assert candidate["source_conditioning"]["reference_alternative"] == "n"
-    assert candidate["source_conditioning"]["reference_corpora"] == ["UGTPHON", "SIGMORPHON"]
+    assert candidate["source_conditioning"]["reference_corpora"] == ["UGTPHON"]
+    assert candidate["source_conditioning"]["contrasting_corpora"] == ["SIGMORPHON"]
 
     # The notation alternative is limited to same-word coda ㄴ before an affricate.
     assert not any(

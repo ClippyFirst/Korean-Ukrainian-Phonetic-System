@@ -1636,7 +1636,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
           sourceConditioning: {
             source_coda: 'ㄴ', following_onset: currentParsed.onset,
             selected_primary: 'ɲ', reference_alternative: 'n',
-            reference_corpora: ['UGTPHON', 'SIGMORPHON'],
+            reference_corpora: ['UGTPHON'],
+            contrasting_corpora: ['SIGMORPHON'],
             selection: 'unselected-reference-notation-candidate'
           }
         });

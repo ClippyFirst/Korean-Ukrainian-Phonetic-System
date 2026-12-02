@@ -1090,7 +1090,8 @@ test('coda ㄴ before an affricate exposes benchmark-reference [n] without chang
   assert.equal(candidate.evidence_status, 'benchmark-correlated-coda-n-depalatalization-reference-candidate-only');
   assert.equal(candidate.source_conditioning.selected_primary, 'ɲ');
   assert.equal(candidate.source_conditioning.reference_alternative, 'n');
-  assert.deepEqual(candidate.source_conditioning.reference_corpora, ['UGTPHON', 'SIGMORPHON']);
+  assert.deepEqual(candidate.source_conditioning.reference_corpora, ['UGTPHON']);
+  assert.deepEqual(candidate.source_conditioning.contrasting_corpora, ['SIGMORPHON']);
 });
 
 test('post-sonorant ㅎ exposes a direct [ɦ] candidate after coda ㄹ without selecting it', () => {
