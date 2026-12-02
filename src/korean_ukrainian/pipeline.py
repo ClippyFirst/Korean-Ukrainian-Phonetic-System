@@ -1067,7 +1067,15 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 "composed_from_variant_ids": base_meta["ids"],
                 "selected": False,
             }
-            variants.append(reference_variant)
+            existing_reference_variant = next(
+                (variant for variant in variants
+                 if isinstance(variant, dict) and variant.get("ipa") == candidate_ipa),
+                None,
+            )
+            if existing_reference_variant is not None:
+                merge_variant_provenance(existing_reference_variant, reference_variant)
+            else:
+                variants.append(reference_variant)
             reference_variant_count += 1
             if reference_variant_count >= 64:
                 break
