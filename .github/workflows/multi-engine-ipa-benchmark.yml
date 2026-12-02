@@ -709,11 +709,15 @@ jobs:
               const convention = variants?.reference_convention_tolerant;
               if (variants?.output_set_scope !== 'eojeol-local-evidence-group-composition-v2'
                 || variants.candidate_oracle_scored_tokens !== n.scored_tokens
+                || variants.eligible_tokens !== n.eligible_tokens
                 || typeof variants.candidate_oracle_exact_rate !== 'number'
                 || typeof variants.candidate_oracle_character_error_rate !== 'number'
+                || typeof variants.candidate_oracle_character_errors !== 'number'
+                || typeof variants.candidate_oracle_reference_characters !== 'number'
                 || !variants.match_provenance_breakdown
                 || !variants.output_set_cardinality
-                || convention?.scored_tokens !== n.scored_tokens) {
+                || convention?.scored_tokens !== n.scored_tokens
+                || convention.reference_characters !== variants.candidate_oracle_reference_characters) {
                 throw new Error(name + ': missing context-scoped set-valued Narrow diagnostics or denominator mismatch');
               }
               summary.datasets[name].set_valued_oracle = {
@@ -723,6 +727,8 @@ jobs:
                 exact_matches: variants.candidate_oracle_exact_matches,
                 exact_match_rate: variants.candidate_oracle_exact_rate,
                 character_error_rate: variants.candidate_oracle_character_error_rate,
+                character_errors: variants.candidate_oracle_character_errors,
+                reference_characters: variants.candidate_oracle_reference_characters,
                 candidate_forms: variants.candidate_set_form_count,
                 exact_candidate_forms: variants.candidate_set_exact_form_matches,
                 candidate_form_precision: variants.candidate_set_precision,
