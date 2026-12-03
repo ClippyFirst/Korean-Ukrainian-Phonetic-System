@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreReferenceAwareEngineMatrix } from '../scripts/score_reference_aware_engine_matrix.mjs';
+import { parseCliArgs, scoreReferenceAwareEngineMatrix } from '../scripts/score_reference_aware_engine_matrix.mjs';
 
 function fixture(track) {
   const words = [
@@ -19,6 +19,30 @@ function fixture(track) {
     }
   };
 }
+
+test('CLI defaults output to the report path when --output is omitted', () => {
+  assert.deepEqual(parseCliArgs([
+    '--report', 'seoul-report.json',
+    '--track', 'Seoul Corpus SLR113',
+    '--corpus', 'seoul-ipa.json'
+  ]), {
+    input: 'seoul-report.json',
+    track: 'Seoul Corpus SLR113',
+    corpusPath: 'seoul-ipa.json',
+    output: 'seoul-report.json'
+  });
+  assert.deepEqual(parseCliArgs([
+    '--report', 'input.json',
+    '--track', 'K-SPAN Modern',
+    '--corpus', 'modern.json',
+    '--output', 'output.json'
+  ]), {
+    input: 'input.json',
+    track: 'K-SPAN Modern',
+    corpusPath: 'modern.json',
+    output: 'output.json'
+  });
+});
 
 test('reference-aware profile scoring is applied symmetrically to every engine', () => {
   const narrowRecords = [
