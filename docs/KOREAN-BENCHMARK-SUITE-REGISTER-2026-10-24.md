@@ -747,3 +747,5 @@ The observed project scores are not comparable to model-card WER/PER without mat
 ## 2026-12-03 — Alternative-aware IPA metric status
 
 The benchmark now emits a secondary reference-aware Exact/CER for Seoul and K-SPAN while preserving strict scores. Scoring rules are in `docs/REFERENCE-AWARE-IPA-SCORING-2026-12-03.md`; aggregate-only output is wired into the benchmark summary. Focused synthetic tests pass 7/7. Corpus-level scores remain PARTIAL until updated pinned CI artifacts complete. Acoustic validity remains BLOCKED pending matched audio and expert adjudication.
+
+Follow-up: Seoul SLR113 is now included in the open supplemental three-mode Browser benchmark loop. The full aggregate matrix contains 18 Browser reports; Seoul and both K-SPAN tracks emit the secondary reference-aware metric.
