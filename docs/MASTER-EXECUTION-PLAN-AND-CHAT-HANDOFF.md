@@ -1515,3 +1515,13 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - Visual review passed 10 page/viewport combinations; the service UI was checked at 1440, 1024, 768, 390 and 320 CSS px. Geometry assertions confirm pronunciation provenance is inside the IPA panel and target status is inside the Ukrainian panel.
 - NIKL metadata-only inventory was skipped per repository policy.
 - PR #492 remains open and unmerged pending explicit merge instruction. No Pages deployment/publication is claimed.
+
+
+## 2026-12-03 — Reference-aware Narrow evaluation continuation
+
+- Added a secondary reference-profile-aware IPA scorer for Seoul phonemic and K-SPAN Modern/Conservative WorldBet tracks. Strict Exact/CER remain unchanged.
+- Accepted correspondences are narrowly conditioned: selected vowel-quality diacritics; unreleased [p̚ t̚ k̚] only in coda; [ɾ]/[l] only intervocalically; lenis voicing and [ɨ]/[ɯ] crosswalk only against Seoul's broad phonemic reference. Aspiration, sibilant place, length, and unconditioned voicing remain distinct.
+- Implementation: `scripts/reference_aware_ipa_scoring.mjs`; integration: `scripts/benchmark_kozak_kim_browser.mjs` and `scripts/benchmark_kozak_kim_seoul_ipa.mjs`; aggregate retention: `scripts/summarize_korean_benchmark_reports.py`.
+- Focused synthetic scorer tests: 7/7 PASS. Corpus-level alternative-aware metrics await the updated pinned CI run; no new corpus percentages are asserted until the aggregate artifact is inspected.
+- No runtime pronunciation rule changed. Independent acoustic confirmation remains blocked on matched, rights-cleared audio and expert adjudication.
+- Continuation branch: `research/reference-aware-ipa-alternative-scoring-clean-2026-12-03`.
