@@ -839,3 +839,18 @@ See [Narrow v35 error diagnosis](NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md). Impo
 - The exact-head artifact's source-checksum file is byte-identical to the earlier PR #531 artifact `15665044955`. All ten baseline engines' Exact, CER, PER, feature-proxy and coverage values on Seoul/Modern/Conservative are identical across the two aggregate artifacts.
 - Narrow v35's profile-specific Exact/CER remains sourced from artifact `15665044955` (profile v35); it is not emitted by the PR #532 baseline workflow. The checksums confirm the prepared source data are identical.
 - Later PR #532 commits after `95519de` are documentation/PR-description updates; no benchmark implementation or runtime rule was changed in those follow-ups.
+
+
+### Full PR #532 implementation-head CI — 2026-12-03
+
+At implementation head `95519de25a471089e13f6430bbda2ae58c9fb095`, all relevant repository checks completed successfully:
+
+- Tests [47162507564](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507564): **PASS** — Python 3.11/3.12/3.13, web tests, teacher-corpus audit and wheel installation jobs all succeeded.
+- Verify [47162507579](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507579): **PASS** — browser regression/build and Python regression/data integrity succeeded; metadata-only NIKL inventory was skipped by policy.
+- Seoul archive preflight [47162507398](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507398): **PASS**.
+- Master/research artifacts [47162507607](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507607): **PASS**.
+- Exhaustive test-case register [47162507650](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507650): **PASS**.
+- Editorial visual review [47162507390](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507390): **PASS**.
+- Multi-engine benchmark [47162507506](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507506): **PASS**, artifact 15758676097.
+
+Fourteen commits after that implementation head modify only the five documentation files listed in the PR comparison; no runtime, benchmark code, data or workflow source changed.
