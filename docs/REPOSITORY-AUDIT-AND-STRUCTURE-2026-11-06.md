@@ -1793,3 +1793,10 @@ See [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](ALL-ENGINE-SEOUL-KSPAN-COM
 | PER | All 10 baseline engines | Not emitted by profile-v35 summary | PARTIAL; Narrow adapter/report required |
 | Phonological-feature error-rate proxy | All 10 baseline engines | Not emitted by profile-v35 summary | PARTIAL; Narrow adapter/report required |
 | Runtime latency | Incomplete per-engine timing fields; single repetition | Not available in profile-v35 summary | DEFERRED; current evidence is insufficient for a fair rank |
+
+
+### Exact-head benchmark evidence update — 2026-12-03
+
+- **DONE_VERIFIED:** PR #532 run `47162507506` completed **successfully** at implementation head `95519de25a471089e13f6430bbda2ae58c9fb095`; aggregate-only artifact `15758676097` was downloaded and inspected.
+- The open Korean benchmark matrix and aggregate-summary build passed. The source-checksum file is identical to PR #531 artifact `15665044955`; all ten baseline engines' metrics match exactly for Seoul, K-SPAN Modern and K-SPAN Conservative.
+- Narrow v35 Exact/CER remains from the profile-v35 summary in artifact `15665044955`; the PR #532 baseline workflow does not emit that Narrow-specific summary. No runtime rule changes were made.
