@@ -22,6 +22,28 @@ test('dot-normalized Narrow diagnostic removes only syllable dots and preserves 
   assert.match(report.interpretation, /does not remove tie bars, aspiration, diacritics, length or tone/);
 });
 
+test('Narrow v35 primary reference-aware score uses the declared corpus profile',()=>{
+  const engine=createBrowserKozakKimEngine();
+  const rows=[{id:'intervocalic-lenis',tokens:[{canonical:'아가',phoneme:'aka'}]}];
+  const seoul=summarizeNarrowVariants(rows,engine,'Seoul Corpus SLR113');
+  assert.equal(seoul.reference_aware_primary.profile_id,'seoul-phonemic-v1');
+  assert.equal(seoul.reference_aware_primary.scored_tokens,1);
+  assert.equal(seoul.reference_aware_primary.exact_matches,1);
+  assert.equal(seoul.reference_aware_primary.additional_matches_vs_strict,1);
+  const kspan=summarizeNarrowVariants(rows,engine,'K-SPAN Modern');
+  assert.equal(kspan.reference_aware_primary.profile_id,'kspan-modern-worldbet-v1');
+  assert.equal(kspan.reference_aware_primary.exact_matches,0);
+});
+
+test('Narrow v35 reference-aware score accepts coda release detail but preserves aspiration',()=>{
+  const engine=createBrowserKozakKimEngine();
+  const coda=summarizeNarrowVariants([{id:'coda-stop',tokens:[{canonical:'각',phoneme:'kak'}]}],engine,'K-SPAN Conservative');
+  assert.equal(coda.reference_aware_primary.profile_id,'kspan-conservative-worldbet-v1');
+  assert.equal(coda.reference_aware_primary.exact_matches,1);
+  const aspiration=summarizeNarrowVariants([{id:'aspiration-control',tokens:[{canonical:'카',phoneme:'ka'}]}],engine,'K-SPAN Conservative');
+  assert.equal(aspiration.reference_aware_primary.exact_matches,0);
+});
+
 test('nucleus-scoped reference alternatives count in the reference-convention oracle bucket only', () => {
   const rows = [{ id: 'vowel-reference-conventions', tokens: [
     { canonical: '대', phoneme: 'tɛ' },
