@@ -1556,3 +1556,42 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 ### Readiness
 
 This audit does **not** make Narrow v35, Seoul or K-SPAN gold multi-reference ready. The benchmark remains a research diagnostic with one canonical reference per occurrence. The blocker remains missing source-grounded same-occurrence gold alternatives, not a scoring formula. Seoul provenance is now preserved, which enables a valid follow-up audit; it does not create extra gold labels. Do not weaken the gold policy or promote the candidate oracle to accuracy.
+
+
+## 2026-12-03 continuation — Seoul archive evidence, browser-test repair and three-engine calculations
+
+- Continuation branch: research/gold-reference-alternatives-evidence-audit-2026-12-03.
+- Source-audit implementation commit before the follow-up changes: e94339930fd7d3bbe2649bf6b2b132d3cdf67e21.
+- Updated browser regression contract commit: a7e11996dba5518b71a16a183c6a1512b6511397. It replaces three stale Extended-IPA UI assertions (the current workbench no longer exposes that removed panel) with tests for the actual research-mode controls, responsive result layout and separate candidate/variant disclosure. It does not reintroduce the retired UI feature.
+- Benchmark report commit: 2725075dc8dbd47127e89e1d957a5b246dbe8695; report: [THREE-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](THREE-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md).
+
+### Verified source findings
+
+- Seoul archive preflight [run 47126233950](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47126233950) **PASS**; metadata artifact 15732188313 inspected. It parsed 240/240 TextGrid files; tier counts: 480 pWord.ortho., 480 pWord.prono., 240 phoneme, 240 utt.ortho., 240 utt.prono. Therefore there is one phoneme tier per file and no evidence of a second same-occurrence phoneme annotation. The phoneme tier yields 231,625 word-level IPA pairs. Gold-side alternatives remain unavailable.
+- Seoul archive workflow also generated full-corpus diagnostic outputs for Strict / Soft / Super-soft. Strict surface Hangul: 57.1537% scored Exact, 55.4605% coverage-adjusted Exact, 24.5421% scored CER; Strict phonemic IPA: 14.1166% scored Exact, 13.6984% adjusted Exact, 39.9210% scored CER. The IPA track is phonemic, not narrow acoustic gold; both are Korean-side diagnostics, not Ukrainian target accuracy.
+- The previous three-engine aggregate comparison (PR #531 artifacts, runs 46987726118 and 46987726176) was recalculated and recorded in the report. On common normalization, KoG2P 2019 leads the three compared engines on each sampled track; Native is second and Narrow v35 third. This is not a universal engine ranking and does not compare Ukrainian target quality.
+- K-SPAN Modern and Conservative remain separate reference tracks. The 22,843 Key/WorldBet differences remain WARN, not alternative gold labels.
+
+### Browser regression failure and correction
+
+The exact-head workflows on e943399 failed only in the web suite's three stale Extended-IPA UI tests (1,467 passed / 3 failed). They asserted IDs, CSS and a 24-variant preview belonging to an obsolete panel absent from the current workbench. The test file was rewritten to guard current research-mode controls, mobile layout and candidate/variant disclosure. This is a test-contract correction, not restoration of retired functionality. New exact-head runs after a7e1199 are in progress at the time of this update; do not mark them passed until completion.
+
+### Task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Preserve Seoul source occurrence provenance | DONE_VERIFIED for implementation; CI rerun pending | Source IDs/path/interval provenance is exported and propagated; archive preflight and synthetic inventory tests passed. |
+| Inspect full Seoul label archive tier structure | DONE_VERIFIED | 240 files parsed; 240 phoneme tiers; no multiple phoneme tiers per file. |
+| Determine if Seoul supplies same-occurrence gold alternatives | DONE_VERIFIED: none found | One phoneme tier per file; acceptance of alternatives still requires additional same-occurrence independent annotation. |
+| K-SPAN track/Key integrity interpretation | DONE_VERIFIED | Modern/Conservative remain separate; 22,843 Key/WorldBet mismatches retained as warning. |
+| Calculate three-engine Seoul/K-SPAN comparison | DONE_VERIFIED as diagnostic | Aggregate-only comparison report; common-normalization Exact/CER and denominators stated. |
+| Repair stale browser UI regression tests | PARTIAL pending exact-head CI | Updated tests reflect current product contract; await Tests/Verify completion. |
+| Gold-side multi-reference Exact/CER | BLOCKED | No source-backed additional same-occurrence gold labels in Seoul/K-SPAN. |
+| Ukrainian target Exact/CER | BLOCKED | No independently adjudicated Ukrainian target gold in these corpora. |
+| Research certification / release readiness | BLOCKED | IPA profile adjudication, independent phonetic/target validation and other existing rights/research gates remain. |
+
+### Exact-head CI status at handoff
+
+For head a7e11996dba5518b71a16a183c6a1512b6511397: master/research artifacts [47130150350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150350) **PASS**; editorial visual review [47130150223](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150223) **PASS**. Tests [47130150406](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150406), Verify [47130150126](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150126), Seoul archive preflight [47130150459](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150459), exhaustive test extraction [47130150188](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150188) were in progress at the time of this handoff; multi-engine diagnostic [47130150215](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150215) was pending. Earlier exact-head Python 3.11/3.12/3.13, wheel-install and teacher-corpus audit passed on e943399; browser regression failed as described above. No local npm/pytest run is claimed.
+
+**Readiness:** benchmark calculations are available as source-limited Korean IPA diagnostics. Gold-side multi-reference evaluation and Ukrainian target accuracy remain blocked. This repository is still a research prototype, not release-ready or independently research-certified. PR #532 remains open/unmerged; do not merge automatically.
