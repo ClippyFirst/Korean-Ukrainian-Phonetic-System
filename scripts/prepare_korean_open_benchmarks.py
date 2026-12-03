@@ -354,22 +354,38 @@ def _seoul_rows(path: Path, sample_size: int, seed: int) -> tuple[list[dict[str,
         raise ValueError("Seoul IPA pair file contains no valid Hangul/IPA pairs")
     rng = random.Random(seed)
     selected = rng.choices(valid, weights=[max(1, int(row.get("weight", 1))) for row in valid], k=min(sample_size, sum(max(1, int(row.get("weight", 1))) for row in valid)))
-    sampled = [
-        {
+    sampled = []
+    provenance_fields = (
+        "source_occurrence_id",
+        "source_file",
+        "source_word_interval_index",
+        "source_word_start",
+        "source_word_end",
+    )
+    for index, row in enumerate(selected, 1):
+        source_provenance = {
+            field: row[field] for field in provenance_fields if field in row
+        }
+        token = {
+            "canonical": row["source"],
+            "phoneme": row["gold"],
+            **source_provenance,
+        }
+        sampled.append({
             "id": f"seoul-ipa-sample-{index:06d}",
             "lang": "ko",
             "split": "test",
             "text": row["source"],
             "canonical": row["source"],
             "phonemes": row["gold"],
-            "tokens": [{"canonical": row["source"], "phoneme": row["gold"]}],
-        }
-        for index, row in enumerate(selected, 1)
-    ]
+            **source_provenance,
+            "tokens": [token],
+        })
     metadata = {
         "source": "Seoul Corpus / OpenSLR SLR113, phoneme tier aligned to pWord.ortho.",
         "license": "CC BY-NC 2.0; aggregate-only reporting, no corpus text or IPA records uploaded",
         "reference_level": "phonemic word-level IPA, not narrow phonetic gold",
+        "occurrence_provenance": "source file and pWord.ortho interval index/boundaries; speaker/session identity is not inferred",
         "raw_unique_pairs": len(pairs),
         "eligible_unique_pairs": len(valid),
         "sampled_occurrences": len(sampled),
