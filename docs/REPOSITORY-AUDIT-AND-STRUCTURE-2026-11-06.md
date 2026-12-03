@@ -1746,6 +1746,7 @@ The earlier #470/#473 implementation incorrectly made the entire service and met
 | Gold-side multi-reference evaluation | BLOCKED | No occurrence-level independent alternatives exist in prepared Seoul/K-SPAN rows. |
 | Narrow candidate-set oracle | PARTIAL | PR #531 implements prediction-side set-valued diagnostics; this is not a gold-side alternative set and not phonetic truth. |
 | Independent phonetic validity | BLOCKED | Requires speaker-matched acoustic annotations and qualified adjudication. |
+| Existing browser test harness syntax | PARTIAL | main had an unmatched extra closing delimiter at the end of tests/extended-ipa-ui.test.mjs; removed in this branch after exact-head Node test failure. Rerun pending. |
 
 **Audit rule:** never convert a prediction-side Narrow variant into gold, never treat a Key/WorldBet discrepancy as an accepted pronunciation alternative, and never merge Seoul observations from different utterances solely because their Hangul spelling matches. Preserve canonical Exact/CER as the headline reference-agreement metric and label set-valued prediction scoring as diagnostic-only.
 
