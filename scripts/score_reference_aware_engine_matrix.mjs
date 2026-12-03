@@ -36,14 +36,29 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     throw new TypeError('benchmark report lacks a complete occurrence ledger');
   }
   if (Object.keys(ledger).length !== order.length) throw new Error('engine ledger/order mismatch');
+  const identityRows = ledger[order[0]];
+  if (!Array.isArray(identityRows) || identityRows.length !== eligible) {
+    throw new Error('reference engine has an incomplete occurrence ledger');
+  }
   const engines = {};
   const matrixOrder = [...order];
   for (const engine of order) {
     const rows = ledger[engine];
     if (!Array.isArray(rows) || rows.length !== eligible) throw new Error(engine + ': incomplete occurrence ledger');
     for (let index = 0; index < rows.length; index += 1) {
-      if (String(rows[index].occurrence_id) !== String(index)) {
+      const row = rows[index];
+      if (String(row.occurrence_id) !== String(index)) {
         throw new Error(engine + ': occurrence ledger order/identity mismatch');
+      }
+      if (!String(row.row_id ?? '') || !String(row.token ?? '') || typeof row.gold !== 'string' || !row.gold) {
+        throw new Error(engine + ': occurrence ledger is missing row_id, token or gold identity');
+      }
+      if (engine !== order[0]) {
+        for (const field of ['row_id', 'token', 'gold']) {
+          if (String(row[field]) !== String(identityRows[index][field])) {
+            throw new Error(engine + ': occurrence ' + index + ' ' + field + ' identity mismatch');
+          }
+        }
       }
     }
     const records = rows.map(row => ({
@@ -62,6 +77,18 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
   if (narrowRecords) {
     if (!Array.isArray(narrowRecords) || narrowRecords.length !== eligible) {
       throw new Error('Narrow v35 occurrence count differs from baseline denominator');
+    }
+    for (let index = 0; index < narrowRecords.length; index += 1) {
+      const record = narrowRecords[index];
+      const reference = identityRows[index];
+      if (String(record.occurrence_id) !== String(index)) {
+        throw new Error('Narrow v35 occurrence order/identity mismatch at ' + index);
+      }
+      for (const field of ['row_id', 'token', 'gold']) {
+        if (String(record[field]) !== String(reference[field])) {
+          throw new Error('Narrow v35 occurrence ' + index + ' ' + field + ' identity mismatch');
+        }
+      }
     }
     const narrow = aggregateReferenceAware(narrowRecords, profileId, editDistance);
     engines.clippyfirst_narrow_v35 = {
@@ -103,6 +130,9 @@ export function buildNarrowV35Records(corpusRows) {
         throw new Error('expected Narrow v35 primary output, received ' + String(layer?.profile_id));
       }
       records.push({
+        occurrence_id: String(records.length),
+        row_id: String(row.id),
+        token: token.canonical,
         predicted: typeof layer.ipa === 'string' && layer.ipa ? layer.ipa : null,
         gold: token.phoneme,
         exact: typeof layer.ipa === 'string' && layer.ipa
