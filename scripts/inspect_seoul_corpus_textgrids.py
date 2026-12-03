@@ -79,12 +79,19 @@ def _marker_category(label: str) -> str:
         return "LAUGH_WITH_TEXT"
     return "OTHER_NON_PHONE_LABEL"
 
-def _extract_phone_pairs(source_tier: dict | None, phone_tier: dict | None, counters: Counter, pairs: list) -> None:
+def _extract_phone_pairs(
+    source_tier: dict | None,
+    phone_tier: dict | None,
+    counters: Counter,
+    pairs: list,
+    *,
+    source_file: str,
+) -> None:
     if source_tier is None or phone_tier is None:
         return
     phones = sorted(phone_tier["intervals"], key=lambda item: (item["start"], item["end"]))
     pointer = 0
-    for word in source_tier["intervals"]:
+    for word_index, word in enumerate(source_tier["intervals"], 1):
         source = word["label"].strip()
         if not _is_hangul(source):
             continue
@@ -116,7 +123,18 @@ def _extract_phone_pairs(source_tier: dict | None, phone_tier: dict | None, coun
             continue
         counters["words_with_mapped_phones"] += 1
         counters["mapped_phone_intervals_assigned"] += len(labels)
-        pairs.append({"source": source, "gold": ipa})
+        pairs.append({
+            "source": source,
+            "gold": ipa,
+            "source_occurrence_id": (
+                f"{source_file}#pWord.ortho:{word_index}:"
+                f"{word['start']:.6f}-{word['end']:.6f}"
+            ),
+            "source_file": source_file,
+            "source_word_interval_index": word_index,
+            "source_word_start": word["start"],
+            "source_word_end": word["end"],
+        })
 
 def build_inventory(root: Path, pairs_output: Path | None = None, ipa_pairs_output: Path | None = None) -> dict:
     files = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() == ".textgrid" and not p.name.startswith("._"))
@@ -186,7 +204,13 @@ def build_inventory(root: Path, pairs_output: Path | None = None, ipa_pairs_outp
                         aligned_hangul_pairs += 1
                         surface_pairs.append({"source": source, "gold": target})
         hangul_ortho_tier = next((tier for tier in ortho_tiers if any(_is_hangul(i["label"]) for i in tier["intervals"])), None)
-        _extract_phone_pairs(hangul_ortho_tier, phone_tier, phone_alignment, ipa_pairs)
+        _extract_phone_pairs(
+            hangul_ortho_tier,
+            phone_tier,
+            phone_alignment,
+            ipa_pairs,
+            source_file=path.relative_to(root).as_posix(),
+        )
     if pairs_output is not None:
         pairs_output.parent.mkdir(parents=True, exist_ok=True)
         pairs_output.write_text(json.dumps(surface_pairs, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
