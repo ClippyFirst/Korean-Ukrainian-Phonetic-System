@@ -102,7 +102,7 @@ export function evaluateMode(pairs, engine, mode, totalOccurrences) {
       additional_matches_vs_strict:referenceAwareAdditionalMatches,
       accepted_alternative_families:Object.fromEntries(Object.entries(referenceAwareFamilies).sort(([a],[b])=>a.localeCompare(b))),
       interpretation:'secondary reference-profile agreement diagnostic; not acoustic adjudication and not a replacement for strict Exact/CER'},
-    unresolved_occurrences:unresolved,partial_occurrences:partial,heuristic_occurrences:heuristic,partial_occurrences:partial,heuristic_occurrences:heuristic,
+    unresolved_occurrences:unresolved,partial_occurrences:partial,heuristic_occurrences:heuristic,
     typed_fallback_occurrences:typedFallback,target_unavailable_occurrences:targetUnavailable,
     target_provisional_occurrences:targetProvisional,engine_errors:errors
   },outputs};
