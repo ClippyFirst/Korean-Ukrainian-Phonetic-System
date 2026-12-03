@@ -139,3 +139,18 @@ Next work should focus on (1) a reference-profile-aware evaluation layer that ke
 Narrow v35 is not a universally failed engine: it outperforms ClippyFirst Native on UGTPHON and SIGMORPHON under the shared normalizer. Its very low Strict Exact is substantially inflated by serialization mismatch. Its poor Seoul/K-SPAN scores additionally reflect a mismatch between the Narrow output layer and those reference conventions. Genuine unresolved profile differences remain, especially lateral retroflexion, coda nasal palatalization, /h/ voicing/place, /ㅟ/ glide variation and lexical length.
 
 The repository remains a research prototype. These diagnostics do not establish Ukrainian target accuracy or independent research certification.
+
+
+## 8. Reference-aware alternative scoring implementation — 2026-12-03
+
+Following the evaluation decision, the repository now has a second scoring layer for Seoul and K-SPAN. It preserves strict Exact/CER and adds a profile-aware metric that accepts only documented narrow-vs-broad correspondences, including selected vowel-quality diacritics, coda unreleased-stop detail, intervocalic liquid realization, and (for Seoul's phonemic reference only) context-conditioned lenis voicing and the [ɨ]/[ɯ] notation crosswalk. Aspiration, sibilant place, vowel length, unconditioned voicing, and [ʌ̹] vs [ə]/[ɐ] remain distinct.
+
+The scorer runs on in-memory benchmark rows and writes aggregate counts only. Focused synthetic regression tests pass 7/7. **No corpus-level alternative-aware percentages are claimed yet**: the old artifacts discarded row-level predictions, and the new aggregate must come from the updated pinned CI run. Full rule definitions and limits: [Reference-aware IPA scoring](REFERENCE-AWARE-IPA-SCORING-2026-12-03.md).
+
+Task ledger update:
+- DONE_VERIFIED — implement the reference-profile-aware scoring function and synthetic regression tests.
+- DONE_VERIFIED — integrate the secondary metric into Seoul and K-SPAN benchmark report generation and aggregate-only summary selection.
+- PARTIAL — corpus-level alternative-aware Exact/CER; acceptance requires completed updated CI runs and inspection of their aggregate artifacts.
+- BLOCKED — independent acoustic confirmation that a transformed Narrow realization is closer to the speaker; requires rights-cleared, speaker-/dialect-matched audio and expert adjudication.
+
+This changes evaluation only. No Narrow runtime pronunciation rules or strict benchmark scores were modified.
