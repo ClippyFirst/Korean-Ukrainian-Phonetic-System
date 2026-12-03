@@ -207,6 +207,33 @@ test('Narrow shared-normalization diagnostic uses the same normalizer as multi-e
   assert.equal(normalizeIpaNarrow('a̞ː'), 'a̞ː');
 });
 
+test('Narrow v35 primary reference-aware scoring is profile-specific and keeps strict Exact separate',()=>{
+  const engine=createBrowserKozakKimEngine();
+  const rows=[{id:'intervocalic-lenis',lang:'ko',split:'test',tokens:[{canonical:'아가',phoneme:'aka'}]}];
+  const seoul=summarizeNarrowVariants(rows,engine,'Seoul Corpus SLR113');
+  assert.equal(seoul.reference_aware_primary.profile_id,'seoul-phonemic-v1');
+  assert.equal(seoul.reference_aware_primary.scored_tokens,1);
+  assert.equal(seoul.reference_aware_primary.exact_matches,1,
+    'intervocalic [ɡ] is compatible with the broad phonemic /k/ reference');
+  assert.equal(seoul.reference_aware_primary.additional_matches_vs_strict,1,
+    'the accepted alternative is additional to strict primary Exact');
+  const kspan=summarizeNarrowVariants(rows,engine,'K-SPAN Modern');
+  assert.equal(kspan.reference_aware_primary.profile_id,'kspan-modern-worldbet-v1');
+  assert.equal(kspan.reference_aware_primary.exact_matches,0,
+    'surface-phonetic K-SPAN does not collapse contextual voicing');
+});
+
+test('Narrow v35 reference-aware scoring accepts coda release detail without erasing aspiration',()=>{
+  const engine=createBrowserKozakKimEngine();
+  const coda=summarizeNarrowVariants([{id:'coda-stop',lang:'ko',split:'test',tokens:[{canonical:'각',phoneme:'kak'}]}],engine,'K-SPAN Conservative');
+  assert.equal(coda.reference_aware_primary.profile_id,'kspan-conservative-worldbet-v1');
+  assert.equal(coda.reference_aware_primary.exact_matches,1,
+    'unreleased coda [k̚] is compatible with the broad [k] notation');
+  const aspiration=summarizeNarrowVariants([{id:'aspiration-control',lang:'ko',split:'test',tokens:[{canonical:'카',phoneme:'ka'}]}],engine,'K-SPAN Conservative');
+  assert.equal(aspiration.reference_aware_primary.exact_matches,0,
+    'aspiration remains a contrast and is not normalized away');
+});
+
 test('Narrow Exact normalization preserves all phonetic and boundary distinctions',()=>{
   for(const mark of ['\u031d','\u0339','\u031e','\u0320']){
     assert.equal(normalizeIpaNarrow('a'+mark),'a'+mark);
