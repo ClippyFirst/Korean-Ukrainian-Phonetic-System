@@ -1764,3 +1764,8 @@ The source-occurrence provenance extension is implemented in this branch: the ex
 - **Gold alternatives:** BLOCKED; Seoul has one phoneme tier per file and K-SPAN one WorldBet reference per WordNum per track. Independent same-occurrence annotations are still required for gold-side multi-reference scoring.
 
 The comparison is limited to Korean IPA reference agreement; no Ukrainian target Exact/CER has been established. Release readiness remains BLOCKED by independent phonetic/target validation and existing research/source-rights gates.
+
+
+## Narrow v35 diagnostic status — 2026-12-03
+
+The Narrow v35 diagnosis is documented in [NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md](NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md). The apparent Strict Exact collapse is partly a serialization/reference-level issue, not a universal engine failure: Narrow beats Native on UGTPHON and SIGMORPHON under the shared normalizer, but loses on sampled Seoul/K-SPAN tracks. Seoul is phonemic; K-SPAN uses a different WorldBet convention. Remaining phonetic-profile decisions are evidence-limited; no primary rules were changed. Ukrainian target evaluation remains blocked by missing independent gold.
