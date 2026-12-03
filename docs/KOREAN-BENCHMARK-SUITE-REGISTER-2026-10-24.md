@@ -742,3 +742,52 @@ The observed project scores are not comparable to model-card WER/PER without mat
 
 **Readiness:** benchmark scoring is completed as software diagnostics. The repository remains a research prototype, not release-ready or independently research-certified. Independent Korean IPA gold, independent Ukrainian target review, the historical 236/239 selector proof, raw ㅠ offset validation, and restricted-corpus access/terms remain separate gates. Optional ByT5 and CharsiuG2P inference were skipped, not passed.
 
+
+
+## 2026-12-03 — Gold-side multi-reference audit for Narrow v35 / Seoul / K-SPAN
+
+**Status: BLOCKED for occurrence-level gold alternatives; prediction-side alternatives remain diagnostic.**
+
+The evidence audit compared the current default branch (main at 1f5784c5c026df94ebc6e8e116b9aff18b4bf149) with the open Narrow v35 work in [PR #531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531) and its prerequisite [PR #530](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/530). PR #531 is Draft/Open and its head is on a divergent history; it is not part of current main. Do not treat its CI as a main-branch merge or silently build on its branch.
+
+### What the source adapters actually provide
+
+| Track | Prepared gold granularity | What can be treated as a gold alternative now? | Decision |
+|---|---|---|---|
+| Seoul SLR113 | One phoneme-tier IPA sequence aligned to one pWord.ortho. word interval for each extracted TextGrid occurrence | No second annotation for that same occurrence is retained. The extractor currently writes only source/gold; it drops TextGrid filename, word interval boundaries and speaker/session identity. Repeated word forms across different utterances are distinct occurrences, not automatically interchangeable references. | Keep one canonical phonemic reference per occurrence. |
+| K-SPAN Modern | One ModernPhon WorldBet field per WordNum, converted to IPA | ModernKey is a parallel representation used for integrity auditing, not a second accepted pronunciation. | Keep Modern as its own track. |
+| K-SPAN Conservative | One ConservativePhon WorldBet field per WordNum, converted to IPA | ConservativeKey is a parallel representation used for integrity auditing, not a second accepted pronunciation. | Keep Conservative as its own track. |
+
+K-SPAN Modern and Conservative are explicitly separate transcription tracks in the preparation manifest, not two independent datasets or per-token gold alternatives. The 22,843 Key/WorldBet discrepancies (Modern 13,078; Conservative 9,765) remain a source-consistency warning; they do not license substituting Key values for WorldBet or adding them to the gold set.
+
+Seoul's TextGrid pipeline is occurrence-level, but its current pair export removes the identity and timing needed to prove that two labels refer to the same utterance occurrence. Pooling all same-spelling words across speakers/utterances would conflate context and speaker variation with alternative labels for one token. Seoul's phone labels are also the declared broad phonemic inventory, not narrow acoustic gold.
+
+### Existing scoring boundary
+
+PR #531 adds a best-of-Narrow-output-set oracle against the one canonical corpus reference and a narrowly scoped reference-convention diagnostic for the ㅐ-series and ㅚ nuclei. This is prediction-side set scoring (P × {g}), not gold-side multi-reference scoring (P × G). Its oracle must remain diagnostic-only. The Narrow preparation helper rejects comma-separated gold strings rather than treating an ambiguous list as an adjudicated multi-reference set. The separate multi-engine helper's comma-splitting behavior is not a substitute: it lacks the per-alternative provenance and track/layer checks required here.
+
+### Required acceptance contract before any gold-side metric is enabled
+
+A gold alternative must be attached to one stable occurrence and carry: occurrence_id, exact track, reference_level, IPA string, evidence status, registered source identifier, source locator (file/row/interval or adjudication record), and any required speaker/dialect/style/context conditioning. Only source-backed phonetic annotations or explicitly documented reference-convention alternatives may enter G. Research hypotheses, unverified Key conversions, cross-track Modern/Conservative pooling, and same-word observations from unrelated utterances must be rejected or reported separately.
+
+When such data exists, report separately:
+- canonical primary Exact/CER (unchanged);
+- gold-multireference Exact and minimum CER against evidence-gated G;
+- source-backed versus reference-convention match counts;
+- prediction-side candidate oracle against G, with candidate cardinality/precision;
+- unsupported or provenance-invalid alternative counts.
+
+No gold-multireference score is published for Seoul or either K-SPAN track until those per-occurrence records exist and are validated. The current gold-side alternative count is therefore **0 verified additions**, not a fabricated score uplift.
+
+### Task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Audit Seoul occurrence extraction | DONE_VERIFIED | inspect_seoul_corpus_textgrids.py aligns phoneme intervals to word intervals but emits only source/gold pairs; occurrence identity/timing are dropped. |
+| Audit K-SPAN reference fields | DONE_VERIFIED | prepare_korean_open_benchmarks.py reads one WorldBet IPA value per track and keeps Key fields as independent warnings. |
+| Add evidence-gated gold variants for current Seoul/K-SPAN rows | BLOCKED | No same-occurrence alternative annotations are currently emitted by the source adapters. Acceptance requires stable occurrence identity plus source-located, layer-matched evidence. |
+| Add gold-multireference benchmark scores to PR #531 | BLOCKED | No valid G beyond the canonical reference exists for these prepared occurrences. Do not infer variants from Narrow outputs. |
+| Preserve PR #531 prediction-side oracle | PARTIAL | Keep it diagnostic-only; exact-head CI exists, but it is not gold-side multi-reference evaluation. |
+| Independent speaker-matched Narrow adjudication | BLOCKED | Requires qualified review and suitable rights-cleared acoustic annotations. |
+
+**Next executable step:** extend Seoul extraction to retain a privacy-safe stable source occurrence key and timing/track metadata in ephemeral preparation outputs, then determine whether the source contains repeat annotations of the same occurrence. If it does not, acquire/produce independently adjudicated gold annotations; do not group unrelated utterances. K-SPAN remains two separate tracks unless its source documentation establishes within-track alternative labels for the same WordNum.
