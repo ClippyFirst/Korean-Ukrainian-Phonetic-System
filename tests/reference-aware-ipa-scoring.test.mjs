@@ -25,6 +25,8 @@ test('Seoul phonemic profile accepts contextual lenis voicing, but not unconditi
   assert.ok(accepted.accepted_families.includes('intervocalic_lenis_stop_voicing'));
   const unconditioned=scoreReferenceAwarePair('ɡa','ka','seoul-phonemic-v1',distance);
   assert.equal(unconditioned.exact,false);
+  assert.equal(scoreReferenceAwarePair('adʑa','atɕa','seoul-phonemic-v1',distance).exact,true);
+  assert.equal(scoreReferenceAwarePair('dʑa','tɕa','seoul-phonemic-v1',distance).exact,false);
 });
 
 test('surface-phonetic K-SPAN profile preserves voicing contrasts',()=>{
