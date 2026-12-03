@@ -824,3 +824,10 @@ See [Narrow v35 error diagnosis](NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md). Impo
 - Baseline source: multi-engine aggregate artifact 15665044955 from run 46987726118, PR #531 head 6f718bc4a396d05f6ed214688e5617b7befcd193. Narrow source: profile-v35 summary in the same artifact. Exact is coverage-adjusted / 1,000 eligible; CER is scored-only.
 - PR #532 exact-head rerun 47162507506 was still in progress at the time of this update; no pass is claimed for that rerun. The published metrics are from the completed pinned artifact above.
 - Gold-side multi-reference and Ukrainian-target accuracy remain BLOCKED for the source/evidence reasons already recorded. No runtime rules were changed.
+
+
+### Supplementary metric completeness — 2026-12-03
+
+- DONE_VERIFIED: PER, phonological-feature error-rate proxy and coverage were extracted for all ten baseline engines on Seoul, K-SPAN Modern and K-SPAN Conservative; values are in the all-engine comparison report.
+- PARTIAL: Narrow v35 has Exact/CER and coverage from its profile-v35 summary, but PER and feature-error proxy are not emitted by that summary. Acceptance requires a Narrow v35 metric adapter/report that calculates these fields against the same prepared rows and metric-specific reference-alternative contract.
+- DEFERRED: runtime ranking; the current artifact has incomplete per-engine latency fields and only one measured repetition, so it does not support a robust full-portfolio latency comparison.
