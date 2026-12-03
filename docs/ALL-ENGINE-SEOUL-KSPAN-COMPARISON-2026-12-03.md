@@ -80,8 +80,8 @@ Narrow and Native each scored 993/1,000 rows (7 unresolved); all external baseli
 - Ten baseline engines: ClippyFirst Native, G2PK 0.9.4, G2P-KO 1.0.0, KoG2P 2019, Hama 1.7.0, KokoroG2P 0.9.15, KoG2P Advanced 2022, hangul-to-ipa 2026, eSpeak NG Korean and phonemize 2.0.1. Narrow v35 is the 11th profile, taken from its separate profile-v35 summary.
 - Baseline Exact uses `coverage_adjusted_exact_match_rate`; CER is scored-row `character_error_rate`. Narrow Exact is its shared-normalization exact count divided by 1,000 eligible rows; Narrow CER uses the same shared-normalization contract on its scored rows.
 - Shared normalization: NFD canonicalization; `g` → `ɡ`; remove tie bars and selected narrow diacritics including retraction; remove spaces and syllable periods; retain stress, length, aspiration, fortisness and unreleased-coda marking. This is a cross-engine comparison normalization, not Narrow's strict production contract.
-- Aggregate multi-engine artifact: [workflow run 46987726118](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987726118), artifact `15665044955`, generated at PR #531 head `6f718bc4a396d05f6ed214688e5617b7befcd193`. It contains aggregate metrics, not row-level predictions or IPA labels.
-- Narrow v35 summary is in the same artifact, profile `narrow-v35`, version 35. It records 966/994/993 scored rows and 6/60/39 shared-normalization exact matches for Seoul/Modern/Conservative.
+- Exact-head baseline artifact: [PR #532 workflow run 47162507506](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507506), **PASS**, artifact `15758676097`, generated at implementation head `95519de25a471089e13f6430bbda2ae58c9fb095`. It contains aggregate metrics, not row-level predictions or IPA labels.
+- Narrow v35 summary: profile `narrow-v35`, version 35, from [PR #531 run 46987726118](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987726118), artifact `15665044955`. It records 966/994/993 scored rows and 6/60/39 shared-normalization exact matches for Seoul/Modern/Conservative. The source-checksum file in both artifacts is byte-identical; all ten baseline engines' Exact/CER/PER/feature-proxy/coverage values on these three tracks are identical between the PR #531 and exact-head PR #532 artifacts. The PR #532 run does not emit the Narrow-specific summary, so Narrow metrics remain sourced from the pinned v35 artifact.
 - Samples: 1,000 eligible occurrences/types per track, seed 20261108. Seoul is sampled from 231,625 eligible phonemic word-level pairs. K-SPAN Modern and Conservative are separate samples/tracks.
 - K-SPAN source integrity: 22,843 Key/WorldBet mismatches (Modern 13,078; Conservative 9,765). Key values were not substituted for WorldBet and are not scored as extra gold alternatives.
 - Seoul archive inventory: 240/240 TextGrid files parsed and exactly 240 phoneme tiers found (one per file); no second same-occurrence phoneme annotation was found.
@@ -108,8 +108,8 @@ Narrow's prediction-side output-set oracle (Seoul 1.86%, Modern 0.00%, Conservat
 
 ## Acceptance status
 
-- All ten baseline engines on Seoul, K-SPAN Modern and K-SPAN Conservative: **calculated** from the pinned aggregate-only multi-engine artifact.
-- Narrow v35 on the same tracks: **calculated** from the profile-v35 aggregate artifact under the same shared normalization.
+- All ten baseline engines on Seoul, K-SPAN Modern and K-SPAN Conservative: **DONE_VERIFIED** from exact-head PR #532 run 47162507506 (PASS), artifact 15758676097.
+- Narrow v35 on the same tracks: **DONE_VERIFIED** from the profile-v35 aggregate artifact under the same shared normalization; source checksums match the exact-head PR #532 artifact.
 - Full 11-profile comparison: **calculated** above.
 - Gold-side multi-reference Exact/CER: **BLOCKED** — no independently annotated, same-occurrence additional references.
 - Ukrainian target accuracy: **BLOCKED** — no independently adjudicated Ukrainian target gold set.
