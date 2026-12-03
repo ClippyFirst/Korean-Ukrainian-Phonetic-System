@@ -1,3 +1,59 @@
+## Continuation audit — 2026-12-03 — Seoul/K-SPAN set-valued Narrow evaluation
+
+**Scope:** preserve all benchmark inputs, gold annotations, primary IPA and existing Primary Exact/CER. Add a retained aggregate-only view of the already implemented eojeol-local, context-composed Narrow output-set oracle for Seoul SLR113, K-SPAN Modern and K-SPAN Conservative. Work is on the existing stacked PR [#531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531), not a new competing benchmark branch.
+
+### Task ledger
+
+- **DONE_VERIFIED — source v35 output-set oracle calculations:** successful six-corpus run [46966030176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46966030176), step 24. Exact/CER, candidate-form precision, output-set cardinality and provenance breakdown for the three requested tracks are recorded in [the v35 benchmark note](NARROW-V35-SIX-CORPUS-BENCHMARK-2026-12-02.md).
+- **DONE_VERIFIED — primary score isolation:** the headline scorer remains single-primary-output; the set-valued oracle is a separate diagnostic and cannot change or rescue Primary Exact/CER.
+- **DONE_VERIFIED — regression added:** a test verifies that a declared context-scoped variant can improve the oracle view while Primary Exact/CER remains unchanged.
+- **DONE_VERIFIED — exact-head regression/build gates:** PR #531 head `6c32c25b99a0b848d9174dd05e13290252ddbce8`; System Verify [46987278424](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278424) passed Python regression/data integrity, Browser regression/build and clean-wheel installation. The targeted paired Narrow scoring/tests [46987278257](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278257) passed. Official NIKL metadata-only inventory was **SKIPPED by policy**, not passed.
+- **PARTIAL — durable aggregate artifact:** PR #531 extends the six-corpus summary to retain set-valued Exact/CER, candidate precision/cardinality and match provenance for exactly Seoul and both K-SPAN tracks. Multi-engine run [46987278241](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278241) was cancelled while queued after the PR head advanced; step 24 denominator validation, step 25 summary generation and artifact inspection must be rerun on the final PR head.
+- **BLOCKED — acoustic interpretation:** Seoul is phonemic word-level reference, not Narrow phonetic gold. K-SPAN is surface-phonetic but not independently speaker-matched/adjudicated Narrow gold; the 22,843 key/WorldBet cross-check warning remains.
+- **BLOCKED — reference alternatives:** the prepared Seoul and K-SPAN inputs provide one canonical IPA reference per scored occurrence. No multiple gold readings are fabricated. This run evaluates the engine's declared output set against that single corpus reference.
+- **DEFERRED — changing corpus preparation or gold:** not in scope; no source corpus, row, reference field or denominator is altered.
+
+### Measured set-valued results from run 46966030176
+
+| Track | Scored | Primary strict Exact / CER | Set-valued oracle Exact / CER | Candidate-form precision | Exact provenance: primary / source-backed / reference-convention / hypothesis |
+|---|---:|---:|---:|---:|---:|
+| Seoul | 966 | 0.6211% / 96.1689% | 1.8634% / 85.5541% | 0.6466% | 6 / 2 / 0 / 10 |
+| K-SPAN Modern | 994 | 0.0000% / 85.4414% | 0.0000% / 73.8830% | 0.0000% | 0 / 0 / 0 / 0 |
+| K-SPAN Conservative | 993 | 0.0000% / 81.1964% | 0.4028% / 70.6407% | 0.0690% | 0 / 3 / 1 / 0 |
+
+The oracle is best-of-declared-output-set per occurrence, not deployable top-one accuracy. Candidate precision and provenance prevent the recall gain from being mistaken for reliable pronunciation accuracy. In particular, Seoul's ten research-hypothesis exact matches are not source-backed acoustic confirmations.
+
+### Acceptance / next blocker
+
+- Exact-head multi-engine workflow must complete on the updated PR #531 head.
+- Step 24 must validate all three set-valued denominators against their existing primary scored denominators.
+- The uploaded aggregate artifact must contain only the aggregate metrics and provenance summaries; no token-level predictions or corpus labels.
+- Run the targeted regression and inspect the generated JSON/artifact before marking durable retention **DONE_VERIFIED**.
+
+No runtime IPA rule, corpus, source join, gold annotation, primary score or external branch was changed. Repository readiness remains a software-verified research prototype, not independently Narrow-IPA-certified or release-ready.
+
+---
+
+## Continuation audit — 2026-12-03 — Narrow v35 admitted to all six benchmark tracks
+
+**Current benchmark work:** [PR #531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531), draft/open branch `benchmark/narrow-v35-common-normalization-six-corpus-2026-12-03`, stacked on the artifact-retention PR #530 and the v35 CI-gate PR #529. The branch preserves the v35 implementation from PR #528; it does not merge or retarget those existing PRs.
+
+### Task ledger
+
+- **DONE_VERIFIED — six-corpus Narrow v35 scoring:** run [46966030176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46966030176), exact code head `0a7b86956e2b01b87718b2efc670ce1dd06295b3`. Main job completed successfully; step 24 scored all six prepared tracks with profile v35 and zero engine errors. Strict primary-only and dot-only scores are recorded in [the benchmark note](NARROW-V35-SIX-CORPUS-BENCHMARK-2026-12-02.md) and the [benchmark suite register](KOREAN-BENCHMARK-SUITE-REGISTER-2026-10-24.md).
+- **DONE_VERIFIED — regression and build gates for PR #531 head:** System Verify [46982291260](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46982291260) passed Python regression/data integrity, Browser regression/build, clean-wheel installation, source redistribution gate and generated-page verification. The targeted Narrow primary Exact/CER workflow [46982291240](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46982291240) passed; exhaustive register extraction [46982291243](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46982291243) passed.
+- **PARTIAL — cross-engine normalization parity:** PR #531 adds a primary-only Narrow diagnostic using the exact legacy IPA normalizer used by Native and external engines. Strict NFC-only and dot-only metrics remain unchanged. Exact-head multi-engine run [46982291248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46982291248) is still in progress; no shared-normalization scores are claimed until step 24, aggregate validation and artifact inspection complete.
+- **BLOCKED — independent Narrow phonetic accuracy:** no speaker-/dialect-/style-matched independently adjudicated Narrow IPA gold is available. Seoul's scored IPA tier is explicitly phonemic, not Narrow phonetic gold. Corpus agreement must not be described as acoustic accuracy.
+- **DEFERRED — optional neural inference:** CharsiuG2P and licensed ByT5 jobs were skipped by workflow policy in the current PR run; no neural result is claimed.
+
+### Interpretation and readiness
+
+Narrow v35 now has a real six-track benchmark record and must remain in the comparison portfolio. Its dot-only scores are not directly comparable to Native/KoG2P because their normalizer differs; PR #531 addresses that reporting gap without weakening strict Narrow. IPA-Dict's Narrow scorer excludes 54 ambiguous multi-pronunciation tokens and therefore has a smaller cohort than the general multi-engine report. The K-SPAN key/WorldBet discrepancy warning remains separate and unresolved.
+
+**Readiness:** benchmark software execution is verified for the six Narrow v35 tracks; the common-normalization rerun is pending. The repository remains a research prototype, not release-ready or independently Narrow-IPA-certified. Ukrainian target quality is not measured by these Korean IPA benchmarks.
+
+---
+
 ## Continuation audit — 2026-11-29 — Strict/Soft and Narrow output-set scoring
 
 **Default branch:** `main` at `97bb411df8b998b22cd58adda015fb941201950c`.  

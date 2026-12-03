@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { createBrowserKozakKimEngine, editDistance, evaluateRows, normalizeIpa, normalizeIpaNarrow } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
+import { aggregateReferenceAware } from './reference_aware_ipa_scoring.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const HANGUL_TOKEN = /^[\uac00-\ud7a3]+$/u;
@@ -265,7 +266,15 @@ export function classifyNarrowMatchProvenance(variants) {
   return 'other_variant_only_matches';
 }
 
-export function summarizeNarrowVariants(rows, engine) {
+export function summarizeNarrowVariants(rows, engine, datasetName = '') {
+  const referenceAwareProfile = /Seoul/i.test(datasetName)
+    ? 'seoul-phonemic-v1'
+    : /K-SPAN.*Modern/i.test(datasetName)
+      ? 'kspan-modern-worldbet-v1'
+      : /K-SPAN.*Conservative/i.test(datasetName)
+        ? 'kspan-conservative-worldbet-v1'
+        : null;
+  const referenceAwareRecords = [];
   let eligibleTokens = 0;
   let scoredGoldTokens = 0;
   let narrowExactMatches = 0;
@@ -325,6 +334,9 @@ export function summarizeNarrowVariants(rows, engine) {
         candidateOracleReferenceCharacters += [...oracleBest.gold].length;
       }
       const primaryExact = goldVariants.includes(primaryNormalized);
+      if (referenceAwareProfile && typeof token.phoneme === 'string') {
+        referenceAwareRecords.push({ predicted: typeof primaryNarrow === 'string' && primaryNarrow ? primaryNarrow : null, gold: token.phoneme, exact: primaryExact });
+      }
       if (goldVariants.length && primaryNormalized) {
         scoredGoldTokens += 1;
       }
@@ -444,12 +456,15 @@ export function summarizeNarrowVariants(rows, engine) {
       }
     }
   }
+  const referenceAwarePrimary = referenceAwareProfile
+    ? aggregateReferenceAware(referenceAwareRecords, referenceAwareProfile, editDistance)
+    : null;
   const sortedOutputSetSizes = [...outputSetSizes].sort((a, b) => a - b);
   const percentile = value => sortedOutputSetSizes.length
     ? sortedOutputSetSizes[Math.min(sortedOutputSetSizes.length - 1, Math.ceil((sortedOutputSetSizes.length - 1) * value))]
     : 0;
   return {
-    interpretation: 'Two separate diagnostics are reported: (1) general candidate-oracle coverage across all emitted variants; and (2) reference-convention-tolerant Exact/CER, which accepts only the selected primary or explicitly nucleus-scoped reference-transcription-convention alternatives. Neither replaces strict single-primary Exact/CER. Variant provenance remains inspectable below.',
+    interpretation: 'Three separate diagnostics are reported: (1) primary-only reference-aware Exact/CER under a declared corpus reference profile; (2) general candidate-oracle coverage across all emitted variants; and (3) reference-convention-tolerant output-set Exact/CER. Neither replaces strict single-primary Exact/CER. Variant provenance remains inspectable below.',
     output_set_scope: 'eojeol-local-evidence-group-composition-v2',
     output_set_cardinality: {
       tokens: sortedOutputSetSizes.length,
@@ -475,6 +490,7 @@ export function summarizeNarrowVariants(rows, engine) {
     candidate_oracle_character_error_rate: candidateOracleReferenceCharacters
       ? Number((candidateOracleCharacterErrors / candidateOracleReferenceCharacters).toFixed(6))
       : null,
+    reference_aware_primary: referenceAwarePrimary,
     reference_convention_tolerant: {
       scoring_contract: 'primary-plus-explicit-nucleus-scoped-reference-conventions-v1',
       scored_tokens: referenceConventionTolerantScoredTokens,
@@ -556,6 +572,37 @@ export function summarizeNarrowDotNormalized(records) {
     reference_characters: referenceCharacters,
     character_error_rate: referenceCharacters ? totalEditDistance / referenceCharacters : 0,
     interpretation: 'Primary-only diagnostic on the same scored rows as strict Narrow. Removes only literal syllable dots after NFC; does not remove tie bars, aspiration, diacritics, length or tone. It is not a replacement for strict Exact/CER.'
+  };
+}
+
+export function summarizeNarrowSharedNormalized(records) {
+  let scoredTokens = 0;
+  let exactMatches = 0;
+  let totalEditDistance = 0;
+  let referenceCharacters = 0;
+  for (const record of records ?? []) {
+    if (typeof record.predicted !== 'string' || typeof record.gold !== 'string') continue;
+    // Apply the exact legacy broad IPA normalizer used by the multi-engine
+    // benchmark. This is a cross-profile comparison diagnostic, not a
+    // replacement for strict Narrow or the dot-only diagnostic.
+    const predicted = normalizeIpa(record.predicted);
+    const reference = normalizeIpa(record.gold);
+    if (!predicted || !reference) continue;
+    scoredTokens += 1;
+    if (predicted === reference) exactMatches += 1;
+    totalEditDistance += editDistance(predicted, reference);
+    referenceCharacters += [...reference].length;
+  }
+  return {
+    scoring_contract: 'single-primary-output-shared-normalization-diagnostic-v1',
+    normalization_contract: 'multi-engine-legacy-ipa-normalization-v1',
+    scored_tokens: scoredTokens,
+    exact_matches: exactMatches,
+    exact_match_rate: scoredTokens ? exactMatches / scoredTokens : 0,
+    total_edit_distance: totalEditDistance,
+    reference_characters: referenceCharacters,
+    character_error_rate: referenceCharacters ? totalEditDistance / referenceCharacters : 0,
+    interpretation: 'Primary-only Narrow diagnostic using the same IPA normalizer as Native and external engines in the multi-engine benchmark. The Narrow-specific reference policy and scored cohort remain unchanged; this does not replace strict Narrow Exact/CER.'
   };
 }
 
@@ -1028,7 +1075,7 @@ function main() {
       const phonemic = scoreLayer(rows, engine, 'phonemic', name);
       const narrow = scoreLayer(rows, engine, 'narrow', name);
       const standardProfile = engine.convert('가', 'strict');
-      const narrowVariants = summarizeNarrowVariants(rows, engine);
+      const narrowVariants = summarizeNarrowVariants(rows, engine, name);
       const narrowErrors = summarizeNarrowErrorPatterns(narrow.records);
       const narrowDotNormalized = summarizeNarrowDotNormalized(narrow.records);
       if (narrowVariants.narrow_exact_scored_tokens !== narrow.scored_tokens) {
@@ -1060,7 +1107,8 @@ function main() {
           broad: { ...summarize(broad), profile_id: broad.ipa_profile, profile_version: broad.ipa_profile_version },
           phonemic: { ...summarize(phonemic), profile_id: phonemic.ipa_profile, profile_version: phonemic.ipa_profile_version },
           narrow: { ...summarize(narrow), profile_id: narrow.ipa_profile, profile_version: narrow.ipa_profile_version },
-          narrow_dot_normalized: narrowDotNormalized
+          narrow_dot_normalized: narrowDotNormalized,
+          narrow_shared_normalized: summarizeNarrowSharedNormalized(narrow.records)
         },
         standard_vs_extended_broad: compareRows(standard, broad),
         narrow_variant_diagnostics: narrowVariantDiagnostics,
@@ -1097,6 +1145,7 @@ function main() {
       },
       narrow_normalization_contract: 'narrow-strict-nfc-preserving-v1',
       narrow_dot_normalized_contract: 'nfc-remove-literal-syllable-dot-only-v1',
+      narrow_shared_normalization_contract: 'multi-engine-legacy-ipa-normalization-v1',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
       code_scope: 'Kozak Kim repository only; no second Korean engine',

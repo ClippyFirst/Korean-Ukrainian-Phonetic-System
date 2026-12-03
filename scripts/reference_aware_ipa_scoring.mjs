@@ -1,0 +1,166 @@
+/**
+ * Reference-profile-aware IPA comparison.
+ *
+ * This is a secondary diagnostic, never a replacement for strict Exact/CER.
+ * It accepts only explicitly documented, context-conditioned correspondences.
+ */
+const VOWELS = new Set([..."iɪeɛæaɐəɜɘʌɤɯɨuʊoɔøœyʏ"]);
+const SONORANTS = new Set([..."m n ɱ ɲ ŋ ɴ l ɾ r ɹ ɻ ʎ ɭ j w ɥ ɰ".split(" ")]);
+const VOICED_NEIGHBOURS = new Set([...VOWELS, ...SONORANTS]);
+const VOWEL_QUALITY_MARKS = new Set(["\u0320", "\u031e", "\u031d", "\u0339"]);
+
+function tokenize(value) {
+  const chars = [...String(value ?? "").normalize("NFD")
+    .replaceAll("g", "ɡ")
+    .replaceAll("͡", "").replaceAll("͜", "")
+    .replace(/[.\s]/gu, "")];
+  const tokens = [];
+  for (let i = 0; i < chars.length; i += 1) {
+    const char = chars[i];
+    if (/\p{M}/u.test(char)) {
+      if (tokens.length) tokens[tokens.length - 1] += char;
+      continue;
+    }
+    if ((char === "d" || char === "t") && (chars[i + 1] === "ʑ" || chars[i + 1] === "ɕ")) {
+      tokens.push(char + chars[i + 1]);
+      i += 1;
+      continue;
+    }
+    tokens.push(char);
+  }
+  return tokens;
+}
+
+function baseOf(token) {
+  return [...token].find(char => !/\p{M}/u.test(char)) ?? token;
+}
+
+function isVowel(token) {
+  return VOWELS.has(baseOf(token));
+}
+
+function isVoicedNeighbour(token) {
+  const base = baseOf(token);
+  return VOICED_NEIGHBOURS.has(base);
+}
+
+function isCoda(tokens, index) {
+  return index === tokens.length - 1 || !isVowel(tokens[index + 1]);
+}
+
+/**
+ * Profile IDs:
+ * - seoul-phonemic-v1: broad phonemic reference; accepts contextual Korean
+ *   lenis voicing and phonemic /ɯ/~[ɨ] transcription crosswalk.
+ * - kspan-worldbet-v1: surface-phonetic WorldBet conversion; does not collapse
+ *   voiced/voiceless or place/manner contrasts.
+ */
+export function normalizeReferenceAwareIpa(value, profileId) {
+  if (!["seoul-phonemic-v1", "kspan-modern-worldbet-v1", "kspan-conservative-worldbet-v1"].includes(profileId)) {
+    throw new TypeError("unsupported reference-aware IPA profile: " + profileId);
+  }
+  const tokens = tokenize(value);
+  const families = new Set();
+  const normalized = [];
+  const phonemic = profileId === "seoul-phonemic-v1";
+
+  for (let i = 0; i < tokens.length; i += 1) {
+    let token = tokens[i];
+    const base = baseOf(token);
+    const marks = [...token].filter(char => /\p{M}/u.test(char));
+
+    if (base === "ɛ" && marks.includes("\u031d")) {
+      token = "e";
+      families.add("raised_vowel_quality");
+    } else if (isVowel(token) && marks.some(mark => VOWEL_QUALITY_MARKS.has(mark))) {
+      token = base;
+      families.add("narrow_vowel_quality_diacritic");
+    }
+
+    if (["p", "t", "k"].includes(base) && token.includes("\u031a") && isCoda(tokens, i)) {
+      token = base;
+      families.add("unreleased_coda_stop");
+    }
+
+    const previous = tokens[i - 1];
+    const next = tokens[i + 1];
+    const betweenVoiced = previous && next && isVoicedNeighbour(previous) && isVoicedNeighbour(next);
+
+    if (base === "ɾ" && previous && next && isVowel(previous) && isVowel(next)) {
+      token = "l";
+      families.add("intervocalic_liquid_allophony");
+    } else if (phonemic && betweenVoiced && token.startsWith("dʑ")) {
+      token = "tɕ";
+      families.add("intervocalic_lenis_affricate_voicing");
+    } else if (phonemic && betweenVoiced && base === "ɡ") {
+      token = "k";
+      families.add("intervocalic_lenis_stop_voicing");
+    } else if (phonemic && betweenVoiced && base === "d") {
+      token = "t";
+      families.add("intervocalic_lenis_stop_voicing");
+    }
+
+    if (phonemic && base === "ɨ") {
+      token = "ɯ";
+      families.add("phonemic_vowel_symbol_crosswalk");
+    }
+
+    normalized.push(token);
+  }
+
+  return {
+    normalized: normalized.join("").normalize("NFC"),
+    accepted_families: [...families].sort()
+  };
+}
+
+export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance) {
+  if (typeof editDistance !== "function") throw new TypeError("editDistance function is required");
+  const predicted = normalizeReferenceAwareIpa(prediction, profileId);
+  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId))
+    .filter(value => value.normalized);
+  if (!references.length) throw new TypeError("no usable IPA reference");
+  const closest = references.map(reference => ({
+    distance: editDistance(predicted.normalized, reference.normalized),
+    gold: reference.normalized
+  })).sort((a, b) => a.distance - b.distance)[0];
+  return {
+    exact: closest.distance === 0,
+    distance: closest.distance,
+    reference_length: [...closest.gold].length,
+    accepted_families: predicted.accepted_families
+  };
+}
+
+export function aggregateReferenceAware(records, profileId, editDistance) {
+  const scored = records.filter(record => typeof record.predicted === "string" && typeof record.gold === "string");
+  let exact = 0;
+  let distance = 0;
+  let referenceLength = 0;
+  let accepted = 0;
+  const families = {};
+  for (const record of scored) {
+    const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance);
+    if (result.exact) exact += 1;
+    const newlyAccepted = result.exact && record.exact !== true;
+    if (newlyAccepted) {
+      accepted += 1;
+      for (const family of result.accepted_families) {
+        families[family] = (families[family] ?? 0) + 1;
+      }
+    }
+    distance += result.distance;
+    referenceLength += result.reference_length;
+  }
+  return {
+    profile_id: profileId,
+    scored_tokens: scored.length,
+    exact_matches: exact,
+    exact_match_rate: scored.length ? exact / scored.length : null,
+    coverage_adjusted_exact_match_rate: records.length ? exact / records.length : null,
+    character_error_rate: referenceLength ? distance / referenceLength : null,
+    additional_matches_vs_strict: accepted,
+    accepted_alternative_families: Object.fromEntries(Object.entries(families).sort(([a], [b]) => a.localeCompare(b))),
+    interpretation: "secondary reference-profile agreement diagnostic; not acoustic adjudication and not a replacement for strict Exact/CER"
+  };
+}

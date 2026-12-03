@@ -4590,3 +4590,11 @@ A separate `broad_candidate` sensitivity profile produces higher values but is e
 
 **Task ledger:** DONE_VERIFIED — ten-engine Broad-IPA matrix on six tracks; ClippyFirst Narrow v35 scoring on all six prepared corpora; Browser Strict/Soft reports; exact values and denominators inspected from CI output. PARTIAL — durable Narrow six-corpus summary artifact is being added in PR #530 and awaits exact-head multi-engine CI. BLOCKED — ByT5/Charsiu inference is not enabled by the PR-triggered workflow; independent speaker-/dialect-/style-matched acoustic gold remains unavailable; Seoul/K-SPAN reference-level limitations remain. No claim of universal best engine or release readiness is made.
 
+
+
+## 2026-12-03 — Narrow v35 reference-aware primary scoring
+
+- Added a separate reference-profile-aware Exact/CER for Narrow v35 primary IPA on Seoul SLR113 and K-SPAN Modern/Conservative. This does not select output-set candidates and does not alter strict primary Exact/CER.
+- Rules include serialization normalization, selected narrow vowel-quality marks, coda unreleased stops, intervocalic liquid allophony, and Seoul-phonemic-only contextual lenis voicing plus [ɨ]/[ɯ] notation. Aspiration, sibilant place, vowel length and unconditioned voicing remain distinct.
+- The six-corpus workflow now validates and retains aggregate-only alternative metrics in summary schema v4. Exact-head System Verify, Browser regression (**1,716/1,716 pass, 0 failures**), Narrow IPA primary Exact/CER, and exhaustive test-case register extraction passed on `0d94b381c31027656bd56b0eab6bb67535759a8c`. The six-corpus multi-engine run [47198989661](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47198989661) is still running; corpus values remain PARTIAL until it completes and its aggregate artifact is inspected.
+- Acoustic validity remains BLOCKED pending matched, rights-cleared audio and expert adjudication.

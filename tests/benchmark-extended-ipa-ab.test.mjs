@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   compareRows, scoreLayer, summarize, summarizeNarrowErrorPatterns, prepareSingleReferenceRows,
-  summarizeCandidateSegmentGain, tokenizeIpaSegments,
+  summarizeCandidateSegmentGain, summarizeNarrowSharedNormalized, summarizeNarrowVariants, tokenizeIpaSegments,
   isSourceBackedPhoneticStatus, classifyNarrowMatchProvenance
 } from '../scripts/benchmark_extended_ipa_ab.mjs';
 import {
-  createBrowserKozakKimEngine, evaluateRows, normalizeIpaNarrow
+  createBrowserKozakKimEngine, evaluateRows, normalizeIpa, normalizeIpaNarrow
 } from '../scripts/benchmark_kozak_kim_browser.mjs';
 
 const rows = [{
@@ -108,6 +108,26 @@ test('candidate segment gain detects partial improvements without claiming exact
 });
 
 
+test('set-valued Narrow oracle scores a declared variant without changing primary Exact/CER', () => {
+  const rows = [{
+    id: 'narrow-set-valued-oracle',
+    lang: 'ko',
+    split: 'test',
+    tokens: [{ canonical: '팔', phoneme: 'pʰa̠ɭ' }]
+  }];
+  const engine = createBrowserKozakKimEngine();
+  const primary = scoreLayer(rows, engine, 'narrow', 'set-valued oracle fixture');
+  const oracle = summarizeNarrowVariants(rows, engine);
+  assert.equal(primary.exact_scoring_contract, 'single-primary-output-v1');
+  assert.equal(primary.exact_matches, 0, 'the primary-only score remains unchanged');
+  assert.equal(oracle.output_set_scope, 'eojeol-local-evidence-group-composition-v2');
+  assert.equal(oracle.narrow_exact_scored_tokens, primary.scored_tokens);
+  assert.equal(oracle.narrow_exact_matches, 1, 'the declared context-scoped variant rescues the oracle view');
+  assert.equal(oracle.narrow_exact_rate, 1);
+  assert.ok(oracle.candidate_oracle_character_error_rate <= primary.character_error_rate,
+    'best-of-set CER cannot be worse than the primary-only CER because the primary is in output_set');
+});
+
 test('Narrow Exact does not let an emitted variant rescue a mismatching primary output', () => {
   const rows = [{
     id: 'narrow-set-valued-exact', lang: 'ko', split: 'test',
@@ -168,6 +188,50 @@ test('strict Narrow scoring rejects ambiguous comma-separated references', () =>
     engine, 'strict', 'ambiguous reference fixture', null,
     { normalizer: value => value, includeVariants: false, referencePolicy: 'single' }
   ), /single canonical reference/);
+});
+
+test('Narrow shared-normalization diagnostic uses the same normalizer as multi-engine scoring', () => {
+  const records = [
+    { predicted: 'kʌn.mul', gold: 'kʌnmul' },
+    { predicted: 'a̞ː', gold: 'aː' },
+    { predicted: 't͡ɕʰi', gold: 'tɕʰi' }
+  ];
+  const report = summarizeNarrowSharedNormalized(records);
+  assert.equal(report.scoring_contract, 'single-primary-output-shared-normalization-diagnostic-v1');
+  assert.equal(report.normalization_contract, 'multi-engine-legacy-ipa-normalization-v1');
+  assert.equal(report.scored_tokens, 3);
+  assert.equal(report.exact_matches, 3);
+  assert.equal(report.exact_match_rate, 1);
+  assert.equal(report.character_error_rate, 0);
+  assert.equal(normalizeIpa('a̞ː'), 'aː');
+  assert.equal(normalizeIpaNarrow('a̞ː'), 'a̞ː');
+});
+
+test('Narrow v35 primary reference-aware scoring is profile-specific and keeps strict Exact separate',()=>{
+  const engine=createBrowserKozakKimEngine();
+  const rows=[{id:'intervocalic-lenis',lang:'ko',split:'test',tokens:[{canonical:'아가',phoneme:'aka'}]}];
+  const seoul=summarizeNarrowVariants(rows,engine,'Seoul Corpus SLR113');
+  assert.equal(seoul.reference_aware_primary.profile_id,'seoul-phonemic-v1');
+  assert.equal(seoul.reference_aware_primary.scored_tokens,1);
+  assert.equal(seoul.reference_aware_primary.exact_matches,1,
+    'intervocalic [ɡ] is compatible with the broad phonemic /k/ reference');
+  assert.equal(seoul.reference_aware_primary.additional_matches_vs_strict,1,
+    'the accepted alternative is additional to strict primary Exact');
+  const kspan=summarizeNarrowVariants(rows,engine,'K-SPAN Modern');
+  assert.equal(kspan.reference_aware_primary.profile_id,'kspan-modern-worldbet-v1');
+  assert.equal(kspan.reference_aware_primary.exact_matches,0,
+    'surface-phonetic K-SPAN does not collapse contextual voicing');
+});
+
+test('Narrow v35 reference-aware scoring accepts coda release detail without erasing aspiration',()=>{
+  const engine=createBrowserKozakKimEngine();
+  const coda=summarizeNarrowVariants([{id:'coda-stop',lang:'ko',split:'test',tokens:[{canonical:'각',phoneme:'kak'}]}],engine,'K-SPAN Conservative');
+  assert.equal(coda.reference_aware_primary.profile_id,'kspan-conservative-worldbet-v1');
+  assert.equal(coda.reference_aware_primary.exact_matches,1,
+    'unreleased coda [k̚] is compatible with the broad [k] notation');
+  const aspiration=summarizeNarrowVariants([{id:'aspiration-control',lang:'ko',split:'test',tokens:[{canonical:'카',phoneme:'ka'}]}],engine,'K-SPAN Conservative');
+  assert.equal(aspiration.reference_aware_primary.exact_matches,0,
+    'aspiration remains a contrast and is not normalized away');
 });
 
 test('Narrow Exact normalization preserves all phonetic and boundary distinctions',()=>{
