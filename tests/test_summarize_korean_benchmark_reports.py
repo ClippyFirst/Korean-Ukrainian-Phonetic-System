@@ -64,6 +64,7 @@ class AggregateBenchmarkSummaryTests(unittest.TestCase):
                 "exact_match_rate": 4 / 9,
                 "coverage_adjusted_exact_match_rate": 0.4,
                 "character_error_rate": 0.2,
+                "reference_aware": {"profile_id": "kspan-modern-worldbet-v1", "scored_tokens": 9, "exact_matches": 5, "additional_matches_vs_strict": 1, "accepted_alternative_families": {"unreleased_coda_stop": 1}},
                 "records": [{"token": "가", "gold": "ka"}],
             }), encoding="utf-8")
 
@@ -82,6 +83,8 @@ class AggregateBenchmarkSummaryTests(unittest.TestCase):
             self.assertEqual(result["multi_engine_tracks"][0]["engines"]["clippyfirst_native"]["scored_tokens"], 9)
             self.assertEqual(result["browser_mode_tracks"][0]["morphology_mode"], "strict")
             self.assertEqual(result["browser_mode_tracks"][0]["ipa_profile_version"], "1")
+            self.assertEqual(result["browser_mode_tracks"][0]["reference_aware"]["additional_matches_vs_strict"], 1)
+            self.assertIn("reference_aware", rendered)
             self.assertEqual(result["manifest"]["kspan"]["key_worldbet_integrity_status"], "WARN")
             self.assertEqual(result["manifest"]["kspan"]["key_worldbet_integrity_mismatches"], 2)
             self.assertNotIn("key_worldbet_integrity_examples", result["manifest"]["kspan"])
