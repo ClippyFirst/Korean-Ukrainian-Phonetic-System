@@ -1515,3 +1515,42 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - Visual review passed 10 page/viewport combinations; the service UI was checked at 1440, 1024, 768, 390 and 320 CSS px. Geometry assertions confirm pronunciation provenance is inside the IPA panel and target status is inside the Ukrainian panel.
 - NIKL metadata-only inventory was skipped per repository policy.
 - PR #492 remains open and unmerged pending explicit merge instruction. No Pages deployment/publication is claimed.
+
+
+## 2026-12-03 — Narrow v35 gold-side alternatives: source audit and blocker
+
+- Starting default branch: main, SHA 1f5784c5c026df94ebc6e8e116b9aff18b4bf149.
+- Dedicated continuation branch: research/gold-reference-alternatives-evidence-audit-2026-12-03.
+- Related work preserved, not modified: Draft PR #531 (head 6f718bc4a396d05f6ed214688e5617b7befcd193) and Draft PR #530 (head 759d6ddf289fc06b244d67ee4a15d9375ee4b3a8). PR #531 is 1,968 commits ahead / 2 behind current main by GitHub compare and has a different merge base; it was not used as the base for this continuation.
+- Repository tree and relevant source adapters, tests, schemas, benchmark register, acceptance gates and prior handoff were inspected.
+
+### Findings
+
+1. **Seoul:** the TextGrid inspector aligns phoneme-tier intervals to pWord.ortho. intervals and exports only source/gold. It does not preserve TextGrid path, source occurrence ID, word interval timestamps or speaker/session metadata in the IPA-pair export. The sampler then creates fresh sample IDs. Repeated same-spelling words therefore cannot safely be treated as multiple references for one token: they may come from different utterances, contexts or speakers. The adapter labels this reference phonemic, not Narrow acoustic gold.
+2. **K-SPAN:** the adapter joins each numeric WordNum to one Hangul word and reads one ModernPhon or ConservativePhon WorldBet sequence for the corresponding track. ModernKey/ConservativeKey are parallel audit fields. The 22,843 Key/WorldBet mismatches (13,078 Modern; 9,765 Conservative) remain WARN, not additional gold.
+3. **Scoring:** PR #531's candidate oracle evaluates Narrow's declared output set against one canonical gold per occurrence. It is prediction-side alternatives only. Its reference-convention view is limited to explicitly nucleus-conditioned conventions. The Narrow input preparation rejects comma-separated references; no general source-backed gold-side alternative list is currently available.
+4. A comma-splitting helper exists in the separate multi-engine scorer, but it does not enforce per-alternative source provenance, track identity, annotation layer or occurrence conditioning and cannot be reused as evidence-gated gold.
+
+### Task ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| Inspect current default branch and relevant repository plan/register/audit/schema/tests | DONE_VERIFIED | GitHub tree and source-file inspection on main SHA above. |
+| Reconcile #530/#531 with current main | DONE_VERIFIED | PR metadata and compare; both remain Draft/Open and unmerged; no branch mutation. |
+| Determine whether Seoul supports same-occurrence multi-reference gold | BLOCKED | Current adapter drops occurrence identity/timing/speaker metadata; same word across utterances is not a valid substitute. |
+| Determine whether K-SPAN Modern/Conservative are gold alternatives | DONE_VERIFIED | Adapter and manifest treat them as separate tracks, not alternatives. |
+| Produce source-backed gold-side alternatives for the three tracks | BLOCKED | Source adapters expose one canonical reference per sampled occurrence; no additional adjudicated labels. |
+| Publish gold-multireference Exact/CER | BLOCKED | No validated G set beyond canonical gold. |
+| Independent Narrow phonetic adjudication | BLOCKED | Requires speaker-matched, rights-cleared acoustic review. |
+
+### Commands / verification evidence
+
+- GitHub repository metadata: default branch main; latest SHA 1f5784c5c026df94ebc6e8e116b9aff18b4bf149.
+- GitHub tree read: git/trees/main?recursive=1; repository paths reviewed for benchmark scripts, corpus adapters, schema and tests.
+- GitHub compare: main...6f718bc4a396d05f6ed214688e5617b7befcd193 reports diverged, ahead_by 1968, behind_by 2; no merge/cherry-pick performed.
+- PR #531 exact-head workflows previously reported successful: System Verify 46987726093, Narrow benchmark 46987726176, test-register extraction 46987726236, multi-engine diagnostic 46987726118. These are PR-head results, not current-main verification. Artifact metadata was available but token-level contents were not inspected.
+- No local checkout/runtime is available through the connected GitHub-only execution path in this session; no local pytest/npm command is claimed.
+
+### Readiness
+
+This audit does **not** make Narrow v35, Seoul or K-SPAN gold multi-reference ready. The benchmark remains a research diagnostic with one canonical reference per occurrence. The blocker is missing source-grounded same-occurrence gold alternatives, not a scoring formula. Do not weaken the gold policy or promote the candidate oracle to accuracy.
