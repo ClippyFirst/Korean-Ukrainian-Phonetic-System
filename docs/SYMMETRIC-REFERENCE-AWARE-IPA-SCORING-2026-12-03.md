@@ -31,3 +31,12 @@ No corpus-level multi-reference uplift is claimed until the exact-head CI artifa
 
 
 The scorer now runs the Narrow v35 primary renderer on the exact same prepared Seoul/K-SPAN rows and appends it as the eleventh engine. It fails closed if the runtime profile is not v35 or if its eligible occurrence count differs from the ten-engine denominator. The same reference-profile helper is used for all eleven engines.
+
+
+## Exact-head verification update — 2026-12-03
+
+Implementation head `b95b279f963f76c6270adc744718adff25638ca7` passed the PR Verify workflow [47215484540](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47215484540): Python regression/data integrity and browser regression/build, including all 1,471 browser tests, the source-redistribution rights gate, public-page build and generated-page verification. Exhaustive test-case register extraction [47215484545](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47215484545) passed. The metadata-only NIKL inventory was skipped by policy.
+
+Two implementation defects found by exact-head CI were repaired before this passing head: Unicode boundary regexes in `extended_ipa.js` had one extra escaping layer, and the imported `ipa_segments.js` dependency was absent from the stacked base branch. The parser was carried over from PR #531's Narrow v35 implementation branch and added to the benchmark workflow's path filters. No phonological equivalences were added to address these infrastructure failures.
+
+The corpus benchmark [47215484532](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47215484532) is queued behind the older pinned benchmark [47212009996](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47212009996), which is still running the SIGMORPHON comparison step. Therefore the symmetric scorer and synthetic tests are **DONE_VERIFIED**, integration and exact-head regression are **DONE_VERIFIED**, but the Seoul/K-SPAN corpus-level metric outputs remain **PARTIAL / pending artifact**. No updated engine ranking or uplift is claimed until run 47215484532 completes and its aggregate-only artifact is inspected.
