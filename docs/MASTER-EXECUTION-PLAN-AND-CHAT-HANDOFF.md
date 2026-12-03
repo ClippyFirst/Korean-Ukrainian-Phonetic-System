@@ -1651,3 +1651,20 @@ Full results and denominators: [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md]
 - The run completed the pinned multi-engine comparison, open Korean benchmark matrix (Seoul, K-SPAN, IPA-Dict), aggregate summary generation and artifact upload. Neural inference jobs were skipped by workflow configuration and are not claimed as passed.
 - The exact-head aggregate source checksums match the prior PR #531 artifact containing Narrow v35 profile-v35 summary. All ten baseline engine metrics (Exact, CER, PER, feature proxy and coverage) are identical across the two artifacts for the three requested tracks. Narrow's Exact/CER is retained from the profile-v35 summary.
 - Latest PR #532 branch head after documentation-only report/register/audit updates is later than `95519de`; no benchmark code or runtime IPA rules changed after the successful benchmark head. The latest documentation-head CI runs may remain queued/in progress separately.
+
+
+### Full implementation-head verification — 2026-12-03
+
+The PR #532 implementation head `95519de25a471089e13f6430bbda2ae58c9fb095` passed all relevant CI checks:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Tests (Python 3.11/3.12/3.13, web, teacher-corpus audit, wheel install) | 47162507564 | PASS |
+| System Verify (browser regression/build, Python regression/data integrity) | 47162507579 | PASS |
+| Seoul archive preflight | 47162507398 | PASS |
+| Master/research artifacts | 47162507607 | PASS |
+| Exhaustive test-case register | 47162507650 | PASS |
+| Editorial visual review | 47162507390 | PASS |
+| Multi-engine Korean IPA benchmark | 47162507506 | PASS; artifact 15758676097 |
+
+The metadata-only NIKL inventory job was skipped by policy. Neural inference jobs were skipped by workflow configuration and are not claimed as passed. The fourteen commits after `95519de` are documentation-only; compare 95519de..225a4dbe shows only the full comparison report, historical-report note, benchmark register, master handoff and repository audit changed. No code, dataset, workflow or IPA runtime behavior changed after the passing implementation head.
