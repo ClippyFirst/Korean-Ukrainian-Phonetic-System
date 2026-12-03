@@ -31,4 +31,3 @@ test('Extended IPA displays a bounded variant preview while retaining the full E
   assert.ok(main.includes('narrowOutputSet.length'));
   assert.ok(main.includes('варіантів і композицій входять до Narrow Exact'));
 });
-});
