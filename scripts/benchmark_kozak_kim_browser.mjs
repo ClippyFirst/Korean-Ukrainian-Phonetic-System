@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createEngine } from '../src/app/engine.js';
+import { aggregateReferenceAware } from './reference_aware_ipa_scoring.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const HANGUL_TOKEN = /^[\uac00-\ud7a3]+$/u;
@@ -347,6 +348,16 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     [...item.closest_normalized_gold].length,
     1
   );
+  const referenceAwareProfile = /Seoul/i.test(benchmarkName)
+    ? 'seoul-phonemic-v1'
+    : /K-SPAN.*Modern/i.test(benchmarkName)
+      ? 'kspan-modern-worldbet-v1'
+      : /K-SPAN.*Conservative/i.test(benchmarkName)
+        ? 'kspan-conservative-worldbet-v1'
+        : null;
+  const referenceAwareMetrics = referenceAwareProfile
+    ? aggregateReferenceAware(records, referenceAwareProfile, editDistance)
+    : null;
 
   return {
     benchmark: benchmarkName,
@@ -395,6 +406,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     broad_candidate_exact_match_rate: broadComparable.length ? Number((broadExactMatches / broadComparable.length).toFixed(6)) : null,
     broad_candidate_character_error_rate: broadTotalGoldCharacters ? Number((broadTotalDistance / broadTotalGoldCharacters).toFixed(6)) : null,
     broad_candidate_coverage_adjusted_exact_match_rate: eligibleTokens ? Number((broadExactMatches / eligibleTokens).toFixed(6)) : null,
+    reference_aware: referenceAwareMetrics,
     unresolved_tokens: unresolvedTokens,
     partial_tokens: partialTokens,
     heuristic_tokens: heuristicTokens,
