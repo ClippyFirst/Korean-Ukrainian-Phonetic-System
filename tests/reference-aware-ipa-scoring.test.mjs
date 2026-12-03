@@ -57,13 +57,16 @@ test('aspiration, sibilant place and vowel length are not silently collapsed',()
 test('aggregate output reports only counts and metrics, not row-level corpus strings',()=>{
   const result=aggregateReferenceAware([
     {predicted:'aɡa',gold:'aka',exact:false},
+    {predicted:'a̠',gold:'a̠',exact:true},
     {predicted:'sʰa',gold:'sa',exact:false}
   ],'seoul-phonemic-v1',distance);
-  assert.equal(result.scored_tokens,2);
+  assert.equal(result.scored_tokens,3);
   assert.equal(result.additional_matches_vs_strict,1);
-  assert.equal(result.exact_matches,1);
+  assert.equal(result.exact_matches,2);
   assert.equal(Object.hasOwn(result,'records'),false);
-  assert.ok(result.accepted_alternative_families.intervocalic_lenis_stop_voicing===1);
+  assert.equal(result.accepted_alternative_families.intervocalic_lenis_stop_voicing,1);
+  assert.equal(result.accepted_alternative_families.narrow_vowel_quality_diacritic,undefined,
+    'do not count a normalization family when strict Exact already matched');
 });
 
 test('serialization-only dots and tie bars are normalized without erasing segment contrasts',()=>{
