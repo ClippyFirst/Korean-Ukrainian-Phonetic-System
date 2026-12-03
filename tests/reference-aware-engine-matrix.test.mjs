@@ -22,31 +22,31 @@ function fixture(track) {
 }
 
 test('Seoul profile canonicalizes all three intervocalic lenis stop voicing pairs but K-SPAN retains the contrast', () => {
-  assert.equal(normalizeReferenceAwareIpa('aba', 'Seoul Corpus SLR113').normalized, 'apa');
-  assert.equal(normalizeReferenceAwareIpa('ada', 'Seoul Corpus SLR113').normalized, 'ata');
-  assert.equal(normalizeReferenceAwareIpa('aɡa', 'Seoul Corpus SLR113').normalized, 'aka');
-  assert.equal(normalizeReferenceAwareIpa('aba', 'K-SPAN Modern').normalized, 'aba');
+  assert.equal(normalizeReferenceAwareIpa('aba', 'seoul-phonemic-v1').normalized, 'apa');
+  assert.equal(normalizeReferenceAwareIpa('ada', 'seoul-phonemic-v1').normalized, 'ata');
+  assert.equal(normalizeReferenceAwareIpa('aɡa', 'seoul-phonemic-v1').normalized, 'aka');
+  assert.equal(normalizeReferenceAwareIpa('aba', 'kspan-modern-worldbet-v1').normalized, 'aba');
 });
  
 test('CLI defaults output to the report path when --output is omitted', () => {
   assert.deepEqual(parseCliArgs([
     '--report', 'seoul-report.json',
-    '--track', 'Seoul Corpus SLR113',
+    '--track', 'seoul-phonemic-v1',
     '--corpus', 'seoul-ipa.json'
   ]), {
     input: 'seoul-report.json',
-    track: 'Seoul Corpus SLR113',
+    track: 'seoul-phonemic-v1',
     corpusPath: 'seoul-ipa.json',
     output: 'seoul-report.json'
   });
   assert.deepEqual(parseCliArgs([
     '--report', 'input.json',
-    '--track', 'K-SPAN Modern',
+    '--track', 'kspan-modern-worldbet-v1',
     '--corpus', 'modern.json',
     '--output', 'output.json'
   ]), {
     input: 'input.json',
-    track: 'K-SPAN Modern',
+    track: 'kspan-modern-worldbet-v1',
     corpusPath: 'modern.json',
     output: 'output.json'
   });
@@ -60,7 +60,7 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
     { occurrence_id: '3', row_id: 'row-3', token: '아치', predicted: 'atɕʰi', gold: 'a.t͡ɕʰi', exact: false },
     { occurrence_id: '4', row_id: 'row-4', token: '가', predicted: null, gold: 'aka', exact: false }
   ];
-  const result = scoreReferenceAwareEngineMatrix(fixture(), 'Seoul Corpus SLR113', narrowRecords);
+  const result = scoreReferenceAwareEngineMatrix(fixture(), 'seoul-phonemic-v1', narrowRecords);
   assert.equal(result.profile_id, 'seoul-phonemic-v1');
   assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v35']);
   assert.equal(result.engines.engine_a.exact_matches, 3);
@@ -73,7 +73,7 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
 });
 
 test('surface-phonetic K-SPAN profiles retain voicing contrast but accept coda release detail', () => {
-  const modern = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Modern');
+  const modern = scoreReferenceAwareEngineMatrix(fixture(), 'kspan-modern-worldbet-v1');
   const conservative = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Conservative');
   assert.equal(modern.engines.engine_a.exact_matches, 2);
   assert.equal(conservative.engines.engine_a.exact_matches, 2);
@@ -83,11 +83,11 @@ test('surface-phonetic K-SPAN profiles retain voicing contrast but accept coda r
 test('the scorer rejects missing, reordered or cross-engine-mismatched occurrences', () => {
   const report = fixture();
   report.per_engine_occurrences.engine_a[1].occurrence_id = '9';
-  assert.throws(() => scoreReferenceAwareEngineMatrix(report, 'K-SPAN Modern'), /identity mismatch/);
+  assert.throws(() => scoreReferenceAwareEngineMatrix(report, 'kspan-modern-worldbet-v1'), /identity mismatch/);
 
   const baselineMismatch = fixture();
   baselineMismatch.per_engine_occurrences.engine_b[2].token = '나';
-  assert.throws(() => scoreReferenceAwareEngineMatrix(baselineMismatch, 'K-SPAN Modern'), /token identity mismatch/);
+  assert.throws(() => scoreReferenceAwareEngineMatrix(baselineMismatch, 'kspan-modern-worldbet-v1'), /token identity mismatch/);
 
   const narrowMismatch = fixture();
   const narrowRecords = Array.from({ length: 5 }, (_, index) => ({
@@ -99,6 +99,6 @@ test('the scorer rejects missing, reordered or cross-engine-mismatched occurrenc
     exact: false
   }));
   narrowRecords[3].row_id = 'wrong-row';
-  assert.throws(() => scoreReferenceAwareEngineMatrix(narrowMismatch, 'K-SPAN Modern', narrowRecords), /Narrow v35 occurrence 3 row_id identity mismatch/);
+  assert.throws(() => scoreReferenceAwareEngineMatrix(narrowMismatch, 'kspan-modern-worldbet-v1', narrowRecords), /Narrow v35 occurrence 3 row_id identity mismatch/);
   assert.throws(() => scoreReferenceAwareEngineMatrix(fixture(), 'unknown'), /unsupported/);
 });
