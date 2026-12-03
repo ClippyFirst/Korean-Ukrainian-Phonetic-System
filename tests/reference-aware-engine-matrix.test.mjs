@@ -30,10 +30,11 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   ];
   const result = scoreReferenceAwareEngineMatrix(fixture(), 'Seoul Corpus SLR113', narrowRecords);
   assert.equal(result.profile_id, 'seoul-phonemic-v1');
-  assert.deepEqual(result.engine_order, ['engine_a', 'engine_b']);
+  assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v35']);
   assert.equal(result.engines.engine_a.exact_matches, 3);
   assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 3 / 5);
-  assert.equal(result.engines.engine_b.exact_matches, 3);\n  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 3);\n  assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v35');
+  assert.equal(result.engines.engine_b.exact_matches, 3);
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 3);\n  assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v35');
   assert.equal(result.engines.engine_a.scored_tokens, 4);
   assert.equal(result.engines.engine_a.coverage, 4 / 5);
 });
