@@ -791,3 +791,20 @@ No gold-multireference score is published for Seoul or either K-SPAN track until
 | Independent speaker-matched Narrow adjudication | BLOCKED | Requires qualified review and suitable rights-cleared acoustic annotations. |
 
 **Next executable step:** run the Seoul archive inventory and preparation workflow on this provenance-preserving adapter, verify source_occurrence_id uniqueness/stability and inspect whether any same-occurrence repeated phonetic annotations exist. The seoul-corpus-inventory workflow is now path-filtered on pull requests that modify the inspector, adapter tests or related assets. The current parser selects one phoneme tier for an occurrence; absent additional annotations, acquire/produce independently adjudicated gold rather than grouping unrelated utterances. K-SPAN remains two separate tracks unless its source documentation establishes within-track alternative labels for the same WordNum.
+
+
+## 2026-12-03 — three-engine Seoul / K-SPAN comparison and gold-tier audit
+
+The sampled three-track comparison is documented in [THREE-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](THREE-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md). Evidence is the aggregate-only multi-engine artifact from [run 46987726118](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987726118), artifact 15665044955, plus the Narrow v35 report from [run 46987726176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987726176), artifact 15662132275, both at PR #531 head 6f718bc4a396d05f6ed214688e5617b7befcd193.
+
+**Common-normalization comparison (coverage-adjusted Exact / scored-only CER):**
+
+| Track | ClippyFirst Native | ClippyFirst Narrow v35 | KoG2P 2019 |
+|---|---:|---:|---:|
+| Seoul phonemic IPA | 14.30% / 39.84% | 12.80% / 43.47% | 21.20% / 32.02% |
+| K-SPAN Modern | 10.80% / 27.78% | 6.00% / 33.22% | 25.00% / 15.65% |
+| K-SPAN Conservative | 7.50% / 27.45% | 3.90% / 33.58% | 18.80% / 16.15% |
+
+Narrow strict primary Exact/CER remain separately: Seoul 0.62% / 96.17%; Modern 0.00% / 85.44%; Conservative 0.00% / 81.20%. Shared normalization is a cross-engine sensitivity view and does not replace strict Narrow scoring. The comparison is Korean IPA agreement, not Ukrainian target accuracy.
+
+**Gold evidence:** exact Seoul archive inventory parsed 240/240 TextGrid files and found 240 phoneme tiers (one per file), not multiple same-occurrence annotations. K-SPAN Modern and Conservative remain distinct WorldBet reference tracks; Key discrepancies remain WARN (22,843 total), not accepted gold variants. Gold-side multi-reference scoring remains BLOCKED. See the comparison report for denominators, normalization, Narrow candidate-oracle metrics and interpretation.
