@@ -1734,3 +1734,19 @@ The browser research engine now distinguishes three levels by confidence/coverag
 ## 2026-11-11 — correction to the vertical-layout interpretation
 
 The earlier #470/#473 implementation incorrectly made the entire service and methodology pages single-column. The user clarified that only the two service workbench windows — Korean text input and answer — should stack vertically. PR #475 restored the editorial hero, horizontal three-stage specimen, result detail grid and grouped methodology layouts; PR #477 corrected the IPA-yellow / Ukrainian-pink specimen palette. Both are merged. Exact rendered review, browser regression/build, Python matrix and data-integrity evidence are recorded in the master handoff. No linguistic runtime or corpus changes were made.
+
+
+## 2026-12-03 — Repository audit addendum: gold-reference alternative evidence
+
+| Area | Status | Finding |
+|---|---|---|
+| Default branch / PR topology | DONE_VERIFIED | Main SHA 1f5784c5c026df94ebc6e8e116b9aff18b4bf149; PR #531 and #530 remain Draft/Open and unmerged. #531 is divergent from current main (1,968 ahead / 2 behind); preserve it untouched. |
+| Seoul reference extraction | PARTIAL | Word-level phoneme alignment exists, but the IPA-pair export drops TextGrid source identity, interval boundaries and speaker/session context. It cannot support safe same-occurrence multi-reference gold. |
+| K-SPAN Modern/Conservative | DONE_VERIFIED | Each track uses its own WorldBet source field and yields one reference per WordNum. Parallel Key fields remain audit-only. |
+| Gold-side multi-reference evaluation | BLOCKED | No occurrence-level independent alternatives exist in prepared Seoul/K-SPAN rows. |
+| Narrow candidate-set oracle | PARTIAL | PR #531 implements prediction-side set-valued diagnostics; this is not a gold-side alternative set and not phonetic truth. |
+| Independent phonetic validity | BLOCKED | Requires speaker-matched acoustic annotations and qualified adjudication. |
+
+**Audit rule:** never convert a prediction-side Narrow variant into gold, never treat a Key/WorldBet discrepancy as an accepted pronunciation alternative, and never merge Seoul observations from different utterances solely because their Hangul spelling matches. Preserve canonical Exact/CER as the headline reference-agreement metric and label set-valued prediction scoring as diagnostic-only.
+
+The next implementation prerequisite is a source-occurrence provenance extension to the Seoul TextGrid export (stable source file/utterance key, word interval, and speaker/session fields where present) followed by a source audit for repeated annotations of the same occurrence. If the corpus has no repeated same-occurrence labels, independent adjudication or a new rights-cleared gold resource is required. This addendum does not change runtime IPA, prepared gold labels, benchmark denominators or PR branches.
