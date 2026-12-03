@@ -808,3 +808,8 @@ The sampled three-track comparison is documented in [THREE-ENGINE-SEOUL-KSPAN-CO
 Narrow strict primary Exact/CER remain separately: Seoul 0.62% / 96.17%; Modern 0.00% / 85.44%; Conservative 0.00% / 81.20%. Shared normalization is a cross-engine sensitivity view and does not replace strict Narrow scoring. The comparison is Korean IPA agreement, not Ukrainian target accuracy.
 
 **Gold evidence:** exact Seoul archive inventory parsed 240/240 TextGrid files and found 240 phoneme tiers (one per file), not multiple same-occurrence annotations. K-SPAN Modern and Conservative remain distinct WorldBet reference tracks; Key discrepancies remain WARN (22,843 total), not accepted gold variants. Gold-side multi-reference scoring remains BLOCKED. See the comparison report for denominators, normalization, Narrow candidate-oracle metrics and interpretation.
+
+
+## Narrow v35 error diagnosis addendum — 2026-12-03
+
+See [Narrow v35 error diagnosis](NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md). Important correction to interpretation: on the shared multi-engine normalization Narrow v35 exceeds ClippyFirst Native on UGTPHON (68.50% Exact / 4.93% CER vs 52.74% / 9.01%) and SIGMORPHON (59.22% / 7.90% vs 35.97% / 14.53%). It remains behind on the sampled Seoul and K-SPAN tracks. Strict Exact is strongly affected by syllable-boundary serialization; broad-candidate metrics are sensitivity diagnostics only. Seoul's reference is explicitly phonemic, and K-SPAN WorldBet is a different transcription convention. No runtime rules were changed because the remaining [ɭ], [ɲ]/[n], /h/, /ㅟ/ and length decisions require speaker-matched evidence or independent adjudication.
