@@ -132,7 +132,15 @@ class SeoulTextGridInventoryTests(unittest.TestCase):
             ipa_pairs_path = root / "ephemeral-ipa-pairs.json"
             build_inventory(root, pairs_path, ipa_pairs_path)
             ipa_pairs = json.loads(ipa_pairs_path.read_text(encoding="utf-8"))
-            self.assertEqual(ipa_pairs, [{"source": "학교", "gold": "p"}])
+            self.assertEqual(ipa_pairs, [{
+                "source": "학교",
+                "gold": "p",
+                "source_occurrence_id": "paired.TextGrid#pWord.ortho:1:0.000000-1.000000",
+                "source_file": "paired.TextGrid",
+                "source_word_interval_index": 1,
+                "source_word_start": 0.0,
+                "source_word_end": 1.0,
+            }])
             pairs = pairs_path.read_text(encoding="utf-8")
             self.assertIn('"source":"학교"', pairs)
             self.assertIn('"gold":"학꾜"', pairs)
