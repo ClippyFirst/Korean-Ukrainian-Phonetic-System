@@ -1619,3 +1619,20 @@ The code and test correction are now DONE_VERIFIED on the final PR head. The ful
 - Residual profile gaps include coda lateral [ɭ], coda [ɲ]/[n] before affricates, /h/ voicing/place, /ㅟ/ glide variants and lexical length. Structural-change groups have lower broad-candidate Exact, but most changed rows still match; focus review on 109 UGTPHON and 49 SIGMORPHON changed-and-broad-mismatching rows.
 - Seoul is phonemic rather than narrow acoustic gold; K-SPAN WorldBet has a different transcription convention. Do not tune Narrow to these references without a validated reference adapter or same-occurrence adjudication.
 - No runtime rules changed: BLOCKED pending speaker-/dialect-matched acoustic evidence or independent expert adjudication. Ukrainian target Exact/CER remains BLOCKED pending an independently adjudicated Ukrainian gold set. Repository remains a research prototype.
+
+
+## 2026-12-03 — user-requested full Seoul / K-SPAN engine comparison
+
+**Task ledger:**
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Compare all baseline engines on Seoul SLR113 | DONE_VERIFIED for pinned sample | 10 baseline engines + Narrow v35; 1,000 eligible occurrences; common normalization and scored denominators documented in ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md. |
+| Compare all baseline engines on K-SPAN Modern | DONE_VERIFIED for pinned sample | 10 baseline engines + Narrow v35; 1,000 eligible word types; WorldBet ModernPhon track kept separate. |
+| Compare all baseline engines on K-SPAN Conservative | DONE_VERIFIED for pinned sample | 10 baseline engines + Narrow v35; 1,000 eligible word types; WorldBet ConservativePhon track kept separate. |
+| Rank Native / Narrow / KoG2P against full portfolio | DONE_VERIFIED for pinned sample | KoG2P 2019 leads all three tracks by Exact and CER; Native exceeds Narrow on all three. Narrow ranks 9/11, 10/11, 10/11 by Exact (Seoul, Modern, Conservative), and 9/11 by CER on each. |
+| Exact-head PR #532 multi-engine rerun | PARTIAL / pending | Run 47162507506 at head 95519de25a471089e13f6430bbda2ae58c9fb095 remained in progress; do not claim it passed. Published comparison uses completed run 46987726118 + Narrow profile-v35 aggregate in artifact 15665044955. |
+| Gold-side multi-reference evaluation | BLOCKED | No same-occurrence, independently annotated alternative gold labels. |
+| Ukrainian target Exact/CER | BLOCKED | No independently adjudicated Ukrainian target gold set. |
+
+Full results and denominators: [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md). This is a scoped Korean IPA reference-agreement comparison, not Ukrainian output accuracy or universal phonetic truth. No runtime IPA rules were changed.
