@@ -464,7 +464,7 @@ export function summarizeNarrowVariants(rows, engine, datasetName = '') {
     ? sortedOutputSetSizes[Math.min(sortedOutputSetSizes.length - 1, Math.ceil((sortedOutputSetSizes.length - 1) * value))]
     : 0;
   return {
-    interpretation: 'Two separate diagnostics are reported: (1) general candidate-oracle coverage across all emitted variants; and (2) reference-convention-tolerant Exact/CER, which accepts only the selected primary or explicitly nucleus-scoped reference-transcription-convention alternatives. Neither replaces strict single-primary Exact/CER. Variant provenance remains inspectable below.',
+    interpretation: 'Three separate diagnostics are reported: (1) primary-only reference-aware Exact/CER under a declared corpus reference profile; (2) general candidate-oracle coverage across all emitted variants; and (3) reference-convention-tolerant output-set Exact/CER. Strict single-primary Exact/CER remains unchanged. Variant provenance remains inspectable below.',
     output_set_scope: 'eojeol-local-evidence-group-composition-v2',
     output_set_cardinality: {
       tokens: sortedOutputSetSizes.length,
