@@ -1868,6 +1868,7 @@ The intended evaluation distinguishes the prediction set P emitted by Narrow fro
 | Current same-occurrence gold alternatives for K-SPAN Modern | BLOCKED — one WorldBet reference per WordNum |
 | Current same-occurrence gold alternatives for K-SPAN Conservative | BLOCKED — one WorldBet reference per WordNum |
 | Evidence-gated scoring contract | PARTIAL — defined here; not integrated into the separate Narrow v35 PR branch; Seoul occurrence provenance is now available for future evidence review |
+| Seoul source archive verification on PRs | PARTIAL — path-filtered pull_request trigger added; actual pinned archive inventory and tier/occurrence provenance review pending |
 | Independent Narrow acoustic adjudication | BLOCKED — qualified reviewer and rights-cleared matched data required |
 
 No gold-side alternative labels or benchmark scores are fabricated in this update.
