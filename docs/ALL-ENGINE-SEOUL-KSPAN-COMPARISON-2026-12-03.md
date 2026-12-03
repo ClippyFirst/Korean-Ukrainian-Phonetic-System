@@ -114,3 +114,62 @@ Narrow's prediction-side output-set oracle (Seoul 1.86%, Modern 0.00%, Conservat
 - Gold-side multi-reference Exact/CER: **BLOCKED** — no independently annotated, same-occurrence additional references.
 - Ukrainian target accuracy: **BLOCKED** — no independently adjudicated Ukrainian target gold set.
 - Independent phonetic/research certification: **not achieved**.
+
+
+## Supplementary benchmark metrics: PER, feature-error proxy and coverage
+
+The aggregate multi-engine artifact also reports phoneme error rate (PER), a phonological-feature error-rate proxy, and coverage for the ten baseline engines. These are included here because they are part of the repository's multi-engine output. Lower PER/feature error is better; higher coverage is better.
+
+**Narrow v35 limitation:** the available profile-v35 summary calculates strict, dot-only and shared-normalized Exact/CER, but does not calculate PER or the feature-error proxy. Narrow coverage is shown from its scored/eligible denominator. Do not interpret missing PER/feature values as zero or compare them as if computed.
+
+### Seoul SLR113
+
+| Engine | PER | Feature-error proxy | Coverage |
+|---|---:|---:|---:|
+| ClippyFirst Native | 41.64% | 13.02% | 96.60% |
+| ClippyFirst Narrow v35 | N/A | N/A | 96.60% |
+| G2PK 0.9.4 | 41.45% | 13.02% | 100.00% |
+| G2P-KO 1.0.0 | 41.43% | 13.00% | 100.00% |
+| KoG2P 2019 | 34.32% | 12.16% | 100.00% |
+| Hama 1.7.0 | 41.68% | 13.81% | 100.00% |
+| KokoroG2P 0.9.15 | 35.15% | 15.59% | 100.00% |
+| KoG2P Advanced 2022 | 40.43% | 12.29% | 100.00% |
+| hangul-to-ipa 2026 | 60.50% | 19.26% | 100.00% |
+| eSpeak NG Korean | 68.04% | 21.98% | 100.00% |
+| phonemize 2.0.1 | 45.08% | 15.34% | 100.00% |
+
+### K-SPAN Modern
+
+| Engine | PER | Feature-error proxy | Coverage |
+|---|---:|---:|---:|
+| ClippyFirst Native | 28.16% | 6.46% | 99.40% |
+| ClippyFirst Narrow v35 | N/A | N/A | 99.40% |
+| G2PK 0.9.4 | 28.13% | 6.39% | 100.00% |
+| G2P-KO 1.0.0 | 28.20% | 6.44% | 100.00% |
+| KoG2P 2019 | 17.55% | 3.68% | 100.00% |
+| Hama 1.7.0 | 27.18% | 5.56% | 100.00% |
+| KokoroG2P 0.9.15 | 22.34% | 10.54% | 100.00% |
+| KoG2P Advanced 2022 | 30.29% | 7.62% | 100.00% |
+| hangul-to-ipa 2026 | 41.72% | 11.84% | 100.00% |
+| eSpeak NG Korean | 57.74% | 17.53% | 100.00% |
+| phonemize 2.0.1 | 30.44% | 6.71% | 100.00% |
+
+### K-SPAN Conservative
+
+| Engine | PER | Feature-error proxy | Coverage |
+|---|---:|---:|---:|
+| ClippyFirst Native | 28.36% | 5.23% | 99.30% |
+| ClippyFirst Narrow v35 | N/A | N/A | 99.30% |
+| G2PK 0.9.4 | 28.41% | 5.22% | 100.00% |
+| G2P-KO 1.0.0 | 28.41% | 5.22% | 100.00% |
+| KoG2P 2019 | 18.41% | 2.65% | 100.00% |
+| Hama 1.7.0 | 27.35% | 4.63% | 100.00% |
+| KokoroG2P 0.9.15 | 22.81% | 9.08% | 100.00% |
+| KoG2P Advanced 2022 | 31.78% | 7.76% | 100.00% |
+| hangul-to-ipa 2026 | 41.31% | 11.30% | 100.00% |
+| eSpeak NG Korean | 56.16% | 16.19% | 100.00% |
+| phonemize 2.0.1 | 30.87% | 5.62% | 100.00% |
+
+PER, feature-error proxy and Exact/CER can rank systems differently because PER and feature proxy use their own metric-specific matching against the corpus's comma-separated IPA alternatives. They are supplementary reference-agreement diagnostics, not independently adjudicated phonetic truth.
+
+Runtime is not ranked here: the aggregate has incomplete per-engine per-word timing availability and records a single measured repetition, so it is not a complete, robust latency comparison.
