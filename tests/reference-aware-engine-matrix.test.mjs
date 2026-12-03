@@ -4,11 +4,11 @@ import { scoreReferenceAwareEngineMatrix } from '../scripts/score_reference_awar
 
 function fixture(track) {
   const words = [
-    { occurrence_id: '0', gold: 'aka', status: 'scored', ipa: 'aɡa', exact: false },
-    { occurrence_id: '1', gold: 'ak̚', status: 'scored', ipa: 'ak', exact: false },
-    { occurrence_id: '2', gold: 'sʰa', status: 'scored', ipa: 'sa', exact: false },
-    { occurrence_id: '3', gold: 'a.t͡ɕʰi', status: 'scored', ipa: 'atɕʰi', exact: false },
-    { occurrence_id: '4', gold: 'aka', status: 'abstained' }
+    { occurrence_id: '0', row_id: 'row-0', token: '가', gold: 'aka', status: 'scored', ipa: 'aɡa', exact: false },
+    { occurrence_id: '1', row_id: 'row-1', token: '각', gold: 'ak̚', status: 'scored', ipa: 'ak', exact: false },
+    { occurrence_id: '2', row_id: 'row-2', token: '사', gold: 'sʰa', status: 'scored', ipa: 'sa', exact: false },
+    { occurrence_id: '3', row_id: 'row-3', token: '아치', gold: 'a.t͡ɕʰi', status: 'scored', ipa: 'atɕʰi', exact: false },
+    { occurrence_id: '4', row_id: 'row-4', token: '가', gold: 'aka', status: 'abstained' }
   ];
   return {
     eligible_token_occurrences: words.length,
@@ -22,11 +22,11 @@ function fixture(track) {
 
 test('reference-aware profile scoring is applied symmetrically to every engine', () => {
   const narrowRecords = [
-    { predicted: 'aɡa', gold: 'aka', exact: false },
-    { predicted: 'ak', gold: 'ak̚', exact: false },
-    { predicted: 'sa', gold: 'sʰa', exact: false },
-    { predicted: 'atɕʰi', gold: 'a.t͡ɕʰi', exact: false },
-    { predicted: null, gold: 'aka', exact: false }
+    { occurrence_id: '0', row_id: 'row-0', token: '가', predicted: 'aɡa', gold: 'aka', exact: false },
+    { occurrence_id: '1', row_id: 'row-1', token: '각', predicted: 'ak', gold: 'ak̚', exact: false },
+    { occurrence_id: '2', row_id: 'row-2', token: '사', predicted: 'sa', gold: 'sʰa', exact: false },
+    { occurrence_id: '3', row_id: 'row-3', token: '아치', predicted: 'atɕʰi', gold: 'a.t͡ɕʰi', exact: false },
+    { occurrence_id: '4', row_id: 'row-4', token: '가', predicted: null, gold: 'aka', exact: false }
   ];
   const result = scoreReferenceAwareEngineMatrix(fixture(), 'Seoul Corpus SLR113', narrowRecords);
   assert.equal(result.profile_id, 'seoul-phonemic-v1');
@@ -48,9 +48,25 @@ test('surface-phonetic K-SPAN profiles retain voicing contrast but accept coda r
   assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 2 / 5);
 });
 
-test('the scorer rejects missing or reordered occurrence ledgers', () => {
+test('the scorer rejects missing, reordered or cross-engine-mismatched occurrences', () => {
   const report = fixture();
   report.per_engine_occurrences.engine_a[1].occurrence_id = '9';
   assert.throws(() => scoreReferenceAwareEngineMatrix(report, 'K-SPAN Modern'), /identity mismatch/);
+
+  const baselineMismatch = fixture();
+  baselineMismatch.per_engine_occurrences.engine_b[2].token = '나';
+  assert.throws(() => scoreReferenceAwareEngineMatrix(baselineMismatch, 'K-SPAN Modern'), /token identity mismatch/);
+
+  const narrowMismatch = fixture();
+  const narrowRecords = Array.from({ length: 5 }, (_, index) => ({
+    occurrence_id: String(index),
+    row_id: `row-${index}`,
+    token: ['가', '각', '사', '아치', '가'][index],
+    predicted: 'aka',
+    gold: narrowMismatch.per_engine_occurrences.engine_a[index].gold,
+    exact: false
+  }));
+  narrowRecords[3].row_id = 'wrong-row';
+  assert.throws(() => scoreReferenceAwareEngineMatrix(narrowMismatch, 'K-SPAN Modern', narrowRecords), /Narrow v35 occurrence 3 row_id identity mismatch/);
   assert.throws(() => scoreReferenceAwareEngineMatrix(fixture(), 'unknown'), /unsupported/);
 });
