@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+/** Symmetric, corpus-profile-aware IPA scoring for every engine occurrence ledger. */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { aggregateReferenceAware } from './reference_aware_ipa_scoring.mjs';
+
+const PROFILES = Object.freeze({
+  'Seoul Corpus SLR113': 'seoul-phonemic-v1',
+  'K-SPAN Modern': 'kspan-modern-worldbet-v1',
+  'K-SPAN Conservative': 'kspan-conservative-worldbet-v1'
+});
+
+export function editDistance(left, right) {
+  const a = [...String(left)], b = [...String(right)];
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      current[j] = Math.min(current[j - 1] + 1, previous[j] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+export function scoreReferenceAwareEngineMatrix(report, track) {
+  const profileId = PROFILES[track];
+  if (!profileId) throw new TypeError('unsupported reference-aware benchmark track: ' + track);
+  const ledger = report?.per_engine_occurrences;
+  const order = report?.engine_order;
+  const eligible = report?.eligible_token_occurrences;
+  if (!ledger || !Array.isArray(order) || !Number.isInteger(eligible) || eligible < 1) {
+    throw new TypeError('benchmark report lacks a complete occurrence ledger');
+  }
+  if (Object.keys(ledger).length !== order.length) throw new Error('engine ledger/order mismatch');
+  const engines = {};
+  for (const engine of order) {
+    const rows = ledger[engine];
+    if (!Array.isArray(rows) || rows.length !== eligible) throw new Error(engine + ': incomplete occurrence ledger');
+    for (let index = 0; index < rows.length; index += 1) {
+      if (String(rows[index].occurrence_id) !== String(index)) {
+        throw new Error(engine + ': occurrence ledger order/identity mismatch');
+      }
+    }
+    const records = rows.map(row => ({
+      predicted: row.status === 'scored' && typeof row.ipa === 'string' ? row.ipa : null,
+      gold: typeof row.gold === 'string' ? row.gold : null,
+      exact: row.status === 'scored' ? row.exact === true : false
+    }));
+    const scored = aggregateReferenceAware(records, profileId, editDistance);
+    engines[engine] = {
+      ...scored,
+      eligible_tokens: eligible,
+      coverage: scored.scored_tokens / eligible,
+      scoring_contract: 'symmetric-reference-profile-aware-ipa-v1'
+    };
+  }
+  return {
+    scoring_contract: 'symmetric-reference-profile-aware-ipa-v1',
+    profile_id: profileId,
+    eligible_tokens: eligible,
+    engine_order: [...order],
+    engines,
+    policy: 'The same corpus-scoped equivalence profile is applied to prediction and reference for every engine. Exact is accepted-set membership after contextual normalization; CER is the minimum edit distance to the accepted reference equivalence class. Syllable dots, whitespace and affricate tie bars are serialization-only.',
+    interpretation: 'Reference-convention compatibility diagnostic, not independent acoustic adjudication or Ukrainian target accuracy.'
+  };
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  const get = name => args[args.indexOf(name) + 1];
+  const input = get('--report'), track = get('--track'), output = get('--output') || input;
+  if (!input || !track) throw new Error('usage: node score_reference_aware_engine_matrix.mjs --report FILE --track TRACK [--output FILE]');
+  const report = JSON.parse(readFileSync(input, 'utf8'));
+  report.reference_aware_engine_matrix = scoreReferenceAwareEngineMatrix(report, track);
+  writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
+  const result = report.reference_aware_engine_matrix;
+  for (const engine of result.engine_order) {
+    const metric = result.engines[engine];
+    console.log(engine, JSON.stringify({
+      scored: metric.scored_tokens, eligible: metric.eligible_tokens,
+      exact: metric.exact_matches, exact_rate: metric.coverage_adjusted_exact_match_rate,
+      cer: metric.character_error_rate, coverage: metric.coverage
+    }));
+  }
+}
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) main();
