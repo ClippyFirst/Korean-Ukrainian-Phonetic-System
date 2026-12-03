@@ -679,7 +679,7 @@ jobs:
           }
           // Keep this best-of-output-set oracle separate from primary Exact/CER; its provenance is diagnostic, not gold adjudication.
           const setValuedTracks = new Set(['Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative']);
-          const summary = { schema_version: 3, profile_id: null, profile_version: null, strict_contract: report.narrow_normalization_contract, dot_only_contract: report.narrow_dot_normalized_contract, shared_normalization_contract: report.narrow_shared_normalization_contract, set_valued_contract: 'eojeol-local-set-valued-oracle-v1', datasets: {} };
+          const summary = { schema_version: 4, profile_id: null, profile_version: null, strict_contract: report.narrow_normalization_contract, dot_only_contract: report.narrow_dot_normalized_contract, shared_normalization_contract: report.narrow_shared_normalization_contract, reference_aware_contract: 'narrow-primary-reference-aware-ipa-v1', set_valued_contract: 'eojeol-local-set-valued-oracle-v1', datasets: {} };
           for (const name of expected) {
             const d = report.datasets[name];
             if (!d) throw new Error('Missing Narrow dataset: ' + name);
@@ -707,6 +707,21 @@ jobs:
             };
             if (setValuedTracks.has(name)) {
               const variants = d.narrow_variant_diagnostics;
+              const referenceAware = variants?.reference_aware_primary;
+              const expectedReferenceProfile = name === 'Seoul Corpus SLR113'
+                ? 'seoul-phonemic-v1'
+                : name === 'K-SPAN Modern'
+                  ? 'kspan-modern-worldbet-v1'
+                  : 'kspan-conservative-worldbet-v1';
+              if (referenceAware?.profile_id !== expectedReferenceProfile
+                || referenceAware.scored_tokens !== n.scored_tokens
+                || typeof referenceAware.exact_match_rate !== 'number'
+                || typeof referenceAware.coverage_adjusted_exact_match_rate !== 'number'
+                || typeof referenceAware.character_error_rate !== 'number'
+                || typeof referenceAware.additional_matches_vs_strict !== 'number'
+                || !referenceAware.accepted_alternative_families) {
+                throw new Error(name + ': missing primary-only reference-aware metrics or denominator mismatch');
+              }
               const convention = variants?.reference_convention_tolerant;
               if (variants?.output_set_scope !== 'eojeol-local-evidence-group-composition-v2'
                 || variants.candidate_oracle_scored_tokens !== n.scored_tokens
@@ -721,6 +736,18 @@ jobs:
                 || convention.reference_characters !== variants.candidate_oracle_reference_characters) {
                 throw new Error(name + ': missing context-scoped set-valued Narrow diagnostics or denominator mismatch');
               }
+              summary.datasets[name].reference_aware_primary = {
+                scoring_contract: 'narrow-primary-reference-aware-ipa-v1',
+                profile_id: referenceAware.profile_id,
+                scored_tokens: referenceAware.scored_tokens,
+                exact_matches: referenceAware.exact_matches,
+                exact_match_rate: referenceAware.exact_match_rate,
+                coverage_adjusted_exact_match_rate: referenceAware.coverage_adjusted_exact_match_rate,
+                character_error_rate: referenceAware.character_error_rate,
+                additional_matches_vs_strict: referenceAware.additional_matches_vs_strict,
+                accepted_alternative_families: referenceAware.accepted_alternative_families,
+                interpretation: referenceAware.interpretation
+              };
               summary.datasets[name].set_valued_oracle = {
                 scoring_contract: 'eojeol-local-set-valued-oracle-v1',
                 output_set_scope: variants.output_set_scope,
