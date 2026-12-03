@@ -1,3 +1,5 @@
+> **Superseded for portfolio ranking:** this document is the historical three-engine subset. The complete comparison of all ten baseline engines plus Narrow v35 is now in [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md). Use the full report for rankings and current conclusions.
+
 # ClippyFirst Native vs Narrow v35 vs KoG2P — Seoul / K-SPAN comparison
 
 **Prepared:** 2026-12-03  
