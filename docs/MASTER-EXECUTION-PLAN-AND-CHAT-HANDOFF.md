@@ -1668,3 +1668,13 @@ The PR #532 implementation head `95519de25a471089e13f6430bbda2ae58c9fb095` passe
 | Multi-engine Korean IPA benchmark | 47162507506 | PASS; artifact 15758676097 |
 
 The metadata-only NIKL inventory job was skipped by policy. Neural inference jobs were skipped by workflow configuration and are not claimed as passed. The fourteen commits after `95519de` are documentation-only; compare 95519de..225a4dbe shows only the full comparison report, historical-report note, benchmark register, master handoff and repository audit changed. No code, dataset, workflow or IPA runtime behavior changed after the passing implementation head.
+
+
+## 2026-12-03 — Reference-aware Narrow evaluation continuation
+
+- Added a secondary reference-profile-aware IPA scorer for Seoul phonemic and K-SPAN Modern/Conservative WorldBet tracks. Strict Exact/CER remain unchanged.
+- Accepted correspondences are narrowly conditioned: selected vowel-quality diacritics; unreleased stops only in coda; [ɾ]/[l] only intervocalically; lenis voicing and [ɨ]/[ɯ] crosswalk only against Seoul's broad phonemic reference. Aspiration, sibilant place, length, and unconditioned voicing remain distinct.
+- Implementation: `scripts/reference_aware_ipa_scoring.mjs`; integration: `scripts/benchmark_kozak_kim_browser.mjs` and `scripts/benchmark_kozak_kim_seoul_ipa.mjs`; aggregate retention: `scripts/summarize_korean_benchmark_reports.py`.
+- Focused synthetic scorer tests: 7/7 PASS. Corpus-level alternative-aware metrics await the updated pinned CI run; no new corpus percentages are asserted until the aggregate artifact is inspected.
+- No runtime pronunciation rule changed. Independent acoustic confirmation remains blocked on matched, rights-cleared audio and expert adjudication.
+- Continuation branch: `research/reference-aware-ipa-alternative-scoring-2026-12-03`.
