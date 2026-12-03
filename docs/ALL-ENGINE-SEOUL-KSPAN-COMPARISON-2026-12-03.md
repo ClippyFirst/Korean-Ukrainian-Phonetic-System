@@ -13,25 +13,25 @@
 | K-SPAN Modern | KoG2P 2019 | 25.00% | 15.65% | 10.80% / 27.78% | 6.00% / 33.22% |
 | K-SPAN Conservative | KoG2P 2019 | 18.80% | 16.15% | 7.50% / 27.45% | 3.90% / 33.58% |
 
-Exact is coverage-adjusted: exact matches divided by all 1,000 eligible sampled occurrences/types. CER is calculated on scored rows; therefore CER denominators differ where an engine abstains.
+Exact is coverage-adjusted: exact matches divided by all 1,000 eligible sampled occurrences/types. CER is calculated on scored rows; therefore CER denominators differ where an engine abstains. Rank columns use competition ranking (ties share a rank) and rank Exact high-to-low, CER low-to-high.
 
 ## Seoul SLR113 — 1,000 sampled occurrences
 
 Reference: word-level **phonemic** IPA from the Seoul SLR113 phoneme tier, not narrow acoustic gold.
 
-| Engine | Exact / 1,000 eligible | CER / scored |
-|---|---:|---:|
-| KoG2P 2019 | 21.20% | 32.02% |
-| Hama 1.7.0 | 17.90% | 38.22% |
-| KokoroG2P 0.9.15 | 16.70% | 36.55% |
-| KoG2P Advanced 2022 | 16.30% | 38.69% |
-| G2P-KO 1.0.0 | 15.80% | 39.56% |
-| G2PK 0.9.4 | 15.70% | 39.58% |
-| ClippyFirst Native | 14.30% | 39.84% |
-| phonemize 2.0.1 | 14.00% | 42.41% |
-| **ClippyFirst Narrow v35** | **12.80%** | **43.47%** |
-| eSpeak NG Korean | 5.50% | 60.65% |
-| hangul-to-ipa 2026 | 1.80% | 51.61% |
+| Engine | Exact / 1,000 eligible | CER / scored | Exact rank / CER rank |
+|---|---:|---:|---:|
+| KoG2P 2019 | 21.20% | 32.02% | 1 / 1 |
+| Hama 1.7.0 | 17.90% | 38.22% | 2 / 3 |
+| KokoroG2P 0.9.15 | 16.70% | 36.55% | 3 / 2 |
+| KoG2P Advanced 2022 | 16.30% | 38.69% | 4 / 4 |
+| G2P-KO 1.0.0 | 15.80% | 39.56% | 5 / 5 |
+| G2PK 0.9.4 | 15.70% | 39.58% | 6 / 6 |
+| ClippyFirst Native | 14.30% | 39.84% | 7 / 7 |
+| phonemize 2.0.1 | 14.00% | 42.41% | 8 / 8 |
+| **ClippyFirst Narrow v35** | **12.80%** | **43.47%** | 9 / 9 |
+| eSpeak NG Korean | 5.50% | 60.65% | 10 / 11 |
+| hangul-to-ipa 2026 | 1.80% | 51.61% | 11 / 10 |
 
 Narrow and Native each scored 966/1,000 rows (34 unresolved); all external baselines scored 1,000. Narrow is 9th/11 by both Exact and CER. Native is 7th/11 by both. KoG2P leads Native by 6.90 Exact points and 7.82 CER points; it leads Narrow by 8.40 Exact points and 11.44 CER points.
 
@@ -39,19 +39,19 @@ Narrow and Native each scored 966/1,000 rows (34 unresolved); all external basel
 
 Reference: K-SPAN 2.1 `ModernPhon` WorldBet field converted to IPA. `ModernKey` is an integrity cross-check, not an alternative gold label.
 
-| Engine | Exact / 1,000 eligible | CER / scored |
-|---|---:|---:|
-| KoG2P 2019 | 25.00% | 15.65% |
-| KokoroG2P 0.9.15 | 20.50% | 24.90% |
-| G2PK 0.9.4 | 10.90% | 27.73% |
-| ClippyFirst Native | 10.80% | 27.78% |
-| G2P-KO 1.0.0 | 10.80% | 27.80% |
-| phonemize 2.0.1 | 9.80% | 30.04% |
-| KoG2P Advanced 2022 | 9.30% | 29.69% |
-| Hama 1.7.0 | 8.70% | 23.70% |
-| hangul-to-ipa 2026 | 6.40% | 36.06% |
-| **ClippyFirst Narrow v35** | **6.00%** | **33.22%** |
-| eSpeak NG Korean | 1.30% | 50.43% |
+| Engine | Exact / 1,000 eligible | CER / scored | Exact rank / CER rank |
+|---|---:|---:|---:|
+| KoG2P 2019 | 25.00% | 15.65% | 1 / 1 |
+| KokoroG2P 0.9.15 | 20.50% | 24.90% | 2 / 3 |
+| G2PK 0.9.4 | 10.90% | 27.73% | 3 / 4 |
+| ClippyFirst Native | 10.80% | 27.78% | 4 / 5 |
+| G2P-KO 1.0.0 | 10.80% | 27.80% | 4 / 6 |
+| phonemize 2.0.1 | 9.80% | 30.04% | 6 / 8 |
+| KoG2P Advanced 2022 | 9.30% | 29.69% | 7 / 7 |
+| Hama 1.7.0 | 8.70% | 23.70% | 8 / 2 |
+| hangul-to-ipa 2026 | 6.40% | 36.06% | 9 / 10 |
+| **ClippyFirst Narrow v35** | **6.00%** | **33.22%** | 10 / 9 |
+| eSpeak NG Korean | 1.30% | 50.43% | 11 / 11 |
 
 Narrow and Native each scored 994/1,000 rows (6 unresolved); all external baselines scored 1,000. Narrow is 10th/11 by Exact and 9th/11 by CER. Native is tied at 10.80% Exact and is 5th by CER. KoG2P leads Native by 14.20 Exact points and 12.13 CER points; it leads Narrow by 19.00 Exact points and 17.57 CER points.
 
@@ -59,19 +59,19 @@ Narrow and Native each scored 994/1,000 rows (6 unresolved); all external baseli
 
 Reference: K-SPAN 2.1 `ConservativePhon` WorldBet field converted to IPA. `ConservativeKey` is an integrity cross-check, not an alternative gold label.
 
-| Engine | Exact / 1,000 eligible | CER / scored |
-|---|---:|---:|
-| KoG2P 2019 | 18.80% | 16.15% |
-| KokoroG2P 0.9.15 | 16.00% | 24.87% |
-| Hama 1.7.0 | 8.30% | 24.04% |
-| ClippyFirst Native | 7.50% | 27.45% |
-| G2PK 0.9.4 | 7.50% | 27.49% |
-| G2P-KO 1.0.0 | 7.50% | 27.49% |
-| KoG2P Advanced 2022 | 6.20% | 30.40% |
-| phonemize 2.0.1 | 5.80% | 30.10% |
-| hangul-to-ipa 2026 | 5.10% | 35.86% |
-| **ClippyFirst Narrow v35** | **3.90%** | **33.58%** |
-| eSpeak NG Korean | 0.60% | 49.23% |
+| Engine | Exact / 1,000 eligible | CER / scored | Exact rank / CER rank |
+|---|---:|---:|---:|
+| KoG2P 2019 | 18.80% | 16.15% | 1 / 1 |
+| KokoroG2P 0.9.15 | 16.00% | 24.87% | 2 / 3 |
+| Hama 1.7.0 | 8.30% | 24.04% | 3 / 2 |
+| ClippyFirst Native | 7.50% | 27.45% | 4 / 4 |
+| G2PK 0.9.4 | 7.50% | 27.49% | 4 / 5 |
+| G2P-KO 1.0.0 | 7.50% | 27.49% | 4 / 5 |
+| KoG2P Advanced 2022 | 6.20% | 30.40% | 7 / 8 |
+| phonemize 2.0.1 | 5.80% | 30.10% | 8 / 7 |
+| hangul-to-ipa 2026 | 5.10% | 35.86% | 9 / 10 |
+| **ClippyFirst Narrow v35** | **3.90%** | **33.58%** | 10 / 9 |
+| eSpeak NG Korean | 0.60% | 49.23% | 11 / 11 |
 
 Narrow and Native each scored 993/1,000 rows (7 unresolved); all external baselines scored 1,000. Narrow is 10th/11 by Exact and 9th/11 by CER. Native ties at 7.50% Exact with G2PK and G2P-KO and is 4th by CER. KoG2P leads Native by 11.30 Exact points and 11.30 CER points; it leads Narrow by 14.90 Exact points and 17.43 CER points.
 
