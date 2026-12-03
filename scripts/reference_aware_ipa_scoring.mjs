@@ -77,7 +77,7 @@ export function normalizeReferenceAwareIpa(value, profileId) {
       families.add("narrow_vowel_quality_diacritic");
     }
 
-    if (token.includes("\u031a") && isCoda(tokens, i)) {
+    if (["p", "t", "k"].includes(base) && token.includes("\u031a") && isCoda(tokens, i)) {
       token = base;
       families.add("unreleased_coda_stop");
     }
