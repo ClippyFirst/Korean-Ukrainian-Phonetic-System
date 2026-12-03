@@ -25,6 +25,9 @@ Dots, whitespace and affricate tie bars are treated as serialization only. Conte
 
 The aggregate baseline scorer is implemented in scripts/score_reference_aware_engine_matrix.mjs and integrated into the open Korean benchmark matrix. It validates complete, ordered per-engine occurrence ledgers and adds aggregate-only metrics to each report. scripts/summarize_korean_benchmark_reports.py carries those metrics into the aggregate-only artifact.
 
-Regression coverage is in tests/reference-aware-engine-matrix.test.mjs. Workflow execution and artifact inspection are still pending. This branch currently computes the ten baseline engines; the Narrow v35 primary reference-aware metrics are produced separately on PR #531 and must be joined under the same profile contract before any new 11-engine ranking is published.
+Regression coverage is in tests/reference-aware-engine-matrix.test.mjs. Workflow execution and artifact inspection are still pending. This branch also computes the Narrow v35 primary output from the same prepared occurrences and verifies profile version 35. The resulting matrix contains the ten baseline engines plus Narrow v35 (11 profiles) under one scoring contract.
 
 No corpus-level multi-reference uplift is claimed until the exact-head CI artifacts are available and inspected. This is reference-convention compatibility, not independent acoustic adjudication or Ukrainian target accuracy.
+
+
+The scorer now runs the Narrow v35 primary renderer on the exact same prepared Seoul/K-SPAN rows and appends it as the eleventh engine. It fails closed if the runtime profile is not v35 or if its eligible occurrence count differs from the ten-engine denominator. The same reference-profile helper is used for all eleven engines.
