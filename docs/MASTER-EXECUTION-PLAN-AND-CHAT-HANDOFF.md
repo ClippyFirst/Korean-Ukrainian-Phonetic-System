@@ -1643,3 +1643,11 @@ Full results and denominators: [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md]
 - DONE_VERIFIED: PER, feature-error proxy and coverage are reported for the ten baseline engines on all three requested tracks.
 - PARTIAL: Narrow v35 supplementary PER/feature-error metrics are not present in the profile-v35 summary; only strict/dot-only/shared Exact/CER and scored coverage are available. Do not invent or infer the missing values. Acceptance: add a Narrow v35 scoring path that emits PER and feature proxy on the same Seoul/K-SPAN prepared occurrences using the declared metric-specific alternative matching.
 - DEFERRED: latency ranking because per-word timings are incomplete across engines and use a single measured repetition.
+
+
+### Exact-head multi-engine benchmark result — 2026-12-03
+
+- **DONE_VERIFIED / PASS:** PR #532 run [47162507506](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507506) completed successfully at implementation head `95519de25a471089e13f6430bbda2ae58c9fb095`; aggregate artifact `15758676097` downloaded and inspected.
+- The run completed the pinned multi-engine comparison, open Korean benchmark matrix (Seoul, K-SPAN, IPA-Dict), aggregate summary generation and artifact upload. Neural inference jobs were skipped by workflow configuration and are not claimed as passed.
+- The exact-head aggregate source checksums match the prior PR #531 artifact containing Narrow v35 profile-v35 summary. All ten baseline engine metrics (Exact, CER, PER, feature proxy and coverage) are identical across the two artifacts for the three requested tracks. Narrow's Exact/CER is retained from the profile-v35 summary.
+- Latest PR #532 branch head after documentation-only report/register/audit updates is later than `95519de`; no benchmark code or runtime IPA rules changed after the successful benchmark head. The latest documentation-head CI runs may remain queued/in progress separately.
