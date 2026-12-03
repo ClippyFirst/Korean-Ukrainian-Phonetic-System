@@ -1,0 +1,58 @@
+# Narrow v35 reference-aware primary scoring — 2026-12-03
+
+## Purpose and metric separation
+
+Add a secondary score for the **single primary Narrow v35 IPA output** on Seoul SLR113, K-SPAN Modern and K-SPAN Conservative. It accepts explicitly documented, context-conditioned narrow-vs-reference correspondences where the corpus reference is broader or uses a different transcription convention.
+
+It does not change the Narrow runtime, candidate output set, gold annotations, or strict primary Exact/CER. It is separate from:
+- strict Narrow primary Exact/CER;
+- dot-only serialization sensitivity;
+- shared legacy-normalization comparison;
+- the best-of-output-set candidate oracle;
+- the existing source-nucleus reference-convention candidate diagnostic.
+
+The new metric evaluates the Narrow **primary only**, not the best emitted candidate.
+
+## Accepted correspondences
+
+| Family | Rule | Scope |
+|---|---|---|
+| Narrow vowel quality | Remove selected narrow vowel quality marks (retraction, lowering, raising, less-rounded) from vowel tokens; map raised [ɛ̝] to [e] | Seoul and both K-SPAN tracks |
+| Unreleased coda stop | [p̚ t̚ k̚] → [p t k] only in coda position | Seoul and both K-SPAN tracks |
+| Intervocalic liquid allophony | [ɾ] ↔ [l] only between vowels | Seoul and both K-SPAN tracks |
+| Lenis stop voicing | [ɡ] → /k/ and [d] → /t/ only between voiced segments | Seoul phonemic reference only |
+| Lenis affricate voicing | [dʑ] → /tɕ/ only between voiced segments | Seoul phonemic reference only |
+| Vowel symbol convention | [ɨ] ↔ /ɯ/ | Seoul phonemic reference only |
+
+K-SPAN is treated as surface-phonetic: the scorer does not collapse voiced/voiceless contrasts there.
+
+## Contrasts retained
+
+The scorer does not globally merge aspiration, sibilant place, fortisness, vowel length, unconditioned [ɡ]/[k], [d]/[t], [dʑ]/[tɕ], [ʌ̹] with [ə]/[ɐ], or onset unreleased-stop notation. The context rules fail closed when their stated phonetic environment is absent.
+
+## Metric fields
+
+For each of the three tracks, the retained summary contains:
+- scored_tokens and exact_matches;
+- exact_match_rate among resolved primary outputs;
+- coverage_adjusted_exact_match_rate over all eligible tokens;
+- character_error_rate;
+- additional_matches_vs_strict, the number of primary rows that fail strict Exact but pass the profile-aware score;
+- aggregate counts by accepted alternative family.
+
+No row-level Hangul, IPA predictions, gold strings, or token examples are added to the downloadable summary. The scoring is performed while benchmark rows are in memory.
+
+## Implementation
+
+- Rules: scripts/reference_aware_ipa_scoring.mjs.
+- Narrow v35 primary integration: scripts/benchmark_extended_ipa_ab.mjs (summarizeNarrowVariants).
+- Aggregate artifact gate: .github/workflows/multi-engine-ipa-benchmark.yml, six-corpus Narrow v35 scoring step.
+- Regression tests: tests/reference-aware-ipa-scoring.test.mjs and tests/benchmark-extended-ipa-ab.test.mjs.
+
+## Verification status
+
+Focused synthetic scorer tests: **7/7 PASS** locally. The new Narrow-v35 integration tests and exact-head six-corpus workflow are pending CI.
+
+**No corpus-level reference-aware percentages are claimed until the updated six-corpus workflow completes and narrow-v35-six-corpus-summary.json is inspected.** Historical artifacts do not contain the necessary per-token predictions, so the new metric must be calculated in the rerun.
+
+This is a reference-profile compatibility score, not proof that Narrow is acoustically closer to the speaker. Independent acoustic adjudication still requires matched, rights-cleared audio and qualified phonetic review. Seoul remains broad phonemic gold; K-SPAN remains non-adjudicated WorldBet surface-phonetic reference with the existing Key/WorldBet integrity warning.
