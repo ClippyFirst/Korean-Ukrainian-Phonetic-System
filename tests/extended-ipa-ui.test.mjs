@@ -6,28 +6,28 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/styles/main.css', import.meta.url), 'utf8');
 
-test('Extended IPA is opt-in inside Kozak Kim research mode and has separate output layers', () => {
-  assert.match(html, /id="extended-ipa-enabled"/);
-  assert.match(html, /id="panel-extended-ipa"[^>]*hidden/);
-  assert.match(html, /id="extended-ipa-phonemic"/);
-  assert.match(html, /id="extended-ipa-phonemic-status"/);
-  assert.match(html, /id="extended-ipa-broad"/);
-  assert.match(html, /id="extended-ipa-narrow"/);
-  assert.match(html, /id="extended-ipa-context"/);
-  assert.match(main, /extendedIpaToggle\.addEventListener\('change',render\)/);
-  assert.match(main, /ipaProfile:'clippyfirst-korean-broad-v1'/);
-  assert.match(main, /renderExtendedIpa\(value,useG2p\)/);
+test('research mode exposes explicit confidence levels without enabling them by default', () => {
+  assert.match(html, /id="mode-practical"[^>]*checked/);
+  assert.match(html, /id="mode-research"/);
+  assert.match(html, /id="research-options"[^>]*hidden/);
+  assert.match(html, /id="morphology-level"[^>]*type="range"[^>]*min="0"[^>]*max="2"/);
+  assert.match(html, /id="morphology-level-guidance"/);
+  assert.match(main, /querySelector\('#research-options'\)/);
+  assert.match(main, /morphologyLevel/);
 });
 
-test('Extended IPA responsive layout stacks layers on narrow screens', () => {
-  assert.match(css, /\.extended-ipa-layers\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(css, /@media\(max-width:760px\)\{\.extended-ipa-layers\{grid-template-columns:1fr\}\}/);
+test('result cards and trace rows adapt to narrow screens', () => {
+  assert.match(css, /\.result-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /@media\s*\(max-width:\s*720px\)[\s\S]*?\.result-grid\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.trace-row\s*>\s*\[data-label\]::before\s*\{[^}]*content:\s*attr\(data-label\)/);
 });
 
-
-test('Extended IPA displays a bounded variant preview while retaining the full Exact set',()=>{
-  assert.ok(main.includes('const NARROW_VARIANT_DISPLAY_LIMIT=24;'));
-  assert.ok(main.includes('view.variants.slice(0,NARROW_VARIANT_DISPLAY_LIMIT)'));
-  assert.ok(main.includes('narrowOutputSet.length'));
-  assert.ok(main.includes('варіантів і композицій входять до Narrow Exact'));
+test('alternative readings are disclosed separately from the primary Ukrainian result', () => {
+  assert.match(html, /id="variant-panel"[^>]*hidden/);
+  assert.match(html, /id="variant-list"/);
+  assert.match(html, /id="ua-unconfirmed-button"/);
+  assert.match(html, /id="ua-candidate-button"[^>]*disabled/);
+  assert.match(main, /variantPanel\.hidden=variants\.length===0/);
+  assert.match(main, /variantList\.append\(row\)/);
+  assert.match(css, /\.ua-output-option:disabled/);
 });
