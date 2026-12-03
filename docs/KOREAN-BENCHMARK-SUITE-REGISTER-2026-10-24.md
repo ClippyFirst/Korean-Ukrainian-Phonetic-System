@@ -742,3 +742,115 @@ The observed project scores are not comparable to model-card WER/PER without mat
 
 **Readiness:** benchmark scoring is completed as software diagnostics. The repository remains a research prototype, not release-ready or independently research-certified. Independent Korean IPA gold, independent Ukrainian target review, the historical 236/239 selector proof, raw ㅠ offset validation, and restricted-corpus access/terms remain separate gates. Optional ByT5 and CharsiuG2P inference were skipped, not passed.
 
+
+
+## 2026-12-03 — Gold-side multi-reference audit for Narrow v35 / Seoul / K-SPAN
+
+**Status: BLOCKED for occurrence-level gold alternatives; prediction-side alternatives remain diagnostic.**
+
+The evidence audit compared the current default branch (main at 1f5784c5c026df94ebc6e8e116b9aff18b4bf149) with the open Narrow v35 work in [PR #531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531) and its prerequisite [PR #530](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/530). PR #531 is Draft/Open and its head is on a divergent history; it is not part of current main. Do not treat its CI as a main-branch merge or silently build on its branch.
+
+### What the source adapters actually provide
+
+| Track | Prepared gold granularity | What can be treated as a gold alternative now? | Decision |
+|---|---|---|---|
+| Seoul SLR113 | One phoneme-tier IPA sequence aligned to one pWord.ortho. word interval for each extracted TextGrid occurrence | No second annotation for that same occurrence is retained. The extractor now emits a stable source_occurrence_id, relative TextGrid filename, pWord.ortho interval index and word start/end boundaries. It still does not infer speaker/session identity. Repeated word forms across different utterances are distinct occurrences, not automatically interchangeable references. | Keep one canonical phonemic reference per occurrence. |
+| K-SPAN Modern | One ModernPhon WorldBet field per WordNum, converted to IPA | ModernKey is a parallel representation used for integrity auditing, not a second accepted pronunciation. | Keep Modern as its own track. |
+| K-SPAN Conservative | One ConservativePhon WorldBet field per WordNum, converted to IPA | ConservativeKey is a parallel representation used for integrity auditing, not a second accepted pronunciation. | Keep Conservative as its own track. |
+
+K-SPAN Modern and Conservative are explicitly separate transcription tracks in the preparation manifest, not two independent datasets or per-token gold alternatives. The 22,843 Key/WorldBet discrepancies (Modern 13,078; Conservative 9,765) remain a source-consistency warning; they do not license substituting Key values for WorldBet or adding them to the gold set.
+
+Seoul's TextGrid pipeline now preserves a source occurrence key composed from the relative TextGrid path, pWord.ortho interval index and interval boundaries. It does not infer speaker/session identity, and each extracted occurrence still has one aligned phoneme-tier sequence. Pooling same-spelling words across different utterances would conflate context and speaker variation with alternative labels for one token. Seoul's phone labels are the declared broad phonemic inventory, not narrow acoustic gold.
+
+### Existing scoring boundary
+
+PR #531 adds a best-of-Narrow-output-set oracle against the one canonical corpus reference and a narrowly scoped reference-convention diagnostic for the ㅐ-series and ㅚ nuclei. This is prediction-side set scoring (P × {g}), not gold-side multi-reference scoring (P × G). Its oracle must remain diagnostic-only. The Narrow preparation helper rejects comma-separated gold strings rather than treating an ambiguous list as an adjudicated multi-reference set. The separate multi-engine helper's comma-splitting behavior is not a substitute: it lacks the per-alternative provenance and track/layer checks required here.
+
+### Required acceptance contract before any gold-side metric is enabled
+
+A gold alternative must be attached to one stable occurrence and carry: occurrence_id, exact track, reference_level, IPA string, evidence status, registered source identifier, source locator (file/row/interval or adjudication record), and any required speaker/dialect/style/context conditioning. Only source-backed phonetic annotations or explicitly documented reference-convention alternatives may enter G. Research hypotheses, unverified Key conversions, cross-track Modern/Conservative pooling, and same-word observations from unrelated utterances must be rejected or reported separately.
+
+When such data exists, report separately:
+- canonical primary Exact/CER (unchanged);
+- gold-multireference Exact and minimum CER against evidence-gated G;
+- source-backed versus reference-convention match counts;
+- prediction-side candidate oracle against G, with candidate cardinality/precision;
+- unsupported or provenance-invalid alternative counts.
+
+No gold-multireference score is published for Seoul or either K-SPAN track until those per-occurrence records exist and are validated. The current gold-side alternative count is therefore **0 verified additions**, not a fabricated score uplift.
+
+### Task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Audit Seoul occurrence extraction | PARTIAL | inspect_seoul_corpus_textgrids.py now emits source_occurrence_id, source_file, word interval index and boundaries; prepare_korean_open_benchmarks.py propagates them to ephemeral prepared rows. Exact-head regression/CI verification is pending; speaker/session identity is not inferred. |
+| Audit K-SPAN reference fields | DONE_VERIFIED | prepare_korean_open_benchmarks.py reads one WorldBet IPA value per track and keeps Key fields as independent warnings. |
+| Add evidence-gated gold variants for current Seoul/K-SPAN rows | BLOCKED | No same-occurrence alternative annotations are currently emitted by the source adapters. Acceptance requires stable occurrence identity plus source-located, layer-matched evidence. |
+| Add gold-multireference benchmark scores to PR #531 | BLOCKED | No valid G beyond the canonical reference exists for these prepared occurrences. Do not infer variants from Narrow outputs. |
+| Preserve PR #531 prediction-side oracle | PARTIAL | Keep it diagnostic-only; exact-head CI exists, but it is not gold-side multi-reference evaluation. |
+| Independent speaker-matched Narrow adjudication | BLOCKED | Requires qualified review and suitable rights-cleared acoustic annotations. |
+
+**Next executable step:** run the Seoul archive inventory and preparation workflow on this provenance-preserving adapter, verify source_occurrence_id uniqueness/stability and inspect whether any same-occurrence repeated phonetic annotations exist. The seoul-corpus-inventory workflow is now path-filtered on pull requests that modify the inspector, adapter tests or related assets. The current parser selects one phoneme tier for an occurrence; absent additional annotations, acquire/produce independently adjudicated gold rather than grouping unrelated utterances. K-SPAN remains two separate tracks unless its source documentation establishes within-track alternative labels for the same WordNum.
+
+
+## 2026-12-03 — three-engine Seoul / K-SPAN comparison and gold-tier audit
+
+The sampled three-track comparison is documented in [THREE-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](THREE-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md). Evidence is the aggregate-only multi-engine artifact from [run 46987726118](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987726118), artifact 15665044955, plus the Narrow v35 report from [run 46987726176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987726176), artifact 15662132275, both at PR #531 head 6f718bc4a396d05f6ed214688e5617b7befcd193.
+
+**Common-normalization comparison (coverage-adjusted Exact / scored-only CER):**
+
+| Track | ClippyFirst Native | ClippyFirst Narrow v35 | KoG2P 2019 |
+|---|---:|---:|---:|
+| Seoul phonemic IPA | 14.30% / 39.84% | 12.80% / 43.47% | 21.20% / 32.02% |
+| K-SPAN Modern | 10.80% / 27.78% | 6.00% / 33.22% | 25.00% / 15.65% |
+| K-SPAN Conservative | 7.50% / 27.45% | 3.90% / 33.58% | 18.80% / 16.15% |
+
+Narrow strict primary Exact/CER remain separately: Seoul 0.62% / 96.17%; Modern 0.00% / 85.44%; Conservative 0.00% / 81.20%. Shared normalization is a cross-engine sensitivity view and does not replace strict Narrow scoring. The comparison is Korean IPA agreement, not Ukrainian target accuracy.
+
+**Gold evidence:** exact Seoul archive inventory parsed 240/240 TextGrid files and found 240 phoneme tiers (one per file), not multiple same-occurrence annotations. K-SPAN Modern and Conservative remain distinct WorldBet reference tracks; Key discrepancies remain WARN (22,843 total), not accepted gold variants. Gold-side multi-reference scoring remains BLOCKED. See the comparison report for denominators, normalization, Narrow candidate-oracle metrics and interpretation.
+
+
+## Narrow v35 error diagnosis addendum — 2026-12-03
+
+See [Narrow v35 error diagnosis](NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md). Important correction to interpretation: on the shared multi-engine normalization Narrow v35 leads all ten baseline engines on UGTPHON (68.50% Exact / 4.93% CER; best baseline Exact 53.09%, best baseline CER 9.01%) and SIGMORPHON (59.22% / 7.90%; best baseline 35.97% / 14.53%). Coverage-adjusted Exact remains 68.48% and 59.16%. It remains behind on the sampled Seoul and K-SPAN tracks. Strict Exact is strongly affected by syllable-boundary serialization; broad-candidate metrics are sensitivity diagnostics only. Seoul's reference is explicitly phonemic, and K-SPAN WorldBet is a different transcription convention. No runtime rules were changed because the remaining [ɭ], [ɲ]/[n], /h/, /ㅟ/ and length decisions require speaker-matched evidence or independent adjudication.
+
+
+## 2026-12-03 — full 11-profile Seoul / K-SPAN comparison
+
+**DONE_VERIFIED for the scoped sampled IPA comparison.** The previous three-engine table is superseded for ranking purposes by [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md). The full comparison includes all ten baseline engines plus Narrow v35, on 1,000 eligible rows each for Seoul SLR113 phonemic IPA, K-SPAN Modern and K-SPAN Conservative.
+
+- KoG2P 2019 ranks first by Exact and CER on all three tracks.
+- Narrow v35 ranks 9/11 Exact on Seoul, 10/11 Exact on both K-SPAN tracks, and 9/11 CER on all three. Native exceeds Narrow on all three.
+- Baseline source: multi-engine aggregate artifact 15665044955 from run 46987726118, PR #531 head 6f718bc4a396d05f6ed214688e5617b7befcd193. Narrow source: profile-v35 summary in the same artifact. Exact is coverage-adjusted / 1,000 eligible; CER is scored-only.
+- PR #532 exact-head rerun 47162507506 was still in progress at the time of this update; no pass is claimed for that rerun. The published metrics are from the completed pinned artifact above.
+- Gold-side multi-reference and Ukrainian-target accuracy remain BLOCKED for the source/evidence reasons already recorded. No runtime rules were changed.
+
+
+### Supplementary metric completeness — 2026-12-03
+
+- DONE_VERIFIED: PER, phonological-feature error-rate proxy and coverage were extracted for all ten baseline engines on Seoul, K-SPAN Modern and K-SPAN Conservative; values are in the all-engine comparison report.
+- PARTIAL: Narrow v35 has Exact/CER and coverage from its profile-v35 summary, but PER and feature-error proxy are not emitted by that summary. Acceptance requires a Narrow v35 metric adapter/report that calculates these fields against the same prepared rows and metric-specific reference-alternative contract.
+- DEFERRED: runtime ranking; the current artifact has incomplete per-engine latency fields and only one measured repetition, so it does not support a robust full-portfolio latency comparison.
+
+
+### Exact-head benchmark verification — 2026-12-03
+
+- **PASS:** PR #532 multi-engine workflow run [47162507506](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507506), implementation head `95519de25a471089e13f6430bbda2ae58c9fb095`, artifact `15758676097`.
+- The exact-head artifact's source-checksum file is byte-identical to the earlier PR #531 artifact `15665044955`. All ten baseline engines' Exact, CER, PER, feature-proxy and coverage values on Seoul/Modern/Conservative are identical across the two aggregate artifacts.
+- Narrow v35's profile-specific Exact/CER remains sourced from artifact `15665044955` (profile v35); it is not emitted by the PR #532 baseline workflow. The checksums confirm the prepared source data are identical.
+- Later PR #532 commits after `95519de` are documentation/PR-description updates; no benchmark implementation or runtime rule was changed in those follow-ups.
+
+
+### Full PR #532 implementation-head CI — 2026-12-03
+
+At implementation head `95519de25a471089e13f6430bbda2ae58c9fb095`, all relevant repository checks completed successfully:
+
+- Tests [47162507564](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507564): **PASS** — Python 3.11/3.12/3.13, web tests, teacher-corpus audit and wheel installation jobs all succeeded.
+- Verify [47162507579](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507579): **PASS** — browser regression/build and Python regression/data integrity succeeded; metadata-only NIKL inventory was skipped by policy.
+- Seoul archive preflight [47162507398](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507398): **PASS**.
+- Master/research artifacts [47162507607](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507607): **PASS**.
+- Exhaustive test-case register [47162507650](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507650): **PASS**.
+- Editorial visual review [47162507390](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507390): **PASS**.
+- Multi-engine benchmark [47162507506](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507506): **PASS**, artifact 15758676097.
+
+Fourteen commits after that implementation head modify only the five documentation files listed in the PR comparison; no runtime, benchmark code, data or workflow source changed.

@@ -1840,3 +1840,44 @@ The browser research engine now distinguishes three levels by confidence/coverag
 - **Mainline Pages run [42858765455](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42858765455):** Python 3.11/3.12/3.13, browser regression/build, deployment and public-page smoke test **PASS**. The final live adversarial practical-mode browser smoke is still running; do not claim the whole Pages workflow complete until it finishes.
 - **Fresh three-mode benchmark [42858765799](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42858765799):** still running at this checkpoint. Historical Soft/Super-soft figures must not be presented as results for the new definitions. Reconcile benchmark outputs and generated artifacts after completion.
 - **Source/documentation note:** benchmark scores are not updated by this documentation checkpoint. No local npm/pytest execution is claimed; results above are GitHub Actions evidence.
+
+
+## 2026-12-03 — Gold-side alternative reference gate for Narrow / Seoul / K-SPAN
+
+**Gate status: BLOCKED — evidence not present in current prepared rows.**
+
+The intended evaluation distinguishes the prediction set P emitted by Narrow from the gold set G supported by independent source annotations. Current Seoul/K-SPAN prepared occurrences contain one canonical gold reference each. Therefore the gold set is currently G = {g_canonical} for these tracks; no gold-multireference uplift can be computed without new annotations.
+
+### Evidence audit
+- Seoul TextGrid extraction now serializes a stable source_occurrence_id, relative source file, word interval index and interval boundaries into ephemeral pair/prepared rows. Speaker/session identity is not inferred. Each extracted occurrence still has one phoneme-tier label; same Hangul word occurrences across different utterances are not interchangeable alternatives.
+- Seoul reference level is phonemic. It cannot be promoted to narrow phonetic gold by scoring it against Narrow outputs.
+- K-SPAN Modern and Conservative are separate surface-phonetic tracks with one WorldBet reference field per WordNum. Key fields are an independent integrity check, not gold variants. Preserve the 22,843 mismatch warning (Modern 13,078; Conservative 9,765).
+- PR #531 candidate oracle is a best-of-prediction-set diagnostic against canonical gold. Its explicit nucleus-scoped reference-convention view is not a general gold-side alternative system.
+
+### Acceptance criteria for future G
+1. Stable occurrence identity and exact track/layer match.
+2. Every alternative has an IPA string, registered source ID, exact source locator, evidence status and applicable conditioning (speaker/dialect/style/context where relevant).
+3. Only source-backed occurrence annotations or explicitly sourced reference conventions are accepted. Research hypotheses and unverified transformations are excluded.
+4. No pooling between K-SPAN Modern and Conservative; no grouping of unrelated Seoul utterances by spelling.
+5. Canonical primary Exact/CER remains unchanged. Report gold-multireference Exact/CER and prediction-set oracle as separate diagnostic metrics with their own denominators and provenance breakdowns.
+6. Any feature-level or acoustic validity metric requires independent phonetic adjudication; string alternatives alone cannot establish it.
+
+| Acceptance item | Status |
+|---|---|
+| Current same-occurrence gold alternatives for Seoul | BLOCKED — source occurrence identity is preserved, but no second same-occurrence annotation is present |
+| Current same-occurrence gold alternatives for K-SPAN Modern | BLOCKED — one WorldBet reference per WordNum |
+| Current same-occurrence gold alternatives for K-SPAN Conservative | BLOCKED — one WorldBet reference per WordNum |
+| Evidence-gated scoring contract | PARTIAL — defined here; not integrated into the separate Narrow v35 PR branch; Seoul occurrence provenance is now available for future evidence review |
+| Seoul source archive verification on PRs | PARTIAL — path-filtered pull_request trigger added; actual pinned archive inventory and tier/occurrence provenance review pending |
+| Independent Narrow acoustic adjudication | BLOCKED — qualified reviewer and rights-cleared matched data required |
+
+No gold-side alternative labels or benchmark scores are fabricated in this update.
+
+
+## Narrow v35 acceptance clarification — 2026-12-03
+
+- Strict IPA Exact across corpora with different boundary/tie-bar conventions is diagnostic only; report dot-only and shared-normalization sensitivity separately.
+- Broad-candidate Exact is not primary accuracy and must not replace the declared primary-output contract.
+- Do not select [ɭ], coda [ɲ]/[n], post-sonorant /h/, /ㅟ/ glide, or lexical-length variants solely to maximize corpus agreement. Require same-occurrence speaker-/dialect-matched audio or independent expert adjudication.
+- Seoul phonemic IPA is not narrow acoustic gold. K-SPAN WorldBet must remain a separate reference convention until a documented, validated crosswalk exists.
+- Ukrainian target Exact/CER requires an independently adjudicated Ukrainian gold set.

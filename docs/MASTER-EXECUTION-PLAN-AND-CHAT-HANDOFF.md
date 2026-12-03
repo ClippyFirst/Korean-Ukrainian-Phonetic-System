@@ -1515,3 +1515,156 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - Visual review passed 10 page/viewport combinations; the service UI was checked at 1440, 1024, 768, 390 and 320 CSS px. Geometry assertions confirm pronunciation provenance is inside the IPA panel and target status is inside the Ukrainian panel.
 - NIKL metadata-only inventory was skipped per repository policy.
 - PR #492 remains open and unmerged pending explicit merge instruction. No Pages deployment/publication is claimed.
+
+
+## 2026-12-03 — Narrow v35 gold-side alternatives: source audit and blocker
+
+- Starting default branch: main, SHA 1f5784c5c026df94ebc6e8e116b9aff18b4bf149.
+- Dedicated continuation branch: research/gold-reference-alternatives-evidence-audit-2026-12-03.
+- Related work preserved, not modified: Draft PR #531 (head 6f718bc4a396d05f6ed214688e5617b7befcd193) and Draft PR #530 (head 759d6ddf289fc06b244d67ee4a15d9375ee4b3a8). PR #531 is 1,968 commits ahead / 2 behind current main by GitHub compare and has a different merge base; it was not used as the base for this continuation.
+- Repository tree and relevant source adapters, tests, schemas, benchmark register, acceptance gates and prior handoff were inspected.
+
+### Findings
+
+1. **Seoul:** the TextGrid inspector aligns phoneme-tier intervals to pWord.ortho. intervals and exports only source/gold. The new provenance extension emits a stable source_occurrence_id, relative TextGrid path, word interval index and word start/end timestamps; the sampler propagates these fields to ephemeral prepared rows and retains a separate sample ID. Speaker/session identity is not inferred. Repeated same-spelling words across different utterances still cannot safely be treated as multiple references for one token. The adapter labels this reference phonemic, not Narrow acoustic gold.
+2. **K-SPAN:** the adapter joins each numeric WordNum to one Hangul word and reads one ModernPhon or ConservativePhon WorldBet sequence for the corresponding track. ModernKey/ConservativeKey are parallel audit fields. The 22,843 Key/WorldBet mismatches (13,078 Modern; 9,765 Conservative) remain WARN, not additional gold.
+3. **Scoring:** PR #531's candidate oracle evaluates Narrow's declared output set against one canonical gold per occurrence. It is prediction-side alternatives only. Its reference-convention view is limited to explicitly nucleus-conditioned conventions. The Narrow input preparation rejects comma-separated references; no general source-backed gold-side alternative list is currently available.
+4. A comma-splitting helper exists in the separate multi-engine scorer, but it does not enforce per-alternative source provenance, track identity, annotation layer or occurrence conditioning and cannot be reused as evidence-gated gold.
+
+### Task ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| Inspect current default branch and relevant repository plan/register/audit/schema/tests | DONE_VERIFIED | GitHub tree and source-file inspection on main SHA above. |
+| Reconcile #530/#531 with current main | DONE_VERIFIED | PR metadata and compare; both remain Draft/Open and unmerged; no branch mutation. |
+| Preserve Seoul source occurrence provenance | PARTIAL | Extractor and preparation adapter now carry source_occurrence_id, relative source file, interval index and word boundaries; regression assertions added. Exact-head CI is pending; speaker/session identity is not inferred. |
+| Run Seoul label archive inventory on pull requests | PARTIAL | Path-filtered pull_request trigger added to seoul-corpus-inventory.yml; exact-head archive parsing, occurrence-ID audit and metadata artifact are pending. |
+| Repair pre-existing web test parser error | PARTIAL | First Node run failed before executing the suite because main already contained an extra trailing `});` in tests/extended-ipa-ui.test.mjs (1,467 passed / 1 failed). The redundant delimiter is removed on this branch; exact-head rerun is pending. |
+| Determine whether K-SPAN Modern/Conservative are gold alternatives | DONE_VERIFIED | Adapter and manifest treat them as separate tracks, not alternatives. |
+| Produce source-backed gold-side alternatives for the three tracks | BLOCKED | Provenance is now preserved for Seoul, but each occurrence still has one phoneme-tier label; K-SPAN still has one WorldBet reference per WordNum and track. No additional same-occurrence adjudicated labels exist in prepared data. |
+| Publish gold-multireference Exact/CER | BLOCKED | No validated G set beyond canonical gold. |
+| Independent Narrow phonetic adjudication | BLOCKED | Requires speaker-matched, rights-cleared acoustic review. |
+
+### Commands / verification evidence
+
+- GitHub repository metadata: default branch main; latest SHA 1f5784c5c026df94ebc6e8e116b9aff18b4bf149.
+- GitHub tree read: git/trees/main?recursive=1; repository paths reviewed for benchmark scripts, corpus adapters, schema and tests.
+- GitHub compare: main...6f718bc4a396d05f6ed214688e5617b7befcd193 reports diverged, ahead_by 1968, behind_by 2; no merge/cherry-pick performed.
+- PR #531 exact-head workflows previously reported successful: System Verify 46987726093, Narrow benchmark 46987726176, test-register extraction 46987726236, multi-engine diagnostic 46987726118. These are PR-head results, not current-main verification. Artifact metadata was available but token-level contents were not inspected.
+- No local checkout/runtime is available through the connected GitHub-only execution path in this session; no local pytest/npm command is claimed. The initial Node run on the documentation-only head failed on the pre-existing syntax error described above; the correction is now included and exact-head GitHub Actions must verify the final state. Python 3.11/3.12/3.13 and wheel-install jobs had passed on that earlier head.
+
+### Readiness
+
+This audit does **not** make Narrow v35, Seoul or K-SPAN gold multi-reference ready. The benchmark remains a research diagnostic with one canonical reference per occurrence. The blocker remains missing source-grounded same-occurrence gold alternatives, not a scoring formula. Seoul provenance is now preserved, which enables a valid follow-up audit; it does not create extra gold labels. Do not weaken the gold policy or promote the candidate oracle to accuracy.
+
+
+## 2026-12-03 continuation — Seoul archive evidence, browser-test repair and three-engine calculations
+
+- Continuation branch: research/gold-reference-alternatives-evidence-audit-2026-12-03.
+- Source-audit implementation commit before the follow-up changes: e94339930fd7d3bbe2649bf6b2b132d3cdf67e21.
+- Updated browser regression contract commit: a7e11996dba5518b71a16a183c6a1512b6511397. It replaces three stale Extended-IPA UI assertions (the current workbench no longer exposes that removed panel) with tests for the actual research-mode controls, responsive result layout and separate candidate/variant disclosure. It does not reintroduce the retired UI feature.
+- Benchmark report commit: 2725075dc8dbd47127e89e1d957a5b246dbe8695; report: [THREE-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](THREE-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md).
+
+### Verified source findings
+
+- Seoul archive preflight [run 47126233950](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47126233950) **PASS**; metadata artifact 15732188313 inspected. It parsed 240/240 TextGrid files; tier counts: 480 pWord.ortho., 480 pWord.prono., 240 phoneme, 240 utt.ortho., 240 utt.prono. Therefore there is one phoneme tier per file and no evidence of a second same-occurrence phoneme annotation. The phoneme tier yields 231,625 word-level IPA pairs. Gold-side alternatives remain unavailable.
+- Seoul archive workflow also generated full-corpus diagnostic outputs for Strict / Soft / Super-soft. Strict surface Hangul: 57.1537% scored Exact, 55.4605% coverage-adjusted Exact, 24.5421% scored CER; Strict phonemic IPA: 14.1166% scored Exact, 13.6984% adjusted Exact, 39.9210% scored CER. The IPA track is phonemic, not narrow acoustic gold; both are Korean-side diagnostics, not Ukrainian target accuracy.
+- The previous three-engine aggregate comparison (PR #531 artifacts, runs 46987726118 and 46987726176) was recalculated and recorded in the report. On common normalization, KoG2P 2019 leads the three compared engines on each sampled track; Native is second and Narrow v35 third. This is not a universal engine ranking and does not compare Ukrainian target quality.
+- K-SPAN Modern and Conservative remain separate reference tracks. The 22,843 Key/WorldBet differences remain WARN, not alternative gold labels.
+
+### Browser regression failure and correction
+
+The exact-head workflows on e943399 failed only in the web suite's three stale Extended-IPA UI tests (1,467 passed / 3 failed). They asserted IDs, CSS and a 24-variant preview belonging to an obsolete panel absent from the current workbench. The test file was rewritten to guard current research-mode controls, mobile layout and candidate/variant disclosure. This is a test-contract correction, not restoration of retired functionality. New exact-head runs after a7e1199 are in progress at the time of this update; do not mark them passed until completion.
+
+### Task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Preserve Seoul source occurrence provenance | DONE_VERIFIED for implementation; CI rerun pending | Source IDs/path/interval provenance is exported and propagated; archive preflight and synthetic inventory tests passed. |
+| Inspect full Seoul label archive tier structure | DONE_VERIFIED | 240 files parsed; 240 phoneme tiers; no multiple phoneme tiers per file. |
+| Determine if Seoul supplies same-occurrence gold alternatives | DONE_VERIFIED: none found | One phoneme tier per file; acceptance of alternatives still requires additional same-occurrence independent annotation. |
+| K-SPAN track/Key integrity interpretation | DONE_VERIFIED | Modern/Conservative remain separate; 22,843 Key/WorldBet mismatches retained as warning. |
+| Calculate three-engine Seoul/K-SPAN comparison | DONE_VERIFIED as diagnostic | Aggregate-only comparison report; common-normalization Exact/CER and denominators stated. |
+| Repair stale browser UI regression tests | PARTIAL pending exact-head CI | Updated tests reflect current product contract; await Tests/Verify completion. |
+| Gold-side multi-reference Exact/CER | BLOCKED | No source-backed additional same-occurrence gold labels in Seoul/K-SPAN. |
+| Ukrainian target Exact/CER | BLOCKED | No independently adjudicated Ukrainian target gold in these corpora. |
+| Research certification / release readiness | BLOCKED | IPA profile adjudication, independent phonetic/target validation and other existing rights/research gates remain. |
+
+### Exact-head CI status at handoff
+
+For head a7e11996dba5518b71a16a183c6a1512b6511397: master/research artifacts [47130150350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150350) **PASS**; editorial visual review [47130150223](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150223) **PASS**. Tests [47130150406](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150406), Verify [47130150126](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150126), Seoul archive preflight [47130150459](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150459), exhaustive test extraction [47130150188](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150188) were in progress at the time of this handoff; multi-engine diagnostic [47130150215](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130150215) was pending. Earlier exact-head Python 3.11/3.12/3.13, wheel-install and teacher-corpus audit passed on e943399; browser regression failed as described above. No local npm/pytest run is claimed.
+
+**Readiness:** benchmark calculations are available as source-limited Korean IPA diagnostics. Gold-side multi-reference evaluation and Ukrainian target accuracy remain blocked. This repository is still a research prototype, not release-ready or independently research-certified. PR #532 remains open/unmerged; do not merge automatically.
+
+
+### Final exact-head verification update — 2026-12-03
+
+For final PR #532 head a19337d2dfe1aaf4cdde5322adbf4e382adabcf8:
+- Tests [47130885810](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130885810): **PASS**. Node suite 1,470/1,470; Python 3.11, 3.12, 3.13, teacher-corpus audit and clean wheel installation all passed.
+- System Verify [47130885837](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130885837): **PASS**. Browser regression, source redistribution rights gate, production build and generated-page checks passed; Python regression/data integrity passed. NIKL metadata-only inventory was skipped by policy.
+- Seoul archive preflight [47130885358](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130885358): **PASS**; exact-head metadata artifact 15732989609 inspected. Again 240/240 files parsed, exactly 240 phoneme tiers, 231,625 IPA word pairs.
+- Exhaustive test-case register [47130885330](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130885330): **PASS**.
+- Master/research artifacts [47130885845](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130885845): **PASS**.
+- Editorial visual review [47130885645](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130885645): **PASS**.
+- Multi-engine Korean IPA diagnostic [47130886006](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130886006): still **PENDING** with no job allocated at last inspection. The benchmark calculations in the comparison report use the previously completed exact Narrow v35 / aggregate artifacts from PR #531; no new exact-head rerun is claimed.
+
+The code and test correction are now DONE_VERIFIED on the final PR head. The full Seoul archive inspection and report calculations are DONE_VERIFIED. Gold-side multi-reference and Ukrainian-target accuracy remain BLOCKED for the source-data reasons above. PR #532 remains Draft/Open and unmerged.
+
+
+## Narrow v35 error diagnosis — 2026-12-03
+
+- DONE_VERIFIED: inspected the exact Narrow token-error artifact (UGTPHON/SIGMORPHON) and six-corpus aggregate error patterns. Added `docs/NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md`.
+- Key correction: Narrow v35 is not uniformly worse. Under the shared multi-engine normalizer it leads all ten baseline engines on UGTPHON (68.50% Exact / 4.93% CER; best baseline Exact 53.09%, best baseline CER 9.01%) and SIGMORPHON (59.22% / 7.90%; best baseline 35.97% / 14.53%). Coverage-adjusted Narrow Exact remains 68.48% and 59.16%. It remains behind Native and KoG2P on the sampled Seoul/K-SPAN tracks.
+- Strict Exact is substantially affected by syllable-boundary serialization: 1,652 UGTPHON mismatches are dot-only; SIGMORPHON rises from 0% strict Exact to 58.12% after removing dots. Broad-candidate sensitivity is 91.89% UGTPHON and 79.46% SIGMORPHON, but is not a primary accuracy metric.
+- Residual profile gaps include coda lateral [ɭ], coda [ɲ]/[n] before affricates, /h/ voicing/place, /ㅟ/ glide variants and lexical length. Structural-change groups have lower broad-candidate Exact, but most changed rows still match; focus review on 109 UGTPHON and 49 SIGMORPHON changed-and-broad-mismatching rows.
+- Seoul is phonemic rather than narrow acoustic gold; K-SPAN WorldBet has a different transcription convention. Do not tune Narrow to these references without a validated reference adapter or same-occurrence adjudication.
+- No runtime rules changed: BLOCKED pending speaker-/dialect-matched acoustic evidence or independent expert adjudication. Ukrainian target Exact/CER remains BLOCKED pending an independently adjudicated Ukrainian gold set. Repository remains a research prototype.
+
+
+## 2026-12-03 — user-requested full Seoul / K-SPAN engine comparison
+
+**Task ledger:**
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Compare all baseline engines on Seoul SLR113 | DONE_VERIFIED for pinned sample | 10 baseline engines + Narrow v35; 1,000 eligible occurrences; common normalization and scored denominators documented in ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md. |
+| Compare all baseline engines on K-SPAN Modern | DONE_VERIFIED for pinned sample | 10 baseline engines + Narrow v35; 1,000 eligible word types; WorldBet ModernPhon track kept separate. |
+| Compare all baseline engines on K-SPAN Conservative | DONE_VERIFIED for pinned sample | 10 baseline engines + Narrow v35; 1,000 eligible word types; WorldBet ConservativePhon track kept separate. |
+| Rank Native / Narrow / KoG2P against full portfolio | DONE_VERIFIED for pinned sample | KoG2P 2019 leads all three tracks by Exact and CER; Native exceeds Narrow on all three. Narrow ranks 9/11, 10/11, 10/11 by Exact (Seoul, Modern, Conservative), and 9/11 by CER on each. |
+| Exact-head PR #532 multi-engine rerun | PARTIAL / pending | Run 47162507506 at head 95519de25a471089e13f6430bbda2ae58c9fb095 remained in progress; do not claim it passed. Published comparison uses completed run 46987726118 + Narrow profile-v35 aggregate in artifact 15665044955. |
+| Gold-side multi-reference evaluation | BLOCKED | No same-occurrence, independently annotated alternative gold labels. |
+| Ukrainian target Exact/CER | BLOCKED | No independently adjudicated Ukrainian target gold set. |
+
+Full results and denominators: [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md). This is a scoped Korean IPA reference-agreement comparison, not Ukrainian output accuracy or universal phonetic truth. No runtime IPA rules were changed.
+
+
+### Supplementary metric status — 2026-12-03
+
+- DONE_VERIFIED: PER, feature-error proxy and coverage are reported for the ten baseline engines on all three requested tracks.
+- PARTIAL: Narrow v35 supplementary PER/feature-error metrics are not present in the profile-v35 summary; only strict/dot-only/shared Exact/CER and scored coverage are available. Do not invent or infer the missing values. Acceptance: add a Narrow v35 scoring path that emits PER and feature proxy on the same Seoul/K-SPAN prepared occurrences using the declared metric-specific alternative matching.
+- DEFERRED: latency ranking because per-word timings are incomplete across engines and use a single measured repetition.
+
+
+### Exact-head multi-engine benchmark result — 2026-12-03
+
+- **DONE_VERIFIED / PASS:** PR #532 run [47162507506](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507506) completed successfully at implementation head `95519de25a471089e13f6430bbda2ae58c9fb095`; aggregate artifact `15758676097` downloaded and inspected.
+- The run completed the pinned multi-engine comparison, open Korean benchmark matrix (Seoul, K-SPAN, IPA-Dict), aggregate summary generation and artifact upload. Neural inference jobs were skipped by workflow configuration and are not claimed as passed.
+- The exact-head aggregate source checksums match the prior PR #531 artifact containing Narrow v35 profile-v35 summary. All ten baseline engine metrics (Exact, CER, PER, feature proxy and coverage) are identical across the two artifacts for the three requested tracks. Narrow's Exact/CER is retained from the profile-v35 summary.
+- Latest PR #532 branch head after documentation-only report/register/audit updates is later than `95519de`; no benchmark code or runtime IPA rules changed after the successful benchmark head. The latest documentation-head CI runs may remain queued/in progress separately.
+
+
+### Full implementation-head verification — 2026-12-03
+
+The PR #532 implementation head `95519de25a471089e13f6430bbda2ae58c9fb095` passed all relevant CI checks:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Tests (Python 3.11/3.12/3.13, web, teacher-corpus audit, wheel install) | 47162507564 | PASS |
+| System Verify (browser regression/build, Python regression/data integrity) | 47162507579 | PASS |
+| Seoul archive preflight | 47162507398 | PASS |
+| Master/research artifacts | 47162507607 | PASS |
+| Exhaustive test-case register | 47162507650 | PASS |
+| Editorial visual review | 47162507390 | PASS |
+| Multi-engine Korean IPA benchmark | 47162507506 | PASS; artifact 15758676097 |
+
+The metadata-only NIKL inventory job was skipped by policy. Neural inference jobs were skipped by workflow configuration and are not claimed as passed. The fourteen commits after `95519de` are documentation-only; compare 95519de..225a4dbe shows only the full comparison report, historical-report note, benchmark register, master handoff and repository audit changed. No code, dataset, workflow or IPA runtime behavior changed after the passing implementation head.

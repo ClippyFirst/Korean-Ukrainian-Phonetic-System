@@ -93,6 +93,54 @@ class SeoulTextGridInventoryTests(unittest.TestCase):
             self.assertEqual([tier["interval_count"] for tier in result["tiers"]], [2, 3])
             self.assertEqual(result["tiers"][0]["intervals"][0]["label"], "REDACTED-TEST-WORD")
 
+    def test_repeated_word_forms_keep_distinct_source_occurrence_ids(self):
+        repeated = '''File type = "ooTextFile"
+Object class = "TextGrid"
+xmin = 0
+xmax = 1
+tiers? <exists>
+size = 2
+item [1]:
+    class = "IntervalTier"
+    name = "pWord.ortho."
+    xmin = 0
+    xmax = 1
+    intervals: size = 2
+    intervals [1]:
+        xmin = 0
+        xmax = 0.5
+        text = "학교"
+    intervals [2]:
+        xmin = 0.5
+        xmax = 1
+        text = "학교"
+item [2]:
+    class = "IntervalTier"
+    name = "phoneme"
+    xmin = 0
+    xmax = 1
+    intervals: size = 2
+    intervals [1]:
+        xmin = 0
+        xmax = 0.5
+        text = "p0"
+    intervals [2]:
+        xmin = 0.5
+        xmax = 1
+        text = "k0"
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "repeated.TextGrid").write_text(repeated, encoding="utf-8")
+            output = root / "ipa-pairs.json"
+            build_inventory(root, ipa_pairs_output=output)
+            pairs = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual([pair["source"] for pair in pairs], ["학교", "학교"])
+            self.assertEqual([pair["source_word_interval_index"] for pair in pairs], [1, 2])
+            self.assertEqual([pair["source_word_start"] for pair in pairs], [0.0, 0.5])
+            self.assertEqual([pair["gold"] for pair in pairs], ["p", "k"])
+            self.assertEqual(len({pair["source_occurrence_id"] for pair in pairs}), 2)
+
     def test_reads_utf16_textgrid(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "utf16.TextGrid"
@@ -132,7 +180,15 @@ class SeoulTextGridInventoryTests(unittest.TestCase):
             ipa_pairs_path = root / "ephemeral-ipa-pairs.json"
             build_inventory(root, pairs_path, ipa_pairs_path)
             ipa_pairs = json.loads(ipa_pairs_path.read_text(encoding="utf-8"))
-            self.assertEqual(ipa_pairs, [{"source": "학교", "gold": "p"}])
+            self.assertEqual(ipa_pairs, [{
+                "source": "학교",
+                "gold": "p",
+                "source_occurrence_id": "paired.TextGrid#pWord.ortho:1:0.000000-1.000000",
+                "source_file": "paired.TextGrid",
+                "source_word_interval_index": 1,
+                "source_word_start": 0.0,
+                "source_word_end": 1.0,
+            }])
             pairs = pairs_path.read_text(encoding="utf-8")
             self.assertIn('"source":"학교"', pairs)
             self.assertIn('"gold":"학꾜"', pairs)
