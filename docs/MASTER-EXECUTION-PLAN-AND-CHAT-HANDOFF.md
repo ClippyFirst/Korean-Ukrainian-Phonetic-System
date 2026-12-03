@@ -1537,7 +1537,7 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 |---|---|---|
 | Inspect current default branch and relevant repository plan/register/audit/schema/tests | DONE_VERIFIED | GitHub tree and source-file inspection on main SHA above. |
 | Reconcile #530/#531 with current main | DONE_VERIFIED | PR metadata and compare; both remain Draft/Open and unmerged; no branch mutation. |
-| Preserve Seoul source occurrence provenance | DONE_VERIFIED | Extractor and preparation adapter now carry source_occurrence_id, relative source file, interval index and word boundaries; regression assertions added. Speaker/session identity is not inferred. |
+| Preserve Seoul source occurrence provenance | PARTIAL | Extractor and preparation adapter now carry source_occurrence_id, relative source file, interval index and word boundaries; regression assertions added. Exact-head CI is pending; speaker/session identity is not inferred. |
 | Determine whether K-SPAN Modern/Conservative are gold alternatives | DONE_VERIFIED | Adapter and manifest treat them as separate tracks, not alternatives. |
 | Produce source-backed gold-side alternatives for the three tracks | BLOCKED | Provenance is now preserved for Seoul, but each occurrence still has one phoneme-tier label; K-SPAN still has one WorldBet reference per WordNum and track. No additional same-occurrence adjudicated labels exist in prepared data. |
 | Publish gold-multireference Exact/CER | BLOCKED | No validated G set beyond canonical gold. |
