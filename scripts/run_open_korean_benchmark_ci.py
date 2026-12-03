@@ -351,6 +351,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
 
     browser_paths: list[str] = []
     browser_tracks = (
+        ("seoul-ipa", "Seoul Corpus SLR113 phonemic IPA sample", "OpenSLR SLR113; CC BY-NC 2.0; 1,000 weighted word occurrences; phonemic IPA, aggregate-only artifact"),
         ("kspan-modern", "K-SPAN 2.1 Modern surface-phonetic sample", "K-SPAN 2.1; CC0 1.0; NIKL MKUFS2 word-index join; modern surface-phonetic IPA"),
         ("kspan-conservative", "K-SPAN 2.1 Conservative surface-phonetic sample", "K-SPAN 2.1; CC0 1.0; NIKL MKUFS2 word-index join; conservative surface-phonetic IPA"),
         ("ipa-dict-ko", "IPA-Dict Korean residual lexical sample", "IPA-Dict Korean; CC BY-SA 4.0; Wiktionary lineage; orthographic overlap excluded"),
