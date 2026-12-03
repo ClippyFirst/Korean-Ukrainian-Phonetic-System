@@ -211,7 +211,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check scripts/benchmark_phonemize_adapter.cjs
-          node --test tests/reference-aware-engine-matrix.test.mjs\n          node --test tests/reference-aware-engine-matrix.test.mjs
+          node --test tests/reference-aware-engine-matrix.test.mjs
           node --test tests/kozak-kim-ipa-first-benchmark.test.mjs
           python -m pytest tests/test_multi_engine_benchmark.py tests/test_kozak_kim_runtime_parity.py tests/test_ipa_holdout_review_packets.py tests/test_sigmorphon_benchmark.py tests/test_contextual_g2p_benchmark.py tests/test_charsiu_g2p_benchmark.py tests/test_compare_neural_with_multiengine.py tests/test_v3_training_readiness.py tests/test_export_kozak_kim_mismatch_fragments.py tests/test_korean_open_benchmarks.py tests/test_summarize_korean_benchmark_reports.py tests/test_full_korean_benchmark_summary.py
 
