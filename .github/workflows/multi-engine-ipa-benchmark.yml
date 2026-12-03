@@ -647,7 +647,7 @@ jobs:
             --sample-size 1000 \
             --seed 20261108
 
-      - name: Score Narrow v35 primary Exact/CER and dot-only diagnostic on all six prepared corpora
+      - name: Score Narrow v35 strict, sensitivity and reference-aware diagnostics on all six prepared corpora
         if: success()
         run: |
           set -euo pipefail
