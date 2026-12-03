@@ -339,6 +339,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
             _run([
                 node, str(ROOT / "scripts/score_reference_aware_engine_matrix.mjs"),
                 "--report", str(report),
+                "--corpus", str(open_root / f"{track}.json"),
                 "--track", {
                     "seoul-ipa": "Seoul Corpus SLR113",
                     "kspan-modern": "K-SPAN Modern",
