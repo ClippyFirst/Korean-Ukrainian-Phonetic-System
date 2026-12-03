@@ -854,3 +854,8 @@ At implementation head `95519de25a471089e13f6430bbda2ae58c9fb095`, all relevant 
 - Multi-engine benchmark [47162507506](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507506): **PASS**, artifact 15758676097.
 
 Fourteen commits after that implementation head modify only the five documentation files listed in the PR comparison; no runtime, benchmark code, data or workflow source changed.
+
+
+## 2026-12-03 — Alternative-aware IPA metric status
+
+The benchmark now emits a secondary reference-aware Exact/CER for Seoul and K-SPAN while preserving strict scores. Scoring rules are in `docs/REFERENCE-AWARE-IPA-SCORING-2026-12-03.md`; aggregate-only output is wired into the benchmark summary. Focused synthetic tests pass 7/7. Corpus-level scores remain PARTIAL until updated pinned CI artifacts complete. Acoustic validity remains BLOCKED pending matched audio and expert adjudication.
