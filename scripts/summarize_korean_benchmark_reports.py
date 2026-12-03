@@ -33,7 +33,7 @@ def _multi_engine(path: Path, track: str) -> dict[str, Any]:
         source = report["engines"][name]
         result = {key: source.get(key) for key in ENGINE_METRICS}
         result["runtime"] = source.get("unique_word_engine_status", {}).get("runtime")
-        result["reference_aware"] = source.get("reference_aware")
+        result["reference_aware"] = source.get("reference_aware_engine_matrix")
         broad = source.get("broad_candidate", {})
         result["broad_candidate"] = {
             key: broad.get(key) for key in (
