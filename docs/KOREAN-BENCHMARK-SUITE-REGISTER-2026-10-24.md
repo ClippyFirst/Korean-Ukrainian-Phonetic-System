@@ -784,3 +784,8 @@ Exact-match provenance (primary / source-backed phonetic variant / reference-con
 Evidence: successful six-corpus v35 run [46966030176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46966030176), step 24. PR #531 exact-head System Verify [46987278424](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278424) and paired Narrow tests [46987278257](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278257) passed. The multi-engine rerun [46987278241](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278241) was cancelled while queued after the branch advanced; rerun and aggregate artifact inspection remain required before durable metric retention is marked DONE_VERIFIED.
 
 See [Narrow v35 six-corpus benchmark note](NARROW-V35-SIX-CORPUS-BENCHMARK-2026-12-02.md) for method and limitations.
+
+
+## 2026-12-03 — Narrow v35 primary reference-aware scoring
+
+Added a separate primary-only reference-aware Exact/CER for Seoul SLR113 and K-SPAN Modern/Conservative. It is not the candidate-set oracle and does not modify strict primary Exact/CER. The accepted correspondence rules are profile-aware and context-conditioned; the full contract is in [Reference-aware Narrow v35 scoring](REFERENCE-AWARE-IPA-SCORING-2026-12-03.md). The six-corpus summary now validates and retains aggregate-only fields under schema version 4. Status: **PARTIAL** pending exact-head CI and artifact inspection; no corpus percentages are claimed yet.
