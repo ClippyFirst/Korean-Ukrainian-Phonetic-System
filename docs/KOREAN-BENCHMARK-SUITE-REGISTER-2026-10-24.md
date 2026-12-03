@@ -813,3 +813,14 @@ Narrow strict primary Exact/CER remain separately: Seoul 0.62% / 96.17%; Modern 
 ## Narrow v35 error diagnosis addendum — 2026-12-03
 
 See [Narrow v35 error diagnosis](NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md). Important correction to interpretation: on the shared multi-engine normalization Narrow v35 leads all ten baseline engines on UGTPHON (68.50% Exact / 4.93% CER; best baseline Exact 53.09%, best baseline CER 9.01%) and SIGMORPHON (59.22% / 7.90%; best baseline 35.97% / 14.53%). Coverage-adjusted Exact remains 68.48% and 59.16%. It remains behind on the sampled Seoul and K-SPAN tracks. Strict Exact is strongly affected by syllable-boundary serialization; broad-candidate metrics are sensitivity diagnostics only. Seoul's reference is explicitly phonemic, and K-SPAN WorldBet is a different transcription convention. No runtime rules were changed because the remaining [ɭ], [ɲ]/[n], /h/, /ㅟ/ and length decisions require speaker-matched evidence or independent adjudication.
+
+
+## 2026-12-03 — full 11-profile Seoul / K-SPAN comparison
+
+**DONE_VERIFIED for the scoped sampled IPA comparison.** The previous three-engine table is superseded for ranking purposes by [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md). The full comparison includes all ten baseline engines plus Narrow v35, on 1,000 eligible rows each for Seoul SLR113 phonemic IPA, K-SPAN Modern and K-SPAN Conservative.
+
+- KoG2P 2019 ranks first by Exact and CER on all three tracks.
+- Narrow v35 ranks 9/11 Exact on Seoul, 10/11 Exact on both K-SPAN tracks, and 9/11 CER on all three. Native exceeds Narrow on all three.
+- Baseline source: multi-engine aggregate artifact 15665044955 from run 46987726118, PR #531 head 6f718bc4a396d05f6ed214688e5617b7befcd193. Narrow source: profile-v35 summary in the same artifact. Exact is coverage-adjusted / 1,000 eligible; CER is scored-only.
+- PR #532 exact-head rerun 47162507506 was still in progress at the time of this update; no pass is claimed for that rerun. The published metrics are from the completed pinned artifact above.
+- Gold-side multi-reference and Ukrainian-target accuracy remain BLOCKED for the source/evidence reasons already recorded. No runtime rules were changed.
