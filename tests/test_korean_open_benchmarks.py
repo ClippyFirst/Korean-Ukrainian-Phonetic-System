@@ -275,8 +275,22 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
                 "tokens": [{"canonical": "나", "phoneme": "na"}],
             }], ensure_ascii=False), encoding="utf-8")
             seoul.write_text(json.dumps([
-                {"source": "다", "gold": "ta", "weight": 2},
-                {"source": "라", "gold": "ɾa", "weight": 1},
+                {
+                    "source": "다", "gold": "ta", "weight": 2,
+                    "source_occurrence_id": "speaker-a.TextGrid#pWord.ortho:1:0.000000-0.500000",
+                    "source_file": "speaker-a.TextGrid",
+                    "source_word_interval_index": 1,
+                    "source_word_start": 0.0,
+                    "source_word_end": 0.5,
+                },
+                {
+                    "source": "라", "gold": "ɾa", "weight": 1,
+                    "source_occurrence_id": "speaker-b.TextGrid#pWord.ortho:4:1.000000-1.500000",
+                    "source_file": "speaker-b.TextGrid",
+                    "source_word_interval_index": 4,
+                    "source_word_start": 1.0,
+                    "source_word_end": 1.5,
+                },
             ], ensure_ascii=False), encoding="utf-8")
 
             manifest = prepare(
@@ -292,6 +306,15 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
             self.assertEqual(ipa[0]["canonical"], "다")
             self.assertEqual(len(seoul_rows), 1)
             self.assertEqual(seoul_rows[0]["lang"], "ko")
+            self.assertIn(seoul_rows[0]["source_occurrence_id"], {
+                "speaker-a.TextGrid#pWord.ortho:1:0.000000-0.500000",
+                "speaker-b.TextGrid#pWord.ortho:4:1.000000-1.500000",
+            })
+            self.assertEqual(
+                seoul_rows[0]["tokens"][0]["source_occurrence_id"],
+                seoul_rows[0]["source_occurrence_id"],
+            )
+            self.assertIn(seoul_rows[0]["source_file"], {"speaker-a.TextGrid", "speaker-b.TextGrid"})
             self.assertEqual(manifest["kspan"]["overlap_excluded_word_types"], 1)
             self.assertEqual(manifest["ipa_dict"]["overlap_excluded_word_types"], 2)
             self.assertTrue((output / "manifest.json").exists())
