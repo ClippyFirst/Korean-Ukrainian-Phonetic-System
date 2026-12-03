@@ -53,7 +53,7 @@ No row-level Hangul, IPA predictions, gold strings, or token examples are added 
 
 ## Verification status
 
-Focused synthetic scorer tests: **7/7 PASS** locally. The new Narrow-v35 integration tests and exact-head six-corpus workflow are pending CI.
+Focused synthetic scorer tests: **8/8 PASS** locally. The new Narrow-v35 integration tests and exact-head six-corpus workflow are pending CI.
 
 **No corpus-level reference-aware percentages are claimed until the updated six-corpus workflow completes and narrow-v35-six-corpus-summary.json is inspected.** Historical artifacts do not contain the necessary per-token predictions, so the new metric must be calculated in the rerun.
 
