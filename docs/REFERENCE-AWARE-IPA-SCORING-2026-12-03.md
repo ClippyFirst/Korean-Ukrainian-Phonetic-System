@@ -13,7 +13,9 @@ It does not change the Narrow runtime, candidate output set, gold annotations, o
 
 The new metric evaluates the Narrow **primary only**, not the best emitted candidate.
 
-## Accepted correspondences
+## Normalization and accepted correspondences
+
+Before phonetic comparison, the profile normalizer canonicalizes g/ɡ and ignores syllable dots, affricate tie bars and whitespace. These are serialization differences, not phonetic alternatives.
 
 | Family | Rule | Scope |
 |---|---|---|
