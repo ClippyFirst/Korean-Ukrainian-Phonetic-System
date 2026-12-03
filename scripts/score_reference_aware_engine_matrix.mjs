@@ -144,10 +144,23 @@ export function buildNarrowV35Records(corpusRows) {
   return records;
 }
 
+export function parseCliArgs(args) {
+  if (!Array.isArray(args) || !args.every(value => typeof value === 'string')) {
+    throw new TypeError('CLI arguments must be an array of strings');
+  }
+  const get = name => {
+    const index = args.indexOf(name);
+    return index >= 0 ? args[index + 1] : undefined;
+  };
+  const input = get('--report');
+  const track = get('--track');
+  const corpusPath = get('--corpus');
+  const explicitOutput = get('--output');
+  return { input, track, corpusPath, output: explicitOutput || input };
+}
+
 function main() {
-  const args = process.argv.slice(2);
-  const get = name => args[args.indexOf(name) + 1];
-  const input = get('--report'), track = get('--track'), corpusPath = get('--corpus'), output = get('--output') || input;
+  const { input, track, corpusPath, output } = parseCliArgs(process.argv.slice(2));
   if (!input || !track) throw new Error('usage: node score_reference_aware_engine_matrix.mjs --report FILE --track TRACK --corpus FILE [--output FILE]');
   const report = JSON.parse(readFileSync(input, 'utf8'));
   const narrowRecords = corpusPath ? buildNarrowV35Records(JSON.parse(readFileSync(corpusPath, 'utf8'))) : null;
