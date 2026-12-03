@@ -1,0 +1,116 @@
+# Full engine comparison: Seoul SLR113 and K-SPAN Modern / Conservative
+
+**Prepared:** 2026-12-03  
+**Scope:** all ten baseline engines in the repository multi-engine portfolio plus ClippyFirst Narrow v35, evaluated separately on the three requested reference tracks. This measures Korean IPA reference agreement, not Ukrainian target accuracy or universal phonetic quality.
+
+## Executive result
+
+**KoG2P 2019 leads all 11 compared profiles on all three tracks by both Exact and CER.** ClippyFirst Native is ahead of Narrow v35 on every track. Narrow ranks **9th/11 on Seoul Exact, 10th/11 on both K-SPAN Exact tracks, and 9th/11 by CER on all three tracks** under the shared comparison normalization.
+
+| Track | Best engine | Best Exact | Best CER | Native Exact / CER | Narrow v35 Exact / CER |
+|---|---|---:|---:|---:|---:|
+| Seoul SLR113 phonemic IPA | KoG2P 2019 | 21.20% | 32.02% | 14.30% / 39.84% | 12.80% / 43.47% |
+| K-SPAN Modern | KoG2P 2019 | 25.00% | 15.65% | 10.80% / 27.78% | 6.00% / 33.22% |
+| K-SPAN Conservative | KoG2P 2019 | 18.80% | 16.15% | 7.50% / 27.45% | 3.90% / 33.58% |
+
+Exact is coverage-adjusted: exact matches divided by all 1,000 eligible sampled occurrences/types. CER is calculated on scored rows; therefore CER denominators differ where an engine abstains.
+
+## Seoul SLR113 — 1,000 sampled occurrences
+
+Reference: word-level **phonemic** IPA from the Seoul SLR113 phoneme tier, not narrow acoustic gold.
+
+| Engine | Exact / 1,000 eligible | CER / scored |
+|---|---:|---:|
+| KoG2P 2019 | 21.20% | 32.02% |
+| Hama 1.7.0 | 17.90% | 38.22% |
+| KokoroG2P 0.9.15 | 16.70% | 36.55% |
+| KoG2P Advanced 2022 | 16.30% | 38.69% |
+| G2P-KO 1.0.0 | 15.80% | 39.56% |
+| G2PK 0.9.4 | 15.70% | 39.58% |
+| ClippyFirst Native | 14.30% | 39.84% |
+| phonemize 2.0.1 | 14.00% | 42.41% |
+| **ClippyFirst Narrow v35** | **12.80%** | **43.47%** |
+| eSpeak NG Korean | 5.50% | 60.65% |
+| hangul-to-ipa 2026 | 1.80% | 51.61% |
+
+Narrow and Native each scored 966/1,000 rows (34 unresolved); all external baselines scored 1,000. Narrow is 9th/11 by both Exact and CER. Native is 7th/11 by both. KoG2P leads Native by 6.90 Exact points and 7.82 CER points; it leads Narrow by 8.40 Exact points and 11.44 CER points.
+
+## K-SPAN Modern — 1,000 sampled word types
+
+Reference: K-SPAN 2.1 `ModernPhon` WorldBet field converted to IPA. `ModernKey` is an integrity cross-check, not an alternative gold label.
+
+| Engine | Exact / 1,000 eligible | CER / scored |
+|---|---:|---:|
+| KoG2P 2019 | 25.00% | 15.65% |
+| KokoroG2P 0.9.15 | 20.50% | 24.90% |
+| G2PK 0.9.4 | 10.90% | 27.73% |
+| ClippyFirst Native | 10.80% | 27.78% |
+| G2P-KO 1.0.0 | 10.80% | 27.80% |
+| phonemize 2.0.1 | 9.80% | 30.04% |
+| KoG2P Advanced 2022 | 9.30% | 29.69% |
+| Hama 1.7.0 | 8.70% | 23.70% |
+| hangul-to-ipa 2026 | 6.40% | 36.06% |
+| **ClippyFirst Narrow v35** | **6.00%** | **33.22%** |
+| eSpeak NG Korean | 1.30% | 50.43% |
+
+Narrow and Native each scored 994/1,000 rows (6 unresolved); all external baselines scored 1,000. Narrow is 10th/11 by Exact and 9th/11 by CER. Native is tied at 10.80% Exact and is 5th by CER. KoG2P leads Native by 14.20 Exact points and 12.13 CER points; it leads Narrow by 19.00 Exact points and 17.57 CER points.
+
+## K-SPAN Conservative — 1,000 sampled word types
+
+Reference: K-SPAN 2.1 `ConservativePhon` WorldBet field converted to IPA. `ConservativeKey` is an integrity cross-check, not an alternative gold label.
+
+| Engine | Exact / 1,000 eligible | CER / scored |
+|---|---:|---:|
+| KoG2P 2019 | 18.80% | 16.15% |
+| KokoroG2P 0.9.15 | 16.00% | 24.87% |
+| Hama 1.7.0 | 8.30% | 24.04% |
+| ClippyFirst Native | 7.50% | 27.45% |
+| G2PK 0.9.4 | 7.50% | 27.49% |
+| G2P-KO 1.0.0 | 7.50% | 27.49% |
+| KoG2P Advanced 2022 | 6.20% | 30.40% |
+| phonemize 2.0.1 | 5.80% | 30.10% |
+| hangul-to-ipa 2026 | 5.10% | 35.86% |
+| **ClippyFirst Narrow v35** | **3.90%** | **33.58%** |
+| eSpeak NG Korean | 0.60% | 49.23% |
+
+Narrow and Native each scored 993/1,000 rows (7 unresolved); all external baselines scored 1,000. Narrow is 10th/11 by Exact and 9th/11 by CER. Native ties at 7.50% Exact with G2PK and G2P-KO and is 4th by CER. KoG2P leads Native by 11.30 Exact points and 11.30 CER points; it leads Narrow by 14.90 Exact points and 17.43 CER points.
+
+## Comparison contract and provenance
+
+- Ten baseline engines: ClippyFirst Native, G2PK 0.9.4, G2P-KO 1.0.0, KoG2P 2019, Hama 1.7.0, KokoroG2P 0.9.15, KoG2P Advanced 2022, hangul-to-ipa 2026, eSpeak NG Korean and phonemize 2.0.1. Narrow v35 is the 11th profile, taken from its separate profile-v35 summary.
+- Baseline Exact uses `coverage_adjusted_exact_match_rate`; CER is scored-row `character_error_rate`. Narrow Exact is its shared-normalization exact count divided by 1,000 eligible rows; Narrow CER uses the same shared-normalization contract on its scored rows.
+- Shared normalization: NFD canonicalization; `g` → `ɡ`; remove tie bars and selected narrow diacritics including retraction; remove spaces and syllable periods; retain stress, length, aspiration, fortisness and unreleased-coda marking. This is a cross-engine comparison normalization, not Narrow's strict production contract.
+- Aggregate multi-engine artifact: [workflow run 46987726118](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987726118), artifact `15665044955`, generated at PR #531 head `6f718bc4a396d05f6ed214688e5617b7befcd193`. It contains aggregate metrics, not row-level predictions or IPA labels.
+- Narrow v35 summary is in the same artifact, profile `narrow-v35`, version 35. It records 966/994/993 scored rows and 6/60/39 shared-normalization exact matches for Seoul/Modern/Conservative.
+- Samples: 1,000 eligible occurrences/types per track, seed 20261108. Seoul is sampled from 231,625 eligible phonemic word-level pairs. K-SPAN Modern and Conservative are separate samples/tracks.
+- K-SPAN source integrity: 22,843 Key/WorldBet mismatches (Modern 13,078; Conservative 9,765). Key values were not substituted for WorldBet and are not scored as extra gold alternatives.
+- Seoul archive inventory: 240/240 TextGrid files parsed and exactly 240 phoneme tiers found (one per file); no second same-occurrence phoneme annotation was found.
+
+## Narrow v35 strict and candidate diagnostics — separate metrics
+
+| Track | Strict primary Exact / CER | Dot-only Exact / CER | Shared-normalized Exact / CER |
+|---|---:|---:|---:|
+| Seoul | 0.62% / 96.17% | 0.62% / 72.96% | 12.80% / 43.47% |
+| K-SPAN Modern | 0.00% / 85.44% | 0.60% / 61.44% | 6.00% / 33.22% |
+| K-SPAN Conservative | 0.00% / 81.20% | 0.60% / 58.57% | 3.90% / 33.58% |
+
+Narrow's prediction-side output-set oracle (Seoul 1.86%, Modern 0.00%, Conservative 0.40%) is not primary-output accuracy and not gold-side multi-reference scoring.
+
+## Interpretation and limits
+
+1. On these samples, KoG2P 2019 is the clear leader among the 11 compared profiles on all three tracks by both headline metrics.
+2. ClippyFirst Native consistently exceeds Narrow v35 on the requested tracks. Narrow's strength on UGTPHON/SIGMORPHON must not be generalized to Seoul/K-SPAN.
+3. Seoul is phonemic word-level gold, while K-SPAN is lexical surface-phonetic WorldBet. These are distinct reference layers; scores measure agreement with those annotations, not independently adjudicated pronunciation truth.
+4. K-SPAN Modern and Conservative are separate tracks, not alternate references for one token. Key/WorldBet discrepancies are warnings, not permission to create alternative gold labels.
+5. Gold-side multi-reference scoring is not justified: Seoul has one phoneme tier per file, and K-SPAN provides one WorldBet reference per WordNum per track.
+6. No Ukrainian target Exact/CER is computed. That requires an independently adjudicated Ukrainian gold set and a validated IPA → Ukrainian evaluation path.
+7. These are sampled, single-run comparisons. They support a scoped result for the pinned samples and declared normalization, not a universal ranking across dialects, speakers, domains or styles.
+
+## Acceptance status
+
+- All ten baseline engines on Seoul, K-SPAN Modern and K-SPAN Conservative: **calculated** from the pinned aggregate-only multi-engine artifact.
+- Narrow v35 on the same tracks: **calculated** from the profile-v35 aggregate artifact under the same shared normalization.
+- Full 11-profile comparison: **calculated** above.
+- Gold-side multi-reference Exact/CER: **BLOCKED** — no independently annotated, same-occurrence additional references.
+- Ukrainian target accuracy: **BLOCKED** — no independently adjudicated Ukrainian target gold set.
+- Independent phonetic/research certification: **not achieved**.
