@@ -1742,6 +1742,7 @@ The earlier #470/#473 implementation incorrectly made the entire service and met
 |---|---|---|
 | Default branch / PR topology | DONE_VERIFIED | Main SHA 1f5784c5c026df94ebc6e8e116b9aff18b4bf149; PR #531 and #530 remain Draft/Open and unmerged. #531 is divergent from current main (1,968 ahead / 2 behind); preserve it untouched. |
 | Seoul reference extraction | PARTIAL | Code now retains source_occurrence_id, relative TextGrid path, word interval index and boundaries in IPA-pair export and prepared rows. Exact-head regression/CI is pending. Speaker/session identity is not inferred; one phoneme-tier label per occurrence still does not provide gold alternatives. |
+| Seoul archive PR gate | PARTIAL | Path-filtered PR trigger added to the existing label inventory workflow; actual archive inventory run pending. |
 | K-SPAN Modern/Conservative | DONE_VERIFIED | Each track uses its own WorldBet source field and yields one reference per WordNum. Parallel Key fields remain audit-only. |
 | Gold-side multi-reference evaluation | BLOCKED | No occurrence-level independent alternatives exist in prepared Seoul/K-SPAN rows. |
 | Narrow candidate-set oracle | PARTIAL | PR #531 implements prediction-side set-valued diagnostics; this is not a gold-side alternative set and not phonetic truth. |
