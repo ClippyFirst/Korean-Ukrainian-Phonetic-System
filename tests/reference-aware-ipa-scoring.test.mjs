@@ -66,6 +66,11 @@ test('aggregate output reports only counts and metrics, not row-level corpus str
   assert.ok(result.accepted_alternative_families.intervocalic_lenis_stop_voicing===1);
 });
 
+test('serialization-only dots and tie bars are normalized without erasing segment contrasts',()=>{
+  assert.equal(scoreReferenceAwarePair('a.t͡ɕʰi','atɕʰi','seoul-phonemic-v1',distance).exact,true);
+  assert.equal(scoreReferenceAwarePair('aɡa','aka','kspan-modern-worldbet-v1',distance).exact,false);
+});
+
 test('unsupported profile fails closed',()=>{
   assert.throws(()=>normalizeReferenceAwareIpa('a','unknown-profile'),/unsupported/);
 });
