@@ -173,3 +173,8 @@ The aggregate multi-engine artifact also reports phoneme error rate (PER), a pho
 PER, feature-error proxy and Exact/CER can rank systems differently because PER and feature proxy use their own metric-specific matching against the corpus's comma-separated IPA alternatives. They are supplementary reference-agreement diagnostics, not independently adjudicated phonetic truth.
 
 Runtime is not ranked here: the aggregate has incomplete per-engine per-word timing availability and records a single measured repetition, so it is not a complete, robust latency comparison.
+
+
+## Reference-aware alternative scoring — implementation pending corpus CI
+
+The strict table above is retained unchanged. A second metric now accepts only documented, context-conditioned narrow-vs-reference correspondences: vowel-quality diacritics, coda release detail, intervocalic liquid realization, and Seoul-phonemic lenis voicing / [ɨ]~[ɯ] notation. K-SPAN's surface-phonetic profile does not collapse voicing contrasts. The scoring rules and limitations are documented in [Reference-aware IPA scoring](REFERENCE-AWARE-IPA-SCORING-2026-12-03.md). Focused synthetic tests pass 7/7; corpus-level percentages will be added only after the updated aggregate-only CI artifacts complete. Strict scores above are not retroactively re-labelled.
