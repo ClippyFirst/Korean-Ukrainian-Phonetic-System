@@ -84,3 +84,12 @@ PR [#531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/5
 - PR #531 exact-head System Verify [46987278424](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278424) and paired Narrow scoring/tests [46987278257](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278257) passed on code/test head `6c32c25b99a0b848d9174dd05e13290252ddbce8`.
 - Independent speaker-/dialect-/style-matched Narrow IPA gold: **BLOCKED** pending qualified acoustic/source adjudication.
 - Ukrainian target quality: **not measured by these benchmarks**.
+
+
+## Reference-aware primary score added — 2026-12-03
+
+A separate reference-aware Exact/CER is now being added for the **Narrow v35 primary output** on Seoul SLR113, K-SPAN Modern and K-SPAN Conservative. It does not select candidate variants and does not replace strict, dot-only or shared-normalization metrics. The accepted mappings are explicitly profile- and context-conditioned: selected narrow vowel-quality marks, unreleased coda stops, intervocalic [ɾ]/[l], and (Seoul phonemic only) contextual lenis voicing plus [ɨ]/[ɯ] notation. Aspiration, sibilant place, vowel length and unconditioned voicing remain contrasts.
+
+The new metric is calculated in-memory in scripts/benchmark_extended_ipa_ab.mjs and retained as aggregate-only fields by the step-24 workflow summary (schema version 4). It is separate from the existing best-of-output-set candidate oracle and source-nucleus reference-convention candidate diagnostic. Full scoring contract: [Reference-aware Narrow v35 scoring](REFERENCE-AWARE-IPA-SCORING-2026-12-03.md).
+
+Status: **PARTIAL** — scorer and tests are implemented; exact-head CI and aggregate artifact inspection are pending. Do not quote corpus percentages until the new six-corpus run completes. Acoustic confirmation remains **BLOCKED** pending matched, rights-cleared audio and expert adjudication.
