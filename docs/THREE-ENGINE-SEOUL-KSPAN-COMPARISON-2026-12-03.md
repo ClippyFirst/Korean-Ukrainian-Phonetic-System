@@ -71,3 +71,8 @@ These are **prediction-side** alternatives: the scorer asks whether any Narrow-e
 - Ukrainian target accuracy: **BLOCKED** — no independently adjudicated Ukrainian target reference set in this benchmark.
 - Independent research certification: **not achieved** — IPA profiles and source annotations remain unadjudicated for this purpose.
 
+
+
+## Cross-benchmark scope clarification — 2026-12-03
+
+This report ranks engines only on the three sampled Seoul/K-SPAN tracks. It must not be generalized to every repository benchmark. Under the shared multi-engine normalizer, Narrow v35 exceeds ClippyFirst Native on UGTPHON (68.50% Exact / 4.93% CER vs 52.74% / 9.01%) and SIGMORPHON (59.22% / 7.90% vs 35.97% / 14.53%). See [Narrow v35 error diagnosis](NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md) for the full error analysis and the distinction between strict, dot-only, shared and broad-candidate diagnostics.
