@@ -1769,3 +1769,17 @@ The comparison is limited to Korean IPA reference agreement; no Ukrainian target
 ## Narrow v35 diagnostic status — 2026-12-03
 
 The Narrow v35 diagnosis is documented in [NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md](NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md). The apparent Strict Exact collapse is partly a serialization/reference-level issue, not a universal engine failure: Narrow beats Native on UGTPHON and SIGMORPHON under the shared normalizer, but loses on sampled Seoul/K-SPAN tracks. Seoul is phonemic; K-SPAN uses a different WorldBet convention. Remaining phonetic-profile decisions are evidence-limited; no primary rules were changed. Ukrainian target evaluation remains blocked by missing independent gold.
+
+
+## 2026-12-03 — full Seoul / K-SPAN portfolio comparison addendum
+
+| Area | Status | Finding |
+|---|---|---|
+| Seoul SLR113 sampled comparison | DONE_VERIFIED for pinned sample | All ten baseline engines plus Narrow v35 compared on 1,000 eligible phonemic word-level occurrences under shared normalization. |
+| K-SPAN Modern sampled comparison | DONE_VERIFIED for pinned sample | All ten baseline engines plus Narrow v35 compared on 1,000 eligible WorldBet Modern word types. |
+| K-SPAN Conservative sampled comparison | DONE_VERIFIED for pinned sample | All ten baseline engines plus Narrow v35 compared on 1,000 eligible WorldBet Conservative word types. |
+| Cross-engine rank analysis | DONE_VERIFIED for pinned sample | KoG2P 2019 is first by Exact and CER on all three; Native exceeds Narrow on all three. Narrow Exact ranks 9/11, 10/11, 10/11 and CER ranks 9/11 on each. |
+| Exact-head rerun of PR #532 | PARTIAL / pending | Run 47162507506 on head 95519de25a471089e13f6430bbda2ae58c9fb095 was in progress at this audit update; no success claim. The report cites the completed pinned aggregate artifact and Narrow profile summary. |
+| Gold-side alternatives / Ukrainian target accuracy | BLOCKED | Missing independent same-occurrence gold alternatives and independently adjudicated Ukrainian target gold. |
+
+See [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md). Do not interpret these results as Ukrainian target accuracy or universal pronunciation truth. No runtime rules changed.
