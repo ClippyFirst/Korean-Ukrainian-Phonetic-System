@@ -2935,3 +2935,6 @@ See [Narrow v35 six-corpus benchmark note](../docs/NARROW-V35-SIX-CORPUS-BENCHMA
 - **PARTIAL (corpus evidence)** — exact-head multi-engine rerun and schema-v4 Narrow summary inspection remain required before reporting alternative-aware percentages.
 - **BLOCKED (acoustic validity)** — speaker-/dialect-matched, rights-cleared audio and qualified expert adjudication are required to establish that accepted narrow variants are acoustically closer to the original speaker.
 - Contract: [Reference-aware Narrow v35 scoring](../docs/REFERENCE-AWARE-IPA-SCORING-2026-12-03.md).
+
+- **DONE_VERIFIED (exact-head code/test gates)** — PR #531 head 8fa6b9fbfdde5e676b5f44d7400f09c124a6e82c passed System Verify [47196736451](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47196736451) and the Narrow IPA primary Exact/CER workflow [47196736558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47196736558), including the Narrow scoring contract tests and paired UGTPHON/SIGMORPHON benchmark.
+- **PARTIAL (six-corpus reference-aware evidence)** — exact-head multi-engine workflow [47196736636](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47196736636) remains pending; Seoul/K-SPAN reference-aware percentages and the schema-v4 artifact are not yet verified.
