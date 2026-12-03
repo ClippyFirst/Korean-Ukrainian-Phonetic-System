@@ -89,15 +89,15 @@ export function normalizeReferenceAwareIpa(value, profileId) {
     if (base === "ɾ" && previous && next && isVowel(previous) && isVowel(next)) {
       token = "l";
       families.add("intervocalic_liquid_allophony");
+    } else if (phonemic && betweenVoiced && token.startsWith("dʑ")) {
+      token = "tɕ";
+      families.add("intervocalic_lenis_affricate_voicing");
     } else if (phonemic && betweenVoiced && base === "ɡ") {
       token = "k";
       families.add("intervocalic_lenis_stop_voicing");
     } else if (phonemic && betweenVoiced && base === "d") {
       token = "t";
       families.add("intervocalic_lenis_stop_voicing");
-    } else if (phonemic && betweenVoiced && token.startsWith("dʑ")) {
-      token = "tɕ";
-      families.add("intervocalic_lenis_affricate_voicing");
     }
 
     if (phonemic && base === "ɨ") {
