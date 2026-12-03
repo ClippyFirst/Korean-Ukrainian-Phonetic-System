@@ -1525,3 +1525,5 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - Focused synthetic scorer tests: 7/7 PASS. Corpus-level alternative-aware metrics await the updated pinned CI run; no new corpus percentages are asserted until the aggregate artifact is inspected.
 - No runtime pronunciation rule changed. Independent acoustic confirmation remains blocked on matched, rights-cleared audio and expert adjudication.
 - Continuation branch: `research/reference-aware-ipa-alternative-scoring-clean-2026-12-03`.
+
+- Follow-up: added Seoul SLR113 to the same three-mode Browser benchmark loop as K-SPAN Modern and Conservative; the full aggregate builder now expects 18 Browser mode reports (3 UGTPHON + 3 SIGMORPHON + 12 open supplemental tracks). This ensures the new Seoul and K-SPAN alternative-aware metrics are actually computed in the pinned workflow, not merely supported by a library function.
