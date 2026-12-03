@@ -26,7 +26,7 @@ BROWSER_REPORTS = (
     *tuple((f"sigmorphon-{mode}", f"kozak-kim-browser-sigmorphon-{mode}-report.json")
            for mode in ("strict", "soft", "super-soft")),
     *tuple((f"{dataset}-{mode}", f"open-korean-benchmarks-work/prepared/{dataset}-browser-{mode}-report.json")
-           for dataset in ("kspan-modern", "kspan-conservative", "ipa-dict-ko")
+           for dataset in ("seoul-ipa", "kspan-modern", "kspan-conservative", "ipa-dict-ko")
            for mode in ("strict", "soft", "super-soft")),
 )
 
@@ -35,8 +35,8 @@ def build_summary(runner_temp: Path) -> dict:
     browser = [f"{name}={runner_temp / path}" for name, path in BROWSER_REPORTS]
     manifest = runner_temp / "open-korean-benchmarks-work/prepared/manifest.json"
     result = summarize(multi, browser, manifest)
-    if len(result["multi_engine_tracks"]) != 6 or len(result["browser_mode_tracks"]) != 15:
-        raise AssertionError("Expected six multi-engine tracks and fifteen Browser mode reports")
+    if len(result["multi_engine_tracks"]) != 6 or len(result["browser_mode_tracks"]) != 18:
+        raise AssertionError("Expected six multi-engine tracks and eighteen Browser mode reports")
     kspan = result["manifest"].get("kspan", {})
     if kspan.get("key_worldbet_integrity_status") != "WARN":
         raise AssertionError("K-SPAN key/WorldBet discrepancy warning must remain visible")
