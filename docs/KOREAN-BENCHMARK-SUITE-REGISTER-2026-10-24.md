@@ -854,3 +854,15 @@ At implementation head `95519de25a471089e13f6430bbda2ae58c9fb095`, all relevant 
 - Multi-engine benchmark [47162507506](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507506): **PASS**, artifact 15758676097.
 
 Fourteen commits after that implementation head modify only the five documentation files listed in the PR comparison; no runtime, benchmark code, data or workflow source changed.
+
+
+### Symmetric reference-profile scoring — 2026-12-03 (implementation in progress)
+
+The owner approved applying the same evidence-bounded reference alternatives to **Seoul SLR113, K-SPAN Modern and K-SPAN Conservative**, symmetrically to every engine. The new scorer applies each track's declared profile to both prediction and gold, preserving the same accepted equivalence classes across all ten baseline engines. It reports coverage-adjusted Exact over all eligible occurrences and scored-only CER against the nearest accepted reference form. Syllable dots, whitespace and affricate tie bars are serialization-only.
+
+- Seoul uses the phonemic profile, including only context-conditioned lenis voicing, phonemic /ɯ/–[ɨ] symbol crosswalk, and explicitly scoped narrow-vowel/release/liquid correspondences.
+- K-SPAN Modern and Conservative remain separate surface-phonetic profiles; they do not collapse voiced/voiceless contrasts. The ModernKey/ConservativeKey fields remain integrity checks, not gold alternatives.
+- The scorer validates full ordered occurrence ledgers and emits aggregate-only engine metrics; it does not publish token text, IPA labels or row-level mismatches.
+- Implementation: scripts/score_reference_aware_engine_matrix.mjs; integration: scripts/run_open_korean_benchmark_ci.py; aggregate export: scripts/summarize_korean_benchmark_reports.py; tests: tests/reference-aware-engine-matrix.test.mjs.
+- Current status: **PARTIAL / CI pending**. Synthetic regression tests are authored but have not yet run in this session. Corpus-level results must not be claimed until the new workflow completes and its aggregate artifact is inspected. The separate Narrow v35 reference-aware scorer remains in PR #531; this branch's baseline matrix does not yet merge its Narrow row into the same artifact.
+- Acceptance: tests pass; all three baseline ledgers validate; each engine reports the same profile ID and eligible denominator per track; combine the Narrow v35 primary metrics from PR #531 under the identical profile/normalization contract before publishing an 11-engine ranking. No Key fields are promoted to gold and no unverified alternatives are added.
