@@ -1526,7 +1526,7 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 
 ### Findings
 
-1. **Seoul:** the TextGrid inspector aligns phoneme-tier intervals to pWord.ortho. intervals and exports only source/gold. It does not preserve TextGrid path, source occurrence ID, word interval timestamps or speaker/session metadata in the IPA-pair export. The sampler then creates fresh sample IDs. Repeated same-spelling words therefore cannot safely be treated as multiple references for one token: they may come from different utterances, contexts or speakers. The adapter labels this reference phonemic, not Narrow acoustic gold.
+1. **Seoul:** the TextGrid inspector aligns phoneme-tier intervals to pWord.ortho. intervals and exports only source/gold. The new provenance extension emits a stable source_occurrence_id, relative TextGrid path, word interval index and word start/end timestamps; the sampler propagates these fields to ephemeral prepared rows and retains a separate sample ID. Speaker/session identity is not inferred. Repeated same-spelling words across different utterances still cannot safely be treated as multiple references for one token. The adapter labels this reference phonemic, not Narrow acoustic gold.
 2. **K-SPAN:** the adapter joins each numeric WordNum to one Hangul word and reads one ModernPhon or ConservativePhon WorldBet sequence for the corresponding track. ModernKey/ConservativeKey are parallel audit fields. The 22,843 Key/WorldBet mismatches (13,078 Modern; 9,765 Conservative) remain WARN, not additional gold.
 3. **Scoring:** PR #531's candidate oracle evaluates Narrow's declared output set against one canonical gold per occurrence. It is prediction-side alternatives only. Its reference-convention view is limited to explicitly nucleus-conditioned conventions. The Narrow input preparation rejects comma-separated references; no general source-backed gold-side alternative list is currently available.
 4. A comma-splitting helper exists in the separate multi-engine scorer, but it does not enforce per-alternative source provenance, track identity, annotation layer or occurrence conditioning and cannot be reused as evidence-gated gold.
@@ -1537,9 +1537,9 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 |---|---|---|
 | Inspect current default branch and relevant repository plan/register/audit/schema/tests | DONE_VERIFIED | GitHub tree and source-file inspection on main SHA above. |
 | Reconcile #530/#531 with current main | DONE_VERIFIED | PR metadata and compare; both remain Draft/Open and unmerged; no branch mutation. |
-| Determine whether Seoul supports same-occurrence multi-reference gold | BLOCKED | Current adapter drops occurrence identity/timing/speaker metadata; same word across utterances is not a valid substitute. |
+| Preserve Seoul source occurrence provenance | DONE_VERIFIED | Extractor and preparation adapter now carry source_occurrence_id, relative source file, interval index and word boundaries; regression assertions added. Speaker/session identity is not inferred. |
 | Determine whether K-SPAN Modern/Conservative are gold alternatives | DONE_VERIFIED | Adapter and manifest treat them as separate tracks, not alternatives. |
-| Produce source-backed gold-side alternatives for the three tracks | BLOCKED | Source adapters expose one canonical reference per sampled occurrence; no additional adjudicated labels. |
+| Produce source-backed gold-side alternatives for the three tracks | BLOCKED | Provenance is now preserved for Seoul, but each occurrence still has one phoneme-tier label; K-SPAN still has one WorldBet reference per WordNum and track. No additional same-occurrence adjudicated labels exist in prepared data. |
 | Publish gold-multireference Exact/CER | BLOCKED | No validated G set beyond canonical gold. |
 | Independent Narrow phonetic adjudication | BLOCKED | Requires speaker-matched, rights-cleared acoustic review. |
 
@@ -1549,8 +1549,8 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - GitHub tree read: git/trees/main?recursive=1; repository paths reviewed for benchmark scripts, corpus adapters, schema and tests.
 - GitHub compare: main...6f718bc4a396d05f6ed214688e5617b7befcd193 reports diverged, ahead_by 1968, behind_by 2; no merge/cherry-pick performed.
 - PR #531 exact-head workflows previously reported successful: System Verify 46987726093, Narrow benchmark 46987726176, test-register extraction 46987726236, multi-engine diagnostic 46987726118. These are PR-head results, not current-main verification. Artifact metadata was available but token-level contents were not inspected.
-- No local checkout/runtime is available through the connected GitHub-only execution path in this session; no local pytest/npm command is claimed.
+- No local checkout/runtime is available through the connected GitHub-only execution path in this session; no local pytest/npm command is claimed. Exact-head GitHub Actions after the provenance code change must verify the new regression assertions.
 
 ### Readiness
 
-This audit does **not** make Narrow v35, Seoul or K-SPAN gold multi-reference ready. The benchmark remains a research diagnostic with one canonical reference per occurrence. The blocker is missing source-grounded same-occurrence gold alternatives, not a scoring formula. Do not weaken the gold policy or promote the candidate oracle to accuracy.
+This audit does **not** make Narrow v35, Seoul or K-SPAN gold multi-reference ready. The benchmark remains a research diagnostic with one canonical reference per occurrence. The blocker remains missing source-grounded same-occurrence gold alternatives, not a scoring formula. Seoul provenance is now preserved, which enables a valid follow-up audit; it does not create extra gold labels. Do not weaken the gold policy or promote the candidate oracle to accuracy.
