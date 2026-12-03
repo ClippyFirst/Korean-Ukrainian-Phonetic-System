@@ -2,6 +2,9 @@
 /** Symmetric, corpus-profile-aware IPA scoring for every engine occurrence ledger. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { aggregateReferenceAware } from './reference_aware_ipa_scoring.mjs';
+import { createBrowserKozakKimEngine } from './benchmark_kozak_kim_browser.mjs';
+import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
+import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
 
 const PROFILES = Object.freeze({
   'Seoul Corpus SLR113': 'seoul-phonemic-v1',
@@ -23,7 +26,7 @@ export function editDistance(left, right) {
   return previous[b.length];
 }
 
-export function scoreReferenceAwareEngineMatrix(report, track) {
+export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = null) {
   const profileId = PROFILES[track];
   if (!profileId) throw new TypeError('unsupported reference-aware benchmark track: ' + track);
   const ledger = report?.per_engine_occurrences;
@@ -66,13 +69,41 @@ export function scoreReferenceAwareEngineMatrix(report, track) {
   };
 }
 
+export function buildNarrowV35Records(corpusRows) {
+  if (!Array.isArray(corpusRows)) throw new TypeError('prepared corpus must be an array');
+  const engine = createBrowserKozakKimEngine();
+  const records = [];
+  for (const row of corpusRows) {
+    for (const token of row.tokens ?? []) {
+      if (typeof token?.canonical !== 'string' || !/^[\\uac00-\\ud7a3]+$/u.test(token.canonical)
+        || typeof token?.phoneme !== 'string' || !token.phoneme.trim()) continue;
+      const base = engine.convert(token.canonical, {
+        morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1'
+      });
+      const extended = buildExtendedIpaResult(
+        token.canonical, base, phonemicIpaFromHangul(token.canonical)
+      );
+      const layer = extended.layers?.narrow;
+      if (layer?.profile_version !== 35 || !String(layer.profile_id ?? '').endsWith('-v35')) {
+        throw new Error('expected Narrow v35 primary output, received ' + String(layer?.profile_id));
+      }
+      records.push({
+        predicted: typeof layer.ipa === 'string' && layer.ipa ? layer.ipa : null,
+        gold: token.phoneme,
+        exact: false
+      });
+    }
+  }
+  return records;
+}
+
 function main() {
   const args = process.argv.slice(2);
   const get = name => args[args.indexOf(name) + 1];
-  const input = get('--report'), track = get('--track'), output = get('--output') || input;
+  const input = get('--report'), track = get('--track'), corpusPath = get('--corpus'), output = get('--output') || input;
   if (!input || !track) throw new Error('usage: node score_reference_aware_engine_matrix.mjs --report FILE --track TRACK [--output FILE]');
   const report = JSON.parse(readFileSync(input, 'utf8'));
-  report.reference_aware_engine_matrix = scoreReferenceAwareEngineMatrix(report, track);
+  const narrowRecords = corpusPath ? buildNarrowV35Records(JSON.parse(readFileSync(corpusPath, 'utf8'))) : null;\n  report.reference_aware_engine_matrix = scoreReferenceAwareEngineMatrix(report, track, narrowRecords);
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
   const result = report.reference_aware_engine_matrix;
   for (const engine of result.engine_order) {
