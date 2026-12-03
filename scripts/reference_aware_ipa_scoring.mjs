@@ -142,10 +142,15 @@ export function aggregateReferenceAware(records, profileId, editDistance) {
   for (const record of scored) {
     const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance);
     if (result.exact) exact += 1;
-    if (result.exact && record.exact !== true) accepted += 1;
+    const newlyAccepted = result.exact && record.exact !== true;
+    if (newlyAccepted) {
+      accepted += 1;
+      for (const family of result.accepted_families) {
+        families[family] = (families[family] ?? 0) + 1;
+      }
+    }
     distance += result.distance;
     referenceLength += result.reference_length;
-    for (const family of result.accepted_families) families[family] = (families[family] ?? 0) + 1;
   }
   return {
     profile_id: profileId,
