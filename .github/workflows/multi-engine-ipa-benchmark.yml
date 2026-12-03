@@ -39,6 +39,8 @@ on:
   # when the PR adds new dataset adapters, schemas, or test files.
   pull_request:
     paths:
+      - "scripts/score_reference_aware_engine_matrix.mjs"
+      - "tests/reference-aware-engine-matrix.test.mjs"
       - "scripts/benchmark_multi_engine_ko.py"
       - "scripts/export_kozak_kim_mismatch_fragments.py"
       - "tests/test_export_kozak_kim_mismatch_fragments.py"
