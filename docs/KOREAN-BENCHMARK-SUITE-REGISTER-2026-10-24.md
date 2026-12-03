@@ -783,7 +783,7 @@ No gold-multireference score is published for Seoul or either K-SPAN track until
 
 | Task | Status | Evidence / acceptance |
 |---|---|---|
-| Audit Seoul occurrence extraction | DONE_VERIFIED | inspect_seoul_corpus_textgrids.py now emits source_occurrence_id, source_file, word interval index and boundaries; prepare_korean_open_benchmarks.py propagates them to ephemeral prepared rows. Speaker/session identity is not inferred. |
+| Audit Seoul occurrence extraction | PARTIAL | inspect_seoul_corpus_textgrids.py now emits source_occurrence_id, source_file, word interval index and boundaries; prepare_korean_open_benchmarks.py propagates them to ephemeral prepared rows. Exact-head regression/CI verification is pending; speaker/session identity is not inferred. |
 | Audit K-SPAN reference fields | DONE_VERIFIED | prepare_korean_open_benchmarks.py reads one WorldBet IPA value per track and keeps Key fields as independent warnings. |
 | Add evidence-gated gold variants for current Seoul/K-SPAN rows | BLOCKED | No same-occurrence alternative annotations are currently emitted by the source adapters. Acceptance requires stable occurrence identity plus source-located, layer-matched evidence. |
 | Add gold-multireference benchmark scores to PR #531 | BLOCKED | No valid G beyond the canonical reference exists for these prepared occurrences. Do not infer variants from Narrow outputs. |
