@@ -2926,3 +2926,12 @@ See [Narrow v35 six-corpus benchmark note](../docs/NARROW-V35-SIX-CORPUS-BENCHMA
 - **DONE_VERIFIED (code/test gates)** — PR #531 exact-head System Verify [46987278424](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278424) and paired Narrow scoring/tests [46987278257](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278257) passed on code/test head `6c32c25b99a0b848d9174dd05e13290252ddbce8`.
 - **PARTIAL (durable artifact retention)** — PR [#531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531) adds aggregate-only set-valued Exact/CER, candidate precision, cardinality and provenance for Seoul/K-SPAN to the retained six-corpus summary. Multi-engine run [46987278241](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/46987278241) was cancelled while queued after the PR head advanced; an exact-final-head rerun and artifact inspection remain required. Do not use all 12,677/3,566 historical candidate forms as a generic oracle.
 - **BLOCKED** — independent speaker-matched audio adjudication for post-sonorant voicing, coda nasal realization and vowel-length conventions.
+
+
+## 2026-12-03 — Reference-aware Narrow v35 primary score
+
+- **DONE_VERIFIED (implementation)** — primary-only reference-aware scorer integrated into the Narrow v35 six-corpus diagnostic for Seoul and both K-SPAN tracks. It preserves strict Exact/CER and candidate-oracle scoring as separate metrics.
+- **DONE_VERIFIED (focused tests)** — synthetic rule tests cover contextual lenis voicing/affricate voicing, intervocalic liquid allophony, coda release, vowel-quality marks, retained aspiration/place/length contrasts, and aggregate-only output.
+- **PARTIAL (corpus evidence)** — exact-head multi-engine rerun and schema-v4 Narrow summary inspection remain required before reporting alternative-aware percentages.
+- **BLOCKED (acoustic validity)** — speaker-/dialect-matched, rights-cleared audio and qualified expert adjudication are required to establish that accepted narrow variants are acoustically closer to the original speaker.
+- Contract: [Reference-aware Narrow v35 scoring](../docs/REFERENCE-AWARE-IPA-SCORING-2026-12-03.md).
