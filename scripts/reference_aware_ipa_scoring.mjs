@@ -12,7 +12,7 @@ const VOWEL_QUALITY_MARKS = new Set(["\u0320", "\u031e", "\u031d", "\u0339"]);
 function tokenize(value) {
   const chars = [...String(value ?? "").normalize("NFD")
     .replaceAll("g", "ɡ")
-    .replaceAll("͡", "")
+    .replaceAll("͡", "").replaceAll("͜", "")
     .replace(/[.\s]/gu, "")];
   const tokens = [];
   for (let i = 0; i < chars.length; i += 1) {
