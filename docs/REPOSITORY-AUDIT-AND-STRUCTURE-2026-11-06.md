@@ -1783,3 +1783,13 @@ The Narrow v35 diagnosis is documented in [NARROW-V35-ERROR-DIAGNOSIS-2026-12-03
 | Gold-side alternatives / Ukrainian target accuracy | BLOCKED | Missing independent same-occurrence gold alternatives and independently adjudicated Ukrainian target gold. |
 
 See [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md). Do not interpret these results as Ukrainian target accuracy or universal pronunciation truth. No runtime rules changed.
+
+
+### Supplementary metric coverage — 2026-12-03
+
+| Metric | Baseline portfolio | Narrow v35 | Status |
+|---|---|---|---|
+| Coverage-adjusted Exact / CER | All 10 baseline engines | Available from profile-v35 summary under shared normalization | DONE_VERIFIED for the sampled tracks |
+| PER | All 10 baseline engines | Not emitted by profile-v35 summary | PARTIAL; Narrow adapter/report required |
+| Phonological-feature error-rate proxy | All 10 baseline engines | Not emitted by profile-v35 summary | PARTIAL; Narrow adapter/report required |
+| Runtime latency | Incomplete per-engine timing fields; single repetition | Not available in profile-v35 summary | DEFERRED; current evidence is insufficient for a fair rank |
