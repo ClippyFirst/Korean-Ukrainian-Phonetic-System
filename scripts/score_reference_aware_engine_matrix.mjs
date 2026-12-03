@@ -2,7 +2,7 @@
 /** Symmetric, corpus-profile-aware IPA scoring for every engine occurrence ledger. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { aggregateReferenceAware } from './reference_aware_ipa_scoring.mjs';
-import { createBrowserKozakKimEngine, normalizeIpaNarrow } from './benchmark_kozak_kim_browser.mjs';
+import { createBrowserKozakKimEngine } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
 
@@ -106,7 +106,7 @@ export function buildNarrowV35Records(corpusRows) {
         predicted: typeof layer.ipa === 'string' && layer.ipa ? layer.ipa : null,
         gold: token.phoneme,
         exact: typeof layer.ipa === 'string' && layer.ipa
-          ? String(token.phoneme).split(',').map(normalizeIpaNarrow).includes(normalizeIpaNarrow(layer.ipa))
+          ? String(token.phoneme).split(',').map(value => String(value).normalize('NFC')).includes(String(layer.ipa).normalize('NFC'))
           : false
       });
     }
