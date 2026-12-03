@@ -1609,3 +1609,13 @@ For final PR #532 head a19337d2dfe1aaf4cdde5322adbf4e382adabcf8:
 - Multi-engine Korean IPA diagnostic [47130886006](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47130886006): still **PENDING** with no job allocated at last inspection. The benchmark calculations in the comparison report use the previously completed exact Narrow v35 / aggregate artifacts from PR #531; no new exact-head rerun is claimed.
 
 The code and test correction are now DONE_VERIFIED on the final PR head. The full Seoul archive inspection and report calculations are DONE_VERIFIED. Gold-side multi-reference and Ukrainian-target accuracy remain BLOCKED for the source-data reasons above. PR #532 remains Draft/Open and unmerged.
+
+
+## Narrow v35 error diagnosis — 2026-12-03
+
+- DONE_VERIFIED: inspected the exact Narrow token-error artifact (UGTPHON/SIGMORPHON) and six-corpus aggregate error patterns. Added `docs/NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md`.
+- Key correction: Narrow v35 is not uniformly worse than Native. Under the shared multi-engine normalizer it scores 68.50% Exact / 4.93% CER on UGTPHON and 59.22% / 7.90% on SIGMORPHON, above Native on both. It remains behind Native and KoG2P on the sampled Seoul/K-SPAN tracks.
+- Strict Exact is substantially affected by syllable-boundary serialization: 1,652 UGTPHON mismatches are dot-only; SIGMORPHON rises from 0% strict Exact to 58.12% after removing dots. Broad-candidate sensitivity is 91.89% UGTPHON and 79.46% SIGMORPHON, but is not a primary accuracy metric.
+- Residual profile gaps include coda lateral [ɭ], coda [ɲ]/[n] before affricates, /h/ voicing/place, /ㅟ/ glide variants and lexical length. Structural-change groups have lower broad-candidate Exact, but most changed rows still match; focus review on 109 UGTPHON and 49 SIGMORPHON changed-and-broad-mismatching rows.
+- Seoul is phonemic rather than narrow acoustic gold; K-SPAN WorldBet has a different transcription convention. Do not tune Narrow to these references without a validated reference adapter or same-occurrence adjudication.
+- No runtime rules changed: BLOCKED pending speaker-/dialect-matched acoustic evidence or independent expert adjudication. Ukrainian target Exact/CER remains BLOCKED pending an independently adjudicated Ukrainian gold set. Repository remains a research prototype.
