@@ -1872,3 +1872,12 @@ The intended evaluation distinguishes the prediction set P emitted by Narrow fro
 | Independent Narrow acoustic adjudication | BLOCKED — qualified reviewer and rights-cleared matched data required |
 
 No gold-side alternative labels or benchmark scores are fabricated in this update.
+
+
+## Narrow v35 acceptance clarification — 2026-12-03
+
+- Strict IPA Exact across corpora with different boundary/tie-bar conventions is diagnostic only; report dot-only and shared-normalization sensitivity separately.
+- Broad-candidate Exact is not primary accuracy and must not replace the declared primary-output contract.
+- Do not select [ɭ], coda [ɲ]/[n], post-sonorant /h/, /ㅟ/ glide, or lexical-length variants solely to maximize corpus agreement. Require same-occurrence speaker-/dialect-matched audio or independent expert adjudication.
+- Seoul phonemic IPA is not narrow acoustic gold. K-SPAN WorldBet must remain a separate reference convention until a documented, validated crosswalk exists.
+- Ukrainian target Exact/CER requires an independently adjudicated Ukrainian gold set.
