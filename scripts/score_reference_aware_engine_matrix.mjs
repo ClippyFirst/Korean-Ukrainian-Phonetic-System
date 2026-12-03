@@ -59,6 +59,20 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
       scoring_contract: 'symmetric-reference-profile-aware-ipa-v1'
     };
   }
+  if (narrowRecords) {
+    if (!Array.isArray(narrowRecords) || narrowRecords.length !== eligible) {
+      throw new Error('Narrow v35 occurrence count differs from baseline denominator');
+    }
+    const narrow = aggregateReferenceAware(narrowRecords, profileId, editDistance);
+    engines.clippyfirst_narrow_v35 = {
+      ...narrow,
+      eligible_tokens: eligible,
+      coverage: narrow.scored_tokens / eligible,
+      scoring_contract: 'symmetric-reference-profile-aware-ipa-v1',
+      profile_version: 35
+    };
+    matrixOrder.push('clippyfirst_narrow_v35');
+  }
   return {
     scoring_contract: 'symmetric-reference-profile-aware-ipa-v1',
     profile_id: profileId,
@@ -76,7 +90,7 @@ export function buildNarrowV35Records(corpusRows) {
   const records = [];
   for (const row of corpusRows) {
     for (const token of row.tokens ?? []) {
-      if (typeof token?.canonical !== 'string' || !/^[\\uac00-\\ud7a3]+$/u.test(token.canonical)
+      if (typeof token?.canonical !== 'string' || !/^[가-힣]+$/u.test(token.canonical)
         || typeof token?.phoneme !== 'string' || !token.phoneme.trim()) continue;
       const base = engine.convert(token.canonical, {
         morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1'
@@ -104,9 +118,10 @@ function main() {
   const args = process.argv.slice(2);
   const get = name => args[args.indexOf(name) + 1];
   const input = get('--report'), track = get('--track'), corpusPath = get('--corpus'), output = get('--output') || input;
-  if (!input || !track) throw new Error('usage: node score_reference_aware_engine_matrix.mjs --report FILE --track TRACK [--output FILE]');
+  if (!input || !track) throw new Error('usage: node score_reference_aware_engine_matrix.mjs --report FILE --track TRACK --corpus FILE [--output FILE]');
   const report = JSON.parse(readFileSync(input, 'utf8'));
-  const narrowRecords = corpusPath ? buildNarrowV35Records(JSON.parse(readFileSync(corpusPath, 'utf8'))) : null;\n  report.reference_aware_engine_matrix = scoreReferenceAwareEngineMatrix(report, track, narrowRecords);
+  const narrowRecords = corpusPath ? buildNarrowV35Records(JSON.parse(readFileSync(corpusPath, 'utf8'))) : null;
+  report.reference_aware_engine_matrix = scoreReferenceAwareEngineMatrix(report, track, narrowRecords);
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
   const result = report.reference_aware_engine_matrix;
   for (const engine of result.engine_order) {
