@@ -334,8 +334,8 @@ export function summarizeNarrowVariants(rows, engine, datasetName = '') {
         candidateOracleReferenceCharacters += [...oracleBest.gold].length;
       }
       const primaryExact = goldVariants.includes(primaryNormalized);
-      if (referenceAwareProfile && primaryNarrow && typeof token.phoneme === 'string') {
-        referenceAwareRecords.push({ predicted: primaryNarrow, gold: token.phoneme, exact: primaryExact });
+      if (referenceAwareProfile && typeof token.phoneme === 'string') {
+        referenceAwareRecords.push({ predicted: typeof primaryNarrow === 'string' && primaryNarrow ? primaryNarrow : null, gold: token.phoneme, exact: primaryExact });
       }
       if (goldVariants.length && primaryNormalized) {
         scoredGoldTokens += 1;
