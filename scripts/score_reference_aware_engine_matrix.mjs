@@ -2,7 +2,7 @@
 /** Symmetric, corpus-profile-aware IPA scoring for every engine occurrence ledger. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { aggregateReferenceAware } from './reference_aware_ipa_scoring.mjs';
-import { createBrowserKozakKimEngine } from './benchmark_kozak_kim_browser.mjs';
+import { createBrowserKozakKimEngine, normalizeIpaNarrow } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
 
@@ -37,6 +37,7 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
   }
   if (Object.keys(ledger).length !== order.length) throw new Error('engine ledger/order mismatch');
   const engines = {};
+  const matrixOrder = [...order];
   for (const engine of order) {
     const rows = ledger[engine];
     if (!Array.isArray(rows) || rows.length !== eligible) throw new Error(engine + ': incomplete occurrence ledger');
@@ -62,7 +63,7 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     scoring_contract: 'symmetric-reference-profile-aware-ipa-v1',
     profile_id: profileId,
     eligible_tokens: eligible,
-    engine_order: [...order],
+    engine_order: matrixOrder,
     engines,
     policy: 'The same corpus-scoped equivalence profile is applied to prediction and reference for every engine. Exact is accepted-set membership after contextual normalization; CER is the minimum edit distance to the accepted reference equivalence class. Syllable dots, whitespace and affricate tie bars are serialization-only.',
     interpretation: 'Reference-convention compatibility diagnostic, not independent acoustic adjudication or Ukrainian target accuracy.'
@@ -90,7 +91,9 @@ export function buildNarrowV35Records(corpusRows) {
       records.push({
         predicted: typeof layer.ipa === 'string' && layer.ipa ? layer.ipa : null,
         gold: token.phoneme,
-        exact: false
+        exact: typeof layer.ipa === 'string' && layer.ipa
+          ? String(token.phoneme).split(',').map(normalizeIpaNarrow).includes(normalizeIpaNarrow(layer.ipa))
+          : false
       });
     }
   }
