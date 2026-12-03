@@ -11,6 +11,15 @@ on:
       - "data/korean/ipa/seoul-corpus-phonemic-ipa-v1.json"
       - "tests/test_seoul_corpus_textgrid_inventory.py"
       - ".github/workflows/seoul-corpus-inventory.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/inspect_seoul_corpus_textgrids.py"
+      - "scripts/benchmark_kozak_kim_seoul_browser.mjs"
+      - "scripts/benchmark_kozak_kim_seoul_ipa.mjs"
+      - "data/korean/ipa/seoul-corpus-phonemic-ipa-v1.json"
+      - "tests/test_seoul_corpus_textgrid_inventory.py"
+      - ".github/workflows/seoul-corpus-inventory.yml"
 
 permissions:
   contents: read
