@@ -1849,7 +1849,7 @@ The browser research engine now distinguishes three levels by confidence/coverag
 The intended evaluation distinguishes the prediction set P emitted by Narrow from the gold set G supported by independent source annotations. Current Seoul/K-SPAN prepared occurrences contain one canonical gold reference each. Therefore the gold set is currently G = {g_canonical} for these tracks; no gold-multireference uplift can be computed without new annotations.
 
 ### Evidence audit
-- Seoul TextGrid extraction aligns phoneme-tier intervals to orthographic word intervals but serializes only source and gold. It drops source file, occurrence timing and speaker/session identity. Same Hangul word occurrences across different utterances are not interchangeable alternatives.
+- Seoul TextGrid extraction now serializes a stable source_occurrence_id, relative source file, word interval index and interval boundaries into ephemeral pair/prepared rows. Speaker/session identity is not inferred. Each extracted occurrence still has one phoneme-tier label; same Hangul word occurrences across different utterances are not interchangeable alternatives.
 - Seoul reference level is phonemic. It cannot be promoted to narrow phonetic gold by scoring it against Narrow outputs.
 - K-SPAN Modern and Conservative are separate surface-phonetic tracks with one WorldBet reference field per WordNum. Key fields are an independent integrity check, not gold variants. Preserve the 22,843 mismatch warning (Modern 13,078; Conservative 9,765).
 - PR #531 candidate oracle is a best-of-prediction-set diagnostic against canonical gold. Its explicit nucleus-scoped reference-convention view is not a general gold-side alternative system.
@@ -1864,10 +1864,10 @@ The intended evaluation distinguishes the prediction set P emitted by Narrow fro
 
 | Acceptance item | Status |
 |---|---|
-| Current same-occurrence gold alternatives for Seoul | BLOCKED — not emitted by adapter |
+| Current same-occurrence gold alternatives for Seoul | BLOCKED — source occurrence identity is preserved, but no second same-occurrence annotation is present |
 | Current same-occurrence gold alternatives for K-SPAN Modern | BLOCKED — one WorldBet reference per WordNum |
 | Current same-occurrence gold alternatives for K-SPAN Conservative | BLOCKED — one WorldBet reference per WordNum |
-| Evidence-gated scoring contract | PARTIAL — defined here; not integrated into the separate Narrow v35 PR branch |
+| Evidence-gated scoring contract | PARTIAL — defined here; not integrated into the separate Narrow v35 PR branch; Seoul occurrence provenance is now available for future evidence review |
 | Independent Narrow acoustic adjudication | BLOCKED — qualified reviewer and rights-cleared matched data required |
 
 No gold-side alternative labels or benchmark scores are fabricated in this update.
