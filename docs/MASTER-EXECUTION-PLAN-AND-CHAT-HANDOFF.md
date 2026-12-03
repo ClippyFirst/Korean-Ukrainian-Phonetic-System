@@ -1538,6 +1538,7 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 | Inspect current default branch and relevant repository plan/register/audit/schema/tests | DONE_VERIFIED | GitHub tree and source-file inspection on main SHA above. |
 | Reconcile #530/#531 with current main | DONE_VERIFIED | PR metadata and compare; both remain Draft/Open and unmerged; no branch mutation. |
 | Preserve Seoul source occurrence provenance | PARTIAL | Extractor and preparation adapter now carry source_occurrence_id, relative source file, interval index and word boundaries; regression assertions added. Exact-head CI is pending; speaker/session identity is not inferred. |
+| Repair pre-existing web test parser error | PARTIAL | First Node run failed before executing the suite because main already contained an extra trailing `});` in tests/extended-ipa-ui.test.mjs (1,467 passed / 1 failed). The redundant delimiter is removed on this branch; exact-head rerun is pending. |
 | Determine whether K-SPAN Modern/Conservative are gold alternatives | DONE_VERIFIED | Adapter and manifest treat them as separate tracks, not alternatives. |
 | Produce source-backed gold-side alternatives for the three tracks | BLOCKED | Provenance is now preserved for Seoul, but each occurrence still has one phoneme-tier label; K-SPAN still has one WorldBet reference per WordNum and track. No additional same-occurrence adjudicated labels exist in prepared data. |
 | Publish gold-multireference Exact/CER | BLOCKED | No validated G set beyond canonical gold. |
@@ -1549,7 +1550,7 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - GitHub tree read: git/trees/main?recursive=1; repository paths reviewed for benchmark scripts, corpus adapters, schema and tests.
 - GitHub compare: main...6f718bc4a396d05f6ed214688e5617b7befcd193 reports diverged, ahead_by 1968, behind_by 2; no merge/cherry-pick performed.
 - PR #531 exact-head workflows previously reported successful: System Verify 46987726093, Narrow benchmark 46987726176, test-register extraction 46987726236, multi-engine diagnostic 46987726118. These are PR-head results, not current-main verification. Artifact metadata was available but token-level contents were not inspected.
-- No local checkout/runtime is available through the connected GitHub-only execution path in this session; no local pytest/npm command is claimed. Exact-head GitHub Actions after the provenance code change must verify the new regression assertions.
+- No local checkout/runtime is available through the connected GitHub-only execution path in this session; no local pytest/npm command is claimed. The initial Node run on the documentation-only head failed on the pre-existing syntax error described above; the correction is now included and exact-head GitHub Actions must verify the final state. Python 3.11/3.12/3.13 and wheel-install jobs had passed on that earlier head.
 
 ### Readiness
 
