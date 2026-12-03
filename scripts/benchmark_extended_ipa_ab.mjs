@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { createBrowserKozakKimEngine, editDistance, evaluateRows, normalizeIpa, normalizeIpaNarrow } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
+import { aggregateReferenceAware } from './reference_aware_ipa_scoring.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const HANGUL_TOKEN = /^[\uac00-\ud7a3]+$/u;
@@ -265,7 +266,15 @@ export function classifyNarrowMatchProvenance(variants) {
   return 'other_variant_only_matches';
 }
 
-export function summarizeNarrowVariants(rows, engine) {
+export function summarizeNarrowVariants(rows, engine, datasetName = '') {
+  const referenceAwareProfile = /Seoul/i.test(datasetName)
+    ? 'seoul-phonemic-v1'
+    : /K-SPAN.*Modern/i.test(datasetName)
+      ? 'kspan-modern-worldbet-v1'
+      : /K-SPAN.*Conservative/i.test(datasetName)
+        ? 'kspan-conservative-worldbet-v1'
+        : null;
+  const referenceAwareRecords = [];
   let eligibleTokens = 0;
   let scoredGoldTokens = 0;
   let narrowExactMatches = 0;
@@ -325,6 +334,9 @@ export function summarizeNarrowVariants(rows, engine) {
         candidateOracleReferenceCharacters += [...oracleBest.gold].length;
       }
       const primaryExact = goldVariants.includes(primaryNormalized);
+      if (referenceAwareProfile && primaryNarrow && typeof token.phoneme === 'string') {
+        referenceAwareRecords.push({ predicted: primaryNarrow, gold: token.phoneme, exact: primaryExact });
+      }
       if (goldVariants.length && primaryNormalized) {
         scoredGoldTokens += 1;
       }
@@ -444,6 +456,9 @@ export function summarizeNarrowVariants(rows, engine) {
       }
     }
   }
+  const referenceAwarePrimary = referenceAwareProfile
+    ? aggregateReferenceAware(referenceAwareRecords, referenceAwareProfile, editDistance)
+    : null;
   const sortedOutputSetSizes = [...outputSetSizes].sort((a, b) => a - b);
   const percentile = value => sortedOutputSetSizes.length
     ? sortedOutputSetSizes[Math.min(sortedOutputSetSizes.length - 1, Math.ceil((sortedOutputSetSizes.length - 1) * value))]
@@ -475,6 +490,7 @@ export function summarizeNarrowVariants(rows, engine) {
     candidate_oracle_character_error_rate: candidateOracleReferenceCharacters
       ? Number((candidateOracleCharacterErrors / candidateOracleReferenceCharacters).toFixed(6))
       : null,
+    reference_aware_primary: referenceAwarePrimary,
     reference_convention_tolerant: {
       scoring_contract: 'primary-plus-explicit-nucleus-scoped-reference-conventions-v1',
       scored_tokens: referenceConventionTolerantScoredTokens,
@@ -1059,7 +1075,7 @@ function main() {
       const phonemic = scoreLayer(rows, engine, 'phonemic', name);
       const narrow = scoreLayer(rows, engine, 'narrow', name);
       const standardProfile = engine.convert('가', 'strict');
-      const narrowVariants = summarizeNarrowVariants(rows, engine);
+      const narrowVariants = summarizeNarrowVariants(rows, engine, name);
       const narrowErrors = summarizeNarrowErrorPatterns(narrow.records);
       const narrowDotNormalized = summarizeNarrowDotNormalized(narrow.records);
       if (narrowVariants.narrow_exact_scored_tokens !== narrow.scored_tokens) {
