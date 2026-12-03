@@ -1636,3 +1636,10 @@ The code and test correction are now DONE_VERIFIED on the final PR head. The ful
 | Ukrainian target Exact/CER | BLOCKED | No independently adjudicated Ukrainian target gold set. |
 
 Full results and denominators: [ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md](ALL-ENGINE-SEOUL-KSPAN-COMPARISON-2026-12-03.md). This is a scoped Korean IPA reference-agreement comparison, not Ukrainian output accuracy or universal phonetic truth. No runtime IPA rules were changed.
+
+
+### Supplementary metric status — 2026-12-03
+
+- DONE_VERIFIED: PER, feature-error proxy and coverage are reported for the ten baseline engines on all three requested tracks.
+- PARTIAL: Narrow v35 supplementary PER/feature-error metrics are not present in the profile-v35 summary; only strict/dot-only/shared Exact/CER and scored coverage are available. Do not invent or infer the missing values. Acceptance: add a Narrow v35 scoring path that emits PER and feature proxy on the same Seoul/K-SPAN prepared occurrences using the declared metric-specific alternative matching.
+- DEFERRED: latency ranking because per-word timings are incomplete across engines and use a single measured repetition.
