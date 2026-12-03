@@ -11,16 +11,16 @@ Evidence:
 
 ## 1. Corrected interpretation: Narrow is not uniformly poor
 
-On the two paired lexical benchmarks, Narrow v35 actually exceeds ClippyFirst Native under the shared multi-engine normalizer:
+On both paired lexical benchmarks, Narrow v35 exceeds all ten baseline engines included in the multi-engine aggregate under the shared multi-engine normalizer:
 
-| Track | Engine | Scored Exact | Scored CER |
-|---|---|---:|---:|
-| UGTPHON | ClippyFirst Native | 52.74% | 9.01% |
-| UGTPHON | Narrow v35 | **68.50%** | **4.93%** |
-| SIGMORPHON | ClippyFirst Native | 35.97% | 14.53% |
-| SIGMORPHON | Narrow v35 | **59.22%** | **7.90%** |
+| Track | Best baseline Exact | Best baseline CER | Narrow v35 scored Exact / CER |
+|---|---|---|---:|
+| UGTPHON | G2PK 0.9.4 — 53.09% | ClippyFirst Native — 9.01% | **68.50% / 4.93%** |
+| SIGMORPHON | ClippyFirst Native — 35.97% | ClippyFirst Native — 14.53% | **59.22% / 7.90%** |
 
-Therefore the earlier conclusion that Narrow is simply the weakest engine is not valid across the repository's benchmarks. It is third on the sampled Seoul and K-SPAN tracks, but it leads Native on UGTPHON and SIGMORPHON under this shared normalization. This remains a sample- and reference-dependent comparison, not a universal ranking.
+Narrow resolves 2,702/2,703 UGTPHON occurrences and 998/999 SIGMORPHON occurrences. Its coverage-adjusted Exact is still 68.48% and 59.16%, respectively, above the best baseline Exact on each track. The multi-engine aggregate includes ClippyFirst Native, G2PK 0.9.4, G2P-KO 1.0.0, KoG2P 2019, Hama, KokoroG2P, KoG2P Advanced, Hangul-to-IPA 2026, eSpeak NG and phonemize.
+
+Therefore the earlier conclusion that Narrow is simply the weakest engine is false. It is the leading engine on these two lexical tracks under the shared normalizer, but third on the sampled Seoul and K-SPAN tracks. This is a sample- and reference-dependent result, not a universal ranking.
 
 ## 2. Strict Exact is heavily affected by serialization
 
