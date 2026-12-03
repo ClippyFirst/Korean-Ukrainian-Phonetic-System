@@ -44,6 +44,13 @@ class AggregateBenchmarkSummaryTests(unittest.TestCase):
                         },
                     }
                 },
+                "reference_aware_engine_matrix": {
+                    "scoring_contract": "symmetric-reference-profile-aware-ipa-v1",
+                    "profile_id": "kspan-modern-worldbet-v1",
+                    "eligible_tokens": 10,
+                    "engine_order": ["clippyfirst_native"],
+                    "engines": {"clippyfirst_native": {"exact_matches": 5, "character_error_rate": 0.1}},
+                },
                 "per_engine_occurrences": [{"token": "가", "gold": "ka"}],
                 "diagnostic_mismatch_sample": [{"token": "나", "gold": "na"}],
             }), encoding="utf-8")
@@ -80,6 +87,8 @@ class AggregateBenchmarkSummaryTests(unittest.TestCase):
             self.assertNotIn('"token": "가"', rendered)
             self.assertNotIn('"gold": "ka"', rendered)
             self.assertEqual(result["multi_engine_tracks"][0]["engines"]["clippyfirst_native"]["scored_tokens"], 9)
+            self.assertEqual(result["multi_engine_tracks"][0]["engines"]["clippyfirst_native"]["reference_aware"]["profile_id"], "kspan-modern-worldbet-v1")
+            self.assertNotIn("per_engine_occurrences", rendered)
             self.assertEqual(result["browser_mode_tracks"][0]["morphology_mode"], "strict")
             self.assertEqual(result["browser_mode_tracks"][0]["ipa_profile_version"], "1")
             self.assertEqual(result["manifest"]["kspan"]["key_worldbet_integrity_status"], "WARN")
