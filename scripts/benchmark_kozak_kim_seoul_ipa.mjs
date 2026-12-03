@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createBrowserKozakKimEngine, normalizeIpa, normalizeIpaBroadCandidate, editDistance } from './benchmark_kozak_kim_browser.mjs';
+import { scoreReferenceAwarePair } from './reference_aware_ipa_scoring.mjs';
 
 const MODES = ['strict', 'soft', 'super-soft'];
 const HANGUL = /^[\uac00-\ud7a3]+$/u;
@@ -33,6 +34,8 @@ export function evaluateMode(pairs, engine, mode, totalOccurrences) {
   let broadScored=0, broadExact=0, broadDistanceTotal=0, broadReferenceChars=0;
   let unresolved=0, partial=0, heuristic=0, typedFallback=0, targetUnavailable=0, targetProvisional=0, errors=0;
   let abstentionPenaltyDistance=0;
+  let referenceAwareExact=0, referenceAwareDistance=0, referenceAwareReferenceChars=0, referenceAwareAdditionalMatches=0;
+  const referenceAwareFamilies={};
   const outputs=new Map();
   let profile=null;
   for (const pair of pairs) {
@@ -60,6 +63,12 @@ export function evaluateMode(pairs, engine, mode, totalOccurrences) {
       const predicted=normalizeIpa(result.ipa);
       const distance=editDistance(predicted,pair.gold);
       const isExact=distance===0;
+      const referenceAware=scoreReferenceAwarePair(result.ipa,pair.gold,'seoul-phonemic-v1',editDistance);
+      if(referenceAware.exact)referenceAwareExact+=pair.weight;
+      if(referenceAware.exact&&!isExact)referenceAwareAdditionalMatches+=pair.weight;
+      referenceAwareDistance+=referenceAware.distance*pair.weight;
+      referenceAwareReferenceChars+=referenceAware.reference_length*pair.weight;
+      for(const family of referenceAware.accepted_families)referenceAwareFamilies[family]=(referenceAwareFamilies[family]??0)+pair.weight;
       scored+=pair.weight;if(isExact)exact+=pair.weight;
       distanceTotal+=distance*pair.weight;referenceChars+=[...pair.gold].length*pair.weight;
       abstentionPenaltyDistance+=distance*pair.weight;
@@ -86,7 +95,14 @@ export function evaluateMode(pairs, engine, mode, totalOccurrences) {
     broad_candidate_scored_occurrences:broadScored,broad_candidate_exact_matches:broadExact,
     broad_candidate_exact_match_rate:broadScored?broadExact/broadScored:null,
     broad_candidate_cer:broadReferenceChars?broadDistanceTotal/broadReferenceChars:null,
-    unresolved_occurrences:unresolved,partial_occurrences:partial,heuristic_occurrences:heuristic,
+    reference_aware:{profile_id:'seoul-phonemic-v1',scored_occurrences:scored,exact_matches:referenceAwareExact,
+      exact_match_rate_scored_only:scored?referenceAwareExact/scored:null,
+      exact_match_rate_coverage_adjusted:totalOccurrences?referenceAwareExact/totalOccurrences:null,
+      cer_scored_only:referenceAwareReferenceChars?referenceAwareDistance/referenceAwareReferenceChars:null,
+      additional_matches_vs_strict:referenceAwareAdditionalMatches,
+      accepted_alternative_families:Object.fromEntries(Object.entries(referenceAwareFamilies).sort(([a],[b])=>a.localeCompare(b))),
+      interpretation:'secondary reference-profile agreement diagnostic; not acoustic adjudication and not a replacement for strict Exact/CER'},
+    unresolved_occurrences:unresolved,partial_occurrences:partial,heuristic_occurrences:heuristic,partial_occurrences:partial,heuristic_occurrences:heuristic,
     typed_fallback_occurrences:typedFallback,target_unavailable_occurrences:targetUnavailable,
     target_provisional_occurrences:targetProvisional,engine_errors:errors
   },outputs};
