@@ -87,7 +87,7 @@ class AggregateBenchmarkSummaryTests(unittest.TestCase):
             self.assertNotIn('"token": "가"', rendered)
             self.assertNotIn('"gold": "ka"', rendered)
             self.assertEqual(result["multi_engine_tracks"][0]["engines"]["clippyfirst_native"]["scored_tokens"], 9)
-            self.assertEqual(result["multi_engine_tracks"][0]["engines"]["clippyfirst_native"]["reference_aware"]["profile_id"], "kspan-modern-worldbet-v1")
+            self.assertEqual(result["multi_engine_tracks"][0]["reference_aware_engine_matrix"]["profile_id"], "kspan-modern-worldbet-v1")
             self.assertNotIn("per_engine_occurrences", rendered)
             self.assertEqual(result["browser_mode_tracks"][0]["morphology_mode"], "strict")
             self.assertEqual(result["browser_mode_tracks"][0]["ipa_profile_version"], "1")
