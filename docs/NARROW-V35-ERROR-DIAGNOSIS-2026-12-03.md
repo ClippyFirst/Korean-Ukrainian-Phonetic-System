@@ -63,6 +63,19 @@ Interpretation:
 - /h/ voicing and place variation are underrepresented relative to these references, but the implementation deliberately leaves post-sonorant weakening/voicing variable and unselected without speaker/audio evidence.
 - SIGMORPHON encodes substantially more vowel length than the Narrow profile predicts. This is a lexical/reference convention difference until the target dialect and source reading are adjudicated.
 
+## 3a. Residual segment mismatches after broad-candidate normalization
+
+A second pass aligned the `broad_candidate_predicted` and `broad_candidate_gold` strings with the repository's IPA segment tokenizer (longest-match affricates; combining marks and modifiers attached to segments). These counts apply only to the 219 UGTPHON and 205 SIGMORPHON rows that remain non-exact after broad-candidate normalization. They are edit operations, not adjudicated pronunciation errors.
+
+| Track | Leading residual segment edits | Interpretation to investigate |
+|---|---|---|
+| UGTPHON | [kʰ]↔[kh] notation 45; [y]→[i] 37 plus [ɥ] insertion 35; [s͈]→[ɕ͈] 34; [s]→[ɕ] 28; [k̚]→[k] 18; [p̚]→[p] 16; [l]→[ɾ] 12 | /kʰ/ frication notation, ㅟ glide realization, sibilant palatalization, coda release and liquid realization |
+| SIGMORPHON | Length-related substitutions lead: [ʌ]→[ɘː] 24; [ʌː]→[ɘː] 15; [a]→[aː] 14; [o]→[oː] 13; [u]→[uː] 9; [i]→[iː] 9; [ɛ]→[ɛː] 8. Other leading edits: [y]→[i] 20 plus [ɥ] insertion 22; [ø]→[e] 17; [s]→[s͈] 12; [k̚]→[k] 11; [kʰ]↔[kh] notation 11; [l]→[ɾ] 8. | Lexical vowel length, ㅟ/ㅚ realization, laryngeal contrasts, coda release and liquid realization |
+
+The paired [y]→[i] and [ɥ] insertions are the same broad phenomenon: the primary monophthongal ㅟ output is compared with a diphthongal reference. The official NIKL Standard Pronunciation Rule 4 says ㅟ is pronounced as a monophthong by default but may also be pronounced as [wi]; it likewise allows ㅚ as [we]. The implementation's primary [y] for ㅟ and [ø] for ㅚ are therefore standard-permitted forms, not inherently incorrect. The [ɥi] narrow candidate is a separate source-specific realization, not the NIKL [wi] notation. See the [official NIKL rule and explanation](https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002), especially Rule 4 and its explanation.
+
+The [kʰ]↔[kh] edit family is also partly a transcription crosswalk: the project already exposes a source-scoped [kx] candidate for ㅋ before ㅡ, but does not select it as primary without speaker-matched evidence. The sibilant and coda-release differences similarly overlap with existing unselected candidates. Do not promote these candidates globally based on this diagnostic alone.
+
 ## 4. Structural changes are not the dominant explanation, but deserve targeted review
 
 The source Hangul differs from the engine's derived surface Hangul in 881/2,702 UGTPHON rows and 210/998 SIGMORPHON rows.
@@ -116,7 +129,7 @@ Task ledger:
 - DONE_VERIFIED — quantify serialization-only sensitivity and broad-candidate sensitivity separately from primary Exact/CER.
 - DONE_VERIFIED — identify the dominant feature mismatches and the structural-change subset.
 - PARTIAL — establish corpus-specific reference-layer compatibility; Seoul is explicitly phonemic, while K-SPAN's WorldBet convention remains distinct from Narrow IPA.
-- BLOCKED — select universal primary values for [ɭ], coda [ɲ]/[n], post-sonorant /h/, /ㅟ/ glide realization, and lexical length; acceptance requires speaker-/dialect-matched recordings or independent expert adjudication for the same occurrence.
+- BLOCKED — select universal primary values for [ɭ], coda [ɲ]/[n], post-sonorant /h/ and lexical length; acceptance requires speaker-/dialect-matched recordings or independent expert adjudication for the same occurrence. The current [y] for ㅟ and [ø] for ㅚ are standard-permitted primary forms under NIKL Rule 4; any narrower [ɥi]/[we] selection still requires speaker/profile adjudication.
 - BLOCKED — certify Ukrainian target Exact/CER; no independently adjudicated Ukrainian gold set exists.
 
 Next work should focus on (1) a reference-profile-aware evaluation layer that keeps the primary IPA output intact, and (2) independent adjudication of the 109 UGTPHON and 49 SIGMORPHON structurally changed rows that remain broad-candidate mismatches. Do not tune the runtime to the Seoul phonemic or K-SPAN WorldBet conventions merely to improve their Exact scores.
