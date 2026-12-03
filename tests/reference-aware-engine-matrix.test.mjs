@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCliArgs, scoreReferenceAwareEngineMatrix } from '../scripts/score_reference_aware_engine_matrix.mjs';
+import { normalizeReferenceAwareIpa } from '../scripts/reference_aware_ipa_scoring.mjs';
 
 function fixture(track) {
   const words = [
@@ -20,6 +21,13 @@ function fixture(track) {
   };
 }
 
+test('Seoul profile canonicalizes all three intervocalic lenis stop voicing pairs but K-SPAN retains the contrast', () => {
+  assert.equal(normalizeReferenceAwareIpa('aba', 'Seoul Corpus SLR113').normalized, 'apa');
+  assert.equal(normalizeReferenceAwareIpa('ada', 'Seoul Corpus SLR113').normalized, 'ata');
+  assert.equal(normalizeReferenceAwareIpa('aɡa', 'Seoul Corpus SLR113').normalized, 'aka');
+  assert.equal(normalizeReferenceAwareIpa('aba', 'K-SPAN Modern').normalized, 'aba');
+});
+ 
 test('CLI defaults output to the report path when --output is omitted', () => {
   assert.deepEqual(parseCliArgs([
     '--report', 'seoul-report.json',
