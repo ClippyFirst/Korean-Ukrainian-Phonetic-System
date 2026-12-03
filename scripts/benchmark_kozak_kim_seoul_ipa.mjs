@@ -63,7 +63,7 @@ export function evaluateMode(pairs, engine, mode, totalOccurrences) {
       const predicted=normalizeIpa(result.ipa);
       const distance=editDistance(predicted,pair.gold);
       const isExact=distance===0;
-      const referenceAware=scoreReferenceAwarePair(predictedRaw,pair.gold,'seoul-phonemic-v1',editDistance);
+      const referenceAware=scoreReferenceAwarePair(result.ipa,pair.gold,'seoul-phonemic-v1',editDistance);
       if(referenceAware.exact)referenceAwareExact+=pair.weight;
       if(referenceAware.exact&&!isExact)referenceAwareAdditionalMatches+=pair.weight;
       referenceAwareDistance+=referenceAware.distance*pair.weight;
