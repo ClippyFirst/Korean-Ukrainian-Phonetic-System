@@ -831,3 +831,11 @@ See [Narrow v35 error diagnosis](NARROW-V35-ERROR-DIAGNOSIS-2026-12-03.md). Impo
 - DONE_VERIFIED: PER, phonological-feature error-rate proxy and coverage were extracted for all ten baseline engines on Seoul, K-SPAN Modern and K-SPAN Conservative; values are in the all-engine comparison report.
 - PARTIAL: Narrow v35 has Exact/CER and coverage from its profile-v35 summary, but PER and feature-error proxy are not emitted by that summary. Acceptance requires a Narrow v35 metric adapter/report that calculates these fields against the same prepared rows and metric-specific reference-alternative contract.
 - DEFERRED: runtime ranking; the current artifact has incomplete per-engine latency fields and only one measured repetition, so it does not support a robust full-portfolio latency comparison.
+
+
+### Exact-head benchmark verification — 2026-12-03
+
+- **PASS:** PR #532 multi-engine workflow run [47162507506](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47162507506), implementation head `95519de25a471089e13f6430bbda2ae58c9fb095`, artifact `15758676097`.
+- The exact-head artifact's source-checksum file is byte-identical to the earlier PR #531 artifact `15665044955`. All ten baseline engines' Exact, CER, PER, feature-proxy and coverage values on Seoul/Modern/Conservative are identical across the two aggregate artifacts.
+- Narrow v35's profile-specific Exact/CER remains sourced from artifact `15665044955` (profile v35); it is not emitted by the PR #532 baseline workflow. The checksums confirm the prepared source data are identical.
+- Later PR #532 commits after `95519de` are documentation/PR-description updates; no benchmark implementation or runtime rule was changed in those follow-ups.
