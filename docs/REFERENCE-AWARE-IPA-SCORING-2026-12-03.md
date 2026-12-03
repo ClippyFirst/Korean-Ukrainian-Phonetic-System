@@ -53,7 +53,7 @@ No row-level Hangul, IPA predictions, gold strings, or token examples are added 
 
 ## Verification status
 
-Focused synthetic scorer tests: **8/8 PASS** locally. The new Narrow-v35 integration tests and exact-head six-corpus workflow are pending CI.
+Focused synthetic scorer tests: **8/8 PASS** in the helper suite. On exact head `0d94b381c31027656bd56b0eab6bb67535759a8c`, System Verify passed and the Browser regression suite reported **1,716/1,716 tests passing (0 failures)**, including both Narrow-v35 primary integration tests and all eight helper tests. The Narrow IPA primary Exact/CER workflow also passed. The six-corpus multi-engine workflow is running as run [47198989661](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47198989661); the corpus-level reference-aware percentages remain unverified until its aggregate artifact is available.
 
 **No corpus-level reference-aware percentages are claimed until the updated six-corpus workflow completes and narrow-v35-six-corpus-summary.json is inspected.** Historical artifacts do not contain the necessary per-token predictions, so the new metric must be calculated in the rerun.
 
