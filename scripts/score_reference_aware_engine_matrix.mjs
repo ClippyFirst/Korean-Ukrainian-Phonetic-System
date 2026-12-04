@@ -64,6 +64,7 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     const records = rows.map(row => ({
       predicted: row.status === 'scored' && typeof row.ipa === 'string' ? row.ipa : null,
       gold: typeof row.gold === 'string' ? row.gold : null,
+      token: row.token,
       exact: row.status === 'scored' ? row.exact === true : false
     }));
     const scored = aggregateReferenceAware(records, profileId, editDistance);
@@ -98,13 +99,13 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
       if (!forms.length) return { predicted: null, gold: record.gold, exact: false };
       const scoredForms = forms.map(form => ({
         form,
-        score: scoreReferenceAwarePair(form, record.gold, profileId, editDistance)
+        score: scoreReferenceAwarePair(form, record.gold, profileId, editDistance, record.token)
       }));
       scoredForms.sort((a, b) =>
         (a.score.distance / Math.max(1, a.score.reference_length))
         - (b.score.distance / Math.max(1, b.score.reference_length))
       );
-      return { predicted: scoredForms[0]?.form ?? null, gold: record.gold, exact: false };
+      return { predicted: scoredForms[0]?.form ?? null, gold: record.gold, token: record.token, exact: false };
     });
     const oracle = aggregateReferenceAware(oracleRows, profileId, editDistance);
     engines.clippyfirst_narrow_v35 = {
