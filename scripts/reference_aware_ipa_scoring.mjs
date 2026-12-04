@@ -473,7 +473,11 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     const roundedMidNuclei = syllables.filter(syllable => ["ㅚ","ㅙ","ㅞ"].includes(syllable.vowel)).length;
     const roundedMidPatterns = tokens.reduce((count, token, index) =>
       count + (token === "ø" || (token === "w" && ["e","ɛ"].includes(tokens[index + 1])) ? 1 : 0), 0);
-    if (roundedMidNuclei > 0 && roundedMidPatterns === roundedMidNuclei && !ambiguousRoundedMonophthong) {
+    const roundedMonophthongPatterns = tokens.filter(token => token === "ø").length;
+    // [ø] is licensed only by ㅚ, never by ㅙ/ㅞ; mixed ㅟ+ㅚ remains
+    // ambiguous because the same [ø] notation can represent either source.
+    if (roundedMidNuclei > 0 && roundedMidPatterns === roundedMidNuclei
+        && roundedMonophthongPatterns <= oeCount && !ambiguousRoundedMonophthong) {
       for (let i = 0; i < tokens.length; i += 1) {
         if (tokens[i] === "ø") {
           tokens.splice(i, 1, "w", "ɛ");
