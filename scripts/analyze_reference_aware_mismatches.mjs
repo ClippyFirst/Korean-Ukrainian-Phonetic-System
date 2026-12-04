@@ -252,7 +252,7 @@ export function analyzeTrack(report, corpusRows, track){
     const row=narrow[i], ref=identity[i];
     for(const field of ['row_id','token','gold']) if(String(row[field])!==String(ref[field])) throw new Error('Narrow v35 occurrence '+i+' '+field+' mismatch');
   }
-  engines.push(analyzeReferenceAwareMismatchRecords(narrow.map(row=>({predicted:row.predicted,gold:row.gold,token:row.token,exact:row.exact})),profile,'clippyfirst_narrow_v35'));
+  engines.push(analyzeReferenceAwareMismatchRecords(narrow.map(row=>({predicted:row.predicted,gold:row.gold,token:row.token,exact:row.exact,segments:row.segments})),profile,'clippyfirst_narrow_v35'));
   return {
     schema_version:1, track, profile_id:profile,
     report_scope:'aggregate-only IPA-segment residual error diagnostics and codepoint CER; no Hangul tokens, row IDs, raw IPA sequences or occurrence-level records',
