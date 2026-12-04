@@ -107,6 +107,19 @@ test('Seoul phonemic scoring accepts coda obstruent neutralization but K-SPAN pr
     'a consonant before a same-onset glide is not a coda');
 });
 
+test('Hangul ㅟ accepts source-attested [ø] alongside [y], [wi] and [ɥi]',()=>{
+  const monophthong = scoreReferenceAwarePair('øna','yna','seoul-phonemic-v1',distance,'위나');
+  assert.equal(monophthong.exact,true);
+  assert.ok(monophthong.accepted_families.includes('front_rounded_vowel_glide_variation'));
+  assert.equal(scoreReferenceAwarePair('øna','wina','kspan-modern-worldbet-v1',distance,'위나').exact,true);
+  assert.equal(scoreReferenceAwarePair('øna','yna','seoul-phonemic-v1',distance).exact,false,
+    'do not normalize [ø]~[y] without Hangul ㅟ context');
+  assert.equal(scoreReferenceAwarePair('øna','yna','seoul-phonemic-v1',distance,'외나').exact,false,
+    'do not confuse the ㅟ [ø] variant with ㅚ');
+  assert.equal(scoreReferenceAwarePair('øwena','ywena','seoul-phonemic-v1',distance,'위외나').exact,false,
+    'fail closed when [ø] cannot be assigned between ㅟ and ㅚ');
+});
+
 test('Hangul ㅚ accepts source-attested [ø]~[we] without global vowel collapse',()=>{
   const seoul = scoreReferenceAwarePair('wena','øna','seoul-phonemic-v1',distance,'외나');
   assert.equal(seoul.exact,true);
