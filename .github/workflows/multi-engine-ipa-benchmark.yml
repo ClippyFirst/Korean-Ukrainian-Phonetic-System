@@ -10,15 +10,21 @@ on:
         default: false
   push:
     # Also run on this benchmark branch so corrected data adapters are validated on each head.
-    branches: [main, benchmark/five-dataset-full-matrix]
+    branches: [main, benchmark/five-dataset-full-matrix, research/symmetric-reference-aware-scoring-on-narrow-v35-2026-12-04]
     paths:
+      - "scripts/reference_aware_ipa_scoring.mjs"
       - "scripts/score_reference_aware_engine_matrix.mjs"
+      - "tests/reference-aware-ipa-scoring.test.mjs"
       - "tests/reference-aware-engine-matrix.test.mjs"
       - "scripts/benchmark_multi_engine_ko.py"
       - "scripts/benchmark_kozak_kim_browser.mjs"
       - "scripts/benchmark_kozak_kim_vs_g2pk_browser.mjs"
       - "scripts/benchmark_phonemize_adapter.cjs"
       - "scripts/benchmark_extended_ipa_ab.mjs"
+      - "scripts/reference_aware_ipa_scoring.mjs"
+      - "scripts/score_reference_aware_engine_matrix.mjs"
+      - "tests/reference-aware-ipa-scoring.test.mjs"
+      - "tests/reference-aware-engine-matrix.test.mjs"
       - "tests/benchmark_extended_ipa_ab.test.mjs"
       - "tests/extended-ipa-profile.test.mjs"
       - "tests/test_narrow_ipa.py"
