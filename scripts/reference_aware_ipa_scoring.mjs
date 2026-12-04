@@ -400,11 +400,20 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   // The same Hangul ㅟ nucleus can be represented as [y], [wi] or [ɥi].
   // Collapse only when the word's ㅟ count exactly matches the IPA pattern count.
   const wiCount = syllables.filter(syllable => syllable.vowel === "ㅟ").length;
+  const oeCount = syllables.filter(syllable => syllable.vowel === "ㅚ").length;
+  // [ø] is also described as a ㅟ realization. When ㅚ is absent it can be
+  // safely mapped to [y]; in a word containing both ㅟ and ㅚ, [ø] is
+  // ambiguous and is not used to license either class.
+  const ambiguousRoundedMonophthong = wiCount > 0 && oeCount > 0;
   const wiPatterns = tokens.reduce((count, token, index) =>
-    count + (token === "y" || ((token === "w" || token === "ɥ") && tokens[index + 1] === "i") ? 1 : 0), 0);
+    count + (token === "y" || (token === "ø" && !ambiguousRoundedMonophthong)
+      || ((token === "w" || token === "ɥ") && tokens[index + 1] === "i") ? 1 : 0), 0);
   if (wiCount > 0 && wiPatterns === wiCount) {
     for (let i = 0; i < tokens.length; i += 1) {
-      if (tokens[i] === "w" || tokens[i] === "ɥ") {
+      if (tokens[i] === "ø" && !ambiguousRoundedMonophthong) {
+        tokens[i] = "y";
+        families.add("front_rounded_vowel_glide_variation");
+      } else if (tokens[i] === "w" || tokens[i] === "ɥ") {
         if (tokens[i + 1] === "i") {
           tokens.splice(i, 2, "y");
           families.add("front_rounded_vowel_glide_variation");
@@ -415,9 +424,8 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
 
   // Hangul ㅚ has source-attested monophthongal [ø] and diphthongal
   // [we] realizations. Collapse only when every ㅚ nucleus has one IPA pattern.
-  const oeCount = syllables.filter(syllable => syllable.vowel === "ㅚ").length;
   const oePatterns = tokens.reduce((count, token, index) =>
-    count + (baseOf(token) === "ø"
+    count + ((baseOf(token) === "ø" && !ambiguousRoundedMonophthong)
       || (token === "w" && baseOf(tokens[index + 1] ?? "") === "e") ? 1 : 0), 0);
   if (oeCount > 0 && oePatterns === oeCount) {
     for (let i = 0; i < tokens.length; i += 1) {
