@@ -17,7 +17,7 @@ Therefore the three-track scoring must not imply that it is reading hidden multi
 1. **Primary 11-engine matrix:** ten baseline engines plus Narrow v35 primary output. This is the comparable, rankable metric.
 2. **Narrow set-valued oracle:** best-of-declared `layers.narrow.output_set`, reported separately. The set contains unselected hypotheses, so this is an optimistic diagnostic, not primary accuracy and not a rankable engine score.
 3. **Serialization normalization:** dots, whitespace and affricate tie bars are removed consistently.
-4. **Track-specific equivalences:** Seoul phonemic lenis voicing and /ɯ/–[ɨ] notation crosswalk remain Seoul-only; K-SPAN retains surface voicing contrasts. Documented vowel-quality marks, coda release detail and context-limited liquid conventions remain explicit diagnostic equivalences.
+4. **Track-specific equivalences:** Seoul phonemic lenis voicing and /ɯ/–[ɨ] notation crosswalk remain Seoul-only. K-SPAN retains its phonemic laryngeal contrasts, but footnote 4 explicitly omits predictable lenis-stop voicing between voiced segments; this narrow allophonic correspondence is now accepted for both K-SPAN profiles. Documented vowel mergers remain Modern-only.
 
 ## Dependency correction
 
@@ -77,7 +77,7 @@ Accepted, context-bounded classes now include:
 - onset ㅅ before ㅣ/ㅖ/ㅑ: [ɕ] ↔ [s] and [ɕʰ] ↔ [sʰ], with aspiration preserved;
 - Seoul /h/ allophones [ç, x, ɸʷ, ʝ, ɣ, β, ɦ] only in the corresponding ㅎ-onset and vowel/coda environment. Postsonorant [ɦ]/[β] are allowed only in source-described contexts; postsonorant [ʝ] and deletion remain excluded.
 
-The Seoul phonemic profile additionally has coda obstruent neutralization in non-prevocalic coda position and R008 post-coda fortition only after same-word codas with representative ㄱ/ㄷ/ㅂ. Fortis marking is neutralized only in licensed coda position; onset fortis remains contrastive. K-SPAN retains stop voicing, stop aspiration and fortition outside the explicit accepted context classes. The profile-specific rules are not applied globally.
+The Seoul phonemic profile additionally has coda obstruent neutralization in non-prevocalic coda position and R008 post-coda fortition only after same-word codas with representative ㄱ/ㄷ/ㅂ. Fortis marking is neutralized only in licensed coda position; onset fortis remains contrastive. K-SPAN retains phonemic stop voicing, aspiration and fortition outside explicit accepted context classes. Its footnote-4 lenis-stop voicing alternative is limited to a matching Hangul lenis onset in a single word and an IPA stop between two voiced neighbours; it does not merge word-initial or otherwise contrastive stops. The profile-specific rules are not applied globally.
 
 A critical false-positive correction was also made: [ɛ̝] now normalizes to [ɛ], not [e]. The scorer preserves the /ɛ/~/e/ contrast in all profiles.
 
@@ -145,7 +145,7 @@ Verification update: mismatch-analyzer tests passed within official Verify [4738
 
 The residual analyzer has now been run end-to-end and its aggregate artifact inspected. Dedicated audit [47391827628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47391827628), artifact `15872241987`, and independent full matrix [47392249242](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47392249242), artifact `15876926975`, agree on the Narrow v35 residual profile. Counts, top segment edit pairs and interpretation are recorded in `docs/KOREAN-REFERENCE-AWARE-RESIDUAL-MISMATCH-ANALYSIS-2026-12-04.md`.
 
-The largest remaining K-SPAN differences include `ɐ→ʌ`, `t→d`, `tɕ→dʑ`, `k→ɡ` and `s→sʰ`; Seoul has a different leading profile, notably `ə→ʌ`, `e→ɛ`, `ŋ→n` and `u→o`. These are audit priorities, not accepted alternatives. In particular, do not globally neutralize K-SPAN stop voicing/fortis contrasts, collapse /ɛ/ and /e/, remove lexical length, or extend /s/ aspiration beyond the source-supported environment without aligned positive and negative evidence.
+The largest remaining K-SPAN differences include `ɐ→ʌ`, `t→d`, `tɕ→dʑ`, `k→ɡ` and `s→sʰ`; Seoul has a different leading profile, notably `ə→ʌ`, `e→ɛ`, `ŋ→n` and `u→o`. These are audit priorities, not accepted alternatives. In particular, do not globally neutralize K-SPAN stop voicing/fortis contrasts: only the footnote-4 intervocalic lenis-stop allophone is accepted. Modern-only /ɛ/~/e/ and length rules are separately Hangul/profile-gated; Conservative retains those contrasts. Do not extend /s/ aspiration beyond the source-supported environment.
 
 PR #537 adds pattern-by-Hangul-context co-occurrence counts to distinguish likely environments. This still does not align each IPA edit to a specific Hangul syllable and cannot establish causation. The enhanced exact-head workflow/artifact is pending. Until that and subsequent source-based adjudication pass, the accepted-alternative inventory and published matrix scores remain unchanged.
 
@@ -163,3 +163,12 @@ A re-check of source S083 / evidence E084 found that the first reference-aware s
 The Conservative representation retains these contrasts. These are reference-profile conventions, not claims that every contemporary speaker has identical phonetic realizations. The initial scorer omitted the Modern-only vowel rules despite the source evidence already being present in E084. This omission is consistent with the residual K-SPAN Modern patterns ɛ→e (109 segment edits) and ɛ→ø (62).
 
 The scorer now implements profile-specific, Hangul-conditioned correspondences for ㅔ/ㅐ, ㅖ/ㅒ, ㅙ/ㅞ and ㅚ, plus Modern-only vowel-length neutralization. The rounded-vowel path fails closed when the ㅚ /ø/ candidate is ambiguous with ㅟ; it does not license /ø/ for ㅞ. Conservative and Seoul profiles do not inherit these mergers. Regression tests cover both directions and negative environments. Exact-head CI and the refreshed three-track artifact are pending; no score uplift is claimed until that artifact is inspected.
+
+
+## 2026-12-04 — K-SPAN footnote-4 predictable lenis-stop voicing
+
+The same primary source's footnote 4 states that its square-bracket “surface phonetic form” omits predictable allophonic variation, specifically lenis stops voiced between two voiced segments (example [pada]); it separately identifies /s/ palatalization before /i/ or /j/, which the scorer already accepts. This statement applies to the K-SPAN surface-phonetic representations generally, not only Modern. The initial scorer incorrectly treated all K-SPAN voicing differences as contrasts.
+
+Both K-SPAN profiles now accept only the narrow /k~ɡ/, /t~d/, /p~b/ allophone when the IPA stop is between voiced neighbours, the single-word Hangul context contains the matching lenis onset ㄱ/ㄷ/ㅂ, and the profile is Modern or Conservative. Word-initial cases, missing/multiword context, mismatched Hangul onsets and lenis affricates /tɕ~dʑ/ remain unaccepted. This does not collapse the three-way laryngeal contrast globally. Regression tests cover all three stop places and negative controls.
+
+Baseline source-aligned residual counts from artifact `15883444029` include K-SPAN Modern `t→d` 196, `k→ɡ` 86 and `p→b` 47 operations; Conservative includes 205, 108 and 68 respectively. These are mapped edit operations, not unique words or guaranteed accepted counts. The refreshed scoring artifact is required before reporting score changes.
