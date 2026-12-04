@@ -1854,6 +1854,6 @@ The previous wording that described reference-aware scoring as a secondary diagn
 
 The earlier scoring audit was incomplete because it treated IPA equivalence as a context-free string-normalization problem. The scorer now accepts the aligned Hangul token and applies source-scoped allophonic alternatives only in their licensed word/syllable environment. Positive and negative synthetic tests cover the new contexts and ambiguous cases fail closed.
 
-A false-positive vowel mapping was corrected: raised [ɛ̝] maps to [ɛ], preserving /ɛ/ versus /e/. New accepted families cover coda ㄴ before affricates, restricted coda ㄹ retroflexion, coda ㄹ before onset ㅎ, geminate lateral palatalization, ㅟ glide variation, and Seoul /h/ and lax-/s/ allophony. Seoul coda obstruent neutralization remains phonemic-profile-only and excludes fortis-marked codas.
+A false-positive vowel mapping was corrected: raised [ɛ̝] maps to [ɛ], preserving /ɛ/ versus /e/. New accepted families cover coda ㄴ before affricates, restricted coda ㄹ retroflexion, coda ㄹ before onset ㅎ, geminate lateral palatalization, ㅟ glide variation, and Seoul /h/ allophony and context-bounded lax-/s/ place/aspiration notation. Seoul coda obstruent neutralization remains phonemic-profile-only and excludes fortis-marked codas.
 
 **Status:** PARTIAL pending exact-head Verify, full multi-engine rerun, refreshed family attribution, and aggregate artifact review. Existing benchmark percentages remain historical; no score uplift is asserted.
