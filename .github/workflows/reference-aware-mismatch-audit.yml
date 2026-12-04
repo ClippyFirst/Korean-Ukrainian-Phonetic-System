@@ -145,6 +145,8 @@ jobs:
               assert all("residual_segment_substitutions" in engine for engine in track["engines"])
               narrow = next(engine for engine in track["engines"] if engine["engine"] == "clippyfirst_narrow_v35")
               assert narrow["source_alignment_coverage"] is not None
+              assert narrow["source_alignment_coverage"]["mismatch_rows_with_any_source_span"] > 0
+              assert narrow["source_alignment_coverage"]["source_syllable_aligned_edit_operations"] > 0
               assert "residual_pattern_source_context_rows" in narrow
           forbidden = {"token", "row_id", "gold", "predicted", "ipa"}
           def walk(value):
