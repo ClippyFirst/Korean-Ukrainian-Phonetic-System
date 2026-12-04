@@ -93,6 +93,8 @@ test('Seoul phonemic scoring accepts coda obstruent neutralization but K-SPAN pr
   assert.equal(scoreReferenceAwarePair('ah','at','seoul-phonemic-v1',distance).exact,true,
     'coda /h/ neutralizes with coronal obstruents');
   assert.equal(scoreReferenceAwarePair('ah','at','kspan-modern-worldbet-v1',distance).exact,false);
+  assert.equal(scoreReferenceAwarePair('ap͈','ap','seoul-phonemic-v1',distance).exact,false,
+    'do not accept disputed fortis coda realizations by blanket neutralization');
 });
 
 test('Seoul accepts lax /s/ palatalization only before /i, j/',()=>{
