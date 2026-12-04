@@ -55,3 +55,23 @@ test('combining IPA diacritics remain attached to their segment in residual alig
   assert.equal(result.residual_segment_insertions.length, 0);
   assert.equal(result.residual_character_errors, 2);
 });
+
+test('residual edit context cross-tab distinguishes high-vowel ㅅ environments', () => {
+  const result = analyzeReferenceAwareMismatchRecords([
+    { predicted:'sʰi', gold:'si', token:'시', exact:false }
+  ], 'kspan-modern-worldbet-v1', 'fixture');
+  assert.deepEqual(result.residual_segment_substitutions, [{ pattern:'s→sʰ', count:1 }]);
+  assert.equal(result.residual_pattern_context_rows['s→sʰ'].hangul_ㅅ_before_ㅣ, 1);
+  assert.equal(result.residual_pattern_context_rows['s→sʰ'].hangul_ㅅ_before_ㅏ, undefined);
+  const serialized = JSON.stringify(result);
+  assert.equal(serialized.includes('시'), false);
+  assert.equal(serialized.includes('sʰi'), false);
+});
+
+test('residual edit context cross-tab records h-onset vowel co-occurrence without causal claims', () => {
+  const result = analyzeReferenceAwareMismatchRecords([
+    { predicted:'ɦa', gold:'ha', token:'하', exact:false }
+  ], 'kspan-modern-worldbet-v1', 'fixture');
+  assert.equal(result.residual_pattern_context_rows['h→ɦ'].hangul_ㅎ_before_ㅏ, 1);
+  assert.match(result.context_interpretation, /co-occurrence only/);
+});
