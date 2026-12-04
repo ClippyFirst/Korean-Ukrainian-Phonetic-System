@@ -70,6 +70,9 @@ const HIGH_FRONT_NUCLEI = FRONT_H_NUCLEI;
 const RETROFLEX_BACK_NUCLEI = new Set(["ㅏ","ㅓ","ㅗ","ㅜ","ㅡ"]);
 const RETROFLEX_FOLLOWING_ONSETS = new Set(["ㅂ","ㅃ","ㅍ","ㅁ","ㄱ","ㄲ","ㅋ","ㅎ","ㄹ"]);
 const LAX_SIBILANT_PALATAL_NUCLEI = new Set(["ㅣ","ㅖ","ㅑ"]);
+const LAX_SIBILANT_ASPIRATION_NUCLEI = new Set([
+  "ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅝ","ㅞ"
+]);
 const H_LIKE_TOKENS = new Set(["h","ç","x","ɸ","ɸʷ","ɦ","ʝ","ɣ","β"]);
 
 function parseHangulSyllables(value) {
@@ -135,6 +138,12 @@ function hasSingleLaxSibilantContext(syllables) {
 function hasLaxSibilantPalatalContext(syllables) {
   const candidates = syllables.filter(syllable =>
     syllable.onset === "ㅅ" && LAX_SIBILANT_PALATAL_NUCLEI.has(syllable.vowel));
+  return candidates.length === 1 && hasSingleLaxSibilantContext(syllables);
+}
+
+function hasLaxSibilantAspirationContext(syllables) {
+  const candidates = syllables.filter(syllable =>
+    syllable.onset === "ㅅ" && LAX_SIBILANT_ASPIRATION_NUCLEI.has(syllable.vowel));
   return candidates.length === 1 && hasSingleLaxSibilantContext(syllables);
 }
 
@@ -323,6 +332,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const hasCodaLBeforeH = hasCodaLBeforeHContext(syllables);
   const hasSingleLaxSibilant = hasSingleLaxSibilantContext(syllables);
   const hasSibilantPalatalContext = hasLaxSibilantPalatalContext(syllables);
+  const hasSibilantAspirationContext = hasLaxSibilantAspirationContext(syllables);
   const retroflexTokenCount = tokens.filter(token => token === "ɭ").length;
   const geminateLateralTokenCount = tokens.filter(token => token === "ʎ").length;
   const sibilantTokenCount = tokens.filter(token => ["s","sʰ","ɕ","ɕʰ"].includes(token)).length;
@@ -425,10 +435,10 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
         token = "s";
         families.add("lax_sibilant_palatalization");
       }
-      // WorldBet and broad phonemic references do not consistently mark the
-      // predictable aspiration of Korean lax /s/. This exception is confined
-      // to Hangul onset ㅅ; stop aspiration and fortis /s͈/ stay distinct.
-      if (token === "sʰ") {
+      // Korean lax /s/ has a post-fricative aspiration interval before low/mid
+      // vowels, but not before high vowels. Only the former may omit [ʰ] as a
+      // transcription convention. Stop aspiration and fortis /s͈/ stay distinct.
+      if (token === "sʰ" && hasSibilantAspirationContext) {
         token = "s";
         families.add("lax_sibilant_aspiration_notation");
       }
