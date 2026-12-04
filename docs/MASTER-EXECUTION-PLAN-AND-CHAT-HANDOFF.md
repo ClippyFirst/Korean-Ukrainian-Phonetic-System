@@ -4715,3 +4715,7 @@ To avoid waiting for the long consolidated workflow (which also runs UGTPHON/SIG
 
 
 **Ruling:** the audit branch is stacked on PR #536 head `52aac63a03df1838cafcfeea4af6be2373d9f274`, rather than `main`, because the analyzer must execute against the not-yet-merged reference-aware scorer and matrix implementation under audit. This preserves the dependency and avoids copying/duplicating those modules. Cost if this is wrong: if PR #536 is rejected or materially rebased, the audit branch must be retargeted or its diagnostic changes ported onto the accepted scorer base before use.
+
+
+
+**Focused workflow blocker and correction:** first attempt [47386259144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47386259144) failed before engine scoring because `prepare_korean_open_benchmarks.py` requires the pinned UGTPHON and SIGMORPHON test splits to exclude overlap; the standalone workflow had not downloaded those files. This was an orchestration omission, not a phonetic/scoring failure. The workflow now downloads and validates the same pinned splits/licenses as the consolidated workflow. Corrected focused rerun [47387169871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47387169871) is queued.
