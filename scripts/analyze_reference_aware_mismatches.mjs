@@ -70,7 +70,7 @@ function sourceSpanForOperation(op, sourceSpans){
   return null;
 }
 function sourceSyllableContext(token, span){
-  if(!span||!Number.isInteger(span.start)) return null;
+  if(!span||!Number.isInteger(span.start)||!Number.isInteger(span.end)||span.end!==span.start+1) return null;
   const chars=[...String(token??'')], index=span.start, char=chars[index];
   if(!char) return null;
   const decode=value=>{
