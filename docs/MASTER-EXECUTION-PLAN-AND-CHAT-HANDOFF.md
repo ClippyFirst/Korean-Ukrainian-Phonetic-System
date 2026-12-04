@@ -4685,3 +4685,15 @@ The best-of-`output_set` oracle remains a separate optimistic diagnostic and is 
 ### Metric-contract reconciliation with PR #532
 
 PR #532's 2026-12-03 all-engine report is a separate shared-normalization result (`multi-engine-legacy-ipa-normalization-v1` for baseline engines plus Narrow's `shared_normalized` diagnostic). Its claim that KoG2P 2019 leads all three tracks is correct only under that earlier contract. The current symmetric accepted-alternative matrix applies Hangul-conditioned equivalence classes to every engine primary output and therefore can change ranks: KoG2Padvanced 2022 leads Seoul under the accepted-alternative contract; KoG2P 2019 leads both K-SPAN tracks. The two sets of scores/rankings must not be combined or compared as if they were the same metric. PR #532 is a separate open draft based on main; it was inspected and left untouched.
+
+
+
+### 2026-12-04 — residual reference-aware mismatch audit (continuation)
+
+A dedicated stacked branch `research/reference-aware-mismatch-audit-2026-12-04` was created from PR #536 head `52aac63a03df1838cafcfeea4af6be2373d9f274`. It adds `scripts/analyze_reference_aware_mismatches.mjs` and focused regression tests. The analyzer consumes the three open-corpus occurrence ledgers while they remain in isolated CI temporary storage, reuses the same reference-aware scorer, rebuilds Narrow v35 primary outputs, and checks occurrence identity/denominators across all eleven engines.
+
+The public diagnostic is deliberately aggregate-only: Unicode-codepoint edit-pair counts (the same edit unit as CER), rescued-match family counts, and Hangul-context-presence counts. It does not export Hangul tokens, row IDs, raw IPA sequences or occurrence-level records. Context presence is explicitly descriptive, not causal alignment. The benchmark artifact allow-list was extended from three to four files, adding `korean-reference-aware-mismatch-diagnostic.json`.
+
+**Status at handoff:** implementation and synthetic regression tests are present; System Verify passed on commits `651b014`, `2cead6e`, `6628a3e`, `d82dcdc` and subsequent validation is running on the current branch head. The full multi-engine rerun is queued behind an earlier long-running workflow. No new phonetic equivalence has been accepted and no benchmark percentage has been changed based on this diagnostic until the exact-head aggregate artifact is inspected.
+
+**Task ledger:** DONE_VERIFIED — previous symmetric 11-engine matrix and six-corpus summary parity on the completed `f3e4d23` rerun; mismatch analyzer implementation; initial synthetic regression suite and System Verify. PARTIAL — exact-head three-track mismatch artifact and residual cluster interpretation pending. BLOCKED — independent matched-audio adjudication and independent Ukrainian target gold. The project remains a research prototype, not production-ready.
