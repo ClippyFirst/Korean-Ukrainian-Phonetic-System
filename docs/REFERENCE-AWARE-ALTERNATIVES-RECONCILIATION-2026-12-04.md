@@ -148,3 +148,18 @@ The residual analyzer has now been run end-to-end and its aggregate artifact ins
 The largest remaining K-SPAN differences include `ɐ→ʌ`, `t→d`, `tɕ→dʑ`, `k→ɡ` and `s→sʰ`; Seoul has a different leading profile, notably `ə→ʌ`, `e→ɛ`, `ŋ→n` and `u→o`. These are audit priorities, not accepted alternatives. In particular, do not globally neutralize K-SPAN stop voicing/fortis contrasts, collapse /ɛ/ and /e/, remove lexical length, or extend /s/ aspiration beyond the source-supported environment without aligned positive and negative evidence.
 
 PR #537 adds pattern-by-Hangul-context co-occurrence counts to distinguish likely environments. This still does not align each IPA edit to a specific Hangul syllable and cannot establish causation. The enhanced exact-head workflow/artifact is pending. Until that and subsequent source-based adjudication pass, the accepted-alternative inventory and published matrix scores remain unchanged.
+
+
+## 2026-12-04 — K-SPAN Modern vowel mergers omitted from the first scorer pass
+
+A re-check of source S083 / evidence E084 found that the first reference-aware scorer pass had not implemented all of the explicitly documented K-SPAN Modern conventions. Holliday, Turnbull & Eychenne (2017), Table 1 and the accompanying description (pp. 1943–1944), specify:
+
+- /e/ and /ɛ/ both represented as /ɛ/;
+- /je/ and /jɛ/ both represented as /jɛ/;
+- /we/ and /wɛ/ both represented as /wɛ/;
+- /ø/ neutralized with /wɛ/;
+- vowel length neutralized in the Modern representation.
+
+The Conservative representation retains these contrasts. These are reference-profile conventions, not claims that every contemporary speaker has identical phonetic realizations. The initial scorer omitted the Modern-only vowel rules despite the source evidence already being present in E084. This omission is consistent with the residual K-SPAN Modern patterns ɛ→e (109 segment edits) and ɛ→ø (62).
+
+The scorer now implements profile-specific, Hangul-conditioned correspondences for ㅔ/ㅐ, ㅖ/ㅒ, ㅙ/ㅞ and ㅚ, plus Modern-only vowel-length neutralization. The rounded-vowel path fails closed when the ㅚ /ø/ candidate is ambiguous with ㅟ; it does not license /ø/ for ㅞ. Conservative and Seoul profiles do not inherit these mergers. Regression tests cover both directions and negative environments. Exact-head CI and the refreshed three-track artifact are pending; no score uplift is claimed until that artifact is inspected.
