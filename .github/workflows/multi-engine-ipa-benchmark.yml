@@ -54,6 +54,9 @@ on:
       - "scripts/score_reference_aware_engine_matrix.mjs"
       - "tests/reference-aware-ipa-scoring.test.mjs"
       - "tests/reference-aware-engine-matrix.test.mjs"
+      - "scripts/analyze_reference_aware_mismatches.mjs"
+      - "tests/reference-aware-mismatch-analysis.test.mjs"
+      - "scripts/run_open_korean_benchmark_ci.py"
       - "scripts/benchmark_extended_ipa_ab.mjs"
       - "tests/benchmark_extended_ipa_ab.test.mjs"
       - "tests/extended-ipa-profile.test.mjs"
@@ -227,6 +230,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check scripts/benchmark_phonemize_adapter.cjs
+          node --check scripts/analyze_reference_aware_mismatches.mjs
           node --test tests/reference-aware-engine-matrix.test.mjs
           node --test tests/reference-aware-mismatch-analysis.test.mjs
           node --test tests/benchmark-extended-ipa-ab.test.mjs
