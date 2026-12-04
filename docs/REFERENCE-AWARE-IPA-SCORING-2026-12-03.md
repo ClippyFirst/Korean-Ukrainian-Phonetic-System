@@ -113,7 +113,7 @@ Evidence register:
 - Coda lateral retroflexion: Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002; Shibata et al. (2024), DOI 10.21437/issp.2024-5; Lee & Sohn (2025), DOI 10.15738/kjell.25..202509.1281.
 - Geminate lateral palatalization: Kang (2017), as summarized in Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002.
 - /h/ allophones and postsonorant variation: Shin, Kiaer & Cha (2012), DOI 10.1017/CBO9781139342858.006; Kang & Lee (2019), DOI 10.17290/jlsk.2019..84.175; Oh (2008), source PDF linked from the project's evidence registry.
-- /s/ coarticulation: Kang (2010), DOI 10.17959/sppm.2010.16.1.3; predictable lax-sibilant aspiration: Holliday & Reidy (2016), DOI 10.21437/Interspeech.2016-1001.
+- /s/ coarticulation: Kang (2010), DOI 10.17959/sppm.2010.16.1.3; lax-sibilant aspiration before low/mid vowels and its absence before high vowels: Holliday & Reidy (2016), “Dynamic aspects of the production and perception of Korean sibilant fricatives,” LabPhon 15 Satellite Workshop poster (2016), [poster PDF](https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf).
 - ㅟ variation: *Cambridge Handbook of Korean Linguistics* (2022), DOI 10.1017/9781108292351.003, and Kim (2011), UCL thesis above.
 
 These correspondences are alternative-aware scoring rules, not deterministic engine-output rules or acoustic adjudications. In particular, gradient [ɭ] and variable postsonorant [ɦ] are not treated as universal pronunciations.
