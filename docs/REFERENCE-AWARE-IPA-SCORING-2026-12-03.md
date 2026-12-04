@@ -122,3 +122,6 @@ These correspondences are alternative-aware scoring rules, not deterministic eng
 ### Coda release normalization guardrail
 
 Removing the unreleased marker [ ̚ ] no longer discards other modifiers on the same segment. For example, K-SPAN accepts [pʰ̚]~[pʰ] but not [pʰ̚]~[p], [pː̚]~[p] or [pʷ̚]~[p]. Seoul's separate coda-neutralization rule may collapse a licensed aspirated coda stop after release notation is normalized; K-SPAN preserves stop aspiration. This prevents the serialization rule from silently erasing independent phonetic features.
+
+
+The Hangul context parser preserves word boundaries. Same-word processes (coda nasal/lateral interactions and /h/ allophones) are disabled when the supplied token contains multiple words; the scorer does not infer cross-word sandhi from an IPA string with stripped separators.
