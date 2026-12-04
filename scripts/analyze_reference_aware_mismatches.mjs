@@ -138,7 +138,7 @@ function contextsFor(token){
 }
 export function analyzeReferenceAwareMismatchRecords(records, profileId, engineName='engine'){
   const substitutions={}, insertions={}, deletions={}, signatures={}, contexts={}, familyCounts={};
-  const patternContextRows={}, patternContextEdits={}, sourceContextRows={}, sourceContextEdits={};
+  const patternContextRows={}, patternContextEdits={}, sourceContextRows={}, sourceContextEdits={}, sourceTraceMethods={};
   let scored=0, exact=0, distance=0, referenceChars=0, segmentErrors=0, referenceSegments=0, strictExact=0, alternatives=0;
   let rowsWithTrace=0, rowsWithSegmentAlignment=0, rowsWithAnySourceSpan=0;
   let residualOps=0, sourceAlignedOps=0, sourceUnmappedOps=0;
@@ -158,7 +158,7 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     const pair=closestReference(row.predicted,row.gold,profileId,row.token);
     const ops=alignmentOps(pair.predicted,pair.gold);
     const sourceSpans=sourceSpanMapForPrediction(row,pair.predicted);
-    if(Array.isArray(row.segments)) rowsWithTrace++;
+    if(Array.isArray(row.segments)){rowsWithTrace++;increment(sourceTraceMethods,row.source_trace_method??'unspecified');}
     if(sourceSpans){
       rowsWithSegmentAlignment++;
       if(sourceSpans.some(Boolean)) rowsWithAnySourceSpan++;
@@ -234,6 +234,7 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
       mismatch_rows_with_trace:rowsWithTrace,
       mismatch_rows_with_segment_alignment:rowsWithSegmentAlignment,
       mismatch_rows_with_any_source_span:rowsWithAnySourceSpan,
+      source_trace_method_rows:Object.fromEntries(Object.entries(sourceTraceMethods).sort()),
       residual_edit_operations:residualOps,
       source_syllable_aligned_edit_operations:sourceAlignedOps,
       source_unmapped_edit_operations:sourceUnmappedOps
