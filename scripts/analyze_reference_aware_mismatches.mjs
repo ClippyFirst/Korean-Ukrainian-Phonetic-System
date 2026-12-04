@@ -42,7 +42,51 @@ function alignmentOps(left, right) {
   return ops.reverse();
 }
 
-function sourceSpanMapForPrediction(row, normalizedPredicted){
+function mapNormalizedTokensToRawIndices(rawTokens, normalizedTokens){
+  const n=rawTokens.length, m=normalizedTokens.length;
+  const dp=Array.from({length:n+1},()=>Array(m+1).fill(null));
+  dp[n][m]={cost:0,ways:1,step:null};
+  const isCollapse=(a,b,target)=>
+    ((a==='w'||a==='ɥ')&&b==='i'&&target==='y')
+    || (a==='w'&&b==='e'&&target==='ø')
+    || (a==='n'&&b==='j'&&target==='n');
+  const isExpansion=(source,a,b)=>source==='ø'&&a==='w'&&b==='ɛ';
+  for(let i=n;i>=0;i--) for(let j=m;j>=0;j--){
+    if(i===n&&j===m) continue;
+    const candidates=[];
+    if(i<n&&j<m&&dp[i+1][j+1]){
+      candidates.push({cost:dp[i+1][j+1].cost+(rawTokens[i]===normalizedTokens[j]?0:1),
+        ways:dp[i+1][j+1].ways,step:{rawCount:1,normalizedCount:1}});
+    }
+    if(i+1<n&&j<m&&isCollapse(rawTokens[i],rawTokens[i+1],normalizedTokens[j])&&dp[i+2][j+1]){
+      candidates.push({cost:dp[i+2][j+1].cost,ways:dp[i+2][j+1].ways,
+        step:{rawCount:2,normalizedCount:1}});
+    }
+    if(i<n&&j+1<m&&isExpansion(rawTokens[i],normalizedTokens[j],normalizedTokens[j+1])&&dp[i+1][j+2]){
+      candidates.push({cost:dp[i+1][j+2].cost,ways:dp[i+1][j+2].ways,
+        step:{rawCount:1,normalizedCount:2}});
+    }
+    if(candidates.length){
+      const minCost=Math.min(...candidates.map(candidate=>candidate.cost));
+      const best=candidates.filter(candidate=>candidate.cost===minCost);
+      dp[i][j]={cost:minCost,ways:Math.min(2,best.reduce((sum,candidate)=>sum+candidate.ways,0)),
+        step:best.length===1&&best[0].ways===1?best[0].step:null};
+    }
+  }
+  if(!dp[0][0]) return {status:'normalized_sequence_unmapped',indices:null};
+  if(dp[0][0].ways!==1) return {status:'normalized_sequence_ambiguous',indices:null};
+  const indices=Array(m);
+  let i=0,j=0;
+  while(i<n||j<m){
+    const step=dp[i][j]?.step;
+    if(!step) return {status:'normalized_sequence_ambiguous',indices:null};
+    const rawIndices=Array.from({length:step.rawCount},(_,offset)=>i+offset);
+    for(let offset=0;offset<step.normalizedCount;offset++) indices[j+offset]=rawIndices;
+    i+=step.rawCount;j+=step.normalizedCount;
+  }
+  return {status:'aligned_after_normalization',indices};
+}
+export function sourceSpanMapForPrediction(row, normalizedPredicted){
   if(!Array.isArray(row?.segments)) return {status:'no_trace',spans:null};
   const traceTokens=[];
   for(const segment of row.segments){
@@ -57,9 +101,17 @@ function sourceSpanMapForPrediction(row, normalizedPredicted){
     return {status:'raw_prediction_trace_count_mismatch',spans:null};
   if(rawPredictedTokens.some((token,index)=>token!==traceTokens[index]))
     return {status:'raw_prediction_trace_token_mismatch',spans:null};
-  if(normalizedTokens.length!==traceTokens.length)
-    return {status:'normalized_prediction_trace_count_mismatch',spans:null};
-  return {status:'aligned',spans:row.segments.map(segment=>segment.source_span??null)};
+  if(normalizedTokens.length===traceTokens.length)
+    return {status:'aligned',spans:row.segments.map(segment=>segment.source_span??null)};
+  const mapped=mapNormalizedTokensToRawIndices(traceTokens,normalizedTokens);
+  if(!mapped.indices) return {status:mapped.status,spans:null};
+  const spans=mapped.indices.map(indices=>{
+    const candidates=indices.map(index=>row.segments[index].source_span??null);
+    const first=candidates[0];
+    if(!first||candidates.some(span=>!span||span.start!==first.start||span.end!==first.end)) return null;
+    return first;
+  });
+  return {status:mapped.status,spans};
 }
 function sourceSpanForOperation(op, sourceSpans){
   if(!sourceSpans) return null;
