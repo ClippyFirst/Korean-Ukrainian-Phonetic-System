@@ -4786,3 +4786,31 @@ The scorer now adds Modern-only Hangul-conditioned merger families and Modern vo
 - New equivalence promotions: **DEFERRED** pending source/profile evidence; the residual audit does not itself authorize new correspondences.
 
 The K-SPAN source paper's Modern-only vowel mergers are documented in `docs/REFERENCE-AWARE-ALTERNATIVES-RECONCILIATION-2026-12-04.md` and the source register. Do not promote K-SPAN `tɕ↔dʑ` as an alternative: the source footnote explicitly covers lenis-stop voicing and /s/ palatalization, not affricate voicing. Do not broaden /s/ aspiration from residual counts alone.
+
+## 2026-12-04 continuation — residual source-alignment diagnostics
+
+Continuation started from branch commit `7924c2b7611b830ab5aa5174741b3780b74440bb` on stacked PR #537 (base PR #536, not main). The current branch head at this handoff update is recorded in the PR and GitHub Actions.
+
+### Implemented
+
+- Kept the Extended IPA segment IR as the provenance authority. A proposed shortcut that flattened syllable traces and matched them directly to serialized IPA was rejected: contextual edits and affricate tie-bar serialization can make that comparison unsafe. The existing segment IR now remains the fail-closed source.
+- Added aggregate-only `source_alignment_status_rows` to distinguish missing trace data, invalid/non-single-token trace segments, raw prediction/trace count or token mismatches, normalized count mismatches, and successful alignment.
+- Added `source_alignment_rate` = source-syllable-aligned residual edit operations / all residual edit operations. This is an operation-level coverage metric, not the share of mismatch rows.
+- Added regression assertions for successful alignment and count-mismatch failure; the CI contract now checks that alignment-status totals reconcile with trace-bearing mismatch rows and that source-aligned operations exist.
+- Updated the Holliday (2012) source-register entry: its aspiration evidence supports the existing non-high-vowel-only [sʰ]~[s] notation alternative and does not justify extending it before high vowels.
+
+### Verification
+
+- System Verify [47438668268](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438668268) passed on commit `2c184287c8e401f62732213d5e44a5e8463a930a`: Browser tests **1,758/1,758**, Python regression/data integrity **8/8**, clean wheel installation **9/9**.
+- Dedicated residual audit [47438657031](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438657031) is still running at the time of this update. Its aggregate-only artifact has not yet been produced or inspected.
+- Independent full multi-engine benchmark [47438668248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438668248) is also still running; do not publish refreshed Exact/CER or residual counts until its final artifact is inspected.
+
+### Current ledger
+
+- Source-trace alignment failure classification and operation-level rate: **DONE_VERIFIED** by System Verify; aggregate runtime output pending.
+- Three-track residual audit with source-syllable cross-tabs: **PARTIAL** pending run 47438657031 and artifact inspection.
+- Refreshed 11-engine Exact/CER matrix: **PARTIAL** pending run 47438668248 and artifact inspection.
+- New phonetic equivalence promotions: **DEFERRED** until residual patterns are source-aligned and supported by profile-scoped primary evidence.
+- Acoustic validation of corpus tokens and independent Ukrainian IPA gold: **BLOCKED** by unavailable source audio/independent annotation evidence; aggregate text/IPA patterns cannot substitute for these.
+
+PR #537 remains draft and stacked on PR #536. Neither PR was merged. Do not alter PR #536 or other open research branches as part of this continuation.
