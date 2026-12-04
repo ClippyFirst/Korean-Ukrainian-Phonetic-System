@@ -866,3 +866,11 @@ The best-of-`output_set` oracle remains a separate optimistic diagnostic and is 
 ### Metric-contract reconciliation with PR #532
 
 PR #532's 2026-12-03 all-engine report is a separate shared-normalization result (`multi-engine-legacy-ipa-normalization-v1` for baseline engines plus Narrow's `shared_normalized` diagnostic). Its claim that KoG2P 2019 leads all three tracks is correct only under that earlier contract. The current symmetric accepted-alternative matrix applies Hangul-conditioned equivalence classes to every engine primary output and therefore can change ranks: KoG2Padvanced 2022 leads Seoul under the accepted-alternative contract; KoG2P 2019 leads both K-SPAN tracks. The two sets of scores/rankings must not be combined or compared as if they were the same metric. PR #532 is a separate open draft based on main; it was inspected and left untouched.
+
+
+
+## 2026-12-04 — residual mismatch analysis instrumentation
+
+Added an aggregate-only residual mismatch analyzer for Seoul SLR113, K-SPAN Modern and K-SPAN Conservative. It evaluates every baseline primary output and Narrow v35 primary output with the same context-aware scorer, verifies the occurrence ledgers and denominators, then reports all observed codepoint substitution/insertion/deletion pairs, up to thirty most common combined error signatures, accepted-alternative families on rescued rows, and Hangul-context presence counts. The diagnostic is not an alternate score and does not itself authorize any new equivalence rule.
+
+Privacy/data contract: raw occurrence ledgers remain in runner temporary storage; the uploaded diagnostic contains no Hangul tokens, row IDs, raw IPA sequences or occurrence records. Context counts indicate only that a Hangul feature occurs somewhere in an unmatched word; they are not site-aligned causal evidence. The new file is `korean-reference-aware-mismatch-diagnostic.json`; artifact allow-list is now four files including the checksum manifest. Implementation branch: `research/reference-aware-mismatch-audit-2026-12-04`. Status: **PARTIAL** pending exact-head multi-engine completion and inspection of the uploaded diagnostic artifact. No scoring changes or new percentages are claimed.
