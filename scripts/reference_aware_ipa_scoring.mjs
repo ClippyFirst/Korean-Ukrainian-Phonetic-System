@@ -380,6 +380,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const oneWordContext = parsedSyllables.length > 0
     && parsedSyllables.every(syllable => syllable.wordIndex === parsedSyllables[0].wordIndex);
   const syllables = oneWordContext ? parsedSyllables : [];
+  const phonemic = profileId === "seoul-phonemic-v1";
   const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
   const codaObstruentNasalContext = findCodaObstruentNasalContext(syllables);
   const postCodaFortitionContext = phonemic ? findPostCodaFortitionContext(syllables) : null;
@@ -395,7 +396,6 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const sibilantTokenCount = tokens.filter(token => ["s","sʰ","ɕ","ɕʰ"].includes(token)).length;
   const families = new Set();
   const normalized = [];
-  const phonemic = profileId === "seoul-phonemic-v1";
 
   // The same Hangul ㅟ nucleus can be represented as [y], [wi] or [ɥi].
   // Collapse only when the word's ㅟ count exactly matches the IPA pattern count.
