@@ -175,3 +175,14 @@ Baseline source-aligned residual counts from artifact `15883444029` include K-SP
 
 
 The palatalization context set was expanded to include every Hangul /j/-glide nucleus (ㅑ/ㅕ/ㅛ/ㅠ/ㅒ/ㅖ), not just ㅑ/ㅖ, because footnote 4 explicitly says /i/ or /j/. Regression fixtures cover each glide class in both K-SPAN profiles; non-glide ㅏ and tense ㅆ remain negative controls.
+
+
+## 2026-12-04 implementation correction — narrow vowel marks precede Modern merger checks
+
+The K-SPAN paper's Modern convention merges ㅔ/ㅐ to [ɛ], ㅖ/ㅒ to [jɛ], and ㅚ/ㅙ to [wɛ], while Conservative preserves those contrasts (Holliday, Turnbull & Eychenne 2017, pp. 1942–1944; source register SRC-KSPAN-2016). Narrow v35 emits marked forms such as [ɛ̝] and [ø̞]. The scorer previously tested the Modern merger patterns before stripping the narrow vowel-quality marks, so those marked forms were absent from its exact-token pattern counts. The implementation now removes only vowel-quality marks first and then applies the profile-scoped merger. The base vowel remains unchanged: [ɛ̝] becomes [ɛ], never [e]. Seoul and Conservative remain negative controls.
+
+The pre-fix full-matrix artifact showed residual K-SPAN Modern [ɛ̝]↔[e] and [ø̞]↔[wɛ] correspondences despite the source-backed Modern rules. Those counts are a scorer-ordering defect baseline, not evidence for new phonetic equivalences. New regression tests cover ㅔ, ㅖ and ㅚ plus Conservative/Seoul negative controls. Official Verify on current code head `6be39f67` passed 1,757/1,757 Browser tests, Python regression/data integrity 8/8 and clean wheel installation 9/9; Verify also passed on docs/workflow head `edeaf334`.
+
+## 2026-12-04 provenance correction — affricate tie-bar serialization
+
+Narrow internal trace uses untied affricate symbols, while the final IPA layer serializes them with tie bars. The former literal source-trace substring matcher therefore lost source spans for rows containing a tied affricate. It now matches with tie bars ignored for alignment only and parses the actual serialized IPA substring to preserve correct output offsets. A regression test checks source spans across the two syllables of `자나`. The dedicated aggregate residual audit `47431270969` is rerunning on the updated path; do not reuse the prior source-span totals for the affricate residual class until its artifact is inspected.
