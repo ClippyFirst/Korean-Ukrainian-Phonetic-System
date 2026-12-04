@@ -65,3 +65,15 @@ These are segment-alignment edit counts, not counts of distinct words. The full 
 - **DEFERRED** — model-based ByT5/CharsiuG2P scoring remains governed by the existing workflow policy and is not required to accept these phonetic alternatives.
 
 The repository remains a research prototype, not release-ready.
+
+
+
+## Evidence gate: K-SPAN lenis voicing and sibilant aspiration
+
+The repeated K-SPAN residual pairs `t→d`, `tɕ→dʑ`, `k→ɡ` and `p→b` are consistent with a difference in how lenis onsets are rendered. They are not automatically accepted as alternatives. The current K-SPAN contract treats WorldBet as a surface-phonetic reference and preserves stop voicing, aspiration and fortisness outside explicit classes. The Seoul phonemic profile's lenis-voicing crosswalk is already restricted to between-voiced-segment contexts and is not inherited by K-SPAN.
+
+The repository's evidence review records an important limitation: Choi, Kim & Cho (2020; source S029) found IP-medial lenis closure voicing in 93% of unfocused tokens but 7% of focused tokens in their Seoul sample; cue weighting also varied by age, gender and prosodic position. Schweizer, Ahn & Kwon (2026; S028) likewise report that word-medial stop cues differ from phrase-initial cues and depend on prosodic/vowel context. These are Seoul studies, not direct K-SPAN adjudication, but they show why a Hangul-only deterministic `t↔d` equivalence is not justified when focus, prosodic position and matched audio are unavailable. Keep these K-SPAN pairs as residual errors pending token-level evidence, not as accepted alternatives.
+
+Likewise, do not globally collapse `s` and `sʰ`. The source register's Holliday (2012; `SRC-HOLLIDAY-2012-SEOUL-DAEGU-SIBILANTS`) concerns a lenis-aspirated /sʰ/ versus fortis /s*/ contrast across vowels; it is not evidence that aspiration is merely a notation choice in every onset. The enhanced diagnostic now distinguishes Hangul onset ㅅ from ㅆ and records the following vowel in pattern-context co-occurrence tables. These tables can identify whether a residual edit tends to co-occur with a licensed orthographic environment, but they do not identify which IPA edit belongs to which syllable.
+
+**Decision:** no new K-SPAN stop-voicing or sibilant-aspiration alternative is added in this continuation. This is an evidence-limited decision, not a claim that the observed surface phones are impossible. A future rule would need source-profile evidence plus matched token audio or speaker/prosodic metadata and explicit negative controls.
