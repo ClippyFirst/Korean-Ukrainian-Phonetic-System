@@ -115,7 +115,7 @@ test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable
       ]
     }
   ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
-  const contextRows = result.residual_pattern_source_context_rows['substitution:k͈→ɡ'];
+  const contextRows = result.residual_pattern_source_context_rows['substitution:k→ɡ'];
   assert.equal(contextRows['onset=ㄱ|vowel=ㅏ|coda=none|position=word_medial|prev_coda=ㄱ|next_onset=ㄴ'], 1);
   assert.deepEqual(result.source_alignment_coverage, {
     mismatch_rows_with_trace:1,
