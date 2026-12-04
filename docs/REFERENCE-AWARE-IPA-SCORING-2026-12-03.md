@@ -34,7 +34,7 @@ Before phonetic comparison, the profile normalizer canonicalizes g/ɡ and ignore
 | Lenis affricate voicing | [dʑ] → /tɕ/ only between voiced segments | Seoul phonemic reference only |
 | Vowel symbol convention | [ɨ] ↔ /ɯ/ | Seoul phonemic reference only |
 
-K-SPAN remains surface-phonetic: it preserves stop voicing, stop aspiration and sibilant-place distinctions. It nevertheless accepts the explicitly bounded coda-liquid, coda-nasal, ㅟ and coda-release variants above; these are not blanket collapses.
+K-SPAN remains surface-phonetic: it preserves stop voicing and stop aspiration, and preserves sibilant place outside the explicit onset-ㅅ palatal context. It nevertheless accepts the explicitly bounded coda-liquid, coda-nasal, ㅟ, lax-sibilant and coda-release variants above; these are not blanket collapses.
 
 ## Contrasts retained
 
@@ -102,7 +102,7 @@ New accepted classes:
 - **Geminate lateral:** [ʎ] is accepted against [l] only in same-word coda ㄹ + onset ㄹ before a high-front/glide nucleus. The separate coda-ㄹ-before-affricate [ʎ] hypothesis remains excluded.
 - **Coda ㄹ before onset ㅎ:** [ɾ] is accepted against [l] only in that exact same-word context.
 - **ㅟ:** [y], [wi] and [ɥi] are accepted as alternatives only when the number of Hangul ㅟ nuclei equals the number of IPA candidate sequences. This prevents a word-level ㅟ somewhere from licensing unrelated /wi/ sequences elsewhere.
-- **Lax /s/ place:** [ɕ]~[s] (and [ɕʰ]~[sʰ]) is accepted only for Seoul onset ㅅ before ㅣ/ㅖ/ㅑ. The aspiration marker is preserved; this rule does not merge stop aspiration or the tense /s͈/ series.
+- **Lax /s/ place and aspiration notation:** [ɕ]~[s] is accepted only for onset ㅅ before ㅣ/ㅖ/ㅑ. Predictable [sʰ] aspiration is ignored only on a single Hangul onset ㅅ because WorldBet/broad phonemic references do not consistently mark it. Stop aspiration and the tense /s͈/ series remain distinct.
 - **Seoul /h/ allophones:** the phonemic Seoul profile accepts [ç], [x], [ɸʷ], [ʝ], [ɣ], [β] and [ɦ] only when the single Hangul ㅎ onset and following nucleus license that allophone. After a sonorant coda, [ɦ] and the source-scoped rounded [β] variant are accepted; postsonorant [ʝ], deletion, and ambiguous multiple-ㅎ words remain excluded.
 
 Context handling is fail-closed: ambiguous multiple lateral, sibilant or /h/ sites are not normalized. The matrix now passes the aligned Hangul token to all baseline-engine and Narrow-primary comparisons, while the output summary continues to omit row-level corpus strings.
@@ -113,7 +113,7 @@ Evidence register:
 - Coda lateral retroflexion: Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002; Shibata et al. (2024), DOI 10.21437/issp.2024-5; Lee & Sohn (2025), DOI 10.15738/kjell.25..202509.1281.
 - Geminate lateral palatalization: Kang (2017), as summarized in Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002.
 - /h/ allophones and postsonorant variation: Shin, Kiaer & Cha (2012), DOI 10.1017/CBO9781139342858.006; Kang & Lee (2019), DOI 10.17290/jlsk.2019..84.175; Oh (2008), source PDF linked from the project's evidence registry.
-- /s/ coarticulation: Kang (2010), DOI 10.17959/sppm.2010.16.1.3.
+- /s/ coarticulation: Kang (2010), DOI 10.17959/sppm.2010.16.1.3; predictable lax-sibilant aspiration: Holliday & Reidy (2016), DOI 10.21437/Interspeech.2016-1001.
 - ㅟ variation: *Cambridge Handbook of Korean Linguistics* (2022), DOI 10.1017/9781108292351.003, and Kim (2011), UCL thesis above.
 
 These correspondences are alternative-aware scoring rules, not deterministic engine-output rules or acoustic adjudications. In particular, gradient [ɭ] and variable postsonorant [ɦ] are not treated as universal pronunciations.
