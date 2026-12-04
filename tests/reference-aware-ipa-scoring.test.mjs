@@ -107,6 +107,23 @@ test('Seoul phonemic scoring accepts coda obstruent neutralization but K-SPAN pr
     'a consonant before a same-onset glide is not a coda');
 });
 
+test('Seoul accepts R008 post-coda fortition only in same-word licensed contexts',()=>{
+  const school = scoreReferenceAwarePair('hakk͈jo','hakkjo','seoul-phonemic-v1',distance,'학교');
+  assert.equal(school.exact,true);
+  assert.ok(school.accepted_families.includes('seoul_post_coda_fortition'));
+  assert.equal(scoreReferenceAwarePair('kukp͈ap','kukpap','seoul-phonemic-v1',distance,'국밥').exact,true);
+  assert.equal(scoreReferenceAwarePair('pap͈ko','papko','seoul-phonemic-v1',distance,'밟고').exact,true,
+    'the licensed 밟- ㄼ exception has representative coda ㅂ');
+  assert.equal(scoreReferenceAwarePair('nʌlp͈o','nʌlpo','seoul-phonemic-v1',distance,'넓고').exact,false,
+    'generic ㄼ does not trigger R008 when its representative is ㄹ');
+  assert.equal(scoreReferenceAwarePair('kukp͈ap','kukpap','seoul-phonemic-v1',distance,'국 밥').exact,false,
+    'do not apply same-word R008 across a word boundary');
+  assert.equal(scoreReferenceAwarePair('kukp͈ap','kukpap','kspan-modern-worldbet-v1',distance,'국밥').exact,false,
+    'K-SPAN surface-phonetic references retain fortition');
+  assert.equal(scoreReferenceAwarePair('ap͈a','apa','seoul-phonemic-v1',distance,'아파').exact,false,
+    'onset fortisness without a coda trigger remains contrastive');
+});
+
 test('lax /s/ place and aspiration alternatives require a single Hangul onset ㅅ',()=>{
   const beforeI = scoreReferenceAwarePair('ɕʰi','sʰi','seoul-phonemic-v1',distance,'시');
   assert.equal(beforeI.exact,true);
