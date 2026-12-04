@@ -74,7 +74,12 @@ const H_LIKE_TOKENS = new Set(["h","ç","x","ɸ","ɸʷ","ɦ","ʝ","ɣ","β"]);
 
 function parseHangulSyllables(value) {
   const syllables = [];
+  let wordIndex = 0;
   for (const char of [...String(value ?? "")]) {
+    if (/\\s/u.test(char)) {
+      wordIndex += 1;
+      continue;
+    }
     const code = char.codePointAt(0) - 0xac00;
     if (code < 0 || code >= 11172) continue;
     const onset = Math.floor(code / 588);
@@ -83,7 +88,8 @@ function parseHangulSyllables(value) {
     syllables.push({
       onset: HANGUL_ONSETS[onset],
       vowel: HANGUL_VOWELS[vowel],
-      coda: HANGUL_CODAS[coda]
+      coda: HANGUL_CODAS[coda],
+      wordIndex
     });
   }
   return syllables;
@@ -92,13 +98,15 @@ function parseHangulSyllables(value) {
 function hasCodaNBeforeAffricate(syllables) {
   const affricates = new Set(["ㅈ","ㅉ","ㅊ"]);
   return syllables.some((syllable, index) =>
-    syllable.coda === "ㄴ" && affricates.has(syllables[index + 1]?.onset));
+    syllable.coda === "ㄴ" && syllables[index + 1]?.wordIndex === syllable.wordIndex
+    && affricates.has(syllables[index + 1]?.onset));
 }
 
 function hasRetroflexCodaContext(syllables) {
   const allCodaLaterals = syllables.filter(syllable => syllable.coda === "ㄹ").length;
   const candidates = syllables.filter((syllable, index) =>
-    syllable.coda === "ㄹ" && RETROFLEX_BACK_NUCLEI.has(syllable.vowel)
+    syllable.coda === "ㄹ" && syllables[index + 1]?.wordIndex === syllable.wordIndex
+    && RETROFLEX_BACK_NUCLEI.has(syllable.vowel)
     && RETROFLEX_FOLLOWING_ONSETS.has(syllables[index + 1]?.onset));
   return allCodaLaterals === 1 && candidates.length === 1;
 }
@@ -106,7 +114,8 @@ function hasRetroflexCodaContext(syllables) {
 function hasGeminateLateralHighFrontContext(syllables) {
   const allCodaLaterals = syllables.filter(syllable => syllable.coda === "ㄹ").length;
   const candidates = syllables.filter((syllable, index) =>
-    syllable.coda === "ㄹ" && syllables[index + 1]?.onset === "ㄹ"
+    syllable.coda === "ㄹ" && syllables[index + 1]?.wordIndex === syllable.wordIndex
+    && syllables[index + 1]?.onset === "ㄹ"
     && HIGH_FRONT_NUCLEI.has(syllables[index + 1]?.vowel));
   return allCodaLaterals === 1 && candidates.length === 1;
 }
@@ -114,7 +123,8 @@ function hasGeminateLateralHighFrontContext(syllables) {
 function hasCodaLBeforeHContext(syllables) {
   const allCodaLaterals = syllables.filter(syllable => syllable.coda === "ㄹ").length;
   const candidates = syllables.filter((syllable, index) =>
-    syllable.coda === "ㄹ" && syllables[index + 1]?.onset === "ㅎ");
+    syllable.coda === "ㄹ" && syllables[index + 1]?.wordIndex === syllable.wordIndex
+    && syllables[index + 1]?.onset === "ㅎ");
   return allCodaLaterals === 1 && candidates.length === 1;
 }
 
@@ -134,7 +144,7 @@ function expectedHAllophones(syllables) {
   if (positions.length !== 1) return null;
   const { syllable, index } = positions[0];
   const previous = syllables[index - 1];
-  if (index === 0) {
+  if (index === 0 || !previous || previous.wordIndex !== syllable.wordIndex) {
     if (FRONT_H_NUCLEI.has(syllable.vowel)) return new Set(["ç"]);
     if (syllable.vowel === "ㅡ") return new Set(["x"]);
     if (["ㅗ","ㅜ"].includes(syllable.vowel)) return new Set(["ɸʷ"]);
