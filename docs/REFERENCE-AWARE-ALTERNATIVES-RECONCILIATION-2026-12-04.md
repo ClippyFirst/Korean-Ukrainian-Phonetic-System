@@ -44,10 +44,10 @@ The scorer's exact_matches already includes these accepted correspondences. exac
 
 The accepted-alternative inventory is no longer limited to the first three synthetic examples. The Seoul phonemic profile now also includes:
 
-- **Coda obstruent neutralization** in non-prevocalic position: labial and velar obstruents map to their unreleased place-matched stops; coronal stops, fricatives, affricates and /h/ map to the coronal unreleased stop. This rule is Seoul-only because the K-SPAN WorldBet track is treated as surface-phonetic. Fortis-marked codas remain unaccepted because their status in this position is rare/debated.
+- **Coda obstruent neutralization** in non-prevocalic position: labial and velar obstruents map to their unreleased place-matched stops; coronal stops, fricatives, affricates and /h/ map to the coronal unreleased stop. This rule is Seoul-only because the K-SPAN WorldBet track is treated as surface-phonetic. Coda-position laryngeal neutralization is separate from onset fortis contrasts: when the Seoul coda rule applies, fortis/tense marking on the coda obstruent is removed along with aspiration and manner distinctions. This does not license onset fortis collapse.
 - **Lax /s/ palatalization** [s]~[ɕ] before /i, j/. This is Seoul-only in the current implementation; tense /s͈/ is excluded due speaker/context variation, and K-SPAN is not changed without a WorldBet-specific convention audit.
 
-The tokenizer also now groups IPA modifier letters with their segment (aspiration, labialization, palatalization, length, etc.) without deleting those contrasts. Synthetic tests explicitly check the accepted environments and negative controls (wrong vowel context, tense fricative, onset aspiration, fortis coda, and K-SPAN profiles).
+The tokenizer also now groups IPA modifier letters with their segment (aspiration, labialization, palatalization, length, etc.) without deleting those contrasts. Synthetic tests explicitly check the accepted environments and negative controls (wrong vowel context, tense fricative, onset aspiration, onset fortis, coda neutralization and K-SPAN profiles).
 
 **Remaining evidence-limited candidates, not yet accepted:** Seoul nasal place assimilation and obstruent nasalization before a following nasal; /n+l/ and /l+n/ lateralization; context-dependent /h/ allophones; and further coda/lenition interactions. These need an occurrence-level audit against the actual engine outputs and the source annotation convention before they can be added. A general phonological rule alone does not prove that a particular dataset's reference encoding licenses the correspondence.
 
@@ -73,7 +73,7 @@ Accepted, context-bounded classes now include:
 - Seoul onset ㅅ before ㅣ/ㅖ/ㅑ: [ɕ] ↔ [s] and [ɕʰ] ↔ [sʰ], with aspiration preserved;
 - Seoul /h/ allophones [ç, x, ɸʷ, ʝ, ɣ, β, ɦ] only in the corresponding ㅎ-onset and vowel/coda environment. Postsonorant [ɦ]/[β] are allowed only in source-described contexts; postsonorant [ʝ] and deletion remain excluded.
 
-The Seoul phonemic profile additionally has coda obstruent neutralization, but only in non-prevocalic coda position; fortis-marked codas are excluded. K-SPAN retains stop voicing, stop aspiration and sibilant place distinctions. The profile-specific rules are not applied globally.
+The Seoul phonemic profile additionally has coda obstruent neutralization, but only in non-prevocalic coda position; fortis marking is neutralized only in the licensed coda position. K-SPAN retains stop voicing, stop aspiration and sibilant place distinctions. The profile-specific rules are not applied globally.
 
 A critical false-positive correction was also made: [ɛ̝] now normalizes to [ɛ], not [e]. The scorer preserves the /ɛ/~/e/ contrast in all profiles.
 
