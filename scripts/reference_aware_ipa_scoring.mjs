@@ -385,6 +385,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     && parsedSyllables.every(syllable => syllable.wordIndex === parsedSyllables[0].wordIndex);
   const syllables = oneWordContext ? parsedSyllables : [];
   const phonemic = profileId === "seoul-phonemic-v1";
+  const kspanModern = profileId === "kspan-modern-worldbet-v1";
   const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
   const codaObstruentNasalContext = findCodaObstruentNasalContext(syllables);
   const postCodaFortitionContext = phonemic ? findPostCodaFortitionContext(syllables) : null;
@@ -431,11 +432,67 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const oePatterns = tokens.reduce((count, token, index) =>
     count + ((baseOf(token) === "ø" && !ambiguousRoundedMonophthong)
       || (token === "w" && baseOf(tokens[index + 1] ?? "") === "e") ? 1 : 0), 0);
-  if (oeCount > 0 && oePatterns === oeCount) {
+  if (!kspanModern && oeCount > 0 && oePatterns === oeCount) {
     for (let i = 0; i < tokens.length; i += 1) {
       if (tokens[i] === "w" && baseOf(tokens[i + 1] ?? "") === "e") {
         tokens.splice(i, 2, "ø");
         families.add("front_mid_rounded_vowel_monophthong_diphthong_variation");
+      }
+    }
+  }
+
+  // K-SPAN Modern is a distinct contemporary-Seoul reference convention:
+  // the source paper explicitly merges /e~ɛ/, /je~jɛ/, /we~wɛ/ and /ø~wɛ/,
+  // and neutralizes vowel length. Conservative K-SPAN preserves these contrasts.
+  if (kspanModern && syllables.length) {
+    const simpleFrontMidNuclei = syllables.filter(syllable => ["ㅔ","ㅐ"].includes(syllable.vowel)).length;
+    const simpleFrontMidPatterns = tokens.filter((token, index) =>
+      ["e","ɛ"].includes(token) && !["j","w"].includes(tokens[index - 1])
+    ).length;
+    if (simpleFrontMidNuclei > 0 && simpleFrontMidPatterns === simpleFrontMidNuclei) {
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (tokens[i] === "e") {
+          tokens[i] = "ɛ";
+          families.add("kspan_modern_mid_front_vowel_merger");
+        }
+      }
+    }
+
+    const palatalFrontMidNuclei = syllables.filter(syllable => ["ㅖ","ㅒ"].includes(syllable.vowel)).length;
+    const palatalFrontMidPatterns = tokens.reduce((count, token, index) =>
+      count + (token === "j" && ["e","ɛ"].includes(tokens[index + 1]) ? 1 : 0), 0);
+    if (palatalFrontMidNuclei > 0 && palatalFrontMidPatterns === palatalFrontMidNuclei) {
+      for (let i = 0; i + 1 < tokens.length; i += 1) {
+        if (tokens[i] === "j" && tokens[i + 1] === "e") {
+          tokens[i + 1] = "ɛ";
+          families.add("kspan_modern_palatal_mid_front_vowel_merger");
+        }
+      }
+    }
+
+    const roundedMidNuclei = syllables.filter(syllable => ["ㅚ","ㅙ","ㅞ"].includes(syllable.vowel)).length;
+    const roundedMidPatterns = tokens.reduce((count, token, index) =>
+      count + (token === "ø" || (token === "w" && ["e","ɛ"].includes(tokens[index + 1])) ? 1 : 0), 0);
+    if (roundedMidNuclei > 0 && roundedMidPatterns === roundedMidNuclei && !ambiguousRoundedMonophthong) {
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (tokens[i] === "ø") {
+          tokens.splice(i, 1, "w", "ɛ");
+          i += 1;
+          families.add("kspan_modern_rounded_mid_vowel_neutralization");
+        } else if (tokens[i] === "w" && tokens[i + 1] === "e") {
+          tokens[i + 1] = "ɛ";
+          families.add("kspan_modern_rounded_mid_vowel_neutralization");
+        }
+      }
+    }
+  }
+
+  // K-SPAN Modern removes phonemic vowel length; Conservative retains it.
+  if (kspanModern) {
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (isVowel(tokens[i]) && tokens[i].includes("ː")) {
+        tokens[i] = tokens[i].replaceAll("ː", "");
+        families.add("kspan_modern_vowel_length_neutralization");
       }
     }
   }
