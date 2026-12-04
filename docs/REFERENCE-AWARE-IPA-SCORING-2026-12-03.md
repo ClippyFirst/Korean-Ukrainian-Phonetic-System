@@ -19,7 +19,7 @@ Before phonetic comparison, the profile normalizer canonicalizes g/ɡ and ignore
 
 | Family | Rule | Scope |
 |---|---|---|
-| Narrow vowel quality | Remove selected narrow vowel quality marks (retraction, lowering, raising, less-rounded) from vowel tokens; map raised [ɛ̝] to [e] | Seoul and both K-SPAN tracks |
+| Narrow vowel quality | Remove selected narrow vowel-quality marks while preserving the base vowel identity ([ɛ̝] → [ɛ], [e̞] → [e]); never merge /ɛ/ with /e/ | Seoul and both K-SPAN tracks |
 | Unreleased coda stop | [p̚ t̚ k̚] → [p t k] only in coda position | Seoul and both K-SPAN tracks |
 | Seoul coda obstruent neutralization | In non-prevocalic coda position, lenis/aspirated labial and velar stops map to [p]/[k]; coronal stops, lax fricatives, affricates and /h/ map to [t] | Seoul phonemic reference only; fortis-marked codas are excluded |
 | Lax sibilant palatalization | [ɕ] ↔ /s/ only before /i, j/ | Seoul phonemic reference only; tense /s͈/ is excluded pending speaker/convention evidence |
@@ -78,3 +78,8 @@ Evidence:
 - Kong & Kang (2021), “Age and gender differences in the spectral characteristics of Korean sibilants,” *Phonetics and Speech Sciences* 13(1), DOI: [10.13064/KSSS.2021.13.1.037](https://doi.org/10.13064/KSSS.2021.13.1.037).
 
 The sources establish the phonological/phonetic processes, not that every dataset transcribes every variant. The implementation is therefore profile-scoped rather than globally applied.
+
+
+### 2026-12-04 scoring correction — preserve /ɛ/ versus /e/
+
+The first scorer implementation had a special case mapping raised [ɛ̝] directly to [e]. That was too permissive: removing the narrow raising diacritic must recover the base vowel [ɛ], not change its phonemic identity to [e]. The normalizer now applies the same base-preserving rule to [ɛ̝] as to other selected narrow vowel-quality marks. Regression tests require [ɛ̝]~[ɛ] to match and [ɛ̝]~[e] to remain distinct in both Seoul and K-SPAN profiles. This is particularly important because K-SPAN's WorldBet mapping separately encodes E as [ɛ] and e as [e].
