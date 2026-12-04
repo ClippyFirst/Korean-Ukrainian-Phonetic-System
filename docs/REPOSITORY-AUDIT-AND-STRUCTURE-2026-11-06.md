@@ -1819,3 +1819,8 @@ The browser research engine now distinguishes three levels by confidence/coverag
 ## 2026-11-11 — correction to the vertical-layout interpretation
 
 The earlier #470/#473 implementation incorrectly made the entire service and methodology pages single-column. The user clarified that only the two service workbench windows — Korean text input and answer — should stack vertically. PR #475 restored the editorial hero, horizontal three-stage specimen, result detail grid and grouped methodology layouts; PR #477 corrected the IPA-yellow / Ukrainian-pink specimen palette. Both are merged. Exact rendered review, browser regression/build, Python matrix and data-integrity evidence are recorded in the master handoff. No linguistic runtime or corpus changes were made.
+
+
+## 2026-12-04 — Seoul/K-SPAN reference-aware scorer audit
+
+The prior symmetric scorer branch was incorrectly stacked on a v27 Extended IPA adapter while asserting a v35 output; PR #535 is therefore superseded for execution and must not supply benchmark scores. PR #536 is based on the actual Narrow v35 implementation branch from PR #531. It keeps primary 11-engine scores separate from the optimistic best-of-Narrow-output-set oracle. Source audit: Seoul and each K-SPAN track have one canonical gold IPA per prepared occurrence; Key fields are not additional gold, and IPA-Dict multi-variant parsing does not apply to these three tracks. See [reference-alternative reconciliation](REFERENCE-AWARE-ALTERNATIVES-RECONCILIATION-2026-12-04.md). Current exact-head CI and full benchmark are pending; no new corpus metrics are claimed.
