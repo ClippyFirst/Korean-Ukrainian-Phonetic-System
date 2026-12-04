@@ -37,3 +37,9 @@ The current corrected workflow run [42796414336](https://github.com/ClippyFirst/
 
 MFA diagnostic artifacts, teacher-corpus/train-dev artifacts, optional neural outputs, morphology diagnostics and corpus inventory artifacts are outside this file's consolidated-matrix allow-list. Their outputs can contain per-token or training material and must be evaluated against their own source licences, retention windows and documented research purpose. Do not infer that the aggregate-only matrix policy has been applied to them.
 
+
+
+
+## Dedicated residual mismatch audit workflow
+
+The separate workflow `.github/workflows/reference-aware-mismatch-audit.yml` runs only the open Korean corpus matrix and its residual analyzer, without rerunning the UGTPHON/SIGMORPHON core benchmark stages. Its artifact `korean-reference-aware-residual-mismatch-audit` may contain exactly one file: `korean-reference-aware-mismatch-diagnostic.json`. The same aggregate-only restrictions apply: three tracks × eleven primary engines, codepoint edit-pair totals, accepted-alternative rescue-family counts and Hangul-context-presence totals only. No Hangul tokens, row IDs, IPA sequences, gold strings or occurrence records may be uploaded. Retention is 30 days. This artifact is a research diagnostic, not a replacement for the consolidated benchmark aggregate or its four-file allow-list.
