@@ -4,12 +4,12 @@
 
 ## Allowed contents of the consolidated matrix artifact
 
-The public artifact may contain exactly these three files:
+The public artifact may contain exactly these four files:
 
 1. `korean-benchmark-aggregate-summary.json` — schema-validated aggregate metrics for six multi-engine tracks and fifteen Browser mode reports, plus source counts, source hashes, licence metadata, limitations and aggregate warning counts.
 2. `narrow-v35-six-corpus-summary.json` — aggregate-only Narrow v35 strict, normalization-sensitivity, reference-aware and set-valued diagnostic metrics.
 3. `korean-reference-aware-mismatch-diagnostic.json` — aggregate-only residual segment edit counts, accepted-alternative family counts and Hangul-context presence counts for Seoul SLR113 and both K-SPAN tracks. It must not contain token strings, row IDs, raw IPA sequences or occurrence-level records.
-2. `open-korean-benchmarks-work/prepared/source-sha256.txt` — source file names and cryptographic checksums only.
+4. `open-korean-benchmarks-work/prepared/source-sha256.txt` — source file names and cryptographic checksums only.
 
 The aggregate builder is `scripts/build_full_korean_benchmark_summary.py`. It delegates to `scripts/summarize_korean_benchmark_reports.py`, which retains only declared aggregate metric fields, strips per-occurrence records and removes K-SPAN row-level mismatch examples before JSON Schema validation. The residual mismatch analyzer is `scripts/analyze_reference_aware_mismatches.mjs`; it runs while source ledgers are still local to the isolated CI runner and emits only aggregate IPA edit patterns and Hangul-context presence counts. The builder additionally requires six multi-engine tracks and fifteen Browser reports; all five Browser-tested datasets to contain Strict, Soft and Super-soft reports; Super-soft candidate availability of 100% for each dataset; and K-SPAN status `WARN` with 22,843 discrepancies (Modern 13,078; Conservative 9,765).
 
@@ -31,7 +31,7 @@ The following consolidated-workflow artifacts were inspected and are **not aggre
 
 The old bundles contain derived token-level diagnostics and licensed source extracts, not audio or a complete Seoul/K-SPAN/IPA-Dict corpus archive. Nevertheless, they violate the consolidated workflow's intended aggregate-only publication contract. They remain available until expiry unless the repository owner deletes them manually. The connected GitHub actions available in this session can list and download artifacts but cannot delete them. Do not claim that the legacy artifacts have been removed.
 
-The current corrected workflow run [42796414336](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42796414336) is the first end-to-end verification of the new builder and upload allow-list. Mark the policy `DONE_VERIFIED` only after that run succeeds and the uploaded artifact is inspected to contain exactly the two allowed files.
+The current corrected workflow run [42796414336](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42796414336) is the first end-to-end verification of the new builder and upload allow-list. The expanded four-file allow-list is `PARTIAL` until the exact-head workflow succeeds and the uploaded artifact is inspected to contain exactly these four allowed files.
 
 ## Separate workflow contracts
 
