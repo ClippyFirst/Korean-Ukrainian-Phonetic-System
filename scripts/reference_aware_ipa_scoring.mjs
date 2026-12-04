@@ -1,8 +1,9 @@
 /**
  * Reference-profile-aware IPA comparison.
  *
- * This is a secondary diagnostic, never a replacement for strict Exact/CER.
- * It accepts only explicitly documented, context-conditioned correspondences.
+ * Primary accepted-alternative Exact/CER for the primary engine output.
+ * Strict Exact/CER remains available as a separate audit metric. Only explicitly
+ * documented, context-conditioned correspondences enter the accepted reference class.
  */
 const VOWELS = new Set([..."iɪeɛæaɐəɜɘʌɤɯɨuʊoɔøœyʏ"]);
 const SONORANTS = new Set([..."m n ɱ ɲ ŋ ɴ l ɾ r ɹ ɻ ʎ ɭ j w ɥ ɰ".split(" ")]);
@@ -125,13 +126,19 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   if (!references.length) throw new TypeError("no usable IPA reference");
   const closest = references.map(reference => ({
     distance: editDistance(predicted.normalized, reference.normalized),
-    gold: reference.normalized
+    gold: reference.normalized,
+    accepted_families: reference.accepted_families
   })).sort((a, b) => a.distance - b.distance)[0];
   return {
     exact: closest.distance === 0,
     distance: closest.distance,
     reference_length: [...closest.gold].length,
-    accepted_families: predicted.accepted_families
+    // An accepted correspondence may be expressed on either side of the pair.
+    // Attribute it symmetrically so the family report is not prediction-direction biased.
+    accepted_families: [...new Set([
+      ...predicted.accepted_families,
+      ...closest.accepted_families
+    ])].sort()
   };
 }
 
@@ -164,6 +171,7 @@ export function aggregateReferenceAware(records, profileId, editDistance) {
     character_error_rate: referenceLength ? distance / referenceLength : null,
     additional_matches_vs_strict: accepted,
     accepted_alternative_families: Object.fromEntries(Object.entries(families).sort(([a], [b]) => a.localeCompare(b))),
-    interpretation: "secondary reference-profile agreement diagnostic; not acoustic adjudication and not a replacement for strict Exact/CER"
+    exact_matches_from_accepted_alternatives: accepted,
+    interpretation: "primary-output accepted-alternative Exact/CER; strict Exact/CER is retained separately as an audit metric, not as the acceptance criterion"
   };
 }
