@@ -68,6 +68,28 @@ test('K-SPAN Modern neutralizes /we~wɛ/ and /ø~wɛ/ only for matching rounded 
     'Conservative K-SPAN preserves /ø/ versus /wɛ/');
 });
 
+test('K-SPAN Modern applies mergers after stripping Narrow vowel-quality marks, without broadening other profiles',()=>{
+  const simple = scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance,'에');
+  assert.equal(simple.exact,true);
+  assert.ok(simple.accepted_families.includes('narrow_vowel_quality_diacritic'));
+  assert.ok(simple.accepted_families.includes('kspan_modern_mid_front_vowel_merger'));
+
+  const palatal = scoreReferenceAwarePair('jɛ̝','je','kspan-modern-worldbet-v1',distance,'예');
+  assert.equal(palatal.exact,true);
+  assert.ok(palatal.accepted_families.includes('kspan_modern_palatal_mid_front_vowel_merger'));
+
+  const rounded = scoreReferenceAwarePair('ø̞','wɛ','kspan-modern-worldbet-v1',distance,'외');
+  assert.equal(rounded.exact,true);
+  assert.ok(rounded.accepted_families.includes('kspan_modern_rounded_mid_vowel_neutralization'));
+
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-conservative-worldbet-v1',distance,'에').exact,false,
+    'Conservative preserves /e/ versus /ɛ/');
+  assert.equal(scoreReferenceAwarePair('ø̞','wɛ','kspan-conservative-worldbet-v1',distance,'외').exact,false,
+    'Conservative preserves /ø/ versus /wɛ/');
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance,'에').exact,false,
+    'Seoul does not inherit K-SPAN Modern mergers');
+});
+
 test('K-SPAN Modern neutralizes vowel length while Seoul and Conservative retain it',()=>{
   const modern = scoreReferenceAwarePair('aː','a','kspan-modern-worldbet-v1',distance,'가');
   assert.equal(modern.exact,true);
