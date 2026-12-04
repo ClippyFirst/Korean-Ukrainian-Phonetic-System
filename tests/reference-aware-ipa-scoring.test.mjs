@@ -114,8 +114,15 @@ test('lax /s/ place and aspiration alternatives require a single Hangul onset �
   assert.equal(scoreReferenceAwarePair('ɕa','sa','seoul-phonemic-v1',distance,'사').exact,false);
   assert.equal(scoreReferenceAwarePair('ɕ͈i','s͈i','seoul-phonemic-v1',distance,'씨').exact,false,
     'do not collapse the tense /s͈/ series');
-  assert.equal(scoreReferenceAwarePair('ɕʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,true);
-  assert.equal(scoreReferenceAwarePair('sʰa','sa','kspan-modern-worldbet-v1',distance,'사').exact,true);
+  assert.equal(scoreReferenceAwarePair('ɕʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,false,
+    'do not erase aspiration before a high vowel where Korean lax /s/ lacks the aspiration interval');
+  assert.equal(scoreReferenceAwarePair('ɕʰi','sʰi','kspan-modern-worldbet-v1',distance,'시').exact,true);
+  const lowVowel = scoreReferenceAwarePair('sʰa','sa','kspan-modern-worldbet-v1',distance,'사');
+  assert.equal(lowVowel.exact,true);
+  assert.ok(lowVowel.accepted_families.includes('lax_sibilant_aspiration_notation'));
+  assert.equal(scoreReferenceAwarePair('sʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,false);
+  assert.equal(scoreReferenceAwarePair('sʰɯ','sɯ','kspan-modern-worldbet-v1',distance,'스').exact,false);
+  assert.equal(scoreReferenceAwarePair('sʰu','su','kspan-modern-worldbet-v1',distance,'수').exact,false);
   assert.equal(scoreReferenceAwarePair('asʰ','as','kspan-modern-worldbet-v1',distance,'사').exact,false,
     'do not apply lax-sibilant aspiration to a coda');
   assert.equal(scoreReferenceAwarePair('tʰa','ta','kspan-modern-worldbet-v1',distance,'타').exact,false,
