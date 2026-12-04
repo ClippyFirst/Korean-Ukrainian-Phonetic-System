@@ -13,6 +13,7 @@ const IPA_MODIFIER_LETTERS = new Set(["ʰ", "ʷ", "ʲ", "ˠ", "ˤ", "ⁿ", "ˡ",
 
 function tokenize(value) {
   const chars = [...String(value ?? "").normalize("NFD")
+    .replaceAll("c\u0327", "ç")
     .replaceAll("g", "ɡ")
     .replaceAll("͡", "").replaceAll("͜", "")
     .replace(/[.\s]/gu, "")];
