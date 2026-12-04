@@ -177,7 +177,10 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   }
   const tokens = tokenize(value);
   const contextToken = typeof context === "string" ? context : context?.token;
-  const syllables = parseHangulSyllables(contextToken);
+  const parsedSyllables = parseHangulSyllables(contextToken);
+  const oneWordContext = parsedSyllables.length > 0
+    && parsedSyllables.every(syllable => syllable.wordIndex === parsedSyllables[0].wordIndex);
+  const syllables = oneWordContext ? parsedSyllables : [];
   const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
   const hasRetroflexContext = hasRetroflexCodaContext(syllables);
   const hasGeminateLateralContext = hasGeminateLateralHighFrontContext(syllables);
