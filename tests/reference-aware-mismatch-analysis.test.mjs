@@ -122,6 +122,8 @@ test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable
     mismatch_rows_with_segment_alignment:1,
     mismatch_rows_with_any_source_span:1,
     source_trace_method_rows:{unspecified:1},
+    source_alignment_status_rows:{aligned:1},
+    source_alignment_rate:1,
     residual_edit_operations:1,
     source_syllable_aligned_edit_operations:1,
     source_unmapped_edit_operations:0
@@ -147,6 +149,8 @@ test('Narrow source alignment fails closed when trace and normalized IPA segment
   assert.equal(result.source_alignment_coverage.mismatch_rows_with_segment_alignment,0);
   assert.equal(result.source_alignment_coverage.source_syllable_aligned_edit_operations,0);
   assert.equal(result.source_alignment_coverage.source_unmapped_edit_operations,1);
+  assert.deepEqual(result.source_alignment_coverage.source_alignment_status_rows,{raw_prediction_trace_count_mismatch:1});
+  assert.equal(result.source_alignment_coverage.source_alignment_rate,0);
   assert.deepEqual(result.residual_pattern_source_context_rows, {});
 });
 
