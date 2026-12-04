@@ -102,11 +102,13 @@ test('Hangul context diagnostics do not bridge eojeol boundaries', () => {
 test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable span', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     {
-      predicted:'aɡa', gold:'aka', token:'아가', exact:false,
+      predicted:'aɡana', gold:'akana', token:'아가나', exact:false,
       segments:[
         {ipa:'a',source_span:{start:0,end:1}},
         {ipa:'ɡ',source_span:{start:1,end:2}},
-        {ipa:'a',source_span:{start:1,end:2}}
+        {ipa:'a',source_span:{start:1,end:2}},
+        {ipa:'n',source_span:{start:2,end:3}},
+        {ipa:'a',source_span:{start:2,end:3}}
       ]
     }
   ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
