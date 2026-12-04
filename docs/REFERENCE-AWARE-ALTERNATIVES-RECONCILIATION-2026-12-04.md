@@ -58,3 +58,23 @@ Source evidence added to the scoring specification:
 - Kong & Kang (2021), DOI 10.13064/KSSS.2021.13.1.037 — Seoul /s/ palatalized allophones before /i/ and speaker/context variation.
 
 No corpus-level uplift is claimed from these new rules until the full benchmark is rerun and its aggregate artifact is inspected.
+
+
+## Hangul-conditioned scoring expansion — 2026-12-04
+
+The primary accepted-alternative scorer now consumes each occurrence's aligned Hangul token, not just the IPA strings. This prevents context-free substitutions and lets the same equivalence policy be applied to every baseline engine and Narrow v35 primary output.
+
+Accepted, context-bounded classes now include:
+- coda ㄴ before ㅈ/ㅉ/ㅊ: [ɲ]/[nj] ↔ [n];
+- coda ㄹ retroflexion [ɭ] ↔ [l] only after a back vowel and before a same-word labial, velar, glottal or lateral onset; no word-final or pre-affricate acceptance;
+- coda ㄹ + onset ㅎ: [ɾ] ↔ [l];
+- coda ㄹ + onset ㄹ before a high-front/glide nucleus: [ʎ] ↔ [l];
+- ㅟ: [y] ↔ [wi] ↔ [ɥi], only when Hangul ㅟ and IPA pattern counts agree;
+- Seoul onset ㅅ before ㅣ/ㅖ/ㅑ: [ɕ] ↔ [s] and [ɕʰ] ↔ [sʰ], with aspiration preserved;
+- Seoul /h/ allophones [ç, x, ɸʷ, ʝ, ɣ, β, ɦ] only in the corresponding ㅎ-onset and vowel/coda environment. Postsonorant [ɦ]/[β] are allowed only in source-described contexts; postsonorant [ʝ] and deletion remain excluded.
+
+The Seoul phonemic profile additionally has coda obstruent neutralization, but only in non-prevocalic coda position; fortis-marked codas are excluded. K-SPAN retains stop voicing, stop aspiration and sibilant place distinctions. The profile-specific rules are not applied globally.
+
+A critical false-positive correction was also made: [ɛ̝] now normalizes to [ɛ], not [e]. The scorer preserves the /ɛ/~/e/ contrast in all profiles.
+
+The Hangul-context rules fail closed when multiple candidate sites make alignment ambiguous. No new benchmark percentages are claimed until the exact current branch head completes the full multi-engine run and its artifact is inspected.
