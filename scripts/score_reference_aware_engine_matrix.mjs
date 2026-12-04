@@ -159,6 +159,11 @@ export function buildNarrowV35Records(corpusRows) {
         row_id: String(row.id),
         token: token.canonical,
         predicted: typeof layer.ipa === 'string' && layer.ipa ? layer.ipa : null,
+        // Preserve the existing syllable-aligned Extended IPA source spans for
+        // the internal residual audit; these are never copied into public reports.
+        segments: (Array.isArray(layer.segments) ? layer.segments : [])
+          .filter(segment => segment?.kind === 'segment')
+          .map(segment => ({ ipa: segment.ipa, source_span: segment.source_span ?? null })),
         gold: token.phoneme,
         exact: typeof layer.ipa === 'string' && layer.ipa
           ? String(token.phoneme).split(',').map(value => String(value).normalize('NFC')).includes(String(layer.ipa).normalize('NFC'))
