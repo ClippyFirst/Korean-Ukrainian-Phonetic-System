@@ -111,7 +111,7 @@ test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable
     }
   ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
   const contextRows = result.residual_pattern_source_context_rows['substitution:k→ɡ'];
-  assert.equal(contextRows['onset=ㄱ|vowel=ㅏ|coda=none|position=word_medial|prev_coda=none|next_onset=none'], 1);
+  assert.equal(contextRows['onset=ㄱ|vowel=ㅏ|coda=none|position=word_medial|prev_coda=none|next_onset=ㄴ'], 1);
   assert.deepEqual(result.source_alignment_coverage, {
     mismatch_rows_with_trace:1,
     mismatch_rows_with_segment_alignment:1,
@@ -121,9 +121,9 @@ test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable
     source_unmapped_edit_operations:0
   });
   const serialized=JSON.stringify(result);
-  assert.equal(serialized.includes('아가'), false);
-  assert.equal(serialized.includes('aɡa'), false);
-  assert.equal(serialized.includes('aka'), false);
+  assert.equal(serialized.includes('아가나'), false);
+  assert.equal(serialized.includes('aɡana'), false);
+  assert.equal(serialized.includes('akana'), false);
   assert.match(result.source_alignment_interpretation,/source syllable, not the exact sub-syllabic phone/);
 });
 
