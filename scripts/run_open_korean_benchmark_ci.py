@@ -430,7 +430,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
         mismatch_diagnostics.append(json.loads(diagnostic.read_text(encoding="utf-8")))
     mismatch_summary = {
         "schema_version": 1,
-        "report_scope": "aggregate-only; segment edit and Hangul-context presence counts; no tokens, row IDs, raw IPA sequences or occurrence records",
+        "report_scope": "aggregate-only; Unicode-codepoint edit and Hangul-context presence counts; no tokens, row IDs, raw IPA sequences or occurrence records",
         "tracks": mismatch_diagnostics,
     }
     mismatch_path = workdir.parent / "korean-reference-aware-mismatch-diagnostic.json"
