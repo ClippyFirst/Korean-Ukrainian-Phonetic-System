@@ -82,7 +82,7 @@ const ROUNDED_H_NUCLEI = new Set(["ㅗ","ㅜ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ
 const HIGH_FRONT_NUCLEI = FRONT_H_NUCLEI;
 const RETROFLEX_BACK_NUCLEI = new Set(["ㅏ","ㅓ","ㅗ","ㅜ","ㅡ"]);
 const RETROFLEX_FOLLOWING_ONSETS = new Set(["ㅂ","ㅃ","ㅍ","ㅁ","ㄱ","ㄲ","ㅋ","ㅎ","ㄹ"]);
-const LAX_SIBILANT_PALATAL_NUCLEI = new Set(["ㅣ","ㅖ","ㅑ"]);
+const LAX_SIBILANT_PALATAL_NUCLEI = new Set(["ㅣ","ㅑ","ㅕ","ㅛ","ㅠ","ㅒ","ㅖ"]);
 const LAX_SIBILANT_ASPIRATION_NUCLEI = new Set(["ㅏ","ㅐ","ㅓ","ㅗ"]);
 const H_LIKE_TOKENS = new Set(["h","ç","x","ɸ","ɸʷ","ɦ","ʝ","ɣ","β"]);
 
