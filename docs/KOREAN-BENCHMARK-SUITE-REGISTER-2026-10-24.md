@@ -882,3 +882,13 @@ Verification update: official System Verify [47385060713](https://github.com/Cli
 
 
 A focused workflow `.github/workflows/reference-aware-mismatch-audit.yml` now runs the open Seoul/K-SPAN matrix and aggregate mismatch analyzer without the longer UGTPHON/SIGMORPHON benchmark stages. It uploads only `korean-reference-aware-mismatch-diagnostic.json` under artifact `korean-reference-aware-residual-mismatch-audit`, with 30-day retention and no row-level content. Run [47386259144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47386259144) is in progress on code commit `d7f27def0989cad6a1021d7eb3e0aa367ade2613`; no residual totals are claimed until it completes and the artifact is inspected.
+
+
+
+## 2026-12-04 — residual mismatch artifact inspected; cross-tab enhancement pending
+
+The prior note stating that no residual totals were yet available is superseded. Dedicated residual workflow [47391827628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47391827628) succeeded on `addf54e`; its one-file aggregate-only artifact `15872241987` was downloaded and inspected. The consolidated multi-engine workflow [47392249242](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47392249242) succeeded on `b77170c`; artifact `15876926975` was inspected and contains exactly the four files allowed by the consolidated artifact policy. Its residual diagnostic reproduces the dedicated workflow's Narrow counts and residual CER; the corpus hashes match across runs.
+
+Narrow v35: Seoul 337/966 scored Exact, Modern 141/994, Conservative 118/993; strict Exact before alternatives 6/0/0 and rescues 331/141/118. Residual CER calculated only on unmatched rows is 29.72%/28.63%/28.62%. The top residual segment pairs are recorded in `docs/KOREAN-REFERENCE-AWARE-RESIDUAL-MISMATCH-ANALYSIS-2026-12-04.md`. No new alternatives or revised score have been accepted.
+
+PR #537 adds a pattern × Hangul-context co-occurrence cross-tab to guide the next audit; exact-head CI and its aggregate artifact remain pending. Co-occurrence must not be described as edit-site alignment or causal evidence.
