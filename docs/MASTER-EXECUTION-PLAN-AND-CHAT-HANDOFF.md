@@ -4646,3 +4646,6 @@ Added source-scoped classes: coda ㄴ palatalization before ㅈ/ㅉ/ㅊ; coda �
 The /ɛ/ correction is important: [ɛ̝] is reduced to [ɛ], never [e]. Aspiration on stops, fortisness, vowel length, unconditioned voicing and sibilant place outside the licensed Seoul context remain distinctions.
 
 **Verification status:** synthetic positive/negative tests have been added, including Hangul-context pass-through at the matrix boundary. Earlier Verify runs failed on two test expectations (fortis coda used in a lenis-neutralization fixture; precomposed IPA ç decomposed to c+cedilla). Both causes have been corrected in later commits. Exact-head CI and full multi-engine benchmark results are pending; do not use prior benchmark percentages as if they include these new classes.
+
+
+Coda-release guardrail: the unreleased marker is removed without discarding aspiration, length or labialization. K-SPAN accepts [pʰ̚]~[pʰ], not [pʰ̚]~[p]; Seoul coda neutralization is a separate, profile-scoped rule. Synthetic negative tests cover these distinctions.
