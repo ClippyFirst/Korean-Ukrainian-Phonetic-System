@@ -4697,3 +4697,11 @@ The public diagnostic is deliberately aggregate-only: Unicode-codepoint edit-pai
 **Status at handoff:** implementation and synthetic regression tests are present; System Verify passed on commits `651b014`, `2cead6e`, `6628a3e`, `d82dcdc` and subsequent validation is running on the current branch head. The full multi-engine rerun is queued behind an earlier long-running workflow. No new phonetic equivalence has been accepted and no benchmark percentage has been changed based on this diagnostic until the exact-head aggregate artifact is inspected.
 
 **Task ledger:** DONE_VERIFIED — previous symmetric 11-engine matrix and six-corpus summary parity on the completed `f3e4d23` rerun; mismatch analyzer implementation; initial synthetic regression suite and System Verify. PARTIAL — exact-head three-track mismatch artifact and residual cluster interpretation pending. BLOCKED — independent matched-audio adjudication and independent Ukrainian target gold. The project remains a research prototype, not production-ready.
+
+
+
+### 2026-12-04 verification update — code head `7d622acf38594bdbd70edb520ccb5fe490a49281`
+
+Official Verify [run 47385060713](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060713) passed: Browser regression **1,743/1,743**, Python regression/data integrity PASS, clean wheel installation PASS. The four new mismatch-analyzer regression tests are included in the browser suite and passed. Documentation-only continuation brings the current branch head to `9c391a620242d0d86f59dd241da0f7bc76fba35c`.
+
+The exact-code multi-engine run [47385060710](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060710) is queued behind an older 90-minute workflow. The older run was started before the newline serialization correction and is not valid evidence for the new artifact. Do not publish mismatch counts until run 47385060710 (or a later exact-code run) completes successfully and its four-file artifact is inspected.
