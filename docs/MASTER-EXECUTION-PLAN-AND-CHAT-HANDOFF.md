@@ -4641,7 +4641,7 @@ Changes committed on the existing PR #536 branch through `53a4998e077048b8ca81ec
 
 The scoring implementation now passes the aligned Hangul occurrence token into both baseline-engine and Narrow-primary comparisons. This enables context-conditioned equivalence classes rather than global IPA substitutions.
 
-Added source-scoped classes: coda ㄴ palatalization before ㅈ/ㅉ/ㅊ; coda ㄹ retroflexion in restricted back-vowel/following-place contexts; coda ㄹ tap before onset ㅎ; geminate lateral [ʎ] before high-front nuclei; ㅟ [y]/[wi]/[ɥi]; Seoul /h/ allophones; and Seoul lax /s/ palatal-place variation before ㅣ/ㅖ/ㅑ. Existing coda stop release, intervocalic liquid, lenis voicing, and selected vowel-diacritic rules remain. Strict Exact/CER remains secondary; accepted-alternative Exact/CER remains the primary engine comparison.
+Added source-scoped classes: coda ㄴ palatalization before ㅈ/ㅉ/ㅊ; coda ㄹ retroflexion in restricted back-vowel/following-place contexts; coda ㄹ tap before onset ㅎ; geminate lateral [ʎ] before high-front nuclei; ㅟ [y]/[wi]/[ɥi]; Seoul /h/ allophones; and lax /s/ palatal-place variation before ㅣ/ㅖ/ㅑ plus onset-ㅅ aspiration notation in the corresponding lax-fricative context. Existing coda stop release, intervocalic liquid, lenis voicing, and selected vowel-diacritic rules remain. Strict Exact/CER remains secondary; accepted-alternative Exact/CER remains the primary engine comparison.
 
 The /ɛ/ correction is important: [ɛ̝] is reduced to [ɛ], never [e]. Aspiration on stops, fortisness, vowel length, unconditioned voicing and sibilant place outside the licensed Seoul context remain distinctions.
 
