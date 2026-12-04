@@ -10,14 +10,9 @@ const TRACKS = Object.freeze({
   'K-SPAN Modern': 'kspan-modern-worldbet-v1',
   'K-SPAN Conservative': 'kspan-conservative-worldbet-v1'
 });
-const MARKS = new Set(['̚','ʰ','ʷ','ʲ','ˠ','ˤ','ⁿ','ˡ','ᶣ','ː','ˑ','ʼ','͈']);
-const VOWEL_CONTEXTS = [
-  ['hangul_ae_ㅐ', /[개객갠갤갬갭갯갱]/u],
-  ['hangul_e_ㅔ', /[게겐겔겜겝겟겡]/u],
-  ['hangul_ui_ㅢ', /[의희늬]/u],
-  ['hangul_wi_ㅟ', /[귀뒤뛰쉬쥐취휘]/u],
-  ['hangul_oe_ㅚ', /[괴꾀뇌되뢰뫼뵈쇠쐬외죄쾨퇴푀회]/u]
-];
+const HANGUL_ONSETS = [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"];
+const HANGUL_VOWELS = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+const HANGUL_CODAS = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
 
 function chars(value) { return [...String(value ?? '').normalize('NFC')]; }
 function symbol(value) {
@@ -52,13 +47,23 @@ function alignmentOps(left, right) {
 function increment(map,key,n=1){map[key]=(map[key]??0)+n;}
 function top(map,limit=25){return Object.entries(map).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,limit).map(([pattern,count])=>({pattern,count}));}
 function contextsFor(token){
+  const syllables=[...String(token)].map(char=>{
+    const code=char.codePointAt(0)-0xac00;
+    if(code<0||code>=11172) return null;
+    return {
+      onset:HANGUL_ONSETS[Math.floor(code/588)],
+      vowel:HANGUL_VOWELS[Math.floor((code%588)/28)],
+      coda:HANGUL_CODAS[code%28]
+    };
+  }).filter(Boolean);
   const out=[];
-  for(const [name,re] of VOWEL_CONTEXTS) if(re.test(token)) out.push(name);
-  if(/[사샤서세소수시셔쇼슈]/u.test(token)) out.push('hangul_ㅅ_onset');
-  if(/[하허호후히해헤]/u.test(token)) out.push('hangul_ㅎ_onset');
-  if(/[갈날달랄말발살알잘찰탈팔할]/u.test(token)) out.push('hangul_coda_ㄹ_candidate');
-  if(/[간난단란만반산안잔찬탄판한]/u.test(token)) out.push('hangul_coda_ㄴ_candidate');
-  return out;
+  const vowelLabels={"ㅐ":"hangul_ae_ㅐ","ㅔ":"hangul_e_ㅔ","ㅢ":"hangul_ui_ㅢ","ㅟ":"hangul_wi_ㅟ","ㅚ":"hangul_oe_ㅚ"};
+  for(const syllable of syllables) if(vowelLabels[syllable.vowel]) out.push(vowelLabels[syllable.vowel]);
+  if(syllables.some(s=>s.onset==="ㅅ")) out.push("hangul_ㅅ_onset");
+  if(syllables.some(s=>s.onset==="ㅎ")) out.push("hangul_ㅎ_onset");
+  if(syllables.some(s=>s.coda==="ㄹ")) out.push("hangul_coda_ㄹ_candidate");
+  if(syllables.some((s,i)=>s.coda==="ㄴ"&&["ㅈ","ㅉ","ㅊ"].includes(syllables[i+1]?.onset))) out.push("hangul_coda_ㄴ_before_affricate");
+  return [...new Set(out)];
 }
 export function analyzeReferenceAwareMismatchRecords(records, profileId, engineName='engine'){
   const substitutions={}, insertions={}, deletions={}, signatures={}, contexts={}, familyCounts={};
