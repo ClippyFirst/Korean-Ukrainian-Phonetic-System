@@ -143,6 +143,14 @@ function hasCodaLBeforeHContext(syllables) {
   return allCodaLaterals === 1 && candidates.length === 1;
 }
 
+function hasKspanIntervocalicLenisOnset(syllables, onset) {
+  const voicedPredecessorCodas = new Set(["", "ㄴ", "ㄹ", "ㅁ", "ㅇ"]);
+  return syllables.some((syllable, index) => {
+    const previous = syllables[index - 1];
+    return syllable.onset === onset && previous && voicedPredecessorCodas.has(previous.coda);
+  });
+}
+
 function hasSingleLaxSibilantContext(syllables) {
   return syllables.filter(syllable => syllable.onset === "ㅅ").length === 1;
 }
@@ -614,15 +622,15 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
       token = "tɕ";
       families.add("intervocalic_lenis_affricate_voicing");
     } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
-        && base === "ɡ" && syllables.some(syllable => syllable.onset === "ㄱ"))) && base === "ɡ") {
+        && base === "ɡ" && hasKspanIntervocalicLenisOnset(syllables, "ㄱ"))) && base === "ɡ") {
       token = "k";
       families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
     } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
-        && base === "d" && syllables.some(syllable => syllable.onset === "ㄷ"))) && base === "d") {
+        && base === "d" && hasKspanIntervocalicLenisOnset(syllables, "ㄷ"))) && base === "d") {
       token = "t";
       families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
     } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
-        && base === "b" && syllables.some(syllable => syllable.onset === "ㅂ"))) && base === "b") {
+        && base === "b" && hasKspanIntervocalicLenisOnset(syllables, "ㅂ"))) && base === "b") {
       token = "p";
       families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
     }
