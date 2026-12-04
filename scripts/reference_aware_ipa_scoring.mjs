@@ -238,8 +238,9 @@ function applyLiquidAssimilation(tokens, context, families) {
       return;
     }
   }
-  if (lateralCount !== 1) return;
-
+  // Do not require the entire word to contain only one lateral: a separate
+  // coda /l/ elsewhere (e.g. 설날 [sʌllal]) does not make the local R006
+  // coda-onset correspondence ambiguous. Uniqueness is checked below.
   const matches = [];
   for (let index = 1; index < tokens.length - 2; index += 1) {
     if (!isCoda(tokens, index)) continue;
