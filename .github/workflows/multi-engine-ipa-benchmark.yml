@@ -1,3 +1,5 @@
+# 2026-12-04: the reference-aware scorer now uses Hangul-conditioned alternatives;
+# this PR workflow must rerun the full engine matrix on the updated scoring contract.
 name: Multi-engine Korean IPA diagnostic benchmark
 
 on:
