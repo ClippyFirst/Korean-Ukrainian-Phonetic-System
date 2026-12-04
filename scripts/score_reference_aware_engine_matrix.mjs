@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Symmetric, corpus-profile-aware IPA scoring for every engine occurrence ledger. */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { aggregateReferenceAware, scoreReferenceAwarePair } from './reference_aware_ipa_scoring.mjs';
+import { aggregateReferenceAware, scoreReferenceAwarePair, tokenizeReferenceAwareIpa } from './reference_aware_ipa_scoring.mjs';
 import { createBrowserKozakKimEngine } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
@@ -153,17 +153,31 @@ export function buildNarrowV35Records(corpusRows) {
       if (layer?.profile_version !== 35 || !String(layer.profile_id ?? '').endsWith('-v35')) {
         throw new Error('expected Narrow v35 primary output, received ' + String(layer?.profile_id));
       }
+      // Prefer the direct per-syllable trace when its flattened IPA tokens
+      // exactly reconstruct the selected Narrow output. The generic layer
+      // segment IR can fall back to span-less tokens when trace substring
+      // matching is disrupted by serialization (for example affricate tie bars).
+      const traceEntries = (Array.isArray(extended.trace) ? extended.trace : [])
+        .filter(item => item?.layer === 'narrow' && typeof item.ipa === 'string' && item.ipa);
+      const directTraceSegments = traceEntries.flatMap(item =>
+        tokenizeReferenceAwareIpa(item.ipa).map(ipa => ({ ipa, source_span: item.source_span ?? null }))
+      );
+      const finalIpaSegments = typeof layer.ipa === 'string' ? tokenizeReferenceAwareIpa(layer.ipa) : [];
+      const directTraceMatches = finalIpaSegments.length === directTraceSegments.length
+        && finalIpaSegments.every((ipa, index) => ipa === directTraceSegments[index].ipa);
+      const sourceSegments = directTraceMatches
+        ? directTraceSegments
+        : (Array.isArray(layer.segments) ? layer.segments : [])
+          .filter(segment => segment?.kind === 'segment')
+          .map(segment => ({ ipa: segment.ipa, source_span: segment.source_span ?? null }));
       records.push({
         output_set: Array.isArray(layer.output_set) ? [...new Set(layer.output_set.filter(value => typeof value === 'string' && value))] : (layer.ipa ? [layer.ipa] : []),
         occurrence_id: String(records.length),
         row_id: String(row.id),
         token: token.canonical,
         predicted: typeof layer.ipa === 'string' && layer.ipa ? layer.ipa : null,
-        // Preserve the existing syllable-aligned Extended IPA source spans for
-        // the internal residual audit; these are never copied into public reports.
-        segments: (Array.isArray(layer.segments) ? layer.segments : [])
-          .filter(segment => segment?.kind === 'segment')
-          .map(segment => ({ ipa: segment.ipa, source_span: segment.source_span ?? null })),
+        // Internal-only syllable provenance; the public diagnostic exports aggregates only.
+        segments: sourceSegments,
         gold: token.phoneme,
         exact: typeof layer.ipa === 'string' && layer.ipa
           ? String(token.phoneme).split(',').map(value => String(value).normalize('NFC')).includes(String(layer.ipa).normalize('NFC'))
