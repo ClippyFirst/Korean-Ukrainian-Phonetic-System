@@ -1843,3 +1843,8 @@ Narrow primary scored 966/1000 Seoul, 994/1000 Modern and 993/1000 Conservative.
 **Set-valued oracle is not accepted as a final metric yet.** The new scorer's best-of-`layers.narrow.output_set` exact counts (377 Seoul / 134 Modern / 117 Conservative) do not reconcile with the existing provenance-audited six-corpus oracle (18 / 0 / 4). The output-set scope includes declared variants with mixed evidence status. Keep these new oracle values quarantined; investigate provenance filtering and exact contract before using or ranking them. This does not invalidate the primary-only 11-engine matrix.
 
 Optional ByT5 and Charsiu inference jobs were skipped by the workflow configuration; the completed 11-engine matrix consists of ten baseline engines plus Narrow v35. Acoustic adjudication and Ukrainian target evaluation remain BLOCKED pending matched, rights-cleared recordings/expert review and independent Ukrainian gold.
+
+
+## 2026-12-04 — accepted-reference scoring audit correction
+
+The previous wording that described reference-aware scoring as a secondary diagnostic did not reflect the user's accepted-alternative policy. PR #536 now makes the profile-bounded accepted-reference Exact/CER the primary cross-engine comparison; literal strict Exact/CER is retained as an audit only. The normalization already counted vowel-quality, coda release and intervocalic liquid equivalences in accepted Exact; the defect corrected here was one-sided family attribution. A regression test and exact-head CI/full benchmark rerun are pending. No merge/release claim is made.
