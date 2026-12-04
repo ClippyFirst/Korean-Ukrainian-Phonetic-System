@@ -256,7 +256,9 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
       families.add("geminate_lateral_palatalization");
     }
 
-    if (hasSingleLaxSibilant && sibilantTokenCount === 1) {
+    const laxSibilantOnset = isVowel(tokens[i + 1] ?? "")
+      || ["j","w","ɥ"].includes(baseOf(tokens[i + 1] ?? ""));
+    if (hasSingleLaxSibilant && sibilantTokenCount === 1 && laxSibilantOnset) {
       if (hasSibilantPalatalContext && token === "ɕʰ") {
         token = "sʰ";
         families.add("lax_sibilant_palatalization");
