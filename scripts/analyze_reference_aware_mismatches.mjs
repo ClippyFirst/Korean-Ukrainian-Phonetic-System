@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { buildNarrowV35Records, editDistance } from './score_reference_aware_engine_matrix.mjs';
-import { normalizeReferenceAwareIpa, scoreReferenceAwarePair } from './reference_aware_ipa_scoring.mjs';
+import { normalizeReferenceAwareIpa, scoreReferenceAwarePair, tokenizeReferenceAwareIpa } from './reference_aware_ipa_scoring.mjs';
 
 const TRACKS = Object.freeze({
   'Seoul Corpus SLR113': 'seoul-phonemic-v1',
@@ -15,10 +15,6 @@ const HANGUL_VOWELS = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","�
 const HANGUL_CODAS = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
 
 function chars(value) { return [...String(value ?? '').normalize('NFC')]; }
-function symbol(value) {
-  const cp = value.codePointAt(0);
-  return /\p{M}/u.test(value) || cp < 0x20 ? 'U+' + cp.toString(16).toUpperCase().padStart(4,'0') : value;
-}
 function closestReference(predicted, rawGold, profile, token) {
   const refs = String(rawGold ?? '').split(',').map(x => normalizeReferenceAwareIpa(x, profile, token).normalized).filter(Boolean);
   if (!refs.length) throw new Error('missing usable reference');
@@ -27,7 +23,8 @@ function closestReference(predicted, rawGold, profile, token) {
   return { predicted:p, gold:refs[0] };
 }
 function alignmentOps(left, right) {
-  const a=chars(left), b=chars(right), rows=a.length+1, cols=b.length+1;
+  const a=tokenizeReferenceAwareIpa(left), b=tokenizeReferenceAwareIpa(right);
+  const rows=a.length+1, cols=b.length+1;
   const dp=Array.from({length:rows},()=>Array(cols).fill(0));
   for(let i=0;i<rows;i++) dp[i][0]=i;
   for(let j=0;j<cols;j++) dp[0][j]=j;
@@ -37,10 +34,10 @@ function alignmentOps(left, right) {
   let i=a.length,j=b.length;
   while(i||j){
     if(i&&j&&dp[i][j]===dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){
-      if(a[i-1]!==b[j-1]) ops.push({kind:'substitution',from:symbol(b[j-1]),to:symbol(a[i-1])});
+      if(a[i-1]!==b[j-1]) ops.push({kind:'substitution',from:b[j-1],to:a[i-1]});
       i--;j--;
-    } else if(i&&dp[i][j]===dp[i-1][j]+1){ops.push({kind:'insertion',from:'∅',to:symbol(a[i-1])});i--;}
-    else {ops.push({kind:'deletion',from:symbol(b[j-1]),to:'∅'});j--;}
+    } else if(i&&dp[i][j]===dp[i-1][j]+1){ops.push({kind:'insertion',from:'∅',to:a[i-1]});i--;}
+    else {ops.push({kind:'deletion',from:b[j-1],to:'∅'});j--;}
   }
   return ops.reverse();
 }
@@ -67,7 +64,7 @@ function contextsFor(token){
 }
 export function analyzeReferenceAwareMismatchRecords(records, profileId, engineName='engine'){
   const substitutions={}, insertions={}, deletions={}, signatures={}, contexts={}, familyCounts={};
-  let scored=0, exact=0, distance=0, referenceChars=0, strictExact=0, alternatives=0;
+  let scored=0, exact=0, distance=0, referenceChars=0, segmentErrors=0, referenceSegments=0, strictExact=0, alternatives=0;
   for(const row of records){
     if(typeof row.predicted!=='string'||typeof row.gold!=='string') continue;
     scored++;
@@ -76,7 +73,10 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     if(result.exact){exact++; if(row.exact!==true){alternatives++; for(const f of result.accepted_families) increment(familyCounts,f);} continue;}
     const pair=closestReference(row.predicted,row.gold,profileId,row.token);
     const ops=alignmentOps(pair.predicted,pair.gold);
-    distance+=ops.length; referenceChars+=chars(pair.gold).length;
+    distance+=result.distance;
+    referenceChars+=result.reference_length;
+    segmentErrors+=ops.length;
+    referenceSegments+=tokenizeReferenceAwareIpa(pair.gold).length;
     const perRow={};
     for(const op of ops){
       const label=op.from+'→'+op.to;
@@ -90,15 +90,22 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     for(const context of contextsFor(String(row.token??''))) increment(contexts,context);
   }
   return {
-    engine:engineName, edit_unit:'Unicode code point (matching the benchmark CER unit)', scored_tokens:scored, accepted_exact:exact,
+    engine:engineName,
+    edit_unit:'Unicode code point (matching the benchmark CER unit)',
+    diagnostic_unit:'IPA segment token from the same base/modifier/combining-mark and affricate tokenizer used by the reference-aware scorer',
+    scored_tokens:scored, accepted_exact:exact,
     accepted_exact_rate:scored?exact/scored:null, residual_mismatch_tokens:scored-exact,
     residual_character_errors:distance, residual_reference_characters:referenceChars,
     residual_cer:referenceChars?distance/referenceChars:null,
+    residual_segment_errors:segmentErrors, residual_reference_segments:referenceSegments,
+    residual_segment_error_rate:referenceSegments?segmentErrors/referenceSegments:null,
     strict_exact_before_alternatives:strictExact,
     additional_exact_from_accepted_alternatives:alternatives,
     accepted_alternative_families_on_rescued_rows:Object.fromEntries(Object.entries(familyCounts).sort()),
-    residual_substitutions:top(substitutions,Number.MAX_SAFE_INTEGER), residual_insertions:top(insertions,Number.MAX_SAFE_INTEGER),
-    residual_deletions:top(deletions,Number.MAX_SAFE_INTEGER), residual_error_signatures:top(signatures,30),
+    residual_segment_substitutions:top(substitutions,Number.MAX_SAFE_INTEGER),
+    residual_segment_insertions:top(insertions,Number.MAX_SAFE_INTEGER),
+    residual_segment_deletions:top(deletions,Number.MAX_SAFE_INTEGER),
+    residual_segment_error_signatures:top(signatures,30),
     mismatch_rows_with_context_presence:Object.fromEntries(Object.entries(contexts).sort()),
     context_interpretation:'presence-only diagnostic: a context may occur elsewhere in the word and is not proof that it caused the aligned edit'
   };
@@ -133,7 +140,7 @@ export function analyzeTrack(report, corpusRows, track){
   engines.push(analyzeReferenceAwareMismatchRecords(narrow.map(row=>({predicted:row.predicted,gold:row.gold,token:row.token,exact:row.exact})),profile,'clippyfirst_narrow_v35'));
   return {
     schema_version:1, track, profile_id:profile,
-    report_scope:'aggregate-only codepoint residual error diagnostics; no Hangul tokens, row IDs, raw IPA sequences or occurrence-level records',
+    report_scope:'aggregate-only IPA-segment residual error diagnostics and codepoint CER; no Hangul tokens, row IDs, raw IPA sequences or occurrence-level records',
     eligible_occurrences:eligible,
     engines
   };
