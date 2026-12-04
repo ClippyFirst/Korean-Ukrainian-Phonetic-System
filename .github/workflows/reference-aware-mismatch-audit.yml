@@ -147,6 +147,7 @@ jobs:
               assert narrow["source_alignment_coverage"] is not None
               assert narrow["source_alignment_coverage"]["mismatch_rows_with_any_source_span"] > 0
               assert narrow["source_alignment_coverage"]["source_syllable_aligned_edit_operations"] > 0
+              assert narrow["source_alignment_coverage"]["source_trace_method_rows"].get("direct_syllable_trace", 0) > 0
               assert "residual_pattern_source_context_rows" in narrow
           forbidden = {"token", "row_id", "gold", "predicted", "ipa"}
           def walk(value):
