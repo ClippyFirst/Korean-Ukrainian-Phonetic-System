@@ -98,3 +98,48 @@ test('Hangul context diagnostics do not bridge eojeol boundaries', () => {
   assert.equal(result.residual_pattern_context_rows['k→ɡ'].hangul_intervocalic_lenis_onset_ㄱ, undefined);
   assert.equal(result.residual_pattern_context_rows['k→ɡ'].hangul_lenis_onset_ㄱ, 1);
 });
+
+test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable span', () => {
+  const result = analyzeReferenceAwareMismatchRecords([
+    {
+      predicted:'aɡa', gold:'aka', token:'아가', exact:false,
+      segments:[
+        {ipa:'a',source_span:{start:0,end:1}},
+        {ipa:'ɡ',source_span:{start:1,end:2}},
+        {ipa:'a',source_span:{start:1,end:2}}
+      ]
+    }
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
+  const contextRows = result.residual_pattern_source_context_rows['substitution:k→ɡ'];
+  assert.equal(contextRows['onset=ㄱ|vowel=ㅏ|coda=none|position=word_medial|prev_coda=none|next_onset=none'], 1);
+  assert.deepEqual(result.source_alignment_coverage, {
+    mismatch_rows_with_trace:1,
+    mismatch_rows_with_segment_alignment:1,
+    mismatch_rows_with_any_source_span:1,
+    residual_edit_operations:1,
+    source_syllable_aligned_edit_operations:1,
+    source_unmapped_edit_operations:0
+  });
+  const serialized=JSON.stringify(result);
+  assert.equal(serialized.includes('아가'), false);
+  assert.equal(serialized.includes('aɡa'), false);
+  assert.equal(serialized.includes('aka'), false);
+  assert.match(result.source_alignment_interpretation,/source syllable, not the exact sub-syllabic phone/);
+});
+
+test('Narrow source alignment fails closed when trace and normalized IPA segment counts differ', () => {
+  const result = analyzeReferenceAwareMismatchRecords([
+    {
+      predicted:'aɡa', gold:'aka', token:'아가', exact:false,
+      segments:[
+        {ipa:'a',source_span:{start:0,end:1}},
+        {ipa:'ɡ',source_span:{start:1,end:2}}
+      ]
+    }
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
+  assert.equal(result.source_alignment_coverage.mismatch_rows_with_trace,1);
+  assert.equal(result.source_alignment_coverage.mismatch_rows_with_segment_alignment,0);
+  assert.equal(result.source_alignment_coverage.source_syllable_aligned_edit_operations,0);
+  assert.equal(result.source_alignment_coverage.source_unmapped_edit_operations,1);
+  assert.deepEqual(result.residual_pattern_source_context_rows, {});
+});
