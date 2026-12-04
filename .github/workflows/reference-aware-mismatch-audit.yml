@@ -90,6 +90,34 @@ jobs:
           console.log('Validated phonemize@' + p.version + ' (' + p.license + ')');
           JS
 
+      - name: Fetch pinned UGTPHON overlap-exclusion split
+        env:
+          UGT_PHON_COMMIT: ef0d5a09c2ea1874c7206020f875cbd9cfea2f54
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/naver-ai/UGTPHON/$UGT_PHON_COMMIT/ko/test.json" --output "$RUNNER_TEMP/ko-test.json"
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/naver-ai/UGTPHON/$UGT_PHON_COMMIT/ko/LICENSE" --output "$RUNNER_TEMP/ko-LICENSE"
+          grep -q "Apache License, Version 2.0" "$RUNNER_TEMP/ko-LICENSE"
+          python - "$RUNNER_TEMP/ko-test.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          rows = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert len(rows) == 275
+          assert all(row.get("lang") == "ko" and row.get("split") == "test" for row in rows)
+          assert len({row["id"] for row in rows}) == len(rows)
+          print(f"Validated UGTPHON overlap-exclusion split: {len(rows)} rows; Apache-2.0")
+          PY
+
+      - name: Fetch pinned SIGMORPHON overlap-exclusion split
+        env:
+          SIGMORPHON_COMMIT: 821bcdece5a47820872215969f275004b0abe80c
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/sigmorphon/2021-task1/$SIGMORPHON_COMMIT/data/medium/kor_test.tsv" --output "$RUNNER_TEMP/sigmorphon-kor-test.tsv"
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/sigmorphon/2021-task1/$SIGMORPHON_COMMIT/README.md" --output "$RUNNER_TEMP/sigmorphon-README.md"
+          grep -qi "Creative Commons Attribution-ShareAlike 3.0" "$RUNNER_TEMP/sigmorphon-README.md"
+          python scripts/convert_sigmorphon_ko.py --input "$RUNNER_TEMP/sigmorphon-kor-test.tsv" --output "$RUNNER_TEMP/sigmorphon-kor-test.json" --expected-rows 1000
+
       - name: Run Seoul and K-SPAN reference-aware mismatch audit
         run: |
           set -euo pipefail
