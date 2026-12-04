@@ -1910,3 +1910,7 @@ The analyzer does not add scoring rules. Its context groups are word-presence di
 ### Verification evidence for mismatch analyzer
 
 Official Verify [47385060713](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060713) passed on code commit `7d622acf38594bdbd70edb520ccb5fe490a49281`: Browser regression 1,743/1,743, Python regression/data integrity PASS, clean wheel installation PASS. The new mismatch-analysis tests passed within the browser suite. Full multi-engine execution for this analyzer remains queued on [47385060710](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060710); no corpus-level residual counts are verified yet.
+
+
+
+Focused audit workflow attempt [47386259144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47386259144) exposed a missing setup dependency: the open-corpus preparation step uses pinned UGTPHON/SIGMORPHON splits to exclude overlap. The first standalone workflow omitted those downloads and failed before scoring. The workflow was corrected to fetch and validate both pinned splits and their licenses; rerun [47387169871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47387169871) is queued. No benchmark output was produced by the failed attempt.
