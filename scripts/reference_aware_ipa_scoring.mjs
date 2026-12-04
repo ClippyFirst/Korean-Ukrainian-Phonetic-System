@@ -95,23 +95,26 @@ function hasCodaNBeforeAffricate(syllables) {
 }
 
 function hasRetroflexCodaContext(syllables) {
+  const allCodaLaterals = syllables.filter(syllable => syllable.coda === "ㄹ").length;
   const candidates = syllables.filter((syllable, index) =>
     syllable.coda === "ㄹ" && RETROFLEX_BACK_NUCLEI.has(syllable.vowel)
     && RETROFLEX_FOLLOWING_ONSETS.has(syllables[index + 1]?.onset));
-  return candidates.length === 1;
+  return allCodaLaterals === 1 && candidates.length === 1;
 }
 
 function hasGeminateLateralHighFrontContext(syllables) {
+  const allCodaLaterals = syllables.filter(syllable => syllable.coda === "ㄹ").length;
   const candidates = syllables.filter((syllable, index) =>
     syllable.coda === "ㄹ" && syllables[index + 1]?.onset === "ㄹ"
     && HIGH_FRONT_NUCLEI.has(syllables[index + 1]?.vowel));
-  return candidates.length === 1;
+  return allCodaLaterals === 1 && candidates.length === 1;
 }
 
 function hasCodaLBeforeHContext(syllables) {
+  const allCodaLaterals = syllables.filter(syllable => syllable.coda === "ㄹ").length;
   const candidates = syllables.filter((syllable, index) =>
     syllable.coda === "ㄹ" && syllables[index + 1]?.onset === "ㅎ");
-  return candidates.length === 1;
+  return allCodaLaterals === 1 && candidates.length === 1;
 }
 
 function hasLaxSibilantPalatalContext(syllables) {
