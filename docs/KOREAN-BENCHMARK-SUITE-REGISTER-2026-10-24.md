@@ -878,3 +878,7 @@ Privacy/data contract: raw occurrence ledgers remain in runner temporary storage
 
 
 Verification update: official System Verify [47385060713](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060713) passed on code head `7d622acf38594bdbd70edb520ccb5fe490a49281`; Browser regression 1,743/1,743, Python regression/data integrity PASS, clean wheel installation PASS. Full exact-code multi-engine rerun [47385060710](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060710) remains queued. Status stays **PARTIAL** until the artifact is downloaded, checked for the four allowed files, and its three residual tracks are inspected.
+
+
+
+A focused workflow `.github/workflows/reference-aware-mismatch-audit.yml` now runs the open Seoul/K-SPAN matrix and aggregate mismatch analyzer without the longer UGTPHON/SIGMORPHON benchmark stages. It uploads only `korean-reference-aware-mismatch-diagnostic.json` under artifact `korean-reference-aware-residual-mismatch-audit`, with 30-day retention and no row-level content. Run [47386259144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47386259144) is in progress on code commit `d7f27def0989cad6a1021d7eb3e0aa367ade2613`; no residual totals are claimed until it completes and the artifact is inspected.
