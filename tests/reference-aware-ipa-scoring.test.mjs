@@ -112,7 +112,7 @@ test('Seoul accepts R008 post-coda fortition only in same-word licensed contexts
   assert.equal(school.exact,true);
   assert.ok(school.accepted_families.includes('seoul_post_coda_fortition'));
   assert.equal(scoreReferenceAwarePair('kukp͈ap','kukpap','seoul-phonemic-v1',distance,'국밥').exact,true);
-  assert.equal(scoreReferenceAwarePair('pap͈ko','papko','seoul-phonemic-v1',distance,'밟고').exact,true,
+  assert.equal(scoreReferenceAwarePair('papk͈o','papko','seoul-phonemic-v1',distance,'밟고').exact,true,
     'the licensed 밟- ㄼ exception has representative coda ㅂ');
   assert.equal(scoreReferenceAwarePair('nʌlp͈o','nʌlpo','seoul-phonemic-v1',distance,'넓고').exact,false,
     'generic ㄼ does not trigger R008 when its representative is ㄹ');
