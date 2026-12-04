@@ -90,7 +90,7 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     for(const context of contextsFor(String(row.token??''))) increment(contexts,context);
   }
   return {
-    engine:engineName, scored_tokens:scored, accepted_exact:exact,
+    engine:engineName, edit_unit:'Unicode code point (matching the benchmark CER unit)', scored_tokens:scored, accepted_exact:exact,
     accepted_exact_rate:scored?exact/scored:null, residual_mismatch_tokens:scored-exact,
     residual_character_errors:distance, residual_reference_characters:referenceChars,
     residual_cer:referenceChars?distance/referenceChars:null,
@@ -99,7 +99,8 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     accepted_alternative_families_on_rescued_rows:Object.fromEntries(Object.entries(familyCounts).sort()),
     residual_substitutions:top(substitutions), residual_insertions:top(insertions),
     residual_deletions:top(deletions), residual_error_signatures:top(signatures,20),
-    mismatch_rows_with_context_presence:Object.fromEntries(Object.entries(contexts).sort())
+    mismatch_rows_with_context_presence:Object.fromEntries(Object.entries(contexts).sort()),
+    context_interpretation:'presence-only diagnostic: a context may occur elsewhere in the word and is not proof that it caused the aligned edit'
   };
 }
 export function analyzeTrack(report, corpusRows, track){
@@ -132,7 +133,7 @@ export function analyzeTrack(report, corpusRows, track){
   engines.push(analyzeReferenceAwareMismatchRecords(narrow.map(row=>({predicted:row.predicted,gold:row.gold,token:row.token,exact:row.exact})),profile,'clippyfirst_narrow_v35'));
   return {
     schema_version:1, track, profile_id:profile,
-    report_scope:'aggregate-only residual error diagnostics; no Hangul tokens, row IDs, raw IPA sequences or occurrence-level records',
+    report_scope:'aggregate-only codepoint residual error diagnostics; no Hangul tokens, row IDs, raw IPA sequences or occurrence-level records',
     eligible_occurrences:eligible,
     engines
   };
