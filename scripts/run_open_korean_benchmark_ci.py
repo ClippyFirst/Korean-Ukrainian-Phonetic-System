@@ -434,7 +434,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
         "tracks": mismatch_diagnostics,
     }
     mismatch_path = workdir.parent / "korean-reference-aware-mismatch-diagnostic.json"
-    mismatch_path.write_text(json.dumps(mismatch_summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    mismatch_path.write_text(json.dumps(mismatch_summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"reference_aware_mismatch_diagnostic": str(mismatch_path), "tracks": len(mismatch_diagnostics)}, ensure_ascii=False), flush=True)
 
     browser_paths: list[str] = []
