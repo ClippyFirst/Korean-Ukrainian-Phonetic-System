@@ -90,6 +90,9 @@ test('Seoul phonemic scoring accepts coda obstruent neutralization but K-SPAN pr
     'coda /s/ and coda affricate neutralize to the coronal stop category');
   assert.ok(seoulCoronal.accepted_families.includes('seoul_coda_obstruent_neutralization'));
   assert.equal(scoreReferenceAwarePair('as','atɕ͈','kspan-conservative-worldbet-v1',distance).exact,false);
+  assert.equal(scoreReferenceAwarePair('ah','at','seoul-phonemic-v1',distance).exact,true,
+    'coda /h/ neutralizes with coronal obstruents');
+  assert.equal(scoreReferenceAwarePair('ah','at','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
 test('Seoul accepts lax /s/ palatalization only before /i, j/',()=>{
