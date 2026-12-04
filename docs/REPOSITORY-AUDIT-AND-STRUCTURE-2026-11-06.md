@@ -1904,3 +1904,9 @@ PR #532's 2026-12-03 all-engine report is a separate shared-normalization result
 The current reference-aware matrix had aggregate metrics but intentionally omitted occurrence ledgers from downloadable artifacts. This prevented an evidence-based analysis of the remaining unmatched Narrow v35 outputs. A stacked research branch, `research/reference-aware-mismatch-audit-2026-12-04`, adds an aggregate-only analyzer that runs inside the isolated CI job while the source ledgers are available. It cross-checks all eleven engine ledgers and Narrow v35 occurrence identity against the same 1,000-row denominator before reporting residual Unicode-codepoint edits, accepted-alternative rescues and Hangul-context presence.
 
 The analyzer does not add scoring rules. Its context groups are word-presence diagnostics, not proof that the corresponding site caused a mismatch. It emits no tokens, row IDs, raw IPA sequences or per-occurrence records. The artifact policy now allows one additional aggregate-only JSON file; exact-head workflow and artifact inspection remain required before treating the diagnostic as verified. No revised benchmark scores or newly accepted alternatives are claimed yet.
+
+
+
+### Verification evidence for mismatch analyzer
+
+Official Verify [47385060713](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060713) passed on code commit `7d622acf38594bdbd70edb520ccb5fe490a49281`: Browser regression 1,743/1,743, Python regression/data integrity PASS, clean wheel installation PASS. The new mismatch-analysis tests passed within the browser suite. Full multi-engine execution for this analyzer remains queued on [47385060710](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060710); no corpus-level residual counts are verified yet.
