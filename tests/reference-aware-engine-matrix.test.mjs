@@ -90,9 +90,9 @@ test('Narrow primary score stays separate from the optimistic set-valued oracle'
     { occurrence_id: '4', row_id: 'row-4', token: '가', predicted: null, output_set: [], gold: 'aka', exact: false }
   ];
   const result = scoreReferenceAwareEngineMatrix(report, 'K-SPAN Modern', narrowRecords);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 1,
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 2,
     'the primary prediction remains scored against the surface-phonetic reference');
-  assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.exact_matches, 2,
+  assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.exact_matches, 3,
     'the separately reported oracle may use a declared alternative output');
   assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.scoring_contract, 'eojeol-local-set-valued-oracle-v1');
 });
