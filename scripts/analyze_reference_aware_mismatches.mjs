@@ -106,20 +106,34 @@ export function analyzeTrack(report, corpusRows, track){
   const profile=TRACKS[track];
   if(!profile) throw new TypeError('unsupported track: '+track);
   const ledger=report?.per_engine_occurrences, order=report?.engine_order;
-  if(!ledger||!Array.isArray(order)) throw new TypeError('missing per-engine occurrence ledger');
-  const narrow=buildNarrowV35Records(corpusRows);
+  const eligible=report?.eligible_token_occurrences;
+  if(!ledger||!Array.isArray(order)||!Number.isInteger(eligible)||eligible<1) throw new TypeError('missing per-engine occurrence ledger or denominator');
+  if(Object.keys(ledger).length!==order.length) throw new Error('engine ledger/order mismatch');
+  const identity=ledger[order[0]];
+  if(!Array.isArray(identity)||identity.length!==eligible) throw new Error('reference occurrence ledger has wrong denominator');
   const engines=[];
   for(const name of order){
     const rows=ledger[name];
-    if(!Array.isArray(rows)) throw new TypeError('missing engine rows: '+name);
+    if(!Array.isArray(rows)||rows.length!==eligible) throw new Error(name+': occurrence denominator mismatch');
+    for(let i=0;i<eligible;i++){
+      const row=rows[i], ref=identity[i];
+      if(String(row.occurrence_id)!==String(i)) throw new Error(name+': occurrence order mismatch');
+      for(const field of ['row_id','token','gold']) if(String(row[field])!==String(ref[field])) throw new Error(name+': occurrence '+i+' '+field+' mismatch');
+    }
     const records=rows.map(row=>({predicted:row.status==='scored'&&typeof row.ipa==='string'?row.ipa:null,gold:row.gold,token:row.token,exact:row.exact===true}));
     engines.push(analyzeReferenceAwareMismatchRecords(records,profile,name));
+  }
+  const narrow=buildNarrowV35Records(corpusRows);
+  if(narrow.length!==eligible) throw new Error('Narrow v35 occurrence denominator mismatch');
+  for(let i=0;i<eligible;i++){
+    const row=narrow[i], ref=identity[i];
+    for(const field of ['row_id','token','gold']) if(String(row[field])!==String(ref[field])) throw new Error('Narrow v35 occurrence '+i+' '+field+' mismatch');
   }
   engines.push(analyzeReferenceAwareMismatchRecords(narrow.map(row=>({predicted:row.predicted,gold:row.gold,token:row.token,exact:row.exact})),profile,'clippyfirst_narrow_v35'));
   return {
     schema_version:1, track, profile_id:profile,
     report_scope:'aggregate-only residual error diagnostics; no Hangul tokens, row IDs, raw IPA sequences or occurrence-level records',
-    eligible_occurrences:report.eligible_token_occurrences,
+    eligible_occurrences:eligible,
     engines
   };
 }
