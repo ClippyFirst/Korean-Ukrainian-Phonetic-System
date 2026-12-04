@@ -34,13 +34,67 @@ function alignmentOps(left, right) {
   let i=a.length,j=b.length;
   while(i||j){
     if(i&&j&&dp[i][j]===dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){
-      if(a[i-1]!==b[j-1]) ops.push({kind:'substitution',from:b[j-1],to:a[i-1]});
+      if(a[i-1]!==b[j-1]) ops.push({kind:'substitution',from:b[j-1],to:a[i-1],predicted_index:i-1,reference_index:j-1});
       i--;j--;
-    } else if(i&&dp[i][j]===dp[i-1][j]+1){ops.push({kind:'insertion',from:'∅',to:a[i-1]});i--;}
-    else {ops.push({kind:'deletion',from:b[j-1],to:'∅'});j--;}
+    } else if(i&&dp[i][j]===dp[i-1][j]+1){ops.push({kind:'insertion',from:'∅',to:a[i-1],predicted_index:i-1,reference_index:null});i--;}
+    else {ops.push({kind:'deletion',from:b[j-1],to:'∅',predicted_index:null,predicted_boundary_index:i,reference_index:j-1});j--;}
   }
   return ops.reverse();
 }
+
+function sourceSpanMapForPrediction(row, normalizedPredicted){
+  if(!Array.isArray(row?.segments)) return null;
+  const predictedTokens=tokenizeReferenceAwareIpa(normalizedPredicted);
+  const traceTokens=[];
+  for(const segment of row.segments){
+    if(!segment||typeof segment.ipa!=='string') return null;
+    const tokens=tokenizeReferenceAwareIpa(segment.ipa);
+    if(tokens.length!==1) return null;
+    traceTokens.push(tokens[0]);
+  }
+  const rawPredictedTokens=tokenizeReferenceAwareIpa(row.predicted);
+  if(rawPredictedTokens.length!==traceTokens.length
+      || rawPredictedTokens.some((token,index)=>token!==traceTokens[index])
+      || predictedTokens.length!==traceTokens.length) return null;
+  return row.segments.map(segment=>segment.source_span??null);
+}
+function sourceSpanForOperation(op, sourceSpans){
+  if(!sourceSpans) return null;
+  if(Number.isInteger(op.predicted_index)) return sourceSpans[op.predicted_index]??null;
+  if(op.kind!=='deletion'||!Number.isInteger(op.predicted_boundary_index)) return null;
+  const left=op.predicted_boundary_index>0?sourceSpans[op.predicted_boundary_index-1]:null;
+  const right=op.predicted_boundary_index<sourceSpans.length?sourceSpans[op.predicted_boundary_index]:null;
+  if(left&&right&&left.start===right.start&&left.end===right.end) return left;
+  if(left&&!right) return left;
+  if(right&&!left) return right;
+  return null;
+}
+function sourceSyllableContext(token, span){
+  if(!span||!Number.isInteger(span.start)) return null;
+  const chars=[...String(token??'')], index=span.start, char=chars[index];
+  if(!char) return null;
+  const decode=value=>{
+    if(!value) return null;
+    const code=value.codePointAt(0)-0xac00;
+    if(code<0||code>=11172) return null;
+    return {
+      onset:HANGUL_ONSETS[Math.floor(code/588)],
+      vowel:HANGUL_VOWELS[Math.floor((code%588)/28)],
+      coda:HANGUL_CODAS[code%28]
+    };
+  };
+  const current=decode(char), previous=decode(chars[index-1]), next=decode(chars[index+1]);
+  if(!current) return null;
+  return [
+    'onset='+current.onset,
+    'vowel='+current.vowel,
+    'coda='+(current.coda||'none'),
+    'position='+(index===0?'word_initial':index===chars.length-1?'word_final':'word_medial'),
+    'prev_coda='+(previous?(previous.coda||'none'):'none'),
+    'next_onset='+(next?next.onset:'none')
+  ].join('|');
+}
+
 function increment(map,key,n=1){map[key]=(map[key]??0)+n;}
 function top(map,limit=25){return Object.entries(map).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,limit).map(([pattern,count])=>({pattern,count}));}
 function contextsFor(token){
@@ -83,8 +137,8 @@ function contextsFor(token){
   return [...new Set(out)];
 }
 export function analyzeReferenceAwareMismatchRecords(records, profileId, engineName='engine'){
-  const substitutions={}, insertions={}, deletions={}, signatures={}, contexts={}, familyCounts={}, patternContextRows={}, patternContextEdits={};
-  let scored=0, exact=0, distance=0, referenceChars=0, segmentErrors=0, referenceSegments=0, strictExact=0, alternatives=0;
+  const substitutions={}, insertions={}, deletions={}, signatures={}, contexts={}, familyCounts={}, patternContextRows={}, patternContextEdits={}, sourceContextRows={}, sourceContextEdits={};
+  let scored=0, exact=0, distance=0, referenceChars=0, segmentErrors=0, referenceSegments=0, strictExact=0, alternatives=0;\n  let rowsWithTrace=0, rowsWithSegmentAlignment=0, rowsWithAnySourceSpan=0, residualOps=0, sourceAlignedOps=0, sourceUnmappedOps=0;
   for(const row of records){
     if(typeof row.predicted!=='string'||typeof row.gold!=='string') continue;
     scored++;
@@ -105,10 +159,27 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
       else if(op.kind==='insertion') increment(insertions,op.to);
       else increment(deletions,op.from);
       increment(perRow,op.kind+':'+label);
+      residualOps++;
+      const sourceSpan=sourceSpanForOperation(op,sourceSpans);
+      const sourceContext=sourceSyllableContext(row.token,sourceSpan);
+      if(sourceContext){
+        sourceAlignedOps++;
+        const sourcePattern=op.kind+':'+label;
+        rowSourceContextEdits[sourcePattern]??={};
+        increment(rowSourceContextEdits[sourcePattern],sourceContext);
+      } else sourceUnmappedOps++;
     }
     const signature=Object.keys(perRow).sort().map(k=>k+'×'+perRow[k]).join('|');
     if(signature) increment(signatures,signature);
     for(const context of rowContexts) increment(contexts,context);
+    for(const [pattern,counts] of Object.entries(rowSourceContextEdits)){
+      sourceContextRows[pattern]??={};
+      sourceContextEdits[pattern]??={};
+      for(const [context,count] of Object.entries(counts)){
+        increment(sourceContextRows[pattern],context);
+        increment(sourceContextEdits[pattern],context,count);
+      }
+    }
     for(const [pattern,count] of Object.entries(perRow)){
       if(!pattern.startsWith('substitution:')) continue;
       const label=pattern.slice('substitution:'.length);
@@ -140,6 +211,17 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     mismatch_rows_with_context_presence:Object.fromEntries(Object.entries(contexts).sort()),
     residual_pattern_context_rows:Object.fromEntries(Object.entries(patternContextRows).sort().map(([pattern,counts])=>[pattern,Object.fromEntries(Object.entries(counts).sort())])),
     residual_pattern_context_edit_counts:Object.fromEntries(Object.entries(patternContextEdits).sort().map(([pattern,counts])=>[pattern,Object.fromEntries(Object.entries(counts).sort())])),
+    residual_pattern_source_context_rows:Object.fromEntries(Object.entries(sourceContextRows).sort().map(([pattern,counts])=>[pattern,Object.fromEntries(Object.entries(counts).sort())])),
+    residual_pattern_source_context_edit_counts:Object.fromEntries(Object.entries(sourceContextEdits).sort().map(([pattern,counts])=>[pattern,Object.fromEntries(Object.entries(counts).sort())])),
+    source_alignment_coverage:Array.isArray(records.find(row=>Array.isArray(row.segments)))?{
+      mismatch_rows_with_trace:rowsWithTrace,
+      mismatch_rows_with_segment_alignment:rowsWithSegmentAlignment,
+      mismatch_rows_with_any_source_span:rowsWithAnySourceSpan,
+      residual_edit_operations:residualOps,
+      source_syllable_aligned_edit_operations:sourceAlignedOps,
+      source_unmapped_edit_operations:sourceUnmappedOps
+    }:null,
+    source_alignment_interpretation:'Narrow-only provenance alignment: each predicted IPA segment is linked to the Hangul syllable source span in the existing Extended IPA trace when segment counts align. This identifies the source syllable, not the exact sub-syllabic phone; deletions are mapped only when adjacent predicted segments resolve to the same syllable. Baseline engines have no Narrow trace.',
     context_interpretation:'co-occurrence only: Hangul context and IPA edit occur in the same token, but the diagnostic does not align the edit to a specific syllable or prove causation'
   };
 }
