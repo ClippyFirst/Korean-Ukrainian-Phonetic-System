@@ -72,6 +72,7 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v35');
   assert.equal(result.engines.engine_a.scored_tokens, 4);
   assert.equal(result.engines.engine_a.coverage, 4 / 5);
+  assert.equal(result.engines.engine_a.accepted_alternative_families.lax_sibilant_aspiration_notation, 1);
 });
 
 test('surface-phonetic K-SPAN profiles retain voicing contrast but accept coda release detail', () => {
