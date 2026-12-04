@@ -164,3 +164,21 @@ The new benchmark, audit and Verify workflows must complete on the **current bra
 The same audit exposed a second concrete instrumentation defect. Narrow serializes internal affricates such as `tɕ` as tied `t͡ɕ` in the final public IPA string, but `segmentsForLayer` previously searched for the internal untied trace string by literal substring. A single mismatch caused the segment IR to fail closed for the whole row, leaving all its source spans unavailable. This explains why the pre-fix artifact had no source-syllable alignment for the largest K-SPAN `tɕ→dʑ` residual class.
 
 The segment builder now matches trace and final IPA with affricate tie bars ignored for alignment only, then parses the actual serialized substring so IPA spans and displayed tie bars remain intact. New regression test: `tests/extended-ipa-segments.test.mjs`, “browser Extended IPA retains syllable provenance across tied-affricate serialization”; it checks that `자나` maps the tied affricate to source span 0–1 and the following syllable to 1–2. The updated audit artifact must be inspected before replacing the previous source-span totals or claiming edit-to-syllable coverage for affricate residuals.
+
+## Continuation: provenance coverage instrumentation (2026-12-04)
+
+The earlier source-alignment percentages were not sufficient to explain why some residual edits could not be assigned to a Hangul syllable. The analyzer now emits aggregate-only failure categories:
+
+- `no_trace`
+- `invalid_trace_segment`
+- `non_single_token_trace_segment`
+- `raw_prediction_trace_count_mismatch`
+- `raw_prediction_trace_token_mismatch`
+- `normalized_prediction_trace_count_mismatch`
+- `aligned`
+
+It also reports `source_alignment_rate`, the fraction of residual edit operations that can be assigned to a single source syllable. This is deliberately stricter than the fraction of rows containing segment data. Multi-syllable source spans and ambiguous deletion boundaries remain unmapped.
+
+A direct flattened-trace shortcut was considered and rejected because contextual edits and serialized affricate tie bars can make a flattened sequence differ from the final output. The Extended IPA segment IR remains the authority; it fails closed when its sequence cannot be reconciled with the serialized prediction.
+
+System Verify [47438668268](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438668268) passed on `2c184287c8e401f62732213d5e44a5e8463a930a`: **1,758/1,758 Browser tests**, **8/8** Python regression/data-integrity checks, and **9/9** clean wheel-install checks. The dedicated aggregate audit [47438657031](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438657031) and independent full matrix [47438668248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438668248) are still running. Their results must be downloaded and inspected before replacing the earlier residual tables or changing any benchmark scores.
