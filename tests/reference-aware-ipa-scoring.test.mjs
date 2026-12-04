@@ -61,7 +61,7 @@ test('K-SPAN Modern neutralizes /we~wɛ/ and /ø~wɛ/ only for matching rounded 
   assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'위').exact,false);
   assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'웨').exact,false,
     'do not extend the ㅚ /ø/ correspondence to ㅞ');
-  assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'외웨').exact,true,
+  assert.equal(scoreReferenceAwarePair('øwe','wɛwɛ','kspan-modern-worldbet-v1',distance,'외웨').exact,true,
     'the combined ㅚ/ㅞ count licenses the two modern /wɛ/ outcomes');
   assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance).exact,false);
   assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-conservative-worldbet-v1',distance,'외').exact,false,
