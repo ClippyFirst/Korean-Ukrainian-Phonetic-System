@@ -75,3 +75,24 @@ test('residual edit context cross-tab records h-onset vowel co-occurrence withou
   assert.equal(result.residual_pattern_context_rows['h→ɦ'].hangul_ㅎ_before_ㅏ, 1);
   assert.match(result.context_interpretation, /co-occurrence only/);
 });
+
+test('residual stop voicing cross-tab distinguishes intervocalic and post-sonorant Hangul contexts', () => {
+  const result = analyzeReferenceAwareMismatchRecords([
+    { predicted:'aɡa', gold:'aka', token:'아가', exact:false },
+    { predicted:'aɡa', gold:'aka', token:'앙가', exact:false },
+    { predicted:'aɡa', gold:'aka', token:'아 가', exact:false }
+  ], 'kspan-modern-worldbet-v1', 'fixture');
+  const contexts = result.residual_pattern_context_rows['k→ɡ'];
+  assert.equal(contexts.hangul_intervocalic_lenis_onset_ㄱ, 1);
+  assert.equal(contexts.hangul_post_sonorant_lenis_onset_ㄱ, 1);
+  assert.equal(contexts.hangul_lenis_onset_ㄱ, 3);
+  assert.equal(result.context_interpretation.includes('does not align'), true);
+});
+
+test('Hangul context diagnostics do not bridge eojeol boundaries', () => {
+  const result = analyzeReferenceAwareMismatchRecords([
+    { predicted:'aɡa', gold:'aka', token:'아 가', exact:false }
+  ], 'kspan-modern-worldbet-v1', 'fixture');
+  assert.equal(result.residual_pattern_context_rows['k→ɡ'].hangul_intervocalic_lenis_onset_ㄱ, undefined);
+  assert.equal(result.residual_pattern_context_rows['k→ɡ'].hangul_lenis_onset_ㄱ, 1);
+});
