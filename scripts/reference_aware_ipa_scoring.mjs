@@ -406,11 +406,11 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   // ambiguous and is not used to license either class.
   const ambiguousRoundedMonophthong = wiCount > 0 && oeCount > 0;
   const wiPatterns = tokens.reduce((count, token, index) =>
-    count + (token === "y" || (token === "ø" && !ambiguousRoundedMonophthong)
+    count + (token === "y" || (baseOf(token) === "ø" && !ambiguousRoundedMonophthong)
       || ((token === "w" || token === "ɥ") && tokens[index + 1] === "i") ? 1 : 0), 0);
   if (wiCount > 0 && wiPatterns === wiCount) {
     for (let i = 0; i < tokens.length; i += 1) {
-      if (tokens[i] === "ø" && !ambiguousRoundedMonophthong) {
+      if (baseOf(tokens[i]) === "ø" && !ambiguousRoundedMonophthong) {
         tokens[i] = "y";
         families.add("front_rounded_vowel_glide_variation");
       } else if (tokens[i] === "w" || tokens[i] === "ɥ") {
