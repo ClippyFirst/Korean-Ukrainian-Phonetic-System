@@ -46,7 +46,7 @@ function top(map,limit=25){return Object.entries(map).sort((a,b)=>b[1]-a[1]||a[0
 function contextsFor(token){
   // Preserve eojeol/punctuation boundaries; never create a same-word context
   // by filtering whitespace or punctuation out of the source token.
-  const words=String(token).match(/[\\uAC00-\\uD7A3]+/gu)??[];
+  const words=String(token).match(/[\uAC00-\uD7A3]+/gu)??[];
   const out=[];
   const vowelLabels={"ㅐ":"hangul_ae_ㅐ","ㅔ":"hangul_e_ㅔ","ㅢ":"hangul_ui_ㅢ","ㅟ":"hangul_wi_ㅟ","ㅚ":"hangul_oe_ㅚ"};
   const lenis=new Set(["ㄱ","ㄷ","ㅂ","ㅈ"]);
