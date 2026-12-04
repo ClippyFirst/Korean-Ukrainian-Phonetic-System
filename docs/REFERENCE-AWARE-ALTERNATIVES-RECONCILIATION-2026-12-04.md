@@ -186,3 +186,16 @@ The pre-fix full-matrix artifact showed residual K-SPAN Modern [ɛ̝]↔[e] and 
 ## 2026-12-04 provenance correction — affricate tie-bar serialization
 
 Narrow internal trace uses untied affricate symbols, while the final IPA layer serializes them with tie bars. The former literal source-trace substring matcher therefore lost source spans for rows containing a tied affricate. It now matches with tie bars ignored for alignment only and parses the actual serialized IPA substring to preserve correct output offsets. A regression test checks source spans across the two syllables of `자나`. The dedicated aggregate residual audit `47431270969` is rerunning on the updated path; do not reuse the prior source-span totals for the affricate residual class until its artifact is inspected.
+
+
+## 2026-12-04 — Seoul SLR113 phonemic-to-phonetic vowel crosswalks
+
+Yun et al. (2015), §2.2 Table 3 (source S085; evidence E086), explicitly describes SLR113 labels as phonemic and maps ㅓ/ㅕ/ㅝ to /ə, jə, wə/, ㅔ/ㅐ to /e/, ㅖ/ㅒ to /je/, and ㅞ/ㅙ/ㅚ to /we/. Narrow v35's Hangul-conditioned phonetic outputs use [ʌ̹, jʌ̹, wʌ̹], [ɛ̝] for ㅐ, [jɛ̝] for ㅒ, and [wɛ̝] for ㅙ. These are documented differences between the corpus's phonemic symbol inventory and the Narrow phonetic layer.
+
+The scorer now adds Seoul-only, Hangul-conditioned crosswalks:
+- ㅓ/ㅕ/ㅝ: /ə, jə, wə/ ↔ [ʌ, jʌ, wʌ];
+- ㅐ: /e/ ↔ [ɛ];
+- ㅒ: /je/ ↔ [jɛ];
+- ㅙ: /we/ ↔ [wɛ].
+
+The existing ㅚ [ø]~[we] alternative remains separately constrained. ㅔ, ㅖ and ㅞ already match the source's /e, je, we/ inventory and are not merged with ㅐ, ㅒ or ㅙ. Mixed words containing both members of a source-collapsed pair fail closed unless the current token has an unambiguous single nucleus class; no global IPA symbol collapse is introduced. K-SPAN Modern/Conservative profiles do not inherit these Seoul rules. New regression tests cover all positive mappings and negative/mixed-nucleus controls. The refreshed three-track artifact is required before publishing score uplift.
