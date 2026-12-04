@@ -10,7 +10,7 @@ test('residual report counts only aggregate segment edits and omits token string
   assert.equal(result.scored_tokens, 2);
   assert.equal(result.accepted_exact, 1);
   assert.equal(result.residual_mismatch_tokens, 1);
-  assert.deepEqual(result.residual_substitutions, [{ pattern:'l→n', count:1 }]);
+  assert.deepEqual(result.residual_segment_substitutions, [{ pattern:'l→n', count:1 }]);
   const serialized = JSON.stringify(result);
   assert.equal(serialized.includes('설'), false);
   assert.equal(serialized.includes('sʌn'), false);
@@ -44,4 +44,14 @@ test('Seoul phonemic profile accepts intervocalic lenis voicing symmetrically', 
   ], 'seoul-phonemic-v1', 'fixture');
   assert.equal(result.accepted_exact, 1);
   assert.equal(result.residual_mismatch_tokens, 0);
+});
+
+test('combining IPA diacritics remain attached to their segment in residual alignment', () => {
+  const result = analyzeReferenceAwareMismatchRecords([
+    { predicted:'aɡa', gold:'ak͈a', token:'아가', exact:false }
+  ], 'kspan-modern-worldbet-v1', 'fixture');
+  assert.deepEqual(result.residual_segment_substitutions, [{ pattern:'k͈→ɡ', count:1 }]);
+  assert.equal(result.residual_segment_deletions.length, 0);
+  assert.equal(result.residual_segment_insertions.length, 0);
+  assert.equal(result.residual_character_errors, 2);
 });
