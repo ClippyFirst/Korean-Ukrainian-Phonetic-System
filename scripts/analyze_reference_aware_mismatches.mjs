@@ -272,7 +272,7 @@ export function analyzeTrack(report, corpusRows, track){
   engines.push(analyzeReferenceAwareMismatchRecords(narrow.map(row=>({predicted:row.predicted,gold:row.gold,token:row.token,exact:row.exact,segments:row.segments})),profile,'clippyfirst_narrow_v35'));
   return {
     schema_version:1, track, profile_id:profile,
-    report_scope:'aggregate-only IPA-segment residual error diagnostics and codepoint CER; no Hangul tokens, row IDs, raw IPA sequences or occurrence-level records',
+    report_scope:'aggregate-only IPA-segment residual edits, codepoint CER, word-context co-occurrence, and Narrow source-syllable provenance counts; no Hangul tokens, row IDs, raw IPA sequences or occurrence-level records',
     eligible_occurrences:eligible,
     engines
   };
