@@ -136,6 +136,40 @@ test('narrow vowel quality marks and Seoul phonemic vowel symbol crosswalk are e
   assert.equal(scoreReferenceAwarePair('ɨ','ɯ','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
+test('Seoul phonemic Table 3 symbols crosswalk only in matching Hangul vowel nuclei',()=>{
+  for (const [narrow,reference,hangul] of [
+    ['ʌ','ə','어'], ['jʌ','jə','여'], ['wʌ','wə','워']
+  ]) {
+    const result = scoreReferenceAwarePair(narrow,reference,'seoul-phonemic-v1',distance,hangul);
+    assert.equal(result.exact,true);
+    assert.ok(result.accepted_families.includes('seoul_schwa_open_mid_vowel_crosswalk'));
+  }
+
+  const ae = scoreReferenceAwarePair('ɛ','e','seoul-phonemic-v1',distance,'애');
+  assert.equal(ae.exact,true);
+  assert.ok(ae.accepted_families.includes('seoul_ae_vowel_symbol_crosswalk'));
+
+  const yae = scoreReferenceAwarePair('jɛ','je','seoul-phonemic-v1',distance,'얘');
+  assert.equal(yae.exact,true);
+  assert.ok(yae.accepted_families.includes('seoul_yae_vowel_symbol_crosswalk'));
+
+  const wae = scoreReferenceAwarePair('wɛ','we','seoul-phonemic-v1',distance,'왜');
+  assert.equal(wae.exact,true);
+  assert.ok(wae.accepted_families.includes('seoul_wae_vowel_symbol_crosswalk'));
+
+  assert.equal(scoreReferenceAwarePair('ʌ','ə','seoul-phonemic-v1',distance,'가').exact,false);
+  assert.equal(scoreReferenceAwarePair('ɛ','e','seoul-phonemic-v1',distance,'에').exact,false,
+    'ㅔ already matches the source /e/ and must not merge with ㅐ');
+  assert.equal(scoreReferenceAwarePair('jɛ','je','seoul-phonemic-v1',distance,'예').exact,false,
+    'ㅖ already matches the source /je/ and must not merge with ㅒ');
+  assert.equal(scoreReferenceAwarePair('wɛ','we','seoul-phonemic-v1',distance,'웨').exact,false,
+    'ㅞ already matches the source /we/ and must not merge with ㅙ');
+  assert.equal(scoreReferenceAwarePair('ɛe','ee','seoul-phonemic-v1',distance,'애에').exact,false,
+    'mixed ㅐ+ㅔ words fail closed without syllable-level phone alignment');
+  assert.equal(scoreReferenceAwarePair('jɛje','jeje','seoul-phonemic-v1',distance,'얘예').exact,false);
+  assert.equal(scoreReferenceAwarePair('wɛwe','wewe','seoul-phonemic-v1',distance,'왜웨').exact,false);
+});
+
 test('aspiration, sibilant place and vowel length are not silently collapsed',()=>{
   assert.equal(scoreReferenceAwarePair('sʰa','sa','seoul-phonemic-v1',distance).exact,false);
   assert.equal(scoreReferenceAwarePair('ɕa','sa','kspan-modern-worldbet-v1',distance).exact,false);
