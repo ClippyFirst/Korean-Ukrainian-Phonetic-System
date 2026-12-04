@@ -32,7 +32,8 @@ test('Narrow v35 primary reference-aware score uses the declared corpus profile'
   assert.equal(seoul.reference_aware_primary.additional_matches_vs_strict,1);
   const kspan=summarizeNarrowVariants(rows,engine,'K-SPAN Modern');
   assert.equal(kspan.reference_aware_primary.profile_id,'kspan-modern-worldbet-v1');
-  assert.equal(kspan.reference_aware_primary.exact_matches,0);
+  assert.equal(kspan.reference_aware_primary.exact_matches,1);
+  assert.equal(kspan.reference_aware_primary.additional_matches_vs_strict,1);
 });
 
 test('Narrow v35 reference-aware score accepts coda release detail but preserves aspiration',()=>{
