@@ -215,8 +215,11 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     }
 
     if (["p", "t", "k"].includes(base) && token.includes("\u031a") && isCoda(tokens, i)) {
-      token = base;
-      families.add("unreleased_coda_stop");
+      const withoutRelease = token.replaceAll("\u031a", "");
+      if (withoutRelease === base || withoutRelease === `${base}ʰ`) {
+        token = withoutRelease;
+        families.add("unreleased_coda_stop");
+      }
     }
 
     // Seoul SLR113 is phonemic: obstruents neutralize in coda position to
@@ -226,7 +229,11 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
         || token.startsWith("tɕ") || token.startsWith("dʑ");
       // Fortis codas are excluded: their underlying occurrence in this position
       // is rare/debated, so a blanket collapse would be over-permissive.
-      if (!token.includes("͈") && (["p", "t", "k"].includes(base) || coronalCoda)) {
+      const withoutRelease = token.replaceAll("\u031a", "");
+      const allowedCodaShape = withoutRelease === base || withoutRelease === `${base}ʰ`
+        || ["s","sʰ","ɕ","ɕʰ","h","tɕ","tɕʰ","dʑ","dʑʰ"].includes(withoutRelease);
+      if (!token.includes("͈") && allowedCodaShape
+          && (["p", "t", "k"].includes(base) || coronalCoda)) {
         const neutral = coronalCoda ? "t" : base;
         if (token !== neutral) families.add("seoul_coda_obstruent_neutralization");
         token = neutral;
