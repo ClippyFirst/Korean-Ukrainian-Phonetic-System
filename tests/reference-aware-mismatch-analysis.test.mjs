@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeReferenceAwareMismatchRecords } from '../scripts/analyze_reference_aware_mismatches.mjs';
+import { analyzeReferenceAwareMismatchRecords, sourceSpanMapForPrediction } from '../scripts/analyze_reference_aware_mismatches.mjs';
 
 test('residual report counts only aggregate segment edits and omits token strings', () => {
   const result = analyzeReferenceAwareMismatchRecords([
@@ -169,4 +169,32 @@ test('Narrow source alignment does not assign a multi-syllable provenance span t
   assert.equal(result.source_alignment_coverage.source_syllable_aligned_edit_operations,0);
   assert.equal(result.source_alignment_coverage.source_unmapped_edit_operations,1);
   assert.deepEqual(result.residual_pattern_source_context_rows, {});
+});
+
+test('Narrow provenance follows licensed two-to-one and one-to-two IPA normalization', () => {
+  const span={start:0,end:1};
+  const cases=[
+    {predicted:'wi',segments:[{ipa:'w',source_span:span},{ipa:'i',source_span:span}],normalized:'y'},
+    {predicted:'we',segments:[{ipa:'w',source_span:span},{ipa:'e',source_span:span}],normalized:'ø'},
+    {predicted:'nj',segments:[{ipa:'n',source_span:span},{ipa:'j',source_span:span}],normalized:'n'},
+    {predicted:'ø',segments:[{ipa:'ø',source_span:span}],normalized:'wɛ'}
+  ];
+  for(const row of cases){
+    const result=sourceSpanMapForPrediction(row,row.normalized);
+    assert.equal(result.status,'aligned_after_normalization');
+    assert.ok(result.spans.length>0);
+    assert.ok(result.spans.every(value=>value?.start===0&&value?.end===1));
+  }
+});
+
+test('Narrow provenance fails closed when a collapsed IPA pair crosses source syllables', () => {
+  const result=sourceSpanMapForPrediction({
+    predicted:'wi',
+    segments:[
+      {ipa:'w',source_span:{start:0,end:1}},
+      {ipa:'i',source_span:{start:1,end:2}}
+    ]
+  },'y');
+  assert.equal(result.status,'aligned_after_normalization');
+  assert.deepEqual(result.spans,[null]);
 });
