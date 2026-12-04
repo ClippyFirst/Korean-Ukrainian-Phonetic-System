@@ -51,7 +51,12 @@ function isVoicedNeighbour(token) {
 }
 
 function isCoda(tokens, index) {
-  return index === tokens.length - 1 || !isVowel(tokens[index + 1]);
+  if (index === tokens.length - 1) return true;
+  const nextBase = baseOf(tokens[index + 1]);
+  // A Korean onset glide can follow the initial consonant of the same onset;
+  // it must not make that consonant look like a preceding coda.
+  if (["j", "w", "ɥ"].includes(nextBase)) return false;
+  return !isVowel(tokens[index + 1]);
 }
 
 /**
