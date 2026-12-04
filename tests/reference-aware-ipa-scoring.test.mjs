@@ -59,6 +59,10 @@ test('K-SPAN Modern neutralizes /we~wɛ/ and /ø~wɛ/ only for matching rounded 
   assert.equal(monophthong.exact,true);
   assert.ok(monophthong.accepted_families.includes('kspan_modern_rounded_mid_vowel_neutralization'));
   assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'위').exact,false);
+  assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'웨').exact,false,
+    'do not extend the ㅚ /ø/ correspondence to ㅞ');
+  assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'외웨').exact,true,
+    'the combined ㅚ/ㅞ count licenses the two modern /wɛ/ outcomes');
   assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance).exact,false);
   assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-conservative-worldbet-v1',distance,'외').exact,false,
     'Conservative K-SPAN preserves /ø/ versus /wɛ/');
