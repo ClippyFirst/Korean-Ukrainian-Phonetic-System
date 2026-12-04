@@ -29,13 +29,15 @@ test('phonologically accepted intervocalic liquid alternative is not reported as
   });
 });
 
-test('K-SPAN residual analysis preserves voiced-stop contrast', () => {
+test('K-SPAN residual analysis accepts only the documented intervocalic lenis-stop allophone', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     { predicted:'aɡa', gold:'aka', token:'아가', exact:false }
   ], 'kspan-modern-worldbet-v1', 'fixture');
-  assert.equal(result.accepted_exact, 0);
-  assert.equal(result.residual_mismatch_tokens, 1);
-  assert.deepEqual(result.residual_segment_substitutions, [{ pattern:'k→ɡ', count:1 }]);
+  assert.equal(result.accepted_exact, 1);
+  assert.equal(result.residual_mismatch_tokens, 0);
+  assert.deepEqual(result.accepted_alternative_families_on_rescued_rows, {
+    kspan_predictable_lenis_stop_voicing: 1
+  });
 });
 
 test('Seoul phonemic profile accepts intervocalic lenis voicing symmetrically', () => {
@@ -48,7 +50,7 @@ test('Seoul phonemic profile accepts intervocalic lenis voicing symmetrically', 
 
 test('combining IPA diacritics remain attached to their segment in residual alignment', () => {
   const result = analyzeReferenceAwareMismatchRecords([
-    { predicted:'aɡa', gold:'ak͈a', token:'아가', exact:false }
+    { predicted:'aɡa', gold:'ak͈a', token:'', exact:false }
   ], 'kspan-modern-worldbet-v1', 'fixture');
   assert.deepEqual(result.residual_segment_substitutions, [{ pattern:'k͈→ɡ', count:1 }]);
   assert.equal(result.residual_segment_deletions.length, 0);
@@ -78,11 +80,11 @@ test('residual edit context cross-tab records h-onset vowel co-occurrence withou
   assert.match(result.context_interpretation, /co-occurrence only/);
 });
 
-test('residual stop voicing cross-tab distinguishes intervocalic and post-sonorant Hangul contexts', () => {
+test('residual stop voicing cross-tab distinguishes source contexts when IPA neighbours do not license voicing', () => {
   const result = analyzeReferenceAwareMismatchRecords([
-    { predicted:'aɡa', gold:'aka', token:'아가', exact:false },
-    { predicted:'aɡa', gold:'aka', token:'앙가', exact:false },
-    { predicted:'aɡa', gold:'aka', token:'아 가', exact:false }
+    { predicted:'aɡta', gold:'akta', token:'아가', exact:false },
+    { predicted:'aŋɡta', gold:'aŋkta', token:'앙가', exact:false },
+    { predicted:'aɡta', gold:'akta', token:'아 가', exact:false }
   ], 'kspan-modern-worldbet-v1', 'fixture');
   const contexts = result.residual_pattern_context_rows['k→ɡ'];
   assert.equal(contexts.hangul_intervocalic_lenis_onset_ㄱ, 1);
@@ -102,7 +104,7 @@ test('Hangul context diagnostics do not bridge eojeol boundaries', () => {
 test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable span', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     {
-      predicted:'aɡana', gold:'akana', token:'아가나', exact:false,
+      predicted:'aɡana', gold:'ak͈ana', token:'아가나', exact:false,
       segments:[
         {ipa:'a',source_span:{start:0,end:1}},
         {ipa:'ɡ',source_span:{start:1,end:2}},
@@ -112,7 +114,7 @@ test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable
       ]
     }
   ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
-  const contextRows = result.residual_pattern_source_context_rows['substitution:k→ɡ'];
+  const contextRows = result.residual_pattern_source_context_rows['substitution:k͈→ɡ'];
   assert.equal(contextRows['onset=ㄱ|vowel=ㅏ|coda=none|position=word_medial|prev_coda=none|next_onset=ㄴ'], 1);
   assert.deepEqual(result.source_alignment_coverage, {
     mismatch_rows_with_trace:1,
@@ -133,7 +135,7 @@ test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable
 test('Narrow source alignment fails closed when trace and normalized IPA segment counts differ', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     {
-      predicted:'aɡa', gold:'aka', token:'아가', exact:false,
+      predicted:'aɡa', gold:'aka', token:'아 가', exact:false,
       segments:[
         {ipa:'a',source_span:{start:0,end:1}},
         {ipa:'ɡ',source_span:{start:1,end:2}}
@@ -150,7 +152,7 @@ test('Narrow source alignment fails closed when trace and normalized IPA segment
 test('Narrow source alignment does not assign a multi-syllable provenance span to one syllable', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     {
-      predicted:'aɡa', gold:'aka', token:'아가', exact:false,
+      predicted:'aɡa', gold:'aka', token:'아 가', exact:false,
       segments:[
         {ipa:'a',source_span:{start:0,end:1}},
         {ipa:'ɡ',source_span:{start:0,end:2}},
