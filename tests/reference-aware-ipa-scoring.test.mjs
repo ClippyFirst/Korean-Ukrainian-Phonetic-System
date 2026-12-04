@@ -34,6 +34,44 @@ test('surface-phonetic K-SPAN profile preserves voicing contrasts',()=>{
   assert.equal(scoreReferenceAwarePair('aɡa','aka','kspan-conservative-worldbet-v1',distance).exact,false);
 });
 
+test('K-SPAN Modern applies its documented /e~ɛ/ and /je~jɛ/ mergers only in matching Hangul nuclei',()=>{
+  const simple = scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance,'에');
+  assert.equal(simple.exact,true);
+  assert.ok(simple.accepted_families.includes('kspan_modern_mid_front_vowel_merger'));
+  assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance,'애').exact,true);
+  const palatal = scoreReferenceAwarePair('je','jɛ','kspan-modern-worldbet-v1',distance,'예');
+  assert.equal(palatal.exact,true);
+  assert.ok(palatal.accepted_families.includes('kspan_modern_palatal_mid_front_vowel_merger'));
+  assert.equal(scoreReferenceAwarePair('je','jɛ','kspan-modern-worldbet-v1',distance,'얘').exact,true);
+  assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance).exact,false,
+    'do not merge /e~ɛ/ without a matching Hangul nucleus');
+  assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance,'가').exact,false);
+  assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-conservative-worldbet-v1',distance,'에').exact,false,
+    'Conservative K-SPAN preserves the contrast');
+});
+
+test('K-SPAN Modern neutralizes /we~wɛ/ and /ø~wɛ/ only for matching rounded Hangul nuclei',()=>{
+  const glide = scoreReferenceAwarePair('we','wɛ','kspan-modern-worldbet-v1',distance,'웨');
+  assert.equal(glide.exact,true);
+  assert.ok(glide.accepted_families.includes('kspan_modern_rounded_mid_vowel_neutralization'));
+  assert.equal(scoreReferenceAwarePair('we','wɛ','kspan-modern-worldbet-v1',distance,'왜').exact,true);
+  const monophthong = scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'외');
+  assert.equal(monophthong.exact,true);
+  assert.ok(monophthong.accepted_families.includes('kspan_modern_rounded_mid_vowel_neutralization'));
+  assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'위').exact,false);
+  assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance).exact,false);
+  assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-conservative-worldbet-v1',distance,'외').exact,false,
+    'Conservative K-SPAN preserves /ø/ versus /wɛ/');
+});
+
+test('K-SPAN Modern neutralizes vowel length while Seoul and Conservative retain it',()=>{
+  const modern = scoreReferenceAwarePair('aː','a','kspan-modern-worldbet-v1',distance,'가');
+  assert.equal(modern.exact,true);
+  assert.ok(modern.accepted_families.includes('kspan_modern_vowel_length_neutralization'));
+  assert.equal(scoreReferenceAwarePair('aː','a','kspan-conservative-worldbet-v1',distance,'가').exact,false);
+  assert.equal(scoreReferenceAwarePair('aː','a','seoul-phonemic-v1',distance,'가').exact,false);
+});
+
 test('intervocalic Korean liquid tap and coda unreleased stop are accepted contextually',()=>{
   assert.equal(scoreReferenceAwarePair('aɾa','ala','kspan-modern-worldbet-v1',distance).exact,true);
   assert.equal(scoreReferenceAwarePair('ak̚','ak','kspan-conservative-worldbet-v1',distance).exact,true);
