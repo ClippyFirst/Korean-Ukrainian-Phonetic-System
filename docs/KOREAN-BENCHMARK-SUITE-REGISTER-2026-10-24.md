@@ -824,7 +824,7 @@ For Seoul SLR113, K-SPAN Modern and K-SPAN Conservative, the primary engine comp
 
 The three comparison tracks now use Hangul-conditioned reference alternatives in the primary accepted-alternative Exact/CER score. The matrix receives the aligned Hangul token for every occurrence and applies the same profile-aware rules to all baseline engines and Narrow v35 primary output.
 
-The expanded rule inventory includes coda nasal palatalization before affricates, restricted coda lateral retroflexion, coda lateral tap before /h/, geminate lateral palatalization before high-front nuclei, ㅟ [y]/[wi]/[ɥi] variation, Seoul /h/ allophones, and Seoul lax /s/ palatal place variation. Seoul-only coda obstruent neutralization is restricted to non-prevocalic codas and excludes fortis-marked codas. K-SPAN retains contrastive stop voicing, stop aspiration and sibilant place outside the explicitly accepted context classes.
+The expanded rule inventory includes coda nasal palatalization before affricates, restricted coda lateral retroflexion, coda lateral tap before /h/, geminate lateral palatalization before high-front nuclei, ㅟ [y]/[wi]/[ɥi] variation, Seoul /h/ allophones, and Seoul lax /s/ palatal place variation. Seoul-only coda obstruent neutralization is restricted to non-prevocalic codas and neutralizes coda laryngeal/manner distinctions, including any coda fortis marking; onset fortis remains contrastive. K-SPAN retains contrastive stop voicing, stop aspiration and sibilant place outside the explicitly accepted context classes.
 
 Vowel normalization now preserves /ɛ/ versus /e/: [ɛ̝] → [ɛ], not [e]. No updated Seoul/K-SPAN percentages or family subtotals are published until the exact-head full benchmark artifact is available and audited.
 
