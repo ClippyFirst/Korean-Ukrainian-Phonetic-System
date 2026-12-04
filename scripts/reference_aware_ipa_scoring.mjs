@@ -158,6 +158,9 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const hasRetroflexContext = hasRetroflexCodaContext(syllables);
   const hasGeminateLateralContext = hasGeminateLateralHighFrontContext(syllables);
   const hasSibilantPalatalContext = hasLaxSibilantPalatalContext(syllables);
+  const retroflexTokenCount = tokens.filter(token => token === "ɭ").length;
+  const geminateLateralTokenCount = tokens.filter(token => token === "ʎ").length;
+  const sibilantTokenCount = tokens.filter(token => ["s","sʰ","ɕ","ɕʰ"].includes(token)).length;
   const families = new Set();
   const normalized = [];
   const phonemic = profileId === "seoul-phonemic-v1";
@@ -224,23 +227,23 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
       families.add("coda_nasal_palatalization_before_affricate");
     }
 
-    if (hasRetroflexContext && token === "ɭ" && isCoda(tokens, i)
+    if (hasRetroflexContext && retroflexTokenCount === 1 && token === "ɭ" && isCoda(tokens, i)
         && tokens[i - 1] && isVowel(tokens[i - 1]) && tokens[i + 1]
         && !isVowel(tokens[i + 1])) {
       token = "l";
       families.add("coda_lateral_retroflexion");
     }
 
-    if (hasGeminateLateralContext && token === "ʎ"
+    if (hasGeminateLateralContext && geminateLateralTokenCount === 1 && token === "ʎ"
         && baseOf(tokens[i - 1] ?? "") === "l" && isVowel(tokens[i + 1] ?? "")) {
       token = "l";
       families.add("geminate_lateral_palatalization");
     }
 
-    if (phonemic && hasSibilantPalatalContext && token === "ɕʰ") {
+    if (phonemic && hasSibilantPalatalContext && sibilantTokenCount === 1 && token === "ɕʰ") {
       token = "sʰ";
       families.add("lax_sibilant_palatalization");
-    } else if (phonemic && hasSibilantPalatalContext && token === "ɕ") {
+    } else if (phonemic && hasSibilantPalatalContext && sibilantTokenCount === 1 && token === "ɕ") {
       token = "s";
       families.add("lax_sibilant_palatalization");
     }
