@@ -4760,7 +4760,7 @@ The scorer now adds Modern-only Hangul-conditioned merger families and Modern vo
 
 **Continuation branch:** `research/reference-aware-mismatch-audit-2026-12-04`  
 **PR:** #537, draft/open, stacked on PR #536's v35 scoring branch; no merge or release.  
-**Current branch head:** `edeaf3348e4186aaa7a272cf719cdc1bb43663ae`.
+**Current branch head:** `425c2dc9b8e48e553419ae70a54aba32142d68fc` (documentation-only follow-up after code head `edeaf3348e4186aaa7a272cf719cdc1bb43663ae`; no runtime code changed after the verified code head).
 
 ### New defects found and fixed
 
