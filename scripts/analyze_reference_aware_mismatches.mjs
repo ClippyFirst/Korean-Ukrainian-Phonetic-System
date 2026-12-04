@@ -44,27 +44,39 @@ function alignmentOps(left, right) {
 function increment(map,key,n=1){map[key]=(map[key]??0)+n;}
 function top(map,limit=25){return Object.entries(map).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,limit).map(([pattern,count])=>({pattern,count}));}
 function contextsFor(token){
-  const syllables=[...String(token)].map(char=>{
-    const code=char.codePointAt(0)-0xac00;
-    if(code<0||code>=11172) return null;
-    return {
-      onset:HANGUL_ONSETS[Math.floor(code/588)],
-      vowel:HANGUL_VOWELS[Math.floor((code%588)/28)],
-      coda:HANGUL_CODAS[code%28]
-    };
-  }).filter(Boolean);
+  // Preserve eojeol/punctuation boundaries; never create a same-word context
+  // by filtering whitespace or punctuation out of the source token.
+  const words=String(token).match(/[\\uAC00-\\uD7A3]+/gu)??[];
   const out=[];
   const vowelLabels={"ㅐ":"hangul_ae_ㅐ","ㅔ":"hangul_e_ㅔ","ㅢ":"hangul_ui_ㅢ","ㅟ":"hangul_wi_ㅟ","ㅚ":"hangul_oe_ㅚ"};
-  for(let i=0;i<syllables.length;i++){
-    const s=syllables[i], next=syllables[i+1];
-    if(vowelLabels[s.vowel]) out.push(vowelLabels[s.vowel]);
-    if(s.onset==="ㅅ"){out.push("hangul_ㅅ_onset", "hangul_ㅅ_before_"+s.vowel);}
-    if(s.onset==="ㅎ"){out.push("hangul_ㅎ_onset", "hangul_ㅎ_before_"+s.vowel);}
-    if(s.coda==="ㄹ"){
-      out.push("hangul_coda_ㄹ_candidate");
-      if(next) out.push("hangul_coda_ㄹ_before_onset_"+next.onset);
+  const lenis=new Set(["ㄱ","ㄷ","ㅂ","ㅈ"]);
+  const sonorantCodas=new Set(["ㄴ","ㄹ","ㅁ","ㅇ"]);
+  for(const word of words){
+    const syllables=[...word].map(char=>{
+      const code=char.codePointAt(0)-0xac00;
+      if(code<0||code>=11172) return null;
+      return {
+        onset:HANGUL_ONSETS[Math.floor(code/588)],
+        vowel:HANGUL_VOWELS[Math.floor((code%588)/28)],
+        coda:HANGUL_CODAS[code%28]
+      };
+    }).filter(Boolean);
+    for(let i=0;i<syllables.length;i++){
+      const s=syllables[i], prev=syllables[i-1], next=syllables[i+1];
+      if(vowelLabels[s.vowel]) out.push(vowelLabels[s.vowel]);
+      if(s.onset==="ㅅ"){out.push("hangul_ㅅ_onset", "hangul_ㅅ_before_"+s.vowel);}
+      if(s.onset==="ㅎ"){out.push("hangul_ㅎ_onset", "hangul_ㅎ_before_"+s.vowel);}
+      if(lenis.has(s.onset)){
+        out.push("hangul_lenis_onset_"+s.onset);
+        if(prev&&prev.coda==="") out.push("hangul_intervocalic_lenis_onset_"+s.onset);
+        if(prev&&sonorantCodas.has(prev.coda)) out.push("hangul_post_sonorant_lenis_onset_"+s.onset);
+      }
+      if(s.coda==="ㄹ"){
+        out.push("hangul_coda_ㄹ_candidate");
+        if(next) out.push("hangul_coda_ㄹ_before_onset_"+next.onset);
+      }
+      if(s.coda==="ㄴ"&&["ㅈ","ㅉ","ㅊ"].includes(next?.onset)) out.push("hangul_coda_ㄴ_before_affricate");
     }
-    if(s.coda==="ㄴ"&&["ㅈ","ㅉ","ㅊ"].includes(next?.onset)) out.push("hangul_coda_ㄴ_before_affricate");
   }
   return [...new Set(out)];
 }
