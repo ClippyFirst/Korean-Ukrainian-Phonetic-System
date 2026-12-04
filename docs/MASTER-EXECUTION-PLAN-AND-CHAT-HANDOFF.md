@@ -4705,3 +4705,9 @@ The public diagnostic is deliberately aggregate-only: Unicode-codepoint edit-pai
 Official Verify [run 47385060713](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060713) passed: Browser regression **1,743/1,743**, Python regression/data integrity PASS, clean wheel installation PASS. The four new mismatch-analyzer regression tests are included in the browser suite and passed. Documentation-only continuation brings the current branch head to `9c391a620242d0d86f59dd241da0f7bc76fba35c`.
 
 The exact-code multi-engine run [47385060710](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060710) is queued behind an older 90-minute workflow. The older run was started before the newline serialization correction and is not valid evidence for the new artifact. Do not publish mismatch counts until run 47385060710 (or a later exact-code run) completes successfully and its four-file artifact is inspected.
+
+
+
+### Focused audit execution path
+
+To avoid waiting for the long consolidated workflow (which also runs UGTPHON/SIGMORPHON and the six-corpus Narrow diagnostics), a separate workflow `.github/workflows/reference-aware-mismatch-audit.yml` was added. It reuses the pinned external engine versions and `run_open_korean_benchmark_ci.py`, runs the three Seoul/K-SPAN tracks, validates the aggregate-only diagnostic, and uploads only the single mismatch JSON. Run [47386259144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47386259144) is currently executing on code commit `d7f27def0989cad6a1021d7eb3e0aa367ade2613`. The consolidated multi-engine run remains separately queued; the focused run is the first path to inspect for residual mismatch clusters.
