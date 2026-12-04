@@ -71,7 +71,7 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
       ...scored,
       eligible_tokens: eligible,
       coverage: scored.scored_tokens / eligible,
-      scoring_contract: 'symmetric-reference-profile-aware-ipa-v1'
+      scoring_contract: 'symmetric-accepted-alternative-primary-v1'
     };
   }
   if (narrowRecords) {
@@ -122,13 +122,15 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     matrixOrder.push('clippyfirst_narrow_v35');
   }
   return {
-    scoring_contract: 'symmetric-reference-profile-aware-ipa-v1',
+    scoring_contract: 'symmetric-accepted-alternative-primary-v1',
+    comparison_role: 'primary_accepted_alternative_score',
+    strict_exact_cer_role: 'secondary_legacy_audit',
     profile_id: profileId,
     eligible_tokens: eligible,
     engine_order: matrixOrder,
     engines,
-    policy: 'The same corpus-scoped equivalence profile is applied to prediction and reference for every engine. Exact is accepted-set membership after contextual normalization; CER is the minimum edit distance to the accepted reference equivalence class. Syllable dots, whitespace and affricate tie bars are serialization-only.',
-    interpretation: 'Reference-convention compatibility diagnostic, not independent acoustic adjudication or Ukrainian target accuracy.'
+    policy: 'This is the primary engine-comparison score: the same corpus-scoped accepted-reference equivalence profile is applied symmetrically to every engine primary output. Exact is accepted-set membership after contextual normalization; CER is the minimum edit distance to the accepted reference equivalence class. Strict Exact/CER remains a separate legacy audit and does not veto a documented alternative match. Syllable dots, whitespace and affricate tie bars are serialization-only.',
+    interpretation: 'Primary accepted-alternative comparison of engine primary outputs; not independent acoustic adjudication or Ukrainian target accuracy.'
   };
 }
 
