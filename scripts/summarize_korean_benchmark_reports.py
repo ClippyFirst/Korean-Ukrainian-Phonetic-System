@@ -56,6 +56,7 @@ def _multi_engine(path: Path, track: str) -> dict[str, Any]:
         "native_ipa_profile": report.get("native_ipa_profile"),
         "broad_candidate_profile": report.get("broad_candidate_profile"),
         "normalization": report.get("normalization"),
+        "reference_aware_engine_matrix": report.get("reference_aware_engine_matrix"),
         "supplemental_metrics_status": report.get("supplemental_metrics_status"),
         "engines": engines,
         "limitations": report.get("limitations", []),
