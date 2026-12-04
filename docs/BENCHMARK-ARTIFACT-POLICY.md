@@ -4,12 +4,14 @@
 
 ## Allowed contents of the consolidated matrix artifact
 
-The public artifact may contain exactly:
+The public artifact may contain exactly these three files:
 
 1. `korean-benchmark-aggregate-summary.json` — schema-validated aggregate metrics for six multi-engine tracks and fifteen Browser mode reports, plus source counts, source hashes, licence metadata, limitations and aggregate warning counts.
+2. `narrow-v35-six-corpus-summary.json` — aggregate-only Narrow v35 strict, normalization-sensitivity, reference-aware and set-valued diagnostic metrics.
+3. `korean-reference-aware-mismatch-diagnostic.json` — aggregate-only residual segment edit counts, accepted-alternative family counts and Hangul-context presence counts for Seoul SLR113 and both K-SPAN tracks. It must not contain token strings, row IDs, raw IPA sequences or occurrence-level records.
 2. `open-korean-benchmarks-work/prepared/source-sha256.txt` — source file names and cryptographic checksums only.
 
-The aggregate builder is `scripts/build_full_korean_benchmark_summary.py`. It delegates to `scripts/summarize_korean_benchmark_reports.py`, which retains only declared aggregate metric fields, strips per-occurrence records and removes K-SPAN row-level mismatch examples before JSON Schema validation. The builder additionally requires six multi-engine tracks and fifteen Browser reports; all five Browser-tested datasets to contain Strict, Soft and Super-soft reports; Super-soft candidate availability of 100% for each dataset; and K-SPAN status `WARN` with 22,843 discrepancies (Modern 13,078; Conservative 9,765).
+The aggregate builder is `scripts/build_full_korean_benchmark_summary.py`. It delegates to `scripts/summarize_korean_benchmark_reports.py`, which retains only declared aggregate metric fields, strips per-occurrence records and removes K-SPAN row-level mismatch examples before JSON Schema validation. The residual mismatch analyzer is `scripts/analyze_reference_aware_mismatches.mjs`; it runs while source ledgers are still local to the isolated CI runner and emits only aggregate IPA edit patterns and Hangul-context presence counts. The builder additionally requires six multi-engine tracks and fifteen Browser reports; all five Browser-tested datasets to contain Strict, Soft and Super-soft reports; Super-soft candidate availability of 100% for each dataset; and K-SPAN status `WARN` with 22,843 discrepancies (Modern 13,078; Conservative 9,765).
 
 ## Prohibited contents
 
