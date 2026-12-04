@@ -80,6 +80,23 @@ test('surface-phonetic K-SPAN profiles retain voicing contrast but accept coda r
   assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 2 / 5);
 });
 
+test('Narrow primary score stays separate from the optimistic set-valued oracle', () => {
+  const report = fixture();
+  const narrowRecords = [
+    { occurrence_id: '0', row_id: 'row-0', token: '가', predicted: 'aɡa', output_set: ['aɡa', 'aka'], gold: 'aka', exact: false },
+    { occurrence_id: '1', row_id: 'row-1', token: '각', predicted: 'ak', output_set: ['ak'], gold: 'ak̚', exact: false },
+    { occurrence_id: '2', row_id: 'row-2', token: '사', predicted: 'sa', output_set: ['sa'], gold: 'sʰa', exact: false },
+    { occurrence_id: '3', row_id: 'row-3', token: '아치', predicted: 'atɕʰi', output_set: ['atɕʰi'], gold: 'a.t͡ɕʰi', exact: false },
+    { occurrence_id: '4', row_id: 'row-4', token: '가', predicted: null, output_set: [], gold: 'aka', exact: false }
+  ];
+  const result = scoreReferenceAwareEngineMatrix(report, 'K-SPAN Modern', narrowRecords);
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 1,
+    'the primary prediction remains scored against the surface-phonetic reference');
+  assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.exact_matches, 2,
+    'the separately reported oracle may use a declared alternative output');
+  assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.scoring_contract, 'eojeol-local-set-valued-oracle-v1');
+});
+
 test('the scorer rejects missing, reordered or cross-engine-mismatched occurrences', () => {
   const report = fixture();
   report.per_engine_occurrences.engine_a[1].occurrence_id = '9';
