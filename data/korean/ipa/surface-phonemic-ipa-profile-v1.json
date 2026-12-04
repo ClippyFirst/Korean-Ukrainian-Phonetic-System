@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "profile_id": "korean-surface-phonemic-ipa-v1",
+  "version": 1,
+  "reference_level": "phonemic",
+  "description": "Normative Korean surface phonemic representation after obligatory, licensed phonological alternations; excludes narrow allophonic detail.",
+  "normalization": {
+    "id": "unicode-nfc-exact-v1",
+    "unicode_form": "NFC",
+    "trim_outer_whitespace": true,
+    "preserve_internal_whitespace": true,
+    "preserve_syllable_boundaries": true,
+    "preserve_tie_bars": true,
+    "preserve_combining_diacritics": true,
+    "preserve_aspiration_and_fortis_marks": true,
+    "lossy_operations": []
+  },
+  "reference_data": {
+    "status": "inventory-only-no-word-level-gold",
+    "related_inventory_profile": "seoul-corpus-phonemic-ipa-v1",
+    "note": "The existing Seoul Corpus JSON records a phonemic inventory and symbol mapping; it is not a word-level aligned gold corpus. No corpus Exact score may be reported from this inventory file alone."
+  },
+  "scoring": {
+    "unit": "word",
+    "prediction_cardinality": "one",
+    "unresolved_policy": "count separately; exclude from Exact denominator and include in unresolved_rate",
+    "excluded_policy": "exclude from eligible and scored denominators; report excluded_count",
+    "set_valued_candidates": "not accepted"
+  }
+}

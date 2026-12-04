@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "profile_id": "korean-surface-phonemic-ipa-v1",
+  "underlying_profile_id": "korean-underlying-phonemic-grapheme-v1",
+  "cases": [
+    {
+      "id": "nasalization-gukmin",
+      "input": "국민",
+      "status": "resolved",
+      "underlying_phonemic": "kuk.min",
+      "surface_phonemic": "kuŋ.min",
+      "expected_rule_ids": [
+        "R005"
+      ]
+    },
+    {
+      "id": "liquidization-silla",
+      "input": "신라",
+      "status": "resolved",
+      "underlying_phonemic": "sin.ɾa",
+      "surface_phonemic": "siɾ.ɾa",
+      "expected_rule_ids": [
+        "R006"
+      ]
+    },
+    {
+      "id": "aspiration-gakha",
+      "input": "각하",
+      "status": "resolved",
+      "underlying_phonemic": "kak.ha",
+      "surface_phonemic": "ka.kʰa",
+      "expected_rule_ids": [
+        "R004"
+      ]
+    },
+    {
+      "id": "formal-liaison-gapssi",
+      "input": "값이",
+      "status": "resolved",
+      "underlying_phonemic": "kaps.i",
+      "surface_phonemic": "kap.s͈i",
+      "expected_rule_ids": [
+        "R002"
+      ]
+    },
+    {
+      "id": "fortition-gukbap",
+      "input": "국밥",
+      "status": "resolved",
+      "underlying_phonemic": "kuk.pap",
+      "surface_phonemic": "kuk.p͈ap",
+      "expected_rule_ids": [
+        "R008"
+      ]
+    },
+    {
+      "id": "h-deletion-noa",
+      "input": "놓아",
+      "status": "resolved",
+      "underlying_phonemic": "noh.a",
+      "surface_phonemic": "no.a",
+      "expected_rule_ids": [
+        "R003"
+      ]
+    },
+    {
+      "id": "word-boundary",
+      "input": "국 밥",
+      "status": "resolved",
+      "underlying_phonemic": "kuk pap",
+      "surface_phonemic": "kuk pap",
+      "expected_rule_ids": []
+    },
+    {
+      "id": "palatalization-gudi",
+      "input": "굳이",
+      "status": "resolved",
+      "underlying_phonemic": "kut.i",
+      "surface_phonemic": "ku.tɕi",
+      "expected_rule_ids": [
+        "R007"
+      ]
+    },
+    {
+      "id": "palatalization-midadi",
+      "input": "미닫이",
+      "status": "resolved",
+      "underlying_phonemic": "miː.tat.i",
+      "surface_phonemic": "miː.ta.tɕi",
+      "expected_rule_ids": [
+        "R007"
+      ]
+    },
+    {
+      "id": "palatalization-plus-tensification",
+      "input": "곧이듣다",
+      "status": "resolved",
+      "underlying_phonemic": "kot.i.tɯt.ta",
+      "surface_phonemic": "ko.tɕi.tɯt.t͈a",
+      "expected_rule_ids": [
+        "R007",
+        "R008"
+      ]
+    },
+    {
+      "id": "ambiguous-vowel",
+      "input": "외",
+      "status": "ambiguous",
+      "underlying_phonemic": null,
+      "surface_phonemic": null,
+      "expected_rule_ids": []
+    },
+    {
+      "id": "dictionary-length-and-fortition",
+      "input": "유사성",
+      "status": "resolved",
+      "underlying_phonemic": "juː.sa.sʌŋ",
+      "surface_phonemic": "juː.sa.s͈ʌŋ",
+      "expected_rule_ids": [
+        "R008"
+      ]
+    },
+    {
+      "id": "coda-neutralization-nat",
+      "input": "낫",
+      "status": "resolved",
+      "underlying_phonemic": "nas",
+      "surface_phonemic": "nat",
+      "expected_rule_ids": [
+        "R001"
+      ]
+    }
+  ]
+}

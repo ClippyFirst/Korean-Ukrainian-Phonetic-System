@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "profile_id": "korean-surface-phonemic-ipa-v1",
+  "cases": [
+    {
+      "id": "nasalization-provenance",
+      "input": "국민",
+      "underlying_segments": [
+        {
+          "segment_id": "s0:onset",
+          "symbol": "k",
+          "phoneme_id": "ko.consonant.ㄱ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "onset"
+          },
+          "source_jamo": "ㄱ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "onset",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s0:nucleus",
+          "symbol": "u",
+          "phoneme_id": "ko.vowel.ㅜ",
+          "features": {
+            "segment_class": "vowel",
+            "syllable_role": "nucleus"
+          },
+          "source_jamo": "ㅜ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "nucleus",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s0:coda:0",
+          "symbol": "k",
+          "phoneme_id": "ko.consonant.ㄱ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "coda"
+          },
+          "source_jamo": "ㄱ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "coda",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s1:onset",
+          "symbol": "m",
+          "phoneme_id": "ko.consonant.ㅁ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "onset"
+          },
+          "source_jamo": "ㅁ",
+          "source_span": [
+            1,
+            2
+          ],
+          "syllable_index": 1,
+          "role": "onset",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s1:nucleus",
+          "symbol": "i",
+          "phoneme_id": "ko.vowel.ㅣ",
+          "features": {
+            "segment_class": "vowel",
+            "syllable_role": "nucleus"
+          },
+          "source_jamo": "ㅣ",
+          "source_span": [
+            1,
+            2
+          ],
+          "syllable_index": 1,
+          "role": "nucleus",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s1:coda:0",
+          "symbol": "n",
+          "phoneme_id": "ko.consonant.ㄴ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "coda"
+          },
+          "source_jamo": "ㄴ",
+          "source_span": [
+            1,
+            2
+          ],
+          "syllable_index": 1,
+          "role": "coda",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        }
+      ],
+      "surface_segments": [
+        {
+          "segment_id": "s0:onset",
+          "symbol": "k",
+          "phoneme_id": "ko.consonant.ㄱ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "onset"
+          },
+          "source_jamo": "ㄱ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "onset",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s0:nucleus",
+          "symbol": "u",
+          "phoneme_id": "ko.vowel.ㅜ",
+          "features": {
+            "segment_class": "vowel",
+            "syllable_role": "nucleus"
+          },
+          "source_jamo": "ㅜ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "nucleus",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s0:coda:0",
+          "symbol": "ŋ",
+          "phoneme_id": "ko.consonant.ㅇ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "coda"
+          },
+          "source_jamo": "ㄱ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "coda",
+          "provenance": "ordered-nikl-rule-transducer-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s1:onset",
+          "symbol": "m",
+          "phoneme_id": "ko.consonant.ㅁ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "onset"
+          },
+          "source_jamo": "ㅁ",
+          "source_span": [
+            1,
+            2
+          ],
+          "syllable_index": 1,
+          "role": "onset",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s1:nucleus",
+          "symbol": "i",
+          "phoneme_id": "ko.vowel.ㅣ",
+          "features": {
+            "segment_class": "vowel",
+            "syllable_role": "nucleus"
+          },
+          "source_jamo": "ㅣ",
+          "source_span": [
+            1,
+            2
+          ],
+          "syllable_index": 1,
+          "role": "nucleus",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s1:coda:0",
+          "symbol": "n",
+          "phoneme_id": "ko.consonant.ㄴ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "coda"
+          },
+          "source_jamo": "ㄴ",
+          "source_span": [
+            1,
+            2
+          ],
+          "syllable_index": 1,
+          "role": "coda",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        }
+      ]
+    },
+    {
+      "id": "complex-coda-liaison-provenance",
+      "input": "값이",
+      "underlying_segments": [
+        {
+          "segment_id": "s0:onset",
+          "symbol": "k",
+          "phoneme_id": "ko.consonant.ㄱ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "onset"
+          },
+          "source_jamo": "ㄱ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "onset",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s0:nucleus",
+          "symbol": "a",
+          "phoneme_id": "ko.vowel.ㅏ",
+          "features": {
+            "segment_class": "vowel",
+            "syllable_role": "nucleus"
+          },
+          "source_jamo": "ㅏ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "nucleus",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s0:coda:0",
+          "symbol": "p",
+          "phoneme_id": "ko.consonant.ㅂ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "coda"
+          },
+          "source_jamo": "ㅂ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "coda",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s0:coda:1",
+          "symbol": "s",
+          "phoneme_id": "ko.consonant.ㅅ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "coda"
+          },
+          "source_jamo": "ㅅ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "coda",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s1:nucleus",
+          "symbol": "i",
+          "phoneme_id": "ko.vowel.ㅣ",
+          "features": {
+            "segment_class": "vowel",
+            "syllable_role": "nucleus"
+          },
+          "source_jamo": "ㅣ",
+          "source_span": [
+            1,
+            2
+          ],
+          "syllable_index": 1,
+          "role": "nucleus",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        }
+      ],
+      "surface_segments": [
+        {
+          "segment_id": "s0:onset",
+          "symbol": "k",
+          "phoneme_id": "ko.consonant.ㄱ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "onset"
+          },
+          "source_jamo": "ㄱ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "onset",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s0:nucleus",
+          "symbol": "a",
+          "phoneme_id": "ko.vowel.ㅏ",
+          "features": {
+            "segment_class": "vowel",
+            "syllable_role": "nucleus"
+          },
+          "source_jamo": "ㅏ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "nucleus",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s0:coda:0",
+          "symbol": "p",
+          "phoneme_id": "ko.consonant.ㅂ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "coda",
+            "source_component_jamo": "ㅂ"
+          },
+          "source_jamo": "ㅄ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 0,
+          "role": "coda",
+          "provenance": "ordered-nikl-rule-transducer-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s1:onset",
+          "symbol": "s͈",
+          "phoneme_id": "ko.consonant.ㅆ",
+          "features": {
+            "segment_class": "consonant",
+            "syllable_role": "onset",
+            "source_component_jamo": "ㅅ"
+          },
+          "source_jamo": "ㅄ",
+          "source_span": [
+            0,
+            1
+          ],
+          "syllable_index": 1,
+          "role": "onset",
+          "provenance": "ordered-nikl-rule-transducer-v1",
+          "alternatives": []
+        },
+        {
+          "segment_id": "s1:nucleus",
+          "symbol": "i",
+          "phoneme_id": "ko.vowel.ㅣ",
+          "features": {
+            "segment_class": "vowel",
+            "syllable_role": "nucleus"
+          },
+          "source_jamo": "ㅣ",
+          "source_span": [
+            1,
+            2
+          ],
+          "syllable_index": 1,
+          "role": "nucleus",
+          "provenance": "hangul-structural-jamo-map-v1",
+          "alternatives": []
+        }
+      ]
+    }
+  ]
+}

@@ -103,8 +103,9 @@ _NIKL_GENITIVE_UI_PARTICLE_FORMS={"그놈의","자신의"}
 # Exact source records below provide their complete ㅢ variant sets; do not
 # add a generic non-initial [i] alternative on top of those lexical decisions.
 _NIKL_EXACT_UI_VARIANT_FORMS={"삶의"}
-# NIKL Korean Basic Dictionary entry 70710: 유사성[유ː사썽].
-_NIKL_LEXICAL_LONG_VOWEL_FORMS={"유사성":"유"}
+# NIKL Korean Basic Dictionary entry 70710 and NIKL Online Q&A 313717.
+# The latter explicitly gives 미닫이[미ː다지]; keep length lexical and exact.
+_NIKL_LEXICAL_LONG_VOWEL_FORMS={"유사성":"유","미닫이":"미"}
 
 def _word_form_at(items:list[Syllable],index:int)->str:
     start=end=index

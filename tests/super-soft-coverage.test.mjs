@@ -63,7 +63,27 @@ test('Soft returns IPA and an IPA-adapted Ukrainian candidate for all 11,172 mod
   assert.ok(candidate.length>0,'every syllable must yield an IPA-adapted Ukrainian candidate');
   assert.doesNotMatch(result.ipa,/[가-힣ㄱ-ㅎㅏ-ㅣ]/u,'source Hangul/Jamo must never leak into IPA');
   assert.doesNotMatch(candidate,/[가-힣ㄱ-ㅎㅏ-ㅣ⟦⟧]/u,'candidate must be Ukrainian output, not source passthrough or placeholder');
-  assert.equal(result.trace.filter(item=>item.source&&/^[가-힣]$/u.test(item.source)&&item.ipa).length,11172);
+  const syllableTrace=result.trace.filter(item=>item.source&&/^[가-힣]$/u.test(item.source));
+  assert.equal(syllableTrace.length,11172);
+  assert.ok(syllableTrace.every(item=>item.ipa&&item.targetMappings?.length));
+  for(const item of syllableTrace){
+    assert.equal(item.phoneticResultType,'orthographic-phonemic-fallback');
+    assert.equal(item.confidence,'low');
+    assert.ok((item.rules||[]).includes('super-soft-grapheme-ipa-fallback'));
+    assert.ok(!(item.rules||[]).some(rule=>/assimilation|palatalization|fortition|tensification|liaison/u.test(rule)));
+    const mapped=traceIpaMappingDetailed(item.ipa);
+    assert.equal(mapped.unknown,'',item.source+': every Super-soft IPA sequence must map through the target table');
+    assert.ok(mapped.tokens.length>0,item.source+': IPA must yield inspectable target tokens');
+    assert.deepEqual(
+      item.targetMappings.map(token=>token.mapping_id),
+      mapped.tokens.map(token=>token.mapping_id),
+      item.source+': trace mapping IDs must match the IPA-only target renderer'
+    );
+    assert.ok(mapped.tokens.every(token=>['canonical_correspondence','ipa_target_overrides'].includes(token.mapping_source)));
+  }
+  const display=renderSuperSoftCandidate(result.trace,result.candidate_ukrainian);
+  assert.equal((display.match(/\[/gu)||[]).length,11172,'every grapheme-derived syllable must be visibly marked low-confidence');
+  assert.equal((display.match(/\]/gu)||[]).length,11172);
 });
 
 test('Soft keeps provisional lexical target adaptation in the candidate channel',()=>{
@@ -291,6 +311,28 @@ test('new Super-soft profile maps underlying Hangul graphemes to IPA without con
   assert.ok(syllables.every(item=>item.ipa&&item.targetMappings?.length));
   assert.ok(!syllables.some(item=>(item.rules||[]).some(rule=>/assimilation|palatalization|tensification|liaison/u.test(rule))));
   assert.ok(!syllables.some(item=>(item.rules||[]).some(rule=>/vowel-ui-to-i|vowel-ui-default-ɰi|vowel-yeo-monophthongization|lexical-vowel-length|contextual-voicing|tensification|liquid-assimilation/u.test(rule))));
+});
+
+test('Super-soft keeps provisional IPA-to-Ukrainian correspondences in candidate-only output',()=>{
+  const result=graphemeEngine.convert('켜 의 외 위',{morphologyMode:'super-soft'});
+  assert.equal(result.ukrainian,'');
+  assert.ok(result.candidate_ukrainian);
+  assert.equal(result.target_status,'provisional');
+  const expected=[
+    ['켜','kʰjʌ','KUA-IPA-015',"к'хьо"],
+    ['의','ɰi','KUA-IPA-025','ий'],
+    ['외','ø','KUA-IPA-026','ве'],
+    ['위','y','KUA-IPA-027','ві']
+  ];
+  for(const [source,ipa,mappingId,candidate] of expected){
+    const item=result.trace.find(entry=>entry.source===source);
+    assert.ok(item,source+': trace entry must exist');
+    assert.equal(item.ipa,ipa);
+    assert.ok(item.targetMappings.some(mapping=>mapping.mapping_id===mappingId&&mapping.status==='provisional'));
+    assert.equal(item.output,'');
+    assert.equal(item.candidateOutput,candidate);
+  }
+  assert.equal(result.candidate_ukrainian,"к'хьо ий ве ві");
 });
 
 test('new Super-soft covers all modern Hangul blocks through the IPA adapter',()=>{

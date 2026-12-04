@@ -1,13 +1,19 @@
 name: Seoul Corpus label archive preflight
+# Re-run the three-mode diagnostic for the approved global grapheme-only Super-soft profile.
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feat/surface-phonemic-transducer-design-2026-11-30]
     paths:
       - "scripts/inspect_seoul_corpus_textgrids.py"
       - "scripts/benchmark_kozak_kim_seoul_browser.mjs"
       - "scripts/benchmark_kozak_kim_seoul_ipa.mjs"
+      - "src/app/engine_convert.js"
+      - "src/app/engine_rules_ctx.js"
+      - "src/app/engine_shared.js"
+      - "data/korean/canonical_correspondence.csv"
+      - "data/korean/ipa_target_overrides.csv"
       - "data/korean/ipa/seoul-corpus-phonemic-ipa-v1.json"
       - "tests/test_seoul_corpus_textgrid_inventory.py"
       - ".github/workflows/seoul-corpus-inventory.yml"
@@ -16,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: seoul-corpus-inventory
+  group: seoul-corpus-inventory-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

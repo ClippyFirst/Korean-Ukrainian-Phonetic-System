@@ -12,6 +12,10 @@ on:
       - "tests/test_compare_morphology_analyzers.py"
       - "tests/test_morphology_ipa_delta_benchmark.py"
       - "src/korean_ukrainian/soft_morphology.py"
+      - "src/korean_ukrainian/phonemic_morphology.py"
+      - "src/korean_ukrainian/phonemic_ir.py"
+      - "tests/test_phonemic_morphology.py"
+      - "tests/test_surface_phonemic_pipeline.py"
       - "src/korean_ukrainian/pipeline.py"
       - "src/korean_ukrainian/rules.py"
       - ".github/workflows/research-morphology-smoke.yml"
@@ -41,7 +45,7 @@ jobs:
       - name: Install project and selected optional analyzer
         run: python -m pip install -e ".[${{ matrix.extra }},dev]"
       - name: Run adapter contract tests
-        run: python -m pytest -q tests/test_research_morphology.py
+        run: python -m pytest -q tests/test_research_morphology.py tests/test_phonemic_morphology.py tests/test_surface_phonemic_pipeline.py
       - name: Run real analyzer against diagnostic corpus
         run: |
           python scripts/benchmark_research_morphology.py data/korean/morphology-review-corpus.txt \
@@ -69,6 +73,38 @@ jobs:
               "tokens": result["tokens"],
               "elapsed_seconds": result["elapsed_seconds"],
               "accuracy_claim": result["accuracy_claim"],
+          }, ensure_ascii=False))
+          PY
+      - name: Exercise the phonemic morphology adapter on real analyzer output
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from korean_ukrainian.phonemic_morphology import analyze_phonemic_morphemes
+
+          files = list(Path("artifacts").glob("morphology-*.jsonl"))
+          assert len(files) == 1, files
+          report = json.loads(files[0].read_text(encoding="utf-8").splitlines()[0])
+          accepted = rejected = 0
+          for item in report["results"]:
+              result = analyze_phonemic_morphemes(item["text"], analyzer_results=[item])
+              assert len(result.hypotheses) == 1, (item["text"], result)
+              assert result.approved_licenses == (), (item["text"], result.approved_licenses)
+              if result.status == "invalid_analyzer_alignment":
+                  rejected += 1
+                  assert result.hypotheses[0].raw_morphemes, item["text"]
+                  assert result.hypotheses[0].errors, item["text"]
+              else:
+                  accepted += 1
+                  assert result.hypotheses[0].morphemes, item["text"]
+          assert accepted + rejected == report["inputs"]
+          print(json.dumps({
+              "engine": report["analyzer"],
+              "inputs": report["inputs"],
+              "accepted_aligned_hypotheses": accepted,
+              "rejected_but_preserved_hypotheses": rejected,
+              "approved_rule_licenses": 0,
+              "accuracy_claim": "none_no_gold_segmentation",
           }, ensure_ascii=False))
           PY
       - name: Upload diagnostic JSONL

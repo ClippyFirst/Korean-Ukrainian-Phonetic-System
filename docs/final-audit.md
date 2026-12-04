@@ -601,3 +601,67 @@ A secondary Wiktionary entry decomposes `중심닮음` as `중심 + 닮- + -음`
 On the 1,907 unique UGTPHON words, Kiwi and MeCab-Ko have 80.5978% exact boundary-set agreement. Across 217 common observed rule events their boundary-presence agreement is 94.0092%. The two-analyzer consensus changes three unique words versus strict, newly resolves one (`칡칡이`), and withholds 24 unspaced phrase-boundary cases. It does not improve the diagnostic gold score: strict 53.0393% exact / 8.9920% CER; consensus 53.0196% exact / 9.0086% CER. Treat this as diagnostic morphology evidence, not production accuracy or gold segmentation. Keep exact licenses fail-closed.
 
 No production code change was justified by this drill-down. The next legitimate acceptance step is independent Korean morphological/IPA adjudication for the exact abstention and for the residual queue, not an engine-specific guess.
+
+
+## Final audit continuation — 2026-11-30 — surface-phonemic Rule 17 evidence gate
+
+### Code and evidence reviewed
+- R007 exact-form inventory now covers all six NIKL Q&A 313717 examples; R008 additionally covers the exact 듣>다 pair in 곧이듣다. Python and browser inventories are synchronized.
+- NIKL Q&A 313717 is registered as S028. Its [미ː다지] notation directly attests first-syllable lexical length for 미닫이; exact-word source-scoped length metadata is represented in the underlying/surface phonemic IR and browser adapter.
+- The new rules remain exact-form/pair scoped. No generalized ㄷ/ㅌ-before-ㅣ palatalization, generic coda fortition, or analyzer-consensus production license was added.
+- IPA outputs used in regression tests are phonemic-layer outputs, not narrow phonetic readings and not Ukrainian target gold.
+
+### Verification and limitations
+- A test-first red run confirmed the first four missing R007 forms were previously unresolved. The implementation run then exposed stale assertions and invalid/incorrect synthetic expected strings; these were repaired.
+- Latest runtime/test code head f38c596e930134413f7dc52f17021e3d70b15370: Verify 46456448114 and full Tests 46456463992 queued at last check. Latest documentation head e00b125799321026b977256484b4db6b1971ab37: exact-head Verify and Tests remain queued. No current-head pass is claimed.
+- The NIKL metadata-only source inventory and Charsiu comparison jobs are skipped by workflow policy. The local environment could not clone GitHub due DNS resolution failure; repository CI is the only available full test path.
+- No independent word-level surface-phonemic gold corpus, legally admitted train/dev/frozen holdout, or acoustic/expert adjudication was created. No Phonemic Exact/PER/CER result or accuracy uplift is asserted.
+- PR #520 has overlapping Narrow lexical-length edits in shared ipa.py/sources.csv files but is stacked and unmerged; PR #521 is stacked on #520 and concerns Extended IPA candidate provenance; PR #518 is a broader open draft based on main. All remain untouched. PR #522 remains a separate draft based on unchanged main.
+- Release status remains research prototype, not release-ready or independently research-certified.
+
+
+## Correction — external word-level phonemic diagnostic exists (2026-11-30)
+
+A word-level human-labelled broad-phonemic Seoul Corpus reference is now established through the TextGrid extraction workflow: 231,625 Hangul→IPA pairs. Historical Browser diagnostic run 42496539257 reports Strict Exact 14.1166% scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft Exact 14.7969% / 12.8734%, CER 40.8696%; Super-soft Exact 15.3788% / 12.8402%, CER 40.4053%. These values are from an earlier code/profile head and are not current-head results.
+
+This source is a broad phonemic diagnostic, not a frozen acceptance holdout: 36-symbol inventory mergers, source-specific notation adaptation, spontaneous speaker-conditioned speech, no per-row adjudication metadata, and prior full-corpus observation preclude blind profile-aligned acceptance. The paper's 98.1% inter-labeler figure applies to a separate 5,152-phoneme sample, not all extracted rows. OpenSLR CC BY-NC 2.0 permits attributed non-commercial research, not unrestricted commercial use or raw-data redistribution.
+
+Revised blocker: obtain a new speaker-separated profile-matched frozen holdout (or a separate matched source), freeze the exact adapter/profile/rule hashes, and retain per-row provenance/adjudication status. The historical Seoul diagnostic is useful comparative evidence but does not establish current-head accuracy, narrow-IPA gold, Ukrainian target correctness, or release readiness.
+
+
+### Actual Seoul three-mode benchmark — old Super-soft semantics baseline (run 46463496351, commit c184085661c482bb52afc8f6599e2ebe31458060)
+
+- The label archive was successfully downloaded and parsed; archive SHA-256: 63c3f8ffa6976307a732689d6c5be7b2db4ec20f14bf276faf98c886add0d24b. Surface pairs: 231,626; phonemic IPA pairs: 231,625. No audio was downloaded or used; no corpus rows were committed.
+- Surface-Hangul diagnostic, old all-grapheme Super-soft profile: candidate availability 100%; source-resolved coverage 3.7802% (8,756/231,626); typed fallback 222,870; Exact 58.0402% scored-only but only 2.1941% coverage-adjusted; CER 23.2167% scored-only and 97.4408% with abstentions as deletions. This is not a useful high-coverage accuracy result: almost the entire corpus was typed fallback and excluded from Exact/CER.
+- Soft mode (not Super-soft): candidate availability 100%; source-resolved coverage 83.4924%; 38,207 heuristic outputs + 29 typed fallbacks; Exact 56.8509% scored-only / 47.4662% coverage-adjusted; CER 26.3118% scored-only. This corrects earlier notes that accidentally assigned 83.49% to Super-soft.
+- Strict surface diagnostic: source-resolved coverage 97.0375%; Exact 57.1537% scored-only / 55.4605% coverage-adjusted; CER 24.5421%.
+- Phonemic-IPA diagnostic on the same archive: Strict Exact 14.1166% scored-only / 13.6984% coverage-adjusted, CER 39.9210%; Soft Exact 15.3788% / 12.8402%, CER 40.4053%. Old all-grapheme Super-soft Exact 7.9488% scored-only / 0.3005% coverage-adjusted, CER 37.7675% scored-only / 98.0222% with abstentions.
+- These are measured v1 diagnostics at the recorded commit, not current-head results or gold acceptance. The active Super-soft mode remains global grapheme-only; rerun at the final head to verify no regression. No v2 span-fallback profile is shipped.
+- Artifact: run 46463496351, artifact 15399287976; the workflow artifact was inspected. The raw word/IPA pair data remained ephemeral in CI and was not committed.
+
+
+## Super-soft mode audit correction (2026-11-30)
+
+The user-facing mode contract is confirmed by system.html, src/main.js, and tests/super-soft-coverage.test.mjs: Strict uses source-backed contextual rules; Soft adds opt-in morphology/practical heuristics and typed fallback for unresolved transitions; Super-soft is the separate global grapheme-only IPA candidate mode. It deliberately suppresses contextual assimilation, palatalization, liaison and fortition, and aims for full candidate availability rather than source-resolved accuracy.
+
+A temporary strict-preserving span-fallback refactor was rejected and reverted. engine_convert.js and tests/super-soft-coverage.test.mjs were restored to the verified pre-refactor revision. No browser-super-soft-span-fallback-ipa-v2 profile is shipped. The target-layer doc was corrected so its unresolved-transition fallback describes Browser Soft; legacy internal trace status super-soft-orthographic-fallback is not the user-facing Super-soft mode.
+
+The successful Seoul v1 diagnostic (run 46463496351, artifact 15399287976) showed 100% Super-soft candidate availability, 3.7802% source-resolved surface coverage and 222,870 typed fallbacks. This is expected for the candidate-only mode; the tiny scored subset is not an accuracy target. Soft—not Super-soft—had 83.4924% source-resolved coverage. These are earlier-head diagnostics, not current-head scores or normative gold.
+
+Latest restored runtime commit 1fd773a653266b763931f0130b6caeb4e4556713; restored Super-soft tests 2270e5ebb51e74e034585646f9b16eadb5b0daa7; branch head 820aca445362183391dd3066387ab064de233c04. Verify 46465646738 and full Tests 46465646713 queued; no pass claimed. The temporary v2 benchmark run 46464986906 was cancelled and is obsolete.
+
+
+### Super-soft v1 trace-to-table acceptance status (2026-11-30)
+
+- The exhaustive Browser test now checks all 11,172 Hangul syllables individually: each must emit orthographic-phonemic-fallback IPA, carry low confidence and the super-soft-grapheme-ipa-fallback trace rule, avoid contextual rule IDs, map fully through traceIpaMappingDetailed, and expose exactly the same mapping IDs as the per-syllable targetMappings. The rendered candidate must contain 11,172 opening and 11,172 closing uncertainty brackets.
+- This is a verification-strengthening change, not a claim that source-resolved accuracy improved. Candidate availability and target mapping coverage are the Super-soft contract; scored-only Exact/CER remain separate diagnostics.
+- Test commit 312363bc1755b041c5e243fdccaef93275b061c7. Benchmark contract commits cb44279058c633a34ca648230b9b1d6254341d28 and 6d62dd1c7761af563ba245988eddde33ccb5dd55.
+- Full Tests run 46466154005: all jobs queued. Verify run 46466154422: Python and Browser jobs queued; NIKL metadata-only job skipped by policy. Seoul v1 benchmark run 46466323841: archive inspection queued. No pass or current-head benchmark score is claimed.
+
+
+### Latest source and provisional-target controls (2026-11-30)
+
+- Registered S029 as normative_online_qna with the verified canonical NIKL URL for Q&A 327454 (answer dated 2026-02-19), which explicitly states adverb/particle 같이 is [가치] under Rule 17. This grounds the exact 같이>이 license; no general ㄷ/ㅌ-before-ㅣ rule was added.
+- Super-soft provisional-target test now covers all four provisional IPA overrides: KUA-IPA-015 kʰjʌ→к'хьо, KUA-IPA-025 ɰi→ий, KUA-IPA-026 ø→ве, and KUA-IPA-027 y→ві. Each remains candidate-only with provisional target status.
+- Latest provisional-target test commit: 3f531cb74500d1679810bdd5ebefc8a793c0bc6b. Latest source URL correction: 1510fd176781b8aac6d6350edc56456cbdf1dc42.
+- Current Verify run 46467298945 (head 1510fd1) and full Tests run 46467209857 (head b418c08, includes the new provisional tests) are queued. Seoul benchmark run 46466323841 is queued. No pass/current-head score is claimed.
