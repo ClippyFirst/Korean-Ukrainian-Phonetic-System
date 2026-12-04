@@ -21,7 +21,7 @@ Before phonetic comparison, the profile normalizer canonicalizes g/ɡ and ignore
 |---|---|---|
 | Narrow vowel quality | Remove selected narrow vowel-quality marks while preserving the base vowel identity ([ɛ̝] → [ɛ], [e̞] → [e]); never merge /ɛ/ with /e/ | Seoul and both K-SPAN tracks |
 | Unreleased coda stop | Remove [ ̚ ] only in coda position; preserve aspiration, length and labialization modifiers | Seoul and both K-SPAN tracks |
-| Seoul coda obstruent neutralization | In non-prevocalic coda position, lenis/aspirated labial and velar stops map to [p]/[k]; coronal stops, lax fricatives, affricates and /h/ map to [t] | Seoul phonemic reference only; fortis-marked codas are excluded |
+| Seoul coda obstruent neutralization | In non-prevocalic coda position, labial stops map to [p], velar stops to [k], and coronal stops, fricatives, affricates and /h/ to [t]; laryngeal/manner distinctions neutralized by the Seoul coda rule are not retained | Seoul phonemic reference only |
 | Lax sibilant palatalization | [ɕ] ↔ /s/ (and [ɕʰ] ↔ [sʰ]) only for onset ㅅ before ㅣ/ㅖ/ㅑ; aspiration is preserved | Seoul phonemic reference only; tense /s͈/ is excluded |
 | Intervocalic liquid allophony | [ɾ] ↔ [l] only between vowels | Seoul and both K-SPAN tracks |
 | Coda lateral retroflexion | [ɭ] ↔ [l] only for a single coda ㄹ after a back-vowel nucleus and before a same-word labial, velar, glottal or lateral onset; word-final and pre-affricate cases are excluded | Seoul and both K-SPAN tracks |
@@ -38,7 +38,7 @@ K-SPAN remains surface-phonetic: it preserves stop voicing and stop aspiration, 
 
 ## Contrasts retained
 
-The scorer does not globally merge stop aspiration, fortisness, vowel length, unconditioned [ɡ]/[k], [d]/[t], [dʑ]/[tɕ], [ʌ̹] with [ə]/[ɐ], onset unreleased-stop notation, or coda /l/ before affricates. Seoul's lax [ɕ]~ /s/ rule is limited to Hangul onset ㅅ before ㅣ/ㅖ/ㅑ and preserves aspiration. Coda neutralization is limited to non-prevocalic position and excludes fortis-marked codas. The context rules fail closed when their Hangul or IPA environment is absent or ambiguous.
+The scorer does not globally merge stop aspiration, fortisness, vowel length, unconditioned [ɡ]/[k], [d]/[t], [dʑ]/[tɕ], [ʌ̹] with [ə]/[ɐ], onset unreleased-stop notation, or coda /l/ before affricates. Seoul's lax [ɕ]~ /s/ rule is limited to Hangul onset ㅅ before ㅣ/ㅖ/ㅑ; tense /s͈/ remains distinct there. In contrast, Seoul coda neutralization is a separate licensed process: laryngeal and manner distinctions of coda obstruents neutralize to homorganic [p], [t] or [k] before another consonant or a word boundary. The context rules fail closed when their Hangul or IPA environment is absent or ambiguous.
 
 ## Metric fields
 
@@ -72,7 +72,7 @@ This is the primary accepted-alternative reference-compatibility score, not proo
 
 A closer review of the reference's phonemic contract found two high-confidence Seoul correspondences missing from the first rule inventory:
 
-- **Coda obstruent neutralization:** in non-prevocalic coda position, Korean obstruents neutralize to unreleased homorganic [p̚]/[k̚] or coronal [t̚]. This includes coda /h/ and coronal fricatives/affricates. The scorer now canonicalizes the coda category on the Seoul phonemic track only. It does not apply this collapse to K-SPAN's surface-phonetic WorldBet references. Fortis-marked codas are deliberately excluded because their occurrence in this position is rare/debated in the source literature.
+- **Coda obstruent neutralization:** in non-prevocalic coda position, Korean obstruents neutralize to unreleased homorganic [p̚]/[k̚] or coronal [t̚]. This includes coda /h/ and coronal fricatives/affricates. The scorer now canonicalizes the coda category on the Seoul phonemic track only. It does not apply this collapse to K-SPAN's surface-phonetic WorldBet references. Fortis/tense and aspirated coda distinctions are neutralized where the Seoul coda rule applies; the source literature notes that some underlying tense coda stops are distributionally restricted, but the surface neutralization itself is not excluded.
 - **Lax /s/ palatalization:** Seoul /s/ has a context-conditioned [ɕ] realization before high-front /i/ (and the cited descriptions include /j/ contexts). The scorer accepts [ɕ]~ /s/ only before /i, j/ on the Seoul phonemic track. It does not collapse the tense /s͈/ series because its palatalization is less consistent across speakers and descriptions. K-SPAN remains unchanged until its WorldBet transcription convention is independently established for this detail.
 
 The IPA tokenizer now attaches modifier letters (e.g. aspiration, labialization, palatalization and length) to their segment for context-aware rule application. The reported CER remains codepoint-based, as defined by the benchmark contract; grouping modifiers does not itself create an equivalence or change the CER unit.
@@ -128,3 +128,6 @@ The Hangul context parser preserves word boundaries. Same-word processes (coda n
 
 
 R006 liquid-assimilation correction: uniqueness is evaluated on the actual IPA coda–onset match, not by requiring the entire word to contain exactly one lateral. The prior whole-word lateral-count guard incorrectly rejected `설날` (`sʌlnal`~`sʌllal`) because a separate final /l/ is present. The scorer now permits unrelated laterals elsewhere in the same word while still requiring exactly one matching R006 coda–onset sequence; the existing regression test covers this case. Same-word Hangul boundary checks remain mandatory.
+
+
+Coda-neutralization evidence clarifies an important scope distinction: tense /s͈/ is excluded from the onset palatalization equivalence, but coda /s͈/ may still neutralize to [t] under the separate Seoul coda rule. The same positional distinction applies to stop laryngeal contrasts. See the coda-neutralization analysis in Kim & Jongman (1996), DOI 10.1006/jpho.1996.0016, and the Seoul phonology discussion in the Cambridge Handbook of Korean Linguistics (2022), DOI 10.1017/9781108292351.003.
