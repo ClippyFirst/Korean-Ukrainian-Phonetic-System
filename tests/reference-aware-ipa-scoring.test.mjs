@@ -131,6 +131,8 @@ test('Hangul-conditioned coda nasal palatalization is accepted only before affri
   assert.equal(accepted.exact,true);
   assert.ok(accepted.accepted_families.includes('coda_nasal_palatalization_before_affricate'));
   assert.equal(scoreReferenceAwarePair('kaɲa','kana','seoul-phonemic-v1',distance,'가냐').exact,false);
+  assert.equal(scoreReferenceAwarePair('kuɲdʑu','kundʑu','seoul-phonemic-v1',distance,'군 주').exact,false,
+    'do not apply coda palatalization across a Hangul word boundary');
   assert.equal(scoreReferenceAwarePair('kuɲdʑu','kundʑu','kspan-modern-worldbet-v1',distance,'군주').exact,true);
 });
 
@@ -163,6 +165,8 @@ test('Seoul /h/ allophones are accepted only in source-conditioned syllable cont
   assert.equal(scoreReferenceAwarePair('maβo','maho','seoul-phonemic-v1',distance,'말호').exact,true);
   assert.equal(scoreReferenceAwarePair('aiʝi','aihi','seoul-phonemic-v1',distance,'아이히').exact,true);
   assert.equal(scoreReferenceAwarePair('maɦa','maha','kspan-modern-worldbet-v1',distance,'말하').exact,false);
+  assert.equal(scoreReferenceAwarePair('maɦa','maha','seoul-phonemic-v1',distance,'말 하').exact,false,
+    'a word-initial ㅎ after a space is not postsonorant');
 });
 
 test('ㅟ front-rounded glide alternatives are accepted only when the Hangul word contains matching ㅟ nuclei',()=>{
