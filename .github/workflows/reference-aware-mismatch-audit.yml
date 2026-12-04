@@ -9,6 +9,10 @@ on:
       - "scripts/analyze_reference_aware_mismatches.mjs"
       - "scripts/score_reference_aware_engine_matrix.mjs"
       - "scripts/reference_aware_ipa_scoring.mjs"
+      - "src/app/extended_ipa.js"
+      - "src/app/ipa_segments.js"
+      - "tests/extended-ipa-segments.test.mjs"
+      - "tests/reference-aware-ipa-scoring.test.mjs"
       - "tests/reference-aware-mismatch-analysis.test.mjs"
   workflow_dispatch:
 
