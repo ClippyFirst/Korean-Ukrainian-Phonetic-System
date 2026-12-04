@@ -78,3 +78,33 @@ test('serialization-only dots and tie bars are normalized without erasing segmen
 test('unsupported profile fails closed',()=>{
   assert.throws(()=>normalizeReferenceAwareIpa('a','unknown-profile'),/unsupported/);
 });
+
+test('Seoul phonemic scoring accepts coda obstruent neutralization but K-SPAN preserves surface contrasts',()=>{
+  const seoulStop = scoreReferenceAwarePair('akʰ','ak','seoul-phonemic-v1',distance);
+  assert.equal(seoulStop.exact,true);
+  assert.ok(seoulStop.accepted_families.includes('seoul_coda_obstruent_neutralization'));
+  assert.equal(scoreReferenceAwarePair('akʰ','ak','kspan-modern-worldbet-v1',distance).exact,false);
+
+  const seoulCoronal = scoreReferenceAwarePair('as','atɕ͈','seoul-phonemic-v1',distance);
+  assert.equal(seoulCoronal.exact,true,
+    'coda /s/ and coda affricate neutralize to the coronal stop category');
+  assert.ok(seoulCoronal.accepted_families.includes('seoul_coda_obstruent_neutralization'));
+  assert.equal(scoreReferenceAwarePair('as','atɕ͈','kspan-conservative-worldbet-v1',distance).exact,false);
+});
+
+test('Seoul accepts lax /s/ palatalization only before /i, j/',()=>{
+  const beforeI = scoreReferenceAwarePair('aɕi','asi','seoul-phonemic-v1',distance);
+  assert.equal(beforeI.exact,true);
+  assert.ok(beforeI.accepted_families.includes('lax_sibilant_palatalization'));
+  assert.equal(scoreReferenceAwarePair('aɕa','asa','seoul-phonemic-v1',distance).exact,false);
+  assert.equal(scoreReferenceAwarePair('aɕja','asja','seoul-phonemic-v1',distance).exact,true);
+  assert.equal(scoreReferenceAwarePair('aɕ͈i','as͈i','seoul-phonemic-v1',distance).exact,false,
+    'do not collapse the less consistently palatalized tense fricative');
+  assert.equal(scoreReferenceAwarePair('aɕi','asi','kspan-modern-worldbet-v1',distance).exact,false,
+    'do not generalize the Seoul phonemic profile rule to WorldBet without source-convention evidence');
+});
+
+test('IPA modifier letters stay attached to their segment and aspiration remains contrastive',()=>{
+  assert.equal(scoreReferenceAwarePair('kʰa','ka','seoul-phonemic-v1',distance).exact,false);
+  assert.equal(scoreReferenceAwarePair('aː','a','seoul-phonemic-v1',distance).exact,false);
+});
