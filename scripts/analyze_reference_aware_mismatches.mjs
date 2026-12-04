@@ -137,21 +137,37 @@ function contextsFor(token){
   return [...new Set(out)];
 }
 export function analyzeReferenceAwareMismatchRecords(records, profileId, engineName='engine'){
-  const substitutions={}, insertions={}, deletions={}, signatures={}, contexts={}, familyCounts={}, patternContextRows={}, patternContextEdits={}, sourceContextRows={}, sourceContextEdits={};
-  let scored=0, exact=0, distance=0, referenceChars=0, segmentErrors=0, referenceSegments=0, strictExact=0, alternatives=0;\n  let rowsWithTrace=0, rowsWithSegmentAlignment=0, rowsWithAnySourceSpan=0, residualOps=0, sourceAlignedOps=0, sourceUnmappedOps=0;
+  const substitutions={}, insertions={}, deletions={}, signatures={}, contexts={}, familyCounts={};
+  const patternContextRows={}, patternContextEdits={}, sourceContextRows={}, sourceContextEdits={};
+  let scored=0, exact=0, distance=0, referenceChars=0, segmentErrors=0, referenceSegments=0, strictExact=0, alternatives=0;
+  let rowsWithTrace=0, rowsWithSegmentAlignment=0, rowsWithAnySourceSpan=0;
+  let residualOps=0, sourceAlignedOps=0, sourceUnmappedOps=0;
   for(const row of records){
     if(typeof row.predicted!=='string'||typeof row.gold!=='string') continue;
     scored++;
     if(row.exact===true) strictExact++;
     const result=scoreReferenceAwarePair(row.predicted,row.gold,profileId,editDistance,row.token);
-    if(result.exact){exact++; if(row.exact!==true){alternatives++; for(const f of result.accepted_families) increment(familyCounts,f);} continue;}
+    if(result.exact){
+      exact++;
+      if(row.exact!==true){
+        alternatives++;
+        for(const family of result.accepted_families) increment(familyCounts,family);
+      }
+      continue;
+    }
     const pair=closestReference(row.predicted,row.gold,profileId,row.token);
     const ops=alignmentOps(pair.predicted,pair.gold);
+    const sourceSpans=sourceSpanMapForPrediction(row,pair.predicted);
+    if(Array.isArray(row.segments)) rowsWithTrace++;
+    if(sourceSpans){
+      rowsWithSegmentAlignment++;
+      if(sourceSpans.some(Boolean)) rowsWithAnySourceSpan++;
+    }
     distance+=result.distance;
     referenceChars+=result.reference_length;
     segmentErrors+=ops.length;
     referenceSegments+=tokenizeReferenceAwareIpa(pair.gold).length;
-    const perRow={};
+    const perRow={}, rowSourceContextEdits={};
     const rowContexts=contextsFor(String(row.token??''));
     for(const op of ops){
       const label=op.from+'→'+op.to;
@@ -169,7 +185,7 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
         increment(rowSourceContextEdits[sourcePattern],sourceContext);
       } else sourceUnmappedOps++;
     }
-    const signature=Object.keys(perRow).sort().map(k=>k+'×'+perRow[k]).join('|');
+    const signature=Object.keys(perRow).sort().map(key=>key+'×'+perRow[key]).join('|');
     if(signature) increment(signatures,signature);
     for(const context of rowContexts) increment(contexts,context);
     for(const [pattern,counts] of Object.entries(rowSourceContextEdits)){
@@ -191,6 +207,7 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
       }
     }
   }
+  const hasTrace=records.some(row=>Array.isArray(row.segments));
   return {
     engine:engineName,
     edit_unit:'Unicode code point (matching the benchmark CER unit)',
@@ -213,7 +230,7 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     residual_pattern_context_edit_counts:Object.fromEntries(Object.entries(patternContextEdits).sort().map(([pattern,counts])=>[pattern,Object.fromEntries(Object.entries(counts).sort())])),
     residual_pattern_source_context_rows:Object.fromEntries(Object.entries(sourceContextRows).sort().map(([pattern,counts])=>[pattern,Object.fromEntries(Object.entries(counts).sort())])),
     residual_pattern_source_context_edit_counts:Object.fromEntries(Object.entries(sourceContextEdits).sort().map(([pattern,counts])=>[pattern,Object.fromEntries(Object.entries(counts).sort())])),
-    source_alignment_coverage:Array.isArray(records.find(row=>Array.isArray(row.segments)))?{
+    source_alignment_coverage:hasTrace?{
       mismatch_rows_with_trace:rowsWithTrace,
       mismatch_rows_with_segment_alignment:rowsWithSegmentAlignment,
       mismatch_rows_with_any_source_span:rowsWithAnySourceSpan,
