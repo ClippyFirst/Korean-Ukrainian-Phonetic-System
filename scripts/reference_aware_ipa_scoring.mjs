@@ -411,6 +411,20 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const families = new Set();
   const normalized = [];
 
+  // Remove narrow vowel-quality detail before profile-specific reference
+  // conventions inspect vowel symbols. Otherwise [ɛ̝]/[ø̞] evade the Modern
+  // K-SPAN /e~ɛ/, /je~jɛ/ and /ø~wɛ/ pattern counters and remain false residuals.
+  // The base vowel identity is preserved; [ɛ̝] never becomes [e].
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i];
+    if (isVowel(token) && [...token].some(char =>
+      /\p{M}/u.test(char) && VOWEL_QUALITY_MARKS.has(char)
+    )) {
+      tokens[i] = baseOf(token);
+      families.add("narrow_vowel_quality_diacritic");
+    }
+  }
+
   // The same Hangul ㅟ nucleus can be represented as [y], [wi], [ɥi] or [ø].
   // Collapse only when the word's ㅟ count exactly matches the IPA pattern count.
   const wiCount = syllables.filter(syllable => syllable.vowel === "ㅟ").length;
@@ -522,13 +536,6 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     let token = tokens[i];
     const base = baseOf(token);
     const marks = [...token].filter(char => /\p{M}/u.test(char));
-
-    if (isVowel(token) && marks.some(mark => VOWEL_QUALITY_MARKS.has(mark))) {
-      // Strip narrow quality detail, but preserve the phonemic vowel identity:
-      // [ɛ̝] maps to /ɛ/, never to /e/.
-      token = base;
-      families.add("narrow_vowel_quality_diacritic");
-    }
 
     if (["p", "t", "k"].includes(base) && token.includes("\u031a") && isCoda(tokens, i)) {
       const withoutRelease = token.replaceAll("\u031a", "");
