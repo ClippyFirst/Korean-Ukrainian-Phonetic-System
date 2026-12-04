@@ -76,7 +76,7 @@ function parseHangulSyllables(value) {
   const syllables = [];
   let wordIndex = 0;
   for (const char of [...String(value ?? "")]) {
-    if (/\\s/u.test(char)) {
+    if (/\s/u.test(char)) {
       wordIndex += 1;
       continue;
     }
