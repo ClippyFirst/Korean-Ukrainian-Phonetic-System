@@ -81,3 +81,6 @@ The Hangul-context rules fail closed when multiple candidate sites make alignmen
 
 
 Coda-release guardrail: the unreleased marker is removed without discarding aspiration, length or labialization. K-SPAN accepts [pʰ̚]~[pʰ], not [pʰ̚]~[p]; Seoul coda neutralization is a separate, profile-scoped rule. Synthetic negative tests cover these distinctions.
+
+
+The Hangul context parser preserves word boundaries. Same-word processes (coda nasal/lateral interactions and /h/ allophones) are disabled when the supplied token contains multiple words; the scorer does not infer cross-word sandhi from an IPA string with stripped separators.
