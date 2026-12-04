@@ -97,8 +97,8 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     strict_exact_before_alternatives:strictExact,
     additional_exact_from_accepted_alternatives:alternatives,
     accepted_alternative_families_on_rescued_rows:Object.fromEntries(Object.entries(familyCounts).sort()),
-    residual_substitutions:top(substitutions), residual_insertions:top(insertions),
-    residual_deletions:top(deletions), residual_error_signatures:top(signatures,20),
+    residual_substitutions:top(substitutions,Number.MAX_SAFE_INTEGER), residual_insertions:top(insertions,Number.MAX_SAFE_INTEGER),
+    residual_deletions:top(deletions,Number.MAX_SAFE_INTEGER), residual_error_signatures:top(signatures,30),
     mismatch_rows_with_context_presence:Object.fromEntries(Object.entries(contexts).sort()),
     context_interpretation:'presence-only diagnostic: a context may occur elsewhere in the word and is not proof that it caused the aligned edit'
   };
