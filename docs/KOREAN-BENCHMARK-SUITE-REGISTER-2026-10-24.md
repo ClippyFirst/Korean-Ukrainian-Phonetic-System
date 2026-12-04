@@ -789,3 +789,8 @@ See [Narrow v35 six-corpus benchmark note](NARROW-V35-SIX-CORPUS-BENCHMARK-2026-
 ## 2026-12-03 — Narrow v35 primary reference-aware scoring
 
 Added a separate primary-only reference-aware Exact/CER for Seoul SLR113 and K-SPAN Modern/Conservative. It is not the candidate-set oracle and does not modify strict primary Exact/CER. The accepted correspondence rules are profile-aware and context-conditioned; the full contract is in [Reference-aware Narrow v35 scoring](REFERENCE-AWARE-IPA-SCORING-2026-12-03.md). The six-corpus summary now validates and retains aggregate-only fields under schema version 4. Status: **PARTIAL** pending exact-head CI and artifact inspection; no corpus percentages are claimed yet.
+
+
+## 2026-12-04 — all-engine symmetric scoring / reference-source reconciliation
+
+Prepared Seoul SLR113 and K-SPAN Modern/Conservative inputs each carry one canonical source reference per occurrence, not serialized multiple-gold lists. Seoul derives from the SLR113 phoneme tier; K-SPAN derives from ModernPhon / ConservativePhon WorldBet. ModernKey / ConservativeKey remain integrity checks only. IPA-Dict's comma-separated variants are out of scope for these three tracks. The scoring therefore applies evidence-bounded profile equivalences symmetrically to all ten baseline engines plus Narrow v35. Narrow's best-of-output-set diagnostic is reported separately from its primary output and is explicitly optimistic, not a rankable engine score. PR #536 implements this on the correct v35 base; exact-head verification and full corpus artifact inspection remain pending.
