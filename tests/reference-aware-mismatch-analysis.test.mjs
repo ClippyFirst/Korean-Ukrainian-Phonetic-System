@@ -104,9 +104,10 @@ test('Hangul context diagnostics do not bridge eojeol boundaries', () => {
 test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable span', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     {
-      predicted:'aɡana', gold:'ak͈ana', token:'아가나', exact:false,
+      predicted:'akɡana', gold:'akkana', token:'악가나', exact:false,
       segments:[
         {ipa:'a',source_span:{start:0,end:1}},
+        {ipa:'k',source_span:{start:0,end:1}},
         {ipa:'ɡ',source_span:{start:1,end:2}},
         {ipa:'a',source_span:{start:1,end:2}},
         {ipa:'n',source_span:{start:2,end:3}},
@@ -115,7 +116,7 @@ test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable
     }
   ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
   const contextRows = result.residual_pattern_source_context_rows['substitution:k͈→ɡ'];
-  assert.equal(contextRows['onset=ㄱ|vowel=ㅏ|coda=none|position=word_medial|prev_coda=none|next_onset=ㄴ'], 1);
+  assert.equal(contextRows['onset=ㄱ|vowel=ㅏ|coda=none|position=word_medial|prev_coda=ㄱ|next_onset=ㄴ'], 1);
   assert.deepEqual(result.source_alignment_coverage, {
     mismatch_rows_with_trace:1,
     mismatch_rows_with_segment_alignment:1,
