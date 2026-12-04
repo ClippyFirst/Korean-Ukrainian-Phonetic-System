@@ -8,31 +8,31 @@
 const VOWELS = new Set([..."iɪeɛæaɐəɜɘʌɤɯɨuʊoɔøœyʏ"]);
 const SONORANTS = new Set([..."m n ɱ ɲ ŋ ɴ l ɾ r ɹ ɻ ʎ ɭ j w ɥ ɰ".split(" ")]);
 const VOICED_NEIGHBOURS = new Set([...VOWELS, ...SONORANTS]);
-const VOWEL_QUALITY_MARKS = new Set(["\\u0320", "\\u031e", "\\u031d", "\\u0339"]);
+const VOWEL_QUALITY_MARKS = new Set(["\u0320", "\u031e", "\u031d", "\u0339"]);
 const IPA_MODIFIER_LETTERS = new Set(["ʰ", "ʷ", "ʲ", "ˠ", "ˤ", "ⁿ", "ˡ", "ᶣ", "ː", "ˑ", "ʼ"]);
 
 function tokenize(value) {
   const chars = [...String(value ?? "").normalize("NFD")
     .replaceAll("g", "ɡ")
     .replaceAll("͡", "").replaceAll("͜", "")
-    .replace(/[.\s]/gu, "")];
+    .replace(/[.\\s]/gu, "")];
   const tokens = [];
   for (let i = 0; i < chars.length; i += 1) {
     const char = chars[i];
-    if (/\p{M}/u.test(char)) {
+    if (/\\p{M}/u.test(char)) {
       if (tokens.length) tokens[tokens.length - 1] += char;
       continue;
     }
+    let token = char;
     if ((char === "d" || char === "t") && (chars[i + 1] === "ʑ" || chars[i + 1] === "ɕ")) {
-      tokens.push(char + chars[i + 1]);
-      i += 1;
-      continue;
-    }
-    tokens.push(char);
-    while (i + 1 < chars.length && IPA_MODIFIER_LETTERS.has(chars[i + 1])) {
-      tokens[tokens.length - 1] += chars[i + 1];
+      token += chars[i + 1];
       i += 1;
     }
+    while (i + 1 < chars.length && (/\\p{M}/u.test(chars[i + 1]) || IPA_MODIFIER_LETTERS.has(chars[i + 1]))) {
+      token += chars[i + 1];
+      i += 1;
+    }
+    tokens.push(token);
   }
   return tokens;
 }
@@ -86,6 +86,25 @@ export function normalizeReferenceAwareIpa(value, profileId) {
     if (["p", "t", "k"].includes(base) && token.includes("\u031a") && isCoda(tokens, i)) {
       token = base;
       families.add("unreleased_coda_stop");
+    }
+
+    // Seoul SLR113 is phonemic: obstruents neutralize in coda position to
+    // [p̚], [t̚] or [k̚]. K-SPAN is surface-phonetic and keeps these contrasts.
+    if (phonemic && isCoda(tokens, i)) {
+      const coronalCoda = ["s", "ɕ"].includes(base)
+        || token.startsWith("tɕ") || token.startsWith("dʑ");
+      if (["p", "t", "k"].includes(base) || coronalCoda) {
+        const neutral = coronalCoda ? "t" : base;
+        if (token !== neutral) families.add("seoul_coda_obstruent_neutralization");
+        token = neutral;
+      }
+    }
+
+    // Seoul lax /s/ has an alveolo-palatal [ɕ] allophone before /i, j/.
+    // Exclude tense /s͈/: its palatalization is less consistent in the sources.
+    if (phonemic && token === "ɕ" && (tokens[i + 1] === "i" || tokens[i + 1] === "j")) {
+      token = "s";
+      families.add("lax_sibilant_palatalization");
     }
 
     const previous = tokens[i - 1];
