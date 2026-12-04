@@ -152,6 +152,8 @@ test('coda lateral retroflexion and geminate palatalization require their Hangul
 
 test('Seoul /h/ allophones are accepted only in source-conditioned syllable contexts',()=>{
   assert.equal(scoreReferenceAwarePair('çi','hi','seoul-phonemic-v1',distance,'히').exact,true);
+  assert.equal(scoreReferenceAwarePair('çi','hi','seoul-phonemic-v1',distance,'히').exact,true,
+    'decomposed c + cedilla must canonicalize to IPA ç');
   assert.equal(scoreReferenceAwarePair('aɦa','aha','seoul-phonemic-v1',distance,'아하').exact,true);
   assert.equal(scoreReferenceAwarePair('maɦa','maha','seoul-phonemic-v1',distance,'말하').exact,true);
   assert.equal(scoreReferenceAwarePair('maβo','maho','seoul-phonemic-v1',distance,'말호').exact,true);
