@@ -1,10 +1,10 @@
-# Narrow v35 reference-aware primary scoring — 2026-12-03
+# Narrow v35 accepted-alternative primary scoring — 2026-12-03 (clarified 2026-12-04)
 
 ## Purpose and metric separation
 
-Add a secondary score for the **single primary Narrow v35 IPA output** on Seoul SLR113, K-SPAN Modern and K-SPAN Conservative. It accepts explicitly documented, context-conditioned narrow-vs-reference correspondences where the corpus reference is broader or uses a different transcription convention.
+The **accepted-alternative Exact/CER is the primary engine-comparison score** for the single primary output of every engine on Seoul SLR113, K-SPAN Modern and K-SPAN Conservative. It accepts an output when it matches the canonical reference or any explicitly documented, context-conditioned equivalent form. The same accepted-reference equivalence rules apply symmetrically to every engine.
 
-It does not change the Narrow runtime, candidate output set, gold annotations, or strict primary Exact/CER. It is separate from:
+Strict literal Exact/CER remains available as a secondary audit/control metric. It must not veto a match accepted by the alternative-aware reference class. Narrow's unselected `output_set` remains separate and is never used to rescue the primary output. It is separate from:
 - strict Narrow primary Exact/CER;
 - dot-only serialization sensitivity;
 - shared legacy-normalization comparison;
@@ -40,7 +40,7 @@ For each of the three tracks, the retained summary contains:
 - coverage_adjusted_exact_match_rate over all eligible tokens;
 - character_error_rate;
 - additional_matches_vs_strict, the number of primary rows that fail strict Exact but pass the profile-aware score;
-- aggregate counts by accepted alternative family.
+- aggregate counts by accepted alternative family, attributed from both the prediction and selected gold reference so reporting is direction-independent.
 
 No row-level Hangul, IPA predictions, gold strings, or token examples are added to the downloadable summary. The scoring is performed while benchmark rows are in memory.
 
@@ -57,4 +57,4 @@ Focused synthetic scorer tests: **8/8 PASS** in the helper suite. On exact head 
 
 **No corpus-level reference-aware percentages are claimed until the updated six-corpus workflow completes and narrow-v35-six-corpus-summary.json is inspected.** Historical artifacts do not contain the necessary per-token predictions, so the new metric must be calculated in the rerun.
 
-This is a reference-profile compatibility score, not proof that Narrow is acoustically closer to the speaker. Independent acoustic adjudication still requires matched, rights-cleared audio and qualified phonetic review. Seoul remains broad phonemic gold; K-SPAN remains non-adjudicated WorldBet surface-phonetic reference with the existing Key/WorldBet integrity warning.
+This is the primary accepted-alternative reference-compatibility score, not proof that Narrow is acoustically closer to the speaker. Independent acoustic adjudication still requires matched, rights-cleared audio and qualified phonetic review. Seoul remains broad phonemic gold; K-SPAN remains non-adjudicated WorldBet surface-phonetic reference with the existing Key/WorldBet integrity warning.
