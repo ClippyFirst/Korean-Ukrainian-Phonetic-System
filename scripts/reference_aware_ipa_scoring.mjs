@@ -237,10 +237,12 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
       families.add("geminate_lateral_palatalization");
     }
 
-    if (hasSibilantPalatalContext && (token === "ɕʰ" || token === "sʰ" || token === "ɕ")) {
-      token = token === "ɕʰ" ? "sʰ" : token === "sʰ" ? "s" : "s";
+    if (phonemic && hasSibilantPalatalContext && token === "ɕʰ") {
+      token = "sʰ";
       families.add("lax_sibilant_palatalization");
-      if (token === "s") families.add("lax_sibilant_aspiration_notation");
+    } else if (phonemic && hasSibilantPalatalContext && token === "ɕ") {
+      token = "s";
+      families.add("lax_sibilant_palatalization");
     }
 
     if (hasSingleHContext && hVariants.has(token)) {
