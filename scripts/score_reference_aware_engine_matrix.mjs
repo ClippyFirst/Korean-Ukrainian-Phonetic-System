@@ -178,6 +178,7 @@ export function buildNarrowV35Records(corpusRows) {
         predicted: typeof layer.ipa === 'string' && layer.ipa ? layer.ipa : null,
         // Internal-only syllable provenance; the public diagnostic exports aggregates only.
         segments: sourceSegments,
+        source_trace_method: directTraceMatches ? 'direct_syllable_trace' : 'layer_segment_ir',
         gold: token.phoneme,
         exact: typeof layer.ipa === 'string' && layer.ipa
           ? String(token.phoneme).split(',').map(value => String(value).normalize('NFC')).includes(String(layer.ipa).normalize('NFC'))
