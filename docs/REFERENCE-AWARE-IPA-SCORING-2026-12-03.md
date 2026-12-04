@@ -22,17 +22,23 @@ Before phonetic comparison, the profile normalizer canonicalizes g/ɡ and ignore
 | Narrow vowel quality | Remove selected narrow vowel-quality marks while preserving the base vowel identity ([ɛ̝] → [ɛ], [e̞] → [e]); never merge /ɛ/ with /e/ | Seoul and both K-SPAN tracks |
 | Unreleased coda stop | [p̚ t̚ k̚] → [p t k] only in coda position | Seoul and both K-SPAN tracks |
 | Seoul coda obstruent neutralization | In non-prevocalic coda position, lenis/aspirated labial and velar stops map to [p]/[k]; coronal stops, lax fricatives, affricates and /h/ map to [t] | Seoul phonemic reference only; fortis-marked codas are excluded |
-| Lax sibilant palatalization | [ɕ] ↔ /s/ only before /i, j/ | Seoul phonemic reference only; tense /s͈/ is excluded pending speaker/convention evidence |
+| Lax sibilant palatalization | [ɕ] ↔ /s/ (and [ɕʰ] ↔ [sʰ]) only for onset ㅅ before ㅣ/ㅖ/ㅑ; aspiration is preserved | Seoul phonemic reference only; tense /s͈/ is excluded |
 | Intervocalic liquid allophony | [ɾ] ↔ [l] only between vowels | Seoul and both K-SPAN tracks |
-| Lenis stop voicing | [ɡ] → /k/ and [d] → /t/ only between voiced segments | Seoul phonemic reference only |
+| Coda lateral retroflexion | [ɭ] ↔ [l] only for a single coda ㄹ after a back-vowel nucleus and before a same-word labial, velar, glottal or lateral onset; word-final and pre-affricate cases are excluded | Seoul and both K-SPAN tracks |
+| Coda lateral tap before /h/ | [ɾ] ↔ [l] only for same-word coda ㄹ before onset ㅎ | Seoul and both K-SPAN tracks |
+| Geminate lateral palatalization | [ʎ] ↔ [l] only for coda ㄹ + onset ㄹ before a high-front/glide nucleus | Seoul and both K-SPAN tracks |
+| Coda nasal palatalization | [ɲ] or [nj] ↔ [n] only for same-word coda ㄴ before onset ㅈ/ㅉ/ㅊ | Seoul and both K-SPAN tracks |
+| Front-rounded glide variation | [y] ↔ [wi] ↔ [ɥi] only when the Hangul word's count of ㅟ nuclei matches the IPA sequence count | Seoul and both K-SPAN tracks |
+| Seoul /h/ allophones | Context-matched [ç], [x], [ɸʷ], [ʝ], [ɣ], [β], [ɦ] ↔ /h/ for a single ㅎ onset; postsonorant [ɦ]/[β] accepted only in documented contexts | Seoul phonemic reference only |
+| Lenis stop voicing | [ɡ] → /k/, [d] → /t/ and [b] → /p/ only between voiced segments | Seoul phonemic reference only |
 | Lenis affricate voicing | [dʑ] → /tɕ/ only between voiced segments | Seoul phonemic reference only |
 | Vowel symbol convention | [ɨ] ↔ /ɯ/ | Seoul phonemic reference only |
 
-K-SPAN is treated as surface-phonetic: the scorer does not collapse voiced/voiceless contrasts or apply Seoul's phonemic coda neutralization/palatalization rules there. WorldBet's source-specific treatment of palatalized /s/ still needs a separate convention audit.
+K-SPAN remains surface-phonetic: it preserves stop voicing, stop aspiration and sibilant-place distinctions. It nevertheless accepts the explicitly bounded coda-liquid, coda-nasal, ㅟ and coda-release variants above; these are not blanket collapses.
 
 ## Contrasts retained
 
-The scorer does not globally merge aspiration, sibilant place, fortisness, vowel length, unconditioned [ɡ]/[k], [d]/[t], [dʑ]/[tɕ], [ʌ̹] with [ə]/[ɐ], or onset unreleased-stop notation. Seoul's [ɕ]~ /s/ rule is limited to /i, j/; coda neutralization is limited to non-prevocalic position and does not accept fortis-marked codas. The context rules fail closed when their stated phonetic environment is absent.
+The scorer does not globally merge stop aspiration, fortisness, vowel length, unconditioned [ɡ]/[k], [d]/[t], [dʑ]/[tɕ], [ʌ̹] with [ə]/[ɐ], onset unreleased-stop notation, or coda /l/ before affricates. Seoul's lax [ɕ]~ /s/ rule is limited to Hangul onset ㅅ before ㅣ/ㅖ/ㅑ and preserves aspiration. Coda neutralization is limited to non-prevocalic position and excludes fortis-marked codas. The context rules fail closed when their Hangul or IPA environment is absent or ambiguous.
 
 ## Metric fields
 
@@ -83,3 +89,31 @@ The sources establish the phonological/phonetic processes, not that every datase
 ### 2026-12-04 scoring correction — preserve /ɛ/ versus /e/
 
 The first scorer implementation had a special case mapping raised [ɛ̝] directly to [e]. That was too permissive: removing the narrow raising diacritic must recover the base vowel [ɛ], not change its phonemic identity to [e]. The normalizer now applies the same base-preserving rule to [ɛ̝] as to other selected narrow vowel-quality marks. Regression tests require [ɛ̝]~[ɛ] to match and [ɛ̝]~[e] to remain distinct in both Seoul and K-SPAN profiles. This is particularly important because K-SPAN's WorldBet mapping separately encodes E as [ɛ] and e as [e].
+
+
+## 2026-12-04 Hangul-conditioned accepted alternatives
+
+The scorer now receives the aligned Hangul token from every engine occurrence row. This is necessary because several Korean variants cannot safely be recognized from IPA strings alone. The context is used symmetrically for the prediction and every gold reference; it is not used to select an engine candidate.
+
+New accepted classes:
+
+- **Coda ㄴ before ㅈ/ㅉ/ㅊ:** [ɲ] and [nj] are accepted against [n] only in that same-word environment. The basis is the source-scoped Lee (1996) description summarized by Kim (2011); this is a reference-compatibility alternative, not a claim that every speaker palatalizes the nasal.
+- **Coda ㄹ retroflexion:** [ɭ] is accepted against [l] only after a back-vowel nucleus and before a same-word labial, velar, glottal or lateral onset. Word-final cases are not accepted because the benchmark has no pause/prosodic-boundary evidence. Coda ㄹ before affricates is excluded.
+- **Geminate lateral:** [ʎ] is accepted against [l] only in same-word coda ㄹ + onset ㄹ before a high-front/glide nucleus. The separate coda-ㄹ-before-affricate [ʎ] hypothesis remains excluded.
+- **Coda ㄹ before onset ㅎ:** [ɾ] is accepted against [l] only in that exact same-word context.
+- **ㅟ:** [y], [wi] and [ɥi] are accepted as alternatives only when the number of Hangul ㅟ nuclei equals the number of IPA candidate sequences. This prevents a word-level ㅟ somewhere from licensing unrelated /wi/ sequences elsewhere.
+- **Lax /s/ place:** [ɕ]~[s] (and [ɕʰ]~[sʰ]) is accepted only for Seoul onset ㅅ before ㅣ/ㅖ/ㅑ. The aspiration marker is preserved; this rule does not merge stop aspiration or the tense /s͈/ series.
+- **Seoul /h/ allophones:** the phonemic Seoul profile accepts [ç], [x], [ɸʷ], [ʝ], [ɣ], [β] and [ɦ] only when the single Hangul ㅎ onset and following nucleus license that allophone. After a sonorant coda, [ɦ] and the source-scoped rounded [β] variant are accepted; postsonorant [ʝ], deletion, and ambiguous multiple-ㅎ words remain excluded.
+
+Context handling is fail-closed: ambiguous multiple lateral, sibilant or /h/ sites are not normalized. The matrix now passes the aligned Hangul token to all baseline-engine and Narrow-primary comparisons, while the output summary continues to omit row-level corpus strings.
+
+Evidence register:
+- Coda neutralization: Kim & Jongman (1996), DOI 10.1006/jpho.1996.0016; *Cambridge Handbook of Korean Linguistics* (2022), DOI 10.1017/9781108292351.003.
+- Coda nasal palatalization: Kim (2011), UCL thesis, [full text](https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf), summarizing Lee (1996).
+- Coda lateral retroflexion: Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002; Shibata et al. (2024), DOI 10.21437/issp.2024-5; Lee & Sohn (2025), DOI 10.15738/kjell.25..202509.1281.
+- Geminate lateral palatalization: Kang (2017), as summarized in Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002.
+- /h/ allophones and postsonorant variation: Shin, Kiaer & Cha (2012), DOI 10.1017/CBO9781139342858.006; Kang & Lee (2019), DOI 10.17290/jlsk.2019..84.175; Oh (2008), source PDF linked from the project's evidence registry.
+- /s/ coarticulation: Kang (2010), DOI 10.17959/sppm.2010.16.1.3.
+- ㅟ variation: *Cambridge Handbook of Korean Linguistics* (2022), DOI 10.1017/9781108292351.003, and Kim (2011), UCL thesis above.
+
+These correspondences are alternative-aware scoring rules, not deterministic engine-output rules or acoustic adjudications. In particular, gradient [ɭ] and variable postsonorant [ɦ] are not treated as universal pronunciations.
