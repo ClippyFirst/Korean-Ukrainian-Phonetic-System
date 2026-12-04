@@ -21,11 +21,13 @@ function fixture(track) {
   };
 }
 
-test('Seoul profile canonicalizes all three intervocalic lenis stop voicing pairs but K-SPAN retains the contrast', () => {
+test('Seoul canonicalizes lenis stop voicing; K-SPAN does so only with Hangul intervocalic context', () => {
   assert.equal(normalizeReferenceAwareIpa('aba', 'seoul-phonemic-v1').normalized, 'apa');
   assert.equal(normalizeReferenceAwareIpa('ada', 'seoul-phonemic-v1').normalized, 'ata');
   assert.equal(normalizeReferenceAwareIpa('aɡa', 'seoul-phonemic-v1').normalized, 'aka');
   assert.equal(normalizeReferenceAwareIpa('aba', 'kspan-modern-worldbet-v1').normalized, 'aba');
+  assert.equal(normalizeReferenceAwareIpa('aɡa', 'kspan-modern-worldbet-v1', '아가').normalized, 'aka');
+  assert.equal(normalizeReferenceAwareIpa('aɡa', 'kspan-modern-worldbet-v1', '가').normalized, 'aɡa');
 });
  
 test('CLI defaults output to the report path when --output is omitted', () => {
@@ -75,7 +77,7 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   assert.equal(result.engines.engine_a.accepted_alternative_families.lax_sibilant_aspiration_notation, 1);
 });
 
-test('surface-phonetic K-SPAN profiles retain voicing contrast but accept coda release detail', () => {
+test('K-SPAN retains phonemic voicing outside the intervocalic allophone and accepts coda release detail', () => {
   const modern = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Modern');
   const conservative = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Conservative');
   assert.equal(modern.engines.engine_a.exact_matches, 3);
