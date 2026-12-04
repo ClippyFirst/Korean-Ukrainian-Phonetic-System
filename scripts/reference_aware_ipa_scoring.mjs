@@ -98,6 +98,9 @@ export function normalizeReferenceAwareIpa(value, profileId) {
     } else if (phonemic && betweenVoiced && base === "d") {
       token = "t";
       families.add("intervocalic_lenis_stop_voicing");
+    } else if (phonemic && betweenVoiced && base === "b") {
+      token = "p";
+      families.add("intervocalic_lenis_stop_voicing");
     }
 
     if (phonemic && base === "ɨ") {
