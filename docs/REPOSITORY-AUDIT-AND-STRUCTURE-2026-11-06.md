@@ -1857,3 +1857,6 @@ The earlier scoring audit was incomplete because it treated IPA equivalence as a
 A false-positive vowel mapping was corrected: raised [ɛ̝] maps to [ɛ], preserving /ɛ/ versus /e/. New accepted families cover coda ㄴ before affricates, restricted coda ㄹ retroflexion, coda ㄹ before onset ㅎ, geminate lateral palatalization, ㅟ glide variation, and Seoul /h/ allophony and context-bounded lax-/s/ place/aspiration notation. Seoul coda obstruent neutralization remains phonemic-profile-only and excludes fortis-marked codas.
 
 **Status:** PARTIAL pending exact-head Verify, full multi-engine rerun, refreshed family attribution, and aggregate artifact review. Existing benchmark percentages remain historical; no score uplift is asserted.
+
+
+Coda-release guardrail: the unreleased marker is removed without discarding aspiration, length or labialization. K-SPAN accepts [pʰ̚]~[pʰ], not [pʰ̚]~[p]; Seoul coda neutralization is a separate, profile-scoped rule. Synthetic negative tests cover these distinctions.
