@@ -140,3 +140,22 @@ test('accepted alternative families are attributed symmetrically when the gold c
     unreleased_coda_stop: 1
   }, 'family attribution must inspect both the prediction and the selected gold reference');
 });
+
+
+test('engine matrix passes the aligned Hangul token into context-conditioned alternatives',()=>{
+  const rows = [
+    { occurrence_id:'0', row_id:'affricate-coda-n', token:'군주', gold:'kundʑu', status:'scored', ipa:'kuɲdʑu', exact:false }
+  ];
+  const report = {
+    eligible_token_occurrences:1,
+    engine_order:['engine_a','engine_b'],
+    per_engine_occurrences:{
+      engine_a:rows,
+      engine_b:rows.map(row=>({...row,ipa:'kundʑu',exact:true}))
+    }
+  };
+  const result=scoreReferenceAwareEngineMatrix(report,'K-SPAN Modern');
+  assert.equal(result.engines.engine_a.exact_matches,1);
+  assert.equal(result.engines.engine_a.accepted_alternative_families.coda_nasal_palatalization_before_affricate,1);
+  assert.equal(result.engines.engine_b.exact_matches,1);
+});
