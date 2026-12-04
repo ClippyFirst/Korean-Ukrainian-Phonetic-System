@@ -140,6 +140,10 @@ test('coda lateral retroflexion and geminate palatalization require their Hangul
   assert.equal(scoreReferenceAwarePair('taɭ','tal','seoul-phonemic-v1',distance,'달').exact,false,
     'do not infer a pause from a word-final boundary');
 
+  assert.equal(scoreReferenceAwarePair('maɾha','malha','seoul-phonemic-v1',distance,'말하').exact,true,
+    'accept the documented coda ㄹ + onset ㅎ tap alternative');
+  assert.equal(scoreReferenceAwarePair('taɾpa','talpa','seoul-phonemic-v1',distance,'달바').exact,false);
+
   const geminate = scoreReferenceAwarePair('talʎi','talli','seoul-phonemic-v1',distance,'달리');
   assert.equal(geminate.exact,true);
   assert.ok(geminate.accepted_families.includes('geminate_lateral_palatalization'));
