@@ -43,20 +43,23 @@ function alignmentOps(left, right) {
 }
 
 function sourceSpanMapForPrediction(row, normalizedPredicted){
-  if(!Array.isArray(row?.segments)) return null;
-  const predictedTokens=tokenizeReferenceAwareIpa(normalizedPredicted);
+  if(!Array.isArray(row?.segments)) return {status:'no_trace',spans:null};
   const traceTokens=[];
   for(const segment of row.segments){
-    if(!segment||typeof segment.ipa!=='string') return null;
+    if(!segment||typeof segment.ipa!=='string') return {status:'invalid_trace_segment',spans:null};
     const tokens=tokenizeReferenceAwareIpa(segment.ipa);
-    if(tokens.length!==1) return null;
+    if(tokens.length!==1) return {status:'non_single_token_trace_segment',spans:null};
     traceTokens.push(tokens[0]);
   }
   const rawPredictedTokens=tokenizeReferenceAwareIpa(row.predicted);
-  if(rawPredictedTokens.length!==traceTokens.length
-      || rawPredictedTokens.some((token,index)=>token!==traceTokens[index])
-      || predictedTokens.length!==traceTokens.length) return null;
-  return row.segments.map(segment=>segment.source_span??null);
+  const normalizedTokens=tokenizeReferenceAwareIpa(normalizedPredicted);
+  if(rawPredictedTokens.length!==traceTokens.length)
+    return {status:'raw_prediction_trace_count_mismatch',spans:null};
+  if(rawPredictedTokens.some((token,index)=>token!==traceTokens[index]))
+    return {status:'raw_prediction_trace_token_mismatch',spans:null};
+  if(normalizedTokens.length!==traceTokens.length)
+    return {status:'normalized_prediction_trace_count_mismatch',spans:null};
+  return {status:'aligned',spans:row.segments.map(segment=>segment.source_span??null)};
 }
 function sourceSpanForOperation(op, sourceSpans){
   if(!sourceSpans) return null;
@@ -138,7 +141,7 @@ function contextsFor(token){
 }
 export function analyzeReferenceAwareMismatchRecords(records, profileId, engineName='engine'){
   const substitutions={}, insertions={}, deletions={}, signatures={}, contexts={}, familyCounts={};
-  const patternContextRows={}, patternContextEdits={}, sourceContextRows={}, sourceContextEdits={}, sourceTraceMethods={};
+  const patternContextRows={}, patternContextEdits={}, sourceContextRows={}, sourceContextEdits={}, sourceTraceMethods={}, sourceAlignmentStatuses={};
   let scored=0, exact=0, distance=0, referenceChars=0, segmentErrors=0, referenceSegments=0, strictExact=0, alternatives=0;
   let rowsWithTrace=0, rowsWithSegmentAlignment=0, rowsWithAnySourceSpan=0;
   let residualOps=0, sourceAlignedOps=0, sourceUnmappedOps=0;
@@ -157,7 +160,9 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     }
     const pair=closestReference(row.predicted,row.gold,profileId,row.token);
     const ops=alignmentOps(pair.predicted,pair.gold);
-    const sourceSpans=sourceSpanMapForPrediction(row,pair.predicted);
+    const sourceAlignment=sourceSpanMapForPrediction(row,pair.predicted);
+    const sourceSpans=sourceAlignment.spans;
+    increment(sourceAlignmentStatuses,sourceAlignment.status);
     if(Array.isArray(row.segments)){rowsWithTrace++;increment(sourceTraceMethods,row.source_trace_method??'unspecified');}
     if(sourceSpans){
       rowsWithSegmentAlignment++;
@@ -235,6 +240,8 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
       mismatch_rows_with_segment_alignment:rowsWithSegmentAlignment,
       mismatch_rows_with_any_source_span:rowsWithAnySourceSpan,
       source_trace_method_rows:Object.fromEntries(Object.entries(sourceTraceMethods).sort()),
+      source_alignment_status_rows:Object.fromEntries(Object.entries(sourceAlignmentStatuses).sort()),
+      source_alignment_rate:residualOps?sourceAlignedOps/residualOps:0,
       residual_edit_operations:residualOps,
       source_syllable_aligned_edit_operations:sourceAlignedOps,
       source_unmapped_edit_operations:sourceUnmappedOps
