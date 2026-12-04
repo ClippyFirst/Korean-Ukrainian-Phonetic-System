@@ -71,6 +71,18 @@ test('browser Extended IPA attaches segment IR and source spans to every layer',
   assert.ok(nasal.provenance.rule_ids.includes('narrow-nasal-palatalization'));
 });
 
+test('browser Extended IPA retains syllable provenance across tied-affricate serialization', () => {
+  const source = '자나';
+  const result = buildExtendedIpaResult(source, engine.convert(source, { morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1' }), phonemicIpaFromHangul(source));
+  const affricate = result.layers.narrow.segments.find(item => item.kind === 'segment' && item.base === 'tɕ');
+  const followingNasal = result.layers.narrow.segments.find(item => item.kind === 'segment' && item.ipa === 'n');
+  assert.equal(affricate.ipa, 't͡ɕ');
+  assert.deepEqual(affricate.source_span, { start: 0, end: 1 });
+  assert.equal(affricate.source_alignment, 'syllable-span');
+  assert.deepEqual(followingNasal.source_span, { start: 1, end: 2 });
+  assert.equal(followingNasal.source_alignment, 'syllable-span');
+});
+
 test('engine emits expanded aspiration and contextual allophones in the correct layer', () => {
   const layer = (source, level) => {
     const result = buildExtendedIpaResult(source, engine.convert(source, { morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1' }), phonemicIpaFromHangul(source));
