@@ -143,6 +143,9 @@ jobs:
               assert len(track["engines"]) == 11
               assert track["eligible_occurrences"] == 1000
               assert all("residual_segment_substitutions" in engine for engine in track["engines"])
+              narrow = next(engine for engine in track["engines"] if engine["engine"] == "clippyfirst_narrow_v35")
+              assert narrow["source_alignment_coverage"] is not None
+              assert "residual_pattern_source_context_rows" in narrow
           forbidden = {"token", "row_id", "gold", "predicted", "ipa"}
           def walk(value):
               if isinstance(value, dict):
