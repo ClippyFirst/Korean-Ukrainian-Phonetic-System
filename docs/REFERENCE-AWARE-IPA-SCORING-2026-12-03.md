@@ -30,7 +30,8 @@ Before phonetic comparison, the profile normalizer canonicalizes g/ɡ and ignore
 | Coda lateral tap before /h/ | [ɾ] ↔ [l] only for same-word coda ㄹ before onset ㅎ | Seoul and both K-SPAN tracks |
 | Geminate lateral palatalization | [ʎ] ↔ [l] only for coda ㄹ + onset ㄹ before a high-front/glide nucleus | Seoul and both K-SPAN tracks |
 | Coda nasal palatalization | [ɲ] or [nj] ↔ [n] only for same-word coda ㄴ before onset ㅈ/ㅉ/ㅊ | Seoul and both K-SPAN tracks |
-| Front-rounded glide variation | [y] ↔ [wi] ↔ [ɥi] only when the Hangul word's count of ㅟ nuclei matches the IPA sequence count | Seoul and both K-SPAN tracks |
+| Front-rounded vowel variation (ㅟ) | [y] ↔ [wi] ↔ [ɥi] ↔ [ø] only when Hangul ㅟ and IPA candidate counts agree; [ø] is not used if the same word also contains ㅚ | Seoul and both K-SPAN tracks |
+| Front-mid rounded vowel variation (ㅚ) | [ø] ↔ [we] only when Hangul ㅚ and IPA candidate counts agree; [ø] assignment fails closed if ㅟ is also present | Seoul and both K-SPAN tracks |
 | Seoul /h/ allophones | Context-matched [ç], [x], [ɸʷ], [ʝ], [ɣ], [β], [ɦ] ↔ /h/ for a single ㅎ onset; postsonorant [ɦ]/[β] accepted only in documented contexts | Seoul phonemic reference only |
 | Lenis stop voicing | [ɡ] → /k/, [d] → /t/ and [b] → /p/ only between voiced segments | Seoul phonemic reference only |
 | Lenis affricate voicing | [dʑ] → /tɕ/ only between voiced segments | Seoul phonemic reference only |
@@ -103,7 +104,7 @@ New accepted classes:
 - **Coda ㄹ retroflexion:** [ɭ] is accepted against [l] only after a back-vowel nucleus and before a same-word labial, velar, glottal or lateral onset. Word-final cases are not accepted because the benchmark has no pause/prosodic-boundary evidence. Coda ㄹ before affricates is excluded.
 - **Geminate lateral:** [ʎ] is accepted against [l] only in same-word coda ㄹ + onset ㄹ before a high-front/glide nucleus. The separate coda-ㄹ-before-affricate [ʎ] hypothesis remains excluded.
 - **Coda ㄹ before onset ㅎ:** [ɾ] is accepted against [l] only in that exact same-word context.
-- **ㅟ:** [y], [wi] and [ɥi] are accepted as alternatives only when the number of Hangul ㅟ nuclei equals the number of IPA candidate sequences. This prevents a word-level ㅟ somewhere from licensing unrelated /wi/ sequences elsewhere.
+- **ㅟ:** [y], [wi], [ɥi] and source-attested [ø] are accepted as alternatives only when the number of Hangul ㅟ nuclei equals the number of IPA candidate sequences. If ㅚ is also present, [ø] is not assigned to either vowel class without an unambiguous pattern count. This prevents a word-level ㅟ somewhere from licensing unrelated /wi/ sequences elsewhere.
 - **Lax /s/ place and aspiration notation:** [ɕ]~[s] is accepted only for onset ㅅ before ㅣ/ㅖ/ㅑ. Predictable [sʰ] aspiration is ignored only on a single Hangul onset ㅅ because WorldBet/broad phonemic references do not consistently mark it. Stop aspiration and the tense /s͈/ series remain distinct.
 - **Seoul /h/ allophones:** the phonemic Seoul profile accepts [ç], [x], [ɸʷ], [ʝ], [ɣ], [β] and [ɦ] only when the single Hangul ㅎ onset and following nucleus license that allophone. After a sonorant coda, [ɦ] and the source-scoped rounded [β] variant are accepted; postsonorant [ʝ], deletion, and ambiguous multiple-ㅎ words remain excluded.
 
@@ -116,7 +117,8 @@ Evidence register:
 - Geminate lateral palatalization: Kang (2017), as summarized in Crosby & Dalola (2021), DOI 10.3765/plsa.v6i1.5002.
 - /h/ allophones and postsonorant variation: Shin, Kiaer & Cha (2012), DOI 10.1017/CBO9781139342858.006; Kang & Lee (2019), DOI 10.17290/jlsk.2019..84.175; Oh (2008), source PDF linked from the project's evidence registry.
 - /s/ coarticulation: Kang (2010), DOI 10.17959/sppm.2010.16.1.3; lax-sibilant aspiration before low/mid vowels and its absence before high vowels: Holliday & Reidy (2016), “Dynamic aspects of the production and perception of Korean sibilant fricatives,” LabPhon 15 Satellite Workshop poster (2016), [poster PDF](https://jjholliday.github.io/files/Holliday%20%26%20Reidy%202016.pdf).
-- ㅟ variation: *Cambridge Handbook of Korean Linguistics* (2022), DOI 10.1017/9781108292351.003, and Kim (2011), UCL thesis above.
+- ㅟ variation: *Cambridge Handbook of Korean Linguistics* (2022), DOI 10.1017/9781108292351.003, and Kim (2011), UCL thesis above, which also notes [ø] among variable /wi/ realizations.
+- ㅚ variation: Oh (2012), BanGyo-eoMunYeonGu 32, pp. 173–202 (source S060/E030); Eychenne & Jang (2015), Phonetics and Speech Sciences 7(2), pp. 119–129 (source S061/E031).
 
 These correspondences are alternative-aware scoring rules, not deterministic engine-output rules or acoustic adjudications. In particular, gradient [ɭ] and variable postsonorant [ɦ] are not treated as universal pronunciations.
 
@@ -138,3 +140,8 @@ Coda-neutralization evidence clarifies an important scope distinction: tense /s�
 ### 2026-12-04 — R008 post-coda fortition as a Seoul phonemic crosswalk
 
 A narrow-to-broad reference mismatch also arises when the primary output records predictable tensification after a same-word obstruent coda but the Seoul SLR113 phonemic reference retains the underlying lenis onset. The scorer now accepts [k͈]~[k], [t͈]~[t], [p͈]~[p], [s͈]~[s] and [tɕ͈]~[tɕ] only on the onset immediately following a same-word coda whose NIKL representative is ㄱ, ㄷ or ㅂ. It does not collapse onset fortisness elsewhere, does not cross Hangul word boundaries, and is not applied to K-SPAN's surface-phonetic WorldBet profiles. The R008 Hangul context mirrors the executable rule implementation, including the special 밟- and 넓죽/넓둥/넓적 representatives and the ㄺ-before-ㄱ R016 exception. Tests cover 학교, 국밥, 밟고, a non-triggering 넓고 case, word-boundary negative control and K-SPAN negative control. Evidence: NIKL Standard Pronunciation Rules §23 (the repository's R008 rule scope and source register); the general Seoul coda/fortition interactions are also discussed in the Cambridge Handbook of Korean Linguistics (2022), DOI 10.1017/9781108292351.003.
+
+
+### 2026-12-04 — source-attested rounded-vowel alternatives
+
+The accepted class for ㅟ now includes source-described monophthongal [ø] in addition to [y], [wi] and [ɥi] (Kim 2011, S020). Hangul context and pattern counts are required; if ㅚ is also present, [ø] is not assigned to ㅟ because the IPA symbol is shared. The ㅚ class separately accepts [ø]~[we] from Oh (2012, S060/E030) and contemporary diphthong descriptions (Eychenne & Jang 2015, S061/E031). These are bounded pronunciation alternatives, not universal replacements. Tests include missing-context, wrong-vowel and mixed-ㅟ/ㅚ ambiguity controls.
