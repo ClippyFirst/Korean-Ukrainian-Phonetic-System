@@ -138,3 +138,13 @@ The analyzer's CER unit is Unicode code points, matching the current benchmark C
 
 
 Verification update: mismatch-analyzer tests passed within official Verify [47385060713](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060713), whose Browser regression total is 1,743/1,743; Python regression/data integrity and clean wheel installation also passed. The exact-code full multi-engine rerun [47385060710](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060710) is still queued, so the residual codepoint pair counts remain unreported pending artifact inspection.
+
+
+
+## 2026-12-04 — residual mismatch results supersede the pending-count note
+
+The residual analyzer has now been run end-to-end and its aggregate artifact inspected. Dedicated audit [47391827628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47391827628), artifact `15872241987`, and independent full matrix [47392249242](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47392249242), artifact `15876926975`, agree on the Narrow v35 residual profile. Counts, top segment edit pairs and interpretation are recorded in `docs/KOREAN-REFERENCE-AWARE-RESIDUAL-MISMATCH-ANALYSIS-2026-12-04.md`.
+
+The largest remaining K-SPAN differences include `ɐ→ʌ`, `t→d`, `tɕ→dʑ`, `k→ɡ` and `s→sʰ`; Seoul has a different leading profile, notably `ə→ʌ`, `e→ɛ`, `ŋ→n` and `u→o`. These are audit priorities, not accepted alternatives. In particular, do not globally neutralize K-SPAN stop voicing/fortis contrasts, collapse /ɛ/ and /e/, remove lexical length, or extend /s/ aspiration beyond the source-supported environment without aligned positive and negative evidence.
+
+PR #537 adds pattern-by-Hangul-context co-occurrence counts to distinguish likely environments. This still does not align each IPA edit to a specific Hangul syllable and cannot establish causation. The enhanced exact-head workflow/artifact is pending. Until that and subsequent source-based adjudication pass, the accepted-alternative inventory and published matrix scores remain unchanged.
