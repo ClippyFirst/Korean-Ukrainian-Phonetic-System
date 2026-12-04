@@ -818,3 +818,12 @@ Optional ByT5 and Charsiu inference jobs were skipped by the workflow configurat
 ## 2026-12-04 — accepted-alternative score semantics
 
 For Seoul SLR113, K-SPAN Modern and K-SPAN Conservative, the primary engine comparison is the accepted-alternative Exact/CER matrix, not literal strict Exact. The same documented, context-restricted correspondences are accepted for all engine primary outputs. Strict Exact remains a secondary audit. The scorer now reports strict-to-alternative uplift explicitly and attributes alternative families from both prediction and selected gold. Updated exact-head verification and a full three-track run are pending; prior percentages remain the last verified corpus values until the new artifact is inspected.
+
+
+## 2026-12-04 scoring contract update
+
+The three comparison tracks now use Hangul-conditioned reference alternatives in the primary accepted-alternative Exact/CER score. The matrix receives the aligned Hangul token for every occurrence and applies the same profile-aware rules to all baseline engines and Narrow v35 primary output.
+
+The expanded rule inventory includes coda nasal palatalization before affricates, restricted coda lateral retroflexion, coda lateral tap before /h/, geminate lateral palatalization before high-front nuclei, ㅟ [y]/[wi]/[ɥi] variation, Seoul /h/ allophones, and Seoul lax /s/ palatal place variation. Seoul-only coda obstruent neutralization is restricted to non-prevocalic codas and excludes fortis-marked codas. K-SPAN retains contrastive stop voicing, stop aspiration and sibilant place outside the explicitly accepted context classes.
+
+Vowel normalization now preserves /ɛ/ versus /e/: [ɛ̝] → [ɛ], not [e]. No updated Seoul/K-SPAN percentages or family subtotals are published until the exact-head full benchmark artifact is available and audited.
