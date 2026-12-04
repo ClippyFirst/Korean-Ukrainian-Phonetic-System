@@ -4754,3 +4754,35 @@ Current exact head: `e36276493956acf46a970381ea8463f29b468dbf` on `research/refe
 Inspection of the K-SPAN source paper (S083; evidence E084) against `scripts/reference_aware_ipa_scoring.mjs` found that the initial matrix had omitted the documented Modern-only /e~ɛ/, /je~jɛ/, /we~wɛ/, /ø~wɛ/ and vowel-length neutralizations. The K-SPAN Conservative profile preserves these distinctions. The baseline source-syllable artifact from run [47414985095](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47414985095), artifact `15883444029`, aligns 35 `ɛ→e` edits to ㅔ, 14 to ㅖ, 3 to ㅞ, and 30 `ɛ→ø` edits to ㅚ in K-SPAN Modern. Conservative has analogous aligned edits but must retain them as mismatches. These counts are edit operations, not unique words.
 
 The scorer now adds Modern-only Hangul-conditioned merger families and Modern vowel-length neutralization, with negative controls preserving the Conservative and Seoul profiles and preventing [ø] from being licensed by ㅞ or ambiguous ㅟ+ㅚ contexts. Tests were added in `tests/reference-aware-ipa-scoring.test.mjs`. Official regression run [47417116181](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47417116181) passed 1,754/1,754 Browser tests, Python regression/data integrity, and clean wheel installation on the initial implementation commit `8b5de8a`. A stricter rounded-vowel negative control was then added; final exact-head verification and the refreshed 3-track audit artifact are still pending. Do not claim new scores until those pass and the aggregate artifact is inspected.
+
+
+## 2026-12-04 — K-SPAN Modern vowel-merger and tied-affricate provenance repairs
+
+**Continuation branch:** `research/reference-aware-mismatch-audit-2026-12-04`  
+**PR:** #537, draft/open, stacked on PR #536's v35 scoring branch; no merge or release.  
+**Current branch head:** `edeaf3348e4186aaa7a272cf719cdc1bb43663ae`.
+
+### New defects found and fixed
+
+1. **K-SPAN Modern vowel mergers were evaluated before narrow vowel-quality marks were stripped.** Narrow v35 emits `[ɛ̝]` and `[ø̞]`; the Modern profile's /e~ɛ/, /je~jɛ/ and /ø~wɛ/ counters therefore missed these marked forms. The scorer now strips only vowel-quality marks first, preserves the base phoneme (`[ɛ̝]→[ɛ]`, never `[e]`), then applies the Modern-only, Hangul-conditioned mergers. Conservative and Seoul do not inherit the mergers.
+2. **Affricate serialization caused source-span loss.** Narrow's internal trace uses untied `tɕ/dʑ`, while final IPA serializes `t͡ɕ/d͡ʑ`. The old literal substring matcher failed the entire row when a tied affricate appeared, dropping all syllable source spans for that row. `segmentsForLayer` now aligns with tie bars ignored but parses the actual serialized substring, preserving IPA spans and source provenance.
+3. **The residual-audit workflow path filter omitted the source-span implementation and its tests.** It now watches `src/app/extended_ipa.js`, `src/app/ipa_segments.js`, `tests/extended-ipa-segments.test.mjs`, and `tests/reference-aware-ipa-scoring.test.mjs`, so future changes to the measured provenance path rerun the audit.
+
+### Regression and workflow evidence
+
+- Scorer regression tests cover `[ɛ̝]↔[e]` in Modern ㅔ, `[jɛ̝]↔[je]` in Modern ㅖ, and `[ø̞]↔[wɛ]` in Modern ㅚ, with Conservative and Seoul negative controls.
+- Extended IPA regression test checks that `자나` retains source spans 0–1 for the tied affricate and 1–2 for the following syllable.
+- Official Verify [47431199233](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47431199233) passed **1,757/1,757 Browser tests**, Python regression/data integrity **8/8**, and clean wheel installation **9/9** on commit `6be39f67`.
+- Official Verify [47431278789](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47431278789) passed on current head `edeaf334`; Python and clean-install jobs also passed.
+- Narrow Exact/CER workflow [47431278742](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47431278742) passed on `edeaf334`, but its report covers UGTPHON/SIGMORPHON only and does not refresh the three Seoul/K-SPAN matrix values.
+- Dedicated aggregate residual audit [47431270969](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47431270969) is running on `edeaf334`; full 11-engine matrix [47431278722](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47431278722) is pending. The earlier pre-fix d34fcd8e numbers remain historical baseline only until these artifacts are downloaded and inspected.
+
+### Current task ledger
+
+- K-SPAN Modern vowel-mark ordering defect: **DONE_VERIFIED** (regression and Verify pass; refreshed Seoul/K-SPAN matrix still pending).
+- Tied-affricate source-span matching: **DONE_VERIFIED** (regression and Verify pass; refreshed residual artifact still pending).
+- Residual audit workflow path coverage: **DONE_VERIFIED** by workflow configuration and successful exact-head Verify; dedicated audit run pending.
+- Corrected three-track metrics and source-syllable cross-tabs: **PARTIAL** until runs 47431270969 and 47431278722 complete and their artifacts are inspected.
+- New equivalence promotions: **DEFERRED** pending source/profile evidence; the residual audit does not itself authorize new correspondences.
+
+The K-SPAN source paper's Modern-only vowel mergers are documented in `docs/REFERENCE-AWARE-ALTERNATIVES-RECONCILIATION-2026-12-04.md` and the source register. Do not promote K-SPAN `tɕ↔dʑ` as an alternative: the source footnote explicitly covers lenis-stop voicing and /s/ palatalization, not affricate voicing. Do not broaden /s/ aspiration from residual counts alone.
