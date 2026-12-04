@@ -386,6 +386,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const syllables = oneWordContext ? parsedSyllables : [];
   const phonemic = profileId === "seoul-phonemic-v1";
   const kspanModern = profileId === "kspan-modern-worldbet-v1";
+  const kspanSurfaceProfile = kspanModern || profileId === "kspan-conservative-worldbet-v1";
   const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
   const codaObstruentNasalContext = findCodaObstruentNasalContext(syllables);
   const postCodaFortitionContext = phonemic ? findPostCodaFortitionContext(syllables) : null;
@@ -612,15 +613,18 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     } else if (phonemic && betweenVoiced && token.startsWith("dʑ")) {
       token = "tɕ";
       families.add("intervocalic_lenis_affricate_voicing");
-    } else if (phonemic && betweenVoiced && base === "ɡ") {
+    } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
+        && base === "ɡ" && syllables.some(syllable => syllable.onset === "ㄱ"))) && base === "ɡ") {
       token = "k";
-      families.add("intervocalic_lenis_stop_voicing");
-    } else if (phonemic && betweenVoiced && base === "d") {
+      families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
+    } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
+        && base === "d" && syllables.some(syllable => syllable.onset === "ㄷ"))) && base === "d") {
       token = "t";
-      families.add("intervocalic_lenis_stop_voicing");
-    } else if (phonemic && betweenVoiced && base === "b") {
+      families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
+    } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
+        && base === "b" && syllables.some(syllable => syllable.onset === "ㅂ"))) && base === "b") {
       token = "p";
-      families.add("intervocalic_lenis_stop_voicing");
+      families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
     }
 
     if (phonemic && base === "ɨ") {
