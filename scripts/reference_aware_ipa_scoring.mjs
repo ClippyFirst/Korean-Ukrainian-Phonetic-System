@@ -118,10 +118,14 @@ function hasCodaLBeforeHContext(syllables) {
   return allCodaLaterals === 1 && candidates.length === 1;
 }
 
+function hasSingleLaxSibilantContext(syllables) {
+  return syllables.filter(syllable => syllable.onset === "ㅅ").length === 1;
+}
+
 function hasLaxSibilantPalatalContext(syllables) {
   const candidates = syllables.filter(syllable =>
     syllable.onset === "ㅅ" && LAX_SIBILANT_PALATAL_NUCLEI.has(syllable.vowel));
-  return candidates.length === 1 && syllables.filter(s => s.onset === "ㅅ").length === 1;
+  return candidates.length === 1 && hasSingleLaxSibilantContext(syllables);
 }
 
 function expectedHAllophones(syllables) {
@@ -168,6 +172,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const hasRetroflexContext = hasRetroflexCodaContext(syllables);
   const hasGeminateLateralContext = hasGeminateLateralHighFrontContext(syllables);
   const hasCodaLBeforeH = hasCodaLBeforeHContext(syllables);
+  const hasSingleLaxSibilant = hasSingleLaxSibilantContext(syllables);
   const hasSibilantPalatalContext = hasLaxSibilantPalatalContext(syllables);
   const retroflexTokenCount = tokens.filter(token => token === "ɭ").length;
   const geminateLateralTokenCount = tokens.filter(token => token === "ʎ").length;
@@ -251,12 +256,21 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
       families.add("geminate_lateral_palatalization");
     }
 
-    if (phonemic && hasSibilantPalatalContext && sibilantTokenCount === 1 && token === "ɕʰ") {
-      token = "sʰ";
-      families.add("lax_sibilant_palatalization");
-    } else if (phonemic && hasSibilantPalatalContext && sibilantTokenCount === 1 && token === "ɕ") {
-      token = "s";
-      families.add("lax_sibilant_palatalization");
+    if (hasSingleLaxSibilant && sibilantTokenCount === 1) {
+      if (hasSibilantPalatalContext && token === "ɕʰ") {
+        token = "sʰ";
+        families.add("lax_sibilant_palatalization");
+      } else if (hasSibilantPalatalContext && token === "ɕ") {
+        token = "s";
+        families.add("lax_sibilant_palatalization");
+      }
+      // WorldBet and broad phonemic references do not consistently mark the
+      // predictable aspiration of Korean lax /s/. This exception is confined
+      // to Hangul onset ㅅ; stop aspiration and fortis /s͈/ stay distinct.
+      if (token === "sʰ") {
+        token = "s";
+        families.add("lax_sibilant_aspiration_notation");
+      }
     }
 
     if (hasSingleHContext && hVariants.has(token)) {
