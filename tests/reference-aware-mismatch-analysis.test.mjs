@@ -35,7 +35,7 @@ test('K-SPAN residual analysis preserves voiced-stop contrast', () => {
   ], 'kspan-modern-worldbet-v1', 'fixture');
   assert.equal(result.accepted_exact, 0);
   assert.equal(result.residual_mismatch_tokens, 1);
-  assert.deepEqual(result.residual_substitutions, [{ pattern:'k→ɡ', count:1 }]);
+  assert.deepEqual(result.residual_segment_substitutions, [{ pattern:'k→ɡ', count:1 }]);
 });
 
 test('Seoul phonemic profile accepts intervocalic lenis voicing symmetrically', () => {
