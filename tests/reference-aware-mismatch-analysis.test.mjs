@@ -118,6 +118,7 @@ test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable
     mismatch_rows_with_trace:1,
     mismatch_rows_with_segment_alignment:1,
     mismatch_rows_with_any_source_span:1,
+    source_trace_method_rows:{unspecified:1},
     residual_edit_operations:1,
     source_syllable_aligned_edit_operations:1,
     source_unmapped_edit_operations:0
