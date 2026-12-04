@@ -84,3 +84,6 @@ Coda-release guardrail: the unreleased marker is removed without discarding aspi
 
 
 The Hangul context parser preserves word boundaries. Same-word processes (coda nasal/lateral interactions and /h/ allophones) are disabled when the supplied token contains multiple words; the scorer does not infer cross-word sandhi from an IPA string with stripped separators.
+
+
+R006 liquid-assimilation correction: uniqueness is evaluated on the actual IPA coda–onset match, not by requiring the entire word to contain exactly one lateral. The prior whole-word lateral-count guard incorrectly rejected `설날` (`sʌlnal`~`sʌllal`) because a separate final /l/ is present. The scorer now permits unrelated laterals elsewhere in the same word while still requiring exactly one matching R006 coda–onset sequence; the existing regression test covers this case. Same-word Hangul boundary checks remain mandatory.
