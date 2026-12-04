@@ -892,3 +892,6 @@ The prior note stating that no residual totals were yet available is superseded.
 Narrow v35: Seoul 337/966 scored Exact, Modern 141/994, Conservative 118/993; strict Exact before alternatives 6/0/0 and rescues 331/141/118. Residual CER calculated only on unmatched rows is 29.72%/28.63%/28.62%. The top residual segment pairs are recorded in `docs/KOREAN-REFERENCE-AWARE-RESIDUAL-MISMATCH-ANALYSIS-2026-12-04.md`. No new alternatives or revised score have been accepted.
 
 PR #537 adds a pattern × Hangul-context co-occurrence cross-tab to guide the next audit; exact-head CI and its aggregate artifact remain pending. Co-occurrence must not be described as edit-site alignment or causal evidence.
+
+
+Enhanced analyzer regression verification: official System Verify [47399346342](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47399346342) on code commit `9afba0c` passed **1,746/1,746 Browser regression tests**, including both new pattern × Hangul-context co-occurrence tests. Python regression/data integrity and clean wheel installation also passed. Dedicated three-track artifact run [47399346381](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47399346381) is still in progress; do not mark the enhanced diagnostic complete until its aggregate-only artifact is inspected.
