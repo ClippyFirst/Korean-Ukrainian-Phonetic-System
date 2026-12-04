@@ -91,7 +91,7 @@ export function normalizeReferenceAwareIpa(value, profileId) {
     // Seoul SLR113 is phonemic: obstruents neutralize in coda position to
     // [p̚], [t̚] or [k̚]. K-SPAN is surface-phonetic and keeps these contrasts.
     if (phonemic && isCoda(tokens, i)) {
-      const coronalCoda = ["s", "ɕ"].includes(base)
+      const coronalCoda = ["s", "ɕ", "h"].includes(base)
         || token.startsWith("tɕ") || token.startsWith("dʑ");
       if (["p", "t", "k"].includes(base) || coronalCoda) {
         const neutral = coronalCoda ? "t" : base;
