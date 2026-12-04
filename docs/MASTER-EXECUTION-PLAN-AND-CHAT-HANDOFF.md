@@ -4626,3 +4626,12 @@ Narrow primary scored 966/1000 Seoul, 994/1000 Modern and 993/1000 Conservative.
 **Set-valued oracle is not accepted as a final metric yet.** The new scorer's best-of-`layers.narrow.output_set` exact counts (377 Seoul / 134 Modern / 117 Conservative) do not reconcile with the existing provenance-audited six-corpus oracle (18 / 0 / 4). The output-set scope includes declared variants with mixed evidence status. Keep these new oracle values quarantined; investigate provenance filtering and exact contract before using or ranking them. This does not invalidate the primary-only 11-engine matrix.
 
 Optional ByT5 and Charsiu inference jobs were skipped by the workflow configuration; the completed 11-engine matrix consists of ten baseline engines plus Narrow v35. Acoustic adjudication and Ukrainian target evaluation remain BLOCKED pending matched, rights-cleared recordings/expert review and independent Ukrainian gold.
+
+
+## 2026-12-04 — accepted alternatives are the primary Seoul/K-SPAN comparison (PR #536)
+
+User clarification: a documented, context-matching pronunciation alternative must count as a successful Exact reference match for the engine's primary output, not merely be discussed as a diagnostic. The accepted-alternative matrix is therefore designated the primary engine-comparison score; literal strict Exact/CER remains a secondary audit and cannot veto an accepted alternative. This applies identically to every baseline engine and Narrow v35. Narrow's unselected output_set is still excluded.
+
+The existing profile normalizer already made vowel-quality diacritics, coda unreleased-stop detail and intervocalic [ɾ]/[l] equivalences count toward accepted-alternative Exact. The reporting defect was that alternative-family attribution inspected only the prediction side. It now unions the accepted families from the prediction and the selected gold reference; a new regression test exercises all three alternatives with the narrow form on the gold side. A new exact_matches_from_accepted_alternatives field makes the strict-to-alternative Exact uplift explicit. Full corpus rerun is required to refresh direction-complete family totals and validate the new code.
+
+Changes committed on the existing PR #536 branch through `53a4998e077048b8ca81ecc44052b75c7fb31235`. Exact-head Verify and register extraction are running; the full multi-engine benchmark is queued. Do not merge until all exact-head checks pass and the three-track benchmark artifact is inspected.
