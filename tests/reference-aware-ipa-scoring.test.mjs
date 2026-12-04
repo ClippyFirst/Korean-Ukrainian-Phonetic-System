@@ -103,19 +103,68 @@ test('Seoul phonemic scoring accepts coda obstruent neutralization but K-SPAN pr
     'a consonant before a same-onset glide is not a coda');
 });
 
-test('Seoul accepts lax /s/ palatalization only before /i, j/',()=>{
-  const beforeI = scoreReferenceAwarePair('aɕi','asi','seoul-phonemic-v1',distance);
+test('Seoul accepts lax /s/ palatal place variation only in the documented Hangul context',()=>{
+  const beforeI = scoreReferenceAwarePair('ɕʰi','sʰi','seoul-phonemic-v1',distance,'시');
   assert.equal(beforeI.exact,true);
   assert.ok(beforeI.accepted_families.includes('lax_sibilant_palatalization'));
-  assert.equal(scoreReferenceAwarePair('aɕa','asa','seoul-phonemic-v1',distance).exact,false);
-  assert.equal(scoreReferenceAwarePair('aɕja','asja','seoul-phonemic-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('aɕ͈i','as͈i','seoul-phonemic-v1',distance).exact,false,
+  assert.equal(scoreReferenceAwarePair('ɕa','sa','seoul-phonemic-v1',distance,'사').exact,false);
+  assert.equal(scoreReferenceAwarePair('ɕ͈i','s͈i','seoul-phonemic-v1',distance,'씨').exact,false,
     'do not collapse the less consistently palatalized tense fricative');
-  assert.equal(scoreReferenceAwarePair('aɕi','asi','kspan-modern-worldbet-v1',distance).exact,false,
-    'do not generalize the Seoul phonemic profile rule to WorldBet without source-convention evidence');
+  assert.equal(scoreReferenceAwarePair('ɕʰi','sʰi','kspan-modern-worldbet-v1',distance,'시').exact,false,
+    'do not generalize the Seoul phonemic rule to WorldBet without source-convention evidence');
+  assert.equal(scoreReferenceAwarePair('ɕʰi','si','seoul-phonemic-v1',distance,'시').exact,false,
+    'preserve the aspiration marker while normalizing only sibilant place');
 });
 
 test('IPA modifier letters stay attached to their segment and aspiration remains contrastive',()=>{
   assert.equal(scoreReferenceAwarePair('kʰa','ka','seoul-phonemic-v1',distance).exact,false);
   assert.equal(scoreReferenceAwarePair('aː','a','seoul-phonemic-v1',distance).exact,false);
+});
+
+
+test('Hangul-conditioned coda nasal palatalization is accepted only before affricates',()=>{
+  const accepted = scoreReferenceAwarePair('kuɲdʑu','kundʑu','seoul-phonemic-v1',distance,'군주');
+  assert.equal(accepted.exact,true);
+  assert.ok(accepted.accepted_families.includes('coda_nasal_palatalization_before_affricate'));
+  assert.equal(scoreReferenceAwarePair('kaɲa','kana','seoul-phonemic-v1',distance,'가냐').exact,false);
+  assert.equal(scoreReferenceAwarePair('kuɲdʑu','kundʑu','kspan-modern-worldbet-v1',distance,'군주').exact,true);
+});
+
+test('coda lateral retroflexion and geminate palatalization require their Hangul environments',()=>{
+  const retroflex = scoreReferenceAwarePair('taɭpa','talpa','seoul-phonemic-v1',distance,'달바');
+  assert.equal(retroflex.exact,true);
+  assert.ok(retroflex.accepted_families.includes('coda_lateral_retroflexion'));
+  assert.equal(scoreReferenceAwarePair('taɭtɕa','taltɕa','seoul-phonemic-v1',distance,'달자').exact,false,
+    'do not accept the unsupported coda-lateral-before-affricate hypothesis');
+  assert.equal(scoreReferenceAwarePair('teɭpa','telpa','seoul-phonemic-v1',distance,'델바').exact,false);
+  assert.equal(scoreReferenceAwarePair('taɭ','tal','seoul-phonemic-v1',distance,'달').exact,false,
+    'do not infer a pause from a word-final boundary');
+
+  const geminate = scoreReferenceAwarePair('talʎi','talli','seoul-phonemic-v1',distance,'달리');
+  assert.equal(geminate.exact,true);
+  assert.ok(geminate.accepted_families.includes('geminate_lateral_palatalization'));
+  assert.equal(scoreReferenceAwarePair('talʎa','talla','seoul-phonemic-v1',distance,'달라').exact,false);
+});
+
+test('Seoul /h/ allophones are accepted only in source-conditioned syllable contexts',()=>{
+  assert.equal(scoreReferenceAwarePair('çi','hi','seoul-phonemic-v1',distance,'히').exact,true);
+  assert.equal(scoreReferenceAwarePair('aɦa','aha','seoul-phonemic-v1',distance,'아하').exact,true);
+  assert.equal(scoreReferenceAwarePair('maɦa','maha','seoul-phonemic-v1',distance,'말하').exact,true);
+  assert.equal(scoreReferenceAwarePair('maβo','maho','seoul-phonemic-v1',distance,'말호').exact,true);
+  assert.equal(scoreReferenceAwarePair('aiʝi','aihi','seoul-phonemic-v1',distance,'아이히').exact,true);
+  assert.equal(scoreReferenceAwarePair('maɦa','maha','kspan-modern-worldbet-v1',distance,'말하').exact,false);
+});
+
+test('ㅟ front-rounded glide alternatives are accepted only when the Hangul word contains matching ㅟ nuclei',()=>{
+  assert.equal(scoreReferenceAwarePair('ɥi','y','kspan-modern-worldbet-v1',distance,'위').exact,true);
+  assert.equal(scoreReferenceAwarePair('wi','y','kspan-conservative-worldbet-v1',distance,'위').exact,true);
+  assert.equal(scoreReferenceAwarePair('wi','y','kspan-modern-worldbet-v1',distance,'이').exact,false);
+});
+
+test('aggregate scorer passes Hangul context and attributes alternative families',()=>{
+  const result=aggregateReferenceAware([
+    {predicted:'kuɲdʑu',gold:'kundʑu',token:'군주',exact:false}
+  ],'seoul-phonemic-v1',distance);
+  assert.equal(result.exact_matches,1);
+  assert.equal(result.accepted_alternative_families.coda_nasal_palatalization_before_affricate,1);
 });
