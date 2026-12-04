@@ -1896,3 +1896,11 @@ The best-of-`output_set` oracle remains a separate optimistic diagnostic and is 
 ### Metric-contract reconciliation with PR #532
 
 PR #532's 2026-12-03 all-engine report is a separate shared-normalization result (`multi-engine-legacy-ipa-normalization-v1` for baseline engines plus Narrow's `shared_normalized` diagnostic). Its claim that KoG2P 2019 leads all three tracks is correct only under that earlier contract. The current symmetric accepted-alternative matrix applies Hangul-conditioned equivalence classes to every engine primary output and therefore can change ranks: KoG2Padvanced 2022 leads Seoul under the accepted-alternative contract; KoG2P 2019 leads both K-SPAN tracks. The two sets of scores/rankings must not be combined or compared as if they were the same metric. PR #532 is a separate open draft based on main; it was inspected and left untouched.
+
+
+
+## 2026-12-04 residual mismatch diagnostic extension
+
+The current reference-aware matrix had aggregate metrics but intentionally omitted occurrence ledgers from downloadable artifacts. This prevented an evidence-based analysis of the remaining unmatched Narrow v35 outputs. A stacked research branch, `research/reference-aware-mismatch-audit-2026-12-04`, adds an aggregate-only analyzer that runs inside the isolated CI job while the source ledgers are available. It cross-checks all eleven engine ledgers and Narrow v35 occurrence identity against the same 1,000-row denominator before reporting residual Unicode-codepoint edits, accepted-alternative rescues and Hangul-context presence.
+
+The analyzer does not add scoring rules. Its context groups are word-presence diagnostics, not proof that the corresponding site caused a mismatch. It emits no tokens, row IDs, raw IPA sequences or per-occurrence records. The artifact policy now allows one additional aggregate-only JSON file; exact-head workflow and artifact inspection remain required before treating the diagnostic as verified. No revised benchmark scores or newly accepted alternatives are claimed yet.
