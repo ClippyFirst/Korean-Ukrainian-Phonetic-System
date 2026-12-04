@@ -1914,3 +1914,11 @@ Official Verify [47385060713](https://github.com/ClippyFirst/Korean-Ukrainian-Ph
 
 
 Focused audit workflow attempt [47386259144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47386259144) exposed a missing setup dependency: the open-corpus preparation step uses pinned UGTPHON/SIGMORPHON splits to exclude overlap. The first standalone workflow omitted those downloads and failed before scoring. The workflow was corrected to fetch and validate both pinned splits and their licenses; rerun [47387169871](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47387169871) is queued. No benchmark output was produced by the failed attempt.
+
+
+
+## 2026-12-04 — residual mismatch evidence and current continuation
+
+The prior residual-analyzer status is superseded by verified artifacts. Dedicated workflow [47391827628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47391827628) passed and artifact `15872241987` was inspected. Independent full-matrix workflow [47392249242](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47392249242) also passed; its aggregate artifact `15876926975` contains exactly the four allow-listed files, including the diagnostic. Both runs agree on Narrow accepted Exact counts 337/141/118 and residual CER 29.72%/28.63%/28.62% on unmatched rows only. Corpus hashes match between independent audit and matrix runs. Full residual tables and interpretation are documented in `docs/KOREAN-REFERENCE-AWARE-RESIDUAL-MISMATCH-ANALYSIS-2026-12-04.md`.
+
+The residuals are dominated by profile-sensitive vowel quality, stop/affricate voicing, /s/ aspiration notation and length differences. Frequency alone is not sufficient evidence to widen accepted classes. PR #537 adds pattern × Hangul-context co-occurrence counts; its exact-head workflow and artifact inspection remain PARTIAL. Co-occurrence is not causal syllable alignment. No scorer equivalence was added.
