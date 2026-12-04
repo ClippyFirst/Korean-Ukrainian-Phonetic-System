@@ -96,7 +96,7 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     // unselected hypotheses, so this is not primary accuracy and is not ranked.
     const oracleRows = narrowRecords.map(record => {
       const forms = Array.isArray(record.output_set) ? record.output_set : [];
-      if (!forms.length) return { predicted: null, gold: record.gold, exact: false };
+      if (!forms.length) return { predicted: null, gold: record.gold, token: record.token, exact: false };
       const scoredForms = forms.map(form => ({
         form,
         score: scoreReferenceAwarePair(form, record.gold, profileId, editDistance, record.token)
@@ -112,7 +112,7 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
       ...narrow,
       eligible_tokens: eligible,
       coverage: narrow.scored_tokens / eligible,
-      scoring_contract: 'symmetric-reference-profile-aware-ipa-v1',
+      scoring_contract: 'symmetric-accepted-alternative-primary-v1',
       profile_version: 35,
       set_valued_oracle: {
         ...oracle,
