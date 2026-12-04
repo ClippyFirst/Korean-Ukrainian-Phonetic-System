@@ -80,10 +80,9 @@ export function normalizeReferenceAwareIpa(value, profileId) {
     const base = baseOf(token);
     const marks = [...token].filter(char => /\p{M}/u.test(char));
 
-    if (base === "ɛ" && marks.includes("\u031d")) {
-      token = "e";
-      families.add("raised_vowel_quality");
-    } else if (isVowel(token) && marks.some(mark => VOWEL_QUALITY_MARKS.has(mark))) {
+    if (isVowel(token) && marks.some(mark => VOWEL_QUALITY_MARKS.has(mark))) {
+      // Strip narrow quality detail, but preserve the phonemic vowel identity:
+      // [ɛ̝] maps to /ɛ/, never to /e/.
       token = base;
       families.add("narrow_vowel_quality_diacritic");
     }
