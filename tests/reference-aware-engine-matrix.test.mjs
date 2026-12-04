@@ -62,11 +62,13 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   ];
   const result = scoreReferenceAwareEngineMatrix(fixture(), 'Seoul Corpus SLR113', narrowRecords);
   assert.equal(result.profile_id, 'seoul-phonemic-v1');
+  assert.equal(result.comparison_role, 'primary_accepted_alternative_score');
   assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v35']);
   assert.equal(result.engines.engine_a.exact_matches, 3);
   assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 3 / 5);
   assert.equal(result.engines.engine_b.exact_matches, 3);
   assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 3);
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches_from_accepted_alternatives, 2);
   assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v35');
   assert.equal(result.engines.engine_a.scored_tokens, 4);
   assert.equal(result.engines.engine_a.coverage, 4 / 5);
@@ -131,6 +133,7 @@ test('accepted alternative families are attributed symmetrically when the gold c
   const scored = aggregateReferenceAware(records, 'kspan-modern-worldbet-v1', (a, b) => a === b ? 0 : 1);
   assert.equal(scored.exact_matches, 3, 'each documented correspondence is accepted as an Exact alternative');
   assert.equal(scored.additional_matches_vs_strict, 3);
+  assert.equal(scored.exact_matches_from_accepted_alternatives, 3);
   assert.deepEqual(scored.accepted_alternative_families, {
     intervocalic_liquid_allophony: 1,
     narrow_vowel_quality_diacritic: 1,
