@@ -157,3 +157,10 @@ On the continuation branch, commit `aa41fee5be4ac6bc551cc59d43fd194437f47495` mo
 - negative controls proving Conservative and Seoul do not inherit those Modern mergers.
 
 The new benchmark, audit and Verify workflows must complete on the **current branch head** before corrected scores are published. Do not reuse the pre-fix counts as final K-SPAN Modern metrics.
+
+
+### Additional provenance defect found after the refreshed artifact
+
+The same audit exposed a second concrete instrumentation defect. Narrow serializes internal affricates such as `tɕ` as tied `t͡ɕ` in the final public IPA string, but `segmentsForLayer` previously searched for the internal untied trace string by literal substring. A single mismatch caused the segment IR to fail closed for the whole row, leaving all its source spans unavailable. This explains why the pre-fix artifact had no source-syllable alignment for the largest K-SPAN `tɕ→dʑ` residual class.
+
+The segment builder now matches trace and final IPA with affricate tie bars ignored for alignment only, then parses the actual serialized substring so IPA spans and displayed tie bars remain intact. New regression test: `tests/extended-ipa-segments.test.mjs`, “browser Extended IPA retains syllable provenance across tied-affricate serialization”; it checks that `자나` maps the tied affricate to source span 0–1 and the following syllable to 1–2. The updated audit artifact must be inspected before replacing the previous source-span totals or claiming edit-to-syllable coverage for affricate residuals.
