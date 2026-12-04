@@ -813,3 +813,8 @@ Narrow primary scored 966/1000 Seoul, 994/1000 Modern and 993/1000 Conservative.
 **Set-valued oracle is not accepted as a final metric yet.** The new scorer's best-of-`layers.narrow.output_set` exact counts (377 Seoul / 134 Modern / 117 Conservative) do not reconcile with the existing provenance-audited six-corpus oracle (18 / 0 / 4). The output-set scope includes declared variants with mixed evidence status. Keep these new oracle values quarantined; investigate provenance filtering and exact contract before using or ranking them. This does not invalidate the primary-only 11-engine matrix.
 
 Optional ByT5 and Charsiu inference jobs were skipped by the workflow configuration; the completed 11-engine matrix consists of ten baseline engines plus Narrow v35. Acoustic adjudication and Ukrainian target evaluation remain BLOCKED pending matched, rights-cleared recordings/expert review and independent Ukrainian gold.
+
+
+## 2026-12-04 — accepted-alternative score semantics
+
+For Seoul SLR113, K-SPAN Modern and K-SPAN Conservative, the primary engine comparison is the accepted-alternative Exact/CER matrix, not literal strict Exact. The same documented, context-restricted correspondences are accepted for all engine primary outputs. Strict Exact remains a secondary audit. The scorer now reports strict-to-alternative uplift explicitly and attributes alternative families from both prediction and selected gold. Updated exact-head verification and a full three-track run are pending; prior percentages remain the last verified corpus values until the new artifact is inspected.
