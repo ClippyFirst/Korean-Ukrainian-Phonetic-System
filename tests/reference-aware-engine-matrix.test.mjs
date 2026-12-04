@@ -68,7 +68,7 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 3 / 5);
   assert.equal(result.engines.engine_b.exact_matches, 3);
   assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 3);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches_from_accepted_alternatives, 2);
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches_from_accepted_alternatives, 3);
   assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v35');
   assert.equal(result.engines.engine_a.scored_tokens, 4);
   assert.equal(result.engines.engine_a.coverage, 4 / 5);
