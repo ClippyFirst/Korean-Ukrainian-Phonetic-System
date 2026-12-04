@@ -76,6 +76,26 @@ test('K-SPAN Modern neutralizes vowel length while Seoul and Conservative retain
   assert.equal(scoreReferenceAwarePair('aː','a','seoul-phonemic-v1',distance,'가').exact,false);
 });
 
+test('K-SPAN omits predictable lenis-stop voicing between voiced segments, not phonemic voicing contrasts',()=>{
+  for (const profile of ['kspan-modern-worldbet-v1','kspan-conservative-worldbet-v1']) {
+    const velar = scoreReferenceAwarePair('aɡa','aka',profile,distance,'아가');
+    assert.equal(velar.exact,true);
+    assert.ok(velar.accepted_families.includes('kspan_predictable_lenis_stop_voicing'));
+    assert.equal(scoreReferenceAwarePair('ada','ata',profile,distance,'아다').exact,true);
+    assert.equal(scoreReferenceAwarePair('aba','apa',profile,distance,'아바').exact,true);
+    assert.equal(scoreReferenceAwarePair('ɡa','ka',profile,distance,'가').exact,false,
+      'word-initial lenis stops are not voiced by this rule');
+    assert.equal(scoreReferenceAwarePair('aɡa','aka',profile,distance).exact,false,
+      'K-SPAN allophony requires a single-word Hangul context');
+    assert.equal(scoreReferenceAwarePair('aɡa','aka',profile,distance,'아 가').exact,false,
+      'do not infer voicing across a word boundary');
+    assert.equal(scoreReferenceAwarePair('aɡa','aka',profile,distance,'아다').exact,false,
+      'the source Hangul must contain the matching lenis onset');
+    assert.equal(scoreReferenceAwarePair('adʑa','atɕa',profile,distance,'아자').exact,false,
+      'the K-SPAN footnote licenses lenis stops, not an automatic affricate merger');
+  }
+});
+
 test('intervocalic Korean liquid tap and coda unreleased stop are accepted contextually',()=>{
   assert.equal(scoreReferenceAwarePair('aɾa','ala','kspan-modern-worldbet-v1',distance).exact,true);
   assert.equal(scoreReferenceAwarePair('ak̚','ak','kspan-conservative-worldbet-v1',distance).exact,true);
