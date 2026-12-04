@@ -199,3 +199,20 @@ The scorer now adds Seoul-only, Hangul-conditioned crosswalks:
 - ㅙ: /we/ ↔ [wɛ].
 
 The existing ㅚ [ø]~[we] alternative remains separately constrained. ㅔ, ㅖ and ㅞ already match the source's /e, je, we/ inventory and are not merged with ㅐ, ㅒ or ㅙ. Mixed words containing both members of a source-collapsed pair fail closed unless the current token has an unambiguous single nucleus class; no global IPA symbol collapse is introduced. K-SPAN Modern/Conservative profiles do not inherit these Seoul rules. New regression tests cover all positive mappings and negative/mixed-nucleus controls. The refreshed three-track artifact is required before publishing score uplift.
+## K-SPAN source-scope clarification — 2026-12-04
+
+Holliday, Turnbull & Eychenne (2017), §2, pp. 2–4, is explicit about the scope of the two K-SPAN tracks:
+
+- K-SPAN's surface forms intentionally omit fully predictable allophony; footnote 4 names intervocalic lenis-stop voicing and /s/ palatalization before /i,j/. It does **not** name affricate voicing or /s/ aspiration as accepted omissions.
+- Conservative retains the relevant contrasts: ㅟ is /y/ and ㅚ is /ø/.
+- Modern applies the documented /e~ɛ/, /je~jɛ/ and /ø~we/ neutralizations; its mappings include ㅔ/ㅐ→/e/, ㅖ/ㅒ→/jɛ/, and ㅟ/ㅚ/ㅞ→/we/. Table 5 shows no /e/ or /ø/ tokens in Modern, while both remain in Conservative.
+
+Consequences for the residual audit:
+
+- Do not extend Modern vowel mergers into Conservative.
+- Do not accept /tɕ/↔/dʑ/ merely because the source excludes lenis-stop voicing; the paper's example and footnote concern stops, not an affricate-voicing class.
+- Keep [sʰ]~[s] restricted to its independently supported non-high-vowel notation context. It is distinct from the K-SPAN paper's /s/ palatalization note.
+- The large residual /ɐ/→/ʌ/ pattern is associated with Hangul ㅓ/ㅕ/ㅝ in both K-SPAN tracks, but the K-SPAN paper documents /ʌ/, not an [ɐ]~[ʌ] alternative. Do not promote it without independent acoustic evidence tied to the relevant speaker/reference profile.
+- A residual /ɛ/→/ø/ pattern in Conservative is source-aligned to Hangul ㅚ, while the K-SPAN paper says Conservative ㅚ is /ø/. Treat this as a **candidate source-reference inconsistency** for targeted source-row adjudication, not as a new phonetic equivalence. The aggregate-only artifact does not expose the individual rows needed to establish why those references contain /ɛ/.
+
+These source distinctions are recorded in research/SOURCE-REGISTER.csv. The full-text paper's exact scope is available in Holliday et al. (2017), DOI 10.3758/s13428-016-0836-8, especially §2 and Tables 1 and 5.
