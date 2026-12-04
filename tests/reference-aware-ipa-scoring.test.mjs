@@ -107,6 +107,19 @@ test('Seoul phonemic scoring accepts coda obstruent neutralization but K-SPAN pr
     'a consonant before a same-onset glide is not a coda');
 });
 
+test('Hangul ㅚ accepts source-attested [ø]~[we] without global vowel collapse',()=>{
+  const seoul = scoreReferenceAwarePair('wena','øna','seoul-phonemic-v1',distance,'외나');
+  assert.equal(seoul.exact,true);
+  assert.ok(seoul.accepted_families.includes('front_mid_rounded_vowel_monophthong_diphthong_variation'));
+  assert.equal(scoreReferenceAwarePair('wena','øna','kspan-modern-worldbet-v1',distance,'외나').exact,true);
+  assert.equal(scoreReferenceAwarePair('wena','øna','seoul-phonemic-v1',distance).exact,false,
+    'do not normalize [we]~[ø] without Hangul ㅚ context');
+  assert.equal(scoreReferenceAwarePair('wɛna','øna','seoul-phonemic-v1',distance,'왜나').exact,false,
+    'do not generalize the ㅚ variant to ㅙ');
+  assert.equal(scoreReferenceAwarePair('wena','øna','seoul-phonemic-v1',distance,'외외').exact,false,
+    'the number of IPA candidates must match the number of ㅚ nuclei');
+});
+
 test('Seoul accepts R008 post-coda fortition only in same-word licensed contexts',()=>{
   const school = scoreReferenceAwarePair('hakk͈jo','hakkjo','seoul-phonemic-v1',distance,'학교');
   assert.equal(school.exact,true);
