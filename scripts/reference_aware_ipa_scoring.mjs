@@ -1,16 +1,19 @@
 /**
  * Reference-profile-aware IPA comparison.
  *
- * This is a secondary diagnostic, never a replacement for strict Exact/CER.
- * It accepts only explicitly documented, context-conditioned correspondences.
+ * Primary accepted-alternative Exact/CER for the primary engine output.
+ * Strict Exact/CER remains available as a separate audit metric. Only explicitly
+ * documented, context-conditioned correspondences enter the accepted reference class.
  */
 const VOWELS = new Set([..."iɪeɛæaɐəɜɘʌɤɯɨuʊoɔøœyʏ"]);
 const SONORANTS = new Set([..."m n ɱ ɲ ŋ ɴ l ɾ r ɹ ɻ ʎ ɭ j w ɥ ɰ".split(" ")]);
 const VOICED_NEIGHBOURS = new Set([...VOWELS, ...SONORANTS]);
 const VOWEL_QUALITY_MARKS = new Set(["\u0320", "\u031e", "\u031d", "\u0339"]);
+const IPA_MODIFIER_LETTERS = new Set(["ʰ", "ʷ", "ʲ", "ˠ", "ˤ", "ⁿ", "ˡ", "ᶣ", "ː", "ˑ", "ʼ"]);
 
 function tokenize(value) {
   const chars = [...String(value ?? "").normalize("NFD")
+    .replaceAll("c\u0327", "ç")
     .replaceAll("g", "ɡ")
     .replaceAll("͡", "").replaceAll("͜", "")
     .replace(/[.\s]/gu, "")];
@@ -21,12 +24,16 @@ function tokenize(value) {
       if (tokens.length) tokens[tokens.length - 1] += char;
       continue;
     }
+    let token = char;
     if ((char === "d" || char === "t") && (chars[i + 1] === "ʑ" || chars[i + 1] === "ɕ")) {
-      tokens.push(char + chars[i + 1]);
+      token += chars[i + 1];
       i += 1;
-      continue;
     }
-    tokens.push(char);
+    while (i + 1 < chars.length && (/\p{M}/u.test(chars[i + 1]) || IPA_MODIFIER_LETTERS.has(chars[i + 1]))) {
+      token += chars[i + 1];
+      i += 1;
+    }
+    tokens.push(token);
   }
   return tokens;
 }
@@ -45,7 +52,315 @@ function isVoicedNeighbour(token) {
 }
 
 function isCoda(tokens, index) {
-  return index === tokens.length - 1 || !isVowel(tokens[index + 1]);
+  if (index === tokens.length - 1) return true;
+  const nextBase = baseOf(tokens[index + 1]);
+  // A Korean onset glide can follow the initial consonant of the same onset;
+  // it must not make that consonant look like a preceding coda.
+  if (["j", "w", "ɥ"].includes(nextBase)) return false;
+  return !isVowel(tokens[index + 1]);
+}
+
+const HANGUL_ONSETS = [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"];
+const HANGUL_VOWELS = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+const HANGUL_CODAS = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const FINAL_REPRESENTATIVE = new Map([
+  ["ㄳ","ㄱ"],["ㄲ","ㄱ"],["ㄺ","ㄱ"],["ㅋ","ㄱ"],
+  ["ㄷ","ㄷ"],["ㅅ","ㄷ"],["ㅆ","ㄷ"],["ㅈ","ㄷ"],["ㅊ","ㄷ"],["ㅌ","ㄷ"],["ㅎ","ㄷ"],
+  ["ㅂ","ㅂ"],["ㅍ","ㅂ"],["ㄿ","ㅂ"],["ㅄ","ㅂ"]
+]);
+const PLAIN_ONSET_IPA = new Map([
+  ["ㄱ",["k","k͈"]],["ㄷ",["t","t͈"]],["ㅂ",["p","p͈"]],
+  ["ㅅ",["s","s͈"]],["ㅈ",["tɕ","tɕ͈"]]
+]);
+const SONORANT_CODAS = new Set(["ㄴ","ㄹ","ㅁ","ㅇ","ㄵ","ㄶ","ㄻ","ㄼ","ㄽ","ㄾ","ㅀ"]);
+const FRONT_H_NUCLEI = new Set(["ㅣ","ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"]);
+const ROUNDED_H_NUCLEI = new Set(["ㅗ","ㅜ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"]);
+const HIGH_FRONT_NUCLEI = FRONT_H_NUCLEI;
+const RETROFLEX_BACK_NUCLEI = new Set(["ㅏ","ㅓ","ㅗ","ㅜ","ㅡ"]);
+const RETROFLEX_FOLLOWING_ONSETS = new Set(["ㅂ","ㅃ","ㅍ","ㅁ","ㄱ","ㄲ","ㅋ","ㅎ","ㄹ"]);
+const LAX_SIBILANT_PALATAL_NUCLEI = new Set(["ㅣ","ㅖ","ㅑ"]);
+const LAX_SIBILANT_ASPIRATION_NUCLEI = new Set(["ㅏ","ㅐ","ㅓ","ㅗ"]);
+const H_LIKE_TOKENS = new Set(["h","ç","x","ɸ","ɸʷ","ɦ","ʝ","ɣ","β"]);
+
+function parseHangulSyllables(value) {
+  const syllables = [];
+  let wordIndex = 0;
+  for (const char of [...String(value ?? "")]) {
+    if (/\s/u.test(char)) {
+      wordIndex += 1;
+      continue;
+    }
+    const code = char.codePointAt(0) - 0xac00;
+    if (code < 0 || code >= 11172) continue;
+    const onset = Math.floor(code / 588);
+    const vowel = Math.floor((code % 588) / 28);
+    const coda = code % 28;
+    syllables.push({
+      text: char,
+      onset: HANGUL_ONSETS[onset],
+      vowel: HANGUL_VOWELS[vowel],
+      coda: HANGUL_CODAS[coda],
+      wordIndex
+    });
+  }
+  return syllables;
+}
+
+function hasCodaNBeforeAffricate(syllables) {
+  const affricates = new Set(["ㅈ","ㅉ","ㅊ"]);
+  return syllables.some((syllable, index) =>
+    syllable.coda === "ㄴ" && syllables[index + 1]?.wordIndex === syllable.wordIndex
+    && affricates.has(syllables[index + 1]?.onset));
+}
+
+function hasRetroflexCodaContext(syllables) {
+  const allCodaLaterals = syllables.filter(syllable => syllable.coda === "ㄹ").length;
+  const candidates = syllables.filter((syllable, index) =>
+    syllable.coda === "ㄹ" && syllables[index + 1]?.wordIndex === syllable.wordIndex
+    && RETROFLEX_BACK_NUCLEI.has(syllable.vowel)
+    && RETROFLEX_FOLLOWING_ONSETS.has(syllables[index + 1]?.onset));
+  return allCodaLaterals === 1 && candidates.length === 1;
+}
+
+function hasGeminateLateralHighFrontContext(syllables) {
+  const allCodaLaterals = syllables.filter(syllable => syllable.coda === "ㄹ").length;
+  const candidates = syllables.filter((syllable, index) =>
+    syllable.coda === "ㄹ" && syllables[index + 1]?.wordIndex === syllable.wordIndex
+    && syllables[index + 1]?.onset === "ㄹ"
+    && HIGH_FRONT_NUCLEI.has(syllables[index + 1]?.vowel));
+  return allCodaLaterals === 1 && candidates.length === 1;
+}
+
+function hasCodaLBeforeHContext(syllables) {
+  const allCodaLaterals = syllables.filter(syllable => syllable.coda === "ㄹ").length;
+  const candidates = syllables.filter((syllable, index) =>
+    syllable.coda === "ㄹ" && syllables[index + 1]?.wordIndex === syllable.wordIndex
+    && syllables[index + 1]?.onset === "ㅎ");
+  return allCodaLaterals === 1 && candidates.length === 1;
+}
+
+function hasSingleLaxSibilantContext(syllables) {
+  return syllables.filter(syllable => syllable.onset === "ㅅ").length === 1;
+}
+
+function hasLaxSibilantPalatalContext(syllables) {
+  const candidates = syllables.filter(syllable =>
+    syllable.onset === "ㅅ" && LAX_SIBILANT_PALATAL_NUCLEI.has(syllable.vowel));
+  return candidates.length === 1 && hasSingleLaxSibilantContext(syllables);
+}
+
+function hasLaxSibilantAspirationContext(syllables) {
+  const candidates = syllables.filter(syllable =>
+    syllable.onset === "ㅅ" && LAX_SIBILANT_ASPIRATION_NUCLEI.has(syllable.vowel));
+  return candidates.length === 1 && hasSingleLaxSibilantContext(syllables);
+}
+
+const NASAL_AFTER_CODA = new Map([
+  ["ㄱ","ŋ"],["ㄲ","ŋ"],["ㅋ","ŋ"],
+  ["ㄷ","n"],["ㅅ","n"],["ㅆ","n"],["ㅈ","n"],["ㅊ","n"],["ㅌ","n"],["ㅎ","n"],
+  ["ㅂ","m"],["ㅍ","m"]
+]);
+const R006_LIQUID_CODA_NASALS = new Map([
+  ["ㄱ","ŋ"],["ㄲ","ŋ"],["ㅋ","ŋ"],
+  ["ㅂ","m"],["ㅍ","m"],["ㅁ","m"],["ㅇ","ŋ"]
+]);
+
+function findPostCodaFortitionContext(syllables) {
+  const contexts = [];
+  for (let index = 0; index < syllables.length - 1; index += 1) {
+    const current = syllables[index];
+    const next = syllables[index + 1];
+    if (current.wordIndex !== next.wordIndex || !current.coda
+        || !PLAIN_ONSET_IPA.has(next.onset)) continue;
+
+    let representative = current.coda === "ㄼ" ? "ㄹ"
+      : FINAL_REPRESENTATIVE.get(current.coda) ?? current.coda;
+    // NIKL §23's exact ㄼ exceptions: 밟- has representative ㅂ, as do
+    // 넓죽/넓둥/넓적. Other ㄼ forms remain outside generic fortition.
+    if (current.coda === "ㄼ" && current.text === "밟") representative = "ㅂ";
+    else if (current.coda === "ㄼ" && current.text === "넓"
+        && ["죽","둥","적"].includes(next.text)) representative = "ㅂ";
+    // The ㄺ-before-ㄱ sequence is a morphology-sensitive exception zone
+    // handled by R016, not by generic R008.
+    if (current.coda === "ㄺ" && next.onset === "ㄱ") continue;
+
+    if (!["ㄱ","ㄷ","ㅂ"].includes(representative)) continue;
+    const [plain, fortis] = PLAIN_ONSET_IPA.get(next.onset);
+    contexts.push({
+      codaIpa: representative === "ㄱ" ? "k" : representative === "ㄷ" ? "t" : "p",
+      onsetPlain: plain,
+      onsetFortis: fortis
+    });
+  }
+  return contexts.length === 1 ? contexts[0] : null;
+}
+
+function applyPostCodaFortition(tokens, context, families) {
+  if (!context) return;
+  const matches = [];
+  for (let index = 1; index < tokens.length - 2; index += 1) {
+    if (baseOf(tokens[index]) !== context.codaIpa || !isCoda(tokens, index)
+        || !isOnsetFollowedByVowel(tokens, index + 1)) continue;
+    if ([context.onsetPlain, context.onsetFortis].includes(tokens[index + 1])) {
+      matches.push(index + 1);
+    }
+  }
+  if (matches.length !== 1) return;
+  const index = matches[0];
+  if (tokens[index] === context.onsetFortis) {
+    tokens[index] = context.onsetPlain;
+    families.add("seoul_post_coda_fortition");
+  }
+}
+
+function findCodaObstruentNasalContext(syllables) {
+  const contexts = [];
+  for (let index = 0; index < syllables.length - 1; index += 1) {
+    const current = syllables[index];
+    const next = syllables[index + 1];
+    if (current.wordIndex !== next.wordIndex || !NASAL_AFTER_CODA.has(current.coda)
+        || !["ㄴ","ㅁ"].includes(next.onset)) continue;
+    contexts.push({
+      coda: current.coda,
+      target: NASAL_AFTER_CODA.get(current.coda),
+      followingNasal: next.onset === "ㅁ" ? "m" : "n"
+    });
+  }
+  return contexts.length === 1 ? contexts[0] : null;
+}
+
+function findLiquidAssimilationContext(syllables) {
+  const contexts = [];
+  for (let index = 0; index < syllables.length - 1; index += 1) {
+    const current = syllables[index];
+    const next = syllables[index + 1];
+    if (current.wordIndex !== next.wordIndex) continue;
+    if (current.coda === "ㄴ" && next.onset === "ㄹ") {
+      contexts.push({ kind: "n_l" });
+    } else if (current.coda === "ㄹ" && next.onset === "ㄴ") {
+      contexts.push({ kind: "l_n" });
+    } else if (R006_LIQUID_CODA_NASALS.has(current.coda) && next.onset === "ㄹ") {
+      contexts.push({ kind: "noncoronal_l", coda: current.coda,
+        target: R006_LIQUID_CODA_NASALS.get(current.coda) });
+    }
+  }
+  return contexts.length === 1 ? contexts[0] : null;
+}
+
+function isOnsetFollowedByVowel(tokens, index) {
+  const following = tokens[index + 1] ?? "";
+  return isVowel(following) || ["j","w","ɥ"].includes(baseOf(following));
+}
+
+function codaObstruentToNasal(token, target) {
+  const clean = token.replaceAll("\u031a", "").replaceAll("ʰ", "").replaceAll("͈", "");
+  const shape = clean.startsWith("tɕ") ? "tɕ"
+    : clean.startsWith("dʑ") ? "dʑ" : clean;
+  const allowed = target === "m" ? ["p"]
+    : target === "ŋ" ? ["k"]
+    : ["t","s","ɕ","h","tɕ","dʑ"];
+  return allowed.includes(shape) ? target : null;
+}
+
+function r006CodaToNasal(token, target) {
+  const clean = token.replaceAll("\u031a", "").replaceAll("ʰ", "").replaceAll("͈", "");
+  const shape = clean.startsWith("tɕ") ? "tɕ"
+    : clean.startsWith("dʑ") ? "dʑ" : clean;
+  const allowed = target === "m" ? ["p","m"] : ["k","ŋ"];
+  return allowed.includes(shape) ? target : null;
+}
+
+function applyCodaObstruentNasalization(tokens, context, families) {
+  if (!context) return;
+  const matches = [];
+  for (let index = 1; index < tokens.length - 2; index += 1) {
+    if (isCoda(tokens, index) && tokens[index + 1] === context.followingNasal
+        && isOnsetFollowedByVowel(tokens, index + 1)) {
+      const target = codaObstruentToNasal(tokens[index], context.target);
+      if (target) matches.push({ index, target });
+    }
+  }
+  if (matches.length !== 1) return;
+  const { index, target } = matches[0];
+  if (tokens[index] !== target) {
+    tokens[index] = target;
+    families.add("coda_obstruent_nasalization_before_nasal");
+  }
+}
+
+function applyLiquidAssimilation(tokens, context, families) {
+  if (!context) return;
+  const lateralCount = tokens.filter(token => ["l","ɾ"].includes(baseOf(token))).length;
+  const longLateral = tokens.map((token, index) => ({ token, index }))
+    .filter(item => item.token === "lː");
+  if (longLateral.length === 1 && lateralCount === 1) {
+    const index = longLateral[0].index;
+    if (isVowel(tokens[index - 1] ?? "") && isOnsetFollowedByVowel(tokens, index)) {
+      tokens.splice(index, 1, "l", "l");
+      families.add(context.kind === "noncoronal_l"
+        ? "liquid_assimilation_after_noncoronal_coda"
+        : "liquid_assimilation_across_coda_onset");
+      return;
+    }
+  }
+  // Do not require the entire word to contain only one lateral: a separate
+  // coda /l/ elsewhere (e.g. 설날 [sʌllal]) does not make the local R006
+  // coda-onset correspondence ambiguous. Uniqueness is checked below.
+  const matches = [];
+  for (let index = 1; index < tokens.length - 2; index += 1) {
+    if (!isCoda(tokens, index)) continue;
+    if (context.kind === "n_l" && tokens[index] === "n"
+        && ["l","ɾ"].includes(tokens[index + 1]) && isOnsetFollowedByVowel(tokens, index + 1)) {
+      matches.push({ index, mode: "n_l" });
+    } else if (context.kind === "l_n" && tokens[index] === "l"
+        && tokens[index + 1] === "n" && isOnsetFollowedByVowel(tokens, index + 1)) {
+      matches.push({ index, mode: "l_n" });
+    } else if (context.kind === "noncoronal_l"
+        && ["l","ɾ"].includes(tokens[index + 1]) && isOnsetFollowedByVowel(tokens, index + 1)) {
+      const target = r006CodaToNasal(tokens[index], context.target);
+      if (target) matches.push({ index, mode: "noncoronal_l", target });
+    }
+  }
+  if (matches.length !== 1) return;
+  const match = matches[0];
+  if (match.mode === "n_l") {
+    tokens[match.index] = "l";
+    tokens[match.index + 1] = "l";
+  } else if (match.mode === "l_n") {
+    tokens[match.index + 1] = "l";
+  } else {
+    tokens[match.index] = match.target;
+    tokens[match.index + 1] = "n";
+  }
+  families.add(match.mode === "noncoronal_l"
+    ? "liquid_assimilation_after_noncoronal_coda"
+    : "liquid_assimilation_across_coda_onset");
+}
+
+function expectedHAllophones(syllables) {
+  const positions = syllables.map((syllable, index) => ({ syllable, index }))
+    .filter(item => item.syllable.onset === "ㅎ");
+  if (positions.length !== 1) return null;
+  const { syllable, index } = positions[0];
+  const previous = syllables[index - 1];
+  if (index === 0 || !previous || previous.wordIndex !== syllable.wordIndex) {
+    if (FRONT_H_NUCLEI.has(syllable.vowel)) return new Set(["ç"]);
+    if (syllable.vowel === "ㅡ") return new Set(["x"]);
+    if (["ㅗ","ㅜ"].includes(syllable.vowel)) return new Set(["ɸʷ"]);
+    return new Set();
+  }
+  if (previous && !previous.coda) {
+    if (FRONT_H_NUCLEI.has(syllable.vowel)) return new Set(["ʝ"]);
+    if (syllable.vowel === "ㅡ") return new Set(["ɣ"]);
+    if (["ㅗ","ㅜ"].includes(syllable.vowel)) return new Set(["β"]);
+    return new Set(["ɦ"]);
+  }
+  if (previous && SONORANT_CODAS.has(previous.coda)) {
+    if (FRONT_H_NUCLEI.has(syllable.vowel)) return new Set(["ç","ɦ"]);
+    if (ROUNDED_H_NUCLEI.has(syllable.vowel)) return new Set(["β","ɦ"]);
+    return new Set(["ɦ"]);
+  }
+  return null;
 }
 
 /**
@@ -55,38 +370,178 @@ function isCoda(tokens, index) {
  * - kspan-worldbet-v1: surface-phonetic WorldBet conversion; does not collapse
  *   voiced/voiceless or place/manner contrasts.
  */
-export function normalizeReferenceAwareIpa(value, profileId) {
+export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   if (!["seoul-phonemic-v1", "kspan-modern-worldbet-v1", "kspan-conservative-worldbet-v1"].includes(profileId)) {
     throw new TypeError("unsupported reference-aware IPA profile: " + profileId);
   }
   const tokens = tokenize(value);
+  const contextToken = typeof context === "string" ? context : context?.token;
+  const parsedSyllables = parseHangulSyllables(contextToken);
+  const oneWordContext = parsedSyllables.length > 0
+    && parsedSyllables.every(syllable => syllable.wordIndex === parsedSyllables[0].wordIndex);
+  const syllables = oneWordContext ? parsedSyllables : [];
+  const phonemic = profileId === "seoul-phonemic-v1";
+  const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
+  const codaObstruentNasalContext = findCodaObstruentNasalContext(syllables);
+  const postCodaFortitionContext = phonemic ? findPostCodaFortitionContext(syllables) : null;
+  const liquidAssimilationContext = findLiquidAssimilationContext(syllables);
+  const hasRetroflexContext = hasRetroflexCodaContext(syllables);
+  const hasGeminateLateralContext = hasGeminateLateralHighFrontContext(syllables);
+  const hasCodaLBeforeH = hasCodaLBeforeHContext(syllables);
+  const hasSingleLaxSibilant = hasSingleLaxSibilantContext(syllables);
+  const hasSibilantPalatalContext = hasLaxSibilantPalatalContext(syllables);
+  const hasSibilantAspirationContext = hasLaxSibilantAspirationContext(syllables);
+  const retroflexTokenCount = tokens.filter(token => token === "ɭ").length;
+  const geminateLateralTokenCount = tokens.filter(token => token === "ʎ").length;
+  const sibilantTokenCount = tokens.filter(token => ["s","sʰ","ɕ","ɕʰ"].includes(token)).length;
   const families = new Set();
   const normalized = [];
-  const phonemic = profileId === "seoul-phonemic-v1";
+
+  // The same Hangul ㅟ nucleus can be represented as [y], [wi], [ɥi] or [ø].
+  // Collapse only when the word's ㅟ count exactly matches the IPA pattern count.
+  const wiCount = syllables.filter(syllable => syllable.vowel === "ㅟ").length;
+  const oeCount = syllables.filter(syllable => syllable.vowel === "ㅚ").length;
+  // [ø] is also described as a ㅟ realization. When ㅚ is absent it can be
+  // safely mapped to [y]; in a word containing both ㅟ and ㅚ, [ø] is
+  // ambiguous and is not used to license either class.
+  const ambiguousRoundedMonophthong = wiCount > 0 && oeCount > 0;
+  const wiPatterns = tokens.reduce((count, token, index) =>
+    count + (token === "y" || (baseOf(token) === "ø" && !ambiguousRoundedMonophthong)
+      || ((token === "w" || token === "ɥ") && tokens[index + 1] === "i") ? 1 : 0), 0);
+  if (wiCount > 0 && wiPatterns === wiCount) {
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (baseOf(tokens[i]) === "ø" && !ambiguousRoundedMonophthong) {
+        tokens[i] = "y";
+        families.add("front_rounded_vowel_glide_variation");
+      } else if (tokens[i] === "w" || tokens[i] === "ɥ") {
+        if (tokens[i + 1] === "i") {
+          tokens.splice(i, 2, "y");
+          families.add("front_rounded_vowel_glide_variation");
+        }
+      }
+    }
+  }
+
+  // Hangul ㅚ has source-attested monophthongal [ø] and diphthongal
+  // [we] realizations. Collapse only when every ㅚ nucleus has one IPA pattern.
+  const oePatterns = tokens.reduce((count, token, index) =>
+    count + ((baseOf(token) === "ø" && !ambiguousRoundedMonophthong)
+      || (token === "w" && baseOf(tokens[index + 1] ?? "") === "e") ? 1 : 0), 0);
+  if (oeCount > 0 && oePatterns === oeCount) {
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (tokens[i] === "w" && baseOf(tokens[i + 1] ?? "") === "e") {
+        tokens.splice(i, 2, "ø");
+        families.add("front_mid_rounded_vowel_monophthong_diphthong_variation");
+      }
+    }
+  }
+
+  const hVariants = phonemic && syllables.length
+    ? expectedHAllophones(syllables) : null;
+  applyCodaObstruentNasalization(tokens, codaObstruentNasalContext, families);
+  applyLiquidAssimilation(tokens, liquidAssimilationContext, families);
+  applyPostCodaFortition(tokens, postCodaFortitionContext, families);
+  const hLikeCount = tokens.filter(token => H_LIKE_TOKENS.has(token)).length;
+  const hasSingleHContext = hVariants && hLikeCount === 1;
 
   for (let i = 0; i < tokens.length; i += 1) {
     let token = tokens[i];
     const base = baseOf(token);
     const marks = [...token].filter(char => /\p{M}/u.test(char));
 
-    if (base === "ɛ" && marks.includes("\u031d")) {
-      token = "e";
-      families.add("raised_vowel_quality");
-    } else if (isVowel(token) && marks.some(mark => VOWEL_QUALITY_MARKS.has(mark))) {
+    if (isVowel(token) && marks.some(mark => VOWEL_QUALITY_MARKS.has(mark))) {
+      // Strip narrow quality detail, but preserve the phonemic vowel identity:
+      // [ɛ̝] maps to /ɛ/, never to /e/.
       token = base;
       families.add("narrow_vowel_quality_diacritic");
     }
 
     if (["p", "t", "k"].includes(base) && token.includes("\u031a") && isCoda(tokens, i)) {
-      token = base;
-      families.add("unreleased_coda_stop");
+      const withoutRelease = token.replaceAll("\u031a", "");
+      if (withoutRelease === base || withoutRelease === `${base}ʰ`
+          || withoutRelease === `${base}͈` || withoutRelease === `${base}ʰ͈`) {
+        token = withoutRelease;
+        families.add("unreleased_coda_stop");
+      }
+    }
+
+    // Seoul SLR113 is phonemic: obstruents neutralize in coda position to
+    // [p̚], [t̚] or [k̚]. K-SPAN is surface-phonetic and keeps these contrasts.
+    if (phonemic && isCoda(tokens, i)) {
+      const coronalCoda = ["s", "ɕ", "h"].includes(base)
+        || token.startsWith("tɕ") || token.startsWith("dʑ");
+      // Coda neutralization also removes fortisness in this position; onset
+      // fortisness remains contrastive and is never touched by this branch.
+      const withoutRelease = token.replaceAll("\u031a", "");
+      const withoutFortis = withoutRelease.replaceAll("͈", "");
+      const allowedCodaShape = withoutFortis === base || withoutFortis === `${base}ʰ`
+        || ["s","sʰ","ɕ","ɕʰ","h","tɕ","tɕʰ","dʑ","dʑʰ"].includes(withoutFortis);
+      if (allowedCodaShape && (["p", "t", "k"].includes(base) || coronalCoda)) {
+        const neutral = coronalCoda ? "t" : base;
+        if (token !== neutral) families.add("seoul_coda_obstruent_neutralization");
+        token = neutral;
+      }
+    }
+
+    if (hasCodaNPalatalizationContext && token === "ɲ"
+        && (tokens[i + 1]?.startsWith("tɕ") || tokens[i + 1]?.startsWith("dʑ"))) {
+      token = "n";
+      families.add("coda_nasal_palatalization_before_affricate");
+    } else if (hasCodaNPalatalizationContext && token === "n" && tokens[i + 1] === "j"
+        && (tokens[i + 2]?.startsWith("tɕ") || tokens[i + 2]?.startsWith("dʑ"))) {
+      tokens.splice(i + 1, 1);
+      families.add("coda_nasal_palatalization_before_affricate");
+    }
+
+    if (hasRetroflexContext && retroflexTokenCount === 1 && token === "ɭ" && isCoda(tokens, i)
+        && tokens[i - 1] && isVowel(tokens[i - 1]) && tokens[i + 1]
+        && !isVowel(tokens[i + 1])) {
+      token = "l";
+      families.add("coda_lateral_retroflexion");
+    }
+
+    if (hasGeminateLateralContext && geminateLateralTokenCount === 1 && token === "ʎ"
+        && baseOf(tokens[i - 1] ?? "") === "l" && isVowel(tokens[i + 1] ?? "")) {
+      token = "l";
+      families.add("geminate_lateral_palatalization");
+    }
+
+    const laxSibilantOnset = isVowel(tokens[i + 1] ?? "")
+      || ["j","w","ɥ"].includes(baseOf(tokens[i + 1] ?? ""));
+    if (hasSingleLaxSibilant && sibilantTokenCount === 1 && laxSibilantOnset) {
+      if (hasSibilantPalatalContext && token === "ɕʰ") {
+        token = "sʰ";
+        families.add("lax_sibilant_palatalization");
+      } else if (hasSibilantPalatalContext && token === "ɕ") {
+        token = "s";
+        families.add("lax_sibilant_palatalization");
+      }
+      // Korean lax /s/ has a post-fricative aspiration interval before low/mid
+      // vowels, but not before high vowels. Only the former may omit [ʰ] as a
+      // transcription convention. Stop aspiration and fortis /s͈/ stay distinct.
+      if (token === "sʰ" && hasSibilantAspirationContext) {
+        token = "s";
+        families.add("lax_sibilant_aspiration_notation");
+      }
+    }
+
+    if (hasSingleHContext && hVariants.has(token)) {
+      const previousSyllable = syllables.findIndex(syllable => syllable.onset === "ㅎ");
+      const postSonorant = previousSyllable > 0
+        && SONORANT_CODAS.has(syllables[previousSyllable - 1]?.coda);
+      token = "h";
+      families.add(postSonorant ? "seoul_postsonorant_h_variation" : "seoul_h_vowel_conditioned_allophony");
     }
 
     const previous = tokens[i - 1];
     const next = tokens[i + 1];
     const betweenVoiced = previous && next && isVoicedNeighbour(previous) && isVoicedNeighbour(next);
 
-    if (base === "ɾ" && previous && next && isVowel(previous) && isVowel(next)) {
+    if (base === "ɾ" && hasCodaLBeforeH && previous && isVowel(previous)
+        && next && H_LIKE_TOKENS.has(next) && isCoda(tokens, i)) {
+      token = "l";
+      families.add("coda_lateral_pre_h_tap_variation");
+    } else if (base === "ɾ" && previous && next && isVowel(previous) && isVowel(next)) {
       token = "l";
       families.add("intervocalic_liquid_allophony");
     } else if (phonemic && betweenVoiced && token.startsWith("dʑ")) {
@@ -97,6 +552,9 @@ export function normalizeReferenceAwareIpa(value, profileId) {
       families.add("intervocalic_lenis_stop_voicing");
     } else if (phonemic && betweenVoiced && base === "d") {
       token = "t";
+      families.add("intervocalic_lenis_stop_voicing");
+    } else if (phonemic && betweenVoiced && base === "b") {
+      token = "p";
       families.add("intervocalic_lenis_stop_voicing");
     }
 
@@ -114,21 +572,27 @@ export function normalizeReferenceAwareIpa(value, profileId) {
   };
 }
 
-export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance) {
+export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance, context = null) {
   if (typeof editDistance !== "function") throw new TypeError("editDistance function is required");
-  const predicted = normalizeReferenceAwareIpa(prediction, profileId);
-  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId))
+  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context);
+  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context))
     .filter(value => value.normalized);
   if (!references.length) throw new TypeError("no usable IPA reference");
   const closest = references.map(reference => ({
     distance: editDistance(predicted.normalized, reference.normalized),
-    gold: reference.normalized
+    gold: reference.normalized,
+    accepted_families: reference.accepted_families
   })).sort((a, b) => a.distance - b.distance)[0];
   return {
     exact: closest.distance === 0,
     distance: closest.distance,
     reference_length: [...closest.gold].length,
-    accepted_families: predicted.accepted_families
+    // An accepted correspondence may be expressed on either side of the pair.
+    // Attribute it symmetrically so the family report is not prediction-direction biased.
+    accepted_families: [...new Set([
+      ...predicted.accepted_families,
+      ...closest.accepted_families
+    ])].sort()
   };
 }
 
@@ -140,7 +604,7 @@ export function aggregateReferenceAware(records, profileId, editDistance) {
   let accepted = 0;
   const families = {};
   for (const record of scored) {
-    const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance);
+    const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance, record.token ?? record.context ?? null);
     if (result.exact) exact += 1;
     const newlyAccepted = result.exact && record.exact !== true;
     if (newlyAccepted) {
@@ -161,6 +625,7 @@ export function aggregateReferenceAware(records, profileId, editDistance) {
     character_error_rate: referenceLength ? distance / referenceLength : null,
     additional_matches_vs_strict: accepted,
     accepted_alternative_families: Object.fromEntries(Object.entries(families).sort(([a], [b]) => a.localeCompare(b))),
-    interpretation: "secondary reference-profile agreement diagnostic; not acoustic adjudication and not a replacement for strict Exact/CER"
+    exact_matches_from_accepted_alternatives: accepted,
+    interpretation: "primary-output accepted-alternative Exact/CER; strict Exact/CER is retained separately as an audit metric, not as the acceptance criterion"
   };
 }

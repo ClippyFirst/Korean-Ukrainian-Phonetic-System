@@ -1,3 +1,5 @@
+# 2026-12-04: the reference-aware scorer now uses Hangul-conditioned alternatives;
+# this PR workflow must rerun the full engine matrix on the updated scoring contract.
 name: Multi-engine Korean IPA diagnostic benchmark
 
 on:
@@ -10,8 +12,12 @@ on:
         default: false
   push:
     # Also run on this benchmark branch so corrected data adapters are validated on each head.
-    branches: [main, benchmark/five-dataset-full-matrix]
+    branches: [main, benchmark/five-dataset-full-matrix, research/symmetric-reference-aware-scoring-on-narrow-v35-2026-12-04]
     paths:
+      - "scripts/reference_aware_ipa_scoring.mjs"
+      - "scripts/score_reference_aware_engine_matrix.mjs"
+      - "tests/reference-aware-ipa-scoring.test.mjs"
+      - "tests/reference-aware-engine-matrix.test.mjs"
       - "scripts/benchmark_multi_engine_ko.py"
       - "scripts/benchmark_kozak_kim_browser.mjs"
       - "scripts/benchmark_kozak_kim_vs_g2pk_browser.mjs"
@@ -42,6 +48,10 @@ on:
   # when the PR adds new dataset adapters, schemas, or test files.
   pull_request:
     paths:
+      - "scripts/reference_aware_ipa_scoring.mjs"
+      - "scripts/score_reference_aware_engine_matrix.mjs"
+      - "tests/reference-aware-ipa-scoring.test.mjs"
+      - "tests/reference-aware-engine-matrix.test.mjs"
       - "scripts/benchmark_extended_ipa_ab.mjs"
       - "tests/benchmark_extended_ipa_ab.test.mjs"
       - "tests/extended-ipa-profile.test.mjs"
@@ -215,6 +225,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check scripts/benchmark_phonemize_adapter.cjs
+          node --test tests/reference-aware-engine-matrix.test.mjs
           node --test tests/benchmark-extended-ipa-ab.test.mjs
           node --test tests/kozak-kim-ipa-first-benchmark.test.mjs
           python -m pytest tests/test_multi_engine_benchmark.py tests/test_kozak_kim_runtime_parity.py tests/test_ipa_holdout_review_packets.py tests/test_sigmorphon_benchmark.py tests/test_contextual_g2p_benchmark.py tests/test_charsiu_g2p_benchmark.py tests/test_compare_neural_with_multiengine.py tests/test_v3_training_readiness.py tests/test_export_kozak_kim_mismatch_fragments.py tests/test_korean_open_benchmarks.py tests/test_summarize_korean_benchmark_reports.py tests/test_full_korean_benchmark_summary.py

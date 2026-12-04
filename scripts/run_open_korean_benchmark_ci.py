@@ -380,6 +380,20 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
             "--timing-repetitions", "1",
         ]
         _run(command, env, stdout)
+        if track in {"seoul-ipa", "kspan-modern", "kspan-conservative"}:
+            node = shutil.which("node")
+            if not node:
+                raise RuntimeError("Node.js is required for symmetric reference-aware IPA scoring")
+            _run([
+                node, str(ROOT / "scripts/score_reference_aware_engine_matrix.mjs"),
+                "--report", str(report),
+                "--corpus", str(open_root / f"{track}.json"),
+                "--track", {
+                    "seoul-ipa": "Seoul Corpus SLR113",
+                    "kspan-modern": "K-SPAN Modern",
+                    "kspan-conservative": "K-SPAN Conservative",
+                }[track],
+            ], env)
         result = json.loads(report.read_text(encoding="utf-8"))
         if result["eligible_token_occurrences"] != sample_size or len(result["engine_order"]) != 10:
             raise AssertionError(f"{track}: expected {sample_size} tokens and 10 engines")

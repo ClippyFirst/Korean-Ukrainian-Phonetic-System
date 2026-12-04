@@ -4598,3 +4598,90 @@ A separate `broad_candidate` sensitivity profile produces higher values but is e
 - Rules include serialization normalization, selected narrow vowel-quality marks, coda unreleased stops, intervocalic liquid allophony, and Seoul-phonemic-only contextual lenis voicing plus [ɨ]/[ɯ] notation. Aspiration, sibilant place, vowel length and unconditioned voicing remain distinct.
 - The six-corpus workflow now validates and retains aggregate-only alternative metrics in summary schema v4. Exact-head System Verify, Browser regression (**1,716/1,716 pass, 0 failures**), Narrow IPA primary Exact/CER, and exhaustive test-case register extraction passed on `0d94b381c31027656bd56b0eab6bb67535759a8c`. The six-corpus multi-engine run [47198989661](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47198989661) is still running; corpus values remain PARTIAL until it completes and its aggregate artifact is inspected.
 - Acoustic validity remains BLOCKED pending matched, rights-cleared audio and expert adjudication.
+
+
+## 2026-12-04 — symmetric Seoul/K-SPAN scoring rebased on Narrow v35
+
+- Source-field audit confirms that prepared Seoul SLR113 occurrences carry one phonemic `gold` from the phoneme tier; K-SPAN Modern and Conservative each carry one source WorldBet value from `ModernPhon` / `ConservativePhon`. The Key fields are integrity checks, not gold alternatives. Comma-separated alternatives exist in the IPA-Dict adapter, not these three target tracks. See [source-field reconciliation](REFERENCE-AWARE-ALTERNATIVES-RECONCILIATION-2026-12-04.md).
+- The earlier PR #535 branch was based on an older Extended IPA adapter emitting v27 despite requiring v35. Do not use its failed corpus attempt as a score. PR #536 is correctly based on PR #531's Narrow v35 branch.
+- PR #536 adds the symmetric 11-engine primary score and a separate, explicitly optimistic best-of-Narrow-output-set oracle. The oracle is not primary accuracy and must not be used for engine ranking.
+- Implementation branch head currently bee0d6e2bc3381096216c4cc920470816f9d4026; code under exact-head CI is a080c117f01ccf3fddb8958e76bd1aac95f95e52. Verification and full benchmark runs are in progress; no new corpus metrics are claimed. Previous run on code head 0e8b947 exposed two synthetic-test defects (missing Seoul /b/ normalization and output-set oracle candidate-index selection); both were corrected in a080c11 and require a passing exact-head rerun.
+- Status: source-field reconciliation DONE_VERIFIED; code and benchmark integration PARTIAL pending exact-head CI; corpus metrics TODO pending full three-track artifact; acoustic adjudication BLOCKED pending speaker-/dialect-matched recordings and expert review.
+
+
+## 2026-12-04 — completed symmetric 11-engine reference-aware run (exact PR head)
+
+Exact-head multi-engine run [47297323757](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47297323757) completed successfully on `faf2ea714402c015968d705ed8b555d0e4066191`; aggregate artifact `multi-engine-korean-ipa-diagnostic` was downloaded and inspected. System Verify [47297323661](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47297323661) and exhaustive register extraction [47297323628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47297323628) also passed.
+
+Reference-aware primary metrics (same profile-scoped normalization/equivalences applied to all eleven engines; percentages below are coverage-adjusted Exact / CER):
+
+| Track | Narrow v35 | Best baseline | Interpretation |
+|---|---:|---:|---|
+| Seoul SLR113 | 33.6% / 21.72% | KoG2Padvanced 37.7% / 19.41% | Narrow remains behind by 4.1 pp Exact and 2.31 pp CER |
+| K-SPAN Modern | 8.9% / 29.99% | KoG2P 2019 37.1% / 10.60% | Large compatibility gap remains |
+| K-SPAN Conservative | 8.3% / 30.06% | KoG2P 2019 33.8% / 11.00% | Large compatibility gap remains |
+
+Narrow primary scored 966/1000 Seoul, 994/1000 Modern and 993/1000 Conservative. The raw scored-token Exact rates are 34.78%, 8.95%, and 8.36%, respectively; coverage-adjusted rates above use all 1,000 eligible occurrences. Dots, whitespace and affricate tie bars are serialization-normalized. These remain compatibility diagnostics: Seoul gold is phonemic, K-SPAN WorldBet is not independently adjudicated, and none measures Ukrainian target quality or independent narrow acoustic accuracy.
+
+**Set-valued oracle is not accepted as a final metric yet.** The new scorer's best-of-`layers.narrow.output_set` exact counts (377 Seoul / 134 Modern / 117 Conservative) do not reconcile with the existing provenance-audited six-corpus oracle (18 / 0 / 4). The output-set scope includes declared variants with mixed evidence status. Keep these new oracle values quarantined; investigate provenance filtering and exact contract before using or ranking them. This does not invalidate the primary-only 11-engine matrix.
+
+Optional ByT5 and Charsiu inference jobs were skipped by the workflow configuration; the completed 11-engine matrix consists of ten baseline engines plus Narrow v35. Acoustic adjudication and Ukrainian target evaluation remain BLOCKED pending matched, rights-cleared recordings/expert review and independent Ukrainian gold.
+
+
+## 2026-12-04 — accepted alternatives are the primary Seoul/K-SPAN comparison (PR #536)
+
+User clarification: a documented, context-matching pronunciation alternative must count as a successful Exact reference match for the engine's primary output, not merely be discussed as a diagnostic. The accepted-alternative matrix is therefore designated the primary engine-comparison score; literal strict Exact/CER remains a secondary audit and cannot veto an accepted alternative. This applies identically to every baseline engine and Narrow v35. Narrow's unselected output_set is still excluded.
+
+The existing profile normalizer already made vowel-quality diacritics, coda unreleased-stop detail and intervocalic [ɾ]/[l] equivalences count toward accepted-alternative Exact. The reporting defect was that alternative-family attribution inspected only the prediction side. It now unions the accepted families from the prediction and the selected gold reference; a new regression test exercises all three alternatives with the narrow form on the gold side. A new exact_matches_from_accepted_alternatives field makes the strict-to-alternative Exact uplift explicit. Full corpus rerun is required to refresh direction-complete family totals and validate the new code.
+
+Changes committed on the existing PR #536 branch through `53a4998e077048b8ca81ecc44052b75c7fb31235`. Exact-head Verify and register extraction are running; the full multi-engine benchmark is queued. Do not merge until all exact-head checks pass and the three-track benchmark artifact is inspected.
+
+
+## 2026-12-04 — reference-aware scoring coverage expansion
+
+The scoring implementation now passes the aligned Hangul occurrence token into both baseline-engine and Narrow-primary comparisons. This enables context-conditioned equivalence classes rather than global IPA substitutions.
+
+Added source-scoped classes: coda ㄴ palatalization before ㅈ/ㅉ/ㅊ; coda ㄹ retroflexion in restricted back-vowel/following-place contexts; coda ㄹ tap before onset ㅎ; geminate lateral [ʎ] before high-front nuclei; ㅟ [y]/[wi]/[ɥi]; Seoul /h/ allophones; and lax /s/ palatal-place variation before ㅣ/ㅖ/ㅑ plus onset-ㅅ aspiration notation in the corresponding lax-fricative context. Existing coda stop release, intervocalic liquid, lenis voicing, and selected vowel-diacritic rules remain. Strict Exact/CER remains secondary; accepted-alternative Exact/CER remains the primary engine comparison.
+
+The /ɛ/ correction is important: [ɛ̝] is reduced to [ɛ], never [e]. Aspiration on stops, fortisness, vowel length, unconditioned voicing and sibilant place outside the licensed Seoul context remain distinctions.
+
+**Verification status:** synthetic positive/negative tests have been added, including Hangul-context pass-through at the matrix boundary. Earlier Verify runs failed on two test expectations (fortis coda used in a lenis-neutralization fixture; precomposed IPA ç decomposed to c+cedilla). Both causes have been corrected in later commits. Exact-head CI and full multi-engine benchmark results are pending; do not use prior benchmark percentages as if they include these new classes.
+
+
+Coda-release guardrail: the unreleased marker is removed without discarding aspiration, length or labialization. K-SPAN accepts [pʰ̚]~[pʰ], not [pʰ̚]~[p]; Seoul coda neutralization is a separate, profile-scoped rule. Synthetic negative tests cover these distinctions.
+
+
+R006 liquid-assimilation correction: uniqueness is evaluated on the actual IPA coda–onset match, not by requiring the entire word to contain exactly one lateral. The prior whole-word lateral-count guard incorrectly rejected `설날` (`sʌlnal`~`sʌllal`) because a separate final /l/ is present. The scorer now permits unrelated laterals elsewhere in the same word while still requiring exactly one matching R006 coda–onset sequence; the existing regression test covers this case. Same-word Hangul boundary checks remain mandatory.
+
+
+R008 accepted-alternative update: Seoul phonemic scoring now accepts post-coda fortition [k͈/t͈/p͈/s͈/tɕ͈] against the corresponding lenis onset only when the same-word Hangul coda has representative ㄱ/ㄷ/ㅂ. Exact NIKL §23 ㄼ exceptions are respected; ㄺ-before-ㄱ remains blocked by the R016 morphology exception. This is not applied to K-SPAN surface-phonetic references or to onset fortisness without the coda trigger. Regression tests cover 학교, 국밥, 밟고, negative 넓고, word-boundary and K-SPAN controls.
+
+
+Lax-/s/ aspiration evidence correction: the earlier DOI attribution to Holliday & Reidy was wrong (that DOI belongs to an unrelated speaker-verification paper). The repository already contains the actual 2016 LabPhon 15 workshop poster as source S016; evidence row EV-HOLLIDAY-REIDY-LAX-S-ASPIRATION-2016 now records its preliminary six-speaker result. The scorer ignores [ʰ] only for onset ㅅ before the directly tested ㅏ/ㅐ/ㅓ/ㅗ contexts, not before ㅣ/ㅡ/ㅜ. This remains preliminary and does not establish a WorldBet-wide transcription policy.
+
+
+Rounded-vowel accepted alternatives: the scoring inventory now includes source-attested ㅟ [y]~[wi]~[ɥi]~[ø] (Kim 2011, S020/E083) and ㅚ [ø]~[we] (Oh 2012, S060/E030; Eychenne & Jang 2015, S061/E031). They are Hangul-conditioned and require the number of IPA candidate patterns to match the corresponding Hangul nuclei. Because [ø] is shared by the two vowel classes, a mixed ㅟ+ㅚ word fails closed when [ø] cannot be assigned unambiguously. The primary [y] and [ø] outputs are not replaced globally.
+
+## 2026-12-04 — symmetric reference-aware matrix and summary-context correction
+
+Verified 11-engine accepted-alternative matrix on commit `63a19c2abe09ad9fb6a5a5c6b12a8f6768cc239e`: multi-engine workflow [47339795116](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47339795116), artifact `15849246536` (`multi-engine-korean-ipa-diagnostic`). The aggregate artifact was downloaded and inspected. Each track has 1,000 eligible occurrences; ten baselines and Narrow v35 primary output share the same Hangul-conditioned, profile-scoped accepted-reference scorer.
+
+| Track | Narrow v35 accepted Exact / coverage | Narrow CER | Best baseline | Baseline accepted Exact | Baseline CER |
+|---|---:|---:|---|---:|---:|
+| Seoul SLR113 phonemic IPA | 337/1,000 (33.7%); 966/1,000 scored | 21.5399% | KoG2Padvanced 2022 | 38.5% | 19.2178% |
+| K-SPAN Modern | 141/1,000 (14.1%); 994/1,000 scored | 25.4520% | KoG2P 2019 | 37.1% | 11.3189% |
+| K-SPAN Conservative | 118/1,000 (11.8%); 993/1,000 scored | 25.8434% | KoG2P 2019 | 33.8% | 11.7845% |
+
+Coverage-adjusted Exact uses all 1,000 eligible occurrences; CER is computed on source-resolved scored rows. The matrix's Narrow raw scored-only Exact rates are 34.886%, 14.185% and 11.883%, respectively. These results show a substantial reference-compatibility gap versus the strongest baseline on both K-SPAN tracks and a smaller but clear gap on Seoul. They are not independent acoustic accuracy or Ukrainian-target scores: Seoul gold is phonemic, K-SPAN WorldBet has unresolved Key/WorldBet semantic discrepancies, and no independent speaker-matched acoustic adjudication was performed.
+
+**Reporting inconsistency found and fixed:** the older six-corpus Narrow summary reported 309/1,000 Seoul, 111/1,000 Modern and 102/1,000 Conservative accepted Exact, with higher CER. Its `benchmark_extended_ipa_ab.mjs` path omitted the aligned Hangul token when building `referenceAwareRecords`; context-dependent rules therefore did not run there, while the 11-engine matrix correctly passed Hangul context. A new regression test for `군주` failed before the fix (18/19 tests; expected 1, got 0). The summary now passes `token: canonical` to the same scorer. The test passes after the fix.
+
+Exact-head commit: `f3e4d23a8d7ef24966d431fcd16df0bf1b1c4e77`. System Verify [47367718818](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47367718818), Narrow IPA primary Exact/CER [47367718826](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47367718826), exhaustive test-case register extraction [47367732559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47367732559), external UGTPHON diagnostic [47367732388](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47367732388), and paired Native/g2pk diagnostic [47367732395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47367732395) passed. The exact-head full multi-engine rerun is still in progress (push run [47367718803](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47367718803); PR run [47367732357](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47367732357)); therefore the refreshed six-corpus summary/artifact is not yet marked DONE_VERIFIED.
+
+The best-of-`output_set` oracle remains a separate optimistic diagnostic and is not used to rank engines. Optional ByT5/Charsiu neural jobs were skipped by workflow policy. PR #536 remains draft and stacked on PR #531's Narrow v35 dependency; neither is merged. PR #535 remains closed as superseded.
+
+**Task ledger:** DONE_VERIFIED — 11-engine primary accepted-alternative matrix on commit 63a19c2; scorer synthetic/context regression; exact-head System Verify, Narrow benchmark and register extraction on f3e4d23. PARTIAL — refreshed six-corpus aggregate artifact pending exact-head multi-engine completion and inspection. BLOCKED — independent matched-audio phonetic adjudication and Ukrainian target gold; neural inference/weights licensing remain outside the enabled workflow. Repository remains a partial research prototype, not release-ready.
+
+### Metric-contract reconciliation with PR #532
+
+PR #532's 2026-12-03 all-engine report is a separate shared-normalization result (`multi-engine-legacy-ipa-normalization-v1` for baseline engines plus Narrow's `shared_normalized` diagnostic). Its claim that KoG2P 2019 leads all three tracks is correct only under that earlier contract. The current symmetric accepted-alternative matrix applies Hangul-conditioned equivalence classes to every engine primary output and therefore can change ranks: KoG2Padvanced 2022 leads Seoul under the accepted-alternative contract; KoG2P 2019 leads both K-SPAN tracks. The two sets of scores/rankings must not be combined or compared as if they were the same metric. PR #532 is a separate open draft based on main; it was inspected and left untouched.

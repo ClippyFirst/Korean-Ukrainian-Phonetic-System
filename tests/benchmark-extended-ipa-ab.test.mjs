@@ -314,3 +314,11 @@ test('Strict and Soft benchmark reports expose Hangul-unit rule and output cover
   assert.equal(soft.output_covered_units,soft.input_hangul_units);
   assert.ok(soft.fallback_coverage_rate>0,'Soft must account for fallback-filled spans separately');
 });
+
+test('Narrow reference-aware summary passes Hangul context to the shared scorer',()=>{
+  const rows=[{id:'coda-nasal-affricate',lang:'ko',split:'test',tokens:[{canonical:'군주',phoneme:'kundʑu'}]}];
+  const result=summarizeNarrowVariants(rows,createBrowserKozakKimEngine(),'K-SPAN Modern');
+  assert.equal(result.reference_aware_primary.exact_matches,1,
+    'context-conditioned coda ㄴ palatalization must be accepted in the summary as in the 11-engine matrix');
+  assert.equal(result.reference_aware_primary.accepted_alternative_families.coda_nasal_palatalization_before_affricate,1);
+});
