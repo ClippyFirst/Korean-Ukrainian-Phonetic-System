@@ -64,7 +64,9 @@ function contextsFor(token){
     for(let i=0;i<syllables.length;i++){
       const s=syllables[i], prev=syllables[i-1], next=syllables[i+1];
       if(vowelLabels[s.vowel]) out.push(vowelLabels[s.vowel]);
+      out.push("hangul_onset_"+s.onset);
       if(s.onset==="ㅅ"){out.push("hangul_ㅅ_onset", "hangul_ㅅ_before_"+s.vowel);}
+      if(s.onset==="ㅆ"){out.push("hangul_ㅆ_onset", "hangul_ㅆ_before_"+s.vowel);}
       if(s.onset==="ㅎ"){out.push("hangul_ㅎ_onset", "hangul_ㅎ_before_"+s.vowel);}
       if(lenis.has(s.onset)){
         out.push("hangul_lenis_onset_"+s.onset);
