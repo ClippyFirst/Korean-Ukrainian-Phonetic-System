@@ -55,15 +55,21 @@ function contextsFor(token){
   }).filter(Boolean);
   const out=[];
   const vowelLabels={"ㅐ":"hangul_ae_ㅐ","ㅔ":"hangul_e_ㅔ","ㅢ":"hangul_ui_ㅢ","ㅟ":"hangul_wi_ㅟ","ㅚ":"hangul_oe_ㅚ"};
-  for(const syllable of syllables) if(vowelLabels[syllable.vowel]) out.push(vowelLabels[syllable.vowel]);
-  if(syllables.some(s=>s.onset==="ㅅ")) out.push("hangul_ㅅ_onset");
-  if(syllables.some(s=>s.onset==="ㅎ")) out.push("hangul_ㅎ_onset");
-  if(syllables.some(s=>s.coda==="ㄹ")) out.push("hangul_coda_ㄹ_candidate");
-  if(syllables.some((s,i)=>s.coda==="ㄴ"&&["ㅈ","ㅉ","ㅊ"].includes(syllables[i+1]?.onset))) out.push("hangul_coda_ㄴ_before_affricate");
+  for(let i=0;i<syllables.length;i++){
+    const s=syllables[i], next=syllables[i+1];
+    if(vowelLabels[s.vowel]) out.push(vowelLabels[s.vowel]);
+    if(s.onset==="ㅅ"){out.push("hangul_ㅅ_onset", "hangul_ㅅ_before_"+s.vowel);}
+    if(s.onset==="ㅎ"){out.push("hangul_ㅎ_onset", "hangul_ㅎ_before_"+s.vowel);}
+    if(s.coda==="ㄹ"){
+      out.push("hangul_coda_ㄹ_candidate");
+      if(next) out.push("hangul_coda_ㄹ_before_onset_"+next.onset);
+    }
+    if(s.coda==="ㄴ"&&["ㅈ","ㅉ","ㅊ"].includes(next?.onset)) out.push("hangul_coda_ㄴ_before_affricate");
+  }
   return [...new Set(out)];
 }
 export function analyzeReferenceAwareMismatchRecords(records, profileId, engineName='engine'){
-  const substitutions={}, insertions={}, deletions={}, signatures={}, contexts={}, familyCounts={};
+  const substitutions={}, insertions={}, deletions={}, signatures={}, contexts={}, familyCounts={}, patternContextRows={}, patternContextEdits={};
   let scored=0, exact=0, distance=0, referenceChars=0, segmentErrors=0, referenceSegments=0, strictExact=0, alternatives=0;
   for(const row of records){
     if(typeof row.predicted!=='string'||typeof row.gold!=='string') continue;
@@ -78,6 +84,7 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     segmentErrors+=ops.length;
     referenceSegments+=tokenizeReferenceAwareIpa(pair.gold).length;
     const perRow={};
+    const rowContexts=contextsFor(String(row.token??''));
     for(const op of ops){
       const label=op.from+'→'+op.to;
       if(op.kind==='substitution') increment(substitutions,label);
@@ -87,7 +94,17 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     }
     const signature=Object.keys(perRow).sort().map(k=>k+'×'+perRow[k]).join('|');
     if(signature) increment(signatures,signature);
-    for(const context of contextsFor(String(row.token??''))) increment(contexts,context);
+    for(const context of rowContexts) increment(contexts,context);
+    for(const [pattern,count] of Object.entries(perRow)){
+      if(!pattern.startsWith('substitution:')) continue;
+      const label=pattern.slice('substitution:'.length);
+      patternContextRows[label]??={};
+      patternContextEdits[label]??={};
+      for(const context of rowContexts){
+        increment(patternContextRows[label],context);
+        increment(patternContextEdits[label],context,count);
+      }
+    }
   }
   return {
     engine:engineName,
@@ -107,7 +124,9 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     residual_segment_deletions:top(deletions,Number.MAX_SAFE_INTEGER),
     residual_segment_error_signatures:top(signatures,30),
     mismatch_rows_with_context_presence:Object.fromEntries(Object.entries(contexts).sort()),
-    context_interpretation:'presence-only diagnostic: a context may occur elsewhere in the word and is not proof that it caused the aligned edit'
+    residual_pattern_context_rows:Object.fromEntries(Object.entries(patternContextRows).sort().map(([pattern,counts])=>[pattern,Object.fromEntries(Object.entries(counts).sort())])),
+    residual_pattern_context_edit_counts:Object.fromEntries(Object.entries(patternContextEdits).sort().map(([pattern,counts])=>[pattern,Object.fromEntries(Object.entries(counts).sort())])),
+    context_interpretation:'co-occurrence only: Hangul context and IPA edit occur in the same token, but the diagnostic does not align the edit to a specific syllable or prove causation'
   };
 }
 export function analyzeTrack(report, corpusRows, track){
