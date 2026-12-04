@@ -15,11 +15,11 @@ function tokenize(value) {
   const chars = [...String(value ?? "").normalize("NFD")
     .replaceAll("g", "ɡ")
     .replaceAll("͡", "").replaceAll("͜", "")
-    .replace(/[.\\s]/gu, "")];
+    .replace(/[.\s]/gu, "")];
   const tokens = [];
   for (let i = 0; i < chars.length; i += 1) {
     const char = chars[i];
-    if (/\\p{M}/u.test(char)) {
+    if (/\p{M}/u.test(char)) {
       if (tokens.length) tokens[tokens.length - 1] += char;
       continue;
     }
@@ -28,7 +28,7 @@ function tokenize(value) {
       token += chars[i + 1];
       i += 1;
     }
-    while (i + 1 < chars.length && (/\\p{M}/u.test(chars[i + 1]) || IPA_MODIFIER_LETTERS.has(chars[i + 1]))) {
+    while (i + 1 < chars.length && (/\p{M}/u.test(chars[i + 1]) || IPA_MODIFIER_LETTERS.has(chars[i + 1]))) {
       token += chars[i + 1];
       i += 1;
     }
