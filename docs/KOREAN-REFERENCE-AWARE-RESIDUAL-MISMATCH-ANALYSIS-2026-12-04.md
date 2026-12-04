@@ -96,3 +96,64 @@ Dedicated run [47414985095](https://github.com/ClippyFirst/Korean-Ukrainian-Phon
 The aligned K-SPAN Modern vowel residuals expose a concrete missing profile convention: `ɛ→e` aligns to Hangul ㅔ in 35 operations, ㅖ in 14 and ㅞ in 3; `ɛ→ø` aligns to ㅚ in 30 operations. The corresponding Conservative residuals also occur (40 aligned `ɛ→e` operations across ㅔ/ㅖ/ㅞ and 45 `ɛ→ø` operations on ㅚ), but these must remain errors there because Conservative preserves the distinctions. This directly supports adding the source-defined Modern-only merger, not a global vowel collapse. The previous Modern residual had 109 `ɛ→e` and 62 `ɛ→ø` substitutions overall; aligned counts are subsets, not unique word counts.
 
 The same baseline artifact shows no Modern vowel-length edit involving ː in substitution, insertion or deletion totals, so K-SPAN Modern length neutralization is required for profile completeness but is not expected to rescue current Narrow tokens in this sample. The refreshed post-rule matrix is running separately; these baseline counts must not be mixed with its future results.
+
+
+
+## 2026-12-04 exact-head refresh — current residuals and scorer-ordering defect
+
+The full three-track audit was rerun on commit `d34fcd8e9c2fec8b78e958ae6699b53312ce5f2a`. Dedicated audit run [47419613962](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47419613962) completed **success**; aggregate-only artifact `15889370590`, SHA-256 `7aa22efdf8ea77c2331f683427a022687f4c5d1c6f677def0b0c01df32589428`. The independent full matrix run [47419627247](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47419627247) also completed **success**; artifact `15890796112` contains the refreshed primary matrix and the same diagnostic.
+
+### Refreshed Narrow v35 primary scores
+
+| Track | Scored / eligible | Accepted Exact | Coverage-adjusted Exact | Full-track CER | Residual mismatch rows | Residual-only CER |
+|---|---:|---:|---:|---:|---:|---:|
+| Seoul Corpus SLR113 | 966 / 1,000 | 337 | 33.7% | 21.54% | 629 | 29.72% |
+| K-SPAN Modern | 994 / 1,000 | 264 | 26.4% | 18.50% | 730 | 24.19% |
+| K-SPAN Conservative | 993 / 1,000 | 227 | 22.7% | 19.41% | 766 | 24.26% |
+
+The scored denominators are available Narrow outputs; the coverage-adjusted Exact column uses the full 1,000 eligible occurrences. Residual-only CER is calculated over non-exact rows after accepted alternatives and must not be compared directly with full-track CER. Best baseline Exact remains KoG2Padvanced 38.5% for Seoul and KoG2P 2019 at 45.7% / 33.8% for K-SPAN Modern / Conservative. Narrow therefore remains behind the best baseline in all three tracks.
+
+### Current largest residual segment substitutions
+
+| Seoul SLR113 | Count | K-SPAN Modern | Count | K-SPAN Conservative | Count |
+|---|---:|---|---:|---|---:|
+| `ə→ʌ` | 292 | `ɐ→ʌ` | 484 | `ɐ→ʌ` | 453 |
+| `e→ɛ` | 111 | `tɕ→dʑ` | 159 | `s→sʰ` | 172 |
+| `ŋ→n` | 60 | `s→sʰ` | 145 | `tɕ→dʑ` | 158 |
+| `u→o` | 57 | `ɛ→e` | 109 | `ɛ→e` | 75 |
+| `s→sʰ` | 45 | `ɛ→ø` | 63 | `ɛ→ø` | 56 |
+| `k͈→k` | 32 | `h→ɦ` | 49 | `h→ɦ` | 53 |
+| `ə→o` | 25 | `tɕ→t` | 37 | `aː→a` | 48 |
+| `t͈→t` | 24 | `n→ɲ` | 28 | `ɐː→ʌ` | 36 |
+| `m→n` | 18 | `k͈→k` | 22 | `oː→o` | 34 |
+| `ə→t` | 17 | `l→ɾ` | 22 | `iː→i` | 29 |
+
+These are segment edit operations, not unique words. The segment tokenizer now treats alveolo-palatal affricates atomically; the earlier split-looking `t→d` counts must not be carried forward as if they were independent stop substitutions.
+
+### Source-syllable coverage
+
+| Track | Residual rows with trace | Rows with any source span | Residual edit operations | Operations mapped to a Hangul syllable |
+|---|---:|---:|---:|---:|
+| Seoul | 629 / 629 | 505 | 1,163 | 927 (79.7%) |
+| K-SPAN Modern | 730 / 730 | 375 | 1,491 | 676 (45.3%) |
+| K-SPAN Conservative | 766 / 766 | 433 | 1,530 | 820 (53.6%) |
+
+The mapping is to a source syllable, not a phone-level articulatory alignment. Unmapped operations remain explicitly unclassified. In particular, the large `tɕ→dʑ` residuals do not currently have edit-to-syllable source alignment in the aggregate artifact.
+
+### What the refreshed residuals do and do not license
+
+- **K-SPAN affricate voicing is not an accepted alternative.** The K-SPAN paper's footnote 4 omits predictable *lenis-stop* voicing between voiced segments and /s/ palatalization before /i,j/; it does not document a general `tɕ↔dʑ` correspondence. The 159 Modern and 158 Conservative residual substitutions therefore remain errors pending explicit source evidence. Co-occurrence with Hangul ㅈ or a post-sonorant context in the same token is not edit-to-syllable alignment.
+- **Do not broaden lax-/s/ aspiration.** Among source-mapped `s→sʰ` residual operations, the three tracks contain 40 / 101 / 120 respectively. For K-SPAN, 18/101 Modern and 30/120 Conservative are both word-initial and before one of the directly studied high nuclei ㅣ/ㅡ/ㅜ; only 6/101 and 13/120 are word-initial before the source-described low/mid set ㅏ/ㅐ/ㅓ/ㅗ. The rest are medial/final or other nuclei. This is not evidence for a broader alternative.
+- **The `ɐ→ʌ` residuals are the largest remaining vowel issue.** Source-syllable contexts concentrate on Hangul ㅓ/ㅕ/ㅝ, but the two symbols encode different vowel qualities. No global symbol collapse is justified by the benchmark counts alone.
+- **K-SPAN Modern `ɛ→e` and `ɛ→ø` residuals exposed a scorer bug.** Narrow v35 emits narrow `[ɛ̝]` and `[ø̞]`; the scorer was checking Modern /e~ɛ/, /je~jɛ/ and /ø~wɛ/ pattern counts before removing vowel-quality marks. The marks were removed later, so the profile-specific rules could miss otherwise licensed Modern correspondences. The residuals in the table above are therefore a pre-fix baseline, not evidence that every such token is a genuine phonetic disagreement.
+- **Conservative remains contrast-preserving.** The Modern-only mergers must not leak into K-SPAN Conservative or Seoul.
+
+### Scorer correction now implemented; exact-head verification pending
+
+On the continuation branch, commit `aa41fee5be4ac6bc551cc59d43fd194437f47495` moves removal of narrow vowel-quality marks before profile-specific vowel-merger checks. It preserves the base vowel identity (`[ɛ̝]→[ɛ]`, never `[e]`) and records `narrow_vowel_quality_diacritic` attribution. Regression tests added in commit `a2bf3481f3b2f624c2cd16cce5d16e26ed198f6f` cover:
+- `[ɛ̝]↔[e]` for K-SPAN Modern ㅔ;
+- `[jɛ̝]↔[je]` for K-SPAN Modern ㅖ;
+- `[ø̞]↔[wɛ]` for K-SPAN Modern ㅚ;
+- negative controls proving Conservative and Seoul do not inherit those Modern mergers.
+
+The new benchmark, audit and Verify workflows must complete on the **current branch head** before corrected scores are published. Do not reuse the pre-fix counts as final K-SPAN Modern metrics.
