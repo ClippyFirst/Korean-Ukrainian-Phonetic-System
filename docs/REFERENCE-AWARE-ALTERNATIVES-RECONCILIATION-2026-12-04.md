@@ -38,3 +38,23 @@ The accepted correspondences in the profile table are **not merely explanatory l
 Concrete accepted cases include: a selected narrow vowel-quality mark versus its unmarked vowel; [p/t/k] versus the same coda stop with unreleased diacritic; and [ɾ] versus [l] only in an intervocalic vowel-vowel environment. The rule is context-limited and does not turn unrelated segment differences into alternatives. Narrow's unselected output_set remains excluded from the primary score.
 
 The scorer's exact_matches already includes these accepted correspondences. exact_matches_from_accepted_alternatives exposes the strict-to-alternative uplift explicitly. A reporting defect was found: alternative-family attribution previously inspected only the prediction side, so an equivalence expressed on the gold side could raise Exact without appearing under its family. The scorer now attributes families from both the prediction and the selected gold reference. A regression test covers all three families in the gold-marked direction. The updated full corpus workflow is required to refresh family totals; previous family subtotals should not be treated as direction-complete.
+
+
+## 2026-12-04 extended rule audit — Seoul phonemic reference
+
+The accepted-alternative inventory is no longer limited to the first three synthetic examples. The Seoul phonemic profile now also includes:
+
+- **Coda obstruent neutralization** in non-prevocalic position: labial and velar obstruents map to their unreleased place-matched stops; coronal stops, fricatives, affricates and /h/ map to the coronal unreleased stop. This rule is Seoul-only because the K-SPAN WorldBet track is treated as surface-phonetic. Fortis-marked codas remain unaccepted because their status in this position is rare/debated.
+- **Lax /s/ palatalization** [s]~[ɕ] before /i, j/. This is Seoul-only in the current implementation; tense /s͈/ is excluded due speaker/context variation, and K-SPAN is not changed without a WorldBet-specific convention audit.
+
+The tokenizer also now groups IPA modifier letters with their segment (aspiration, labialization, palatalization, length, etc.) without deleting those contrasts. Synthetic tests explicitly check the accepted environments and negative controls (wrong vowel context, tense fricative, onset aspiration, fortis coda, and K-SPAN profiles).
+
+**Remaining evidence-limited candidates, not yet accepted:** Seoul nasal place assimilation and obstruent nasalization before a following nasal; /n+l/ and /l+n/ lateralization; context-dependent /h/ allophones; and further coda/lenition interactions. These need an occurrence-level audit against the actual engine outputs and the source annotation convention before they can be added. A general phonological rule alone does not prove that a particular dataset's reference encoding licenses the correspondence.
+
+Source evidence added to the scoring specification:
+- Kim & Jongman (1996), DOI 10.1006/jpho.1996.0016 — coda manner neutralization.
+- *The Cambridge Handbook of Korean Linguistics* (2022), DOI 10.1017/9781108292351.003 — coda unreleasing and neutralization.
+- Kang (2010), DOI 10.17959/sppm.2010.16.1.3 — /s/ coarticulation before high-front segments.
+- Kong & Kang (2021), DOI 10.13064/KSSS.2021.13.1.037 — Seoul /s/ palatalized allophones before /i/ and speaker/context variation.
+
+No corpus-level uplift is claimed from these new rules until the full benchmark is rerun and its aggregate artifact is inspected.
