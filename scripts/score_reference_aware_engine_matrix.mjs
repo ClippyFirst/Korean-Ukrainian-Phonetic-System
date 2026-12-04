@@ -153,23 +153,14 @@ export function buildNarrowV35Records(corpusRows) {
       if (layer?.profile_version !== 35 || !String(layer.profile_id ?? '').endsWith('-v35')) {
         throw new Error('expected Narrow v35 primary output, received ' + String(layer?.profile_id));
       }
-      // Prefer the direct per-syllable trace when its flattened IPA tokens
-      // exactly reconstruct the selected Narrow output. The generic layer
-      // segment IR can fall back to span-less tokens when trace substring
-      // matching is disrupted by serialization (for example affricate tie bars).
-      const traceEntries = (Array.isArray(extended.trace) ? extended.trace : [])
-        .filter(item => item?.layer === 'narrow' && typeof item.ipa === 'string' && item.ipa);
-      const directTraceSegments = traceEntries.flatMap(item =>
-        tokenizeReferenceAwareIpa(item.ipa).map(ipa => ({ ipa, source_span: item.source_span ?? null }))
-      );
-      const finalIpaSegments = typeof layer.ipa === 'string' ? tokenizeReferenceAwareIpa(layer.ipa) : [];
-      const directTraceMatches = finalIpaSegments.length === directTraceSegments.length
-        && finalIpaSegments.every((ipa, index) => ipa === directTraceSegments[index].ipa);
-      const sourceSegments = directTraceMatches
-        ? directTraceSegments
-        : (Array.isArray(layer.segments) ? layer.segments : [])
-          .filter(segment => segment?.kind === 'segment')
-          .map(segment => ({ ipa: segment.ipa, source_span: segment.source_span ?? null }));
+      // The Extended IPA segment IR already aligns the narrow syllable trace
+      // against the serialized final output and fails closed when the whole
+      // segment sequence cannot be reconstructed. Preserve its source spans;
+      // do not infer a direct match from a flattened trace that may differ
+      // after contextual edits and serialization.
+      const sourceSegments = (Array.isArray(layer.segments) ? layer.segments : [])
+        .filter(segment => segment?.kind === 'segment')
+        .map(segment => ({ ipa: segment.ipa, source_span: segment.source_span ?? null }));
       records.push({
         output_set: Array.isArray(layer.output_set) ? [...new Set(layer.output_set.filter(value => typeof value === 'string' && value))] : (layer.ipa ? [layer.ipa] : []),
         occurrence_id: String(records.length),
@@ -178,7 +169,7 @@ export function buildNarrowV35Records(corpusRows) {
         predicted: typeof layer.ipa === 'string' && layer.ipa ? layer.ipa : null,
         // Internal-only syllable provenance; the public diagnostic exports aggregates only.
         segments: sourceSegments,
-        source_trace_method: directTraceMatches ? 'direct_syllable_trace' : 'layer_segment_ir',
+        source_trace_method: 'layer_segment_ir',
         gold: token.phoneme,
         exact: typeof layer.ipa === 'string' && layer.ipa
           ? String(token.phoneme).split(',').map(value => String(value).normalize('NFC')).includes(String(layer.ipa).normalize('NFC'))
