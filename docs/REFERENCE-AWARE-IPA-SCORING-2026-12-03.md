@@ -24,7 +24,7 @@ Before phonetic comparison, the profile normalizer canonicalizes g/ɡ and ignore
 | Seoul coda obstruent neutralization | In non-prevocalic coda position, labial stops map to [p], velar stops to [k], and coronal stops, fricatives, affricates and /h/ to [t]; coda laryngeal/manner distinctions neutralized by the Seoul rule are not retained | Seoul phonemic reference only |
 | Seoul post-coda fortition | [k/t/p/s/tɕ] ↔ [k͈/t͈/p͈/s͈/tɕ͈] only on the next onset after a same-word coda whose representative is ㄱ/ㄷ/ㅂ; exact ㄼ exceptions follow NIKL §23; ㄺ-before-ㄱ is withheld for R016 | Seoul phonemic reference only |
 | Lax sibilant palatalization | [ɕ] ↔ [s] (and [ɕʰ] ↔ [sʰ]) only for onset ㅅ before ㅣ/ㅖ/ㅑ; aspiration is preserved by this rule | Seoul and both K-SPAN tracks; tense /s͈/ is excluded |
-| Lax sibilant aspiration notation | [sʰ] ↔ [s] only for onset ㅅ before source-tested ㅏ/ㅐ/ㅓ/ㅗ; not before high vowels | Seoul and both K-SPAN tracks; preliminary acoustic source S016 |
+| Lax sibilant aspiration notation | [sʰ] ↔ [s] only for onset ㅅ before source-described low/mid ㅏ/ㅐ/ㅓ/ㅗ; not before high vowels | Seoul and both K-SPAN tracks; preliminary acoustic source S016 |
 | Intervocalic liquid allophony | [ɾ] ↔ [l] only between vowels | Seoul and both K-SPAN tracks |
 | Coda lateral retroflexion | [ɭ] ↔ [l] only for a single coda ㄹ after a back-vowel nucleus and before a same-word labial, velar, glottal or lateral onset; word-final and pre-affricate cases are excluded | Seoul and both K-SPAN tracks |
 | Coda lateral tap before /h/ | [ɾ] ↔ [l] only for same-word coda ㄹ before onset ㅎ | Seoul and both K-SPAN tracks |
