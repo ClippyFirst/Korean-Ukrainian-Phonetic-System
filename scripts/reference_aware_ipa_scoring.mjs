@@ -46,6 +46,13 @@ function baseOf(token) {
   return [...token].find(char => !/\p{M}/u.test(char)) ?? token;
 }
 
+function replaceBaseToken(token, replacement) {
+  const points = [...String(token)];
+  const index = points.findIndex(char => !/\p{M}/u.test(char));
+  if (index >= 0) points[index] = replacement;
+  return points.join('');
+}
+
 function isVowel(token) {
   return VOWELS.has(baseOf(token));
 }
@@ -422,6 +429,63 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     )) {
       tokens[i] = baseOf(token);
       families.add("narrow_vowel_quality_diacritic");
+    }
+  }
+
+  // SLR113 Table 3 is phonemic, while Narrow is phonetic. Apply only
+  // source-defined correspondences whose Hangul nuclei are unambiguous.
+  if (phonemic && syllables.length) {
+    const schwaNuclei = syllables.filter(syllable => ["ㅓ","ㅕ","ㅝ"].includes(syllable.vowel)).length;
+    const schwaPatterns = tokens.filter(token => ["ə","ʌ"].includes(baseOf(token))).length;
+    if (schwaNuclei > 0 && schwaPatterns === schwaNuclei) {
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (baseOf(tokens[i]) === "ə") {
+          tokens[i] = replaceBaseToken(tokens[i], "ʌ");
+          families.add("seoul_schwa_open_mid_vowel_crosswalk");
+        }
+      }
+    }
+
+    const aeNuclei = syllables.filter(syllable => syllable.vowel === "ㅐ").length;
+    const eNuclei = syllables.filter(syllable => syllable.vowel === "ㅔ").length;
+    const simpleFrontMidPatterns = tokens.filter((token, index) =>
+      ["e","ɛ"].includes(baseOf(token)) && !["j","w"].includes(baseOf(tokens[index - 1] ?? ""))
+    ).length;
+    if (aeNuclei > 0 && eNuclei === 0 && simpleFrontMidPatterns === aeNuclei) {
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (baseOf(tokens[i]) === "e" && !["j","w"].includes(baseOf(tokens[i - 1] ?? ""))) {
+          tokens[i] = replaceBaseToken(tokens[i], "ɛ");
+          families.add("seoul_ae_vowel_symbol_crosswalk");
+        }
+      }
+    }
+
+    const yaeNuclei = syllables.filter(syllable => syllable.vowel === "ㅒ").length;
+    const yeNuclei = syllables.filter(syllable => syllable.vowel === "ㅖ").length;
+    const palatalFrontMidPatterns = tokens.reduce((count, token, index) =>
+      count + (baseOf(token) === "j" && ["e","ɛ"].includes(baseOf(tokens[index + 1] ?? "")) ? 1 : 0), 0);
+    if (yaeNuclei > 0 && yeNuclei === 0 && palatalFrontMidPatterns === yaeNuclei) {
+      for (let i = 0; i + 1 < tokens.length; i += 1) {
+        if (baseOf(tokens[i]) === "j" && baseOf(tokens[i + 1]) === "e") {
+          tokens[i + 1] = replaceBaseToken(tokens[i + 1], "ɛ");
+          families.add("seoul_yae_vowel_symbol_crosswalk");
+        }
+      }
+    }
+
+    const waeNuclei = syllables.filter(syllable => syllable.vowel === "ㅙ").length;
+    const weNuclei = syllables.filter(syllable => syllable.vowel === "ㅞ").length;
+    const oeNuclei = syllables.filter(syllable => syllable.vowel === "ㅚ").length;
+    const roundedFrontMidPatterns = tokens.reduce((count, token, index) =>
+      count + (baseOf(token) === "w" && ["e","ɛ"].includes(baseOf(tokens[index + 1] ?? "")) ? 1 : 0), 0);
+    if (waeNuclei > 0 && weNuclei === 0 && oeNuclei === 0
+        && roundedFrontMidPatterns === waeNuclei) {
+      for (let i = 0; i + 1 < tokens.length; i += 1) {
+        if (baseOf(tokens[i]) === "w" && baseOf(tokens[i + 1]) === "e") {
+          tokens[i + 1] = replaceBaseToken(tokens[i + 1], "ɛ");
+          families.add("seoul_wae_vowel_symbol_crosswalk");
+        }
+      }
     }
   }
 
