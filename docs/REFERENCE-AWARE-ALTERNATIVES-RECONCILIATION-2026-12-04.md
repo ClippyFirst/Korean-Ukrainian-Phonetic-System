@@ -45,11 +45,14 @@ The scorer's exact_matches already includes these accepted correspondences. exac
 The accepted-alternative inventory is no longer limited to the first three synthetic examples. The Seoul phonemic profile now also includes:
 
 - **Coda obstruent neutralization** in non-prevocalic position: labial and velar obstruents map to their unreleased place-matched stops; coronal stops, fricatives, affricates and /h/ map to the coronal unreleased stop. This rule is Seoul-only because the K-SPAN WorldBet track is treated as surface-phonetic. Coda-position laryngeal neutralization is separate from onset fortis contrasts: when the Seoul coda rule applies, fortis/tense marking on the coda obstruent is removed along with aspiration and manner distinctions. This does not license onset fortis collapse.
-- **Lax /s/ palatalization** [s]~[ɕ] before /i, j/. This is Seoul-only in the current implementation; tense /s͈/ is excluded due speaker/context variation, and K-SPAN is not changed without a WorldBet-specific convention audit.
+- **Lax /s/ palatalization** [s]~[ɕ] only for onset ㅅ before Hangul ㅣ/ㅖ/ㅑ; aspiration is preserved by this place rule. This correspondence is applied symmetrically to Seoul and both K-SPAN tracks as a context-bounded pronunciation alternative; tense /s͈/ is excluded due speaker/context variation.
+- **Lax /s/ aspiration notation** [sʰ]~[s] only for onset ㅅ before the source-described low/mid nuclei ㅏ/ㅐ/ㅓ/ㅗ, not before high ㅣ/ㅡ/ㅜ. The LabPhon poster's own six-speaker experiment sampled /a, i, u/; the broader low/mid-vowel statement summarizes prior work. This is preliminary and does not establish a WorldBet-wide transcription policy.
 
 The tokenizer also now groups IPA modifier letters with their segment (aspiration, labialization, palatalization, length, etc.) without deleting those contrasts. Synthetic tests explicitly check the accepted environments and negative controls (wrong vowel context, tense fricative, onset aspiration, onset fortis, coda neutralization and K-SPAN profiles).
 
-**Remaining evidence-limited candidates, not yet accepted:** Seoul nasal place assimilation and obstruent nasalization before a following nasal; /n+l/ and /l+n/ lateralization; context-dependent /h/ allophones; and further coda/lenition interactions. These need an occurrence-level audit against the actual engine outputs and the source annotation convention before they can be added. A general phonological rule alone does not prove that a particular dataset's reference encoding licenses the correspondence.
+**Previously evidence-limited; now accepted after context and negative-control tests:** R005 coda-obstruent nasalization before same-word ㄴ/ㅁ; R006 ㄴ+ㄹ and ㄹ+ㄴ liquid assimilation, plus the supported noncoronal-coda + ㄹ cases; and the listed Seoul /h/ allophones in their corresponding ㅎ-onset and vowel/coda environments. These are applied symmetrically to every engine primary output, with Hangul word-boundary and IPA-alignment checks.
+ 
+**Still not accepted:** postsonorant /h/ deletion and postsonorant [ʝ] compositions; tense /s͈/ palatalization; coda ㄹ [ɭ] before affricates or word-finally without pause evidence; generalized ㅟ/ㅚ forms outside their exact vowel contexts; ㅐ/ㅔ merger ([ɛ]~[e]) without speaker/age/gender metadata; non-initial ㅢ [i]/[e] benchmark-correlated conventions without a speaker/reference-profile contract; and R007/R009/R010–R015 transformations where morphology, lexical identity or phrase boundaries cannot be inferred from the aligned Hangul token. A general phonological rule alone does not prove that a particular dataset's reference encoding licenses a correspondence.
 
 Source evidence added to the scoring specification:
 - Kim & Jongman (1996), DOI 10.1006/jpho.1996.0016 — coda manner neutralization.
@@ -69,11 +72,12 @@ Accepted, context-bounded classes now include:
 - coda ㄹ retroflexion [ɭ] ↔ [l] only after a back vowel and before a same-word labial, velar, glottal or lateral onset; no word-final or pre-affricate acceptance;
 - coda ㄹ + onset ㅎ: [ɾ] ↔ [l];
 - coda ㄹ + onset ㄹ before a high-front/glide nucleus: [ʎ] ↔ [l];
-- ㅟ: [y] ↔ [wi] ↔ [ɥi], only when Hangul ㅟ and IPA pattern counts agree;
-- Seoul onset ㅅ before ㅣ/ㅖ/ㅑ: [ɕ] ↔ [s] and [ɕʰ] ↔ [sʰ], with aspiration preserved;
+- ㅟ: [y] ↔ [wi] ↔ [ɥi] ↔ [ø], only when Hangul ㅟ and IPA pattern counts agree; [ø] is ambiguous if ㅚ also occurs; 
+- ㅚ: [ø] ↔ [we], only when Hangul ㅚ and IPA pattern counts agree;
+- onset ㅅ before ㅣ/ㅖ/ㅑ: [ɕ] ↔ [s] and [ɕʰ] ↔ [sʰ], with aspiration preserved;
 - Seoul /h/ allophones [ç, x, ɸʷ, ʝ, ɣ, β, ɦ] only in the corresponding ㅎ-onset and vowel/coda environment. Postsonorant [ɦ]/[β] are allowed only in source-described contexts; postsonorant [ʝ] and deletion remain excluded.
 
-The Seoul phonemic profile additionally has coda obstruent neutralization, but only in non-prevocalic coda position; fortis marking is neutralized only in the licensed coda position. K-SPAN retains stop voicing, stop aspiration and sibilant place distinctions. The profile-specific rules are not applied globally.
+The Seoul phonemic profile additionally has coda obstruent neutralization in non-prevocalic coda position and R008 post-coda fortition only after same-word codas with representative ㄱ/ㄷ/ㅂ. Fortis marking is neutralized only in licensed coda position; onset fortis remains contrastive. K-SPAN retains stop voicing, stop aspiration and fortition outside the explicit accepted context classes. The profile-specific rules are not applied globally.
 
 A critical false-positive correction was also made: [ɛ̝] now normalizes to [ɛ], not [e]. The scorer preserves the /ɛ/~/e/ contrast in all profiles.
 
@@ -92,7 +96,7 @@ R006 liquid-assimilation correction: uniqueness is evaluated on the actual IPA c
 R008 accepted-alternative update: Seoul phonemic scoring now accepts post-coda fortition [k͈/t͈/p͈/s͈/tɕ͈] against the corresponding lenis onset only when the same-word Hangul coda has representative ㄱ/ㄷ/ㅂ. Exact NIKL §23 ㄼ exceptions are respected; ㄺ-before-ㄱ remains blocked by the R016 morphology exception. This is not applied to K-SPAN surface-phonetic references or to onset fortisness without the coda trigger. Regression tests cover 학교, 국밥, 밟고, negative 넓고, word-boundary and K-SPAN controls.
 
 
-Lax-/s/ aspiration evidence correction: the earlier DOI attribution to Holliday & Reidy was wrong (that DOI belongs to an unrelated speaker-verification paper). The repository already contains the actual 2016 LabPhon 15 workshop poster as source S016; evidence row EV-HOLLIDAY-REIDY-LAX-S-ASPIRATION-2016 now records its preliminary six-speaker result. The scorer ignores [ʰ] only for onset ㅅ before the directly tested ㅏ/ㅐ/ㅓ/ㅗ contexts, not before ㅣ/ㅡ/ㅜ. This remains preliminary and does not establish a WorldBet-wide transcription policy.
+Lax-/s/ aspiration evidence correction: the earlier DOI attribution to Holliday & Reidy was wrong (that DOI belongs to an unrelated speaker-verification paper). The repository already contains the actual 2016 LabPhon 15 workshop poster as source S016; evidence row EV-HOLLIDAY-REIDY-LAX-S-ASPIRATION-2016 now records its preliminary six-speaker result. The scorer ignores [ʰ] only for onset ㅅ before the source-described low/mid ㅏ/ㅐ/ㅓ/ㅗ contexts, not before ㅣ/ㅡ/ㅜ. The poster's own production experiment sampled only /a, i, u/; the broader low/mid statement summarizes prior work. This remains preliminary and does not establish a WorldBet-wide transcription policy.
 
 
 Rounded-vowel accepted alternatives: the scoring inventory now includes source-attested ㅟ [y]~[wi]~[ɥi]~[ø] (Kim 2011, S020/E083) and ㅚ [ø]~[we] (Oh 2012, S060/E030; Eychenne & Jang 2015, S061/E031). They are Hangul-conditioned and require the number of IPA candidate patterns to match the corresponding Hangul nuclei. Because [ø] is shared by the two vowel classes, a mixed ㅟ+ㅚ word fails closed when [ø] cannot be assigned unambiguously. The primary [y] and [ø] outputs are not replaced globally.
