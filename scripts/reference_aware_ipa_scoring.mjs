@@ -138,6 +138,139 @@ function hasLaxSibilantPalatalContext(syllables) {
   return candidates.length === 1 && hasSingleLaxSibilantContext(syllables);
 }
 
+const NASAL_AFTER_CODA = new Map([
+  ["ㄱ","ŋ"],["ㄲ","ŋ"],["ㅋ","ŋ"],
+  ["ㄷ","n"],["ㅅ","n"],["ㅆ","n"],["ㅈ","n"],["ㅊ","n"],["ㅌ","n"],["ㅎ","n"],
+  ["ㅂ","m"],["ㅍ","m"]
+]);
+const R006_LIQUID_CODA_NASALS = new Map([
+  ["ㄱ","ŋ"],["ㄲ","ŋ"],["ㅋ","ŋ"],
+  ["ㅂ","m"],["ㅍ","m"],["ㅁ","m"],["ㅇ","ŋ"]
+]);
+
+function findCodaObstruentNasalContext(syllables) {
+  const contexts = [];
+  for (let index = 0; index < syllables.length - 1; index += 1) {
+    const current = syllables[index];
+    const next = syllables[index + 1];
+    if (current.wordIndex !== next.wordIndex || !NASAL_AFTER_CODA.has(current.coda)
+        || !["ㄴ","ㅁ"].includes(next.onset)) continue;
+    contexts.push({
+      coda: current.coda,
+      target: NASAL_AFTER_CODA.get(current.coda),
+      followingNasal: next.onset === "ㅁ" ? "m" : "n"
+    });
+  }
+  return contexts.length === 1 ? contexts[0] : null;
+}
+
+function findLiquidAssimilationContext(syllables) {
+  const contexts = [];
+  for (let index = 0; index < syllables.length - 1; index += 1) {
+    const current = syllables[index];
+    const next = syllables[index + 1];
+    if (current.wordIndex !== next.wordIndex) continue;
+    if (current.coda === "ㄴ" && next.onset === "ㄹ") {
+      contexts.push({ kind: "n_l" });
+    } else if (current.coda === "ㄹ" && next.onset === "ㄴ") {
+      contexts.push({ kind: "l_n" });
+    } else if (R006_LIQUID_CODA_NASALS.has(current.coda) && next.onset === "ㄹ") {
+      contexts.push({ kind: "noncoronal_l", coda: current.coda,
+        target: R006_LIQUID_CODA_NASALS.get(current.coda) });
+    }
+  }
+  return contexts.length === 1 ? contexts[0] : null;
+}
+
+function isOnsetFollowedByVowel(tokens, index) {
+  const following = tokens[index + 1] ?? "";
+  return isVowel(following) || ["j","w","ɥ"].includes(baseOf(following));
+}
+
+function codaObstruentToNasal(token, target) {
+  const clean = token.replaceAll("\u031a", "").replaceAll("ʰ", "").replaceAll("͈", "");
+  const shape = clean.startsWith("tɕ") ? "tɕ"
+    : clean.startsWith("dʑ") ? "dʑ" : clean;
+  const allowed = target === "m" ? ["p"]
+    : target === "ŋ" ? ["k"]
+    : ["t","s","ɕ","h","tɕ","dʑ"];
+  return allowed.includes(shape) ? target : null;
+}
+
+function r006CodaToNasal(token, target) {
+  const clean = token.replaceAll("\u031a", "").replaceAll("ʰ", "").replaceAll("͈", "");
+  const shape = clean.startsWith("tɕ") ? "tɕ"
+    : clean.startsWith("dʑ") ? "dʑ" : clean;
+  const allowed = target === "m" ? ["p","m"] : ["k","ŋ"];
+  return allowed.includes(shape) ? target : null;
+}
+
+function applyCodaObstruentNasalization(tokens, context, families) {
+  if (!context) return;
+  const matches = [];
+  for (let index = 1; index < tokens.length - 2; index += 1) {
+    if (isCoda(tokens, index) && tokens[index + 1] === context.followingNasal
+        && isOnsetFollowedByVowel(tokens, index + 1)) {
+      const target = codaObstruentToNasal(tokens[index], context.target);
+      if (target) matches.push({ index, target });
+    }
+  }
+  if (matches.length !== 1) return;
+  const { index, target } = matches[0];
+  if (tokens[index] !== target) {
+    tokens[index] = target;
+    families.add("coda_obstruent_nasalization_before_nasal");
+  }
+}
+
+function applyLiquidAssimilation(tokens, context, families) {
+  if (!context) return;
+  const lateralCount = tokens.filter(token => ["l","ɾ"].includes(baseOf(token))).length;
+  const longLateral = tokens.map((token, index) => ({ token, index }))
+    .filter(item => item.token === "lː");
+  if (longLateral.length === 1 && lateralCount === 1) {
+    const index = longLateral[0].index;
+    if (isVowel(tokens[index - 1] ?? "") && isOnsetFollowedByVowel(tokens, index)) {
+      tokens.splice(index, 1, "l", "l");
+      families.add(context.kind === "noncoronal_l"
+        ? "liquid_assimilation_after_noncoronal_coda"
+        : "liquid_assimilation_across_coda_onset");
+      return;
+    }
+  }
+  if (lateralCount !== 1) return;
+
+  const matches = [];
+  for (let index = 1; index < tokens.length - 2; index += 1) {
+    if (!isCoda(tokens, index)) continue;
+    if (context.kind === "n_l" && tokens[index] === "n"
+        && ["l","ɾ"].includes(tokens[index + 1]) && isOnsetFollowedByVowel(tokens, index + 1)) {
+      matches.push({ index, mode: "n_l" });
+    } else if (context.kind === "l_n" && tokens[index] === "l"
+        && tokens[index + 1] === "n" && isOnsetFollowedByVowel(tokens, index + 1)) {
+      matches.push({ index, mode: "l_n" });
+    } else if (context.kind === "noncoronal_l"
+        && ["l","ɾ"].includes(tokens[index + 1]) && isOnsetFollowedByVowel(tokens, index + 1)) {
+      const target = r006CodaToNasal(tokens[index], context.target);
+      if (target) matches.push({ index, mode: "noncoronal_l", target });
+    }
+  }
+  if (matches.length !== 1) return;
+  const match = matches[0];
+  if (match.mode === "n_l") {
+    tokens[match.index] = "l";
+    tokens[match.index + 1] = "l";
+  } else if (match.mode === "l_n") {
+    tokens[match.index + 1] = "l";
+  } else {
+    tokens[match.index] = match.target;
+    tokens[match.index + 1] = "n";
+  }
+  families.add(match.mode === "noncoronal_l"
+    ? "liquid_assimilation_after_noncoronal_coda"
+    : "liquid_assimilation_across_coda_onset");
+}
+
 function expectedHAllophones(syllables) {
   const positions = syllables.map((syllable, index) => ({ syllable, index }))
     .filter(item => item.syllable.onset === "ㅎ");
@@ -182,6 +315,8 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     && parsedSyllables.every(syllable => syllable.wordIndex === parsedSyllables[0].wordIndex);
   const syllables = oneWordContext ? parsedSyllables : [];
   const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
+  const codaObstruentNasalContext = findCodaObstruentNasalContext(syllables);
+  const liquidAssimilationContext = findLiquidAssimilationContext(syllables);
   const hasRetroflexContext = hasRetroflexCodaContext(syllables);
   const hasGeminateLateralContext = hasGeminateLateralHighFrontContext(syllables);
   const hasCodaLBeforeH = hasCodaLBeforeHContext(syllables);
@@ -212,6 +347,8 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
 
   const hVariants = phonemic && syllables.length
     ? expectedHAllophones(syllables) : null;
+  applyCodaObstruentNasalization(tokens, codaObstruentNasalContext, families);
+  applyLiquidAssimilation(tokens, liquidAssimilationContext, families);
   const hLikeCount = tokens.filter(token => H_LIKE_TOKENS.has(token)).length;
   const hasSingleHContext = hVariants && hLikeCount === 1;
 
@@ -229,7 +366,8 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
 
     if (["p", "t", "k"].includes(base) && token.includes("\u031a") && isCoda(tokens, i)) {
       const withoutRelease = token.replaceAll("\u031a", "");
-      if (withoutRelease === base || withoutRelease === `${base}ʰ`) {
+      if (withoutRelease === base || withoutRelease === `${base}ʰ`
+          || withoutRelease === `${base}͈` || withoutRelease === `${base}ʰ͈`) {
         token = withoutRelease;
         families.add("unreleased_coda_stop");
       }
@@ -240,13 +378,13 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     if (phonemic && isCoda(tokens, i)) {
       const coronalCoda = ["s", "ɕ", "h"].includes(base)
         || token.startsWith("tɕ") || token.startsWith("dʑ");
-      // Fortis codas are excluded: their underlying occurrence in this position
-      // is rare/debated, so a blanket collapse would be over-permissive.
+      // Coda neutralization also removes fortisness in this position; onset
+      // fortisness remains contrastive and is never touched by this branch.
       const withoutRelease = token.replaceAll("\u031a", "");
-      const allowedCodaShape = withoutRelease === base || withoutRelease === `${base}ʰ`
-        || ["s","sʰ","ɕ","ɕʰ","h","tɕ","tɕʰ","dʑ","dʑʰ"].includes(withoutRelease);
-      if (!token.includes("͈") && allowedCodaShape
-          && (["p", "t", "k"].includes(base) || coronalCoda)) {
+      const withoutFortis = withoutRelease.replaceAll("͈", "");
+      const allowedCodaShape = withoutFortis === base || withoutFortis === `${base}ʰ`
+        || ["s","sʰ","ɕ","ɕʰ","h","tɕ","tɕʰ","dʑ","dʑʰ"].includes(withoutFortis);
+      if (allowedCodaShape && (["p", "t", "k"].includes(base) || coronalCoda)) {
         const neutral = coronalCoda ? "t" : base;
         if (token !== neutral) families.add("seoul_coda_obstruent_neutralization");
         token = neutral;
