@@ -20,7 +20,7 @@ Before phonetic comparison, the profile normalizer canonicalizes g/ɡ and ignore
 | Family | Rule | Scope |
 |---|---|---|
 | Narrow vowel quality | Remove selected narrow vowel-quality marks while preserving the base vowel identity ([ɛ̝] → [ɛ], [e̞] → [e]); never merge /ɛ/ with /e/ | Seoul and both K-SPAN tracks |
-| Unreleased coda stop | [p̚ t̚ k̚] → [p t k] only in coda position | Seoul and both K-SPAN tracks |
+| Unreleased coda stop | Remove [ ̚ ] only in coda position; preserve aspiration, length and labialization modifiers | Seoul and both K-SPAN tracks |
 | Seoul coda obstruent neutralization | In non-prevocalic coda position, lenis/aspirated labial and velar stops map to [p]/[k]; coronal stops, lax fricatives, affricates and /h/ map to [t] | Seoul phonemic reference only; fortis-marked codas are excluded |
 | Lax sibilant palatalization | [ɕ] ↔ /s/ (and [ɕʰ] ↔ [sʰ]) only for onset ㅅ before ㅣ/ㅖ/ㅑ; aspiration is preserved | Seoul phonemic reference only; tense /s͈/ is excluded |
 | Intervocalic liquid allophony | [ɾ] ↔ [l] only between vowels | Seoul and both K-SPAN tracks |
@@ -117,3 +117,8 @@ Evidence register:
 - ㅟ variation: *Cambridge Handbook of Korean Linguistics* (2022), DOI 10.1017/9781108292351.003, and Kim (2011), UCL thesis above.
 
 These correspondences are alternative-aware scoring rules, not deterministic engine-output rules or acoustic adjudications. In particular, gradient [ɭ] and variable postsonorant [ɦ] are not treated as universal pronunciations.
+
+
+### Coda release normalization guardrail
+
+Removing the unreleased marker [ ̚ ] no longer discards other modifiers on the same segment. For example, K-SPAN accepts [pʰ̚]~[pʰ] but not [pʰ̚]~[p], [pː̚]~[p] or [pʷ̚]~[p]. Seoul's separate coda-neutralization rule may collapse a licensed aspirated coda stop after release notation is normalized; K-SPAN preserves stop aspiration. This prevents the serialization rule from silently erasing independent phonetic features.
