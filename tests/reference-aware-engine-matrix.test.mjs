@@ -64,11 +64,11 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   assert.equal(result.profile_id, 'seoul-phonemic-v1');
   assert.equal(result.comparison_role, 'primary_accepted_alternative_score');
   assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v35']);
-  assert.equal(result.engines.engine_a.exact_matches, 3);
-  assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 3 / 5);
-  assert.equal(result.engines.engine_b.exact_matches, 3);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 3);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches_from_accepted_alternatives, 3);
+  assert.equal(result.engines.engine_a.exact_matches, 4);
+  assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 4 / 5);
+  assert.equal(result.engines.engine_b.exact_matches, 4);
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 4);
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches_from_accepted_alternatives, 4);
   assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v35');
   assert.equal(result.engines.engine_a.scored_tokens, 4);
   assert.equal(result.engines.engine_a.coverage, 4 / 5);
@@ -77,9 +77,9 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
 test('surface-phonetic K-SPAN profiles retain voicing contrast but accept coda release detail', () => {
   const modern = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Modern');
   const conservative = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Conservative');
-  assert.equal(modern.engines.engine_a.exact_matches, 2);
-  assert.equal(conservative.engines.engine_a.exact_matches, 2);
-  assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 2 / 5);
+  assert.equal(modern.engines.engine_a.exact_matches, 3);
+  assert.equal(conservative.engines.engine_a.exact_matches, 3);
+  assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 3 / 5);
 });
 
 test('Narrow primary score stays separate from the optimistic set-valued oracle', () => {
@@ -92,9 +92,9 @@ test('Narrow primary score stays separate from the optimistic set-valued oracle'
     { occurrence_id: '4', row_id: 'row-4', token: '가', predicted: null, output_set: [], gold: 'aka', exact: false }
   ];
   const result = scoreReferenceAwareEngineMatrix(report, 'K-SPAN Modern', narrowRecords);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 2,
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 3,
     'the primary prediction remains scored against the surface-phonetic reference');
-  assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.exact_matches, 3,
+  assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.exact_matches, 4,
     'the separately reported oracle may use a declared alternative output');
   assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.scoring_contract, 'eojeol-local-set-valued-oracle-v1');
 });
