@@ -411,6 +411,32 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
             }, flush=True)
         multi_paths.append(f"{track}={report}")
 
+    # Aggregate residual errors across the same 11 primary engine outputs.
+    # Raw occurrence ledgers stay in runner temp storage and are never uploaded.
+    mismatch_diagnostics = []
+    for track, benchmark_name in (
+        ("seoul-ipa", "Seoul Corpus SLR113"),
+        ("kspan-modern", "K-SPAN Modern"),
+        ("kspan-conservative", "K-SPAN Conservative"),
+    ):
+        diagnostic = open_root / f"{track}-reference-aware-mismatch-diagnostic.json"
+        _run([
+            node, str(ROOT / "scripts/analyze_reference_aware_mismatches.mjs"),
+            "--report", str(open_root / f"{track}-multi-engine-report.json"),
+            "--corpus", str(open_root / f"{track}.json"),
+            "--track", benchmark_name,
+            "--output", str(diagnostic),
+        ], env)
+        mismatch_diagnostics.append(json.loads(diagnostic.read_text(encoding="utf-8")))
+    mismatch_summary = {
+        "schema_version": 1,
+        "report_scope": "aggregate-only; segment edit and Hangul-context presence counts; no tokens, row IDs, raw IPA sequences or occurrence records",
+        "tracks": mismatch_diagnostics,
+    }
+    mismatch_path = workdir.parent / "korean-reference-aware-mismatch-diagnostic.json"
+    mismatch_path.write_text(json.dumps(mismatch_summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print(json.dumps({"reference_aware_mismatch_diagnostic": str(mismatch_path), "tracks": len(mismatch_diagnostics)}, ensure_ascii=False), flush=True)
+
     browser_paths: list[str] = []
     browser_tracks = (
         ("kspan-modern", "K-SPAN 2.1 Modern surface-phonetic sample", "K-SPAN 2.1; CC0 1.0; NIKL MKUFS2 word-index join; modern surface-phonetic IPA"),
