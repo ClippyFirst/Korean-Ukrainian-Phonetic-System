@@ -93,7 +93,9 @@ export function normalizeReferenceAwareIpa(value, profileId) {
     if (phonemic && isCoda(tokens, i)) {
       const coronalCoda = ["s", "ɕ", "h"].includes(base)
         || token.startsWith("tɕ") || token.startsWith("dʑ");
-      if (["p", "t", "k"].includes(base) || coronalCoda) {
+      // Fortis codas are excluded: their underlying occurrence in this position
+      // is rare/debated, so a blanket collapse would be over-permissive.
+      if (!token.includes("͈") && (["p", "t", "k"].includes(base) || coronalCoda)) {
         const neutral = coronalCoda ? "t" : base;
         if (token !== neutral) families.add("seoul_coda_obstruent_neutralization");
         token = neutral;
