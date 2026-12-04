@@ -29,3 +29,12 @@ The first symmetric scorer branch was based on an older Extended IPA adapter tha
 - Scorer integration and synthetic regression: PARTIAL pending exact-head CI.
 - Seoul/K-SPAN corpus metrics: TODO until the full three-track benchmark completes and aggregate artifacts are inspected.
 - No numerical uplift or new ranking is claimed in this note.
+
+
+## 2026-12-04 correction — accepted correspondences are primary Exact alternatives
+
+The accepted correspondences in the profile table are **not merely explanatory labels**. For the primary output of every engine, each correspondence defines membership in the accepted reference equivalence class. If the complete normalized prediction matches that class, it is an Exact match and contributes to primary accepted-alternative Exact/CER. This applies symmetrically to baseline engines and Narrow v35. Literal strict Exact is retained only as a secondary audit; it cannot veto an accepted alternative.
+
+Concrete accepted cases include: a selected narrow vowel-quality mark versus its unmarked vowel; [p/t/k] versus the same coda stop with unreleased diacritic; and [ɾ] versus [l] only in an intervocalic vowel-vowel environment. The rule is context-limited and does not turn unrelated segment differences into alternatives. Narrow's unselected output_set remains excluded from the primary score.
+
+The scorer's exact_matches already includes these accepted correspondences. exact_matches_from_accepted_alternatives exposes the strict-to-alternative uplift explicitly. A reporting defect was found: alternative-family attribution previously inspected only the prediction side, so an equivalence expressed on the gold side could raise Exact without appearing under its family. The scorer now attributes families from both the prediction and the selected gold reference. A regression test covers all three families in the gold-marked direction. The updated full corpus workflow is required to refresh family totals; previous family subtotals should not be treated as direction-complete.
