@@ -21,7 +21,8 @@ Before phonetic comparison, the profile normalizer canonicalizes g/ɡ and ignore
 |---|---|---|
 | Narrow vowel quality | Remove selected narrow vowel-quality marks while preserving the base vowel identity ([ɛ̝] → [ɛ], [e̞] → [e]); never merge /ɛ/ with /e/ | Seoul and both K-SPAN tracks |
 | Unreleased coda stop | Remove [ ̚ ] only in coda position; preserve aspiration, length and labialization modifiers | Seoul and both K-SPAN tracks |
-| Seoul coda obstruent neutralization | In non-prevocalic coda position, labial stops map to [p], velar stops to [k], and coronal stops, fricatives, affricates and /h/ to [t]; laryngeal/manner distinctions neutralized by the Seoul coda rule are not retained | Seoul phonemic reference only |
+| Seoul coda obstruent neutralization | In non-prevocalic coda position, labial stops map to [p], velar stops to [k], and coronal stops, fricatives, affricates and /h/ to [t]; coda laryngeal/manner distinctions neutralized by the Seoul rule are not retained | Seoul phonemic reference only |
+| Seoul post-coda fortition | [k/t/p/s/tɕ] ↔ [k͈/t͈/p͈/s͈/tɕ͈] only on the next onset after a same-word coda whose representative is ㄱ/ㄷ/ㅂ; exact ㄼ exceptions follow NIKL §23; ㄺ-before-ㄱ is withheld for R016 | Seoul phonemic reference only |
 | Lax sibilant palatalization | [ɕ] ↔ /s/ (and [ɕʰ] ↔ [sʰ]) only for onset ㅅ before ㅣ/ㅖ/ㅑ; aspiration is preserved | Seoul phonemic reference only; tense /s͈/ is excluded |
 | Intervocalic liquid allophony | [ɾ] ↔ [l] only between vowels | Seoul and both K-SPAN tracks |
 | Coda lateral retroflexion | [ɭ] ↔ [l] only for a single coda ㄹ after a back-vowel nucleus and before a same-word labial, velar, glottal or lateral onset; word-final and pre-affricate cases are excluded | Seoul and both K-SPAN tracks |
@@ -131,3 +132,8 @@ R006 liquid-assimilation correction: uniqueness is evaluated on the actual IPA c
 
 
 Coda-neutralization evidence clarifies an important scope distinction: tense /s͈/ is excluded from the onset palatalization equivalence, but coda /s͈/ may still neutralize to [t] under the separate Seoul coda rule. The same positional distinction applies to stop laryngeal contrasts. See the coda-neutralization analysis in Kim & Jongman (1996), DOI 10.1006/jpho.1996.0016, and the Seoul phonology discussion in the Cambridge Handbook of Korean Linguistics (2022), DOI 10.1017/9781108292351.003.
+
+
+### 2026-12-04 — R008 post-coda fortition as a Seoul phonemic crosswalk
+
+A narrow-to-broad reference mismatch also arises when the primary output records predictable tensification after a same-word obstruent coda but the Seoul SLR113 phonemic reference retains the underlying lenis onset. The scorer now accepts [k͈]~[k], [t͈]~[t], [p͈]~[p], [s͈]~[s] and [tɕ͈]~[tɕ] only on the onset immediately following a same-word coda whose NIKL representative is ㄱ, ㄷ or ㅂ. It does not collapse onset fortisness elsewhere, does not cross Hangul word boundaries, and is not applied to K-SPAN's surface-phonetic WorldBet profiles. The R008 Hangul context mirrors the executable rule implementation, including the special 밟- and 넓죽/넓둥/넓적 representatives and the ㄺ-before-ㄱ R016 exception. Tests cover 학교, 국밥, 밟고, a non-triggering 넓고 case, word-boundary negative control and K-SPAN negative control. Evidence: NIKL Standard Pronunciation Rules §23 (the repository's R008 rule scope and source register); the general Seoul coda/fortition interactions are also discussed in the Cambridge Handbook of Korean Linguistics (2022), DOI 10.1017/9781108292351.003.
