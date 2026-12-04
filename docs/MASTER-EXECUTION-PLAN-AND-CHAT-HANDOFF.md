@@ -4607,3 +4607,22 @@ A separate `broad_candidate` sensitivity profile produces higher values but is e
 - PR #536 adds the symmetric 11-engine primary score and a separate, explicitly optimistic best-of-Narrow-output-set oracle. The oracle is not primary accuracy and must not be used for engine ranking.
 - Implementation branch head currently bee0d6e2bc3381096216c4cc920470816f9d4026; code under exact-head CI is a080c117f01ccf3fddb8958e76bd1aac95f95e52. Verification and full benchmark runs are in progress; no new corpus metrics are claimed. Previous run on code head 0e8b947 exposed two synthetic-test defects (missing Seoul /b/ normalization and output-set oracle candidate-index selection); both were corrected in a080c11 and require a passing exact-head rerun.
 - Status: source-field reconciliation DONE_VERIFIED; code and benchmark integration PARTIAL pending exact-head CI; corpus metrics TODO pending full three-track artifact; acoustic adjudication BLOCKED pending speaker-/dialect-matched recordings and expert review.
+
+
+## 2026-12-04 — completed symmetric 11-engine reference-aware run (exact PR head)
+
+Exact-head multi-engine run [47297323757](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47297323757) completed successfully on `faf2ea714402c015968d705ed8b555d0e4066191`; aggregate artifact `multi-engine-korean-ipa-diagnostic` was downloaded and inspected. System Verify [47297323661](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47297323661) and exhaustive register extraction [47297323628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47297323628) also passed.
+
+Reference-aware primary metrics (same profile-scoped normalization/equivalences applied to all eleven engines; percentages below are coverage-adjusted Exact / CER):
+
+| Track | Narrow v35 | Best baseline | Interpretation |
+|---|---:|---:|---|
+| Seoul SLR113 | 33.6% / 21.72% | KoG2Padvanced 37.7% / 19.41% | Narrow remains behind by 4.1 pp Exact and 2.31 pp CER |
+| K-SPAN Modern | 8.9% / 29.99% | KoG2P 2019 37.1% / 10.60% | Large compatibility gap remains |
+| K-SPAN Conservative | 8.3% / 30.06% | KoG2P 2019 33.8% / 11.00% | Large compatibility gap remains |
+
+Narrow primary scored 966/1000 Seoul, 994/1000 Modern and 993/1000 Conservative. The raw scored-token Exact rates are 34.78%, 8.95%, and 8.36%, respectively; coverage-adjusted rates above use all 1,000 eligible occurrences. Dots, whitespace and affricate tie bars are serialization-normalized. These remain compatibility diagnostics: Seoul gold is phonemic, K-SPAN WorldBet is not independently adjudicated, and none measures Ukrainian target quality or independent narrow acoustic accuracy.
+
+**Set-valued oracle is not accepted as a final metric yet.** The new scorer's best-of-`layers.narrow.output_set` exact counts (377 Seoul / 134 Modern / 117 Conservative) do not reconcile with the existing provenance-audited six-corpus oracle (18 / 0 / 4). The output-set scope includes declared variants with mixed evidence status. Keep these new oracle values quarantined; investigate provenance filtering and exact contract before using or ranking them. This does not invalidate the primary-only 11-engine matrix.
+
+Optional ByT5 and Charsiu inference jobs were skipped by the workflow configuration; the completed 11-engine matrix consists of ten baseline engines plus Narrow v35. Acoustic adjudication and Ukrainian target evaluation remain BLOCKED pending matched, rights-cleared recordings/expert review and independent Ukrainian gold.
