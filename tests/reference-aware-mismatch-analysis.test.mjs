@@ -58,10 +58,12 @@ test('combining IPA diacritics remain attached to their segment in residual alig
 
 test('residual edit context cross-tab distinguishes high-vowel ㅅ environments', () => {
   const result = analyzeReferenceAwareMismatchRecords([
-    { predicted:'sʰi', gold:'si', token:'시', exact:false }
+    { predicted:'sʰi', gold:'si', token:'시', exact:false },
+    { predicted:'sʰi', gold:'si', token:'씨', exact:false }
   ], 'kspan-modern-worldbet-v1', 'fixture');
-  assert.deepEqual(result.residual_segment_substitutions, [{ pattern:'s→sʰ', count:1 }]);
+  assert.deepEqual(result.residual_segment_substitutions, [{ pattern:'s→sʰ', count:2 }]);
   assert.equal(result.residual_pattern_context_rows['s→sʰ'].hangul_ㅅ_before_ㅣ, 1);
+  assert.equal(result.residual_pattern_context_rows['s→sʰ'].hangul_ㅆ_before_ㅣ, 1);
   assert.equal(result.residual_pattern_context_rows['s→sʰ'].hangul_ㅅ_before_ㅏ, undefined);
   const serialized = JSON.stringify(result);
   assert.equal(serialized.includes('시'), false);
