@@ -119,3 +119,21 @@ test('the scorer rejects missing, reordered or cross-engine-mismatched occurrenc
   assert.throws(() => scoreReferenceAwareEngineMatrix(narrowMismatch, 'K-SPAN Modern', narrowRecords), /Narrow v35 occurrence 3 row_id identity mismatch/);
   assert.throws(() => scoreReferenceAwareEngineMatrix(fixture(), 'unknown'), /unsupported/);
 });
+
+
+test('accepted alternative families are attributed symmetrically when the gold carries the narrow mark', async () => {
+  const { aggregateReferenceAware } = await import('../scripts/reference_aware_ipa_scoring.mjs');
+  const records = [
+    { predicted: 'a̠', gold: 'a', exact: false },
+    { predicted: 'ak', gold: 'ak̚', exact: false },
+    { predicted: 'ala', gold: 'aɾa', exact: false }
+  ];
+  const scored = aggregateReferenceAware(records, 'kspan-modern-worldbet-v1', (a, b) => a === b ? 0 : 1);
+  assert.equal(scored.exact_matches, 3, 'each documented correspondence is accepted as an Exact alternative');
+  assert.equal(scored.additional_matches_vs_strict, 3);
+  assert.deepEqual(scored.accepted_alternative_families, {
+    intervocalic_liquid_allophony: 1,
+    narrow_vowel_quality_diacritic: 1,
+    unreleased_coda_stop: 1
+  }, 'family attribution must inspect both the prediction and the selected gold reference');
+});
