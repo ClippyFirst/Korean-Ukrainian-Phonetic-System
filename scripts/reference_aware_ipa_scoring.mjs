@@ -397,7 +397,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const families = new Set();
   const normalized = [];
 
-  // The same Hangul ㅟ nucleus can be represented as [y], [wi] or [ɥi].
+  // The same Hangul ㅟ nucleus can be represented as [y], [wi], [ɥi] or [ø].
   // Collapse only when the word's ㅟ count exactly matches the IPA pattern count.
   const wiCount = syllables.filter(syllable => syllable.vowel === "ㅟ").length;
   const oeCount = syllables.filter(syllable => syllable.vowel === "ㅚ").length;
