@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Symmetric, corpus-profile-aware IPA scoring for every engine occurrence ledger. */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { aggregateReferenceAware } from './reference_aware_ipa_scoring.mjs';
+import { aggregateReferenceAware, scoreReferenceAwarePair } from './reference_aware_ipa_scoring.mjs';
 import { createBrowserKozakKimEngine } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
@@ -96,11 +96,15 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     const oracleRows = narrowRecords.map(record => {
       const forms = Array.isArray(record.output_set) ? record.output_set : [];
       if (!forms.length) return { predicted: null, gold: record.gold, exact: false };
-      const scoredForms = forms.map(form => aggregateReferenceAware(
-        [{ predicted: form, gold: record.gold, exact: false }], profileId, editDistance
-      ));
-      const best = scoredForms.sort((a, b) => (a.character_error_rate ?? Infinity) - (b.character_error_rate ?? Infinity))[0];
-      return { predicted: best?.scored_tokens ? forms[scoredForms.indexOf(best)] : null, gold: record.gold, exact: false };
+      const scoredForms = forms.map(form => ({
+        form,
+        score: scoreReferenceAwarePair(form, record.gold, profileId, editDistance)
+      }));
+      scoredForms.sort((a, b) =>
+        (a.score.distance / Math.max(1, a.score.reference_length))
+        - (b.score.distance / Math.max(1, b.score.reference_length))
+      );
+      return { predicted: scoredForms[0]?.form ?? null, gold: record.gold, exact: false };
     });
     const oracle = aggregateReferenceAware(oracleRows, profileId, editDistance);
     engines.clippyfirst_narrow_v35 = {
