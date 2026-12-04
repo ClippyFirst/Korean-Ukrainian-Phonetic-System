@@ -219,6 +219,10 @@ test('lax /s/ place and aspiration alternatives require a single Hangul onset �
   assert.equal(beforeI.exact,true);
   assert.ok(beforeI.accepted_families.includes('lax_sibilant_palatalization'));
   assert.equal(scoreReferenceAwarePair('ɕa','sa','seoul-phonemic-v1',distance,'사').exact,false);
+  for (const [ipa, hangul] of [['ɕja','sja','샤'],['ɕjʌ','sjʌ','셔'],['ɕjo','sjo','쇼'],['ɕju','sju','슈'],['ɕjɛ','sjɛ','섀'],['ɕje','sje','셰']]) {
+    assert.equal(scoreReferenceAwarePair(ipa,hangul[0], 'kspan-modern-worldbet-v1',distance,hangul[1]).exact,true);
+    assert.equal(scoreReferenceAwarePair(ipa,hangul[0], 'kspan-conservative-worldbet-v1',distance,hangul[1]).exact,true);
+  }
   assert.equal(scoreReferenceAwarePair('ɕ͈i','s͈i','seoul-phonemic-v1',distance,'씨').exact,false,
     'do not collapse the tense /s͈/ series');
   assert.equal(scoreReferenceAwarePair('ɕʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,false,
