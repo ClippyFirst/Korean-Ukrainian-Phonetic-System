@@ -159,7 +159,7 @@ export function buildNarrowV35Records(corpusRows) {
       // do not infer a direct match from a flattened trace that may differ
       // after contextual edits and serialization.
       const sourceSegments = (Array.isArray(layer.segments) ? layer.segments : [])
-        .filter(segment => segment?.kind === 'segment')
+        .filter(segment => segment?.kind === 'segment' || segment?.kind === 'unknown')
         .map(segment => ({ ipa: segment.ipa, source_span: segment.source_span ?? null }));
       records.push({
         output_set: Array.isArray(layer.output_set) ? [...new Set(layer.output_set.filter(value => typeof value === 'string' && value))] : (layer.ipa ? [layer.ipa] : []),
