@@ -78,3 +78,6 @@ The Seoul phonemic profile additionally has coda obstruent neutralization, but o
 A critical false-positive correction was also made: [ɛ̝] now normalizes to [ɛ], not [e]. The scorer preserves the /ɛ/~/e/ contrast in all profiles.
 
 The Hangul-context rules fail closed when multiple candidate sites make alignment ambiguous. No new benchmark percentages are claimed until the exact current branch head completes the full multi-engine run and its artifact is inspected.
+
+
+Coda-release guardrail: the unreleased marker is removed without discarding aspiration, length or labialization. K-SPAN accepts [pʰ̚]~[pʰ], not [pʰ̚]~[p]; Seoul coda neutralization is a separate, profile-scoped rule. Synthetic negative tests cover these distinctions.
