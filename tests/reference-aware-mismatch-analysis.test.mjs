@@ -145,3 +145,20 @@ test('Narrow source alignment fails closed when trace and normalized IPA segment
   assert.equal(result.source_alignment_coverage.source_unmapped_edit_operations,1);
   assert.deepEqual(result.residual_pattern_source_context_rows, {});
 });
+
+test('Narrow source alignment does not assign a multi-syllable provenance span to one syllable', () => {
+  const result = analyzeReferenceAwareMismatchRecords([
+    {
+      predicted:'aɡa', gold:'aka', token:'아가', exact:false,
+      segments:[
+        {ipa:'a',source_span:{start:0,end:1}},
+        {ipa:'ɡ',source_span:{start:0,end:2}},
+        {ipa:'a',source_span:{start:1,end:2}}
+      ]
+    }
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
+  assert.equal(result.source_alignment_coverage.mismatch_rows_with_segment_alignment,1);
+  assert.equal(result.source_alignment_coverage.source_syllable_aligned_edit_operations,0);
+  assert.equal(result.source_alignment_coverage.source_unmapped_edit_operations,1);
+  assert.deepEqual(result.residual_pattern_source_context_rows, {});
+});
