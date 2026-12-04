@@ -108,6 +108,12 @@ function hasGeminateLateralHighFrontContext(syllables) {
   return candidates.length === 1;
 }
 
+function hasCodaLBeforeHContext(syllables) {
+  const candidates = syllables.filter((syllable, index) =>
+    syllable.coda === "ㄹ" && syllables[index + 1]?.onset === "ㅎ");
+  return candidates.length === 1;
+}
+
 function hasLaxSibilantPalatalContext(syllables) {
   const candidates = syllables.filter(syllable =>
     syllable.onset === "ㅅ" && LAX_SIBILANT_PALATAL_NUCLEI.has(syllable.vowel));
@@ -157,6 +163,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
   const hasRetroflexContext = hasRetroflexCodaContext(syllables);
   const hasGeminateLateralContext = hasGeminateLateralHighFrontContext(syllables);
+  const hasCodaLBeforeH = hasCodaLBeforeHContext(syllables);
   const hasSibilantPalatalContext = hasLaxSibilantPalatalContext(syllables);
   const retroflexTokenCount = tokens.filter(token => token === "ɭ").length;
   const geminateLateralTokenCount = tokens.filter(token => token === "ʎ").length;
@@ -260,7 +267,11 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     const next = tokens[i + 1];
     const betweenVoiced = previous && next && isVoicedNeighbour(previous) && isVoicedNeighbour(next);
 
-    if (base === "ɾ" && previous && next && isVowel(previous) && isVowel(next)) {
+    if (base === "ɾ" && hasCodaLBeforeH && previous && isVowel(previous)
+        && next && H_LIKE_TOKENS.has(next) && isCoda(tokens, i)) {
+      token = "l";
+      families.add("coda_lateral_pre_h_tap_variation");
+    } else if (base === "ɾ" && previous && next && isVowel(previous) && isVowel(next)) {
       token = "l";
       families.add("intervocalic_liquid_allophony");
     } else if (phonemic && betweenVoiced && token.startsWith("dʑ")) {
