@@ -413,6 +413,21 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     }
   }
 
+  // Hangul ㅚ has source-attested monophthongal [ø] and diphthongal
+  // [we] realizations. Collapse only when every ㅚ nucleus has one IPA pattern.
+  const oeCount = syllables.filter(syllable => syllable.vowel === "ㅚ").length;
+  const oePatterns = tokens.reduce((count, token, index) =>
+    count + (baseOf(token) === "ø"
+      || (token === "w" && baseOf(tokens[index + 1] ?? "") === "e") ? 1 : 0), 0);
+  if (oeCount > 0 && oePatterns === oeCount) {
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (tokens[i] === "w" && baseOf(tokens[i + 1] ?? "") === "e") {
+        tokens.splice(i, 2, "ø");
+        families.add("front_mid_rounded_vowel_monophthong_diphthong_variation");
+      }
+    }
+  }
+
   const hVariants = phonemic && syllables.length
     ? expectedHAllophones(syllables) : null;
   applyCodaObstruentNasalization(tokens, codaObstruentNasalContext, families);
