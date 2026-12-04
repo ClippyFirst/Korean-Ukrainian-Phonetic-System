@@ -827,3 +827,6 @@ The three comparison tracks now use Hangul-conditioned reference alternatives in
 The expanded rule inventory includes coda nasal palatalization before affricates, restricted coda lateral retroflexion, coda lateral tap before /h/, geminate lateral palatalization before high-front nuclei, ㅟ [y]/[wi]/[ɥi] variation, Seoul /h/ allophones, and Seoul lax /s/ palatal place variation. Seoul-only coda obstruent neutralization is restricted to non-prevocalic codas and excludes fortis-marked codas. K-SPAN retains contrastive stop voicing, stop aspiration and sibilant place outside the explicitly accepted context classes.
 
 Vowel normalization now preserves /ɛ/ versus /e/: [ɛ̝] → [ɛ], not [e]. No updated Seoul/K-SPAN percentages or family subtotals are published until the exact-head full benchmark artifact is available and audited.
+
+
+Coda-release guardrail: the unreleased marker is removed without discarding aspiration, length or labialization. K-SPAN accepts [pʰ̚]~[pʰ], not [pʰ̚]~[p]; Seoul coda neutralization is a separate, profile-scoped rule. Synthetic negative tests cover these distinctions.
