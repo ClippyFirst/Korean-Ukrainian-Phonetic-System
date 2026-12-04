@@ -4711,3 +4711,7 @@ The exact-code multi-engine run [47385060710](https://github.com/ClippyFirst/Kor
 ### Focused audit execution path
 
 To avoid waiting for the long consolidated workflow (which also runs UGTPHON/SIGMORPHON and the six-corpus Narrow diagnostics), a separate workflow `.github/workflows/reference-aware-mismatch-audit.yml` was added. It reuses the pinned external engine versions and `run_open_korean_benchmark_ci.py`, runs the three Seoul/K-SPAN tracks, validates the aggregate-only diagnostic, and uploads only the single mismatch JSON. Run [47386259144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47386259144) is currently executing on code commit `d7f27def0989cad6a1021d7eb3e0aa367ade2613`. The consolidated multi-engine run remains separately queued; the focused run is the first path to inspect for residual mismatch clusters.
+
+
+
+**Ruling:** the audit branch is stacked on PR #536 head `52aac63a03df1838cafcfeea4af6be2373d9f274`, rather than `main`, because the analyzer must execute against the not-yet-merged reference-aware scorer and matrix implementation under audit. This preserves the dependency and avoids copying/duplicating those modules. Cost if this is wrong: if PR #536 is rejected or materially rebased, the audit branch must be retargeted or its diagnostic changes ported onto the accepted scorer base before use.
