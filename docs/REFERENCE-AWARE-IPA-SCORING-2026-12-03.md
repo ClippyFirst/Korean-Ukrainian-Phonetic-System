@@ -21,16 +21,18 @@ Before phonetic comparison, the profile normalizer canonicalizes g/ɡ and ignore
 |---|---|---|
 | Narrow vowel quality | Remove selected narrow vowel quality marks (retraction, lowering, raising, less-rounded) from vowel tokens; map raised [ɛ̝] to [e] | Seoul and both K-SPAN tracks |
 | Unreleased coda stop | [p̚ t̚ k̚] → [p t k] only in coda position | Seoul and both K-SPAN tracks |
+| Seoul coda obstruent neutralization | In non-prevocalic coda position, lenis/aspirated labial and velar stops map to [p]/[k]; coronal stops, lax fricatives, affricates and /h/ map to [t] | Seoul phonemic reference only; fortis-marked codas are excluded |
+| Lax sibilant palatalization | [ɕ] ↔ /s/ only before /i, j/ | Seoul phonemic reference only; tense /s͈/ is excluded pending speaker/convention evidence |
 | Intervocalic liquid allophony | [ɾ] ↔ [l] only between vowels | Seoul and both K-SPAN tracks |
 | Lenis stop voicing | [ɡ] → /k/ and [d] → /t/ only between voiced segments | Seoul phonemic reference only |
 | Lenis affricate voicing | [dʑ] → /tɕ/ only between voiced segments | Seoul phonemic reference only |
 | Vowel symbol convention | [ɨ] ↔ /ɯ/ | Seoul phonemic reference only |
 
-K-SPAN is treated as surface-phonetic: the scorer does not collapse voiced/voiceless contrasts there.
+K-SPAN is treated as surface-phonetic: the scorer does not collapse voiced/voiceless contrasts or apply Seoul's phonemic coda neutralization/palatalization rules there. WorldBet's source-specific treatment of palatalized /s/ still needs a separate convention audit.
 
 ## Contrasts retained
 
-The scorer does not globally merge aspiration, sibilant place, fortisness, vowel length, unconditioned [ɡ]/[k], [d]/[t], [dʑ]/[tɕ], [ʌ̹] with [ə]/[ɐ], or onset unreleased-stop notation. The context rules fail closed when their stated phonetic environment is absent.
+The scorer does not globally merge aspiration, sibilant place, fortisness, vowel length, unconditioned [ɡ]/[k], [d]/[t], [dʑ]/[tɕ], [ʌ̹] with [ə]/[ɐ], or onset unreleased-stop notation. Seoul's [ɕ]~ /s/ rule is limited to /i, j/; coda neutralization is limited to non-prevocalic position and does not accept fortis-marked codas. The context rules fail closed when their stated phonetic environment is absent.
 
 ## Metric fields
 
@@ -58,3 +60,21 @@ Focused synthetic scorer tests: **8/8 PASS** in the helper suite. On exact head 
 **No corpus-level reference-aware percentages are claimed until the updated six-corpus workflow completes and narrow-v35-six-corpus-summary.json is inspected.** Historical artifacts do not contain the necessary per-token predictions, so the new metric must be calculated in the rerun.
 
 This is the primary accepted-alternative reference-compatibility score, not proof that Narrow is acoustically closer to the speaker. Independent acoustic adjudication still requires matched, rights-cleared audio and qualified phonetic review. Seoul remains broad phonemic gold; K-SPAN remains non-adjudicated WorldBet surface-phonetic reference with the existing Key/WorldBet integrity warning.
+
+
+## 2026-12-04 phonological coverage expansion — source-backed Seoul rules
+
+A closer review of the reference's phonemic contract found two high-confidence Seoul correspondences missing from the first rule inventory:
+
+- **Coda obstruent neutralization:** in non-prevocalic coda position, Korean obstruents neutralize to unreleased homorganic [p̚]/[k̚] or coronal [t̚]. This includes coda /h/ and coronal fricatives/affricates. The scorer now canonicalizes the coda category on the Seoul phonemic track only. It does not apply this collapse to K-SPAN's surface-phonetic WorldBet references. Fortis-marked codas are deliberately excluded because their occurrence in this position is rare/debated in the source literature.
+- **Lax /s/ palatalization:** Seoul /s/ has a context-conditioned [ɕ] realization before high-front /i/ (and the cited descriptions include /j/ contexts). The scorer accepts [ɕ]~ /s/ only before /i, j/ on the Seoul phonemic track. It does not collapse the tense /s͈/ series because its palatalization is less consistent across speakers and descriptions. K-SPAN remains unchanged until its WorldBet transcription convention is independently established for this detail.
+
+The IPA tokenizer now attaches modifier letters (e.g. aspiration, labialization, palatalization and length) to their segment. This preserves aspiration and length contrasts while giving CER a segment-aware edit unit; modifier grouping is not itself an equivalence.
+
+Evidence:
+- Kim & Jongman (1996), “Acoustic and perceptual evidence for complete neutralization of manner of articulation in Korean,” *Journal of Phonetics* 24(3), DOI: [10.1006/jpho.1996.0016](https://doi.org/10.1006/jpho.1996.0016).
+- *The Cambridge Handbook of Korean Linguistics* (2022), “Phonology: An Overview,” DOI: [10.1017/9781108292351.003](https://doi.org/10.1017/9781108292351.003), discussion of unreleasing and coda neutralization.
+- Kang (2010), “Coarticulation effects of Korean sibilant /s/ before a high front segment,” DOI: [10.17959/sppm.2010.16.1.3](https://doi.org/10.17959/sppm.2010.16.1.3).
+- Kong & Kang (2021), “Age and gender differences in the spectral characteristics of Korean sibilants,” *Phonetics and Speech Sciences* 13(1), DOI: [10.13064/KSSS.2021.13.1.037](https://doi.org/10.13064/KSSS.2021.13.1.037).
+
+The sources establish the phonological/phonetic processes, not that every dataset transcribes every variant. The implementation is therefore profile-scoped rather than globally applied.
