@@ -103,17 +103,21 @@ test('Seoul phonemic scoring accepts coda obstruent neutralization but K-SPAN pr
     'a consonant before a same-onset glide is not a coda');
 });
 
-test('Seoul accepts lax /s/ palatal place variation only in the documented Hangul context',()=>{
+test('lax /s/ place and aspiration alternatives require a single Hangul onset ㅅ',()=>{
   const beforeI = scoreReferenceAwarePair('ɕʰi','sʰi','seoul-phonemic-v1',distance,'시');
   assert.equal(beforeI.exact,true);
   assert.ok(beforeI.accepted_families.includes('lax_sibilant_palatalization'));
   assert.equal(scoreReferenceAwarePair('ɕa','sa','seoul-phonemic-v1',distance,'사').exact,false);
   assert.equal(scoreReferenceAwarePair('ɕ͈i','s͈i','seoul-phonemic-v1',distance,'씨').exact,false,
-    'do not collapse the less consistently palatalized tense fricative');
-  assert.equal(scoreReferenceAwarePair('ɕʰi','sʰi','kspan-modern-worldbet-v1',distance,'시').exact,false,
-    'do not generalize the Seoul phonemic rule to WorldBet without source-convention evidence');
-  assert.equal(scoreReferenceAwarePair('ɕʰi','si','seoul-phonemic-v1',distance,'시').exact,false,
-    'preserve the aspiration marker while normalizing only sibilant place');
+    'do not collapse the tense /s͈/ series');
+  assert.equal(scoreReferenceAwarePair('ɕʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,true);
+  assert.equal(scoreReferenceAwarePair('sʰa','sa','kspan-modern-worldbet-v1',distance,'사').exact,true);
+  assert.equal(scoreReferenceAwarePair('asʰ','as','kspan-modern-worldbet-v1',distance,'사').exact,false,
+    'do not apply lax-sibilant aspiration to a coda');
+  assert.equal(scoreReferenceAwarePair('tʰa','ta','kspan-modern-worldbet-v1',distance,'타').exact,false,
+    'stop aspiration remains contrastive');
+  assert.equal(scoreReferenceAwarePair('ɕʰi','sʰi','kspan-modern-worldbet-v1',distance,'사').exact,false,
+    'palatal place variation requires the licensed high-front nucleus');
 });
 
 test('IPA modifier letters stay attached to their segment and aspiration remains contrastive',()=>{
