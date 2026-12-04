@@ -4635,3 +4635,14 @@ User clarification: a documented, context-matching pronunciation alternative mus
 The existing profile normalizer already made vowel-quality diacritics, coda unreleased-stop detail and intervocalic [ɾ]/[l] equivalences count toward accepted-alternative Exact. The reporting defect was that alternative-family attribution inspected only the prediction side. It now unions the accepted families from the prediction and the selected gold reference; a new regression test exercises all three alternatives with the narrow form on the gold side. A new exact_matches_from_accepted_alternatives field makes the strict-to-alternative Exact uplift explicit. Full corpus rerun is required to refresh direction-complete family totals and validate the new code.
 
 Changes committed on the existing PR #536 branch through `53a4998e077048b8ca81ecc44052b75c7fb31235`. Exact-head Verify and register extraction are running; the full multi-engine benchmark is queued. Do not merge until all exact-head checks pass and the three-track benchmark artifact is inspected.
+
+
+## 2026-12-04 — reference-aware scoring coverage expansion
+
+The scoring implementation now passes the aligned Hangul occurrence token into both baseline-engine and Narrow-primary comparisons. This enables context-conditioned equivalence classes rather than global IPA substitutions.
+
+Added source-scoped classes: coda ㄴ palatalization before ㅈ/ㅉ/ㅊ; coda ㄹ retroflexion in restricted back-vowel/following-place contexts; coda ㄹ tap before onset ㅎ; geminate lateral [ʎ] before high-front nuclei; ㅟ [y]/[wi]/[ɥi]; Seoul /h/ allophones; and Seoul lax /s/ palatal-place variation before ㅣ/ㅖ/ㅑ. Existing coda stop release, intervocalic liquid, lenis voicing, and selected vowel-diacritic rules remain. Strict Exact/CER remains secondary; accepted-alternative Exact/CER remains the primary engine comparison.
+
+The /ɛ/ correction is important: [ɛ̝] is reduced to [ɛ], never [e]. Aspiration on stops, fortisness, vowel length, unconditioned voicing and sibilant place outside the licensed Seoul context remain distinctions.
+
+**Verification status:** synthetic positive/negative tests have been added, including Hangul-context pass-through at the matrix boundary. Earlier Verify runs failed on two test expectations (fortis coda used in a lenis-neutralization fixture; precomposed IPA ç decomposed to c+cedilla). Both causes have been corrected in later commits. Exact-head CI and full multi-engine benchmark results are pending; do not use prior benchmark percentages as if they include these new classes.
