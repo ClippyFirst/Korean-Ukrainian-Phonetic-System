@@ -59,6 +59,87 @@ function isCoda(tokens, index) {
   return !isVowel(tokens[index + 1]);
 }
 
+const HANGUL_ONSETS = [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"];
+const HANGUL_VOWELS = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+const HANGUL_CODAS = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const SONORANT_CODAS = new Set(["ㄴ","ㄹ","ㅁ","ㅇ","ㄵ","ㄶ","ㄻ","ㄼ","ㄽ","ㄾ","ㅀ"]);
+const FRONT_H_NUCLEI = new Set(["ㅣ","ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"]);
+const ROUNDED_H_NUCLEI = new Set(["ㅗ","ㅜ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"]);
+const HIGH_FRONT_NUCLEI = FRONT_H_NUCLEI;
+const RETROFLEX_BACK_NUCLEI = new Set(["ㅏ","ㅓ","ㅗ","ㅜ","ㅡ"]);
+const RETROFLEX_FOLLOWING_ONSETS = new Set(["ㅂ","ㅃ","ㅍ","ㅁ","ㄱ","ㄲ","ㅋ","ㅎ","ㄹ"]);
+const LAX_SIBILANT_PALATAL_NUCLEI = new Set(["ㅣ","ㅖ","ㅑ"]);
+const H_LIKE_TOKENS = new Set(["h","ç","x","ɸ","ɸʷ","ɦ","ʝ","ɣ","β"]);
+
+function parseHangulSyllables(value) {
+  const syllables = [];
+  for (const char of [...String(value ?? "")]) {
+    const code = char.codePointAt(0) - 0xac00;
+    if (code < 0 || code >= 11172) continue;
+    const onset = Math.floor(code / 588);
+    const vowel = Math.floor((code % 588) / 28);
+    const coda = code % 28;
+    syllables.push({
+      onset: HANGUL_ONSETS[onset],
+      vowel: HANGUL_VOWELS[vowel],
+      coda: HANGUL_CODAS[coda]
+    });
+  }
+  return syllables;
+}
+
+function hasCodaNBeforeAffricate(syllables) {
+  const affricates = new Set(["ㅈ","ㅉ","ㅊ"]);
+  return syllables.some((syllable, index) =>
+    syllable.coda === "ㄴ" && affricates.has(syllables[index + 1]?.onset));
+}
+
+function hasRetroflexCodaContext(syllables) {
+  const candidates = syllables.filter((syllable, index) =>
+    syllable.coda === "ㄹ" && RETROFLEX_BACK_NUCLEI.has(syllable.vowel)
+    && RETROFLEX_FOLLOWING_ONSETS.has(syllables[index + 1]?.onset));
+  return candidates.length === 1;
+}
+
+function hasGeminateLateralHighFrontContext(syllables) {
+  const candidates = syllables.filter((syllable, index) =>
+    syllable.coda === "ㄹ" && syllables[index + 1]?.onset === "ㄹ"
+    && HIGH_FRONT_NUCLEI.has(syllables[index + 1]?.vowel));
+  return candidates.length === 1;
+}
+
+function hasLaxSibilantPalatalContext(syllables) {
+  const candidates = syllables.filter(syllable =>
+    syllable.onset === "ㅅ" && LAX_SIBILANT_PALATAL_NUCLEI.has(syllable.vowel));
+  return candidates.length === 1 && syllables.filter(s => s.onset === "ㅅ").length === 1;
+}
+
+function expectedHAllophones(syllables) {
+  const positions = syllables.map((syllable, index) => ({ syllable, index }))
+    .filter(item => item.syllable.onset === "ㅎ");
+  if (positions.length !== 1) return null;
+  const { syllable, index } = positions[0];
+  const previous = syllables[index - 1];
+  if (index === 0) {
+    if (FRONT_H_NUCLEI.has(syllable.vowel)) return new Set(["ç"]);
+    if (syllable.vowel === "ㅡ") return new Set(["x"]);
+    if (["ㅗ","ㅜ"].includes(syllable.vowel)) return new Set(["ɸʷ"]);
+    return new Set();
+  }
+  if (previous && !previous.coda) {
+    if (FRONT_H_NUCLEI.has(syllable.vowel)) return new Set(["ʝ"]);
+    if (syllable.vowel === "ㅡ") return new Set(["ɣ"]);
+    if (["ㅗ","ㅜ"].includes(syllable.vowel)) return new Set(["β"]);
+    return new Set(["ɦ"]);
+  }
+  if (previous && SONORANT_CODAS.has(previous.coda)) {
+    if (FRONT_H_NUCLEI.has(syllable.vowel)) return new Set(["ç","ɦ"]);
+    if (ROUNDED_H_NUCLEI.has(syllable.vowel)) return new Set(["β","ɦ"]);
+    return new Set(["ɦ"]);
+  }
+  return null;
+}
+
 /**
  * Profile IDs:
  * - seoul-phonemic-v1: broad phonemic reference; accepts contextual Korean
@@ -66,14 +147,41 @@ function isCoda(tokens, index) {
  * - kspan-worldbet-v1: surface-phonetic WorldBet conversion; does not collapse
  *   voiced/voiceless or place/manner contrasts.
  */
-export function normalizeReferenceAwareIpa(value, profileId) {
+export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   if (!["seoul-phonemic-v1", "kspan-modern-worldbet-v1", "kspan-conservative-worldbet-v1"].includes(profileId)) {
     throw new TypeError("unsupported reference-aware IPA profile: " + profileId);
   }
   const tokens = tokenize(value);
+  const contextToken = typeof context === "string" ? context : context?.token;
+  const syllables = parseHangulSyllables(contextToken);
+  const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
+  const hasRetroflexContext = hasRetroflexCodaContext(syllables);
+  const hasGeminateLateralContext = hasGeminateLateralHighFrontContext(syllables);
+  const hasSibilantPalatalContext = hasLaxSibilantPalatalContext(syllables);
   const families = new Set();
   const normalized = [];
   const phonemic = profileId === "seoul-phonemic-v1";
+
+  // The same Hangul ㅟ nucleus can be represented as [y], [wi] or [ɥi].
+  // Collapse only when the word's ㅟ count exactly matches the IPA pattern count.
+  const wiCount = syllables.filter(syllable => syllable.vowel === "ㅟ").length;
+  const wiPatterns = tokens.reduce((count, token, index) =>
+    count + (token === "y" || ((token === "w" || token === "ɥ") && tokens[index + 1] === "i") ? 1 : 0), 0);
+  if (wiCount > 0 && wiPatterns === wiCount) {
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (tokens[i] === "w" || tokens[i] === "ɥ") {
+        if (tokens[i + 1] === "i") {
+          tokens.splice(i, 2, "y");
+          families.add("front_rounded_vowel_glide_variation");
+        }
+      }
+    }
+  }
+
+  const hVariants = phonemic && syllables.length
+    ? expectedHAllophones(syllables) : null;
+  const hLikeCount = tokens.filter(token => H_LIKE_TOKENS.has(token)).length;
+  const hasSingleHContext = hVariants && hLikeCount === 1;
 
   for (let i = 0; i < tokens.length; i += 1) {
     let token = tokens[i];
@@ -106,11 +214,41 @@ export function normalizeReferenceAwareIpa(value, profileId) {
       }
     }
 
-    // Seoul lax /s/ has an alveolo-palatal [ɕ] allophone before /i, j/.
-    // Exclude tense /s͈/: its palatalization is less consistent in the sources.
-    if (phonemic && token === "ɕ" && (tokens[i + 1] === "i" || tokens[i + 1] === "j")) {
-      token = "s";
+    if (hasCodaNPalatalizationContext && token === "ɲ"
+        && (tokens[i + 1]?.startsWith("tɕ") || tokens[i + 1]?.startsWith("dʑ"))) {
+      token = "n";
+      families.add("coda_nasal_palatalization_before_affricate");
+    } else if (hasCodaNPalatalizationContext && token === "n" && tokens[i + 1] === "j"
+        && (tokens[i + 2]?.startsWith("tɕ") || tokens[i + 2]?.startsWith("dʑ"))) {
+      tokens.splice(i + 1, 1);
+      families.add("coda_nasal_palatalization_before_affricate");
+    }
+
+    if (hasRetroflexContext && token === "ɭ" && isCoda(tokens, i)
+        && tokens[i - 1] && isVowel(tokens[i - 1]) && tokens[i + 1]
+        && !isVowel(tokens[i + 1])) {
+      token = "l";
+      families.add("coda_lateral_retroflexion");
+    }
+
+    if (hasGeminateLateralContext && token === "ʎ"
+        && baseOf(tokens[i - 1] ?? "") === "l" && isVowel(tokens[i + 1] ?? "")) {
+      token = "l";
+      families.add("geminate_lateral_palatalization");
+    }
+
+    if (hasSibilantPalatalContext && (token === "ɕʰ" || token === "sʰ" || token === "ɕ")) {
+      token = token === "ɕʰ" ? "sʰ" : token === "sʰ" ? "s" : "s";
       families.add("lax_sibilant_palatalization");
+      if (token === "s") families.add("lax_sibilant_aspiration_notation");
+    }
+
+    if (hasSingleHContext && hVariants.has(token)) {
+      const previousSyllable = syllables.findIndex(syllable => syllable.onset === "ㅎ");
+      const postSonorant = previousSyllable > 0
+        && SONORANT_CODAS.has(syllables[previousSyllable - 1]?.coda);
+      token = "h";
+      families.add(postSonorant ? "seoul_postsonorant_h_variation" : "seoul_h_vowel_conditioned_allophony");
     }
 
     const previous = tokens[i - 1];
@@ -148,10 +286,10 @@ export function normalizeReferenceAwareIpa(value, profileId) {
   };
 }
 
-export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance) {
+export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance, context = null) {
   if (typeof editDistance !== "function") throw new TypeError("editDistance function is required");
-  const predicted = normalizeReferenceAwareIpa(prediction, profileId);
-  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId))
+  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context);
+  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context))
     .filter(value => value.normalized);
   if (!references.length) throw new TypeError("no usable IPA reference");
   const closest = references.map(reference => ({
@@ -180,7 +318,7 @@ export function aggregateReferenceAware(records, profileId, editDistance) {
   let accepted = 0;
   const families = {};
   for (const record of scored) {
-    const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance);
+    const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance, record.token ?? record.context ?? null);
     if (result.exact) exact += 1;
     const newlyAccepted = result.exact && record.exact !== true;
     if (newlyAccepted) {
