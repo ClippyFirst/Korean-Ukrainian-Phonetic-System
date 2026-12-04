@@ -63,6 +63,15 @@ function isCoda(tokens, index) {
 const HANGUL_ONSETS = [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"];
 const HANGUL_VOWELS = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
 const HANGUL_CODAS = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const FINAL_REPRESENTATIVE = new Map([
+  ["ㄳ","ㄱ"],["ㄲ","ㄱ"],["ㄺ","ㄱ"],["ㅋ","ㄱ"],
+  ["ㄷ","ㄷ"],["ㅅ","ㄷ"],["ㅆ","ㄷ"],["ㅈ","ㄷ"],["ㅊ","ㄷ"],["ㅌ","ㄷ"],["ㅎ","ㄷ"],
+  ["ㅂ","ㅂ"],["ㅍ","ㅂ"],["ㄿ","ㅂ"],["ㅄ","ㅂ"]
+]);
+const PLAIN_ONSET_IPA = new Map([
+  ["ㄱ",["k","k͈"]],["ㄷ",["t","t͈"]],["ㅂ",["p","p͈"]],
+  ["ㅅ",["s","s͈"]],["ㅈ",["tɕ","tɕ͈"]]
+]);
 const SONORANT_CODAS = new Set(["ㄴ","ㄹ","ㅁ","ㅇ","ㄵ","ㄶ","ㄻ","ㄼ","ㄽ","ㄾ","ㅀ"]);
 const FRONT_H_NUCLEI = new Set(["ㅣ","ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"]);
 const ROUNDED_H_NUCLEI = new Set(["ㅗ","ㅜ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ"]);
@@ -87,6 +96,7 @@ function parseHangulSyllables(value) {
     const vowel = Math.floor((code % 588) / 28);
     const coda = code % 28;
     syllables.push({
+      text: char,
       onset: HANGUL_ONSETS[onset],
       vowel: HANGUL_VOWELS[vowel],
       coda: HANGUL_CODAS[coda],
@@ -154,6 +164,54 @@ const R006_LIQUID_CODA_NASALS = new Map([
   ["ㄱ","ŋ"],["ㄲ","ŋ"],["ㅋ","ŋ"],
   ["ㅂ","m"],["ㅍ","m"],["ㅁ","m"],["ㅇ","ŋ"]
 ]);
+
+function findPostCodaFortitionContext(syllables) {
+  const contexts = [];
+  for (let index = 0; index < syllables.length - 1; index += 1) {
+    const current = syllables[index];
+    const next = syllables[index + 1];
+    if (current.wordIndex !== next.wordIndex || !current.coda
+        || !PLAIN_ONSET_IPA.has(next.onset)) continue;
+
+    let representative = current.coda === "ㄼ" ? "ㄹ"
+      : FINAL_REPRESENTATIVE.get(current.coda) ?? current.coda;
+    // NIKL §23's exact ㄼ exceptions: 밟- has representative ㅂ, as do
+    // 넓죽/넓둥/넓적. Other ㄼ forms remain outside generic fortition.
+    if (current.coda === "ㄼ" && current.text === "밟") representative = "ㅂ";
+    else if (current.coda === "ㄼ" && current.text === "넓"
+        && ["죽","둥","적"].includes(next.text)) representative = "ㅂ";
+    // The ㄺ-before-ㄱ sequence is a morphology-sensitive exception zone
+    // handled by R016, not by generic R008.
+    if (current.coda === "ㄺ" && next.onset === "ㄱ") continue;
+
+    if (!["ㄱ","ㄷ","ㅂ"].includes(representative)) continue;
+    const [plain, fortis] = PLAIN_ONSET_IPA.get(next.onset);
+    contexts.push({
+      codaIpa: representative === "ㄱ" ? "k" : representative === "ㄷ" ? "t" : "p",
+      onsetPlain: plain,
+      onsetFortis: fortis
+    });
+  }
+  return contexts.length === 1 ? contexts[0] : null;
+}
+
+function applyPostCodaFortition(tokens, context, families) {
+  if (!context) return;
+  const matches = [];
+  for (let index = 1; index < tokens.length - 2; index += 1) {
+    if (baseOf(tokens[index]) !== context.codaIpa || !isCoda(tokens, index)
+        || !isOnsetFollowedByVowel(tokens, index + 1)) continue;
+    if ([context.onsetPlain, context.onsetFortis].includes(tokens[index + 1])) {
+      matches.push(index + 1);
+    }
+  }
+  if (matches.length !== 1) return;
+  const index = matches[0];
+  if (tokens[index] === context.onsetFortis) {
+    tokens[index] = context.onsetPlain;
+    families.add("seoul_post_coda_fortition");
+  }
+}
 
 function findCodaObstruentNasalContext(syllables) {
   const contexts = [];
@@ -324,6 +382,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const syllables = oneWordContext ? parsedSyllables : [];
   const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
   const codaObstruentNasalContext = findCodaObstruentNasalContext(syllables);
+  const postCodaFortitionContext = phonemic ? findPostCodaFortitionContext(syllables) : null;
   const liquidAssimilationContext = findLiquidAssimilationContext(syllables);
   const hasRetroflexContext = hasRetroflexCodaContext(syllables);
   const hasGeminateLateralContext = hasGeminateLateralHighFrontContext(syllables);
@@ -358,6 +417,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     ? expectedHAllophones(syllables) : null;
   applyCodaObstruentNasalization(tokens, codaObstruentNasalContext, families);
   applyLiquidAssimilation(tokens, liquidAssimilationContext, families);
+  applyPostCodaFortition(tokens, postCodaFortitionContext, families);
   const hLikeCount = tokens.filter(token => H_LIKE_TOKENS.has(token)).length;
   const hasSingleHContext = hVariants && hLikeCount === 1;
 
