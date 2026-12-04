@@ -38,6 +38,10 @@ function tokenize(value) {
   return tokens;
 }
 
+export function tokenizeReferenceAwareIpa(value) {
+  return tokenize(value);
+}
+
 function baseOf(token) {
   return [...token].find(char => !/\p{M}/u.test(char)) ?? token;
 }
