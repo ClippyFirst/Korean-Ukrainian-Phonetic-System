@@ -535,7 +535,6 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   for (let i = 0; i < tokens.length; i += 1) {
     let token = tokens[i];
     const base = baseOf(token);
-    const marks = [...token].filter(char => /\p{M}/u.test(char));
 
     if (["p", "t", "k"].includes(base) && token.includes("\u031a") && isCoda(tokens, i)) {
       const withoutRelease = token.replaceAll("\u031a", "");
