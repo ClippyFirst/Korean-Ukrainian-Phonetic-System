@@ -1119,3 +1119,9 @@ Status: Native/Narrow implementation **PARTIAL pending exact-head CI**; scorer r
 The six-track table above is historical evidence for the earlier Native/Narrow profiles; its Narrow v35 row must not be presented as a v36 result. PR #540 updates Native broad to v2 and Narrow to v36 and changes the accepted reference-aware equivalence contract: Type 1 phonetic detail is Narrow-only; Type 2 notation crosswalks remain accepted; Type 3 contextual sound changes and Type 4 mergers/neutralizations are research-only by default. The previous accepted coda n/ɲ equivalence remains removed.
 
 The first exact-head CI exposed stale clippyfirst_narrow_v35 references in the matrix scorer and regression fixtures that still expected the earlier equivalence policy. A repair batch updates the engine ID/profile version, scorer gates and tests. Its CI runs are pending; no v36 six-track scores are claimed. Regenerate all 11 engines × six benchmark tracks and the Narrow six-corpus diagnostics only after exact-head Verify and scorer tests pass.
+
+## 2026-12-05 — latest CI repair checkpoint
+
+A multi-engine workflow attempt failed because the residual mismatch-analysis script still imported the removed `buildNarrowV35Records` export. The current branch changes this to `buildNarrowV36Records` and makes the mismatch report explicitly opt into research-only Type 3/4 equivalences. This is a diagnostic-only path; default ranking and Exact/CER scoring remain limited to Type 1 Narrow detail and Type 2 notation crosswalks. The Browser Extended Narrow regression's stale v35 profile expectation has also been corrected.
+
+Current PR-head Verify run `47573614532` is queued; master-table/research corpus generation run `47573614552` completed its `generate-corpus` job successfully. Full multi-engine v36 results remain unverified; do not publish or reuse prior profile scores as v36.
