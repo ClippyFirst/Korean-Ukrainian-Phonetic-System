@@ -2,7 +2,7 @@ name: Korean reference-aware residual mismatch audit
 
 on:
   push:
-    branches: [research/reference-aware-mismatch-audit-2026-12-04]
+    branches: [research/reference-aware-mismatch-audit-2026-12-04, research/enrichment-aware-korean-benchmark-2026-12-05]
     paths:
       - ".github/workflows/reference-aware-mismatch-audit.yml"
       - "scripts/run_open_korean_benchmark_ci.py"
