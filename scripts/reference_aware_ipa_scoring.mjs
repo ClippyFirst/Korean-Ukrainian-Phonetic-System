@@ -386,8 +386,9 @@ function expectedHAllophones(syllables) {
  * Profile IDs:
  * - seoul-phonemic-v1: broad phonemic reference; accepts contextual Korean
  *   lenis voicing and phonemic /ɯ/~[ɨ] transcription crosswalk.
- * - kspan-worldbet-v1: surface-phonetic WorldBet conversion; does not collapse
- *   voiced/voiceless or place/manner contrasts.
+ * - K-SPAN Modern/Conservative: surface-phonetic WorldBet conversion; retain
+ *   laryngeal and place/manner contrasts except explicitly source-conditioned
+ *   predictable lenis voicing (stops and intervocalic ㅈ affricate).
  */
 export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   if (!["seoul-phonemic-v1", "kspan-modern-worldbet-v1", "kspan-conservative-worldbet-v1"].includes(profileId)) {
