@@ -289,3 +289,29 @@ The same pre-extension artifact also contains these pairs; they remain candidate
 
 These are pre-extension operation counts from run 47506060431, not unique lexical items and not post-change totals.
 
+### Complete residual-pattern inventory from run 47506060431
+
+For completeness, the following is the full set of residual substitution patterns reported for Narrow v35 in that artifact. Counts are edit operations, not distinct words. These are the **pre-affricate-rule** baseline and must not be reported as the new residual totals.
+
+**Seoul SLR113 (55 patterns):**
+
+ŋ→n 61; u→o 57; k͈→k 32; t͈→t 24; m→n 18; s͈→s 17; e→ɛ 16; e→ø 16; ə→o 16; ɯ→ʌ 16; o→ʌ 15; tɕ͈→tɕ 15; a→aː 13; ə→ʌ 13; ʌ→o 9; l→ɾ 8; ə→a 3; ŋ→m 3; p͈→p 3; ɯ→i 3; e→ɛː 2; ɛ→ɛː 2; k→k͈ 2; kʰ→k 2; o→w 2; u→i 2; u→ʌ 2; a→n 1; a→ʌ 1; e→i 1; e→l 1; e→n 1; e→ɰ 1; ə→e 1; ə→h 1; ə→t 1; h→l 1; i→u 1; i→y 1; k→p 1; kʰ→h 1; l→h 1; l→j 1; l→k 1; m→p 1; n→k 1; n→w 1; p→k 1; s͈→ɕ͈ 1; t͈→tʰ 1; t→ʌ 1; tɕ→s 1; ɯ→t 1; ɯ→u 1; ʌ→ʌː 1.
+
+**K-SPAN Modern (23 patterns):**
+
+tɕ→dʑ 161; tɕ→t 38; s͈→s 28; k͈→k 22; l→ɾ 21; k→ɡ 17; tɕ͈→dʑ 17; p͈→p 11; ɯ→ɰ 6; p→b 5; t͈→t 5; n→l 2; tɕ͈→t 2; ɛ→a 1; ɛ→i 1; j→ɲ 1; n→kʰ 1; n→s 1; o→u 1; p→ɰ 1; s→s͈ 1; w→h 1; x→ɯ 1.
+
+**K-SPAN Conservative (28 patterns):**
+
+tɕ→dʑ 158; ɛ→e 75; ɛ→ø 56; aː→a 49; ʌː→ʌ 36; oː→o 33; iː→i 29; tɕ͈→dʑ 26; tɕ→t 23; uː→u 23; l→ɾ 20; ɛː→ɛ 17; k→ɡ 17; s͈→s 14; k͈→k 13; ɛː→e 11; p͈→p 10; ɯ→ɰ 10; ɛː→ø 8; p→b 5; ɯː→ɯ 5; iː→y 4; t͈→t 4; tɕ͈→t 3; n→l 2; n→e 1; n→s 1; s͈→ɕ͈ 1; w→o 1.
+
+### Consolidated classification rules
+
+1. **Accepted only in a known environment:** K-SPAN lenis ㅈ [tɕ]~[dʑ] (new rule); K-SPAN lenis stops [p~b, t~d, k~ɡ] (existing voiced-neighbour rule); Korean [l~ɾ] (existing intervocalic rule); [n~l] (existing same-word R006); Seoul fortis-to-plain post-coda realization (existing R008). These are not global symbol mergers.
+2. **Existing Seoul vowel crosswalks only:** /ə/↔[ʌ] and /e/↔[ɛ] remain limited to the exact documented Hangul nuclei. The residual token-level contexts include both licensed and unlicensed nuclei, so the residual counts do not justify broadening the rule. [e]↔[ø] is not accepted: it is not the documented [we]~[ø] ㅚ correspondence and may omit a glide.
+3. **Candidate, not yet accepted:** K-SPAN [tɕ]~[t] could reflect coda affricate neutralization, but only if the edited segment itself is a Hangul coda affricate; aggregate context co-occurrence cannot establish that. [ɯ]~[ɰ] is strongly correlated with ㅢ contexts (6/6 Modern and 10/10 Conservative operations also occur in tokens containing ㅢ), but the artifact does not align each edited segment to that nucleus. [iː]~[y] may involve ㅟ, and [o]~[w]/[ɯ]~[i] may involve glide formation; exact segment alignment and source-specific phonetic evidence are still required. Tense [s͈]~[ɕ͈] is speaker/context-variable before high-front vocoids; the aggregate contexts do not show that the edited segment is Hangul ㅆ in the required position.
+4. **Preserve contrasts:** nasal place /m n ŋ/; Seoul vowel identities and lexical quantity; K-SPAN Conservative /e ɛ/ and vowel length; K-SPAN fortis/lenis/aspirated distinctions; and manner contrasts outside documented coda neutralization. In particular, [tɕ͈]~[dʑ] is not the new lenis-affricate rule: it changes fortis to lenis.
+5. **Do not normalize unrelated segment changes:** low-frequency patterns such as vowel-to-consonant, nasal-to-stop, glide-to-fricative, aspiration loss, and other non-contextual substitutions remain residual errors/unsupported cases, not phonetic alternatives.
+
+The complete inventory is intentionally preserved rather than pruning low-count patterns. The next valid expansion gate is exact source-syllable alignment plus a primary phonetic source for each candidate; whole-token context counts alone are insufficient.
+
