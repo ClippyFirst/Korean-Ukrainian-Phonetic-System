@@ -688,9 +688,18 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     } else if (base === "ɾ" && previous && next && isVowel(previous) && isVowel(next)) {
       token = "l";
       families.add("intervocalic_liquid_allophony");
-    } else if (phonemic && betweenVoiced && token.startsWith("dʑ")) {
+    } else if (betweenVoiced && token.startsWith("dʑ") && (phonemic
+        || (kspanSurfaceProfile && syllables.length > 0
+          && syllables.filter(syllable => syllable.onset === "ㅈ").length === 1
+          && tokens.filter(candidate => candidate.startsWith("dʑ")).length === 1
+          && hasKspanIntervocalicLenisOnset(syllables, "ㅈ")))) {
+      // K-SPAN is surface-phonetic: the lenis ㅈ affricate may be [dʑ]
+      // between voiced segments. Require one unambiguous Hangul ㅈ and one
+      // IPA candidate so a word-level context cannot license another segment.
       token = "tɕ";
-      families.add("intervocalic_lenis_affricate_voicing");
+      families.add(phonemic
+        ? "intervocalic_lenis_affricate_voicing"
+        : "kspan_predictable_lenis_affricate_voicing");
     } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
         && base === "ɡ" && hasKspanIntervocalicLenisOnset(syllables, "ㄱ"))) && base === "ɡ") {
       token = "k";
