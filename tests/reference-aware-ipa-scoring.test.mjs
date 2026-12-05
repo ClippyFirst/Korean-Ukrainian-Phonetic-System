@@ -428,3 +428,11 @@ test('aggregate reports enrichment as a subset of accepted Exact, never as extra
   assert.equal(result.prediction_enrichment_families.seoul_h_vowel_conditioned_allophony,1);
   assert.equal(result.exact_matches, result.strict_exact_matches + result.phonetic_alternative_exact_matches);
 });
+
+
+test('enrichment direction fails closed when both sides need different phonetic normalizations',()=>{
+  const result=scoreReferenceAwarePair('aɦala','ahaɾa','seoul-phonemic-v1',distance,'아하라');
+  assert.equal(result.exact,true);
+  assert.deepEqual(result.prediction_enrichment_families,[]);
+  assert.deepEqual(result.reference_more_detailed_families,[]);
+});
