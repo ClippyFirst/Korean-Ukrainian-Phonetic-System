@@ -246,3 +246,34 @@ Additional targeted enrichment regression coverage (2026-12-05): Seoul R008 now 
 
 
 Further directional fixtures (2026-12-05): [ɲ] against broad [n] is reported as prediction enrichment only for coda ㄴ before a same-word affricate; K-SPAN Modern [e] against its merged [ɛ] reference is reported as contrast-preserving enrichment for matching Hangul ㅔ/ㅐ, while Conservative K-SPAN continues to reject that merger. These labels describe relative reference detail, not proof of acoustic superiority or universal speaker realization.
+
+## 2026-12-05 residual-pair disposition — aggregate artifact 47506060431
+
+The exact-head multi-engine artifact 47506060431 completed successfully on scorer head 28014d4. Its aggregate-only residual diagnostic reports edit-operation counts, not unique words. The context maps are token-level co-occurrence summaries; they do not prove that a particular IPA edit belongs to the Hangul syllable shown. Therefore they support triage, not blanket equivalence rules.
+
+### Decisions by residual family
+
+| Track | Residual pattern (Narrow → reference) | Count | Disposition |
+|---|---:|---:|---|
+| Seoul | ŋ→n, ŋ→m, m→n | 61, 3, 18 | Keep place contrasts distinct. Only source-licensed nasal assimilation in an exact same-word coda environment is accepted by the existing R005/R006 rules; aggregate co-occurrence does not license a general nasal merger. |
+| Seoul | k͈→k, t͈→t, s͈→s, tɕ͈→tɕ, p͈→p | 32, 24, 17, 15, 3 | Candidate R008/related post-coda fortition only. Existing Seoul acceptance requires the exact same-word coda trigger and unique IPA candidate. Do not collapse onset fortis contrasts; remaining aggregate counts need segment-to-syllable adjudication. |
+| Seoul | l→ɾ | 8 | Intervocalic liquid variation is already accepted when the IPA neighbours establish the intervocalic environment; do not extend to word-initial or coda positions. Residuals are not evidence that those conditions hold. |
+| Seoul | e→ɛ, e→ø | 16, 16 | Existing Hangul-specific ㅐ and ㅚ/ㅟ crosswalks remain authoritative. Mixed nuclei and ambiguous glide/monophthong assignments fail closed; no general e~ɛ or e~ø merger. |
+| Seoul | u→o, ə→o, ɯ→ʌ, o→ʌ, a→aː | 57, 16, 16, 15, 13 | Do not accept as generic variants. These can change vowel identity or quantity. Only the already documented Hangul-conditioned Seoul schwa/front-mid/rounded-vowel crosswalks apply. |
+| K-SPAN Modern | tɕ→dʑ | 161 | New context-conditioned lenis-affricate voicing alternative added: accept only one Hangul ㅈ candidate in an intervocalic/voiced-neighbour environment. Evidence: Park & de Jong (2017), Table 1 and note, lists lenis Korean affricate [tɕ] in onset, [dʑ] intervocalically and [tɕ̚] in coda. This is not a global voiced/voiceless merger and does not establish token-specific acoustics. |
+| K-SPAN Conservative | tɕ→dʑ | 158 | Same narrowly scoped rule as Modern; Conservative and Modern both preserve the three-way laryngeal contrasts. This rule concerns only predictable lenis ㅈ voicing, not fortis or aspirated affricates. |
+| K-SPAN Modern/Conservative | k→ɡ, p→b | 17/17, 5/5 | Existing predictable lenis-stop voicing rule remains limited to source-conditioned voiced-neighbour contexts. Residuals are not blanket evidence for voicing equivalence. |
+| K-SPAN Modern/Conservative | k͈→k, p͈→p, t͈→t, s͈→s, tɕ͈→dʑ | varies | Keep fortis/lenis/aspirated contrasts. No fortis collapse in either surface-phonetic K-SPAN track. |
+| K-SPAN Modern | l→ɾ, ɯ→ɰ | 21, 6 | Candidate positional liquid and ㅢ glide variation, respectively. Existing liquid rules require a matching segmental environment; ɯ~ɰ needs exact alignment to the ㅢ nucleus before any rule is added. |
+| K-SPAN Conservative | ɛ→e, ɛ→ø, aː→a, ʌː→ʌ, oː→o, iː→i, uː→u | 75, 56, 49, 36, 33, 29, 23 | Preserve Conservative vowel-quality and quantity contrasts. The ɛ→ø/ㅚ co-occurrence remains a candidate source/reference inconsistency, not an equivalence; the source paper describes Conservative ㅚ as /ø/. |
+| K-SPAN Conservative | l→ɾ, ɯ→ɰ, iː→y | 20, 10, 4 | Candidate only. Liquid and ㅢ/ㅟ variants require exact segment-to-nucleus alignment; do not infer from whole-word context. |
+
+The K-SPAN affricate rule is an evidence-based extension beyond the K-SPAN paper's own brief note about predictable lenis-stop voicing: the separate Park & de Jong (2017) phonetics source explicitly sketches the lenis affricate allophone. The implementation is deliberately narrower than a general voicing normalization. It requires one Hangul ㅈ in the token, one [dʑ] candidate and voiced IPA neighbours; word-initial [dʑ], fortis [tɕ͈], aspirated [tɕʰ], and tokens without Hangul context remain unaccepted. Source-register entry: SRC-PARK-DEJONG-2017-KOREAN-OBSTRUENT-ALLOPHONES.
+
+### Verification boundary
+
+- The residual counts above are the pre-extension baseline from run 47506060431 on head 28014d4; they must not be presented as post-change counts.
+- The new K-SPAN affricate rule and positive/negative fixtures are committed on the PR #538 branch; exact-head CI and a regenerated three-track matrix are still required.
+- No row-level corpus strings or IPA pairs were exported. Source-aligned operation diagnostics identify source syllables only when the trace alignment is unambiguous; the current aggregate report does not expose that alignment for each residual pair.
+- Do not change primary denominators, CER, or score the same pair twice. Enrichment remains a subset/classification of accepted Exact.
+
