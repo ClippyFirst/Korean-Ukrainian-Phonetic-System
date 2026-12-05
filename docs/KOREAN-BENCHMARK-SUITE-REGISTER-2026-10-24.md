@@ -934,3 +934,6 @@ Official Verify [47504916863](https://github.com/ClippyFirst/Korean-Ukrainian-Ph
 
 
 Additional conservative guard: a literal serialization-normalized match to any member of a comma-separated gold alternative set takes precedence over enrichment. The scorer will not label a prediction as more detailed when the benchmark already contains that exact variant. Added a dedicated regression fixture.
+
+
+Targeted Seoul fortition enrichment fixtures were expanded: [k͈], [p͈], [s͈] and [tɕ͈] are explicitly classified as prediction enrichment only for R008-licensed post-coda contexts (학교, 국밥, 국수, 옷장, 밟고). Negative controls continue to reject onset fortis contrasts without the trigger and K-SPAN fortis collapse. This changes tests only, not acceptance rules.
