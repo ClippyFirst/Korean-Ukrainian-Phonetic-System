@@ -22,7 +22,7 @@ function fixture(track) {
 }
 
 test('contextual lenis voicing remains research-only in all default reference profiles', () => {
-  assert.equal(normalizeReferenceAwareIpa('aba', 'seoul-phonemic-v1').normalized, 'apa');
+  assert.equal(normalizeReferenceAwareIpa('aba', 'seoul-phonemic-v1').normalized, 'aba');
   assert.equal(normalizeReferenceAwareIpa('ada', 'seoul-phonemic-v1').normalized, 'ada');
   assert.equal(normalizeReferenceAwareIpa('aɡa', 'seoul-phonemic-v1').normalized, 'aɡa');
   assert.equal(normalizeReferenceAwareIpa('aba', 'kspan-modern-worldbet-v1').normalized, 'aba');
