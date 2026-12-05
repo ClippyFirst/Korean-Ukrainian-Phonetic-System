@@ -251,9 +251,9 @@ def test_python_broad_profile_uses_the_shared_unadjudicated_fixture():
         result = phoneticize_korean(item["source"], ipa_level="broad")["ipa"]
         assert result["ipa"] == item["python_broad_ipa"], item["source"]
 
-def test_narrow_nasal_glide_rule_is_scoped_and_does_not_leak_to_broad_ipa():
-    # Teacher-guided candidate is narrow/research-only: [ɲ] before selected
-    # glide nuclei, not a general replacement for Korean onset /n/.
+def test_nasal_palatalization_is_shared_by_native_and_narrow_but_not_phonemic():
+    # Source-scoped /n/ -> [ɲ] before selected /j/-initial nuclei is a
+    # Native + Narrow surface distinction, not a universal replacement for /n/.
     narrow_expected = {
         "냐": "ɲja",
         "얘": "jɛ",  # no onset ㄴ: must not synthesize a nasal
@@ -269,8 +269,9 @@ def test_narrow_nasal_glide_rule_is_scoped_and_does_not_leak_to_broad_ipa():
     assert phoneticize_korean("니", ipa_level="narrow")["ipa"]["ipa"] == "ni"
     assert phoneticize_korean("난", ipa_level="narrow")["ipa"]["ipa"] == "nan"
 
-    # The research allophone must not leak into broad or phonemic output.
-    assert phoneticize_korean("냐", ipa_level="broad")["ipa"]["ipa"] == "nja"
+    # Native and Narrow preserve the segmental distinction; phonemic IPA
+    # remains /n/. /i/ is intentionally excluded from this deterministic rule.
+    assert phoneticize_korean("냐", ipa_level="broad")["ipa"]["ipa"] == "ɲja"
     assert phoneticize_korean("냐", ipa_level="phonemic")["ipa"]["ipa"] == "nja"
 
 def test_narrow_h_voicing_after_sonorant_coda_is_scoped_and_not_target_approved():
@@ -374,3 +375,26 @@ def test_genitive_particle_ui_uses_rule5_e_variant_not_lexical_i_variant():
 
     lexical = phoneticize_korean("민주주의")["ipa"]
     assert any(variant["ipa"].endswith("i") for variant in lexical["variants"])
+
+
+def test_coda_nasal_palatalization_before_same_word_affricates_in_native_and_narrow():
+    expected = {
+        "안자": "aɲ.dʑa",
+        "안짜": "aɲ.tɕ͈a",
+        "안차": "aɲ.tɕʰa",
+    }
+    for word, ipa in expected.items():
+        assert phoneticize_korean(word, ipa_level="broad")["ipa"]["ipa"] == ipa, word
+        assert phoneticize_korean(word, ipa_level="narrow")["ipa"]["ipa"] == ipa, word
+
+    # Word boundaries block the coda-to-onset palatalization.
+    assert phoneticize_korean("안 차", ipa_level="broad")["ipa"]["ipa"] == "an tɕʰa"
+    # Underlying/phonemic representation preserves /n/ before the affricate.
+    assert phoneticize_korean("안자", ipa_level="phonemic")["ipa"]["ipa"] == "an.tɕa"
+
+
+def test_external_g2pk_ipa_does_not_inherit_native_nasal_palatalization():
+    from korean_ukrainian.g2pk_engine import _surface_ipa
+
+    result = _surface_ipa("냐 안자", "냐 안자")
+    assert result["ipa"] == "nja an.dʑa"
