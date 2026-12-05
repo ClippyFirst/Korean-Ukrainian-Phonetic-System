@@ -21,12 +21,12 @@ function fixture(track) {
   };
 }
 
-test('Seoul canonicalizes lenis stop voicing; K-SPAN does so only with Hangul intervocalic context', () => {
+test('contextual lenis voicing remains research-only in all default reference profiles', () => {
   assert.equal(normalizeReferenceAwareIpa('aba', 'seoul-phonemic-v1').normalized, 'apa');
-  assert.equal(normalizeReferenceAwareIpa('ada', 'seoul-phonemic-v1').normalized, 'ata');
-  assert.equal(normalizeReferenceAwareIpa('aɡa', 'seoul-phonemic-v1').normalized, 'aka');
+  assert.equal(normalizeReferenceAwareIpa('ada', 'seoul-phonemic-v1').normalized, 'ada');
+  assert.equal(normalizeReferenceAwareIpa('aɡa', 'seoul-phonemic-v1').normalized, 'aɡa');
   assert.equal(normalizeReferenceAwareIpa('aba', 'kspan-modern-worldbet-v1').normalized, 'aba');
-  assert.equal(normalizeReferenceAwareIpa('aɡa', 'kspan-modern-worldbet-v1', '아가').normalized, 'aka');
+  assert.equal(normalizeReferenceAwareIpa('aɡa', 'kspan-modern-worldbet-v1', '아가').normalized, 'aɡa');
   assert.equal(normalizeReferenceAwareIpa('aɡa', 'kspan-modern-worldbet-v1', '가').normalized, 'aɡa');
 });
  
