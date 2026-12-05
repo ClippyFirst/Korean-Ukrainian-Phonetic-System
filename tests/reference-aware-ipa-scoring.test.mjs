@@ -13,7 +13,10 @@ function normalizeReferenceAwareIpa(...args) {
 }
 
 function scoreReferenceAwarePair(...args) {
-  return scoreReferenceAwarePairDefault(...args.slice(0, 6), { includeResearchOnly: true });
+  return scoreReferenceAwarePairDefault(
+    args[0], args[1], args[2], args[3], args[4] ?? null, args[5] ?? null,
+    { ...(args[6] ?? {}), includeResearchOnly: true }
+  );
 }
 
 function aggregateReferenceAware(...args) {
