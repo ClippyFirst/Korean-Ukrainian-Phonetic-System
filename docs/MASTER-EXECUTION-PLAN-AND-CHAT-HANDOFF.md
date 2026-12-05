@@ -5294,3 +5294,7 @@ No full v36 benchmark score or Verify pass is claimed.
 ## 2026-12-05 — Browser parity test harness correction
 
 A source review caught that the added Python-to-Node Browser Narrow parity test encoded literal backslash-n sequences rather than newline characters in the generated JavaScript program. This is corrected in commit `6ddcd89eccfad8a4cf7e95650349e21a3bf44e82`. Exact-head Verify run `47573999166` and master-table/artifact run `47573999142` are queued. The test remains unverified until that Verify run executes.
+
+## 2026-12-05 — residual diagnostics honor Narrow Type 1 identity
+
+The aggregate residual-analysis helper now passes `clippyfirst_narrow_v36` through both pair scoring and prediction/reference normalization for the Narrow row. This ensures Type 1 detail is normalized for Narrow only, while Native and the nine packaged engines do not receive Narrow-only credit. Regression coverage compares the same vowel-quality mismatch under Narrow and Native identities. Commits: `acb37a4880e7a2c4b63d110fbe4556090482404d` (implementation), `bc4a920bf8905253418d8886b653b2dcb83f898f` (test). Exact-head Verify `47574114691`, multi-engine benchmark `47574114707`, and artifact generation `47574114710` are queued/pending; none has yet produced a passing result.
