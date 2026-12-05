@@ -38,7 +38,7 @@ def normalize_ipa(value: str, *, remove_dots: bool = True) -> str:
     value = "".join(
         char for char in value
         if not char.isspace()
-        and (remove_dots or char != ".")
+        and (not remove_dots or char != ".")
         and char not in _IGNORABLE_DIACRITICS
     )
     return unicodedata.normalize("NFC", value)
