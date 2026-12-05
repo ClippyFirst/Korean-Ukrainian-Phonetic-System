@@ -943,3 +943,8 @@ Additional enrichment fixtures now cover Hangul-conditioned coda [ɲ] vs broad [
 
 
 Expanded enrichment fixtures exact-code verification: official Verify [47505428716](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47505428716) succeeded on scorer/test commit 5240b5e. Browser regression/build passed **1,766/1,766**; Python regression/data integrity and clean wheel installation passed. This includes the explicit Seoul post-coda fortition, coda nasal [ɲ] and K-SPAN Modern [e] enrichment direction fixtures. Optional metadata-only NIKL inventory was skipped. The full matrix and dedicated residual audit for this latest metric are still pending.
+
+
+### External-source blocker and workflow correction (2026-12-05)
+
+The dedicated residual audit successfully installed dependencies and ran its benchmark command, but K-SPAN 2.1 retrieval was denied by Dataverse with HTTP 403 from both the versioned bundle endpoint and pinned individual file endpoint (1010). The benchmark runner correctly wrote BLOCKED_EXTERNAL_SOURCE and did not fabricate a matrix. The workflow's subsequent validation incorrectly treated the absent diagnostic JSON as a test failure. Fixed the audit workflow to recognize and preserve the explicit blocker status artifact, while still enforcing the full aggregate-only diagnostic schema whenever source retrieval succeeds. This is a CI-control correction, not a benchmark pass; K-SPAN residual totals remain unavailable until the pinned source can be fetched.
