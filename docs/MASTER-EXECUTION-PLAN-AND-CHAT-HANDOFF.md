@@ -4814,3 +4814,32 @@ Continuation started from branch commit `7924c2b7611b830ab5aa5174741b3780b74440b
 - Acoustic validation of corpus tokens and independent Ukrainian IPA gold: **BLOCKED** by unavailable source audio/independent annotation evidence; aggregate text/IPA patterns cannot substitute for these.
 
 PR #537 remains draft and stacked on PR #536. Neither PR was merged. Do not alter PR #536 or other open research branches as part of this continuation.
+
+
+## 2026-12-05 continuation — K-SPAN WorldBet conversion defect
+
+### Defect found and corrected
+
+The residual mismatch audit exposed a large K-SPAN `ɐ↔ʌ` pattern. This was not a candidate phonetic alternative. K-SPAN explicitly renders its ModernPhon and ConservativePhon fields in WorldBet (Hieronymus 1994); the cited WorldBet vowel table maps ASCII `^` to IPA /ʌ/, and K-SPAN Table 5 independently lists /ʌ/ in both tracks. The adapter had mapped `^`→/ɐ/, `j^`→/jɐ/, and `w^`→/wɐ/.
+
+Corrected `scripts/prepare_korean_open_benchmarks.py` to map `^`→/ʌ/, `j^`→/jʌ/, and `w^`→/wʌ/. Updated direct WorldBet and K-SPAN Modern/Conservative regression fixtures. Added the Hieronymus WorldBet encoding reference and corrected K-SPAN source interpretation in `research/SOURCE-REGISTER.csv`, `docs/REFERENCE-AWARE-ALTERNATIVES-RECONCILIATION-2026-12-04.md`, and `docs/KOREAN-REFERENCE-AWARE-RESIDUAL-MISMATCH-ANALYSIS-2026-12-04.md`.
+
+The pre-correction source-aligned diagnostic showed 462 Modern and 453 Conservative /ɐ/→/ʌ/ segment-edit operations. These are edit operations, not unique words or guaranteed Exact rescues. Do not add a phonetic alternative for this pair.
+
+### Verification
+
+- Code head tested: `c7a071d9f84898dd6661eb5c8faca613799a614f`.
+- System Verify [47492959623](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47492959623) passed: Python regression/data integrity, Browser regression/build, clean wheel installation.
+- Narrow Exact/CER [47492959534](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47492959534) passed; this report is UGTPHON/SIGMORPHON only and is not the Seoul/K-SPAN matrix.
+- Paired native-engine diagnostic [47492959562](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47492959562), exhaustive test-case register extraction [47492959606](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47492959606), and external UGTPHON diagnostic [47492959653](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47492959653) completed successfully.
+- Full multi-engine comparison [47492959554](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47492959554) was still in progress at this handoff update. Its aggregate artifact must be inspected before refreshing Seoul/K-SPAN scores or residual pattern counts.
+
+### Task ledger
+
+- WorldBet `^`/glide conversion correction: **DONE_VERIFIED** (source evidence, implementation, direct regression tests, System Verify pass).
+- K-SPAN corrected reference rebuild and 11-engine three-track matrix: **PARTIAL** pending run 47492959554 and aggregate artifact inspection.
+- Corrected residual source-syllable cross-tabs: **PARTIAL** pending the same full matrix artifact.
+- New phonetic equivalence promotions: **DEFERRED** until corrected residuals are source-aligned and independently supported by the relevant profile evidence.
+- Independent acoustic validation and speaker-specific gold for K-SPAN: **BLOCKED** by absence of source audio/speaker metadata; do not replace this with aggregate text/IPA co-occurrence.
+
+PR #537 remains draft and stacked on PR #536. Both are intentionally left open and unmerged. The documentation-only commits after code head `c7a071d9` do not change executable code; the benchmark results, when available, must be tied to that tested code head.
