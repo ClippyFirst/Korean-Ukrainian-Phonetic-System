@@ -15,10 +15,10 @@ const HANGUL_VOWELS = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","�
 const HANGUL_CODAS = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
 
 function chars(value) { return [...String(value ?? '').normalize('NFC')]; }
-function closestReference(predicted, rawGold, profile, token) {
-  const refs = String(rawGold ?? '').split(',').map(x => normalizeReferenceAwareIpa(x, profile, token, { includeResearchOnly: true }).normalized).filter(Boolean);
+function closestReference(predicted, rawGold, profile, token, engineId = null) {
+  const refs = String(rawGold ?? '').split(',').map(x => normalizeReferenceAwareIpa(x, profile, token, { includeResearchOnly: true, engineId }).normalized).filter(Boolean);
   if (!refs.length) throw new Error('missing usable reference');
-  const p = normalizeReferenceAwareIpa(predicted, profile, token, { includeResearchOnly: true }).normalized;
+  const p = normalizeReferenceAwareIpa(predicted, profile, token, { includeResearchOnly: true, engineId }).normalized;
   refs.sort((a,b) => editDistance(p,a)-editDistance(p,b));
   return { predicted:p, gold:refs[0] };
 }
@@ -201,7 +201,8 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     if(typeof row.predicted!=='string'||typeof row.gold!=='string') continue;
     scored++;
     if(row.exact===true) strictExact++;
-    const result=scoreReferenceAwarePair(row.predicted,row.gold,profileId,editDistance,row.token,null,{ includeResearchOnly: true });
+    const engineId = engineName === 'clippyfirst_narrow_v36' ? engineName : null;
+    const result=scoreReferenceAwarePair(row.predicted,row.gold,profileId,editDistance,row.token,engineId,{ includeResearchOnly: true });
     if(result.exact){
       exact++;
       if(row.exact!==true){
@@ -210,7 +211,7 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
       }
       continue;
     }
-    const pair=closestReference(row.predicted,row.gold,profileId,row.token);
+    const pair=closestReference(row.predicted,row.gold,profileId,row.token,engineId);
     const ops=alignmentOps(pair.predicted,pair.gold);
     const sourceAlignment=sourceSpanMapForPrediction(row,pair.predicted);
     const sourceSpans=sourceAlignment.spans;
