@@ -5239,3 +5239,20 @@ Task ledger: dot-only implementation/tests/export — DONE_VERIFIED; 10-engine �
 - Corrected six-track × eleven-engine benchmark — **TODO**: rerun against Native broad v2 and Narrow v36; inspect all 66 engine/track cells and all denominators before reporting scores.
 
 No CI pass or new benchmark score is claimed in this entry.
+
+## 2026-12-05 — reference-aware scorer policy repair (in progress)
+
+The first exact-head CI for PR #540 exposed stale clippyfirst_narrow_v35 references in the reference-aware matrix, old assertions that treated Type 3/4 as accepted equivalences, and Python fixtures that still expected [n] in the newly selected Native [ɲ] contexts. The repair batch updates the matrix engine ID/profile version to Narrow v36, keeps Type 1 normalization Narrow-only, preserves Type 2 notation crosswalks, and gates all Type 3 contextual changes and Type 4 mergers/neutralizations out of default accepted Exact/CER. The IPA normalization helper retains an explicit research-diagnostic opt-in; the benchmark scorer does not enable it.
+
+Python regression expectations now reflect the selected Native/Narrow coda/onset nasal outputs. Browser Kozak Kim remains an independent comparison runtime and is not silently modified to copy the Native/Narrow overlay; the exact 연전연패 difference is asserted as an intentional runtime distinction. The Native broad-vs-Narrow segment test compares the common [ɲ] segment while stripping level-specific diacritics from both sides.
+
+**Verification status:** repair commits are on the PR #540 head branch; exact-head Verify, Narrow Exact/CER and multi-engine benchmark workflows have been queued/pending. Do not mark the repair DONE_VERIFIED until all relevant CI jobs pass. No new 11×6 scores are available.
+
+**Current task ledger:**
+- Native/Narrow [n] vs [ɲ] implementation — PARTIAL pending exact-head CI and token-level coda-affricate evidence.
+- Narrow v36 reference-aware engine identity — implementation updated; PARTIAL pending matrix tests.
+- Type 1 Narrow-only scoring — implementation updated; PARTIAL pending tests.
+- Type 2 notation crosswalks — preserved; PARTIAL pending tests.
+- Type 3/4 default scorer gate — implementation updated; PARTIAL pending scorer/benchmark regression.
+- Python and Browser runtime distinction — tests updated; PARTIAL pending CI.
+- Corrected 11-engine × six-track matrix — TODO; rerun only after exact-head CI passes.
