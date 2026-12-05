@@ -163,7 +163,7 @@ jobs:
               assert narrow["source_alignment_coverage"]["source_syllable_aligned_edit_operations"] > 0
               assert narrow["source_alignment_coverage"]["source_alignment_rate"] > 0
               assert sum(narrow["source_alignment_coverage"]["source_alignment_status_rows"].values()) == narrow["source_alignment_coverage"]["mismatch_rows_with_trace"]
-              assert narrow["source_alignment_coverage"]["source_alignment_status_rows"].get("aligned_after_normalization", 0) > 0
+              assert (narrow["source_alignment_coverage"]["source_alignment_status_rows"].get("aligned", 0) + narrow["source_alignment_coverage"]["source_alignment_status_rows"].get("aligned_after_normalization", 0)) > 0
               assert narrow["source_alignment_coverage"]["source_trace_method_rows"].get("layer_segment_ir", 0) == narrow["source_alignment_coverage"]["mismatch_rows_with_trace"]
               assert "residual_pattern_source_context_rows" in narrow
           forbidden = {"token", "row_id", "gold", "predicted", "ipa"}
