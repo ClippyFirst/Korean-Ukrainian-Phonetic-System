@@ -155,19 +155,19 @@ test('K-SPAN omits predictable lenis-stop voicing between voiced segments, not p
 
 test('intervocalic Korean liquid tap and coda unreleased stop are accepted contextually',()=>{
   assert.equal(scoreReferenceAwarePair('aɾa','ala','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ak̚','ak','kspan-conservative-worldbet-v1',distance).exact,true);
+  assert.equal(scoreReferenceAwarePair('ak̚','ak','kspan-conservative-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
   assert.equal(scoreReferenceAwarePair('aɾk','alk','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
 test('narrow vowel quality marks and Seoul phonemic vowel symbol crosswalk are explicit',()=>{
-  assert.equal(scoreReferenceAwarePair('a̠','a','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('e̞','e','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','seoul-phonemic-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance).exact,false,
+  assert.equal(scoreReferenceAwarePair('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
+  assert.equal(scoreReferenceAwarePair('e̞','e','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
+  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','seoul-phonemic-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance,null,'clippyfirst_narrow_v36').exact,false,
     'removing a narrow raising mark must not merge phonemic /ɛ/ and /e/');
   assert.equal(scoreReferenceAwarePair('ɨ','ɯ','seoul-phonemic-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance).exact,false);
+  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,false);
   assert.equal(scoreReferenceAwarePair('ɨ','ɯ','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
