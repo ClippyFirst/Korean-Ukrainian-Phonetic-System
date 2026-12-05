@@ -155,8 +155,8 @@ test('Narrow-only phonetic detail is not normalized for Native or external engin
   assert.equal(narrowScore('ɛ̝','ɛ','seoul-phonemic-v1').exact,true);
   assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','seoul-phonemic-v1',distance,'애','clippyfirst_native').exact,false);
   assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','seoul-phonemic-v1',distance,'애','g2pk_0_9_4').exact,false);
-  assert.equal(narrowScore('ak̚','ak','seoul-phonemic-v1').exact,true);
-  assert.equal(scoreReferenceAwarePair('ak̚','ak','seoul-phonemic-v1',distance,'각','clippyfirst_native').exact,false);
+  assert.equal(narrowScore('ak̚','ak','kspan-modern-worldbet-v1').exact,true);
+  assert.equal(scoreReferenceAwarePair('ak̚','ak','kspan-modern-worldbet-v1',distance,'각','clippyfirst_native').exact,false);
 });
 
 test('narrow vowel quality marks and Seoul phonemic vowel symbol crosswalk are explicit',()=>{
