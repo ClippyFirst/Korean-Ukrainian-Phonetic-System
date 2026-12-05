@@ -212,7 +212,15 @@ Consequences for the residual audit:
 - Do not extend Modern vowel mergers into Conservative.
 - Do not accept /tɕ/↔/dʑ/ merely because the source excludes lenis-stop voicing; the paper's example and footnote concern stops, not an affricate-voicing class.
 - Keep [sʰ]~[s] restricted to its independently supported non-high-vowel notation context. It is distinct from the K-SPAN paper's /s/ palatalization note.
-- The large residual /ɐ/→/ʌ/ pattern is associated with Hangul ㅓ/ㅕ/ㅝ in both K-SPAN tracks, but the K-SPAN paper documents /ʌ/, not an [ɐ]~[ʌ] alternative. Do not promote it without independent acoustic evidence tied to the relevant speaker/reference profile.
+- The previously reported /ɐ/↔/ʌ/ residual is now identified as a **WorldBet-to-IPA adapter defect**, not a phonetic alternative: K-SPAN cites Hieronymus WorldBet, where `^` is /ʌ/. The converter has been corrected; do not add a scorer equivalence for this pair.
 - A residual /ɛ/→/ø/ pattern in Conservative is source-aligned to Hangul ㅚ, while the K-SPAN paper says Conservative ㅚ is /ø/. Treat this as a **candidate source-reference inconsistency** for targeted source-row adjudication, not as a new phonetic equivalence. The aggregate-only artifact does not expose the individual rows needed to establish why those references contain /ɛ/.
 
 These source distinctions are recorded in research/SOURCE-REGISTER.csv. The full-text paper's exact scope is available in Holliday et al. (2017), DOI 10.3758/s13428-016-0836-8, especially §2 and Tables 1 and 5.
+
+## K-SPAN WorldBet /ʌ/ conversion defect — 2026-12-05
+
+The K-SPAN paper explicitly says its Modern and Conservative forms are rendered in WorldBet (Hieronymus 1994), and Table 5 lists /ʌ/ as a vowel in both tracks. Hieronymus's WorldBet vowel table maps IPA /ʌ/ to ASCII `^` (Appendix A, PDF pp. 9 and 25; the PDF's Italian inventory also illustrates /ʌ/ as a base symbol). The adapter had incorrectly mapped `^` to /ɐ/, and `j^`/`w^` to /jɐ/ and /wɐ/. This is a source-serialization conversion error, not evidence for [ɐ]~[ʌ] as a phonetic alternative.
+
+The adapter now maps `^`→/ʌ/, `j^`→/jʌ/, and `w^`→/wʌ/. Regression fixtures cover direct WorldBet strings and K-SPAN key-to-IPA conversion. The pre-correction source-aligned residual artifact contained 462 Modern and 453 Conservative /ɐ/→/ʌ/ segment-edit operations; these are operation counts, not unique words. The corrected exact-head full matrix [47492959554](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47492959554) is still running; do not replace score tables until its aggregate artifact is inspected.
+
+Primary references: K-SPAN, DOI 10.3758/s13428-016-0836-8; Hieronymus, *ASCII Phonetic Symbols for the World's Languages: Worldbet*, https://www.ling.ohio-state.edu/pdlg/WorldBet/worldbet.pdf.
