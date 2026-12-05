@@ -133,10 +133,18 @@ jobs:
       - name: Validate aggregate-only diagnostic contract
         run: |
           set -euo pipefail
-          python - "$RUNNER_TEMP/korean-reference-aware-mismatch-diagnostic.json" <<'PY'
+          python - "$RUNNER_TEMP/korean-reference-aware-mismatch-diagnostic.json" "$RUNNER_TEMP/open-korean-benchmark-status.json" <<'PY'
           import json, sys
           from pathlib import Path
           p = Path(sys.argv[1])
+          status_path = Path(sys.argv[2])
+          if status_path.exists():
+              status = json.loads(status_path.read_text(encoding="utf-8"))
+              if status.get("status") != "BLOCKED_EXTERNAL_SOURCE":
+                  raise AssertionError(f"Unexpected benchmark status: {status}")
+              print("BLOCKED_EXTERNAL_SOURCE: source acquisition was unavailable; no mismatch artifact is expected.")
+              print(json.dumps(status, ensure_ascii=False, indent=2))
+              raise SystemExit(0)
           d = json.loads(p.read_text(encoding="utf-8"))
           assert d["schema_version"] == 1
           assert len(d["tracks"]) == 3
@@ -172,6 +180,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: korean-reference-aware-residual-mismatch-audit
-          path: ${{ runner.temp }}/korean-reference-aware-mismatch-diagnostic.json
+          path: |
+            ${{ runner.temp }}/korean-reference-aware-mismatch-diagnostic.json
+            ${{ runner.temp }}/open-korean-benchmark-status.json
           if-no-files-found: error
           retention-days: 30
