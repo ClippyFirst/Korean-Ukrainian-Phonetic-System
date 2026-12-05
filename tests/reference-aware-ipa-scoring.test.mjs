@@ -151,6 +151,14 @@ test('intervocalic Korean liquid tap and coda unreleased stop are accepted conte
   assert.equal(scoreReferenceAwarePair('aɾk','alk','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
+test('Narrow-only phonetic detail is not normalized for Native or external engines',()=>{
+  assert.equal(narrowScore('ɛ̝','ɛ','seoul-phonemic-v1').exact,true);
+  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','seoul-phonemic-v1',distance,'애','clippyfirst_native').exact,false);
+  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','seoul-phonemic-v1',distance,'애','g2pk_0_9_4').exact,false);
+  assert.equal(narrowScore('ak̚','ak','seoul-phonemic-v1').exact,true);
+  assert.equal(scoreReferenceAwarePair('ak̚','ak','seoul-phonemic-v1',distance,'각','clippyfirst_native').exact,false);
+});
+
 test('narrow vowel quality marks and Seoul phonemic vowel symbol crosswalk are explicit',()=>{
   assert.equal(narrowScore('a̠','a','kspan-modern-worldbet-v1').exact,true);
   assert.equal(narrowScore('e̞','e','kspan-modern-worldbet-v1').exact,true);
@@ -317,12 +325,14 @@ test('lax /s/ place and aspiration alternatives require a single Hangul onset �
   assert.equal(scoreReferenceAwarePair('ɕʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,false,
     'do not erase aspiration before a high vowel where Korean lax /s/ lacks the aspiration interval');
   assert.equal(scoreReferenceAwarePair('ɕʰi','sʰi','kspan-modern-worldbet-v1',distance,'시').exact,true);
-  const lowVowel = scoreReferenceAwarePair('sʰa','sa','kspan-modern-worldbet-v1',distance,'사');
+  const lowVowel = narrowScore('sʰa','sa','seoul-phonemic-v1','사');
   assert.equal(lowVowel.exact,true);
   assert.ok(lowVowel.accepted_families.includes('lax_sibilant_aspiration_notation'));
-  assert.equal(scoreReferenceAwarePair('sʰɛ','sɛ','kspan-modern-worldbet-v1',distance,'새').exact,true);
-  assert.equal(scoreReferenceAwarePair('sʰʌ','sʌ','kspan-modern-worldbet-v1',distance,'서').exact,true);
-  assert.equal(scoreReferenceAwarePair('sʰo','so','kspan-modern-worldbet-v1',distance,'소').exact,true);
+  assert.equal(scoreReferenceAwarePair('sʰa','sa','kspan-modern-worldbet-v1',distance,'사').exact,false,
+    'K-SPAN does not license aspiration omission as a reference convention');
+  assert.equal(scoreReferenceAwarePair('sʰɛ','sɛ','kspan-modern-worldbet-v1',distance,'새').exact,false);
+  assert.equal(scoreReferenceAwarePair('sʰʌ','sʌ','kspan-modern-worldbet-v1',distance,'서').exact,false);
+  assert.equal(scoreReferenceAwarePair('sʰo','so','kspan-modern-worldbet-v1',distance,'소').exact,false);
   assert.equal(scoreReferenceAwarePair('sʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,false);
   assert.equal(scoreReferenceAwarePair('sʰɯ','sɯ','kspan-modern-worldbet-v1',distance,'스').exact,false);
   assert.equal(scoreReferenceAwarePair('sʰu','su','kspan-modern-worldbet-v1',distance,'수').exact,false);
