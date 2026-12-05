@@ -9,10 +9,10 @@ PROFILE_REGISTRY = {
     "phonemic": {"profile_id": "clippyfirst-korean-phonemic-v1", "profile_version": 1,
                  "status": "available-research-representation",
                  "evidence_status": "underlying-contrast-representation", "target_compatible": False},
-    "broad": {"profile_id": "clippyfirst-korean-broad-v1", "profile_version": 1,
+    "broad": {"profile_id": "clippyfirst-korean-broad-v2", "profile_version": 2,
               "status": "rule-supported-broad",
               "evidence_status": "mixed-normative-and-project-derived", "target_compatible": False},
-    "narrow": {"profile_id": "clippyfirst-korean-narrow-contextual-allophones-v35", "profile_version": 35,
+    "narrow": {"profile_id": "clippyfirst-korean-narrow-contextual-allophones-v36", "profile_version": 36,
                "status": "partial-research-only",
                "evidence_status": "source-scoped-hypotheses-require-independent-review", "target_compatible": False},
 }
