@@ -325,12 +325,21 @@ test('lax /s/ place and aspiration alternatives require a single Hangul onset �
   assert.equal(scoreReferenceAwarePair('ɕʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,false,
     'do not erase aspiration before a high vowel where Korean lax /s/ lacks the aspiration interval');
   assert.equal(scoreReferenceAwarePair('ɕʰi','sʰi','kspan-modern-worldbet-v1',distance,'시').exact,true);
-  const lowVowel = scoreReferenceAwarePair('sʰa','sa','kspan-modern-worldbet-v1',distance,'사');
-  assert.equal(lowVowel.exact,true);
-  assert.ok(lowVowel.accepted_families.includes('lax_sibilant_aspiration_notation'));
-  assert.equal(scoreReferenceAwarePair('sʰɛ','sɛ','kspan-modern-worldbet-v1',distance,'새').exact,true);
-  assert.equal(scoreReferenceAwarePair('sʰʌ','sʌ','kspan-modern-worldbet-v1',distance,'서').exact,true);
-  assert.equal(scoreReferenceAwarePair('sʰo','so','kspan-modern-worldbet-v1',distance,'소').exact,true);
+  const narrowLowVowel = scoreReferenceAwarePairDefault(
+    'sʰa','sa','seoul-phonemic-v1',distance,'사','clippyfirst_narrow_v36'
+  );
+  assert.equal(narrowLowVowel.exact,true);
+  assert.ok(narrowLowVowel.accepted_families.includes('lax_sibilant_aspiration_notation'));
+  assert.equal(scoreReferenceAwarePairDefault(
+    'sʰa','sa','seoul-phonemic-v1',distance,'사','clippyfirst_native'
+  ).exact,false,'Type 1 aspiration notation is Narrow-only');
+  assert.equal(scoreReferenceAwarePairDefault(
+    'sʰi','si','seoul-phonemic-v1',distance,'시','clippyfirst_narrow_v36'
+  ).exact,false,'high-vowel /s/ has no matching aspiration interval');
+  assert.equal(scoreReferenceAwarePair('sʰa','sa','kspan-modern-worldbet-v1',distance,'사').exact,false);
+  assert.equal(scoreReferenceAwarePair('sʰɛ','sɛ','kspan-modern-worldbet-v1',distance,'새').exact,false);
+  assert.equal(scoreReferenceAwarePair('sʰʌ','sʌ','kspan-modern-worldbet-v1',distance,'서').exact,false);
+  assert.equal(scoreReferenceAwarePair('sʰo','so','kspan-modern-worldbet-v1',distance,'소').exact,false);
   assert.equal(scoreReferenceAwarePair('sʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,false);
   assert.equal(scoreReferenceAwarePair('sʰɯ','sɯ','kspan-modern-worldbet-v1',distance,'스').exact,false);
   assert.equal(scoreReferenceAwarePair('sʰu','su','kspan-modern-worldbet-v1',distance,'수').exact,false);
