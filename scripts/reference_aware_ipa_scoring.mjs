@@ -729,7 +729,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   };
 }
 
-export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance, context = null, engineId = null) {
+export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance, context = null, engineId = null, options = {}) {
   if (typeof editDistance !== "function") throw new TypeError("editDistance function is required");
   const ownEngine = engineId === "clippyfirst_native" || engineId === "clippyfirst_narrow_v36";
   const removePredictionDots = engineId == null || ownEngine;
@@ -737,9 +737,9 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   // cross-syllable rules. For packaged engines, retain their count as explicit
   // serialization errors in Exact/CER after contextual normalization.
   const predictionDotCount = removePredictionDots ? 0 : [...String(prediction ?? "")].filter(char => char === ".").length;
-  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, { removeDots: true, engineId });
+  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, { ...options, removeDots: true, engineId });
   const normalizedPrediction = predicted.normalized + ".".repeat(predictionDotCount);
-  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, { removeDots: true, engineId }))
+  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, { ...options, removeDots: true, engineId }))
     .filter(value => value.normalized);
   if (!references.length) throw new TypeError("no usable IPA reference");
   const closest = references.map(reference => ({
@@ -778,7 +778,7 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   };
 }
 
-export function aggregateReferenceAware(records, profileId, editDistance) {
+export function aggregateReferenceAware(records, profileId, editDistance, options = {}) {
   const scored = records.filter(record => typeof record.predicted === "string" && typeof record.gold === "string");
   let exact = 0;
   let distance = 0;
@@ -791,7 +791,7 @@ export function aggregateReferenceAware(records, profileId, editDistance) {
   const enrichmentFamilies = {};
   const referenceDetailFamilies = {};
   for (const record of scored) {
-    const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance, record.token ?? record.context ?? null, record.engine ?? null);
+    const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance, record.token ?? record.context ?? null, record.engine ?? null, options);
     if (result.exact) exact += 1;
     if (result.strict_exact) strictExact += 1;
     const newlyAccepted = result.exact && !result.strict_exact;
