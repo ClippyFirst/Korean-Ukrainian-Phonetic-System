@@ -16,9 +16,9 @@ const HANGUL_CODAS = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","
 
 function chars(value) { return [...String(value ?? '').normalize('NFC')]; }
 function closestReference(predicted, rawGold, profile, token) {
-  const refs = String(rawGold ?? '').split(',').map(x => normalizeReferenceAwareIpa(x, profile, token).normalized).filter(Boolean);
+  const refs = String(rawGold ?? '').split(',').map(x => normalizeReferenceAwareIpa(x, profile, token, { includeResearchOnly: true }).normalized).filter(Boolean);
   if (!refs.length) throw new Error('missing usable reference');
-  const p = normalizeReferenceAwareIpa(predicted, profile, token).normalized;
+  const p = normalizeReferenceAwareIpa(predicted, profile, token, { includeResearchOnly: true }).normalized;
   refs.sort((a,b) => editDistance(p,a)-editDistance(p,b));
   return { predicted:p, gold:refs[0] };
 }
@@ -201,7 +201,7 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     if(typeof row.predicted!=='string'||typeof row.gold!=='string') continue;
     scored++;
     if(row.exact===true) strictExact++;
-    const result=scoreReferenceAwarePair(row.predicted,row.gold,profileId,editDistance,row.token);
+    const result=scoreReferenceAwarePair(row.predicted,row.gold,profileId,editDistance,row.token,null,{ includeResearchOnly: true });
     if(result.exact){
       exact++;
       if(row.exact!==true){
