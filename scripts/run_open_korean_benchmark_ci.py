@@ -190,7 +190,10 @@ def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
                     try:
                         _download(fallback_url, paths[filename])
                     except RuntimeError as fallback_error:
-                        file_errors.append(f"{filename}: canonical={primary_error}; institutional={fallback_error}")
+                        message = f"{filename}: canonical={primary_error}; institutional={fallback_error}"
+                        file_errors.append(message)
+                        if isinstance(fallback_error, ExternalSourceUnavailable):
+                            raise ExternalSourceUnavailable("; ".join(file_errors)) from fallback_error
                         raise RuntimeError("; ".join(file_errors)) from fallback_error
         except RuntimeError as file_error:
             message = (
