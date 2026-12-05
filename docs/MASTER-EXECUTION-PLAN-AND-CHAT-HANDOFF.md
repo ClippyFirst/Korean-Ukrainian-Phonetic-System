@@ -4843,3 +4843,47 @@ The pre-correction source-aligned diagnostic showed 462 Modern and 453 Conservat
 - Independent acoustic validation and speaker-specific gold for K-SPAN: **BLOCKED** by absence of source audio/speaker metadata; do not replace this with aggregate text/IPA co-occurrence.
 
 PR #537 remains draft and stacked on PR #536. Both are intentionally left open and unmerged. The documentation-only commits after code head `c7a071d9` do not change executable code; the benchmark results, when available, must be tied to that tested code head.
+
+
+## 2026-12-05 continuation — directional phonetic enrichment
+
+### Implementation
+
+Added directional classification to the shared reference-aware IPA scorer without changing the primary scoring contract or adding phonetic equivalences.
+
+For every accepted Exact pair:
+- strict_exact_matches counts serialization-normalized literal matches (syllable dots, whitespace and affricate tie-bar serialization remain ignored by the tokenizer).
+- phonetic_alternative_exact_matches counts accepted matches that are not strict.
+- prediction_enrichment_exact_matches is the subset where the engine prediction required a documented, context/profile-scoped normalization but the selected reference did not. It identifies a more detailed prediction against a broader reference.
+- reference_more_detailed_exact_matches reports the reverse direction separately.
+- Family-level fields identify which accepted normalization(s) explain each directional case.
+
+Enrichment is a classification of already accepted Exact matches, not bonus credit. The denominator, accepted Exact, coverage-adjusted Exact and CER are unchanged. No global fortis/lenis, aspiration, voicing or vowel mergers were introduced. Existing context and corpus-profile gates remain mandatory.
+
+Added synthetic regression tests for Seoul [ɦ]~[h] in both directions, [ɛ̝]~[ɛ] quality detail, and aggregate accounting that proves enrichment is not double-counted.
+
+### Branch and pull request
+
+- Branch: research/enrichment-aware-korean-benchmark-2026-12-05
+- PR #538 (Draft, stacked on PR #537): https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/538
+- Latest code/docs/workflow commit at this handoff: 3f5edcca2d0f39627f48f188a9de1ca397b9b8c3
+- PR #537 and #536 remain Draft and unmerged; this continuation does not merge or rewrite them.
+
+### Verification and remaining evidence
+
+- Official Verify [47504631762](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504631762) succeeded on f0fc247; Browser regression/build, Python regression/data integrity, and clean wheel installation passed. The optional metadata-only NIKL inventory job was skipped by workflow policy.
+- After enabling the benchmark workflows on this branch, full multi-engine matrix run [47504726799](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504726799), residual mismatch audit [47504731220](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504731220), and final Verify [47504731242](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504731242) were queued at the time of this update.
+- PR #538 also triggered pull-request Verify, exhaustive register extraction and full multi-engine workflows; the exact-head runs must be inspected before reporting enrichment counts or refreshed engine rankings.
+- The existing aggregate artifacts predate the enrichment fields and cannot be retrospectively used to claim directional enrichment totals.
+- Acoustic superiority remains unproven: broad references and context-conditioned rules support a compatibility/enrichment classification, not independent speaker-matched acoustic adjudication.
+
+### Task ledger
+
+- Directional enrichment classification in shared scorer: DONE_VERIFIED (synthetic tests and official Verify passed on f0fc247).
+- Documentation and workflow activation on the dedicated branch: DONE_VERIFIED (commits through 3f5edcc; workflows queued).
+- 11-engine × three-track refreshed aggregate with enrichment family totals: PARTIAL pending exact-head matrix artifact inspection.
+- Refreshed residual diagnostic under the new scorer: PARTIAL pending exact-head audit artifact inspection.
+- Independent acoustic validation and speaker-specific gold: BLOCKED by unavailable matched audio/annotation evidence.
+- Ukrainian target-orthography end-to-end benchmark: BLOCKED by absence of adjudicated Ukrainian target gold.
+
+Repository remains a partial research prototype, not release-ready. Do not infer that a more detailed prediction is acoustically superior solely from the enrichment label.
