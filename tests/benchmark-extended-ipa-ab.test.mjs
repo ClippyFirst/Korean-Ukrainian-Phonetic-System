@@ -55,8 +55,8 @@ test('phonemic and narrow layers are independently surfaced, not conflated with 
   assert.equal(narrow.records[0].predicted, 'ɕʰi');
   assert.equal(phonemic.scored_tokens, 1);
   assert.equal(narrow.scored_tokens, 1);
-  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v35');
-  assert.equal(narrow.ipa_profile_version, 35);
+  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v36');
+  assert.equal(narrow.ipa_profile_version, 36);
   assert.equal(narrow.ipa_profile_level, 'narrow');
 });
 
@@ -207,7 +207,7 @@ test('Narrow shared-normalization diagnostic uses the same normalizer as multi-e
   assert.equal(normalizeIpaNarrow('a̞ː'), 'a̞ː');
 });
 
-test('Browser Narrow v35 primary reference-aware scoring is profile-specific and keeps strict Exact separate',()=>{
+test('Narrow v36 primary reference-aware scoring is profile-specific and keeps strict Exact separate',()=>{
   const engine=createBrowserKozakKimEngine();
   const rows=[{id:'intervocalic-lenis',lang:'ko',split:'test',tokens:[{canonical:'아가',phoneme:'aka'}]}];
   const seoul=summarizeNarrowVariants(rows,engine,'Seoul Corpus SLR113');
@@ -224,7 +224,7 @@ test('Browser Narrow v35 primary reference-aware scoring is profile-specific and
   assert.equal(kspan.reference_aware_primary.additional_matches_vs_strict,0);
 });
 
-test('Browser Narrow v35 reference-aware scoring accepts coda release detail without erasing aspiration',()=>{
+test('Narrow v36 reference-aware scoring accepts coda release detail without erasing aspiration',()=>{
   const engine=createBrowserKozakKimEngine();
   const coda=summarizeNarrowVariants([{id:'coda-stop',lang:'ko',split:'test',tokens:[{canonical:'각',phoneme:'kak'}]}],engine,'K-SPAN Conservative');
   assert.equal(coda.reference_aware_primary.profile_id,'kspan-conservative-worldbet-v1');
