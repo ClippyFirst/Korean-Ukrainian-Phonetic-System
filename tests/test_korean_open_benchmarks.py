@@ -185,18 +185,20 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
         self.assertEqual(key_to_ipa("o"), "e")
         self.assertEqual(key_to_ipa("p"), "ɛ")
         self.assertEqual(key_to_worldbet("rlur"), "kij^k")
-        self.assertEqual(key_to_ipa("rlur"), "kijɐk")
+        self.assertEqual(key_to_ipa("rlur"), "kijʌk")
         self.assertEqual(key_to_worldbet("rk"), "ka")
         self.assertEqual(key_to_ipa("rk"), "ka")
         # K-SPAN 2.1 kspan_doc.pdf, Table 1: key m -> WorldBet ix -> IPA ɯ;
         # key 7 -> WorldBet ixi -> IPA ɯi. Longest-match preserves ixi as one segment.
         self.assertEqual(worldbet_to_ipa("p*thtc}hNixwE"), "p͈tʰtɕʰŋɯwɛ")
         self.assertEqual(worldbet_to_ipa("ix"), "ɯ")
+        # Hieronymus WorldBet uses ^ for IPA /ʌ/; K-SPAN j^ and w^ preserve glides.
+        self.assertEqual(worldbet_to_ipa("^j^w^"), "ʌjʌwʌ")
         self.assertEqual(worldbet_to_ipa("ixi"), "ɯi")
         # K-SPAN paper Table 1 explicitly attests modern /y/ -> WorldBet wi.
         self.assertEqual(worldbet_to_ipa("wi"), "wi")
         self.assertEqual(worldbet_to_ipa("kanixnkwi"), "kanɯnkwi")
-        self.assertEqual(worldbet_to_ipa("j^w^"), "jɐwɐ")
+        self.assertEqual(worldbet_to_ipa("j^w^"), "jʌwʌ")
         self.assertEqual(key_to_ipa("m"), "ɯ")
         self.assertEqual(key_to_ipa("7"), "ɯi")
         # Standalone WorldBet x is a consonant symbol, not the K-SPAN ix vowel.
