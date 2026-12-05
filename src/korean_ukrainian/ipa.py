@@ -308,13 +308,13 @@ def realize_syllables(items:list[Syllable],*,level="broad",palatalize_nasals=Tru
     ipa=render_syllable_sequence(items,rendered)
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
-        "broad":"clippyfirst-korean-broad-v1",
-        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v5",
+        "broad":"clippyfirst-korean-broad-v2",
+        "narrow":"clippyfirst-korean-narrow-contextual-allophones-v6",
     }
     result={
         "level":level,
         "ipa_profile":profile_ids[level],
-        "ipa_profile_version":5 if level=="narrow" else 1,
+        "ipa_profile_version":6 if level=="narrow" else (2 if level=="broad" else 1),
         "ipa_profile_level":level,
         "ipa_profile_status":(
             "partial-research-only" if level=="narrow"
@@ -328,7 +328,7 @@ def realize_syllables(items:list[Syllable],*,level="broad",palatalize_nasals=Tru
     }
     if level=="narrow":
         result["transcription_profile"]={
-            "name":"korean-narrow-contextual-allophones-v5",
+            "name":"korean-narrow-contextual-allophones-v6",
             "scope":["source-scoped [ɲ] for ㄴ before /j/-initial nuclei and coda ㄴ before same-word ㅈ/ㅉ/ㅊ; applied to Native and Narrow, not phonemic IPA","aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","[ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ and coda ㄴ before same-word ㅈ/ㅉ/ㅊ; shared Native/Narrow distinction, not generalized to ㅣ","ㅎ is [ç] before selected high-front/glide nuclei and [x] before ㅜ, following the cited Seoul description","after a same-word sonorant coda, /h/ is rendered [ɦ] as one narrow-profile variant; no deletion is inferred","same-word intervocalic ㅎ may be [ɸ] and ㄹ may be [ɭ] intervocalically or before /i,j/ (S018)","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed"],
             "sources":[
                 "Lee, Hyun Bok (1993), Korean, Illustrations of the IPA: /h/ [ç] before /i,j/ and [x] before /u/; /s/ is classified as fortis in this description: https://doi.org/10.1017/S0025100300004758",
