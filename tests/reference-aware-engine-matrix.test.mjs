@@ -147,7 +147,7 @@ test('the scorer rejects missing, reordered or cross-engine-mismatched occurrenc
 test('accepted alternative families are attributed symmetrically when the gold carries the narrow mark', async () => {
   const { aggregateReferenceAware } = await import('../scripts/reference_aware_ipa_scoring.mjs');
   const records = [
-    { predicted: 'a̠', gold: 'a', exact: false },
+    { predicted: 'a̠', gold: 'a', exact: true }, // stale upstream flag must not override scorer strict identity
     { predicted: 'ak', gold: 'ak̚', exact: false },
     { predicted: 'ala', gold: 'aɾa', exact: false }
   ];
