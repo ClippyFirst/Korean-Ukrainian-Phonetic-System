@@ -4887,3 +4887,8 @@ Added synthetic regression tests for Seoul [ɦ]~[h] in both directions, [ɛ̝]~[
 - Ukrainian target-orthography end-to-end benchmark: BLOCKED by absence of adjudicated Ukrainian target gold.
 
 Repository remains a partial research prototype, not release-ready. Do not infer that a more detailed prediction is acoustically superior solely from the enrichment label.
+
+
+### Conservative directionality correction (2026-12-05)
+
+A follow-up review tightened the enrichment classifier: it now labels direction only when exactly one side needed any documented normalization. If both prediction and reference needed different normalizations, the pair remains an accepted phonetic variant but receives no directional enrichment label. This avoids inferring comparative detail from different family names without token-level alignment. A regression fixture covers that ambiguous case. The final branch commit is recorded by the PR head; refreshed matrix and residual artifacts must be from that exact head before score reporting.
