@@ -740,10 +740,13 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   // the reference. The reverse direction is reported separately; it is not
   // counted as model enrichment. This is a classification of already accepted
   // exact pairs, never an extra point or a second scoring opportunity.
-  const enrichmentFamilies = predicted.accepted_families
-    .filter(family => !closest.accepted_families.includes(family));
-  const referenceDetailFamilies = closest.accepted_families
-    .filter(family => !predicted.accepted_families.includes(family));
+  // Be conservative: if both sides needed any phonetic normalization, their
+  // relative detail cannot be inferred safely from family names alone. Classify
+  // direction only when exactly one side needed a documented transformation.
+  const enrichmentFamilies = closest.accepted_families.length === 0
+    ? [...predicted.accepted_families] : [];
+  const referenceDetailFamilies = predicted.accepted_families.length === 0
+    ? [...closest.accepted_families] : [];
   return {
     exact: closest.distance === 0,
     strict_exact: strictExact,
