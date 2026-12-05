@@ -324,12 +324,12 @@ export function analyzeTrack(report, corpusRows, track){
     engines.push(analyzeReferenceAwareMismatchRecords(records,profile,name));
   }
   const narrow=buildNarrowV36Records(corpusRows);
-  if(narrow.length!==eligible) throw new Error('Narrow v35 occurrence denominator mismatch');
+  if(narrow.length!==eligible) throw new Error('Narrow v36 occurrence denominator mismatch');
   for(let i=0;i<eligible;i++){
     const row=narrow[i], ref=identity[i];
-    for(const field of ['row_id','token','gold']) if(String(row[field])!==String(ref[field])) throw new Error('Narrow v35 occurrence '+i+' '+field+' mismatch');
+    for(const field of ['row_id','token','gold']) if(String(row[field])!==String(ref[field])) throw new Error('Narrow v36 occurrence '+i+' '+field+' mismatch');
   }
-  engines.push(analyzeReferenceAwareMismatchRecords(narrow.map(row=>({predicted:row.predicted,gold:row.gold,token:row.token,exact:row.exact,segments:row.segments,source_trace_method:row.source_trace_method})),profile,'clippyfirst_narrow_v35'));
+  engines.push(analyzeReferenceAwareMismatchRecords(narrow.map(row=>({predicted:row.predicted,gold:row.gold,token:row.token,exact:row.exact,segments:row.segments,source_trace_method:row.source_trace_method})),profile,'clippyfirst_narrow_v36'));
   return {
     schema_version:1, track, profile_id:profile,
     report_scope:'aggregate-only IPA-segment residual edits, codepoint CER, word-context co-occurrence, and Narrow source-syllable provenance counts; no Hangul tokens, row IDs, raw IPA sequences or occurrence-level records',
