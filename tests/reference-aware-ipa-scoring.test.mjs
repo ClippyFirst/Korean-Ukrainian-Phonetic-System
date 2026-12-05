@@ -453,6 +453,21 @@ test('a strict member of a multi-reference gold set prevents a false enrichment 
 });
 
 
+
+test('K-SPAN accepts lenis affricate voicing only in a unique voiced Hangul ㅈ context',()=>{
+  for (const profile of ['kspan-modern-worldbet-v1','kspan-conservative-worldbet-v1']) {
+    const intervocalic=scoreReferenceAwarePair('adʑa','atɕa',profile,distance,'아자');
+    assert.equal(intervocalic.exact,true);
+    assert.ok(intervocalic.accepted_families.includes('kspan_predictable_lenis_affricate_voicing'));
+    assert.equal(scoreReferenceAwarePair('dʑa','tɕa',profile,distance,'자').exact,false,
+      'word-initial lenis affricate remains voiceless');
+    assert.equal(scoreReferenceAwarePair('adʑa','atɕa',profile,distance).exact,false,
+      'K-SPAN requires source Hangul context');
+    assert.equal(scoreReferenceAwarePair('atɕ͈a','atɕa',profile,distance,'아짜').exact,false,
+      'fortis affricates remain contrastive');
+  }
+});
+
 test('enrichment recognizes source-scoped coda nasal detail and K-SPAN Modern vowel contrast preservation',()=>{
   const palatalNasal=scoreReferenceAwarePair('kuɲdʑu','kundʑu','kspan-modern-worldbet-v1',distance,'군주');
   assert.equal(palatalNasal.exact,true);
