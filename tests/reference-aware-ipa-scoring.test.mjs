@@ -19,6 +19,19 @@ function distance(left, right) {
   return previous[b.length];
 }
 
+test('syllable dots are removed only for the two mutable ClippyFirst engines',()=>{
+  const external=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
+  assert.equal(external.exact,false);
+  assert.equal(external.strict_exact,false);
+  const native=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_native');
+  assert.equal(native.exact,true);
+  assert.equal(native.strict_exact,true);
+  const narrow=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_narrow_v35');
+  assert.equal(narrow.exact,true);
+  const goldDot=scoreReferenceAwarePair('aka','a.ka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
+  assert.equal(goldDot.exact,true,'gold-side reference dots are serialization-normalized');
+});
+
 test('Seoul phonemic profile accepts contextual lenis voicing, but not unconditioned contrasts',()=>{
   const accepted=scoreReferenceAwarePair('aɡa','aka','seoul-phonemic-v1',distance);
   assert.equal(accepted.exact,true);
