@@ -243,3 +243,6 @@ Synthetic regression coverage includes both directions of the Seoul [ɦ]~[h] cor
 
 
 Additional targeted enrichment regression coverage (2026-12-05): Seoul R008 now asserts that source-licensed post-coda [k͈], [p͈], [s͈] and [tɕ͈] outputs are recognized as prediction enrichment against the broad phonemic onset reference, only in the exact Hangul coda-trigger contexts (학교, 국밥, 국수, 옷장, 밟고). The same fortis contrasts remain rejected without the trigger and under K-SPAN surface-phonetic profiles.
+
+
+Further directional fixtures (2026-12-05): [ɲ] against broad [n] is reported as prediction enrichment only for coda ㄴ before a same-word affricate; K-SPAN Modern [e] against its merged [ɛ] reference is reported as contrast-preserving enrichment for matching Hangul ㅔ/ㅐ, while Conservative K-SPAN continues to reject that merger. These labels describe relative reference detail, not proof of acoustic superiority or universal speaker realization.
