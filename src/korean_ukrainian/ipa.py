@@ -10,12 +10,14 @@ LENIS={"ㄱ":"k","ㄷ":"t","ㅂ":"p","ㅅ":"s","ㅈ":"tɕ"}
 # /yu, yo/ have a distinct spectral pattern. This is not a categorical rule.
 # https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001444770
 _NARROW_HIGH_FRONT_SIBILANT_NUCLEI={"ㅣ","ㅖ","ㅑ"}
-# The research-only narrow profile models onset /n/ palatalization before
-# glide-initial nuclei. Keep /i/ out: the dev counterfactual regressed when /i/
-# was included, so the observed /j/ correspondence must not be generalized.
-# Evidence status: the UCL thesis summarizes earlier descriptions of [nj]/[ɲ]
-# before /j/; Ahn (2009) is an initial /n/-deletion study, not direct evidence
-# for a generalized [ɲ] allophone. Primary-source adjudication is still pending.
+# Source-scoped Korean coronal-nasal palatalization shared by Native broad
+# and Narrow: [ɲ] before selected /j/-initial nuclei and same-word affricates.
+# Kim (2011, UCL thesis) summarizes Lee (1996) for [nj]/[ɲ] before /j/ and
+# /tɕ, tɕ͈, tɕʰ/; this is secondary description, not matched token audio.
+# Keep /i/ out: Ha & Hwang (2025) find /n/ remains alveolar and does not retract
+# before /i/. Ahn (2009) studies initial /n/-deletion, not a general [ɲ] rule.
+# https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf
+# https://doi.org/10.15811/jkl.2025..115.010
 _PALATALIZED_NASAL_GLIDE_NUCLEI={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
 _PALATALIZING_AFFRICATE_ONSETS={"ㅈ","ㅉ","ㅊ"}
 # High-front vocoids for a research-only lateral coarticulation candidate.
