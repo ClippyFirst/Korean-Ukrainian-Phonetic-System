@@ -730,16 +730,31 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
     gold: reference.normalized,
     accepted_families: reference.accepted_families
   })).sort((a, b) => a.distance - b.distance)[0];
+  const strictPrediction = tokenizeReferenceAwareIpa(prediction).join("").normalize("NFC");
+  const strictReferences = String(goldRaw ?? "").split(",")
+    .map(value => tokenizeReferenceAwareIpa(value).join("").normalize("NFC"))
+    .filter(Boolean);
+  const strictExact = strictReferences.includes(strictPrediction);
+  // A prediction is an enrichment over the selected reference when the scorer
+  // had to remove a source-supported detail from the prediction, but not from
+  // the reference. The reverse direction is reported separately; it is not
+  // counted as model enrichment. This is a classification of already accepted
+  // exact pairs, never an extra point or a second scoring opportunity.
+  const enrichmentFamilies = predicted.accepted_families
+    .filter(family => !closest.accepted_families.includes(family));
+  const referenceDetailFamilies = closest.accepted_families
+    .filter(family => !predicted.accepted_families.includes(family));
   return {
     exact: closest.distance === 0,
+    strict_exact: strictExact,
     distance: closest.distance,
     reference_length: [...closest.gold].length,
-    // An accepted correspondence may be expressed on either side of the pair.
-    // Attribute it symmetrically so the family report is not prediction-direction biased.
     accepted_families: [...new Set([
       ...predicted.accepted_families,
       ...closest.accepted_families
-    ])].sort()
+    ])].sort(),
+    prediction_enrichment_families: enrichmentFamilies.sort(),
+    reference_more_detailed_families: referenceDetailFamilies.sort()
   };
 }
 
@@ -749,15 +764,33 @@ export function aggregateReferenceAware(records, profileId, editDistance) {
   let distance = 0;
   let referenceLength = 0;
   let accepted = 0;
+  let strictExact = 0;
+  let predictionEnrichment = 0;
+  let referenceMoreDetailed = 0;
   const families = {};
+  const enrichmentFamilies = {};
+  const referenceDetailFamilies = {};
   for (const record of scored) {
     const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance, record.token ?? record.context ?? null);
     if (result.exact) exact += 1;
+    if (result.strict_exact) strictExact += 1;
     const newlyAccepted = result.exact && record.exact !== true;
     if (newlyAccepted) {
       accepted += 1;
       for (const family of result.accepted_families) {
         families[family] = (families[family] ?? 0) + 1;
+      }
+    }
+    if (result.exact && result.prediction_enrichment_families.length) {
+      predictionEnrichment += 1;
+      for (const family of result.prediction_enrichment_families) {
+        enrichmentFamilies[family] = (enrichmentFamilies[family] ?? 0) + 1;
+      }
+    }
+    if (result.exact && result.reference_more_detailed_families.length) {
+      referenceMoreDetailed += 1;
+      for (const family of result.reference_more_detailed_families) {
+        referenceDetailFamilies[family] = (referenceDetailFamilies[family] ?? 0) + 1;
       }
     }
     distance += result.distance;
@@ -770,9 +803,16 @@ export function aggregateReferenceAware(records, profileId, editDistance) {
     exact_match_rate: scored.length ? exact / scored.length : null,
     coverage_adjusted_exact_match_rate: records.length ? exact / records.length : null,
     character_error_rate: referenceLength ? distance / referenceLength : null,
+    strict_exact_matches: strictExact,
+    phonetic_alternative_exact_matches: exact - strictExact,
+    prediction_enrichment_exact_matches: predictionEnrichment,
+    prediction_enrichment_rate: scored.length ? predictionEnrichment / scored.length : null,
+    prediction_enrichment_families: Object.fromEntries(Object.entries(enrichmentFamilies).sort(([a], [b]) => a.localeCompare(b))),
+    reference_more_detailed_exact_matches: referenceMoreDetailed,
+    reference_more_detailed_families: Object.fromEntries(Object.entries(referenceDetailFamilies).sort(([a], [b]) => a.localeCompare(b))),
     additional_matches_vs_strict: accepted,
     accepted_alternative_families: Object.fromEntries(Object.entries(families).sort(([a], [b]) => a.localeCompare(b))),
     exact_matches_from_accepted_alternatives: accepted,
-    interpretation: "primary-output accepted-alternative Exact/CER; strict Exact/CER is retained separately as an audit metric, not as the acceptance criterion"
+    interpretation: "primary-output accepted-alternative Exact/CER; exact matches are classified as strict, equivalent-variant, or prediction-enrichment; enrichment is a subset of accepted Exact, not an extra score"
   };
 }
