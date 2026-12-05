@@ -415,7 +415,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   const hasCodaLBeforeH = includeResearchOnly && hasCodaLBeforeHContext(syllables);
   const hasSingleLaxSibilant = includeResearchOnly && hasSingleLaxSibilantContext(syllables);
   const hasSibilantPalatalContext = includeResearchOnly && hasLaxSibilantPalatalContext(syllables);
-  const hasSibilantAspirationContext = includeResearchOnly && hasLaxSibilantAspirationContext(syllables);
+  const hasSibilantAspirationContext = narrowEngine && hasLaxSibilantAspirationContext(syllables);
   const retroflexTokenCount = tokens.filter(token => token === "ɭ").length;
   const geminateLateralTokenCount = tokens.filter(token => token === "ʎ").length;
   const sibilantTokenCount = tokens.filter(token => ["s","sʰ","ɕ","ɕʰ"].includes(token)).length;
