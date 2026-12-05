@@ -132,6 +132,13 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     eligible_tokens: eligible,
     engine_order: matrixOrder,
     engines,
+    default_equivalence_policy: {
+      accepted_types: [1, 2],
+      research_only_types: [3, 4],
+      narrow_type1_engine_id: 'clippyfirst_narrow_v36',
+      coda_nasal_palatalization: 'segmental-distinction-no-scoring-equivalence',
+      research_diagnostics_opt_in: 'includeResearchOnly'
+    },
     policy: 'This is the primary engine-comparison score: the same corpus-scoped accepted-reference equivalence profile is applied symmetrically to every engine primary output. Default accepted equivalences are limited to Type 1 phonetic detail for ClippyFirst Narrow v36 and Type 2 notation crosswalks in declared contexts; Type 3 contextual changes and Type 4 mergers/neutralizations remain research-only and are disabled in ranking. Exact is accepted-set membership after the permitted normalization; CER is the minimum edit distance to the accepted reference equivalence class. Strict Exact/CER remains a separate legacy audit and does not veto a documented alternative match. Whitespace and affricate tie bars are serialization-only; syllable dots are removed only from ClippyFirst Native and ClippyFirst Narrow v36 predictions, retained for all nine packaged external-engine predictions, and normalized away on the gold-reference side.',
     interpretation: 'Primary accepted-alternative comparison of engine primary outputs; not independent acoustic adjudication or Ukrainian target accuracy.'
   };
