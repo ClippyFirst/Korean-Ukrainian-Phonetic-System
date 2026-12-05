@@ -30,7 +30,7 @@ from benchmark_ugtphon_ko import edit_distance, load_corpus, normalize_ipa
 _HANGUL_TOKEN = re.compile(r"^[\uac00-\ud7a3]+$")
 SEED = 20261024
 BOOTSTRAP_REPLICATES = 1000
-OWN_DOT_NORMALIZATION_ENGINES = frozenset({"clippyfirst_native", "clippyfirst_narrow_v35"})
+OWN_DOT_NORMALIZATION_ENGINES = frozenset({"clippyfirst_native", "clippyfirst_narrow_v36"})
 
 
 def _remove_prediction_dots(engine_id: str | None) -> bool:
@@ -1749,12 +1749,12 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
         "unique_hangul_words": len(words),
         "normalization": {
             "function": "benchmark_ugtphon_ko.normalize_ipa",
-            "rules": "NFD canonicalization, g->ɡ, tie bars and selected narrow diacritics removed; whitespace is removed for all engines; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v35, retained for all external engines; gold-side reference dots are normalized away",
+            "rules": "NFD canonicalization, g->ɡ, tie bars and selected narrow diacritics removed; whitespace is removed for all engines; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are normalized away",
             "gold_variants": "CER, PER and feature proxy independently select the best comma-separated IPA alternative for their own metric",
         },
         "dot_only_normalization": {
             "contract": "engine-aware-syllable-dot-normalization-v1",
-            "prediction_policy": "remove U+002E only for clippyfirst_native and clippyfirst_narrow_v35; preserve U+002E for all nine packaged external engines",
+            "prediction_policy": "remove U+002E only for clippyfirst_native and clippyfirst_narrow_v36; preserve U+002E for all nine packaged external engines",
             "rules": "NFC canonicalization; dot handling follows engine ownership; all phonetic features are preserved",
             "gold_variants": "Reference-side syllable dots are normalized away; each prediction is normalized according to its engine identity",
         },
