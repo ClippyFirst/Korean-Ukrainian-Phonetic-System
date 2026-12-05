@@ -4900,3 +4900,6 @@ Official Verify [47504916863](https://github.com/ClippyFirst/Korean-Ukrainian-Ph
 
 
 Additional conservative guard: a literal serialization-normalized match to any member of a comma-separated gold alternative set takes precedence over enrichment. The scorer will not label a prediction as more detailed when the benchmark already contains that exact variant. Added a dedicated regression fixture.
+
+
+Final code/test verification for the strict-multi-reference guard: official Verify [47505119639](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47505119639) succeeded on code/test commit 3bf7545. Browser regression suite: 1,765/1,765 passed; Python regression/data-integrity job and clean wheel installation passed. Optional metadata-only NIKL inventory was skipped. Full matrix run 47505119631 remains pending behind the active runner; the earlier pre-guard matrix run is not accepted as final enrichment evidence.
