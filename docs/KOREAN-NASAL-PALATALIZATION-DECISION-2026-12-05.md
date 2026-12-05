@@ -11,7 +11,7 @@ The user's transcription contract separates four classes of IPA differences:
 | 3. Contextual sound realization | Real phonetic changes such as `k → ɡ`, `l → ɾ`, `n → ɲ` | Further research, except the explicitly commissioned `n/ɲ` distinction below |
 | 4. Merger/neutralization | Different underlying categories or contrasts represented alike, e.g. `e ↔ ɛ`, `ø ↔ we` | Further research; do not treat as automatically equivalent |
 
-The reference-aware scorer now applies Type 1 phonetic-detail normalization only when the engine ID is `clippyfirst_narrow_v36` (including to that engine's gold-side comparison); Native and external engines do not receive Narrow-only vowel marks or unreleased-stop normalization. Conditional sibilant-aspiration notation is Narrow-only and restricted to the Seoul phonemic profile. It also no longer collapses coda `[ɲ]` to `[n]` before affricates: that Type 3 family is research-only and cannot make the pair Exact. The remaining Type 3/4 families in the stacked scorer still need a complete policy reconciliation; do not treat the existing reference-aware aggregate as final. No revised six-track benchmark score is claimed in this change.
+The reference-aware scorer now applies Type 1 phonetic-detail normalization only to clippyfirst_narrow_v36; Native and external engines do not receive Narrow-only vowel marks, unreleased-stop normalization or Narrow aspiration-notation tolerance. Type 2 notation crosswalks remain accepted only in their declared Hangul/profile environments. All Type 3 contextual sound changes and Type 4 mergers/neutralizations are excluded from default accepted Exact/CER; the normalization function retains an explicit opt-in research diagnostic flag, which must not be used for ranking. In particular, coda [ɲ] is never collapsed to [n]. No revised six-track benchmark score is claimed.
 
 ## Implemented exception: source-conditioned `n` / `ɲ`
 
@@ -52,7 +52,7 @@ The implementation therefore uses narrow source/Hangul context and deliberately 
 ## Verification and follow-up
 
 - Regression tests cover onset `ㄴ` before /j/-initial nuclei, coda `ㄴ` before each of `ㅈ/ㅉ/ㅊ`, word-boundary negatives, phonemic preservation, and g2pK isolation.
-- Exact-head CI is pending until the stacked pull request runs.
+- Exact-head CI previously failed on stale v35 IDs, stale behavior assertions, and Python expectations for the new Native nasal output. A repair batch now updates the scorer engine ID, gates Type 3/4 equivalences, and reconciles the affected tests; verification for the repair commit is pending.
 - The six-track, eleven-engine benchmark must be regenerated after the IPA-profile change. Keep Native and Narrow as separate engines. Do not reuse the previous v35 matrix as if it measured v36.
-- The reference-aware scorer still requires a policy pass: Type 1 must be Narrow-only; Type 2 notation crosswalks are accepted; Type 3 and Type 4 families remain research-only until separately adjudicated.
+- The reference-aware scorer now gates Type 3 contextual changes and Type 4 mergers/neutralizations out of default accepted Exact/CER; Type 1 remains Narrow-only and Type 2 notation crosswalks remain accepted. Exact-head tests and benchmark reruns are still required.
 - No Ukrainian target-side benchmark is claimed.
