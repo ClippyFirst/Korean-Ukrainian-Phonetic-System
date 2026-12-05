@@ -794,7 +794,7 @@ export function aggregateReferenceAware(records, profileId, editDistance) {
     const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance, record.token ?? record.context ?? null, record.engine ?? null);
     if (result.exact) exact += 1;
     if (result.strict_exact) strictExact += 1;
-    const newlyAccepted = result.exact && record.exact !== true;
+    const newlyAccepted = result.exact && !result.strict_exact;
     if (newlyAccepted) {
       accepted += 1;
       for (const family of result.accepted_families) {
