@@ -742,3 +742,16 @@ The observed project scores are not comparable to model-card WER/PER without mat
 
 **Readiness:** benchmark scoring is completed as software diagnostics. The repository remains a research prototype, not release-ready or independently research-certified. Independent Korean IPA gold, independent Ukrainian target review, the historical 236/239 selector proof, raw ㅠ offset validation, and restricted-corpus access/terms remain separate gates. Optional ByT5 and CharsiuG2P inference were skipped, not passed.
 
+
+
+## Reference-aware alternative-family audit — 2026-12-05
+
+The evidence-gated family audit is recorded in [REFERENCE-AWARE-FAMILY-AUDIT-2026-12-05.md](REFERENCE-AWARE-FAMILY-AUDIT-2026-12-05.md). It inspects PR #539 code head `6ffb18961ad6fa391f83c263f6f698f5a3e8ec5f` and completed workflow run [47551658303](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47551658303).
+
+Key findings:
+- K-SPAN Modern/Conservative currently accept `lax_sibilant_aspiration_notation` for low/mid-vowel onset ㅅ, although K-SPAN footnote 4 does not list aspiration as an omitted surface detail and the cited acoustic source reports a robust aspiration interval in those environments. The current Narrow artifact attributes this family on 74 Modern and 52 Conservative rescued rows. This is **TODO / scoring-scope defect**; do not call the current K-SPAN reference-aware scores fully adjudicated.
+- The generic `narrow_vowel_quality_diacritic` normalizer strips four different vowel-quality marks across all profiles. It is attributed on 453 Seoul, 516 Modern and 394 Conservative Narrow rescued rows. Keep this as a high-impact conditional sensitivity rule until per-mark/profile ablations are reported.
+- K-SPAN lenis-affricate voicing has general phonetic support (Park & de Jong 2017) but is not named in K-SPAN's own footnote-4 omission contract; keep it conditional pending source-profile/token adjudication.
+- Seoul Table 3 crosswalks, K-SPAN Modern's documented vowel mergers, K-SPAN lenis-stop voicing, and the narrow vowel-conditioned /h/ inventory have source-backed profile scopes. They remain reference-convention compatibility, not independent acoustic truth.
+
+The audit does not change engine code or benchmark scores. Required next gates: profile-gate K-SPAN /s/ aspiration, add negative tests, rerun the 11-engine × 3-track reference-aware matrix; run per-mark vowel-quality ablations; and adjudicate the conditional families. The six-track strict/dot-only matrix remains unchanged by this audit.
