@@ -1125,3 +1125,7 @@ The first exact-head CI exposed stale clippyfirst_narrow_v35 references in the m
 A multi-engine workflow attempt failed because the residual mismatch-analysis script still imported the removed `buildNarrowV35Records` export. The current branch changes this to `buildNarrowV36Records` and makes the mismatch report explicitly opt into research-only Type 3/4 equivalences. This is a diagnostic-only path; default ranking and Exact/CER scoring remain limited to Type 1 Narrow detail and Type 2 notation crosswalks. The Browser Extended Narrow regression's stale v35 profile expectation has also been corrected.
 
 Current PR-head Verify run `47573614532` is queued; master-table/research corpus generation run `47573614552` completed its `generate-corpus` job successfully. Full multi-engine v36 results remain unverified; do not publish or reuse prior profile scores as v36.
+
+## 2026-12-05 — scorer isolation regression
+
+Added a test proving that Type 3 contextual changes remain excluded from default pair scoring while the separate residual mismatch diagnostic may opt into them explicitly. This is diagnostic evidence only and does not alter primary engine rankings. PR #540 head at this checkpoint is `8ddbbb89a4b6ad99ab684648fd56950e51017c33`; exact-head multi-engine run `47573810355`, Verify run `47573810356`, and artifact run `47573810438` are pending/queued. No v36 scores are yet certified.
