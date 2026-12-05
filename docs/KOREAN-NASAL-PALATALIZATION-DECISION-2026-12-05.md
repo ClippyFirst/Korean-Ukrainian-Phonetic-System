@@ -1,0 +1,56 @@
+# Korean nasal palatalization: Native/Narrow decision — 2026-12-05
+
+## Decision
+
+The user's transcription contract separates four classes of IPA differences:
+
+| Class | Meaning | Runtime/scoring disposition |
+|---|---|---|
+| 1. Narrow phonetic detail | Diacritics and release/aspiration detail such as `ɛ̝`, `k̚`, `sʰ` | Narrow only; do not add to Native broad |
+| 2. Reference notation crosswalk | Different symbols for the same project-level transcription convention, e.g. `ɨ ↔ ɯ` or a corpus-specific `ʌ ↔ ə` | Accept as reference alternatives; do not force the engine to copy the corpus symbol |
+| 3. Contextual sound realization | Real phonetic changes such as `k → ɡ`, `l → ɾ`, `n → ɲ` | Further research, except the explicitly commissioned `n/ɲ` distinction below |
+| 4. Merger/neutralization | Different underlying categories or contrasts represented alike, e.g. `e ↔ ɛ`, `ø ↔ we` | Further research; do not treat as automatically equivalent |
+
+The reference-aware benchmark scorer still needs a separate reconciliation against this policy. No revised benchmark score is claimed in this change.
+
+## Implemented exception: source-conditioned `n` / `ɲ`
+
+The distinction must exist in the engine's IPA output, not merely as a scoring alternative, because a later Ukrainian adapter will need to preserve the difference relevant to Ukrainian `н` versus `нь`.
+
+### Selected environments
+
+1. **Onset `ㄴ` before a selected /j/-initial nucleus:** `냐, 얘? no` (only syllables whose onset is actually `ㄴ`), `녀, 녜, 뇨, 뉴` and the corresponding `ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ` set render onset `ㄴ` as `[ɲ]`.
+2. **Coda `ㄴ` before same-word onset `ㅈ/ㅉ/ㅊ`:** render the coda nasal as `[ɲ]` before the following alveolopalatal affricate.
+
+Both rules apply to **ClippyFirst Native broad IPA and ClippyFirst Narrow IPA**. Narrow continues to add its own phonetic detail and retains `[nj]` as an unselected alternative in the coda-before-affricate environment.
+
+### Explicit negative controls
+
+- `ㄴ` before `ㅣ` remains `[n]` in the deterministic rule. Evidence is not strong enough to generalize the rule to every /i/ context.
+- Coda `ㄴ` before other consonants remains `[n]`.
+- A word boundary blocks coda-to-onset palatalization.
+- The phonemic layer preserves underlying `/n/`; it is not rewritten to `/ɲ/`.
+- No `n → m` or `n → ŋ` place-assimilation rule is introduced here.
+- External g2pK remains isolated from this ClippyFirst Native/Narrow overlay.
+
+## Evidence and limits
+
+The UCL doctoral thesis *An acoustic, aerodynamic and perceptual investigation of word-initial denasalization in Korean* (Kim, 2011), Chapter 2, pp. 22–24, summarizes Lee (1996) as describing Korean /n/ as palatalized `[nj]/[ɲ]` before /i, j, tɕ, tɕ͈, tɕʰ/, with `[n]` elsewhere. This is a secondary description of Lee (1996), not a new matched acoustic experiment on our benchmark tokens. Ahn (2009) independently discusses the /j/-related nasal process, but that paper's principal subject is initial /n/-deletion and it is not treated as sole evidence for the selected allophone.
+
+The implementation therefore uses narrow source/Hangul context and deliberately excludes generalized `ㄴ + ㅣ`. The source register preserves the evidence as secondary and requires independent primary-phonetic review before any broader promotion.
+
+## Profile and adapter boundaries
+
+- Phonemic: `clippyfirst-korean-phonemic-v1` (unchanged).
+- Native broad: `clippyfirst-korean-broad-v2`.
+- Narrow: `clippyfirst-korean-narrow-contextual-allophones-v36`.
+- Ukrainian target mappings are unchanged. The future Ukrainian adapter work must decide how to render `ɲ`; this change does not invent a target spelling.
+- External g2pK explicitly disables the new ClippyFirst nasal-palatalization overlay, preserving its independent output contract.
+
+## Verification and follow-up
+
+- Regression tests cover onset `ㄴ` before /j/-initial nuclei, coda `ㄴ` before each of `ㅈ/ㅉ/ㅊ`, word-boundary negatives, phonemic preservation, and g2pK isolation.
+- Exact-head CI is pending until the stacked pull request runs.
+- The six-track, eleven-engine benchmark must be regenerated after the IPA-profile change. Keep Native and Narrow as separate engines. Do not reuse the previous v35 matrix as if it measured v36.
+- The reference-aware scorer still requires a policy pass: Type 1 must be Narrow-only; Type 2 notation crosswalks are accepted; Type 3 and Type 4 families remain research-only until separately adjudicated.
+- No Ukrainian target-side benchmark is claimed.
