@@ -5217,3 +5217,25 @@ Task ledger: dot-only implementation/tests/export — DONE_VERIFIED; 10-engine �
 - Updated final rankings and six-track handoff tables — **TODO** (only after artifact inspection).
 
 **Next acceptance criteria:** PR/CI must pass Python regression/data integrity, Node reference-aware scorer/matrix tests, full multi-engine benchmark, aggregate schema validation, and clean-wheel verification. Inspect the exact-head aggregate artifact and Narrow v35 six-corpus summary; verify 11 distinct engine rows and six tracks; ensure Native/Narrow predictions have dots normalized while all nine external predictions retain dot errors; verify Exact/CER and denominators; update this handoff and suite register with the exact run/artifact IDs and final commit SHA. No scores are claimed from the corrected contract yet.
+
+
+## 2026-12-05 — Native + Narrow Korean nasal palatalization
+
+**Implementation branch:** `feat/native-nasal-palatalization-ipa-v36-2026-12-05` (stacked on the dot-policy benchmark branch).  
+**Decision record:** [Korean nasal palatalization IPA decision](KOREAN-NASAL-PALATALIZATION-DECISION-2026-12-05.md).
+
+- Native broad and Narrow now preserve a source-conditioned `n/ɲ` distinction in two contexts: onset `ㄴ` before selected /j/-initial nuclei `ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ`; and coda `ㄴ` before same-word `ㅈ/ㅉ/ㅊ`.
+- The phonemic layer remains /n/. The rule is not generalized to `ㄴ + ㅣ`, other coda environments, or word-boundary sequences.
+- Narrow retains its separate unselected `[nj]` coda alternative and all Narrow-only diacritics. Native does not inherit Narrow-only aspiration, vowel-quality marks, or release detail.
+- External g2pK explicitly opts out of this ClippyFirst overlay. Ukrainian target mapping is unchanged; `ɲ` target adaptation is future work.
+- Source register row `SRC-UCL-KOREAN-PHONETICS-THESIS` now records the implementation scope and secondary-source limitation.
+- Native broad profile is now v2; Narrow profile is v36. Extended IPA provenance records the shared nasal rule in both broad and narrow layers.
+
+**Task ledger at this checkpoint:**
+- Native/Narrow onset and coda `n/ɲ` distinction — **PARTIAL** (implementation and regression tests committed; exact-head CI pending).
+- External g2pK isolation — **PARTIAL** (explicit opt-out and regression test committed; CI pending).
+- Extended IPA trace provenance — **PARTIAL** (both layers annotated; CI pending).
+- Reference-aware scorer policy — **TODO**: Type 1 narrow-only; Type 2 notation crosswalks accepted; Type 3/4 remain research-only. Current stacked scorer has not yet been reconciled to this new policy.
+- Corrected six-track × eleven-engine benchmark — **TODO**: rerun against Native broad v2 and Narrow v36; inspect all 66 engine/track cells and all denominators before reporting scores.
+
+No CI pass or new benchmark score is claimed in this entry.
