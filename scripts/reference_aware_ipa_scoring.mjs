@@ -401,7 +401,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
     && parsedSyllables.every(syllable => syllable.wordIndex === parsedSyllables[0].wordIndex);
   const syllables = oneWordContext ? parsedSyllables : [];
   const phonemic = profileId === "seoul-phonemic-v1";
-  const narrowEngine = ["clippyfirst_narrow_v36", "browser_kozak_kim_narrow_v35"].includes(options.engineId);
+  const narrowEngine = ["clippyfirst_narrow_v36"].includes(options.engineId);
   // Contextual sound changes (Type 3) and mergers/neutralizations (Type 4)
   // remain research-only unless a caller explicitly requests diagnostic mode.
   const includeResearchOnly = options.includeResearchOnly === true;
