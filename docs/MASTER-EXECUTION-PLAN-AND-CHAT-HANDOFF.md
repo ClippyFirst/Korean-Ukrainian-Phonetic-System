@@ -4897,3 +4897,6 @@ A follow-up review tightened the enrichment classifier: it now labels direction 
 ### Final exact-head verification update (2026-12-05)
 
 Official Verify [47504916863](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504916863) succeeded on documentation/workflow head 69bc895; the conservative directionality implementation and ambiguous-direction regression test are included in its tree. The prior exact-code Verify [47504903651](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504903651) also succeeded on 189c54f. Browser regression/build, Python regression/data integrity and clean wheel installation passed; optional metadata-only NIKL inventory was skipped. Full multi-engine run 47504887980 and residual audit 47504887982 use code head 51d202d (same scorer/tests; subsequent commits are documentation-only) and remain pending/in progress. No enrichment totals are asserted until their artifacts are inspected.
+
+
+Additional conservative guard: a literal serialization-normalized match to any member of a comma-separated gold alternative set takes precedence over enrichment. The scorer will not label a prediction as more detailed when the benchmark already contains that exact variant. Added a dedicated regression fixture.
