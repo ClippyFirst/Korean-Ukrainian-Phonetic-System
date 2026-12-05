@@ -18,31 +18,35 @@ test('residual report counts only aggregate segment edits and omits token string
   assert.equal(serialized.includes('row_id'), false);
 });
 
-test('Type 3 intervocalic liquid alternative remains a residual mismatch by default', () => {
+test('research residual analysis can classify the documented intervocalic liquid alternative', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     { predicted:'aɾa', gold:'ala', token:'아라', exact:false }
   ], 'kspan-modern-worldbet-v1', 'fixture');
-  assert.equal(result.accepted_exact, 0);
-  assert.equal(result.additional_exact_from_accepted_alternatives, 0);
-  assert.equal(result.residual_mismatch_tokens, 1);
-  assert.deepEqual(result.accepted_alternative_families_on_rescued_rows, {});
+  assert.equal(result.accepted_exact, 1);
+  assert.equal(result.additional_exact_from_accepted_alternatives, 1);
+  assert.equal(result.residual_mismatch_tokens, 0);
+  assert.deepEqual(result.accepted_alternative_families_on_rescued_rows, {
+    intervocalic_liquid_allophony: 1
+  });
 });
 
-test('K-SPAN contextual lenis-stop voicing remains research-only in residual analysis', () => {
+test('K-SPAN residual analysis can classify contextual lenis-stop voicing diagnostically', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     { predicted:'aɡa', gold:'aka', token:'아가', exact:false }
   ], 'kspan-modern-worldbet-v1', 'fixture');
-  assert.equal(result.accepted_exact, 0);
-  assert.equal(result.residual_mismatch_tokens, 1);
-  assert.deepEqual(result.accepted_alternative_families_on_rescued_rows, {});
+  assert.equal(result.accepted_exact, 1);
+  assert.equal(result.residual_mismatch_tokens, 0);
+  assert.deepEqual(result.accepted_alternative_families_on_rescued_rows, {
+    kspan_predictable_lenis_stop_voicing: 1
+  });
 });
 
-test('Seoul contextual lenis voicing remains research-only in residual analysis', () => {
+test('Seoul residual analysis can classify contextual lenis voicing diagnostically', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     { predicted:'aɡa', gold:'aka', token:'아가', exact:false }
   ], 'seoul-phonemic-v1', 'fixture');
-  assert.equal(result.accepted_exact, 0);
-  assert.equal(result.residual_mismatch_tokens, 1);
+  assert.equal(result.accepted_exact, 1);
+  assert.equal(result.residual_mismatch_tokens, 0);
 });
 
 test('combining IPA diacritics remain attached to their segment in residual alignment', () => {
