@@ -5326,3 +5326,9 @@ The Browser Extended Narrow profile and the Python Narrow profile are v36. The B
 - Research-only mismatch diagnostics with explicit opt-in — implementation and regression present; PARTIAL pending CI.
 - 11-engine × six-track v36 matrix — TODO pending successful run `47574507413` and artifact inspection.
 - Full release readiness — BLOCKED pending CI, full matrix, and direct acoustic adjudication for the coda-affricate hypothesis.
+
+## 2026-12-05 — expanded default scoring regression coverage
+
+The default scorer gate now has explicit negative fixtures for Seoul coda neutralization, post-coda fortition, lax-sibilant palatalization, /h/ allophony, coda obstruent nasalization, both major liquid-assimilation patterns, coda lateral retroflexion, geminate lateral palatalization, coda-lateral-before-/h/ variation, intervocalic lenis voicing, and the K-SPAN Modern vowel mergers/neutralizations. Type 2 Seoul symbol crosswalks remain explicitly positive; Type 1 vowel/release/aspiration detail is explicitly positive only with `clippyfirst_narrow_v36` and the applicable Seoul phonemic aspiration convention.
+
+Current PR head observed: `ebdce53aa0250b2c0e0ea339993307211bfd7f5c`. Exact-head Verify `47574892671`, Narrow Exact/CER `47574892686`, and multi-engine six-track matrix `47574892694` are queued/pending. No current-head test pass or v36 scores are yet confirmed.
