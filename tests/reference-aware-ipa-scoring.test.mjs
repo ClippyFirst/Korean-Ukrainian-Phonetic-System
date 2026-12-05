@@ -23,6 +23,10 @@ test('syllable dots are removed only for the two mutable ClippyFirst engines',()
   const external=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
   assert.equal(external.exact,false);
   assert.equal(external.strict_exact,false);
+  const dottedContext=scoreReferenceAwarePair('a.ɡa','aka','seoul-phonemic-v1',distance,'아가','g2pk_0_9_4');
+  assert.equal(dottedContext.exact,false,'the external dot remains a serialization error');
+  assert.ok(dottedContext.accepted_families.includes('intervocalic_lenis_stop_voicing'),
+    'the dot must not block contextual phonetic equivalence');
   const native=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_native');
   assert.equal(native.exact,true);
   assert.equal(native.strict_exact,true);
