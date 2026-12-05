@@ -5298,3 +5298,31 @@ A source review caught that the added Python-to-Node Browser Narrow parity test 
 ## 2026-12-05 — residual diagnostics honor Narrow Type 1 identity
 
 The aggregate residual-analysis helper now passes `clippyfirst_narrow_v36` through both pair scoring and prediction/reference normalization for the Narrow row. This ensures Type 1 detail is normalized for Narrow only, while Native and the nine packaged engines do not receive Narrow-only credit. Regression coverage compares the same vowel-quality mismatch under Narrow and Native identities. Commits: `acb37a4880e7a2c4b63d110fbe4556090482404d` (implementation), `bc4a920bf8905253418d8886b653b2dcb83f898f` (test). Exact-head Verify `47574114691`, multi-engine benchmark `47574114707`, and artifact generation `47574114710` are queued/pending; none has yet produced a passing result.
+
+## 2026-12-05 — current PR-head checkpoint (f4f563c)
+
+The latest implementation checkpoint is PR #540 head `f4f563c848bd5235fcc476ab9998aaf1c3c5877d`, branch `feat/native-nasal-palatalization-ipa-v36-2026-12-05`, stacked on PR #539 head `6ffb18961ad6fa391f83c263f6f698f5a3e8ec5f`. PR #540 remains Draft; PR #539 remains Draft and untouched. No review threads are open.
+
+The Browser Extended Narrow profile and the Python Narrow profile are v36. The Browser broad-v1 baseline remains separate. The matrix builder and mismatch analyzer now use `buildNarrowV36Records`; mismatch residual analysis explicitly opts into research-only transformations for explanation, while default matrix/ranking scoring does not. The Type 3/4 default-gate regression now covers lenis voicing, coda neutralization, fortition, sibilant palatalization, /h/ allophony, nasalization, liquid assimilation, lateral retroflexion/palatalization, front-rounded-vowel variants, K-SPAN mergers and length neutralization. Type 1 remains Narrow-only; Type 2 crosswalks remain accepted; [n] and [ɲ] remain distinct.
+
+**Latest exact-head workflow state (f4f563c):**
+- Multi-engine Korean IPA diagnostic benchmark: run `47574507413`; main job `145844634181` is queued. It is the required 11-engine × six-track v36 run; no scores are available yet.
+- Verify Korean–Ukrainian system: run `47574507394`; Python regression/data integrity, Browser regression/build and clean-wheel installation are queued.
+- Narrow IPA primary Exact/CER: run `47574507284` is pending; no job results are available yet.
+- Paired Native vs g2pk: run `47574507377` queued.
+- Optional g2pK integration: run `47574507358` queued.
+- External UGTPHON diagnostic: run `47574507289` queued.
+- Research morphology adapter smoke: run `47574507328` queued.
+- Morphology consensus: run `47574507370` queued.
+- Exhaustive test-case register extraction: run `47574507312` queued.
+- Charsiu rule-review queue: run `47574507347` skipped (optional research inference not enabled).
+- Master table/research corpus artifact run `47574502776` queued. An earlier generator run `47573740348` completed successfully, but it is not a substitute for final v36 benchmark evidence.
+
+**Acceptance status:** all implementation/scorer repairs are present, but the exact-head tests and the 11×6 matrix are not DONE_VERIFIED until these queued jobs execute and their results/artifacts are inspected. The local clone attempt remains blocked by container DNS resolution for github.com; repository verification is therefore delegated to the GitHub Actions workflows above. Direct coda-`ㄴ`-before-affricate token audio remains a separate evidence blocker. No v36 benchmark score is claimed.
+
+**Task ledger:**
+- Native broad v2 / Python Narrow v36 / Browser Extended Narrow v36 — PARTIAL pending exact-head Verify and cross-runtime test results.
+- Type 1 Narrow-only / Type 2 accepted / Type 3–4 research-only default scoring — PARTIAL pending exact-head scorer tests.
+- Research-only mismatch diagnostics with explicit opt-in — implementation and regression present; PARTIAL pending CI.
+- 11-engine × six-track v36 matrix — TODO pending successful run `47574507413` and artifact inspection.
+- Full release readiness — BLOCKED pending CI, full matrix, and direct acoustic adjudication for the coda-affricate hypothesis.
