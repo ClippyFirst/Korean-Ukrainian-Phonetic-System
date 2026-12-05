@@ -1110,6 +1110,6 @@ Profile IDs: Native broad v2; Narrow v36. See [the decision record](KOREAN-NASAL
 
 **Benchmark status:** the previous six-track results measure the earlier Native/Narrow IPA profiles and must not be relabelled as v2/v36 results. Regenerate the 11-engine × 6-track matrix and the Narrow six-corpus diagnostics before publishing updated rankings.
 
-**Scoring-policy reconciliation required:** Type 1 phonetic detail is Narrow-only; Type 2 reference notation crosswalks remain accepted alternatives; Type 3 contextual sound changes and Type 4 mergers/neutralizations are research-only pending further adjudication. The current stacked reference-aware scorer still requires this policy pass; no revised scores are claimed.
+**Scoring-policy reconciliation required:** Type 1 phonetic detail is Narrow-only; Type 2 reference notation crosswalks remain accepted alternatives; Type 3 contextual sound changes and Type 4 mergers/neutralizations are research-only pending further adjudication. The coda `n/ɲ` family has been removed from accepted Exact scoring so the segmental distinction is preserved. The remaining Type 3/4 families still require a complete scorer policy pass; no revised scores are claimed.
 
 Status: Native/Narrow implementation **PARTIAL pending exact-head CI**; scorer reconciliation **TODO**; benchmark regeneration **TODO**.
