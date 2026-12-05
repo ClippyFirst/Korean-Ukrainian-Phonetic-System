@@ -16,7 +16,7 @@ Therefore the three-track scoring must not imply that it is reading hidden multi
 
 1. **Primary 11-engine matrix:** ten baseline engines plus Narrow v35 primary output. This is the comparable, rankable metric.
 2. **Narrow set-valued oracle:** best-of-declared `layers.narrow.output_set`, reported separately. The set contains unselected hypotheses, so this is an optimistic diagnostic, not primary accuracy and not a rankable engine score.
-3. **Serialization normalization:** dots, whitespace and affricate tie bars are removed consistently.
+3. **Serialization normalization:** whitespace and affricate tie bars are removed consistently; prediction syllable dots are removed only for ClippyFirst Native and Narrow v35, while dots from the nine packaged external engines remain scoreable. Gold-side reference dots are normalized as reference notation.
 4. **Track-specific equivalences:** Seoul phonemic lenis voicing and /ɯ/–[ɨ] notation crosswalk remain Seoul-only. K-SPAN retains its phonemic laryngeal contrasts, but footnote 4 explicitly omits predictable lenis-stop voicing between voiced segments; this narrow allophonic correspondence is now accepted for both K-SPAN profiles. Documented vowel mergers remain Modern-only.
 
 ## Dependency correction
@@ -440,3 +440,16 @@ For auditability, the artifact also records CER for every one of the strict, dot
 - Shared-normalized: 4.93% / 7.90% / 43.47% / 27.85% / 28.46% / 5.88%.
 
 The reference-aware CERs in the Narrow six-track summary are 13.86% Seoul, 7.65% Modern and 11.21% Conservative. These are distinct from the residual CERs in the 11-engine residual-audit artifact (25.87%, 16.01%, 18.61%), because that audit uses its own residual-mismatch evaluation contract. Do not merge those CER series or describe them as the same denominator/metric.
+
+
+## 2026-12-05 correction — engine-owned syllable-dot normalization
+
+The previous all-engine dot erasure was not the intended comparison contract and its resulting six-track matrix is superseded. The corrected policy is:
+
+- Remove literal U+002E from **ClippyFirst Native** and **ClippyFirst Narrow v35** predictions only. These two implementations are mutable within this repository, so their output serialization can be corrected directly.
+- Preserve literal U+002E in the predictions of all nine packaged external engines. Their emitted outputs are evaluated as delivered; the benchmark must not silently repair their serialization.
+- Normalize dots away on the gold-reference side because reference-side syllable separators are annotation notation, not engine output.
+- In reference-aware scoring, retain the external prediction's dot count as a serialization error but exclude the dot from phonological context matching. This ensures a separator does not disable a valid context-conditioned alternative while still affecting Exact/CER.
+- Apply the same policy to strict/shared-normalized and broad-candidate diagnostics. The latter remains research-only and is not a substitute for primary scoring.
+
+Implementation is on branch **fix/engine-aware-dot-normalization-2026-12-05**, stacked on the existing enrichment-aware research branch. Synthetic tests cover Native, Narrow and an external engine, gold-side dot normalization, and contextual alternative recognition across an external dot. Full six-track × eleven-engine results remain **TODO** until the exact-head workflow artifact is regenerated and inspected; earlier all-engine dot-only totals must not be reused as the corrected matrix.
