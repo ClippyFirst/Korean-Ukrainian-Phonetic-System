@@ -335,7 +335,7 @@ export function summarizeNarrowVariants(rows, engine, datasetName = '') {
       }
       const primaryExact = goldVariants.includes(primaryNormalized);
       if (referenceAwareProfile && typeof token.phoneme === 'string') {
-        referenceAwareRecords.push({ predicted: typeof primaryNarrow === 'string' && primaryNarrow ? primaryNarrow : null, gold: token.phoneme, token: canonical, exact: primaryExact });
+        referenceAwareRecords.push({ engine: 'clippyfirst_narrow_v36', predicted: typeof primaryNarrow === 'string' && primaryNarrow ? primaryNarrow : null, gold: token.phoneme, token: canonical, exact: primaryExact });
       }
       if (goldVariants.length && primaryNormalized) {
         scoredGoldTokens += 1;
