@@ -224,3 +224,19 @@ The K-SPAN paper explicitly says its Modern and Conservative forms are rendered 
 The adapter now maps `^`→/ʌ/, `j^`→/jʌ/, and `w^`→/wʌ/. Regression fixtures cover direct WorldBet strings and K-SPAN key-to-IPA conversion. The pre-correction source-aligned residual artifact contained 462 Modern and 453 Conservative /ɐ/→/ʌ/ segment-edit operations; these are operation counts, not unique words. The corrected exact-head full matrix [47492959554](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47492959554) is still running; do not replace score tables until its aggregate artifact is inspected.
 
 Primary references: K-SPAN, DOI 10.3758/s13428-016-0836-8; Hieronymus, *ASCII Phonetic Symbols for the World's Languages: Worldbet*, https://www.ling.ohio-state.edu/pdlg/WorldBet/worldbet.pdf.
+
+
+## 2026-12-05 — directional phonetic-enrichment reporting
+
+The reference-aware scorer now separates *acceptance* from *directional detail*. A benchmark reference may be phonemic or broad while an engine emits a context-supported allophone or a narrow phonetic diacritic. Such a prediction is not an error merely because the reference omits that detail.
+
+For each accepted Exact pair, the scorer reports three mutually exclusive base classes:
+- strict serialization-normalized Exact;
+- accepted phonetic-variant Exact (the prediction and reference differ but are equivalent under the profile/context contract);
+- prediction-enrichment Exact (the prediction required a source-supported detail-removal normalization while the selected reference did not).
+
+Prediction enrichment is a **subset** of accepted Exact, not additional credit. Conversely, when the reference is more detailed than the prediction, this is reported separately as `reference_more_detailed_exact_matches`; it is not described as model enrichment. CER and the primary accepted Exact denominator are unchanged. The aggregate also exposes the family-level enrichment counts so users can see whether the extra detail came from e.g. Seoul /h/ allophony or a narrow vowel-quality mark.
+
+The direction is inferred from which side actually required a documented, profile-scoped normalization. This is not a blanket rule that every fortis, voiced, palatalized or aspirated segment is more accurate. Context gates and negative controls remain mandatory; unlicensed onset fortis contrasts, K-SPAN affricate voicing outside separately supported conditions, and unsupported /ɛ/~/e/ mergers remain errors.
+
+Synthetic regression coverage includes both directions of the Seoul [ɦ]~[h] correspondence, narrow [ɛ̝]~[ɛ] detail, and aggregate accounting proving enrichment is not double-counted. Exact-head CI and refreshed 11-engine/three-track artifacts are required before publishing new scores. The metric remains reference-compatibility research, not independent acoustic truth.
