@@ -4988,3 +4988,17 @@ The parallel PR Verify [47531045598](https://github.com/ClippyFirst/Korean-Ukrai
 
 Documentation-only commits after 0d6f7f9 do not change executable code. The current branch head is recorded by the PR; keep PR #538 Draft and do not merge until the matrix and residual artifact have been reviewed.
 
+### Final inventory and outstanding workflow state (2026-12-05)
+
+The canonical reconciliation document now contains the full pre-extension residual substitution inventory (55 Seoul, 23 K-SPAN Modern, 28 K-SPAN Conservative patterns), not just the high-frequency pairs, with dispositions and explicit evidence limits. No further phonetic equivalences were added beyond context-conditioned K-SPAN lenis ㅈ [tɕ]~[dʑ].
+
+- Last executable code/test head: 0d6f7f9e2edee1eb8c9f077e83fb31a0b92d774e (DONE_VERIFIED by 47531040206).
+- Docs-only reconciliation/handoff commits after the tested code head preserve the executable tree.
+- Exact-head Verify 47531040206: success; Browser 1,767/1,767, Python/data integrity, clean wheel, public build and generated-page verification all passed.
+- Exhaustive register extraction 47531045764: success.
+- Residual audit 47531040209: still running its three-track audit step; no artifact or post-change residual totals available yet.
+- Full multi-engine matrix 47531040240: pending in the Actions queue; no refreshed benchmark scores available yet.
+- PR #538 remains Draft, stacked on #537; #536/#537 remain untouched and unmerged.
+
+Do not infer new post-change pair totals from the pre-change artifact. Once the audit and matrix finish, inspect their artifacts before updating score tables or changing any further acceptance rule.
+
