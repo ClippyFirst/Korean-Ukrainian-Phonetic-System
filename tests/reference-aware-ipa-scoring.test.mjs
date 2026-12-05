@@ -518,8 +518,19 @@ test('default accepted scoring excludes all Type 3 contextual changes and Type 4
   for (const [predicted,gold,profile,context] of [
     ['aɡa','aka','seoul-phonemic-v1','아가'],
     ['akʰ','ak','seoul-phonemic-v1',null],
+    ['as','atɕ','seoul-phonemic-v1',null],
+    ['hakk͈jo','hakkjo','seoul-phonemic-v1','학교'],
+    ['ɕʰi','sʰi','seoul-phonemic-v1','시'],
+    ['çi','hi','seoul-phonemic-v1','히'],
+    ['kakna','kaŋna','seoul-phonemic-v1','각나'],
+    ['sinla','silla','seoul-phonemic-v1','신라'],
+    ['taɭpa','talpa','seoul-phonemic-v1','달바'],
+    ['talʎi','talli','seoul-phonemic-v1','달리'],
+    ['maɾha','malha','seoul-phonemic-v1','말하'],
     ['kwe','kø','kspan-modern-worldbet-v1','외'],
     ['wi','y','kspan-modern-worldbet-v1','위'],
+    ['e','ɛ','kspan-modern-worldbet-v1','에'],
+    ['aː','a','kspan-modern-worldbet-v1','가'],
     ['aɾa','ala','seoul-phonemic-v1','알아'],
     ['kaː','ka','kspan-modern-worldbet-v1',null]
   ]) {
