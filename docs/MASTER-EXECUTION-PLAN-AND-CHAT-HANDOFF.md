@@ -5015,3 +5015,6 @@ The first post-change residual audit run (47531040209) completed the benchmark c
 - Latest PR #538 head: 80c0140fe9051142fec2825c6006ace49a3ee154; remains Draft and stacked on #537.
 
 Task ledger: validator correction DONE_VERIFIED by code inspection and successful workflow launch; exact-head Verify DONE_VERIFIED; refreshed three-track residual artifact PARTIAL pending run 47532413354; refreshed 11-engine matrix PARTIAL pending runs 47532480822/47532484696; independent acoustic validation and Ukrainian target-gold benchmark remain BLOCKED by absent matched audio/annotation and adjudicated Ukrainian gold. Repository remains a partial research prototype, not release-ready. Do not publish refreshed scores until matrix artifacts are inspected.
+
+
+Latest queue observation (2026-12-05 14:51Z): residual audit 47532413354 remained in progress at its benchmark step with no artifact yet. Exact-head matrix PR run 47532484696 was cancelled by Actions before job assignment; push run 47532480822 remained pending with no jobs assigned. No post-change matrix or residual totals can be reported.
