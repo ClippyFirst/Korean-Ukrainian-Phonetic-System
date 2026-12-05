@@ -554,6 +554,7 @@ test('default accepted scoring excludes all Type 3 contextual changes and Type 4
 
   // Type 2 notation crosswalks remain accepted by default.
   assert.equal(scoreReferenceAwarePairDefault('ɨ','ɯ','seoul-phonemic-v1',distance).exact,true);
+  assert.equal(scoreReferenceAwarePairDefault('e','ɛ','seoul-phonemic-v1',distance,'애').exact,true);
 
   // Type 1 detail is accepted only for a declared Narrow engine identity.
   assert.equal(scoreReferenceAwarePairDefault('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native').exact,false);
