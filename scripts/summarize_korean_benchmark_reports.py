@@ -15,7 +15,7 @@ ENGINE_METRICS = (
     "phoneme_error_rate", "phonological_feature_error_rate_proxy",
     "coverage", "coverage_adjusted_exact_match_rate",
     "abstentions_or_unresolved", "engine_errors_on_token_loop",
-    "bootstrap_95pct_ci",
+    "bootstrap_95pct_ci", "dot_only",
 )
 
 
@@ -56,6 +56,7 @@ def _multi_engine(path: Path, track: str) -> dict[str, Any]:
         "native_ipa_profile": report.get("native_ipa_profile"),
         "broad_candidate_profile": report.get("broad_candidate_profile"),
         "normalization": report.get("normalization"),
+        "dot_only_normalization": report.get("dot_only_normalization"),
         "reference_aware_engine_matrix": report.get("reference_aware_engine_matrix"),
         "supplemental_metrics_status": report.get("supplemental_metrics_status"),
         "engines": engines,

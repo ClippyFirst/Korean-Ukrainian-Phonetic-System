@@ -224,3 +224,219 @@ The K-SPAN paper explicitly says its Modern and Conservative forms are rendered 
 The adapter now maps `^`→/ʌ/, `j^`→/jʌ/, and `w^`→/wʌ/. Regression fixtures cover direct WorldBet strings and K-SPAN key-to-IPA conversion. The pre-correction source-aligned residual artifact contained 462 Modern and 453 Conservative /ɐ/→/ʌ/ segment-edit operations; these are operation counts, not unique words. The corrected exact-head full matrix [47492959554](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47492959554) is still running; do not replace score tables until its aggregate artifact is inspected.
 
 Primary references: K-SPAN, DOI 10.3758/s13428-016-0836-8; Hieronymus, *ASCII Phonetic Symbols for the World's Languages: Worldbet*, https://www.ling.ohio-state.edu/pdlg/WorldBet/worldbet.pdf.
+
+
+## 2026-12-05 — directional phonetic-enrichment reporting
+
+The reference-aware scorer now separates *acceptance* from *directional detail*. A benchmark reference may be phonemic or broad while an engine emits a context-supported allophone or a narrow phonetic diacritic. Such a prediction is not an error merely because the reference omits that detail.
+
+For each accepted Exact pair, the scorer reports two mutually exclusive base classes plus a directional enrichment overlay:
+- strict serialization-normalized Exact;
+- accepted phonetic-variant Exact (the prediction and reference differ but are equivalent under the profile/context contract);
+- prediction-enrichment Exact (a subset of accepted phonetic-variant Exact, where the prediction required a source-supported detail-removal normalization while the selected reference did not).
+
+Prediction enrichment is a **subset** of accepted Exact, not additional credit. Conversely, when the reference is more detailed than the prediction, this is reported separately as `reference_more_detailed_exact_matches`; it is not described as model enrichment. CER and the primary accepted Exact denominator are unchanged. The aggregate also exposes the family-level enrichment counts so users can see whether the extra detail came from e.g. Seoul /h/ allophony or a narrow vowel-quality mark.
+
+The direction is inferred only when exactly one side required a documented, profile-scoped normalization. If both sides required different normalizations, direction fails closed and the pair remains an accepted variant without an enrichment label. A strict match to any member of a comma-separated gold alternative set always takes precedence and cannot be relabeled as enrichment. This avoids inferring relative detail from family-name differences alone. This is not a blanket rule that every fortis, voiced, palatalized or aspirated segment is more accurate. Context gates and negative controls remain mandatory; unlicensed onset fortis contrasts, K-SPAN affricate voicing outside separately supported conditions, and unsupported /ɛ/~/e/ mergers remain errors.
+
+Synthetic regression coverage includes both directions of the Seoul [ɦ]~[h] correspondence, narrow [ɛ̝]~[ɛ] detail, and aggregate accounting proving enrichment is not double-counted. Exact-head CI and refreshed 11-engine/three-track artifacts are required before publishing new scores. The metric remains reference-compatibility research, not independent acoustic truth.
+
+
+Additional targeted enrichment regression coverage (2026-12-05): Seoul R008 now asserts that source-licensed post-coda [k͈], [p͈], [s͈] and [tɕ͈] outputs are recognized as prediction enrichment against the broad phonemic onset reference, only in the exact Hangul coda-trigger contexts (학교, 국밥, 국수, 옷장, 밟고). The same fortis contrasts remain rejected without the trigger and under K-SPAN surface-phonetic profiles.
+
+
+Further directional fixtures (2026-12-05): [ɲ] against broad [n] is reported as prediction enrichment only for coda ㄴ before a same-word affricate; K-SPAN Modern [e] against its merged [ɛ] reference is reported as contrast-preserving enrichment for matching Hangul ㅔ/ㅐ, while Conservative K-SPAN continues to reject that merger. These labels describe relative reference detail, not proof of acoustic superiority or universal speaker realization.
+
+## 2026-12-05 residual-pair disposition — aggregate artifact 47506060431
+
+The exact-head multi-engine artifact 47506060431 completed successfully on scorer head 28014d4. Its aggregate-only residual diagnostic reports edit-operation counts, not unique words. The context maps are token-level co-occurrence summaries; they do not prove that a particular IPA edit belongs to the Hangul syllable shown. Therefore they support triage, not blanket equivalence rules.
+
+### Decisions by residual family
+
+| Track | Residual pattern (Narrow → reference) | Count | Disposition |
+|---|---:|---:|---|
+| Seoul | ŋ→n, ŋ→m, m→n | 61, 3, 18 | Keep place contrasts distinct. Only source-licensed nasal assimilation in an exact same-word coda environment is accepted by the existing R005/R006 rules; aggregate co-occurrence does not license a general nasal merger. |
+| Seoul | k͈→k, t͈→t, s͈→s, tɕ͈→tɕ, p͈→p | 32, 24, 17, 15, 3 | Candidate R008/related post-coda fortition only. Existing Seoul acceptance requires the exact same-word coda trigger and unique IPA candidate. Do not collapse onset fortis contrasts; remaining aggregate counts need segment-to-syllable adjudication. |
+| Seoul | l→ɾ | 8 | Intervocalic liquid variation is already accepted when the IPA neighbours establish the intervocalic environment; do not extend to word-initial or coda positions. Residuals are not evidence that those conditions hold. |
+| Seoul | e→ɛ, e→ø | 16, 16 | Existing Hangul-specific ㅐ and ㅚ/ㅟ crosswalks remain authoritative. Mixed nuclei and ambiguous glide/monophthong assignments fail closed; no general e~ɛ or e~ø merger. |
+| Seoul | u→o, ə→o, ɯ→ʌ, o→ʌ, a→aː | 57, 16, 16, 15, 13 | Do not accept as generic variants. These can change vowel identity or quantity. Only the already documented Hangul-conditioned Seoul schwa/front-mid/rounded-vowel crosswalks apply. |
+| K-SPAN Modern | tɕ→dʑ | 161 | New context-conditioned lenis-affricate voicing alternative added: accept only one Hangul ㅈ candidate in an intervocalic/voiced-neighbour environment. Evidence: Park & de Jong (2017), Table 1 and note, lists lenis Korean affricate [tɕ] in onset, [dʑ] intervocalically and [tɕ̚] in coda. This is not a global voiced/voiceless merger and does not establish token-specific acoustics. |
+| K-SPAN Conservative | tɕ→dʑ | 158 | Same narrowly scoped rule as Modern; Conservative and Modern both preserve the three-way laryngeal contrasts. This rule concerns only predictable lenis ㅈ voicing, not fortis or aspirated affricates. |
+| K-SPAN Modern/Conservative | k→ɡ, p→b | 17/17, 5/5 | Existing predictable lenis-stop voicing rule remains limited to source-conditioned voiced-neighbour contexts. Residuals are not blanket evidence for voicing equivalence. |
+| K-SPAN Modern/Conservative | k͈→k, p͈→p, t͈→t, s͈→s, tɕ͈→dʑ | varies | Keep fortis/lenis/aspirated contrasts. No fortis collapse in either surface-phonetic K-SPAN track. |
+| K-SPAN Modern | l→ɾ, ɯ→ɰ | 21, 6 | Candidate positional liquid and ㅢ glide variation, respectively. Existing liquid rules require a matching segmental environment; ɯ~ɰ needs exact alignment to the ㅢ nucleus before any rule is added. |
+| K-SPAN Conservative | ɛ→e, ɛ→ø, aː→a, ʌː→ʌ, oː→o, iː→i, uː→u | 75, 56, 49, 36, 33, 29, 23 | Preserve Conservative vowel-quality and quantity contrasts. The ɛ→ø/ㅚ co-occurrence remains a candidate source/reference inconsistency, not an equivalence; the source paper describes Conservative ㅚ as /ø/. |
+| K-SPAN Conservative | l→ɾ, ɯ→ɰ, iː→y | 20, 10, 4 | Candidate only. Liquid and ㅢ/ㅟ variants require exact segment-to-nucleus alignment; do not infer from whole-word context. |
+
+The K-SPAN affricate rule is an evidence-based extension beyond the K-SPAN paper's own brief note about predictable lenis-stop voicing: the separate Park & de Jong (2017) phonetics source explicitly sketches the lenis affricate allophone. The implementation is deliberately narrower than a general voicing normalization. It requires one Hangul ㅈ in the token, one [dʑ] candidate and voiced IPA neighbours; word-initial [dʑ], fortis [tɕ͈], aspirated [tɕʰ], and tokens without Hangul context remain unaccepted. Source-register entry: SRC-PARK-DEJONG-2017-KOREAN-OBSTRUENT-ALLOPHONES.
+
+### Verification boundary
+
+- The residual counts above are the pre-extension baseline from run 47506060431 on head 28014d4; they must not be presented as post-change counts.
+- The new K-SPAN affricate rule and positive/negative fixtures are committed on the PR #538 branch; exact-head CI and a regenerated three-track matrix are still required.
+- No row-level corpus strings or IPA pairs were exported. Source-aligned operation diagnostics identify source syllables only when the trace alignment is unambiguous; the current aggregate report does not expose that alignment for each residual pair.
+- Do not change primary denominators, CER, or score the same pair twice. Enrichment remains a subset/classification of accepted Exact.
+
+### Additional residual candidates not yet accepted
+
+The same pre-extension artifact also contains these pairs; they remain candidate-only because the aggregate source-alignment fields do not expose a segment-to-Hangul-syllable mapping for the individual edit:
+
+- K-SPAN Modern/Conservative `tɕ→t` (38/23 operations): possible coda affricate neutralization only if the edited affricate is the corresponding Hangul coda and the IPA target is an unreleased coronal stop. Elsewhere this is a manner contrast. No scorer rule added.
+- K-SPAN Modern/Conservative `n→l` (2/2): possible R006 liquid assimilation only for same-word coda ㄴ + onset ㄹ; existing rule already handles that exact context. No general nasal/liquid equivalence.
+- K-SPAN Modern/Conservative `tɕ͈→dʑ` (17/26): reject as an equivalence. This changes the fortis affricate to a lenis voiced affricate; the new rule applies only to lenis ㅈ and does not erase fortisness.
+- K-SPAN Modern/Conservative `k→ɡ` (17/17) and `p→b` (5/5): retain only the already implemented predictable lenis-stop voicing when source Hangul and voiced neighbours match. Residual operation counts do not license a broader rule.
+- K-SPAN Modern/Conservative `l→ɾ` (21/20) and `ɯ→ɰ` (6/10): retain as candidates for exact intervocalic liquid and ㅢ glide contexts, respectively; no new rule without exact segment alignment.
+
+These are pre-extension operation counts from run 47506060431, not unique lexical items and not post-change totals.
+
+### Complete residual-pattern inventory from run 47506060431
+
+For completeness, the following is the full set of residual substitution patterns reported for Narrow v35 in that artifact. Counts are edit operations, not distinct words. These are the **pre-affricate-rule** baseline and must not be reported as the new residual totals.
+
+**Seoul SLR113 (55 patterns):**
+
+ŋ→n 61; u→o 57; k͈→k 32; t͈→t 24; m→n 18; s͈→s 17; e→ɛ 16; e→ø 16; ə→o 16; ɯ→ʌ 16; o→ʌ 15; tɕ͈→tɕ 15; a→aː 13; ə→ʌ 13; ʌ→o 9; l→ɾ 8; ə→a 3; ŋ→m 3; p͈→p 3; ɯ→i 3; e→ɛː 2; ɛ→ɛː 2; k→k͈ 2; kʰ→k 2; o→w 2; u→i 2; u→ʌ 2; a→n 1; a→ʌ 1; e→i 1; e→l 1; e→n 1; e→ɰ 1; ə→e 1; ə→h 1; ə→t 1; h→l 1; i→u 1; i→y 1; k→p 1; kʰ→h 1; l→h 1; l→j 1; l→k 1; m→p 1; n→k 1; n→w 1; p→k 1; s͈→ɕ͈ 1; t͈→tʰ 1; t→ʌ 1; tɕ→s 1; ɯ→t 1; ɯ→u 1; ʌ→ʌː 1.
+
+**K-SPAN Modern (23 patterns):**
+
+tɕ→dʑ 161; tɕ→t 38; s͈→s 28; k͈→k 22; l→ɾ 21; k→ɡ 17; tɕ͈→dʑ 17; p͈→p 11; ɯ→ɰ 6; p→b 5; t͈→t 5; n→l 2; tɕ͈→t 2; ɛ→a 1; ɛ→i 1; j→ɲ 1; n→kʰ 1; n→s 1; o→u 1; p→ɰ 1; s→s͈ 1; w→h 1; x→ɯ 1.
+
+**K-SPAN Conservative (28 patterns):**
+
+tɕ→dʑ 158; ɛ→e 75; ɛ→ø 56; aː→a 49; ʌː→ʌ 36; oː→o 33; iː→i 29; tɕ͈→dʑ 26; tɕ→t 23; uː→u 23; l→ɾ 20; ɛː→ɛ 17; k→ɡ 17; s͈→s 14; k͈→k 13; ɛː→e 11; p͈→p 10; ɯ→ɰ 10; ɛː→ø 8; p→b 5; ɯː→ɯ 5; iː→y 4; t͈→t 4; tɕ͈→t 3; n→l 2; n→e 1; n→s 1; s͈→ɕ͈ 1; w→o 1.
+
+### Consolidated classification rules
+
+1. **Accepted only in a known environment:** K-SPAN lenis ㅈ [tɕ]~[dʑ] (new rule); K-SPAN lenis stops [p~b, t~d, k~ɡ] (existing voiced-neighbour rule); Korean [l~ɾ] (existing intervocalic rule); [n~l] (existing same-word R006); Seoul fortis-to-plain post-coda realization (existing R008). These are not global symbol mergers.
+2. **Existing Seoul vowel crosswalks only:** /ə/↔[ʌ] and /e/↔[ɛ] remain limited to the exact documented Hangul nuclei. The residual token-level contexts include both licensed and unlicensed nuclei, so the residual counts do not justify broadening the rule. [e]↔[ø] is not accepted: it is not the documented [we]~[ø] ㅚ correspondence and may omit a glide.
+3. **Candidate, not yet accepted:** K-SPAN [tɕ]~[t] could reflect coda affricate neutralization, but only if the edited segment itself is a Hangul coda affricate; aggregate context co-occurrence cannot establish that. [ɯ]~[ɰ] is strongly correlated with ㅢ contexts (6/6 Modern and 10/10 Conservative operations also occur in tokens containing ㅢ), but the artifact does not align each edited segment to that nucleus. [iː]~[y] may involve ㅟ, and [o]~[w]/[ɯ]~[i] may involve glide formation; exact segment alignment and source-specific phonetic evidence are still required. Tense [s͈]~[ɕ͈] is speaker/context-variable before high-front vocoids; the aggregate contexts do not show that the edited segment is Hangul ㅆ in the required position.
+4. **Preserve contrasts:** nasal place /m n ŋ/; Seoul vowel identities and lexical quantity; K-SPAN Conservative /e ɛ/ and vowel length; K-SPAN fortis/lenis/aspirated distinctions; and manner contrasts outside documented coda neutralization. In particular, [tɕ͈]~[dʑ] is not the new lenis-affricate rule: it changes fortis to lenis.
+5. **Do not normalize unrelated segment changes:** low-frequency patterns such as vowel-to-consonant, nasal-to-stop, glide-to-fricative, aspiration loss, and other non-contextual substitutions remain residual errors/unsupported cases, not phonetic alternatives.
+
+The complete inventory is intentionally preserved rather than pruning low-count patterns. The next valid expansion gate is exact source-syllable alignment plus a primary phonetic source for each candidate; whole-token context counts alone are insufficient.
+
+
+
+### Post-change exact-head results — 2026-12-05 (audit 47532413354)
+
+The corrected three-track audit completed successfully. Its aggregate-only artifact includes 11 engines. Reference-aware accepted Exact / scored rows (rate) and residual CER:
+
+| Engine | Seoul SLR113 | K-SPAN Modern | K-SPAN Conservative |
+|---|---:|---:|---:|
+| ClippyFirst Native | 538/966 (55.7%); 25.14% | 714/994 (71.8%); 14.79% | 558/993 (56.2%); 15.86% |
+| g2pk 0.9.4 | 561/1000 (56.1%); 25.31% | 721/1000 (72.1%); 14.78% | 563/1000 (56.3%); 15.81% |
+| g2p_ko 1.0.0 | 562/1000 (56.2%); 25.32% | 717/1000 (71.7%); 14.76% | 564/1000 (56.4%); 15.84% |
+| KoG2P 2019 | 550/1000 (55.0%); 25.56% | 724/1000 (72.4%); 11.57% | 567/1000 (56.7%); 14.41% |
+| Hama 1.7.0 | 351/1000 (35.1%); 29.41% | 442/1000 (44.2%); 14.49% | 275/1000 (27.5%); 18.49% |
+| KokoroG2P 0.9.15 | 444/1000 (44.4%); 31.41% | 441/1000 (44.1%); 22.59% | 378/1000 (37.8%); 24.26% |
+| KoG2Padvanced 2022 | 594/1000 (59.4%); 24.60% | 582/1000 (58.2%); 14.13% | 421/1000 (42.1%); 16.93% |
+| hangul_to_ipa 2026 | 226/1000 (22.6%); 40.92% | 207/1000 (20.7%); 29.22% | 170/1000 (17.0%); 28.71% |
+| eSpeak NG Korean | 133/1000 (13.3%); 43.49% | 44/1000 (4.4%); 35.23% | 33/1000 (3.3%); 37.02% |
+| phonemize 2.0.1 | 513/1000 (51.3%); 27.63% | 558/1000 (55.8%); 18.69% | 417/1000 (41.7%); 19.65% |
+| Narrow v35 | 519/966 (53.7%); 25.87% | 536/994 (53.9%); 16.01% | 417/993 (42.0%); 18.61% |
+
+Rates are reference-aware accepted Exact, not strict raw serialization Exact. Native and Narrow scored fewer than 1,000 eligible occurrences (Seoul 966, Modern 994, Conservative 993); external engines scored 1,000. Keep denominators explicit.
+
+Narrow source-syllable alignment coverage: Seoul 447/447 mismatch rows aligned and 747/754 edit operations mapped; Modern 431/458 rows aligned and 568/621 operations mapped (27 normalized-sequence-unmapped rows); Conservative 576/576 rows aligned and 943/949 operations mapped. The corrected validator accepts both direct `aligned` and `aligned_after_normalization` statuses; all other aggregate-only checks remain active.
+
+Narrow v35 rescued-row alternative-family counts show the new contextual lenis-ㅈ rule in both K-SPAN profiles (Modern 82, Conservative 57). Seoul includes 453 narrow-vowel-quality-diacritic, 157 phonemic-vowel-crosswalk, 119 lenis-stop-voicing, 63 liquid-allophony, 43 lax-sibilant-aspiration-notation, 34 lenis-affricate-voicing and 39 unreleased-coda-stop matches. Modern includes 516 vowel-quality-diacritic, 266 lenis-stop-voicing, 82 lenis-affricate-voicing, 79 liquid-allophony and 148 unreleased-coda-stop matches. Conservative includes 394 vowel-quality-diacritic, 188 lenis-stop-voicing, 57 lenis-affricate-voicing, 73 liquid-allophony and 164 unreleased-coda-stop matches. Profile-specific Modern vowel mergers/neutralizations remain Modern-only.
+
+Conclusion: Narrow is near Native on Seoul accepted Exact (53.7% vs 55.7%) but behind the best external engine on all three tracks: KoG2Padvanced on Seoul (59.4%), KoG2P on Modern (72.4%) and KoG2P on Conservative (56.7%). It remains substantially behind on both K-SPAN tracks. These outcomes do not justify expanding candidate-only equivalences without segment-to-Hangul-syllable alignment and source evidence.
+
+The full six-corpus workflow [47532480822](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47532480822) was still in progress at its multi-engine comparison step when recorded; its subsequent Browser parity, SIGMORPHON, Seoul/K-SPAN/IPA-Dict and six-corpus aggregate steps are not yet verified. CharsiuG2P and ByT5 neural jobs were skipped by workflow policy.
+
+
+## 2026-12-05 — completed six-track / ten-engine matrix (run 47532480822)
+
+The exact-head workflow completed successfully and its aggregate artifact was downloaded and inspected: `multi-engine-korean-ipa-diagnostic.zip`. The artifact contains the six-track multi-engine summary, six-corpus Narrow v35 summary, aggregate-only reference-aware residual diagnostic, source checksums, and Browser-mode parity tracks. The matrix run is [47532480822](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47532480822); exact-head Verify [47532484742](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47532484742) also passed.
+
+### Strict raw-reference exact match (10 engines × 6 benchmark tracks)
+
+Values are exact matches / scored occurrences (rate). This is the strict serialization-normalized engine matrix, not the reference-aware accepted-alternative result.
+
+| Engine | UGTPHON | SIGMORPHON | Seoul SLR113 | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
+|---|---:|---:|---:|---:|---:|---:|
+| ClippyFirst Native | 1422/2702 (52.6%) | 397/998 (39.8%) | 143/966 (14.8%) | 144/994 (14.5%) | 124/993 (12.5%) | 411/996 (41.3%) |
+| g2pk 0.9.4 | 1435/2703 (53.1%) | 353/999 (35.3%) | 157/1000 (15.7%) | 147/1000 (14.7%) | 125/1000 (12.5%) | 411/1000 (41.1%) |
+| g2p_ko 1.0.0 | 1418/2703 (52.5%) | 356/999 (35.6%) | 158/1000 (15.8%) | 146/1000 (14.6%) | 125/1000 (12.5%) | 409/999 (40.9%) |
+| KoG2P 2019 | 738/2703 (27.3%) | 187/999 (18.7%) | 212/1000 (21.2%) | 371/1000 (37.1%) | 307/1000 (30.7%) | 144/1000 (14.4%) |
+| Hama 1.7.0 | 457/2703 (16.9%) | 127/999 (12.7%) | 179/1000 (17.9%) | 144/1000 (14.4%) | 139/1000 (13.9%) | 88/1000 (8.8%) |
+| KokoroG2P 0.9.15 | 495/2703 (18.3%) | 96/999 (9.6%) | 167/1000 (16.7%) | 290/1000 (29.0%) | 249/1000 (24.9%) | 66/1000 (6.6%) |
+| KoG2Padvanced 2022 | 1279/2703 (47.3%) | 326/999 (32.6%) | 163/1000 (16.3%) | 127/1000 (12.7%) | 96/1000 (9.6%) | 358/1000 (35.8%) |
+| hangul_to_ipa 2026 | 439/2703 (16.2%) | 89/999 (8.9%) | 18/1000 (1.8%) | 98/1000 (9.8%) | 92/1000 (9.2%) | 79/1000 (7.9%) |
+| eSpeak NG Korean | 220/2703 (8.1%) | 43/999 (4.3%) | 55/1000 (5.5%) | 18/1000 (1.8%) | 20/1000 (2.0%) | 40/1000 (4.0%) |
+| phonemize 2.0.1 | 1150/2703 (42.5%) | 289/999 (28.9%) | 140/1000 (14.0%) | 127/1000 (12.7%) | 103/1000 (10.3%) | 282/1000 (28.2%) |
+
+### Character error rate (CER)
+
+| Engine | UGTPHON | SIGMORPHON | Seoul SLR113 | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
+|---|---:|---:|---:|---:|---:|---:|
+| ClippyFirst Native | 9.0% | 13.2% | 39.8% | 22.4% | 22.3% | 9.9% |
+| g2pk 0.9.4 | 9.2% | 14.8% | 39.6% | 22.3% | 22.3% | 10.0% |
+| g2p_ko 1.0.0 | 9.4% | 14.7% | 39.6% | 22.4% | 22.3% | 10.0% |
+| KoG2P 2019 | 19.5% | 21.8% | 32.0% | 10.2% | 10.9% | 22.1% |
+| Hama 1.7.0 | 25.1% | 27.6% | 38.2% | 18.3% | 18.8% | 27.4% |
+| KokoroG2P 0.9.15 | 26.5% | 30.7% | 36.6% | 19.5% | 19.6% | 28.8% |
+| KoG2Padvanced 2022 | 10.7% | 15.8% | 38.7% | 24.3% | 25.2% | 11.2% |
+| hangul_to_ipa 2026 | 24.8% | 29.8% | 51.6% | 30.6% | 30.6% | 29.0% |
+| eSpeak NG Korean | 33.6% | 40.7% | 60.7% | 45.0% | 44.0% | 40.5% |
+| phonemize 2.0.1 | 14.4% | 17.4% | 42.4% | 24.6% | 24.9% | 15.0% |
+
+### Six-corpus Narrow v35 and reference-aware comparison
+
+The same artifact's `narrow-v35-six-corpus-summary.json` contains strict, dot-normalized, shared-normalized, reference-aware and set-valued-oracle results for all six tracks. Reference-aware three-track engine totals are recorded above in the preceding audit section; those are accepted Exact under context-limited phonetic alternatives and must not be conflated with the strict matrix above. In particular, the reference-aware accepted Exact leaders are KoG2Padvanced on Seoul (594/1000, 59.4%) and KoG2P on K-SPAN Modern (724/1000, 72.4%) and Conservative (567/1000, 56.7%); Narrow v35 is 519/966 (53.7%), 536/994 (53.9%) and 417/993 (42.0%) respectively.
+
+The broad-candidate sensitivity profile is research-only, unadjudicated, and not a replacement headline score. On UGTPHON it raises Native to 2328/2702 (86.2%), g2pk to 2317/2703 (85.7%), and g2p_ko to 2293/2703 (84.8%); on SIGMORPHON Native is 768/998 (77.0%). The candidate profile does not alter Seoul or either K-SPAN strict scores in this run. It relaxes selected phonetic detail and therefore measures sensitivity to reference granularity, not independent evidence of correctness.
+
+### Browser runtime Strict/Soft parity
+
+Browser-mode artifact rows are available for UGTPHON, SIGMORPHON, K-SPAN Modern, K-SPAN Conservative and IPA-Dict Korean. Strict and Soft have identical source-resolved Exact and CER on each track:
+- UGTPHON: 1422/2702 (52.63%), CER 9.02%; Soft adds 2 fallback-covered Hangul units and 1 heuristic token.
+- SIGMORPHON: 396/998 (39.68%), CER 13.22%; Soft adds 2 fallback-covered units and 1 heuristic token.
+- K-SPAN Modern: 144/994 (14.49%), CER 22.43%; Soft adds 12 fallback-covered units and 6 heuristic tokens.
+- K-SPAN Conservative: 124/993 (12.49%), CER 22.28%; Soft adds 14 fallback-covered units and 7 heuristic tokens.
+- IPA-Dict Korean: 411/996 (41.27%), CER 9.93%; Soft adds 10 fallback-covered units, 4 heuristic tokens and 1 typed-fallback token.
+
+Soft fallback/heuristic output is coverage only, not source-resolved IPA accuracy. Seoul is not part of this Browser parity artifact. The selected broad IPA profile remains `unadjudicated-cross-runtime`; a high score is not proof of normative IPA correctness.
+
+### Interpretation and scope limits
+
+- Strict winners by track: g2pk (UGTPHON, 53.1%); ClippyFirst Native (SIGMORPHON, 39.8%); KoG2P (Seoul, 21.2%; K-SPAN Modern, 37.1%; K-SPAN Conservative, 30.7%); Native (IPA-Dict, 41.3%, narrowly ahead of g2pk at 41.1%).
+- The three-track reference-aware view changes the ranking substantially: KoG2Padvanced leads Seoul; KoG2P leads both K-SPAN profiles. This is expected because the reference-aware metric admits documented, source-conditioned phonetic variants.
+- Six tracks are not six independent corpora: K-SPAN Modern and Conservative are two profiles of one dataset. IPA-Dict Korean is Wiktionary-derived and not independent of SIGMORPHON; orthographic overlap was excluded. Seoul SLR113 is phonemic word-level IPA, not narrow phonetic gold.
+- Denominators differ: Native scored 2702/2703 UGTPHON, 998/999 SIGMORPHON, 966/1000 Seoul, 994/1000 Modern, 993/1000 Conservative and 996/1000 IPA-Dict. External engine counts also vary slightly where adapter output was unavailable; always display numerator/denominator.
+- Rule accuracy was not measured: there are no independently adjudicated per-token rule-application labels. Ukrainian target exact/CER was not measured: no independently adjudicated Korean→Ukrainian target gold exists. This workflow measures source-side IPA only.
+- CharsiuG2P and ByT5 were skipped by workflow policy; they were not run and are neither passes nor failures.
+- Runtime numbers are diagnostic and not directly comparable across per-word, batched, subprocess and model-initializing adapters.
+
+Task ledger update:
+- Six-track, ten-engine strict matrix: DONE_VERIFIED (run 47532480822; aggregate artifact inspected).
+- Six-track Narrow v35 multi-metric comparison: DONE_VERIFIED (same artifact; all six summary tracks inspected).
+- Browser Strict/Soft parity on five available tracks: DONE_VERIFIED (same artifact; no accuracy delta; fallback remains coverage-only).
+- Three-track 11-engine reference-aware residual comparison: DONE_VERIFIED (run 47532413354 and artifact inspected).
+- Independent acoustic/normative IPA adjudication: BLOCKED by absence of matched audio and speaker metadata.
+- Korean→Ukrainian target-gold benchmark and target CER/exact: BLOCKED by absence of independently adjudicated target references.
+- Rule-level accuracy: BLOCKED by absence of independent per-token rule labels.
+- CharsiuG2P / ByT5 comparison: DEFERRED by workflow policy.
+- Release readiness: PARTIAL RESEARCH PROTOTYPE, not release-ready. The benchmark execution layer is complete for the configured tracks; linguistic validation and target-side validation remain open.
+
+
+### Narrow v35 — exact six-track metric ledger
+
+The six-corpus summary is not just one score. The following are Narrow v35 exact-match counts/rates under three distinct contracts; reference-aware Exact is available only where a source-conditioned alternative map was configured. The CER column is deliberately omitted here because the three normalization contracts transform the sequence differently and their CERs must be read from the same artifact fields, not mixed across contracts.
+
+| Track | Strict Exact | Dot-normalized Exact | Shared-normalized Exact | Reference-aware Exact |
+|---|---:|---:|---:|---:|
+| UGTPHON | 197/2702 (7.29%) | 1849/2702 (68.43%) | 1851/2702 (68.50%) | n/a |
+| SIGMORPHON | 0/998 (0.00%) | 580/998 (58.12%) | 591/998 (59.22%) | n/a |
+| Seoul SLR113 | 6/966 (0.62%) | 6/966 (0.62%) | 128/966 (13.25%) | 519/966 (53.73%) |
+| K-SPAN Modern | 0/994 (0.00%) | 6/994 (0.60%) | 75/994 (7.55%) | 536/994 (53.92%) |
+| K-SPAN Conservative | 0/993 (0.00%) | 6/993 (0.60%) | 65/993 (6.55%) | 417/993 (41.99%) |
+| IPA-Dict Korean | 14/943 (1.48%) | 552/943 (58.54%) | 552/943 (58.54%) | n/a |
+
+For auditability, the artifact also records CER for every one of the strict, dot-normalized and shared-normalized contracts. In track order UGTPHON / SIGMORPHON / Seoul / Modern / Conservative / IPA-Dict, those CERs are:
+- Strict: 23.65% / 22.88% / 96.17% / 80.08% / 76.02% / 23.45%.
+- Dot-normalized: 3.90% / 6.61% / 72.96% / 56.19% / 53.46% / 4.64%.
+- Shared-normalized: 4.93% / 7.90% / 43.47% / 27.85% / 28.46% / 5.88%.
+
+The reference-aware CERs in the Narrow six-track summary are 13.86% Seoul, 7.65% Modern and 11.21% Conservative. These are distinct from the residual CERs in the 11-engine residual-audit artifact (25.87%, 16.01%, 18.61%), because that audit uses its own residual-mismatch evaluation contract. Do not merge those CER series or describe them as the same denominator/metric.

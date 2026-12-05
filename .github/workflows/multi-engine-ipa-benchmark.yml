@@ -1,5 +1,5 @@
-# 2026-12-04: the reference-aware scorer now uses Hangul-conditioned alternatives;
-# this PR workflow must rerun the full engine matrix on the updated scoring contract.
+# 2026-12-05: exact-head refresh after the K-SPAN lenis-affricate rule and
+# directional-enrichment scorer corrections; publish no scores from older artifacts.
 name: Multi-engine Korean IPA diagnostic benchmark
 
 on:
@@ -12,7 +12,7 @@ on:
         default: false
   push:
     # Also run on this benchmark branch so corrected data adapters are validated on each head.
-    branches: [main, benchmark/five-dataset-full-matrix, research/symmetric-reference-aware-scoring-on-narrow-v35-2026-12-04, research/reference-aware-mismatch-audit-2026-12-04]
+    branches: [main, benchmark/five-dataset-full-matrix, research/symmetric-reference-aware-scoring-on-narrow-v35-2026-12-04, research/reference-aware-mismatch-audit-2026-12-04, research/enrichment-aware-korean-benchmark-2026-12-05]
     paths:
       - "scripts/reference_aware_ipa_scoring.mjs"
       - "scripts/score_reference_aware_engine_matrix.mjs"
