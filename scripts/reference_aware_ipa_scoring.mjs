@@ -402,17 +402,20 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   const syllables = oneWordContext ? parsedSyllables : [];
   const phonemic = profileId === "seoul-phonemic-v1";
   const narrowEngine = options.engineId === "clippyfirst_narrow_v36";
+  // Contextual sound changes (Type 3) and mergers/neutralizations (Type 4)
+  // remain research-only unless a caller explicitly requests diagnostic mode.
+  const includeResearchOnly = options.includeResearchOnly === true;
   const kspanModern = profileId === "kspan-modern-worldbet-v1";
   const kspanSurfaceProfile = kspanModern || profileId === "kspan-conservative-worldbet-v1";
-  const codaObstruentNasalContext = findCodaObstruentNasalContext(syllables);
-  const postCodaFortitionContext = phonemic ? findPostCodaFortitionContext(syllables) : null;
-  const liquidAssimilationContext = findLiquidAssimilationContext(syllables);
-  const hasRetroflexContext = hasRetroflexCodaContext(syllables);
-  const hasGeminateLateralContext = hasGeminateLateralHighFrontContext(syllables);
-  const hasCodaLBeforeH = hasCodaLBeforeHContext(syllables);
-  const hasSingleLaxSibilant = hasSingleLaxSibilantContext(syllables);
-  const hasSibilantPalatalContext = hasLaxSibilantPalatalContext(syllables);
-  const hasSibilantAspirationContext = hasLaxSibilantAspirationContext(syllables);
+  const codaObstruentNasalContext = includeResearchOnly ? findCodaObstruentNasalContext(syllables) : null;
+  const postCodaFortitionContext = includeResearchOnly && phonemic ? findPostCodaFortitionContext(syllables) : null;
+  const liquidAssimilationContext = includeResearchOnly ? findLiquidAssimilationContext(syllables) : null;
+  const hasRetroflexContext = includeResearchOnly && hasRetroflexCodaContext(syllables);
+  const hasGeminateLateralContext = includeResearchOnly && hasGeminateLateralHighFrontContext(syllables);
+  const hasCodaLBeforeH = includeResearchOnly && hasCodaLBeforeHContext(syllables);
+  const hasSingleLaxSibilant = includeResearchOnly && hasSingleLaxSibilantContext(syllables);
+  const hasSibilantPalatalContext = includeResearchOnly && hasLaxSibilantPalatalContext(syllables);
+  const hasSibilantAspirationContext = includeResearchOnly && hasLaxSibilantAspirationContext(syllables);
   const retroflexTokenCount = tokens.filter(token => token === "ɭ").length;
   const geminateLateralTokenCount = tokens.filter(token => token === "ʎ").length;
   const sibilantTokenCount = tokens.filter(token => ["s","sʰ","ɕ","ɕʰ"].includes(token)).length;
@@ -492,8 +495,8 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
 
   // The same Hangul ㅟ nucleus can be represented as [y], [wi], [ɥi] or [ø].
   // Collapse only when the word's ㅟ count exactly matches the IPA pattern count.
-  const wiCount = syllables.filter(syllable => syllable.vowel === "ㅟ").length;
-  const oeCount = syllables.filter(syllable => syllable.vowel === "ㅚ").length;
+  const wiCount = includeResearchOnly ? syllables.filter(syllable => syllable.vowel === "ㅟ").length : 0;
+  const oeCount = includeResearchOnly ? syllables.filter(syllable => syllable.vowel === "ㅚ").length : 0;
   // [ø] is also described as a ㅟ realization. When ㅚ is absent it can be
   // safely mapped to [y]; in a word containing both ㅟ and ㅚ, [ø] is
   // ambiguous and is not used to license either class.
@@ -501,7 +504,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   const wiPatterns = tokens.reduce((count, token, index) =>
     count + (token === "y" || (baseOf(token) === "ø" && !ambiguousRoundedMonophthong)
       || ((token === "w" || token === "ɥ") && tokens[index + 1] === "i") ? 1 : 0), 0);
-  if (wiCount > 0 && wiPatterns === wiCount) {
+  if (includeResearchOnly && wiCount > 0 && wiPatterns === wiCount) {
     for (let i = 0; i < tokens.length; i += 1) {
       if (baseOf(tokens[i]) === "ø" && !ambiguousRoundedMonophthong) {
         tokens[i] = "y";
@@ -520,7 +523,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   const oePatterns = tokens.reduce((count, token, index) =>
     count + ((baseOf(token) === "ø" && !ambiguousRoundedMonophthong)
       || (token === "w" && baseOf(tokens[index + 1] ?? "") === "e") ? 1 : 0), 0);
-  if (!kspanModern && oeCount > 0 && oePatterns === oeCount) {
+  if (includeResearchOnly && !kspanModern && oeCount > 0 && oePatterns === oeCount) {
     for (let i = 0; i < tokens.length; i += 1) {
       if (tokens[i] === "w" && baseOf(tokens[i + 1] ?? "") === "e") {
         tokens.splice(i, 2, "ø");
@@ -532,7 +535,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   // K-SPAN Modern is a distinct contemporary-Seoul reference convention:
   // the source paper explicitly merges /e~ɛ/, /je~jɛ/, /we~wɛ/ and /ø~wɛ/,
   // and neutralizes vowel length. Conservative K-SPAN preserves these contrasts.
-  if (kspanModern && syllables.length) {
+  if (includeResearchOnly && kspanModern && syllables.length) {
     const simpleFrontMidNuclei = syllables.filter(syllable => ["ㅔ","ㅐ"].includes(syllable.vowel)).length;
     const simpleFrontMidPatterns = tokens.filter((token, index) =>
       ["e","ɛ"].includes(token) && !["j","w"].includes(tokens[index - 1])
@@ -580,7 +583,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   }
 
   // K-SPAN Modern removes phonemic vowel length; Conservative retains it.
-  if (kspanModern) {
+  if (includeResearchOnly && kspanModern) {
     for (let i = 0; i < tokens.length; i += 1) {
       if (isVowel(tokens[i]) && tokens[i].includes("ː")) {
         tokens[i] = tokens[i].replaceAll("ː", "");
@@ -589,11 +592,13 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
     }
   }
 
-  const hVariants = phonemic && syllables.length
+  const hVariants = includeResearchOnly && phonemic && syllables.length
     ? expectedHAllophones(syllables) : null;
-  applyCodaObstruentNasalization(tokens, codaObstruentNasalContext, families);
-  applyLiquidAssimilation(tokens, liquidAssimilationContext, families);
-  applyPostCodaFortition(tokens, postCodaFortitionContext, families);
+  if (includeResearchOnly) {
+    applyCodaObstruentNasalization(tokens, codaObstruentNasalContext, families);
+    applyLiquidAssimilation(tokens, liquidAssimilationContext, families);
+    applyPostCodaFortition(tokens, postCodaFortitionContext, families);
+  }
   const hLikeCount = tokens.filter(token => H_LIKE_TOKENS.has(token)).length;
   const hasSingleHContext = hVariants && hLikeCount === 1;
 
@@ -612,7 +617,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
 
     // Seoul SLR113 is phonemic: obstruents neutralize in coda position to
     // [p̚], [t̚] or [k̚]. K-SPAN is surface-phonetic and keeps these contrasts.
-    if (phonemic && isCoda(tokens, i)) {
+    if (includeResearchOnly && phonemic && isCoda(tokens, i)) {
       const coronalCoda = ["s", "ɕ", "h"].includes(base)
         || token.startsWith("tɕ") || token.startsWith("dʑ");
       // Coda neutralization also removes fortisness in this position; onset
@@ -632,14 +637,14 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
     // palatalization before affricates remains a research hypothesis and is
     // not an accepted reference-aware scoring equivalence.
 
-    if (hasRetroflexContext && retroflexTokenCount === 1 && token === "ɭ" && isCoda(tokens, i)
+    if (includeResearchOnly && hasRetroflexContext && retroflexTokenCount === 1 && token === "ɭ" && isCoda(tokens, i)
         && tokens[i - 1] && isVowel(tokens[i - 1]) && tokens[i + 1]
         && !isVowel(tokens[i + 1])) {
       token = "l";
       families.add("coda_lateral_retroflexion");
     }
 
-    if (hasGeminateLateralContext && geminateLateralTokenCount === 1 && token === "ʎ"
+    if (includeResearchOnly && hasGeminateLateralContext && geminateLateralTokenCount === 1 && token === "ʎ"
         && baseOf(tokens[i - 1] ?? "") === "l" && isVowel(tokens[i + 1] ?? "")) {
       token = "l";
       families.add("geminate_lateral_palatalization");
@@ -647,7 +652,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
 
     const laxSibilantOnset = isVowel(tokens[i + 1] ?? "")
       || ["j","w","ɥ"].includes(baseOf(tokens[i + 1] ?? ""));
-    if (hasSingleLaxSibilant && sibilantTokenCount === 1 && laxSibilantOnset) {
+    if (includeResearchOnly && hasSingleLaxSibilant && sibilantTokenCount === 1 && laxSibilantOnset) {
       if (hasSibilantPalatalContext && token === "ɕʰ") {
         token = "sʰ";
         families.add("lax_sibilant_palatalization");
@@ -676,14 +681,14 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
     const next = tokens[i + 1];
     const betweenVoiced = previous && next && isVoicedNeighbour(previous) && isVoicedNeighbour(next);
 
-    if (base === "ɾ" && hasCodaLBeforeH && previous && isVowel(previous)
+    if (includeResearchOnly && base === "ɾ" && hasCodaLBeforeH && previous && isVowel(previous)
         && next && H_LIKE_TOKENS.has(next) && isCoda(tokens, i)) {
       token = "l";
       families.add("coda_lateral_pre_h_tap_variation");
-    } else if (base === "ɾ" && previous && next && isVowel(previous) && isVowel(next)) {
+    } else if (includeResearchOnly && base === "ɾ" && previous && next && isVowel(previous) && isVowel(next)) {
       token = "l";
       families.add("intervocalic_liquid_allophony");
-    } else if (betweenVoiced && token.startsWith("dʑ") && (phonemic
+    } else if (includeResearchOnly && betweenVoiced && token.startsWith("dʑ") && (phonemic
         || (kspanSurfaceProfile && syllables.length > 0
           && syllables.filter(syllable => syllable.onset === "ㅈ").length === 1
           && tokens.filter(candidate => candidate.startsWith("dʑ")).length === 1
@@ -695,11 +700,11 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
       families.add(phonemic
         ? "intervocalic_lenis_affricate_voicing"
         : "kspan_predictable_lenis_affricate_voicing");
-    } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
+    } else if (includeResearchOnly && betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
         && base === "ɡ" && hasKspanIntervocalicLenisOnset(syllables, "ㄱ"))) && base === "ɡ") {
       token = "k";
       families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
-    } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
+    } else if (includeResearchOnly && betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
         && base === "d" && hasKspanIntervocalicLenisOnset(syllables, "ㄷ"))) && base === "d") {
       token = "t";
       families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
