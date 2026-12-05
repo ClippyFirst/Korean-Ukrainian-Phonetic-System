@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeReferenceAwareMismatchRecords, sourceSpanMapForPrediction } from '../scripts/analyze_reference_aware_mismatches.mjs';
+import { scoreReferenceAwarePair } from '../scripts/reference_aware_ipa_scoring.mjs';
 
 test('residual report counts only aggregate segment edits and omits token strings', () => {
   const result = analyzeReferenceAwareMismatchRecords([
@@ -193,4 +194,22 @@ test('Narrow provenance fails closed when a collapsed IPA pair crosses source sy
   },'y');
   assert.equal(result.status,'aligned_after_normalization');
   assert.deepEqual(result.spans,[null]);
+});
+
+test('research mismatch diagnostics do not leak Type 3 alternatives into default ranking', () => {
+  const defaultScore = scoreReferenceAwarePair(
+    'aɡa', 'aka', 'kspan-modern-worldbet-v1', () => 1, '아가'
+  );
+  assert.equal(defaultScore.exact, false);
+  assert.deepEqual(defaultScore.accepted_families, []);
+
+  // The residual-analysis report deliberately opts into research-only
+  // normalization to describe a candidate explanation, not to rank engines.
+  const diagnostic = analyzeReferenceAwareMismatchRecords([
+    { predicted:'aɡa', gold:'aka', token:'아가', exact:false }
+  ], 'kspan-modern-worldbet-v1', 'fixture');
+  assert.equal(diagnostic.accepted_exact, 1);
+  assert.deepEqual(diagnostic.accepted_alternative_families_on_rescued_rows, {
+    kspan_predictable_lenis_stop_voicing: 1
+  });
 });
