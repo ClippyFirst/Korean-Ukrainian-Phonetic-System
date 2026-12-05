@@ -45,6 +45,8 @@ Family counts below are attribution counts on accepted/rescued rows. Families ca
 | coda_nasal_palatalization_before_affricate | 11 | 27 | 21 |
 | seoul_post_coda_fortition | 10 | — | — |
 | front_mid_rounded_vowel_monophthong_diphthong_variation | 5 | — | — |
+| seoul_wae_vowel_symbol_crosswalk | 3 | — | — |
+| seoul_yae_vowel_symbol_crosswalk | 3 | — | — |
 | kspan_modern_rounded_mid_vowel_neutralization | — | 39 | — |
 | kspan_modern_mid_front_vowel_merger | — | 37 | — |
 | front_rounded_vowel_glide_variation | 3 | 16 | 12 |
