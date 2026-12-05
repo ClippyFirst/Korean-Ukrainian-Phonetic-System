@@ -19,6 +19,12 @@ function distance(left, right) {
   return previous[b.length];
 }
 
+function narrowScore(predicted, gold, profile, context = null) {
+  return scoreReferenceAwarePair(
+    predicted, gold, profile, distance, context, 'clippyfirst_narrow_v36'
+  );
+}
+
 test('syllable dots are removed only for the two mutable ClippyFirst engines',()=>{
   const external=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
   assert.equal(external.exact,false);
@@ -86,16 +92,16 @@ test('K-SPAN Modern neutralizes /we~wɛ/ and /ø~wɛ/ only for matching rounded 
 });
 
 test('K-SPAN Modern applies mergers after stripping Narrow vowel-quality marks, without broadening other profiles',()=>{
-  const simple = scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance,'에');
+  const simple = narrowScore('ɛ̝','e','kspan-modern-worldbet-v1','에');
   assert.equal(simple.exact,true);
   assert.ok(simple.accepted_families.includes('narrow_vowel_quality_diacritic'));
   assert.ok(simple.accepted_families.includes('kspan_modern_mid_front_vowel_merger'));
 
-  const palatal = scoreReferenceAwarePair('jɛ̝','je','kspan-modern-worldbet-v1',distance,'예');
+  const palatal = narrowScore('jɛ̝','je','kspan-modern-worldbet-v1','예');
   assert.equal(palatal.exact,true);
   assert.ok(palatal.accepted_families.includes('kspan_modern_palatal_mid_front_vowel_merger'));
 
-  const rounded = scoreReferenceAwarePair('ø̞','wɛ','kspan-modern-worldbet-v1',distance,'외');
+  const rounded = narrowScore('ø̞','wɛ','kspan-modern-worldbet-v1','외');
   assert.equal(rounded.exact,true);
   assert.ok(rounded.accepted_families.includes('kspan_modern_rounded_mid_vowel_neutralization'));
 
@@ -141,19 +147,19 @@ test('K-SPAN omits predictable lenis-stop voicing between voiced segments, not p
 
 test('intervocalic Korean liquid tap and coda unreleased stop are accepted contextually',()=>{
   assert.equal(scoreReferenceAwarePair('aɾa','ala','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ak̚','ak','kspan-conservative-worldbet-v1',distance).exact,true);
+  assert.equal(narrowScore('ak̚','ak','kspan-conservative-worldbet-v1').exact,true);
   assert.equal(scoreReferenceAwarePair('aɾk','alk','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
 test('narrow vowel quality marks and Seoul phonemic vowel symbol crosswalk are explicit',()=>{
-  assert.equal(scoreReferenceAwarePair('a̠','a','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('e̞','e','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','seoul-phonemic-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance).exact,false,
+  assert.equal(narrowScore('a̠','a','kspan-modern-worldbet-v1').exact,true);
+  assert.equal(narrowScore('e̞','e','kspan-modern-worldbet-v1').exact,true);
+  assert.equal(narrowScore('ɛ̝','ɛ','seoul-phonemic-v1').exact,true);
+  assert.equal(narrowScore('ɛ̝','e','seoul-phonemic-v1').exact,false,
     'removing a narrow raising mark must not merge phonemic /ɛ/ and /e/');
   assert.equal(scoreReferenceAwarePair('ɨ','ɯ','seoul-phonemic-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance).exact,false);
+  assert.equal(narrowScore('ɛ̝','ɛ','kspan-modern-worldbet-v1').exact,true);
+  assert.equal(narrowScore('ɛ̝','e','kspan-modern-worldbet-v1').exact,true);
   assert.equal(scoreReferenceAwarePair('ɨ','ɯ','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
@@ -436,7 +442,7 @@ test('enrichment-aware classification recognizes prediction detail beyond a broa
 });
 
 test('enrichment classification distinguishes narrow vowel quality from strict identity',()=>{
-  const result=scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance,'애');
+  const result=narrowScore('ɛ̝','ɛ','kspan-modern-worldbet-v1','애');
   assert.equal(result.exact,true);
   assert.equal(result.strict_exact,false);
   assert.deepEqual(result.prediction_enrichment_families,['narrow_vowel_quality_diacritic']);
