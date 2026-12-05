@@ -1113,3 +1113,9 @@ Profile IDs: Native broad v2; Narrow v36. See [the decision record](KOREAN-NASAL
 **Scoring-policy reconciliation required:** Type 1 phonetic detail is Narrow-only; Type 2 reference notation crosswalks remain accepted alternatives; Type 3 contextual sound changes and Type 4 mergers/neutralizations are research-only pending further adjudication. Type 1 phonetic-detail normalization is now restricted to the Narrow engine; the coda `n/ɲ` family has been removed from accepted Exact scoring so the segmental distinction is preserved. Type 2 notation crosswalks remain accepted. The remaining Type 3/4 families still require a complete scorer policy pass; no revised scores are claimed.
 
 Status: Native/Narrow implementation **PARTIAL pending exact-head CI**; scorer reconciliation **TODO**; benchmark regeneration **TODO**.
+
+## 2026-12-05 — Narrow v36 / Native v2 supersedes prior profile rows for current evaluation
+
+The six-track table above is historical evidence for the earlier Native/Narrow profiles; its Narrow v35 row must not be presented as a v36 result. PR #540 updates Native broad to v2 and Narrow to v36 and changes the accepted reference-aware equivalence contract: Type 1 phonetic detail is Narrow-only; Type 2 notation crosswalks remain accepted; Type 3 contextual sound changes and Type 4 mergers/neutralizations are research-only by default. The previous accepted coda n/ɲ equivalence remains removed.
+
+The first exact-head CI exposed stale clippyfirst_narrow_v35 references in the matrix scorer and regression fixtures that still expected the earlier equivalence policy. A repair batch updates the engine ID/profile version, scorer gates and tests. Its CI runs are pending; no v36 six-track scores are claimed. Regenerate all 11 engines × six benchmark tracks and the Narrow six-corpus diagnostics only after exact-head Verify and scorer tests pass.
