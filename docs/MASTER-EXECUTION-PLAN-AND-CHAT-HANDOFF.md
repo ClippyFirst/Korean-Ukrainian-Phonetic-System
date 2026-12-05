@@ -5018,3 +5018,42 @@ Task ledger: validator correction DONE_VERIFIED by code inspection and successfu
 
 
 Latest queue observation (2026-12-05 14:51Z): residual audit 47532413354 remained in progress at its benchmark step with no artifact yet. Exact-head matrix PR run 47532484696 was cancelled by Actions before job assignment; push run 47532480822 remained pending with no jobs assigned. No post-change matrix or residual totals can be reported.
+
+### 2026-12-05 — corrected residual audit completed; fresh three-track results
+
+The corrected aggregate-only audit [47532413354](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47532413354) completed successfully. Artifact `korean-reference-aware-residual-mismatch-diagnostic.json` was downloaded and inspected. It contains three reference-aware tracks and 11 engines, with no raw tokens/IDs/IPA sequences. Values below are accepted Exact / scored tokens (rate), followed by residual CER:
+
+| Engine | Seoul SLR113 | K-SPAN Modern | K-SPAN Conservative |
+|---|---:|---:|---:|
+| ClippyFirst Native | 538/966 (55.7%); 25.14% | 714/994 (71.8%); 14.79% | 558/993 (56.2%); 15.86% |
+| g2pk 0.9.4 | 561/1000 (56.1%); 25.31% | 721/1000 (72.1%); 14.78% | 563/1000 (56.3%); 15.81% |
+| g2p_ko 1.0.0 | 562/1000 (56.2%); 25.32% | 717/1000 (71.7%); 14.76% | 564/1000 (56.4%); 15.84% |
+| KoG2P 2019 | 550/1000 (55.0%); 25.56% | 724/1000 (72.4%); 11.57% | 567/1000 (56.7%); 14.41% |
+| Hama 1.7.0 | 351/1000 (35.1%); 29.41% | 442/1000 (44.2%); 14.49% | 275/1000 (27.5%); 18.49% |
+| KokoroG2P 0.9.15 | 444/1000 (44.4%); 31.41% | 441/1000 (44.1%); 22.59% | 378/1000 (37.8%); 24.26% |
+| KoG2Padvanced 2022 | 594/1000 (59.4%); 24.60% | 582/1000 (58.2%); 14.13% | 421/1000 (42.1%); 16.93% |
+| hangul_to_ipa 2026 | 226/1000 (22.6%); 40.92% | 207/1000 (20.7%); 29.22% | 170/1000 (17.0%); 28.71% |
+| eSpeak NG Korean | 133/1000 (13.3%); 43.49% | 44/1000 (4.4%); 35.23% | 33/1000 (3.3%); 37.02% |
+| phonemize 2.0.1 | 513/1000 (51.3%); 27.63% | 558/1000 (55.8%); 18.69% | 417/1000 (41.7%); 19.65% |
+| Narrow v35 | 519/966 (53.7%); 25.87% | 536/994 (53.9%); 16.01% | 417/993 (42.0%); 18.61% |
+
+These are reference-aware accepted Exact and residual CER, not strict raw-string Exact. Denominators differ for Native/Narrow because those modes did not score all eligible occurrences (Seoul 966, Modern 994, Conservative 993); external engines scored 1000. Do not compare rates without retaining this coverage distinction.
+
+Narrow v35 source-alignment evidence from the same artifact:
+- Seoul: 447/447 mismatch rows aligned; 747/754 residual edit operations mapped to source syllables (7 unmapped).
+- K-SPAN Modern: 431/458 mismatch rows aligned; 568/621 operations mapped (53 unmapped; 27 rows had normalized-sequence-unmapped status).
+- K-SPAN Conservative: 576/576 mismatch rows aligned; 943/949 operations mapped (6 unmapped).
+
+Narrow accepted-alternative families on rescued rows:
+- Seoul: narrow vowel-quality diacritic 453; phonemic vowel crosswalk 157; intervocalic lenis-stop voicing 119; intervocalic liquid allophony 63; lax-sibilant aspiration notation 43; lenis-affricate voicing 34; unreleased coda stop 39; remaining source-conditioned vowel/nasal/fortition families are individually enumerated in the artifact.
+- Modern: narrow vowel-quality diacritic 516; lenis-stop voicing 266; lenis-affricate voicing 82; liquid allophony 79; lax-sibilant aspiration notation 74; coda nasal palatalization 27; unreleased coda stop 148; profile-specific vowel mergers/neutralizations only under the Modern profile.
+- Conservative: narrow vowel-quality diacritic 394; lenis-stop voicing 188; lenis-affricate voicing 57; liquid allophony 73; lax-sibilant aspiration notation 52; unreleased coda stop 164; no Modern vowel merger/length neutralization was imported.
+
+Interpretation: Narrow v35 is close to Native on Seoul accepted Exact (53.7% vs 55.7%) and slightly higher on residual CER error (25.87% vs 25.14%). It trails the best external engine on each track: KoG2Padvanced on Seoul (59.4%), KoG2P on Modern (72.4%), and KoG2P on Conservative (56.7%). The new K-SPAN [tɕ]~[dʑ] lenis-ㅈ alternative is visible in the Modern and Conservative accepted-family counts; it is not a blanket fortis/lenis merger.
+
+Task ledger:
+- Corrected three-track aggregate residual audit: DONE_VERIFIED (run 47532413354 success; artifact downloaded and inspected).
+- Three-track 11-engine reference-aware comparison: DONE_VERIFIED as an audit artifact, with the denominator/coverage caveats above.
+- Full multi-engine six-corpus matrix, Browser Native/Strict/Soft parity, per-fragment mismatch ledger, and six-corpus Narrow diagnostics: PARTIAL, because run 47532480822 remained in progress at the multi-engine comparison step. Its paired Standard-vs-Extended report artifact exists, but later workflow steps (including Seoul/K-SPAN/IPA-Dict and six-corpus aggregation) had not completed.
+- CharsiuG2P and ByT5 neural inference: skipped by workflow configuration; not scored, not failures.
+- PR #538 remains Draft and unmerged. Repository remains a research prototype, not release-ready; no independent acoustic validation or adjudicated Ukrainian target-gold benchmark exists.
