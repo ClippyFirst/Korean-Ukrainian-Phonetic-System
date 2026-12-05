@@ -531,4 +531,13 @@ test('default accepted scoring excludes all Type 3 contextual changes and Type 4
     {predicted:'aɡa',gold:'aka',token:'아가',exact:false}
   ],'seoul-phonemic-v1',distance);
   assert.equal(aggregate.exact_matches,0);
+
+  // Type 2 notation crosswalks remain accepted by default.
+  assert.equal(scoreReferenceAwarePairDefault('ɨ','ɯ','seoul-phonemic-v1',distance).exact,true);
+
+  // Type 1 detail is accepted only for a declared Narrow engine identity.
+  assert.equal(scoreReferenceAwarePairDefault('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native').exact,false);
+  assert.equal(scoreReferenceAwarePairDefault('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
+  assert.equal(scoreReferenceAwarePairDefault('ak̚','ak','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native').exact,false);
+  assert.equal(scoreReferenceAwarePairDefault('ak̚','ak','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
 });
