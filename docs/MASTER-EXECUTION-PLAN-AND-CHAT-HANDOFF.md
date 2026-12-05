@@ -5290,3 +5290,7 @@ Exact-head workflows:
 - Verify Korean–Ukrainian system: run `47573810356`, queued (Python, Browser/build and clean-wheel jobs).
 - Master table/research corpus artifacts: run `47573810438`, queued.
 No full v36 benchmark score or Verify pass is claimed.
+
+## 2026-12-05 — Browser parity test harness correction
+
+A source review caught that the added Python-to-Node Browser Narrow parity test encoded literal backslash-n sequences rather than newline characters in the generated JavaScript program. This is corrected in commit `6ddcd89eccfad8a4cf7e95650349e21a3bf44e82`. Exact-head Verify run `47573999166` and master-table/artifact run `47573999142` are queued. The test remains unverified until that Verify run executes.
