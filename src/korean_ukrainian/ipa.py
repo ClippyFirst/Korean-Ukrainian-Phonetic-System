@@ -9,18 +9,21 @@ LENIS={"ㄱ":"k","ㄷ":"t","ㅂ":"p","ㅅ":"s","ㅈ":"tɕ"}
 # /yu, yo/ have a distinct spectral pattern. This is not a categorical rule.
 # https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001444770
 _NARROW_HIGH_FRONT_SIBILANT_NUCLEI={"ㅣ","ㅖ","ㅑ"}
-# The research-only narrow profile models onset /n/ palatalization before
-# glide-initial nuclei. Keep /i/ out: the dev counterfactual regressed when /i/
-# was included, so the observed /j/ correspondence must not be generalized.
-# Sources: Ahn (2009) on palatalized /n/ before [j]; Lee (1996), summarized in
-# the UCL Korean phonetics thesis, describes [nʲ]/[ɲ] before /j/.
-_NARROW_PALATALIZED_NASAL_GLIDE_NUCLEI={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
+# Source-scoped Korean coronal-nasal palatalization. Keep /i/ out of this
+# deterministic rule: evidence for /i/ is dialect-/lexeme-sensitive and
+# conflicts with acoustic work finding alveolar /n/ in some /i/ contexts.
+# The UCL Korean phonetics thesis summarizes [nj]/[ɲ] before /j/ and
+# affricates /tɕ, tɕ͈, tɕʰ/; Ahn (2009) separately analyzes nasal insertion
+# before /j/. Applied to Native and Narrow, not phonemic IPA.
+_PALATALIZED_NASAL_GLIDE_NUCLEI={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
+_PALATALIZING_AFFRICATE_ONSETS={"ㅈ","ㅉ","ㅊ"}
 CODA={"ㄱ":"k̚","ㄲ":"k̚","ㄳ":"k̚","ㄴ":"n","ㄵ":"n","ㄶ":"n","ㄷ":"t̚","ㄹ":"l","ㄺ":"k̚","ㄻ":"m","ㄼ":"l","ㄽ":"l","ㄾ":"l","ㄿ":"p̚","ㅀ":"l","ㅁ":"m","ㅂ":"p̚","ㅄ":"p̚","ㅅ":"t̚","ㅆ":"t̚","ㅇ":"ŋ","ㅈ":"t̚","ㅊ":"t̚","ㅋ":"k̚","ㅌ":"t̚","ㅍ":"p̚","ㅎ":"t̚"}
 
-def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="broad")->list[str]:
+def onset_ipa(s:Syllable,index:int,items:list[Syllable],*,phonemic=False,level="broad",palatalize_nasals=True)->list[str]:
     c=s.onset
     if c=="ㅇ": return []
-    if not phonemic and level=="narrow" and c=="ㄴ" and s.nucleus in _NARROW_PALATALIZED_NASAL_GLIDE_NUCLEI:
+    if (not phonemic and palatalize_nasals and c=="ㄴ"
+            and s.nucleus in _PALATALIZED_NASAL_GLIDE_NUCLEI):
         return ["ɲ"]
     if not phonemic and level=="narrow" and c=="ㅅ":
         return ["ɕʰ" if s.nucleus in _NARROW_HIGH_FRONT_SIBILANT_NUCLEI else "sʰ"]
@@ -87,8 +90,10 @@ def nucleus_ipa(s:Syllable,*,phonemic=False,genitive_particle=False)->list[str]:
         return ["i"]
     return [VOWEL_IPA[s.nucleus][0]]
 
-def coda_ipa(coda:str,*,phonemic=False)->list[str]:
+def coda_ipa(coda:str,*,phonemic=False,palatalized_nasal=False)->list[str]:
     if not coda:return []
+    if not phonemic and palatalized_nasal and coda=="ㄴ":
+        return ["ɲ"]
     if phonemic:return [CONSONANT_PHONEMES[c].strip("/") for c in split_coda(coda)]
     return [CODA[coda]] if coda in CODA else [CODA[c] for c in split_coda(coda)]
 
@@ -275,7 +280,7 @@ def generate_vowel_variants(items:list[Syllable],rendered:list[str],*,level="bro
 
     return variants
 
-def realize_syllables(items:list[Syllable],*,level="broad")->dict:
+def realize_syllables(items:list[Syllable],*,level="broad",palatalize_nasals=True)->dict:
     if level not in {"phonemic","broad","narrow"}: raise ValueError("level must be phonemic, broad, or narrow")
     phonemic=level=="phonemic"
     rendered=[]
@@ -285,8 +290,21 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
         nucleus=nucleus_ipa(s,phonemic=phonemic,genitive_particle=genitive_particle)
         if _NIKL_LEXICAL_LONG_VOWEL_FORMS.get(_word_form_at(items,i))==s.text:
             nucleus=[nucleus[0]+"ː"]
-        rendered.append("".join(onset_ipa(s,i,items,phonemic=phonemic,level=level)+
-                                 nucleus+coda_ipa(s.coda,phonemic=phonemic)))
+        same_word_affricate = (
+            i + 1 < len(items)
+            and s.boundary_after != "word"
+            and items[i + 1].onset in _PALATALIZING_AFFRICATE_ONSETS
+        )
+        coda_palatalization = (
+            not phonemic and palatalize_nasals and s.coda == "ㄴ"
+            and same_word_affricate
+        )
+        rendered.append("".join(onset_ipa(
+            s,i,items,phonemic=phonemic,level=level,
+            palatalize_nasals=palatalize_nasals
+        ) + nucleus + coda_ipa(
+            s.coda,phonemic=phonemic,palatalized_nasal=coda_palatalization
+        )))
     ipa=render_syllable_sequence(items,rendered)
     profile_ids={
         "phonemic":"clippyfirst-korean-phonemic-v1",
@@ -311,7 +329,7 @@ def realize_syllables(items:list[Syllable],*,level="broad")->dict:
     if level=="narrow":
         result["transcription_profile"]={
             "name":"korean-narrow-contextual-allophones-v5",
-            "scope":["aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","palatalized [ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ; not generalized to ㅣ","ㅎ is [ç] before selected high-front/glide nuclei and [x] before ㅜ, following the cited Seoul description","after a same-word sonorant coda, /h/ is rendered [ɦ] as one narrow-profile variant; no deletion is inferred","same-word intervocalic ㅎ may be [ɸ] and ㄹ may be [ɭ] intervocalically or before /i,j/ (S018)","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed"],
+            "scope":["source-scoped [ɲ] for ㄴ before /j/-initial nuclei and coda ㄴ before same-word ㅈ/ㅉ/ㅊ; applied to Native and Narrow, not phonemic IPA","aspiration of lenis ㅅ as [sʰ]","palatalized [ɕʰ] candidate before ㅣ, ㅖ, ㅑ (Kang 2010; partial narrow profile)","[ɲ] for onset ㄴ before glide nuclei ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ and coda ㄴ before same-word ㅈ/ㅉ/ㅊ; shared Native/Narrow distinction, not generalized to ㅣ","ㅎ is [ç] before selected high-front/glide nuclei and [x] before ㅜ, following the cited Seoul description","after a same-word sonorant coda, /h/ is rendered [ɦ] as one narrow-profile variant; no deletion is inferred","same-word intervocalic ㅎ may be [ɸ] and ㄹ may be [ɭ] intervocalically or before /i,j/ (S018)","tense ㅆ remains [s͈]; its palatalization is not assumed because evidence is mixed"],
             "sources":[
                 "Lee, Hyun Bok (1993), Korean, Illustrations of the IPA: /h/ [ç] before /i,j/ and [x] before /u/; /s/ is classified as fortis in this description: https://doi.org/10.1017/S0025100300004758",
                 "Kang, Hyunsook (2010), Coarticulation effects of Korean sibilant /s/ before a high front segment: https://doi.org/10.17959/sppm.2010.16.1.3",
