@@ -743,9 +743,9 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   // Be conservative: if both sides needed any phonetic normalization, their
   // relative detail cannot be inferred safely from family names alone. Classify
   // direction only when exactly one side needed a documented transformation.
-  const enrichmentFamilies = closest.accepted_families.length === 0
+  const enrichmentFamilies = !strictExact && closest.accepted_families.length === 0
     ? [...predicted.accepted_families] : [];
-  const referenceDetailFamilies = predicted.accepted_families.length === 0
+  const referenceDetailFamilies = !strictExact && predicted.accepted_families.length === 0
     ? [...closest.accepted_families] : [];
   return {
     exact: closest.distance === 0,
