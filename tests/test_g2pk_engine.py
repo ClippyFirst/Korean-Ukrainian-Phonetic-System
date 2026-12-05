@@ -229,3 +229,13 @@ def test_g2pk_python_baseline_does_not_apply_kozak_nikl_r013_exact_forms(monkeyp
         assert [rule["name"] for rule in result["rules"]] == [
             "external-g2pK-pronunciation"
         ]
+
+
+def test_g2pk_broad_ipa_does_not_inherit_clippyfirst_native_n_palatalization(monkeypatch):
+    class PassThroughG2p:
+        def __call__(self, text, descriptive=False):
+            return text
+
+    monkeypatch.setattr(g2pk_engine, "_ENGINE", PassThroughG2p())
+    result = g2pk_engine.phoneticize_with_g2pk("냐 안자")
+    assert result["ipa"]["ipa"] == "nja an.dʑa"
