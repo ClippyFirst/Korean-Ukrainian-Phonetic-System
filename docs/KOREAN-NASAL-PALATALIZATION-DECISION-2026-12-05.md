@@ -45,7 +45,8 @@ The implementation therefore uses narrow source/Hangul context and deliberately 
 
 - Phonemic: `clippyfirst-korean-phonemic-v1` (unchanged).
 - Native broad: `clippyfirst-korean-broad-v2`.
-- Narrow: `clippyfirst-korean-narrow-contextual-allophones-v36`.
+- Python Narrow and Browser Extended Narrow: `clippyfirst-korean-narrow-contextual-allophones-v36`; the matrix's Narrow row is built from the Browser Extended Narrow layer and its source-trace alignment.
+- Browser broad-v1 remains a separate comparison baseline and is not relabelled as Native broad v2.
 - Ukrainian target mappings are unchanged. The future Ukrainian adapter work must decide how to render `ɲ`; this change does not invent a target spelling.
 - External g2pK explicitly disables the new ClippyFirst nasal-palatalization overlay, preserving its independent output contract.
 
