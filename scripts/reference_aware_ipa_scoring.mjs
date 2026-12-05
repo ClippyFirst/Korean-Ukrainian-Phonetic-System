@@ -660,13 +660,14 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
         token = "s";
         families.add("lax_sibilant_palatalization");
       }
-      // Korean lax /s/ has a post-fricative aspiration interval before low/mid
-      // vowels, but not before high vowels. Only the former may omit [ʰ] as a
-      // transcription convention. Stop aspiration and fortis /s͈/ stay distinct.
-      if (narrowEngine && phonemic && token === "sʰ" && hasSibilantAspirationContext) {
-        token = "s";
-        families.add("lax_sibilant_aspiration_notation");
-      }
+    }
+    // Type 1 notation tolerance: this is Narrow-only and applies only to the
+    // documented Seoul phonemic /s/ transcription convention. It is not a
+    // contextual palatalization rule and must remain active outside research mode.
+    if (narrowEngine && phonemic && sibilantTokenCount === 1 && token === "sʰ"
+        && hasSibilantAspirationContext && laxSibilantOnset) {
+      token = "s";
+      families.add("lax_sibilant_aspiration_notation");
     }
 
     if (hasSingleHContext && hVariants.has(token)) {
