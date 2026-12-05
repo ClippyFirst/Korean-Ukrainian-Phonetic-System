@@ -17,35 +17,31 @@ test('residual report counts only aggregate segment edits and omits token string
   assert.equal(serialized.includes('row_id'), false);
 });
 
-test('phonologically accepted intervocalic liquid alternative is not reported as residual error', () => {
+test('Type 3 intervocalic liquid alternative remains a residual mismatch by default', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     { predicted:'aɾa', gold:'ala', token:'아라', exact:false }
   ], 'kspan-modern-worldbet-v1', 'fixture');
-  assert.equal(result.accepted_exact, 1);
-  assert.equal(result.additional_exact_from_accepted_alternatives, 1);
-  assert.equal(result.residual_mismatch_tokens, 0);
-  assert.deepEqual(result.accepted_alternative_families_on_rescued_rows, {
-    intervocalic_liquid_allophony: 1
-  });
+  assert.equal(result.accepted_exact, 0);
+  assert.equal(result.additional_exact_from_accepted_alternatives, 0);
+  assert.equal(result.residual_mismatch_tokens, 1);
+  assert.deepEqual(result.accepted_alternative_families_on_rescued_rows, {});
 });
 
-test('K-SPAN residual analysis accepts only the documented intervocalic lenis-stop allophone', () => {
+test('K-SPAN contextual lenis-stop voicing remains research-only in residual analysis', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     { predicted:'aɡa', gold:'aka', token:'아가', exact:false }
   ], 'kspan-modern-worldbet-v1', 'fixture');
-  assert.equal(result.accepted_exact, 1);
-  assert.equal(result.residual_mismatch_tokens, 0);
-  assert.deepEqual(result.accepted_alternative_families_on_rescued_rows, {
-    kspan_predictable_lenis_stop_voicing: 1
-  });
+  assert.equal(result.accepted_exact, 0);
+  assert.equal(result.residual_mismatch_tokens, 1);
+  assert.deepEqual(result.accepted_alternative_families_on_rescued_rows, {});
 });
 
-test('Seoul phonemic profile accepts intervocalic lenis voicing symmetrically', () => {
+test('Seoul contextual lenis voicing remains research-only in residual analysis', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     { predicted:'aɡa', gold:'aka', token:'아가', exact:false }
   ], 'seoul-phonemic-v1', 'fixture');
-  assert.equal(result.accepted_exact, 1);
-  assert.equal(result.residual_mismatch_tokens, 0);
+  assert.equal(result.accepted_exact, 0);
+  assert.equal(result.residual_mismatch_tokens, 1);
 });
 
 test('combining IPA diacritics remain attached to their segment in residual alignment', () => {
@@ -114,7 +110,7 @@ test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable
         {ipa:'a',source_span:{start:2,end:3}}
       ]
     }
-  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v36');
   const contextRows = result.residual_pattern_source_context_rows['substitution:k→ɡ'];
   assert.equal(contextRows['onset=ㄱ|vowel=ㅏ|coda=none|position=word_medial|prev_coda=ㄱ|next_onset=ㄴ'], 1);
   assert.deepEqual(result.source_alignment_coverage, {
@@ -144,7 +140,7 @@ test('Narrow source alignment fails closed when trace and normalized IPA segment
         {ipa:'ɡ',source_span:{start:1,end:2}}
       ]
     }
-  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v36');
   assert.equal(result.source_alignment_coverage.mismatch_rows_with_trace,1);
   assert.equal(result.source_alignment_coverage.mismatch_rows_with_segment_alignment,0);
   assert.equal(result.source_alignment_coverage.source_syllable_aligned_edit_operations,0);
@@ -164,7 +160,7 @@ test('Narrow source alignment does not assign a multi-syllable provenance span t
         {ipa:'a',source_span:{start:1,end:2}}
       ]
     }
-  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v36');
   assert.equal(result.source_alignment_coverage.mismatch_rows_with_segment_alignment,1);
   assert.equal(result.source_alignment_coverage.source_syllable_aligned_edit_operations,0);
   assert.equal(result.source_alignment_coverage.source_unmapped_edit_operations,1);
