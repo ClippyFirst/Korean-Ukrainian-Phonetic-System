@@ -709,7 +709,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
         && base === "d" && hasKspanIntervocalicLenisOnset(syllables, "ㄷ"))) && base === "d") {
       token = "t";
       families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
-    } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
+    } else if (includeResearchOnly && betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
         && base === "b" && hasKspanIntervocalicLenisOnset(syllables, "ㅂ"))) && base === "b") {
       token = "p";
       families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
