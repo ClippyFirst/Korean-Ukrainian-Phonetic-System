@@ -65,6 +65,13 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   const result = scoreReferenceAwareEngineMatrix(fixture(), 'Seoul Corpus SLR113', narrowRecords);
   assert.equal(result.profile_id, 'seoul-phonemic-v1');
   assert.equal(result.comparison_role, 'primary_accepted_alternative_score');
+  assert.deepEqual(result.default_equivalence_policy, {
+    accepted_types: [1, 2],
+    research_only_types: [3, 4],
+    narrow_type1_engine_id: 'clippyfirst_narrow_v36',
+    coda_nasal_palatalization: 'segmental-distinction-no-scoring-equivalence',
+    research_diagnostics_opt_in: 'includeResearchOnly'
+  });
   assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v36']);
   assert.equal(result.engines.engine_a.exact_matches, 1);
   assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 1 / 5);
