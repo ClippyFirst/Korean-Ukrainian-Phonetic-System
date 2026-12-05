@@ -13,11 +13,15 @@ _NARROW_HIGH_FRONT_SIBILANT_NUCLEI={"ㅣ","ㅖ","ㅑ"}
 # Source-scoped Korean coronal-nasal palatalization shared by Native broad
 # and Narrow: [ɲ] before selected /j/-initial nuclei and same-word affricates.
 # Kim (2011, UCL thesis) summarizes Lee (1996) for [nj]/[ɲ] before /j/ and
-# /tɕ, tɕ͈, tɕʰ/; this is secondary description, not matched token audio.
-# Keep /i/ out: Ha & Hwang (2025) find /n/ remains alveolar and does not retract
-# before /i/. Ahn (2009) studies initial /n/-deletion, not a general [ɲ] rule.
+# /tɕ, tɕ͈, tɕʰ/; the coda-before-affricate part remains secondary description.
+# Kim Han-joong (2026) directly studies [ɲ] with ultrasound and finds place
+# varies with preceding context (velar predecessors pull it back).
+# Keep /i/ out: Ha & Hwang (2025) find /n/ remains alveolar before /i/.
+# Lee & Lee (2006) challenge generalizing /n/-insertion/coalescence to all C.y.
+# Ahn (2009) studies initial /n/-deletion, not a general [ɲ] rule.
 # https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf
 # https://doi.org/10.15811/jkl.2025..115.010
+# https://doi.org/10.15811/jkl.2026..119.014
 _PALATALIZED_NASAL_GLIDE_NUCLEI={"ㅑ","ㅒ","ㅕ","ㅖ","ㅛ","ㅠ"}
 _PALATALIZING_AFFRICATE_ONSETS={"ㅈ","ㅉ","ㅊ"}
 # High-front vocoids for a research-only lateral coarticulation candidate.
@@ -1533,6 +1537,9 @@ def realize_syllables(items:list[Syllable],*,level="broad",source_items:list[Syl
             s,i,items,phonemic=phonemic,level=level,
             palatalize_nasals=palatalize_nasals
         ) + nucleus + coda_ipa(
+            # Lee (1996), as summarized by Kim (2011), describes [nj]/[ɲ]
+            # before alveolopalatal affricates; this coda selection remains a
+            # source-scoped hypothesis pending direct benchmark-token audio.
             s.coda,phonemic=phonemic,
             palatalized_nasal=(
                 not phonemic and palatalize_nasals and s.coda=="ㄴ"
