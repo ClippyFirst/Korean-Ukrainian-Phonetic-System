@@ -2,7 +2,7 @@
 /** Aggregate-only residual error analysis for the three reference-aware Korean tracks. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { buildNarrowV35Records, editDistance } from './score_reference_aware_engine_matrix.mjs';
+import { buildNarrowV36Records, editDistance } from './score_reference_aware_engine_matrix.mjs';
 import { normalizeReferenceAwareIpa, scoreReferenceAwarePair, tokenizeReferenceAwareIpa } from './reference_aware_ipa_scoring.mjs';
 
 const TRACKS = Object.freeze({
@@ -323,7 +323,7 @@ export function analyzeTrack(report, corpusRows, track){
     const records=rows.map(row=>({predicted:row.status==='scored'&&typeof row.ipa==='string'?row.ipa:null,gold:row.gold,token:row.token,exact:row.exact===true}));
     engines.push(analyzeReferenceAwareMismatchRecords(records,profile,name));
   }
-  const narrow=buildNarrowV35Records(corpusRows);
+  const narrow=buildNarrowV36Records(corpusRows);
   if(narrow.length!==eligible) throw new Error('Narrow v35 occurrence denominator mismatch');
   for(let i=0;i<eligible;i++){
     const row=narrow[i], ref=identity[i];
