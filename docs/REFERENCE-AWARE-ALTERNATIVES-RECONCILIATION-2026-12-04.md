@@ -315,3 +315,32 @@ tɕ→dʑ 158; ɛ→e 75; ɛ→ø 56; aː→a 49; ʌː→ʌ 36; oː→o 33; iː�
 
 The complete inventory is intentionally preserved rather than pruning low-count patterns. The next valid expansion gate is exact source-syllable alignment plus a primary phonetic source for each candidate; whole-token context counts alone are insufficient.
 
+
+
+### Post-change exact-head results — 2026-12-05 (audit 47532413354)
+
+The corrected three-track audit completed successfully. Its aggregate-only artifact includes 11 engines. Reference-aware accepted Exact / scored rows (rate) and residual CER:
+
+| Engine | Seoul SLR113 | K-SPAN Modern | K-SPAN Conservative |
+|---|---:|---:|---:|
+| ClippyFirst Native | 538/966 (55.7%); 25.14% | 714/994 (71.8%); 14.79% | 558/993 (56.2%); 15.86% |
+| g2pk 0.9.4 | 561/1000 (56.1%); 25.31% | 721/1000 (72.1%); 14.78% | 563/1000 (56.3%); 15.81% |
+| g2p_ko 1.0.0 | 562/1000 (56.2%); 25.32% | 717/1000 (71.7%); 14.76% | 564/1000 (56.4%); 15.84% |
+| KoG2P 2019 | 550/1000 (55.0%); 25.56% | 724/1000 (72.4%); 11.57% | 567/1000 (56.7%); 14.41% |
+| Hama 1.7.0 | 351/1000 (35.1%); 29.41% | 442/1000 (44.2%); 14.49% | 275/1000 (27.5%); 18.49% |
+| KokoroG2P 0.9.15 | 444/1000 (44.4%); 31.41% | 441/1000 (44.1%); 22.59% | 378/1000 (37.8%); 24.26% |
+| KoG2Padvanced 2022 | 594/1000 (59.4%); 24.60% | 582/1000 (58.2%); 14.13% | 421/1000 (42.1%); 16.93% |
+| hangul_to_ipa 2026 | 226/1000 (22.6%); 40.92% | 207/1000 (20.7%); 29.22% | 170/1000 (17.0%); 28.71% |
+| eSpeak NG Korean | 133/1000 (13.3%); 43.49% | 44/1000 (4.4%); 35.23% | 33/1000 (3.3%); 37.02% |
+| phonemize 2.0.1 | 513/1000 (51.3%); 27.63% | 558/1000 (55.8%); 18.69% | 417/1000 (41.7%); 19.65% |
+| Narrow v35 | 519/966 (53.7%); 25.87% | 536/994 (53.9%); 16.01% | 417/993 (42.0%); 18.61% |
+
+Rates are reference-aware accepted Exact, not strict raw serialization Exact. Native and Narrow scored fewer than 1,000 eligible occurrences (Seoul 966, Modern 994, Conservative 993); external engines scored 1,000. Keep denominators explicit.
+
+Narrow source-syllable alignment coverage: Seoul 447/447 mismatch rows aligned and 747/754 edit operations mapped; Modern 431/458 rows aligned and 568/621 operations mapped (27 normalized-sequence-unmapped rows); Conservative 576/576 rows aligned and 943/949 operations mapped. The corrected validator accepts both direct `aligned` and `aligned_after_normalization` statuses; all other aggregate-only checks remain active.
+
+Narrow v35 rescued-row alternative-family counts show the new contextual lenis-ㅈ rule in both K-SPAN profiles (Modern 82, Conservative 57). Seoul includes 453 narrow-vowel-quality-diacritic, 157 phonemic-vowel-crosswalk, 119 lenis-stop-voicing, 63 liquid-allophony, 43 lax-sibilant-aspiration-notation, 34 lenis-affricate-voicing and 39 unreleased-coda-stop matches. Modern includes 516 vowel-quality-diacritic, 266 lenis-stop-voicing, 82 lenis-affricate-voicing, 79 liquid-allophony and 148 unreleased-coda-stop matches. Conservative includes 394 vowel-quality-diacritic, 188 lenis-stop-voicing, 57 lenis-affricate-voicing, 73 liquid-allophony and 164 unreleased-coda-stop matches. Profile-specific Modern vowel mergers/neutralizations remain Modern-only.
+
+Conclusion: Narrow is near Native on Seoul accepted Exact (53.7% vs 55.7%) but behind the best external engine on all three tracks: KoG2Padvanced on Seoul (59.4%), KoG2P on Modern (72.4%) and KoG2P on Conservative (56.7%). It remains substantially behind on both K-SPAN tracks. These outcomes do not justify expanding candidate-only equivalences without segment-to-Hangul-syllable alignment and source evidence.
+
+The full six-corpus workflow [47532480822](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47532480822) was still in progress at its multi-engine comparison step when recorded; its subsequent Browser parity, SIGMORPHON, Seoul/K-SPAN/IPA-Dict and six-corpus aggregate steps are not yet verified. CharsiuG2P and ByT5 neural jobs were skipped by workflow policy.
