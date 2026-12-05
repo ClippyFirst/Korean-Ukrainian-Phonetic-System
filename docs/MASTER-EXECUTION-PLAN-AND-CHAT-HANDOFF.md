@@ -5244,7 +5244,7 @@ No CI pass or new benchmark score is claimed in this entry.
 
 The first exact-head CI for PR #540 exposed stale clippyfirst_narrow_v35 references in the reference-aware matrix, old assertions that treated Type 3/4 as accepted equivalences, and Python fixtures that still expected [n] in the newly selected Native [ɲ] contexts. The repair batch updates the matrix engine ID/profile version to Narrow v36, keeps Type 1 normalization Narrow-only, preserves Type 2 notation crosswalks, and gates all Type 3 contextual changes and Type 4 mergers/neutralizations out of default accepted Exact/CER. The IPA normalization helper retains an explicit research-diagnostic opt-in; the benchmark scorer does not enable it.
 
-Python regression expectations now reflect the selected Native/Narrow coda/onset nasal outputs. Browser Kozak Kim remains an independent comparison runtime and is not silently modified to copy the Native/Narrow overlay; the exact 연전연패 difference is asserted as an intentional runtime distinction. The Native broad-vs-Narrow segment test compares the common [ɲ] segment while stripping level-specific diacritics from both sides.
+Python regression expectations now reflect the selected Native/Narrow coda/onset nasal outputs. The Browser broad-v1 comparison remains a separate baseline; its Extended Narrow layer has been bumped to v36 and now participates in the same Narrow profile contract. A cross-runtime regression compares Browser Extended Narrow v36 against Python Narrow for onset/coda [ɲ] contexts. The Native broad-vs-Narrow segment test compares the common [ɲ] segment while stripping level-specific diacritics from both sides.
 
 **Verification status:** repair commits are on the PR #540 head branch; exact-head Verify, Narrow Exact/CER and multi-engine benchmark workflows have been queued/pending. Do not mark the repair DONE_VERIFIED until all relevant CI jobs pass. No new 11×6 scores are available.
 
@@ -5254,5 +5254,5 @@ Python regression expectations now reflect the selected Native/Narrow coda/onset
 - Type 1 Narrow-only scoring — implementation updated; PARTIAL pending tests.
 - Type 2 notation crosswalks — preserved; PARTIAL pending tests.
 - Type 3/4 default scorer gate — implementation updated; PARTIAL pending scorer/benchmark regression.
-- Python and Browser runtime distinction — tests updated; PARTIAL pending CI.
+- Python Native and Browser Extended Narrow v36 alignment — implementation and cross-runtime tests updated; PARTIAL pending CI. Browser broad-v1 remains a separate comparison baseline.
 - Corrected 11-engine × six-track matrix — TODO; rerun only after exact-head CI passes.
