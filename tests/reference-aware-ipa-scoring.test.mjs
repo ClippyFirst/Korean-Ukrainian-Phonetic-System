@@ -392,3 +392,39 @@ test('aggregate scorer passes Hangul context and attributes alternative families
   assert.equal(result.exact_matches,1);
   assert.equal(result.accepted_alternative_families.coda_nasal_palatalization_before_affricate,1);
 });
+
+
+test('enrichment-aware classification recognizes prediction detail beyond a broad Seoul reference',()=>{
+  const enriched=scoreReferenceAwarePair('aɦa','aha','seoul-phonemic-v1',distance,'아하');
+  assert.equal(enriched.exact,true);
+  assert.equal(enriched.strict_exact,false);
+  assert.deepEqual(enriched.prediction_enrichment_families,['seoul_h_vowel_conditioned_allophony']);
+  assert.deepEqual(enriched.reference_more_detailed_families,[]);
+
+  const reversed=scoreReferenceAwarePair('aha','aɦa','seoul-phonemic-v1',distance,'아하');
+  assert.equal(reversed.exact,true);
+  assert.deepEqual(reversed.prediction_enrichment_families,[]);
+  assert.deepEqual(reversed.reference_more_detailed_families,['seoul_h_vowel_conditioned_allophony']);
+});
+
+test('enrichment classification distinguishes narrow vowel quality from strict identity',()=>{
+  const result=scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance,'애');
+  assert.equal(result.exact,true);
+  assert.equal(result.strict_exact,false);
+  assert.deepEqual(result.prediction_enrichment_families,['narrow_vowel_quality_diacritic']);
+});
+
+test('aggregate reports enrichment as a subset of accepted Exact, never as extra credit',()=>{
+  const result=aggregateReferenceAware([
+    {predicted:'aɦa',gold:'aha',token:'아하',exact:false},
+    {predicted:'aha',gold:'aɦa',token:'아하',exact:false},
+    {predicted:'aha',gold:'aha',token:'아하',exact:true}
+  ],'seoul-phonemic-v1',distance);
+  assert.equal(result.exact_matches,3);
+  assert.equal(result.strict_exact_matches,1);
+  assert.equal(result.phonetic_alternative_exact_matches,2);
+  assert.equal(result.prediction_enrichment_exact_matches,1);
+  assert.equal(result.reference_more_detailed_exact_matches,1);
+  assert.equal(result.prediction_enrichment_families.seoul_h_vowel_conditioned_allophony,1);
+  assert.equal(result.exact_matches, result.strict_exact_matches + result.phonetic_alternative_exact_matches);
+});
