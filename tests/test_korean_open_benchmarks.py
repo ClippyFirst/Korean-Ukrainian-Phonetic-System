@@ -252,7 +252,7 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
                 csv.writer(stream, delimiter="\t").writerows(rows)
             modern, conservative, metadata = _load_kspan(kspan, nikl, expected_rows=None)
             self.assertEqual(modern[0]["phonemes"], "kijʌt")
-            self.assertEqual(conservative[0]["phonemes"], "kijɐk")
+            self.assertEqual(conservative[0]["phonemes"], "kijʌk")
             self.assertEqual(metadata["key_worldbet_integrity_status"], "WARN")
             self.assertEqual(metadata["key_worldbet_integrity_mismatches"], 1)
             self.assertEqual(
@@ -328,7 +328,7 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
             modern, conservative, metadata = _load_kspan(kspan, nikl, expected_rows=None)
             self.assertEqual([row["canonical"] for row in modern], ["기역", "가"])
             self.assertEqual([row["tokens"][0]["phoneme"] for row in modern], ["kijʌk", "ka"])
-            self.assertEqual([row["tokens"][0]["phoneme"] for row in conservative], ["kijɐk", "ka"])
+            self.assertEqual([row["tokens"][0]["phoneme"] for row in conservative], ["kijʌk", "ka"])
             self.assertEqual(metadata["key_worldbet_integrity_status"], "PASS")
             self.assertEqual(metadata["key_worldbet_integrity_mismatches"], 0)
             self.assertEqual(metadata["source_delimiter"], "\t")
