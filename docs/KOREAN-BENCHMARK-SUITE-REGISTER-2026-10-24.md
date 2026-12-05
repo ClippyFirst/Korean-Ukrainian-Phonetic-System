@@ -1051,3 +1051,18 @@ For auditability, the artifact also records CER for every one of the strict, dot
 - Shared-normalized: 4.93% / 7.90% / 43.47% / 27.85% / 28.46% / 5.88%.
 
 The reference-aware CERs in the Narrow six-track summary are 13.86% Seoul, 7.65% Modern and 11.21% Conservative. These are distinct from the residual CERs in the 11-engine residual-audit artifact (25.87%, 16.01%, 18.61%), because that audit uses its own residual-mismatch evaluation contract. Do not merge those CER series or describe them as the same denominator/metric.
+
+### 2026-12-05 — strict dot-only engine scoring implementation
+
+A separate dot-only Exact/CER metric is now calculated from each engine's raw IPA prediction and each comma-separated gold alternative. Its normalization contract is **NFC, then remove literal U+002E only**. It preserves whitespace inside IPA strings, tie bars, aspiration, fortis, unreleased-stop marks, length, tone and all diacritics. This is not the existing strict serialization normalization and is not the broad-candidate sensitivity profile. The metric is added to each engine's aggregate report for the same scored occurrences and denominator; raw occurrence ledgers remain in CI temporary storage and are not uploaded.
+
+Implementation commits: `92eb0ca` (runner), `35179f9` (regression tests), `51c95dd` (aggregate export). Official Verify `47538591209` passed on `51c95dd`: Python regression/data integrity, Browser regression/build (**1,767/1,767**), and clean wheel installation succeeded; metadata-only NIKL inventory was skipped by workflow policy.
+
+The 10-engine × six-track dot-only matrix is **PARTIAL** pending inspection of the refreshed aggregate artifact from benchmark run `47538591212` (currently queued). Do not infer those values from strict, shared-normalized or broad-candidate scores. The separate Narrow v35 six-track dot-only row remains DONE_VERIFIED from artifact run `47532480822` and must remain a separate row from ClippyFirst Native.
+
+Task ledger:
+- Dot-only scoring contract and runner implementation: DONE_VERIFIED (Verify `47538591209`).
+- Dot-only regression coverage: DONE_VERIFIED (same Verify run).
+- 10-engine × six-track dot-only aggregate results: PARTIAL (run `47538591212` queued; artifact not yet available for inspection).
+- Narrow v35 six-track dot-only results: DONE_VERIFIED (run `47532480822`; artifact inspected).
+- Combined 11-row × six-track table: PARTIAL until the refreshed external-engine artifact is inspected.
