@@ -903,3 +903,21 @@ Correction to the preceding 1,746-test note: after adding explicit Hangul onset 
 Source-syllable alignment continuation: Narrow v35 residual analysis now reuses the existing `Extended IPA` segment IR's `source_span` to map each predicted IPA edit to its generating Hangul syllable when segment counts align. It emits only aggregate pattern × source-syllable context counts; it does not export syllable text, IPA strings or row IDs. Multi-syllable spans, count mismatches and ambiguous deletion boundaries fail closed. Official Verify [47403236191](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47403236191) passed 1,751/1,751 Browser tests plus Python and clean-wheel checks on `3b71ce2`. Dedicated artifact run [47403236157](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47403236157) is in progress; source-aligned totals remain PARTIAL pending artifact inspection.
 
 Continuation status (2026-12-04): residual source-alignment diagnostics now report operation-level alignment rate and aggregate reasons for failed provenance mapping. System Verify [47438668268](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438668268) passed on `2c184287` (1,758 Browser tests, Python 8/8, clean install 9/9). The refreshed three-track residual artifact [47438657031](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438657031) and independent 11-engine matrix [47438668248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438668248) are still in progress; current published counts remain the prior verified snapshot until both artifacts are inspected. No new alternatives or score changes are authorized by instrumentation changes alone.
+
+
+## 2026-12-05 — directional phonetic enrichment metric
+
+The shared reference-aware scorer now reports whether an accepted engine output contains more context-supported phonetic detail than the benchmark reference. This is necessary because a phonemic/broad reference can omit an allophone or a narrow vowel-quality mark that an engine legitimately emits.
+
+New per-track aggregate fields:
+- strict_exact_matches
+- phonetic_alternative_exact_matches
+- prediction_enrichment_exact_matches and prediction_enrichment_rate
+- prediction_enrichment_families
+- reference_more_detailed_exact_matches and reference_more_detailed_families
+
+These are a decomposition of accepted Exact, not additional credit. The invariant is:
+exact_matches = strict_exact_matches + phonetic_alternative_exact_matches.
+Prediction enrichment is a subset of the non-strict accepted Exact count; reverse-direction reference detail is reported separately. CER, coverage, denominators and the symmetric accepted-alternative acceptance contract are unchanged.
+
+Official Verify [47504631762](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504631762) passed on f0fc247, including Browser tests/build, Python regression/data integrity and clean wheel installation. The exact-head full matrix [47504726799](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504726799) and residual audit [47504731220](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504731220) were queued when this register entry was written. Do not publish directional counts or refreshed engine rankings until their artifacts are inspected.
