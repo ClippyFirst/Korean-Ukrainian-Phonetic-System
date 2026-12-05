@@ -1066,3 +1066,31 @@ Task ledger:
 - 10-engine × six-track dot-only aggregate results: PARTIAL (run `47538591212` queued; artifact not yet available for inspection).
 - Narrow v35 six-track dot-only results: DONE_VERIFIED (run `47532480822`; artifact inspected).
 - Combined 11-row × six-track table: PARTIAL until the refreshed external-engine artifact is inspected.
+
+## 2026-12-05 — final dot-only six-track matrix (supersedes pending status above)
+
+The refreshed full matrix workflow 47538828446 completed successfully; artifact 15942925999 (multi-engine-korean-ipa-diagnostic) was downloaded and inspected. It contains aggregate dot-only metrics for all 10 engine implementations on all six tracks. The 11th row, Narrow v35, is from the separately verified six-corpus summary in the same artifact. This section supersedes the earlier PARTIAL/queued statements above.
+
+Contract: NFC normalization followed by removal of literal U+002E only (nfc-remove-literal-syllable-dot-only-v1). Spaces, tie bars, aspiration, fortis, unreleased stops, length, tone and all diacritics are retained. For comma-separated gold alternatives, each prediction is compared against all alternatives and the best dot-only match is used. Counts below are exact matches / scored tokens (rate); denominators can differ because unresolved Native outputs are excluded from scored tokens.
+
+| Engine | UGTPHON | SIGMORPHON | Seoul SLR113 | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
+|---|---:|---:|---:|---:|---:|---:|
+| **ClippyFirst Native** | 88/2702 (3.26%) | 27/998 (2.71%) | 143/966 (14.80%) | 144/994 (14.49%) | 124/993 (12.49%) | 21/996 (2.11%) |
+| **G2PK 0.9.4** | 89/2703 (3.29%) | 20/999 (2.00%) | 157/1000 (15.70%) | 147/1000 (14.70%) | 125/1000 (12.50%) | 21/1000 (2.10%) |
+| **G2P-KO 1.0.0** | 89/2703 (3.29%) | 20/999 (2.00%) | 158/1000 (15.80%) | 146/1000 (14.60%) | 125/1000 (12.50%) | 21/999 (2.10%) |
+| **KoG2P 2019** | 86/2703 (3.18%) | 14/999 (1.40%) | 212/1000 (21.20%) | 371/1000 (37.10%) | 307/1000 (30.70%) | 12/1000 (1.20%) |
+| **Hama 1.7.0** | 47/2703 (1.74%) | 7/999 (0.70%) | 144/1000 (14.40%) | 81/1000 (8.10%) | 75/1000 (7.50%) | 9/1000 (0.90%) |
+| **KokoroG2P 0.9.15** | 75/2703 (2.77%) | 8/999 (0.80%) | 167/1000 (16.70%) | 290/1000 (29.00%) | 249/1000 (24.90%) | 8/1000 (0.80%) |
+| **KoG2P Advanced 2022** | 86/2703 (3.18%) | 17/999 (1.70%) | 163/1000 (16.30%) | 127/1000 (12.70%) | 96/1000 (9.60%) | 15/1000 (1.50%) |
+| **hangul_to_ipa 2026** | 69/2703 (2.55%) | 16/999 (1.60%) | 18/1000 (1.80%) | 98/1000 (9.80%) | 92/1000 (9.20%) | 10/1000 (1.00%) |
+| **eSpeak NG Korean** | 56/2703 (2.07%) | 7/999 (0.70%) | 55/1000 (5.50%) | 18/1000 (1.80%) | 20/1000 (2.00%) | 8/1000 (0.80%) |
+| **phonemize 2.0.1** | 64/2703 (2.37%) | 18/999 (1.80%) | 140/1000 (14.00%) | 127/1000 (12.70%) | 103/1000 (10.30%) | 12/1000 (1.20%) |
+| **Narrow v35** | 1849/2702 (68.43%) | 580/998 (58.12%) | 6/966 (0.62%) | 6/994 (0.60%) | 6/993 (0.60%) | 552/943 (58.54%) |
+
+Dot-only exact leaders among the 10 engine implementations: UGTPHON — G2PK 0.9.4 and G2P-KO 1.0.0 tie at 89/2703 (3.29%); SIGMORPHON — ClippyFirst Native 27/998 (2.71%); Seoul — KoG2P 2019 212/1000 (21.20%); K-SPAN Modern — KoG2P 2019 371/1000 (37.10%); K-SPAN Conservative — KoG2P 2019 307/1000 (30.70%); IPA-Dict Korean — ClippyFirst Native 21/996 (2.11%). Narrow v35 is a distinct system row and leads UGTPHON, SIGMORPHON and IPA-Dict under this exact narrow comparison; it is not interchangeable with Native.
+
+The lowest dot-only CER follows the same engine leaders per track except UGTPHON, SIGMORPHON and IPA-Dict, where Native has the lowest CER (28.37%, 30.53%, 29.11%, respectively); KoG2P 2019 leads Seoul (32.02%), K-SPAN Modern (10.23%) and Conservative (10.91%). Exact and CER are distinct metrics and should both remain visible.
+
+Official Verify 47538828494 on PR head 9d65692b83dc35aa7f46821459565de960f357dc passed Python regression/data integrity, Browser regression/build (1,767/1,767) and clean wheel installation. Metadata-only NIKL inventory was skipped by workflow policy. Benchmark run 47538828446 completed; optional ByT5 and CharsiuG2P jobs were skipped by policy, not measured. PR #538 remains open, Draft, unmerged, on branch research/enrichment-aware-korean-benchmark-2026-12-05.
+
+Task ledger: dot-only implementation/tests/export — DONE_VERIFIED; 10-engine × six-track matrix — DONE_VERIFIED (artifact inspected); Narrow v35 six-track row — DONE_VERIFIED; combined 11×6 matrix — DONE_VERIFIED; optional neural engine comparisons — DEFERRED/SKIPPED_BY_POLICY. The project remains a research prototype, not release-ready: independent acoustic/normative IPA adjudication with matched audio and speaker metadata, independently adjudicated Korean→Ukrainian target gold, and per-token rule adjudication remain unavailable.
