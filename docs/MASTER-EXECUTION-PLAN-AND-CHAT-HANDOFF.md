@@ -5278,3 +5278,15 @@ The Browser Extended Narrow regression also surfaced a stale v35 expectation; th
 - Residual-analysis diagnostic using explicit research opt-in — implementation fixed; PARTIAL pending multi-engine workflow.
 - Full 11-engine × six-track v36 matrix — TODO pending successful exact-head multi-engine run and artifact inspection.
 - Coda `ㄴ` before affricates — PARTIAL; direct token audio/adjudication remains the evidence blocker.
+
+## 2026-12-05 — research-only scorer isolation regression
+
+Added a regression to `tests/reference-aware-mismatch-analysis.test.mjs` proving that a Type 3 contextual lenis-stop variant is rejected by the default pair scorer but may appear in the residual mismatch report because that report explicitly enables research-only normalization. This protects the separation between exploratory phonetic diagnostics and benchmark ranking.
+
+Current PR head at this checkpoint: `8ddbbb89a4b6ad99ab684648fd56950e51017c33`. The PR is still Draft and mergeable against its stacked base; it remains unmerged.
+
+Exact-head workflows:
+- Multi-engine Korean IPA diagnostic benchmark: run `47573810355`, pending (no jobs exposed yet).
+- Verify Korean–Ukrainian system: run `47573810356`, queued (Python, Browser/build and clean-wheel jobs).
+- Master table/research corpus artifacts: run `47573810438`, queued.
+No full v36 benchmark score or Verify pass is claimed.
