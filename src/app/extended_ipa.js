@@ -403,22 +403,40 @@ function narrowSyllable(current, previous, sameWord) {
   return { ipa, rules, environment, refs, evidence };
 }
 
+function withoutAffricateTieBars(value) {
+  const points = [...String(value)];
+  const normalized = [], sourceOffsets = [];
+  for (let index = 0; index < points.length; index += 1) {
+    if (points[index] === '͡' || points[index] === '͜') continue;
+    normalized.push(points[index]);
+    sourceOffsets.push(index);
+  }
+  return { points: normalized, sourceOffsets };
+}
+
 function segmentsForLayer(ipa, trace, layer) {
   if (typeof ipa !== 'string' || !ipa) return [];
-  const points = [...ipa]; let cursor = 0; const output = [];
+  const points = [...ipa];
+  const normalizedFinal = withoutAffricateTieBars(ipa);
+  let cursor = 0; const output = [];
   for (const item of trace) {
     if (item?.layer !== layer || typeof item.ipa !== 'string' || !item.ipa) continue;
-    const value = [...item.ipa]; let start = -1;
-    for (let i = cursor; i <= points.length - value.length; i++) {
-      if (value.every((point, index) => points[i + index] === point)) { start = i; break; }
+    const value = withoutAffricateTieBars(item.ipa).points;
+    let start = -1;
+    for (let i = cursor; i <= normalizedFinal.points.length - value.length; i++) {
+      if (value.every((point, index) => point === normalizedFinal.points[i + index])) { start = i; break; }
     }
-    if (start < 0) continue;
-    output.push(...parseIpaSegments(item.ipa, {
-      sourceSpan: item.source_span || null, ipaOffset: start,
+    if (start < 0 || !value.length) continue;
+    const end = start + value.length;
+    const originalStart = normalizedFinal.sourceOffsets[start];
+    const originalEnd = normalizedFinal.sourceOffsets[end - 1] + 1;
+    const matchedIpa = points.slice(originalStart, originalEnd).join('');
+    output.push(...parseIpaSegments(matchedIpa, {
+      sourceSpan: item.source_span || null, ipaOffset: originalStart,
       provenance: { ruleIds: item.rule_ids || [], evidenceRefs: item.evidence_refs || [],
         evidenceStatus: item.evidence_status || 'not-attributed', environment: item.environment || null }
     }));
-    cursor = start + value.length;
+    cursor = end;
   }
   const fullTokens = parseIpaSegments(ipa);
   const expected = fullTokens.filter(token => token.kind === 'segment' || token.kind === 'unknown');

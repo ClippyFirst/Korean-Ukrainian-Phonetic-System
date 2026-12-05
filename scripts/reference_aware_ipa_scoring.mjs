@@ -38,8 +38,19 @@ function tokenize(value) {
   return tokens;
 }
 
+export function tokenizeReferenceAwareIpa(value) {
+  return tokenize(value);
+}
+
 function baseOf(token) {
   return [...token].find(char => !/\p{M}/u.test(char)) ?? token;
+}
+
+function replaceBaseToken(token, replacement) {
+  const points = [...String(token)];
+  const index = points.findIndex(char => !/\p{M}/u.test(char));
+  if (index >= 0) points[index] = replacement;
+  return points.join('');
 }
 
 function isVowel(token) {
@@ -78,7 +89,7 @@ const ROUNDED_H_NUCLEI = new Set(["ㅗ","ㅜ","ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ
 const HIGH_FRONT_NUCLEI = FRONT_H_NUCLEI;
 const RETROFLEX_BACK_NUCLEI = new Set(["ㅏ","ㅓ","ㅗ","ㅜ","ㅡ"]);
 const RETROFLEX_FOLLOWING_ONSETS = new Set(["ㅂ","ㅃ","ㅍ","ㅁ","ㄱ","ㄲ","ㅋ","ㅎ","ㄹ"]);
-const LAX_SIBILANT_PALATAL_NUCLEI = new Set(["ㅣ","ㅖ","ㅑ"]);
+const LAX_SIBILANT_PALATAL_NUCLEI = new Set(["ㅣ","ㅑ","ㅕ","ㅛ","ㅠ","ㅒ","ㅖ"]);
 const LAX_SIBILANT_ASPIRATION_NUCLEI = new Set(["ㅏ","ㅐ","ㅓ","ㅗ"]);
 const H_LIKE_TOKENS = new Set(["h","ç","x","ɸ","ɸʷ","ɦ","ʝ","ɣ","β"]);
 
@@ -137,6 +148,14 @@ function hasCodaLBeforeHContext(syllables) {
     syllable.coda === "ㄹ" && syllables[index + 1]?.wordIndex === syllable.wordIndex
     && syllables[index + 1]?.onset === "ㅎ");
   return allCodaLaterals === 1 && candidates.length === 1;
+}
+
+function hasKspanIntervocalicLenisOnset(syllables, onset) {
+  const voicedPredecessorCodas = new Set(["", "ㄴ", "ㄹ", "ㅁ", "ㅇ"]);
+  return syllables.some((syllable, index) => {
+    const previous = syllables[index - 1];
+    return syllable.onset === onset && previous && voicedPredecessorCodas.has(previous.coda);
+  });
 }
 
 function hasSingleLaxSibilantContext(syllables) {
@@ -381,6 +400,8 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     && parsedSyllables.every(syllable => syllable.wordIndex === parsedSyllables[0].wordIndex);
   const syllables = oneWordContext ? parsedSyllables : [];
   const phonemic = profileId === "seoul-phonemic-v1";
+  const kspanModern = profileId === "kspan-modern-worldbet-v1";
+  const kspanSurfaceProfile = kspanModern || profileId === "kspan-conservative-worldbet-v1";
   const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
   const codaObstruentNasalContext = findCodaObstruentNasalContext(syllables);
   const postCodaFortitionContext = phonemic ? findPostCodaFortitionContext(syllables) : null;
@@ -396,6 +417,77 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const sibilantTokenCount = tokens.filter(token => ["s","sʰ","ɕ","ɕʰ"].includes(token)).length;
   const families = new Set();
   const normalized = [];
+
+  // Remove narrow vowel-quality detail before profile-specific reference
+  // conventions inspect vowel symbols. Otherwise [ɛ̝]/[ø̞] evade the Modern
+  // K-SPAN /e~ɛ/, /je~jɛ/ and /ø~wɛ/ pattern counters and remain false residuals.
+  // The base vowel identity is preserved; [ɛ̝] never becomes [e].
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i];
+    if (isVowel(token) && [...token].some(char =>
+      /\p{M}/u.test(char) && VOWEL_QUALITY_MARKS.has(char)
+    )) {
+      tokens[i] = baseOf(token);
+      families.add("narrow_vowel_quality_diacritic");
+    }
+  }
+
+  // SLR113 Table 3 is phonemic, while Narrow is phonetic. Apply only
+  // source-defined correspondences whose Hangul nuclei are unambiguous.
+  if (phonemic && syllables.length) {
+    const schwaNuclei = syllables.filter(syllable => ["ㅓ","ㅕ","ㅝ"].includes(syllable.vowel)).length;
+    const schwaPatterns = tokens.filter(token => ["ə","ʌ"].includes(baseOf(token))).length;
+    if (schwaNuclei > 0 && schwaPatterns === schwaNuclei) {
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (baseOf(tokens[i]) === "ə") {
+          tokens[i] = replaceBaseToken(tokens[i], "ʌ");
+          families.add("seoul_schwa_open_mid_vowel_crosswalk");
+        }
+      }
+    }
+
+    const aeNuclei = syllables.filter(syllable => syllable.vowel === "ㅐ").length;
+    const eNuclei = syllables.filter(syllable => syllable.vowel === "ㅔ").length;
+    const simpleFrontMidPatterns = tokens.filter((token, index) =>
+      ["e","ɛ"].includes(baseOf(token)) && !["j","w"].includes(baseOf(tokens[index - 1] ?? ""))
+    ).length;
+    if (aeNuclei > 0 && eNuclei === 0 && simpleFrontMidPatterns === aeNuclei) {
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (baseOf(tokens[i]) === "e" && !["j","w"].includes(baseOf(tokens[i - 1] ?? ""))) {
+          tokens[i] = replaceBaseToken(tokens[i], "ɛ");
+          families.add("seoul_ae_vowel_symbol_crosswalk");
+        }
+      }
+    }
+
+    const yaeNuclei = syllables.filter(syllable => syllable.vowel === "ㅒ").length;
+    const yeNuclei = syllables.filter(syllable => syllable.vowel === "ㅖ").length;
+    const palatalFrontMidPatterns = tokens.reduce((count, token, index) =>
+      count + (baseOf(token) === "j" && ["e","ɛ"].includes(baseOf(tokens[index + 1] ?? "")) ? 1 : 0), 0);
+    if (yaeNuclei > 0 && yeNuclei === 0 && palatalFrontMidPatterns === yaeNuclei) {
+      for (let i = 0; i + 1 < tokens.length; i += 1) {
+        if (baseOf(tokens[i]) === "j" && baseOf(tokens[i + 1]) === "e") {
+          tokens[i + 1] = replaceBaseToken(tokens[i + 1], "ɛ");
+          families.add("seoul_yae_vowel_symbol_crosswalk");
+        }
+      }
+    }
+
+    const waeNuclei = syllables.filter(syllable => syllable.vowel === "ㅙ").length;
+    const weNuclei = syllables.filter(syllable => syllable.vowel === "ㅞ").length;
+    const oeNuclei = syllables.filter(syllable => syllable.vowel === "ㅚ").length;
+    const roundedFrontMidPatterns = tokens.reduce((count, token, index) =>
+      count + (baseOf(token) === "w" && ["e","ɛ"].includes(baseOf(tokens[index + 1] ?? "")) ? 1 : 0), 0);
+    if (waeNuclei > 0 && weNuclei === 0 && oeNuclei === 0
+        && roundedFrontMidPatterns === waeNuclei) {
+      for (let i = 0; i + 1 < tokens.length; i += 1) {
+        if (baseOf(tokens[i]) === "w" && baseOf(tokens[i + 1]) === "e") {
+          tokens[i + 1] = replaceBaseToken(tokens[i + 1], "ɛ");
+          families.add("seoul_wae_vowel_symbol_crosswalk");
+        }
+      }
+    }
+  }
 
   // The same Hangul ㅟ nucleus can be represented as [y], [wi], [ɥi] or [ø].
   // Collapse only when the word's ㅟ count exactly matches the IPA pattern count.
@@ -427,11 +519,71 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   const oePatterns = tokens.reduce((count, token, index) =>
     count + ((baseOf(token) === "ø" && !ambiguousRoundedMonophthong)
       || (token === "w" && baseOf(tokens[index + 1] ?? "") === "e") ? 1 : 0), 0);
-  if (oeCount > 0 && oePatterns === oeCount) {
+  if (!kspanModern && oeCount > 0 && oePatterns === oeCount) {
     for (let i = 0; i < tokens.length; i += 1) {
       if (tokens[i] === "w" && baseOf(tokens[i + 1] ?? "") === "e") {
         tokens.splice(i, 2, "ø");
         families.add("front_mid_rounded_vowel_monophthong_diphthong_variation");
+      }
+    }
+  }
+
+  // K-SPAN Modern is a distinct contemporary-Seoul reference convention:
+  // the source paper explicitly merges /e~ɛ/, /je~jɛ/, /we~wɛ/ and /ø~wɛ/,
+  // and neutralizes vowel length. Conservative K-SPAN preserves these contrasts.
+  if (kspanModern && syllables.length) {
+    const simpleFrontMidNuclei = syllables.filter(syllable => ["ㅔ","ㅐ"].includes(syllable.vowel)).length;
+    const simpleFrontMidPatterns = tokens.filter((token, index) =>
+      ["e","ɛ"].includes(token) && !["j","w"].includes(tokens[index - 1])
+    ).length;
+    if (simpleFrontMidNuclei > 0 && simpleFrontMidPatterns === simpleFrontMidNuclei) {
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (tokens[i] === "e") {
+          tokens[i] = "ɛ";
+          families.add("kspan_modern_mid_front_vowel_merger");
+        }
+      }
+    }
+
+    const palatalFrontMidNuclei = syllables.filter(syllable => ["ㅖ","ㅒ"].includes(syllable.vowel)).length;
+    const palatalFrontMidPatterns = tokens.reduce((count, token, index) =>
+      count + (token === "j" && ["e","ɛ"].includes(tokens[index + 1]) ? 1 : 0), 0);
+    if (palatalFrontMidNuclei > 0 && palatalFrontMidPatterns === palatalFrontMidNuclei) {
+      for (let i = 0; i + 1 < tokens.length; i += 1) {
+        if (tokens[i] === "j" && tokens[i + 1] === "e") {
+          tokens[i + 1] = "ɛ";
+          families.add("kspan_modern_palatal_mid_front_vowel_merger");
+        }
+      }
+    }
+
+    const roundedMidNuclei = syllables.filter(syllable => ["ㅚ","ㅙ","ㅞ"].includes(syllable.vowel)).length;
+    const roundedMidPatterns = tokens.reduce((count, token, index) =>
+      count + (token === "ø" || (token === "w" && ["e","ɛ"].includes(tokens[index + 1])) ? 1 : 0), 0);
+    const roundedMonophthongPatterns = tokens.filter(token => token === "ø").length;
+    // [ø] is licensed only by ㅚ, never by ㅙ/ㅞ; mixed ㅟ+ㅚ remains
+    // ambiguous because the same [ø] notation can represent either source.
+    if (roundedMidNuclei > 0 && roundedMidPatterns === roundedMidNuclei
+        && roundedMonophthongPatterns <= oeCount && !ambiguousRoundedMonophthong) {
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (tokens[i] === "ø") {
+          tokens.splice(i, 1, "w", "ɛ");
+          i += 1;
+          families.add("kspan_modern_rounded_mid_vowel_neutralization");
+        } else if (tokens[i] === "w" && tokens[i + 1] === "e") {
+          tokens[i + 1] = "ɛ";
+          families.add("kspan_modern_rounded_mid_vowel_neutralization");
+        }
+      }
+    }
+  }
+
+  // K-SPAN Modern removes phonemic vowel length; Conservative retains it.
+  if (kspanModern) {
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (isVowel(tokens[i]) && tokens[i].includes("ː")) {
+        tokens[i] = tokens[i].replaceAll("ː", "");
+        families.add("kspan_modern_vowel_length_neutralization");
       }
     }
   }
@@ -447,14 +599,6 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   for (let i = 0; i < tokens.length; i += 1) {
     let token = tokens[i];
     const base = baseOf(token);
-    const marks = [...token].filter(char => /\p{M}/u.test(char));
-
-    if (isVowel(token) && marks.some(mark => VOWEL_QUALITY_MARKS.has(mark))) {
-      // Strip narrow quality detail, but preserve the phonemic vowel identity:
-      // [ɛ̝] maps to /ɛ/, never to /e/.
-      token = base;
-      families.add("narrow_vowel_quality_diacritic");
-    }
 
     if (["p", "t", "k"].includes(base) && token.includes("\u031a") && isCoda(tokens, i)) {
       const withoutRelease = token.replaceAll("\u031a", "");
@@ -547,15 +691,18 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
     } else if (phonemic && betweenVoiced && token.startsWith("dʑ")) {
       token = "tɕ";
       families.add("intervocalic_lenis_affricate_voicing");
-    } else if (phonemic && betweenVoiced && base === "ɡ") {
+    } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
+        && base === "ɡ" && hasKspanIntervocalicLenisOnset(syllables, "ㄱ"))) && base === "ɡ") {
       token = "k";
-      families.add("intervocalic_lenis_stop_voicing");
-    } else if (phonemic && betweenVoiced && base === "d") {
+      families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
+    } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
+        && base === "d" && hasKspanIntervocalicLenisOnset(syllables, "ㄷ"))) && base === "d") {
       token = "t";
-      families.add("intervocalic_lenis_stop_voicing");
-    } else if (phonemic && betweenVoiced && base === "b") {
+      families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
+    } else if (betweenVoiced && (phonemic || (kspanSurfaceProfile && syllables.length > 0
+        && base === "b" && hasKspanIntervocalicLenisOnset(syllables, "ㅂ"))) && base === "b") {
       token = "p";
-      families.add("intervocalic_lenis_stop_voicing");
+      families.add(phonemic ? "intervocalic_lenis_stop_voicing" : "kspan_predictable_lenis_stop_voicing");
     }
 
     if (phonemic && base === "ɨ") {

@@ -219,8 +219,9 @@ test('Narrow v35 primary reference-aware scoring is profile-specific and keeps s
     'the accepted alternative is additional to strict primary Exact');
   const kspan=summarizeNarrowVariants(rows,engine,'K-SPAN Modern');
   assert.equal(kspan.reference_aware_primary.profile_id,'kspan-modern-worldbet-v1');
-  assert.equal(kspan.reference_aware_primary.exact_matches,0,
-    'surface-phonetic K-SPAN does not collapse contextual voicing');
+  assert.equal(kspan.reference_aware_primary.exact_matches,1,
+    'the source documents predictable lenis voicing between voiced segments');
+  assert.equal(kspan.reference_aware_primary.additional_matches_vs_strict,1);
 });
 
 test('Narrow v35 reference-aware scoring accepts coda release detail without erasing aspiration',()=>{

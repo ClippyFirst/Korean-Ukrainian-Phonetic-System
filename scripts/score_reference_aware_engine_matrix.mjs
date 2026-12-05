@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Symmetric, corpus-profile-aware IPA scoring for every engine occurrence ledger. */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { aggregateReferenceAware, scoreReferenceAwarePair } from './reference_aware_ipa_scoring.mjs';
+import { aggregateReferenceAware, scoreReferenceAwarePair, tokenizeReferenceAwareIpa } from './reference_aware_ipa_scoring.mjs';
 import { createBrowserKozakKimEngine } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
@@ -153,12 +153,23 @@ export function buildNarrowV35Records(corpusRows) {
       if (layer?.profile_version !== 35 || !String(layer.profile_id ?? '').endsWith('-v35')) {
         throw new Error('expected Narrow v35 primary output, received ' + String(layer?.profile_id));
       }
+      // The Extended IPA segment IR already aligns the narrow syllable trace
+      // against the serialized final output and fails closed when the whole
+      // segment sequence cannot be reconstructed. Preserve its source spans;
+      // do not infer a direct match from a flattened trace that may differ
+      // after contextual edits and serialization.
+      const sourceSegments = (Array.isArray(layer.segments) ? layer.segments : [])
+        .filter(segment => segment?.kind === 'segment' || segment?.kind === 'unknown')
+        .map(segment => ({ ipa: segment.ipa, source_span: segment.source_span ?? null }));
       records.push({
         output_set: Array.isArray(layer.output_set) ? [...new Set(layer.output_set.filter(value => typeof value === 'string' && value))] : (layer.ipa ? [layer.ipa] : []),
         occurrence_id: String(records.length),
         row_id: String(row.id),
         token: token.canonical,
         predicted: typeof layer.ipa === 'string' && layer.ipa ? layer.ipa : null,
+        // Internal-only syllable provenance; the public diagnostic exports aggregates only.
+        segments: sourceSegments,
+        source_trace_method: 'layer_segment_ir',
         gold: token.phoneme,
         exact: typeof layer.ipa === 'string' && layer.ipa
           ? String(token.phoneme).split(',').map(value => String(value).normalize('NFC')).includes(String(layer.ipa).normalize('NFC'))

@@ -17,7 +17,7 @@ Therefore the three-track scoring must not imply that it is reading hidden multi
 1. **Primary 11-engine matrix:** ten baseline engines plus Narrow v35 primary output. This is the comparable, rankable metric.
 2. **Narrow set-valued oracle:** best-of-declared `layers.narrow.output_set`, reported separately. The set contains unselected hypotheses, so this is an optimistic diagnostic, not primary accuracy and not a rankable engine score.
 3. **Serialization normalization:** dots, whitespace and affricate tie bars are removed consistently.
-4. **Track-specific equivalences:** Seoul phonemic lenis voicing and /ɯ/–[ɨ] notation crosswalk remain Seoul-only; K-SPAN retains surface voicing contrasts. Documented vowel-quality marks, coda release detail and context-limited liquid conventions remain explicit diagnostic equivalences.
+4. **Track-specific equivalences:** Seoul phonemic lenis voicing and /ɯ/–[ɨ] notation crosswalk remain Seoul-only. K-SPAN retains its phonemic laryngeal contrasts, but footnote 4 explicitly omits predictable lenis-stop voicing between voiced segments; this narrow allophonic correspondence is now accepted for both K-SPAN profiles. Documented vowel mergers remain Modern-only.
 
 ## Dependency correction
 
@@ -45,7 +45,7 @@ The scorer's exact_matches already includes these accepted correspondences. exac
 The accepted-alternative inventory is no longer limited to the first three synthetic examples. The Seoul phonemic profile now also includes:
 
 - **Coda obstruent neutralization** in non-prevocalic position: labial and velar obstruents map to their unreleased place-matched stops; coronal stops, fricatives, affricates and /h/ map to the coronal unreleased stop. This rule is Seoul-only because the K-SPAN WorldBet track is treated as surface-phonetic. Coda-position laryngeal neutralization is separate from onset fortis contrasts: when the Seoul coda rule applies, fortis/tense marking on the coda obstruent is removed along with aspiration and manner distinctions. This does not license onset fortis collapse.
-- **Lax /s/ palatalization** [s]~[ɕ] only for onset ㅅ before Hangul ㅣ/ㅖ/ㅑ; aspiration is preserved by this place rule. This correspondence is applied symmetrically to Seoul and both K-SPAN tracks as a context-bounded pronunciation alternative; tense /s͈/ is excluded due speaker/context variation.
+- **Lax /s/ palatalization** [s]~[ɕ] only for onset ㅅ before Hangul ㅣ or a /j/-glide nucleus ㅑ/ㅕ/ㅛ/ㅠ/ㅒ/ㅖ, following K-SPAN footnote 4's explicit /i,j/ environment. Aspiration is preserved by this place rule. This correspondence is applied symmetrically to Seoul and both K-SPAN tracks as a context-bounded pronunciation alternative; tense /s͈/ is excluded.
 - **Lax /s/ aspiration notation** [sʰ]~[s] only for onset ㅅ before the source-described low/mid nuclei ㅏ/ㅐ/ㅓ/ㅗ, not before high ㅣ/ㅡ/ㅜ. The LabPhon poster's own six-speaker experiment sampled /a, i, u/; the broader low/mid-vowel statement summarizes prior work. This is preliminary and does not establish a WorldBet-wide transcription policy.
 
 The tokenizer also now groups IPA modifier letters with their segment (aspiration, labialization, palatalization, length, etc.) without deleting those contrasts. Synthetic tests explicitly check the accepted environments and negative controls (wrong vowel context, tense fricative, onset aspiration, onset fortis, coda neutralization and K-SPAN profiles).
@@ -77,7 +77,7 @@ Accepted, context-bounded classes now include:
 - onset ㅅ before ㅣ/ㅖ/ㅑ: [ɕ] ↔ [s] and [ɕʰ] ↔ [sʰ], with aspiration preserved;
 - Seoul /h/ allophones [ç, x, ɸʷ, ʝ, ɣ, β, ɦ] only in the corresponding ㅎ-onset and vowel/coda environment. Postsonorant [ɦ]/[β] are allowed only in source-described contexts; postsonorant [ʝ] and deletion remain excluded.
 
-The Seoul phonemic profile additionally has coda obstruent neutralization in non-prevocalic coda position and R008 post-coda fortition only after same-word codas with representative ㄱ/ㄷ/ㅂ. Fortis marking is neutralized only in licensed coda position; onset fortis remains contrastive. K-SPAN retains stop voicing, stop aspiration and fortition outside the explicit accepted context classes. The profile-specific rules are not applied globally.
+The Seoul phonemic profile additionally has coda obstruent neutralization in non-prevocalic coda position and R008 post-coda fortition only after same-word codas with representative ㄱ/ㄷ/ㅂ. Fortis marking is neutralized only in licensed coda position; onset fortis remains contrastive. K-SPAN retains phonemic stop voicing, aspiration and fortition outside explicit accepted context classes. Its footnote-4 lenis-stop voicing alternative is limited to a matching Hangul lenis onset in a single word and an IPA stop between two voiced neighbours; it does not merge word-initial or otherwise contrastive stops. The profile-specific rules are not applied globally.
 
 A critical false-positive correction was also made: [ɛ̝] now normalizes to [ɛ], not [e]. The scorer preserves the /ɛ/~/e/ contrast in all profiles.
 
@@ -126,3 +126,101 @@ The best-of-`output_set` oracle remains a separate optimistic diagnostic and is 
 PR #532's 2026-12-03 all-engine report is a separate shared-normalization result (`multi-engine-legacy-ipa-normalization-v1` for baseline engines plus Narrow's `shared_normalized` diagnostic). Its claim that KoG2P 2019 leads all three tracks is correct only under that earlier contract. The current symmetric accepted-alternative matrix applies Hangul-conditioned equivalence classes to every engine primary output and therefore can change ranks: KoG2Padvanced 2022 leads Seoul under the accepted-alternative contract; KoG2P 2019 leads both K-SPAN tracks. The two sets of scores/rankings must not be combined or compared as if they were the same metric. PR #532 is a separate open draft based on main; it was inspected and left untouched.
 
 The discrepancy on the inspected artifact is exact and material: old six-corpus summary = 309/111/102 accepted Exact (Seoul/Modern/Conservative); symmetric matrix = 337/141/118, i.e. +28/+30/+16 matches after Hangul-conditioned rules. In the matrix, 331 of 337 Seoul Narrow matches, all 141 Modern matches and all 118 Conservative matches are explicitly attributed to accepted alternatives; only 6 Seoul matches are strict literal matches. The summary-path fix is expected to align its primary accepted-alternative totals/CER with the matrix, but the new exact-head aggregate artifact must confirm this before that parity is marked DONE_VERIFIED.
+
+
+
+## 2026-12-04 — residual mismatch audit instrumentation
+
+A dedicated analyzer has been added on stacked branch `research/reference-aware-mismatch-audit-2026-12-04`. It reuses `scoreReferenceAwarePair` and the existing profile IDs; no new equivalence is introduced. For each of the ten baseline engines and Narrow v35 primary output, it computes the residual unmatched IPA-segment edit pairs after the current accepted-alternative rules, plus combined error signatures and Hangul-context-presence counts. It checks all row IDs, Hangul tokens and gold strings align across the baseline ledgers and rebuilt Narrow records, and that each denominator matches the declared eligible occurrence count.
+
+The analyzer's CER unit is Unicode code points, matching the current benchmark CER implementation. It does not yet perform phoneme-feature alignment or prove that a Hangul context caused an edit; context counts are a screening aid only. The uploaded artifact remains aggregate-only and excludes all row-level source/prediction material. Exact-head workflow and artifact inspection are pending. Until then, no residual cluster counts, new equivalence rules or revised benchmark scores are asserted. The next decision gate is to inspect the three tracks' residual pair tables, then research each high-frequency pattern against track-specific primary evidence and negative controls before changing the scorer.
+
+
+
+Verification update: mismatch-analyzer tests passed within official Verify [47385060713](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060713), whose Browser regression total is 1,743/1,743; Python regression/data integrity and clean wheel installation also passed. The exact-code full multi-engine rerun [47385060710](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060710) is still queued, so the residual codepoint pair counts remain unreported pending artifact inspection.
+
+
+
+## 2026-12-04 — residual mismatch results supersede the pending-count note
+
+The residual analyzer has now been run end-to-end and its aggregate artifact inspected. Dedicated audit [47391827628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47391827628), artifact `15872241987`, and independent full matrix [47392249242](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47392249242), artifact `15876926975`, agree on the Narrow v35 residual profile. Counts, top segment edit pairs and interpretation are recorded in `docs/KOREAN-REFERENCE-AWARE-RESIDUAL-MISMATCH-ANALYSIS-2026-12-04.md`.
+
+The largest remaining K-SPAN differences include `ɐ→ʌ`, `t→d`, `tɕ→dʑ`, `k→ɡ` and `s→sʰ`; Seoul has a different leading profile, notably `ə→ʌ`, `e→ɛ`, `ŋ→n` and `u→o`. These are audit priorities, not accepted alternatives. In particular, do not globally neutralize K-SPAN stop voicing/fortis contrasts: only the footnote-4 intervocalic lenis-stop allophone is accepted. Modern-only /ɛ/~/e/ and length rules are separately Hangul/profile-gated; Conservative retains those contrasts. Do not extend /s/ aspiration beyond the source-supported environment.
+
+PR #537 adds pattern-by-Hangul-context co-occurrence counts to distinguish likely environments. This still does not align each IPA edit to a specific Hangul syllable and cannot establish causation. The enhanced exact-head workflow/artifact is pending. Until that and subsequent source-based adjudication pass, the accepted-alternative inventory and published matrix scores remain unchanged.
+
+
+## 2026-12-04 — K-SPAN Modern vowel mergers omitted from the first scorer pass
+
+A re-check of source S083 / evidence E084 found that the first reference-aware scorer pass had not implemented all of the explicitly documented K-SPAN Modern conventions. Holliday, Turnbull & Eychenne (2017), Table 1 and the accompanying description (pp. 1943–1944), specify:
+
+- /e/ and /ɛ/ both represented as /ɛ/;
+- /je/ and /jɛ/ both represented as /jɛ/;
+- /we/ and /wɛ/ both represented as /wɛ/;
+- /ø/ neutralized with /wɛ/;
+- vowel length neutralized in the Modern representation.
+
+The Conservative representation retains these contrasts. These are reference-profile conventions, not claims that every contemporary speaker has identical phonetic realizations. The initial scorer omitted the Modern-only vowel rules despite the source evidence already being present in E084. This omission is consistent with the residual K-SPAN Modern patterns ɛ→e (109 segment edits) and ɛ→ø (62).
+
+The scorer now implements profile-specific, Hangul-conditioned correspondences for ㅔ/ㅐ, ㅖ/ㅒ, ㅙ/ㅞ and ㅚ, plus Modern-only vowel-length neutralization. The rounded-vowel path fails closed when the ㅚ /ø/ candidate is ambiguous with ㅟ; it does not license /ø/ for ㅞ. Conservative and Seoul profiles do not inherit these mergers. Regression tests cover both directions and negative environments. Exact-head CI and the refreshed three-track artifact are pending; no score uplift is claimed until that artifact is inspected.
+
+
+## 2026-12-04 — K-SPAN footnote-4 predictable lenis-stop voicing
+
+The same primary source's footnote 4 states that its square-bracket “surface phonetic form” omits predictable allophonic variation, specifically lenis stops voiced between two voiced segments (example [pada]); it separately identifies /s/ palatalization before /i/ or /j/, which the scorer already accepts. This statement applies to the K-SPAN surface-phonetic representations generally, not only Modern. The initial scorer incorrectly treated all K-SPAN voicing differences as contrasts.
+
+Both K-SPAN profiles now accept only the narrow /k~ɡ/, /t~d/, /p~b/ allophone when the IPA stop is between voiced neighbours, the single-word Hangul context contains the matching lenis onset ㄱ/ㄷ/ㅂ, and the profile is Modern or Conservative. Word-initial cases, missing/multiword context, mismatched Hangul onsets and lenis affricates /tɕ~dʑ/ remain unaccepted. This does not collapse the three-way laryngeal contrast globally. Regression tests cover all three stop places and negative controls.
+
+Baseline source-aligned residual counts from artifact `15883444029` include K-SPAN Modern `t→d` 196, `k→ɡ` 86 and `p→b` 47 operations; Conservative includes 205, 108 and 68 respectively. These are mapped edit operations, not unique words or guaranteed accepted counts. The refreshed scoring artifact is required before reporting score changes.
+
+
+The palatalization context set was expanded to include every Hangul /j/-glide nucleus (ㅑ/ㅕ/ㅛ/ㅠ/ㅒ/ㅖ), not just ㅑ/ㅖ, because footnote 4 explicitly says /i/ or /j/. Regression fixtures cover each glide class in both K-SPAN profiles; non-glide ㅏ and tense ㅆ remain negative controls.
+
+
+## 2026-12-04 implementation correction — narrow vowel marks precede Modern merger checks
+
+The K-SPAN paper's Modern convention merges ㅔ/ㅐ to [ɛ], ㅖ/ㅒ to [jɛ], and ㅚ/ㅙ to [wɛ], while Conservative preserves those contrasts (Holliday, Turnbull & Eychenne 2017, pp. 1942–1944; source register SRC-KSPAN-2016). Narrow v35 emits marked forms such as [ɛ̝] and [ø̞]. The scorer previously tested the Modern merger patterns before stripping the narrow vowel-quality marks, so those marked forms were absent from its exact-token pattern counts. The implementation now removes only vowel-quality marks first and then applies the profile-scoped merger. The base vowel remains unchanged: [ɛ̝] becomes [ɛ], never [e]. Seoul and Conservative remain negative controls.
+
+The pre-fix full-matrix artifact showed residual K-SPAN Modern [ɛ̝]↔[e] and [ø̞]↔[wɛ] correspondences despite the source-backed Modern rules. Those counts are a scorer-ordering defect baseline, not evidence for new phonetic equivalences. New regression tests cover ㅔ, ㅖ and ㅚ plus Conservative/Seoul negative controls. Official Verify on current code head `6be39f67` passed 1,757/1,757 Browser tests, Python regression/data integrity 8/8 and clean wheel installation 9/9; Verify also passed on docs/workflow head `edeaf334`.
+
+## 2026-12-04 provenance correction — affricate tie-bar serialization
+
+Narrow internal trace uses untied affricate symbols, while the final IPA layer serializes them with tie bars. The former literal source-trace substring matcher therefore lost source spans for rows containing a tied affricate. It now matches with tie bars ignored for alignment only and parses the actual serialized IPA substring to preserve correct output offsets. A regression test checks source spans across the two syllables of `자나`. The dedicated aggregate residual audit `47431270969` is rerunning on the updated path; do not reuse the prior source-span totals for the affricate residual class until its artifact is inspected.
+
+
+## 2026-12-04 — Seoul SLR113 phonemic-to-phonetic vowel crosswalks
+
+Yun et al. (2015), §2.2 Table 3 (source S085; evidence E086), explicitly describes SLR113 labels as phonemic and maps ㅓ/ㅕ/ㅝ to /ə, jə, wə/, ㅔ/ㅐ to /e/, ㅖ/ㅒ to /je/, and ㅞ/ㅙ/ㅚ to /we/. Narrow v35's Hangul-conditioned phonetic outputs use [ʌ̹, jʌ̹, wʌ̹], [ɛ̝] for ㅐ, [jɛ̝] for ㅒ, and [wɛ̝] for ㅙ. These are documented differences between the corpus's phonemic symbol inventory and the Narrow phonetic layer.
+
+The scorer now adds Seoul-only, Hangul-conditioned crosswalks:
+- ㅓ/ㅕ/ㅝ: /ə, jə, wə/ ↔ [ʌ, jʌ, wʌ];
+- ㅐ: /e/ ↔ [ɛ];
+- ㅒ: /je/ ↔ [jɛ];
+- ㅙ: /we/ ↔ [wɛ].
+
+The existing ㅚ [ø]~[we] alternative remains separately constrained. ㅔ, ㅖ and ㅞ already match the source's /e, je, we/ inventory and are not merged with ㅐ, ㅒ or ㅙ. Mixed words containing both members of a source-collapsed pair fail closed unless the current token has an unambiguous single nucleus class; no global IPA symbol collapse is introduced. K-SPAN Modern/Conservative profiles do not inherit these Seoul rules. New regression tests cover all positive mappings and negative/mixed-nucleus controls. The refreshed three-track artifact is required before publishing score uplift.
+## K-SPAN source-scope clarification — 2026-12-04
+
+Holliday, Turnbull & Eychenne (2017), §2, pp. 2–4, is explicit about the scope of the two K-SPAN tracks:
+
+- K-SPAN's surface forms intentionally omit fully predictable allophony; footnote 4 names intervocalic lenis-stop voicing and /s/ palatalization before /i,j/. It does **not** name affricate voicing or /s/ aspiration as accepted omissions.
+- Conservative retains the relevant contrasts: ㅟ is /y/ and ㅚ is /ø/.
+- Modern applies the documented /e~ɛ/, /je~jɛ/ and /ø~we/ neutralizations; its mappings include ㅔ/ㅐ→/e/, ㅖ/ㅒ→/jɛ/, and ㅟ/ㅚ/ㅞ→/we/. Table 5 shows no /e/ or /ø/ tokens in Modern, while both remain in Conservative.
+
+Consequences for the residual audit:
+
+- Do not extend Modern vowel mergers into Conservative.
+- Do not accept /tɕ/↔/dʑ/ merely because the source excludes lenis-stop voicing; the paper's example and footnote concern stops, not an affricate-voicing class.
+- Keep [sʰ]~[s] restricted to its independently supported non-high-vowel notation context. It is distinct from the K-SPAN paper's /s/ palatalization note.
+- The previously reported /ɐ/↔/ʌ/ residual is now identified as a **WorldBet-to-IPA adapter defect**, not a phonetic alternative: K-SPAN cites Hieronymus WorldBet, where `^` is /ʌ/. The converter has been corrected; do not add a scorer equivalence for this pair.
+- A residual /ɛ/→/ø/ pattern in Conservative is source-aligned to Hangul ㅚ, while the K-SPAN paper says Conservative ㅚ is /ø/. Treat this as a **candidate source-reference inconsistency** for targeted source-row adjudication, not as a new phonetic equivalence. The aggregate-only artifact does not expose the individual rows needed to establish why those references contain /ɛ/.
+
+These source distinctions are recorded in research/SOURCE-REGISTER.csv. The full-text paper's exact scope is available in Holliday et al. (2017), DOI 10.3758/s13428-016-0836-8, especially §2 and Tables 1 and 5.
+
+## K-SPAN WorldBet /ʌ/ conversion defect — 2026-12-05
+
+The K-SPAN paper explicitly says its Modern and Conservative forms are rendered in WorldBet (Hieronymus 1994), and Table 5 lists /ʌ/ as a vowel in both tracks. Hieronymus's WorldBet vowel table maps IPA /ʌ/ to ASCII `^` (Appendix A, PDF pp. 9 and 25; the PDF's Italian inventory also illustrates /ʌ/ as a base symbol). The adapter had incorrectly mapped `^` to /ɐ/, and `j^`/`w^` to /jɐ/ and /wɐ/. This is a source-serialization conversion error, not evidence for [ɐ]~[ʌ] as a phonetic alternative.
+
+The adapter now maps `^`→/ʌ/, `j^`→/jʌ/, and `w^`→/wʌ/. Regression fixtures cover direct WorldBet strings and K-SPAN key-to-IPA conversion. The pre-correction source-aligned residual artifact contained 462 Modern and 453 Conservative /ɐ/→/ʌ/ segment-edit operations; these are operation counts, not unique words. The corrected exact-head full matrix [47492959554](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47492959554) is still running; do not replace score tables until its aggregate artifact is inspected.
+
+Primary references: K-SPAN, DOI 10.3758/s13428-016-0836-8; Hieronymus, *ASCII Phonetic Symbols for the World's Languages: Worldbet*, https://www.ling.ohio-state.edu/pdlg/WorldBet/worldbet.pdf.

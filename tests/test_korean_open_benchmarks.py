@@ -185,18 +185,20 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
         self.assertEqual(key_to_ipa("o"), "e")
         self.assertEqual(key_to_ipa("p"), "ɛ")
         self.assertEqual(key_to_worldbet("rlur"), "kij^k")
-        self.assertEqual(key_to_ipa("rlur"), "kijɐk")
+        self.assertEqual(key_to_ipa("rlur"), "kijʌk")
         self.assertEqual(key_to_worldbet("rk"), "ka")
         self.assertEqual(key_to_ipa("rk"), "ka")
         # K-SPAN 2.1 kspan_doc.pdf, Table 1: key m -> WorldBet ix -> IPA ɯ;
         # key 7 -> WorldBet ixi -> IPA ɯi. Longest-match preserves ixi as one segment.
         self.assertEqual(worldbet_to_ipa("p*thtc}hNixwE"), "p͈tʰtɕʰŋɯwɛ")
         self.assertEqual(worldbet_to_ipa("ix"), "ɯ")
+        # Hieronymus WorldBet uses ^ for IPA /ʌ/; K-SPAN j^ and w^ preserve glides.
+        self.assertEqual(worldbet_to_ipa("^j^w^"), "ʌjʌwʌ")
         self.assertEqual(worldbet_to_ipa("ixi"), "ɯi")
         # K-SPAN paper Table 1 explicitly attests modern /y/ -> WorldBet wi.
         self.assertEqual(worldbet_to_ipa("wi"), "wi")
         self.assertEqual(worldbet_to_ipa("kanixnkwi"), "kanɯnkwi")
-        self.assertEqual(worldbet_to_ipa("j^w^"), "jɐwɐ")
+        self.assertEqual(worldbet_to_ipa("j^w^"), "jʌwʌ")
         self.assertEqual(key_to_ipa("m"), "ɯ")
         self.assertEqual(key_to_ipa("7"), "ɯi")
         # Standalone WorldBet x is a consonant symbol, not the K-SPAN ix vowel.
@@ -249,8 +251,8 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
             with kspan.open("w", encoding="utf-8", newline="") as stream:
                 csv.writer(stream, delimiter="\t").writerows(rows)
             modern, conservative, metadata = _load_kspan(kspan, nikl, expected_rows=None)
-            self.assertEqual(modern[0]["phonemes"], "kijɐt")
-            self.assertEqual(conservative[0]["phonemes"], "kijɐk")
+            self.assertEqual(modern[0]["phonemes"], "kijʌt")
+            self.assertEqual(conservative[0]["phonemes"], "kijʌk")
             self.assertEqual(metadata["key_worldbet_integrity_status"], "WARN")
             self.assertEqual(metadata["key_worldbet_integrity_mismatches"], 1)
             self.assertEqual(
@@ -325,8 +327,8 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
             self.assertEqual(index[2], "가")
             modern, conservative, metadata = _load_kspan(kspan, nikl, expected_rows=None)
             self.assertEqual([row["canonical"] for row in modern], ["기역", "가"])
-            self.assertEqual([row["tokens"][0]["phoneme"] for row in modern], ["kijɐk", "ka"])
-            self.assertEqual([row["tokens"][0]["phoneme"] for row in conservative], ["kijɐk", "ka"])
+            self.assertEqual([row["tokens"][0]["phoneme"] for row in modern], ["kijʌk", "ka"])
+            self.assertEqual([row["tokens"][0]["phoneme"] for row in conservative], ["kijʌk", "ka"])
             self.assertEqual(metadata["key_worldbet_integrity_status"], "PASS")
             self.assertEqual(metadata["key_worldbet_integrity_mismatches"], 0)
             self.assertEqual(metadata["source_delimiter"], "\t")

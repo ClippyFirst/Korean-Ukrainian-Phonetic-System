@@ -866,3 +866,40 @@ The best-of-`output_set` oracle remains a separate optimistic diagnostic and is 
 ### Metric-contract reconciliation with PR #532
 
 PR #532's 2026-12-03 all-engine report is a separate shared-normalization result (`multi-engine-legacy-ipa-normalization-v1` for baseline engines plus Narrow's `shared_normalized` diagnostic). Its claim that KoG2P 2019 leads all three tracks is correct only under that earlier contract. The current symmetric accepted-alternative matrix applies Hangul-conditioned equivalence classes to every engine primary output and therefore can change ranks: KoG2Padvanced 2022 leads Seoul under the accepted-alternative contract; KoG2P 2019 leads both K-SPAN tracks. The two sets of scores/rankings must not be combined or compared as if they were the same metric. PR #532 is a separate open draft based on main; it was inspected and left untouched.
+
+
+
+## 2026-12-04 — residual mismatch analysis instrumentation
+
+Added an aggregate-only residual mismatch analyzer for Seoul SLR113, K-SPAN Modern and K-SPAN Conservative. It evaluates every baseline primary output and Narrow v35 primary output with the same context-aware scorer, verifies the occurrence ledgers and denominators, then reports all observed codepoint substitution/insertion/deletion pairs, up to thirty most common combined error signatures, accepted-alternative families on rescued rows, and Hangul-context presence counts. The diagnostic is not an alternate score and does not itself authorize any new equivalence rule.
+
+Privacy/data contract: raw occurrence ledgers remain in runner temporary storage; the uploaded diagnostic contains no Hangul tokens, row IDs, raw IPA sequences or occurrence records. Context counts indicate only that a Hangul feature occurs somewhere in an unmatched word; they are not site-aligned causal evidence. The new file is `korean-reference-aware-mismatch-diagnostic.json`; artifact allow-list is now four files including the checksum manifest. Implementation branch: `research/reference-aware-mismatch-audit-2026-12-04`. Status: **PARTIAL** pending exact-head multi-engine completion and inspection of the uploaded diagnostic artifact. No scoring changes or new percentages are claimed.
+
+
+
+Verification update: official System Verify [47385060713](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060713) passed on code head `7d622acf38594bdbd70edb520ccb5fe490a49281`; Browser regression 1,743/1,743, Python regression/data integrity PASS, clean wheel installation PASS. Full exact-code multi-engine rerun [47385060710](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47385060710) remains queued. Status stays **PARTIAL** until the artifact is downloaded, checked for the four allowed files, and its three residual tracks are inspected.
+
+
+
+A focused workflow `.github/workflows/reference-aware-mismatch-audit.yml` now runs the open Seoul/K-SPAN matrix and aggregate mismatch analyzer without the longer UGTPHON/SIGMORPHON benchmark stages. It uploads only `korean-reference-aware-mismatch-diagnostic.json` under artifact `korean-reference-aware-residual-mismatch-audit`, with 30-day retention and no row-level content. Run [47386259144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47386259144) is in progress on code commit `d7f27def0989cad6a1021d7eb3e0aa367ade2613`; no residual totals are claimed until it completes and the artifact is inspected.
+
+
+
+## 2026-12-04 — residual mismatch artifact inspected; cross-tab enhancement pending
+
+The prior note stating that no residual totals were yet available is superseded. Dedicated residual workflow [47391827628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47391827628) succeeded on `addf54e`; its one-file aggregate-only artifact `15872241987` was downloaded and inspected. The consolidated multi-engine workflow [47392249242](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47392249242) succeeded on `b77170c`; artifact `15876926975` was inspected and contains exactly the four files allowed by the consolidated artifact policy. Its residual diagnostic reproduces the dedicated workflow's Narrow counts and residual CER; the corpus hashes match across runs.
+
+Narrow v35: Seoul 337/966 scored Exact, Modern 141/994, Conservative 118/993; strict Exact before alternatives 6/0/0 and rescues 331/141/118. Residual CER calculated only on unmatched rows is 29.72%/28.63%/28.62%. The top residual segment pairs are recorded in `docs/KOREAN-REFERENCE-AWARE-RESIDUAL-MISMATCH-ANALYSIS-2026-12-04.md`. No new alternatives or revised score have been accepted.
+
+PR #537 adds a pattern × Hangul-context co-occurrence cross-tab to guide the next audit; exact-head CI and its aggregate artifact remain pending. Co-occurrence must not be described as edit-site alignment or causal evidence.
+
+
+Enhanced analyzer regression verification: official System Verify [47399346342](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47399346342) on code commit `9afba0c` passed **1,746/1,746 Browser regression tests**, including both new pattern × Hangul-context co-occurrence tests. Python regression/data integrity and clean wheel installation also passed. Dedicated three-track artifact run [47399346381](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47399346381) is still in progress; do not mark the enhanced diagnostic complete until its aggregate-only artifact is inspected.
+
+
+Correction to the preceding 1,746-test note: after adding explicit Hangul onset labels (including separate ㅅ/ㅆ) and preventing diagnostic contexts from crossing eojeol/punctuation boundaries, official Verify [47400914668](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47400914668) passed **1,748/1,748 Browser regression tests**, plus Python regression/data integrity and clean wheel installation, on code commit `75c49e1`. The exact-head enhanced three-track diagnostic [47400914761](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47400914761) is still running; the cross-tab artifact is not yet verified.
+
+
+Source-syllable alignment continuation: Narrow v35 residual analysis now reuses the existing `Extended IPA` segment IR's `source_span` to map each predicted IPA edit to its generating Hangul syllable when segment counts align. It emits only aggregate pattern × source-syllable context counts; it does not export syllable text, IPA strings or row IDs. Multi-syllable spans, count mismatches and ambiguous deletion boundaries fail closed. Official Verify [47403236191](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47403236191) passed 1,751/1,751 Browser tests plus Python and clean-wheel checks on `3b71ce2`. Dedicated artifact run [47403236157](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47403236157) is in progress; source-aligned totals remain PARTIAL pending artifact inspection.
+
+Continuation status (2026-12-04): residual source-alignment diagnostics now report operation-level alignment rate and aggregate reasons for failed provenance mapping. System Verify [47438668268](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438668268) passed on `2c184287` (1,758 Browser tests, Python 8/8, clean install 9/9). The refreshed three-track residual artifact [47438657031](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438657031) and independent 11-engine matrix [47438668248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47438668248) are still in progress; current published counts remain the prior verified snapshot until both artifacts are inspected. No new alternatives or score changes are authorized by instrumentation changes alone.

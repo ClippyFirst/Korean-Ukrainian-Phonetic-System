@@ -34,6 +34,90 @@ test('surface-phonetic K-SPAN profile preserves voicing contrasts',()=>{
   assert.equal(scoreReferenceAwarePair('aɡa','aka','kspan-conservative-worldbet-v1',distance).exact,false);
 });
 
+test('K-SPAN Modern applies its documented /e~ɛ/ and /je~jɛ/ mergers only in matching Hangul nuclei',()=>{
+  const simple = scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance,'에');
+  assert.equal(simple.exact,true);
+  assert.ok(simple.accepted_families.includes('kspan_modern_mid_front_vowel_merger'));
+  assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance,'애').exact,true);
+  const palatal = scoreReferenceAwarePair('je','jɛ','kspan-modern-worldbet-v1',distance,'예');
+  assert.equal(palatal.exact,true);
+  assert.ok(palatal.accepted_families.includes('kspan_modern_palatal_mid_front_vowel_merger'));
+  assert.equal(scoreReferenceAwarePair('je','jɛ','kspan-modern-worldbet-v1',distance,'얘').exact,true);
+  assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance).exact,false,
+    'do not merge /e~ɛ/ without a matching Hangul nucleus');
+  assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance,'가').exact,false);
+  assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-conservative-worldbet-v1',distance,'에').exact,false,
+    'Conservative K-SPAN preserves the contrast');
+});
+
+test('K-SPAN Modern neutralizes /we~wɛ/ and /ø~wɛ/ only for matching rounded Hangul nuclei',()=>{
+  const glide = scoreReferenceAwarePair('we','wɛ','kspan-modern-worldbet-v1',distance,'웨');
+  assert.equal(glide.exact,true);
+  assert.ok(glide.accepted_families.includes('kspan_modern_rounded_mid_vowel_neutralization'));
+  assert.equal(scoreReferenceAwarePair('we','wɛ','kspan-modern-worldbet-v1',distance,'왜').exact,true);
+  const monophthong = scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'외');
+  assert.equal(monophthong.exact,true);
+  assert.ok(monophthong.accepted_families.includes('kspan_modern_rounded_mid_vowel_neutralization'));
+  assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'위').exact,false);
+  assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance,'웨').exact,false,
+    'do not extend the ㅚ /ø/ correspondence to ㅞ');
+  assert.equal(scoreReferenceAwarePair('øwe','wɛwɛ','kspan-modern-worldbet-v1',distance,'외웨').exact,true,
+    'the combined ㅚ/ㅞ count licenses the two modern /wɛ/ outcomes');
+  assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-modern-worldbet-v1',distance).exact,false);
+  assert.equal(scoreReferenceAwarePair('ø','wɛ','kspan-conservative-worldbet-v1',distance,'외').exact,false,
+    'Conservative K-SPAN preserves /ø/ versus /wɛ/');
+});
+
+test('K-SPAN Modern applies mergers after stripping Narrow vowel-quality marks, without broadening other profiles',()=>{
+  const simple = scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance,'에');
+  assert.equal(simple.exact,true);
+  assert.ok(simple.accepted_families.includes('narrow_vowel_quality_diacritic'));
+  assert.ok(simple.accepted_families.includes('kspan_modern_mid_front_vowel_merger'));
+
+  const palatal = scoreReferenceAwarePair('jɛ̝','je','kspan-modern-worldbet-v1',distance,'예');
+  assert.equal(palatal.exact,true);
+  assert.ok(palatal.accepted_families.includes('kspan_modern_palatal_mid_front_vowel_merger'));
+
+  const rounded = scoreReferenceAwarePair('ø̞','wɛ','kspan-modern-worldbet-v1',distance,'외');
+  assert.equal(rounded.exact,true);
+  assert.ok(rounded.accepted_families.includes('kspan_modern_rounded_mid_vowel_neutralization'));
+
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-conservative-worldbet-v1',distance,'에').exact,false,
+    'Conservative preserves /e/ versus /ɛ/');
+  assert.equal(scoreReferenceAwarePair('ø̞','wɛ','kspan-conservative-worldbet-v1',distance,'외').exact,false,
+    'Conservative preserves /ø/ versus /wɛ/');
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance,'에').exact,false,
+    'Seoul does not inherit K-SPAN Modern mergers');
+});
+
+test('K-SPAN Modern neutralizes vowel length while Seoul and Conservative retain it',()=>{
+  const modern = scoreReferenceAwarePair('aː','a','kspan-modern-worldbet-v1',distance,'가');
+  assert.equal(modern.exact,true);
+  assert.ok(modern.accepted_families.includes('kspan_modern_vowel_length_neutralization'));
+  assert.equal(scoreReferenceAwarePair('aː','a','kspan-conservative-worldbet-v1',distance,'가').exact,false);
+  assert.equal(scoreReferenceAwarePair('aː','a','seoul-phonemic-v1',distance,'가').exact,false);
+});
+
+test('K-SPAN omits predictable lenis-stop voicing between voiced segments, not phonemic voicing contrasts',()=>{
+  for (const profile of ['kspan-modern-worldbet-v1','kspan-conservative-worldbet-v1']) {
+    const velar = scoreReferenceAwarePair('aɡa','aka',profile,distance,'아가');
+    assert.equal(velar.exact,true);
+    assert.ok(velar.accepted_families.includes('kspan_predictable_lenis_stop_voicing'));
+    assert.equal(scoreReferenceAwarePair('ada','ata',profile,distance,'아다').exact,true);
+    assert.equal(scoreReferenceAwarePair('aba','apa',profile,distance,'아바').exact,true);
+    assert.equal(scoreReferenceAwarePair('ɡa','ka',profile,distance,'가').exact,false,
+      'word-initial lenis stops are not voiced by this rule');
+    assert.equal(scoreReferenceAwarePair('aɡa','aka',profile,distance).exact,false,
+      'K-SPAN allophony requires a single-word Hangul context');
+    assert.equal(scoreReferenceAwarePair('aɡa','aka',profile,distance,'아 가').exact,false,
+      'do not infer voicing across a word boundary');
+    assert.equal(scoreReferenceAwarePair('aɡa','aka',profile,distance,'아다').exact,false,
+      'the source Hangul must contain the matching lenis onset');
+    assert.equal(scoreReferenceAwarePair('adʑa','atɕa',profile,distance,'아자').exact,false,
+      'the K-SPAN footnote licenses lenis stops, not an automatic affricate merger');
+  }
+});
+
 test('intervocalic Korean liquid tap and coda unreleased stop are accepted contextually',()=>{
   assert.equal(scoreReferenceAwarePair('aɾa','ala','kspan-modern-worldbet-v1',distance).exact,true);
   assert.equal(scoreReferenceAwarePair('ak̚','ak','kspan-conservative-worldbet-v1',distance).exact,true);
@@ -50,6 +134,40 @@ test('narrow vowel quality marks and Seoul phonemic vowel symbol crosswalk are e
   assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance).exact,true);
   assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance).exact,false);
   assert.equal(scoreReferenceAwarePair('ɨ','ɯ','kspan-modern-worldbet-v1',distance).exact,false);
+});
+
+test('Seoul phonemic Table 3 symbols crosswalk only in matching Hangul vowel nuclei',()=>{
+  for (const [narrow,reference,hangul] of [
+    ['ʌ','ə','어'], ['jʌ','jə','여'], ['wʌ','wə','워']
+  ]) {
+    const result = scoreReferenceAwarePair(narrow,reference,'seoul-phonemic-v1',distance,hangul);
+    assert.equal(result.exact,true);
+    assert.ok(result.accepted_families.includes('seoul_schwa_open_mid_vowel_crosswalk'));
+  }
+
+  const ae = scoreReferenceAwarePair('ɛ','e','seoul-phonemic-v1',distance,'애');
+  assert.equal(ae.exact,true);
+  assert.ok(ae.accepted_families.includes('seoul_ae_vowel_symbol_crosswalk'));
+
+  const yae = scoreReferenceAwarePair('jɛ','je','seoul-phonemic-v1',distance,'얘');
+  assert.equal(yae.exact,true);
+  assert.ok(yae.accepted_families.includes('seoul_yae_vowel_symbol_crosswalk'));
+
+  const wae = scoreReferenceAwarePair('wɛ','we','seoul-phonemic-v1',distance,'왜');
+  assert.equal(wae.exact,true);
+  assert.ok(wae.accepted_families.includes('seoul_wae_vowel_symbol_crosswalk'));
+
+  assert.equal(scoreReferenceAwarePair('ʌ','ə','seoul-phonemic-v1',distance,'가').exact,false);
+  assert.equal(scoreReferenceAwarePair('ɛ','e','seoul-phonemic-v1',distance,'에').exact,false,
+    'ㅔ already matches the source /e/ and must not merge with ㅐ');
+  assert.equal(scoreReferenceAwarePair('jɛ','je','seoul-phonemic-v1',distance,'예').exact,false,
+    'ㅖ already matches the source /je/ and must not merge with ㅒ');
+  assert.equal(scoreReferenceAwarePair('wɛ','we','seoul-phonemic-v1',distance,'웨').exact,false,
+    'ㅞ already matches the source /we/ and must not merge with ㅙ');
+  assert.equal(scoreReferenceAwarePair('ɛe','ee','seoul-phonemic-v1',distance,'애에').exact,false,
+    'mixed ㅐ+ㅔ words fail closed without syllable-level phone alignment');
+  assert.equal(scoreReferenceAwarePair('jɛje','jeje','seoul-phonemic-v1',distance,'얘예').exact,false);
+  assert.equal(scoreReferenceAwarePair('wɛwe','wewe','seoul-phonemic-v1',distance,'왜웨').exact,false);
 });
 
 test('aspiration, sibilant place and vowel length are not silently collapsed',()=>{
@@ -157,6 +275,10 @@ test('lax /s/ place and aspiration alternatives require a single Hangul onset �
   assert.equal(beforeI.exact,true);
   assert.ok(beforeI.accepted_families.includes('lax_sibilant_palatalization'));
   assert.equal(scoreReferenceAwarePair('ɕa','sa','seoul-phonemic-v1',distance,'사').exact,false);
+  for (const [ipa, gold, hangul] of [['ɕja','sja','샤'],['ɕjʌ','sjʌ','셔'],['ɕjo','sjo','쇼'],['ɕju','sju','슈'],['ɕjɛ','sjɛ','섀'],['ɕje','sje','셰']]) {
+    assert.equal(scoreReferenceAwarePair(ipa,gold,'kspan-modern-worldbet-v1',distance,hangul).exact,true);
+    assert.equal(scoreReferenceAwarePair(ipa,gold,'kspan-conservative-worldbet-v1',distance,hangul).exact,true);
+  }
   assert.equal(scoreReferenceAwarePair('ɕ͈i','s͈i','seoul-phonemic-v1',distance,'씨').exact,false,
     'do not collapse the tense /s͈/ series');
   assert.equal(scoreReferenceAwarePair('ɕʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,false,
