@@ -940,3 +940,6 @@ Targeted Seoul fortition enrichment fixtures were expanded: [k͈], [p͈], [s͈] 
 
 
 Additional enrichment fixtures now cover Hangul-conditioned coda [ɲ] vs broad [n] and K-SPAN Modern [e] vs its merged [ɛ] reference for ㅔ/ㅐ; Conservative K-SPAN is a negative control and retains the contrast. These classifications measure relative reference detail only, not acoustic superiority.
+
+
+Expanded enrichment fixtures exact-code verification: official Verify [47505428716](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47505428716) succeeded on scorer/test commit 5240b5e. Browser regression/build passed **1,766/1,766**; Python regression/data integrity and clean wheel installation passed. This includes the explicit Seoul post-coda fortition, coda nasal [ɲ] and K-SPAN Modern [e] enrichment direction fixtures. Optional metadata-only NIKL inventory was skipped. The full matrix and dedicated residual audit for this latest metric are still pending.
