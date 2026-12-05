@@ -62,6 +62,7 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
       }
     }
     const records = rows.map(row => ({
+      engine,
       predicted: row.status === 'scored' && typeof row.ipa === 'string' ? row.ipa : null,
       gold: typeof row.gold === 'string' ? row.gold : null,
       token: row.token,
@@ -91,21 +92,22 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
         }
       }
     }
-    const narrow = aggregateReferenceAware(narrowRecords, profileId, editDistance);
+    const ownNarrowRecords = narrowRecords.map(record => ({ ...record, engine: 'clippyfirst_narrow_v35' }));
+    const narrow = aggregateReferenceAware(ownNarrowRecords, profileId, editDistance);
     // Separate optimistic best-of-output-set diagnostic. output_set contains
     // unselected hypotheses, so this is not primary accuracy and is not ranked.
     const oracleRows = narrowRecords.map(record => {
       const forms = Array.isArray(record.output_set) ? record.output_set : [];
-      if (!forms.length) return { predicted: null, gold: record.gold, token: record.token, exact: false };
+      if (!forms.length) return { engine: 'clippyfirst_narrow_v35', predicted: null, gold: record.gold, token: record.token, exact: false };
       const scoredForms = forms.map(form => ({
         form,
-        score: scoreReferenceAwarePair(form, record.gold, profileId, editDistance, record.token)
+        score: scoreReferenceAwarePair(form, record.gold, profileId, editDistance, record.token, 'clippyfirst_narrow_v35')
       }));
       scoredForms.sort((a, b) =>
         (a.score.distance / Math.max(1, a.score.reference_length))
         - (b.score.distance / Math.max(1, b.score.reference_length))
       );
-      return { predicted: scoredForms[0]?.form ?? null, gold: record.gold, token: record.token, exact: false };
+      return { engine: 'clippyfirst_narrow_v35', predicted: scoredForms[0]?.form ?? null, gold: record.gold, token: record.token, exact: false };
     });
     const oracle = aggregateReferenceAware(oracleRows, profileId, editDistance);
     engines.clippyfirst_narrow_v35 = {
@@ -130,7 +132,7 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     eligible_tokens: eligible,
     engine_order: matrixOrder,
     engines,
-    policy: 'This is the primary engine-comparison score: the same corpus-scoped accepted-reference equivalence profile is applied symmetrically to every engine primary output. Exact is accepted-set membership after contextual normalization; CER is the minimum edit distance to the accepted reference equivalence class. Strict Exact/CER remains a separate legacy audit and does not veto a documented alternative match. Syllable dots, whitespace and affricate tie bars are serialization-only.',
+    policy: 'This is the primary engine-comparison score: the same corpus-scoped accepted-reference equivalence profile is applied symmetrically to every engine primary output. Exact is accepted-set membership after contextual normalization; CER is the minimum edit distance to the accepted reference equivalence class. Strict Exact/CER remains a separate legacy audit and does not veto a documented alternative match. Whitespace and affricate tie bars are serialization-only; syllable dots are removed only from ClippyFirst Native and ClippyFirst Narrow v35 predictions, retained for all nine packaged external-engine predictions, and normalized away on the gold-reference side.',
     interpretation: 'Primary accepted-alternative comparison of engine primary outputs; not independent acoustic adjudication or Ukrainian target accuracy.'
   };
 }
