@@ -100,24 +100,24 @@ test('K-SPAN Modern neutralizes /we~wɛ/ and /ø~wɛ/ only for matching rounded 
 });
 
 test('K-SPAN Modern applies mergers after stripping Narrow vowel-quality marks, without broadening other profiles',()=>{
-  const simple = scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance,'에');
+  const simple = scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance,'에','clippyfirst_narrow_v36');
   assert.equal(simple.exact,true);
   assert.ok(simple.accepted_families.includes('narrow_vowel_quality_diacritic'));
   assert.ok(simple.accepted_families.includes('kspan_modern_mid_front_vowel_merger'));
 
-  const palatal = scoreReferenceAwarePair('jɛ̝','je','kspan-modern-worldbet-v1',distance,'예');
+  const palatal = scoreReferenceAwarePair('jɛ̝','je','kspan-modern-worldbet-v1',distance,'예','clippyfirst_narrow_v36');
   assert.equal(palatal.exact,true);
   assert.ok(palatal.accepted_families.includes('kspan_modern_palatal_mid_front_vowel_merger'));
 
-  const rounded = scoreReferenceAwarePair('ø̞','wɛ','kspan-modern-worldbet-v1',distance,'외');
+  const rounded = scoreReferenceAwarePair('ø̞','wɛ','kspan-modern-worldbet-v1',distance,'외','clippyfirst_narrow_v36');
   assert.equal(rounded.exact,true);
   assert.ok(rounded.accepted_families.includes('kspan_modern_rounded_mid_vowel_neutralization'));
 
-  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-conservative-worldbet-v1',distance,'에').exact,false,
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-conservative-worldbet-v1',distance,'에','clippyfirst_narrow_v36').exact,false,
     'Conservative preserves /e/ versus /ɛ/');
-  assert.equal(scoreReferenceAwarePair('ø̞','wɛ','kspan-conservative-worldbet-v1',distance,'외').exact,false,
+  assert.equal(scoreReferenceAwarePair('ø̞','wɛ','kspan-conservative-worldbet-v1',distance,'외','clippyfirst_narrow_v36').exact,false,
     'Conservative preserves /ø/ versus /wɛ/');
-  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance,'에').exact,false,
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance,'에','clippyfirst_narrow_v36').exact,false,
     'Seoul does not inherit K-SPAN Modern mergers');
 });
 
@@ -458,7 +458,7 @@ test('enrichment-aware classification recognizes prediction detail beyond a broa
 });
 
 test('enrichment classification distinguishes narrow vowel quality from strict identity',()=>{
-  const result=scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance,'애');
+  const result=scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance,'애','clippyfirst_narrow_v36');
   assert.equal(result.exact,true);
   assert.equal(result.strict_exact,false);
   assert.deepEqual(result.prediction_enrichment_families,['narrow_vowel_quality_diacritic']);
