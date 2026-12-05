@@ -926,3 +926,8 @@ Official Verify [47504631762](https://github.com/ClippyFirst/Korean-Ukrainian-Ph
 ### Conservative directionality correction (2026-12-05)
 
 A follow-up review tightened the enrichment classifier: it now labels direction only when exactly one side needed any documented normalization. If both prediction and reference needed different normalizations, the pair remains an accepted phonetic variant but receives no directional enrichment label. This avoids inferring comparative detail from different family names without token-level alignment. A regression fixture covers that ambiguous case. The final branch commit is recorded by the PR head; refreshed matrix and residual artifacts must be from that exact head before score reporting.
+
+
+### Final exact-head verification update (2026-12-05)
+
+Official Verify [47504916863](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504916863) succeeded on documentation/workflow head 69bc895; the conservative directionality implementation and ambiguous-direction regression test are included in its tree. The prior exact-code Verify [47504903651](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47504903651) also succeeded on 189c54f. Browser regression/build, Python regression/data integrity and clean wheel installation passed; optional metadata-only NIKL inventory was skipped. Full multi-engine run 47504887980 and residual audit 47504887982 use code head 51d202d (same scorer/tests; subsequent commits are documentation-only) and remain pending/in progress. No enrichment totals are asserted until their artifacts are inspected.
