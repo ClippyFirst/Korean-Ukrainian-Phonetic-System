@@ -250,9 +250,15 @@ def test_native_and_narrow_coda_n_palatalize_before_alveolopalatal_affricates():
     coda_trace = next(item for item in extended["trace"]
                       if item["layer"] == "narrow" and item["source"] == "군")
     assert coda_trace["ipa"] == "kuɲ"
-    assert "narrow-coda-n-palatalization-before-affricate" in coda_trace["rule_ids"]
+    assert "native-coda-nasal-palatalization-before-affricate" in coda_trace["rule_ids"]
     assert coda_trace["evidence_status"] == "secondary-description-coda-n-palatalization-profile-choice"
     assert any("1324541" in ref for ref in coda_trace["evidence_refs"])
+
+    broad_trace = next(item for item in extended["trace"]
+                       if item["layer"] == "broad" and item["source"] == "군")
+    assert broad_trace["ipa"] == "kuɲ"
+    assert "native-coda-nasal-palatalization-before-affricate" in broad_trace["rule_ids"]
+
 
 
 
