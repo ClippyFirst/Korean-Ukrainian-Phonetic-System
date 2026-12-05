@@ -731,7 +731,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
 
 export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance, context = null, engineId = null) {
   if (typeof editDistance !== "function") throw new TypeError("editDistance function is required");
-  const ownEngine = engineId === "clippyfirst_native" || engineId === "clippyfirst_narrow_v35";
+  const ownEngine = engineId === "clippyfirst_native" || engineId === "clippyfirst_narrow_v36";
   const removePredictionDots = engineId == null || ownEngine;
   // Dots are kept out of phonological context matching so they cannot block
   // cross-syllable rules. For packaged engines, retain their count as explicit
