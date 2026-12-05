@@ -1061,7 +1061,7 @@ test('same-word geminate lateral selects [ʎ] before /i,j/ and preserves [lʲ] a
 
 test('Narrow token error audit heading follows the active profile version', () => {
   const profile = {
-    profile_id: 'test-narrow-contextual-allophones-v35',
+    profile_id: 'test-narrow-contextual-allophones-v36',
     profile_version: 36,
     scored_tokens: 0,
     exact_matches: 0,
@@ -1077,7 +1077,7 @@ test('Narrow token error audit heading follows the active profile version', () =
   const audit = summarizeNarrowTokenErrorAudit(datasets);
   assert.equal(audit.profile_id, profile.profile_id);
   assert.equal(audit.profile_version, 36);
-  assert.match(narrowTokenErrorAuditMarkdown(audit), /^# Narrow v35 primary-output token error audit/m);
+  assert.match(narrowTokenErrorAuditMarkdown(audit), /^# Narrow v36 primary-output token error audit/m);
 });
 
 
