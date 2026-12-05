@@ -140,7 +140,7 @@ def test_browser_extended_narrow_v36_matches_native_nasal_profile():
     if not node:
         pytest.skip("Node.js is required for the browser Narrow parity check")
 
-    words = ["냐", "녀", "군주", "안차"]
+    words = ["냐", "녀", "군주", "안차", "연전연패"]
     node_source = (
         "import { createBrowserKozakKimEngine } from './scripts/benchmark_kozak_kim_browser.mjs';\\n"
         "import { buildExtendedIpaResult } from './src/app/extended_ipa.js';\\n"
