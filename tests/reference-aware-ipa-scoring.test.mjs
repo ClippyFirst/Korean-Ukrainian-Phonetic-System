@@ -426,11 +426,11 @@ test('ㅟ front-rounded glide alternatives are accepted only when the Hangul wor
   assert.equal(scoreReferenceAwarePair('wi','y','kspan-modern-worldbet-v1',distance,'이').exact,false);
 });
 
-test('aggregate scorer passes Hangul context and attributes alternative families',()=>{
+test('aggregate scorer preserves the coda nasal segment distinction',()=>{
   const result=aggregateReferenceAware([
     {predicted:'kuɲdʑu',gold:'kundʑu',token:'군주',exact:false}
   ],'seoul-phonemic-v1',distance);
-  assert.equal(result.exact_matches,1);
+  assert.equal(result.exact_matches,0);
   assert.equal(result.accepted_alternative_families.coda_nasal_palatalization_before_affricate,undefined);
 });
 
