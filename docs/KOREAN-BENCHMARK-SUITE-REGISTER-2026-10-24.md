@@ -1100,3 +1100,16 @@ Task ledger: dot-only implementation/tests/export — DONE_VERIFIED; 10-engine �
 The all-engine dot-only matrix recorded immediately above is superseded as a primary comparison because it erased syllable dots from external predictions as well as the two mutable ClippyFirst outputs. The corrected scoring policy removes U+002E only from **ClippyFirst Native** and **ClippyFirst Narrow v35**. It preserves dots emitted by all nine packaged external engines and normalizes gold-reference dots separately. Reference-aware scoring retains external dot counts as Exact/CER errors without letting them break phonological-context matching.
 
 Code branch: fix/engine-aware-dot-normalization-2026-12-05 (continuation of PR #538's enrichment-aware branch). Synthetic regression fixtures are committed; full CI and the corrected 11×6 artifact are pending. Status: implementation **PARTIAL**, tests **PARTIAL pending CI**, corrected 66-cell matrix **TODO**. Do not reuse the previous all-engine dot-erasure rates or rankings. Replace the matrix only after the exact-head full benchmark artifact and Narrow v35 six-corpus summary have been inspected.
+
+
+## 2026-12-05 — IPA profile update: Native/Narrow nasal distinction
+
+The Native broad and Narrow profiles now select `[ɲ]` for two strictly scoped Hangul contexts: onset `ㄴ` before `ㅑ/ㅒ/ㅕ/ㅖ/ㅛ/ㅠ`, and coda `ㄴ` before same-word onset `ㅈ/ㅉ/ㅊ`. The phonemic layer retains `/n/`; `ㄴ + ㅣ`, other coda contexts and cross-word sequences are not generalized. Narrow retains the separate `[nj]` alternative and its own phonetic detail. External g2pK is isolated from the ClippyFirst overlay.
+
+Profile IDs: Native broad v2; Narrow v36. See [the decision record](KOREAN-NASAL-PALATALIZATION-DECISION-2026-12-05.md) and source-register entry `SRC-UCL-KOREAN-PHONETICS-THESIS`.
+
+**Benchmark status:** the previous six-track results measure the earlier Native/Narrow IPA profiles and must not be relabelled as v2/v36 results. Regenerate the 11-engine × 6-track matrix and the Narrow six-corpus diagnostics before publishing updated rankings.
+
+**Scoring-policy reconciliation required:** Type 1 phonetic detail is Narrow-only; Type 2 reference notation crosswalks remain accepted alternatives; Type 3 contextual sound changes and Type 4 mergers/neutralizations are research-only pending further adjudication. The current stacked reference-aware scorer still requires this policy pass; no revised scores are claimed.
+
+Status: Native/Narrow implementation **PARTIAL pending exact-head CI**; scorer reconciliation **TODO**; benchmark regeneration **TODO**.
