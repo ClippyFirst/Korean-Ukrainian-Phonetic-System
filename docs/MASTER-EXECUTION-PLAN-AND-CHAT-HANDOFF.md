@@ -5235,7 +5235,7 @@ Task ledger: dot-only implementation/tests/export — DONE_VERIFIED; 10-engine �
 - Native/Narrow onset and coda `n/ɲ` distinction — **PARTIAL** (implementation and regression tests committed; exact-head CI pending).
 - External g2pK isolation — **PARTIAL** (explicit opt-out and regression test committed; CI pending).
 - Extended IPA trace provenance — **PARTIAL** (both layers annotated; CI pending).
-- Reference-aware scorer policy — **TODO**: Type 1 narrow-only; Type 2 notation crosswalks accepted; Type 3/4 remain research-only. Current stacked scorer has not yet been reconciled to this new policy.
+- Reference-aware scorer policy — **PARTIAL**: the coda `n/ɲ` family is removed from accepted Exact scoring; Type 1 narrow-only and Type 2 notation crosswalks remain; other Type 3/4 families still need the full research-only gate.
 - Corrected six-track × eleven-engine benchmark — **TODO**: rerun against Native broad v2 and Narrow v36; inspect all 66 engine/track cells and all denominators before reporting scores.
 
 No CI pass or new benchmark score is claimed in this entry.
