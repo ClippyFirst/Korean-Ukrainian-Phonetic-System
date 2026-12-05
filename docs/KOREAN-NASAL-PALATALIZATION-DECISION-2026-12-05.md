@@ -11,7 +11,7 @@ The user's transcription contract separates four classes of IPA differences:
 | 3. Contextual sound realization | Real phonetic changes such as `k → ɡ`, `l → ɾ`, `n → ɲ` | Further research, except the explicitly commissioned `n/ɲ` distinction below |
 | 4. Merger/neutralization | Different underlying categories or contrasts represented alike, e.g. `e ↔ ɛ`, `ø ↔ we` | Further research; do not treat as automatically equivalent |
 
-The reference-aware benchmark scorer still needs a separate reconciliation against this policy. No revised benchmark score is claimed in this change.
+The reference-aware scorer no longer collapses coda `[ɲ]` to `[n]` before affricates: that Type 3 family is research-only and cannot make the pair Exact. The remaining Type 3/4 families in the stacked scorer still need a complete policy reconciliation; do not treat the existing reference-aware aggregate as final. No revised six-track benchmark score is claimed in this change.
 
 ## Implemented exception: source-conditioned `n` / `ɲ`
 
