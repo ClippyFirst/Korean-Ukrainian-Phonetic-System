@@ -26,12 +26,20 @@ _IGNORABLE_DIACRITICS = {"\u031d", "\u0339", "\u031e", "\u0320"}
 _TIE_BAR = "\u0361"
 
 
-def normalize_ipa(value: str) -> str:
+def normalize_ipa(value: str, *, remove_dots: bool = True) -> str:
+    """Normalize IPA serialization, optionally preserving prediction syllable dots.
+
+    Gold references keep the historical dot normalization. Engine predictions
+    must pass remove_dots=True only for the two mutable ClippyFirst engines;
+    packaged external engines are scored with their emitted dots intact.
+    """
     value = unicodedata.normalize("NFD", value).replace("g", "ɡ")
     value = value.replace(_TIE_BAR, "")
     value = "".join(
         char for char in value
-        if not char.isspace() and char != "." and char not in _IGNORABLE_DIACRITICS
+        if not char.isspace()
+        and (remove_dots or char != ".")
+        and char not in _IGNORABLE_DIACRITICS
     )
     return unicodedata.normalize("NFC", value)
 
