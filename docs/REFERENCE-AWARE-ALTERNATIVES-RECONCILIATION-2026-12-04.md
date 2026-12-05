@@ -230,10 +230,10 @@ Primary references: K-SPAN, DOI 10.3758/s13428-016-0836-8; Hieronymus, *ASCII Ph
 
 The reference-aware scorer now separates *acceptance* from *directional detail*. A benchmark reference may be phonemic or broad while an engine emits a context-supported allophone or a narrow phonetic diacritic. Such a prediction is not an error merely because the reference omits that detail.
 
-For each accepted Exact pair, the scorer reports three mutually exclusive base classes:
+For each accepted Exact pair, the scorer reports two mutually exclusive base classes plus a directional enrichment overlay:
 - strict serialization-normalized Exact;
 - accepted phonetic-variant Exact (the prediction and reference differ but are equivalent under the profile/context contract);
-- prediction-enrichment Exact (the prediction required a source-supported detail-removal normalization while the selected reference did not).
+- prediction-enrichment Exact (a subset of accepted phonetic-variant Exact, where the prediction required a source-supported detail-removal normalization while the selected reference did not).
 
 Prediction enrichment is a **subset** of accepted Exact, not additional credit. Conversely, when the reference is more detailed than the prediction, this is reported separately as `reference_more_detailed_exact_matches`; it is not described as model enrichment. CER and the primary accepted Exact denominator are unchanged. The aggregate also exposes the family-level enrichment counts so users can see whether the extra detail came from e.g. Seoul /h/ allophony or a narrow vowel-quality mark.
 
