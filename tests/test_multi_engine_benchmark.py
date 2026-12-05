@@ -73,7 +73,7 @@ def test_dot_only_scoring_uses_best_gold_variant_and_keeps_diacritic_differences
     assert external["normalized_predicted"] == "kʰ.a"
     assert external["dot_only"]["exact"] is False
 
-    narrow = _score("kʰ.a", "kʰa,ka", "clippyfirst_narrow_v35")
+    narrow = _score("kʰ.a", "kʰa,ka", "clippyfirst_narrow_v36")
     assert narrow["exact"] is True
 
     quality = _score("e̞", "e")
