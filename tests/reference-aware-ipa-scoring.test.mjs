@@ -30,7 +30,7 @@ test('syllable dots are removed only for the two mutable ClippyFirst engines',()
   const native=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_native');
   assert.equal(native.exact,true);
   assert.equal(native.strict_exact,true);
-  const narrow=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_narrow_v35');
+  const narrow=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_narrow_v36');
   assert.equal(narrow.exact,true);
   const goldDot=scoreReferenceAwarePair('aka','a.ka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
   assert.equal(goldDot.exact,true,'gold-side reference dots are serialization-normalized');
