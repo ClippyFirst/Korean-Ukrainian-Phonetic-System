@@ -70,11 +70,29 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 4 / 5);
   assert.equal(result.engines.engine_b.exact_matches, 4);
   assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 4);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches_from_accepted_alternatives, 4);
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches_from_accepted_alternatives, 3, 'the strict dot/tie-bar serialization match is not counted as an alternative');
   assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v35');
   assert.equal(result.engines.engine_a.scored_tokens, 4);
   assert.equal(result.engines.engine_a.coverage, 4 / 5);
   assert.equal(result.engines.engine_a.accepted_alternative_families.lax_sibilant_aspiration_notation, 1);
+});
+
+test('matrix strips syllable dots only for Native and Narrow, not packaged engines',()=>{
+  const report={
+    eligible_token_occurrences:1,
+    engine_order:['clippyfirst_native','g2pk_0_9_4'],
+    per_engine_occurrences:{
+      clippyfirst_native:[{occurrence_id:'0',row_id:'r0',token:'가',gold:'aka',status:'scored',ipa:'a.ka',exact:false}],
+      g2pk_0_9_4:[{occurrence_id:'0',row_id:'r0',token:'가',gold:'aka',status:'scored',ipa:'a.ka',exact:false}]
+    }
+  };
+  const narrow=[{occurrence_id:'0',row_id:'r0',token:'가',gold:'aka',predicted:'a.ka',output_set:['a.ka'],exact:false}];
+  const result=scoreReferenceAwareEngineMatrix(report,'K-SPAN Modern',narrow);
+  assert.equal(result.engines.clippyfirst_native.exact_matches,1);
+  assert.equal(result.engines.g2pk_0_9_4.exact_matches,0);
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches,1);
+  assert.equal(result.engines.clippyfirst_native.strict_exact_matches,1);
+  assert.equal(result.engines.g2pk_0_9_4.strict_exact_matches,0);
 });
 
 test('K-SPAN retains phonemic voicing outside the intervocalic allophone and accepts coda release detail', () => {
@@ -129,7 +147,7 @@ test('the scorer rejects missing, reordered or cross-engine-mismatched occurrenc
 test('accepted alternative families are attributed symmetrically when the gold carries the narrow mark', async () => {
   const { aggregateReferenceAware } = await import('../scripts/reference_aware_ipa_scoring.mjs');
   const records = [
-    { predicted: 'a̠', gold: 'a', exact: false },
+    { predicted: 'a̠', gold: 'a', exact: true }, // stale upstream flag must not override scorer strict identity
     { predicted: 'ak', gold: 'ak̚', exact: false },
     { predicted: 'ala', gold: 'aɾa', exact: false }
   ];

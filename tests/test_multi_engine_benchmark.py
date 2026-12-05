@@ -55,16 +55,26 @@ def test_scoring_uses_best_reference_variant_and_reference_length():
 
 def test_dot_only_normalization_removes_only_literal_period_and_preserves_phonetic_detail():
     assert normalize_ipa_dot_only("kʰ.a") == "kʰa"
+    assert normalize_ipa_dot_only("kʰ.a", remove_dots=False) == "kʰ.a"
     assert normalize_ipa_dot_only("e̞") == "e̞"
     assert normalize_ipa_dot_only("t͡ɕː˥") == "t͡ɕː˥"
     assert normalize_ipa_dot_only("a b.c") == "a bc"
 
 
 def test_dot_only_scoring_uses_best_gold_variant_and_keeps_diacritic_differences():
-    dotted = _score("kʰ.a", "kʰa,ka")
+    dotted = _score("kʰ.a", "kʰa,ka", "clippyfirst_native")
+    assert dotted["exact"] is True
     assert dotted["dot_only"]["exact"] is True
     assert dotted["dot_only"]["distance"] == 0
     assert dotted["dot_only"]["reference_length"] == 3
+
+    external = _score("kʰ.a", "kʰa,ka", "g2pk_0_9_4")
+    assert external["exact"] is False
+    assert external["normalized_predicted"] == "kʰ.a"
+    assert external["dot_only"]["exact"] is False
+
+    narrow = _score("kʰ.a", "kʰa,ka", "clippyfirst_narrow_v35")
+    assert narrow["exact"] is True
 
     quality = _score("e̞", "e")
     assert quality["dot_only"]["exact"] is False
@@ -73,7 +83,7 @@ def test_dot_only_scoring_uses_best_gold_variant_and_keeps_diacritic_differences
 
 def test_metrics_report_dot_only_exact_and_cer_on_the_same_scored_rows():
     metrics = _metrics([
-        _score("kʰ.a", "kʰa"),
+        _score("kʰ.a", "kʰa", "clippyfirst_native"),
         _score("e̞", "e"),
     ])
     assert metrics["dot_only"]["scored_tokens"] == 2
@@ -99,6 +109,7 @@ def test_broad_candidate_normalizer_uses_shared_profile_and_reports_feature_loss
         "nasal_palatalization": 1,
         "selected_segmental_quality_diacritics": 1,
     }
+    assert normalize_ipa_broad_candidate_with_loss("k.a", remove_dots=False)[0] == "k.a"
     assert normalize_ipa_broad_candidate("s͈i") == "s͈i"
     assert normalize_ipa_broad_candidate("ɕʰi") == "ɕi"
     assert normalize_ipa_broad_candidate("pʰtʰkʰk͈aːt̚") == "pʰtʰkʰk͈aːt̚"
