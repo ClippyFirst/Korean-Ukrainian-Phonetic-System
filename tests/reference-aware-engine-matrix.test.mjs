@@ -72,7 +72,8 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
     narrow_profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v36',
     narrow_type1_engine_id: 'clippyfirst_narrow_v36',
     coda_nasal_palatalization: 'segmental-distinction-no-scoring-equivalence',
-    research_diagnostics_opt_in: 'includeResearchOnly'
+    research_diagnostics_opt_in: 'includeResearchOnly',
+    research_diagnostics_enabled_in_ranking: false
   });
   assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v36']);
   assert.equal(result.engines.engine_a.exact_matches, 1);
