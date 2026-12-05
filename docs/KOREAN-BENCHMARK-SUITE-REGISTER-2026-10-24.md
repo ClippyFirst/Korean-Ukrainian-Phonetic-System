@@ -1135,3 +1135,12 @@ Added a test proving that Type 3 contextual changes remain excluded from default
 The reference-aware scorer tests now exercise a wider set of Type 3 contextual families and Type 4 mergers/neutralizations as rejected by default, while retaining Type 2 notation crosswalks and Narrow-only Type 1 detail. Narrow vowel-quality, unreleased-stop and Seoul aspiration-notation fixtures explicitly carry `clippyfirst_narrow_v36`; Native and external engine rows do not receive that tolerance.
 
 Current PR #540 head observed: `ebdce53aa0250b2c0e0ea339993307211bfd7f5c`. Verify `47574892671`, Narrow Exact/CER `47574892686`, and multi-engine `47574892694` are queued/pending; no v36 scores are certified.
+
+
+## 2026-12-06 — PR #540 Native v2 / Narrow v36 verification checkpoint
+
+- Exact-head Verify `47576265503`: **PASS** — Python regression/data integrity; Browser 1,772/1,772; Browser build; public pages; redistribution rights gate; clean-wheel v36 installation. NIKL metadata-only inventory skipped by policy.
+- Narrow Exact/CER `47576265531`: **PASS** — schema v6, Narrow v36. UGTPHON 2,702 scored / 2,703 eligible, 197 exact, CER 23.6498%; SIGMORPHON 998 / 999, 0 exact, CER 22.8801%; zero engine errors. Artifact `15955954595` inspected.
+- External UGTPHON, paired Native/g2pK, morphology consensus, morphology adapter smoke, and exhaustive test-case extraction: **PASS** (runs `47576265497`, `47576265496`, `47576265511`, `47576265498`, `47576265552`). Morphology boundary agreement is diagnostic, not gold.
+- Full 11-engine × six-track matrix `47576265505`: **IN_PROGRESS**. The standard-vs-Extended-IPA report is not the aggregate matrix. Final rankings remain TODO until all 66 cells, engine identities, denominators, Exact and CER are validated from the aggregate artifact.
+- Type 1 remains Narrow-only; Type 2 notation crosswalks remain accepted; Type 3/4 remain research-only by default. Coda `ㄴ → [ɲ]` before affricates remains evidence-limited pending direct matched acoustic/token evidence. Ukrainian target mapping is unchanged.

@@ -5332,3 +5332,42 @@ The Browser Extended Narrow profile and the Python Narrow profile are v36. The B
 The default scorer gate now has explicit negative fixtures for Seoul coda neutralization, post-coda fortition, lax-sibilant palatalization, /h/ allophony, coda obstruent nasalization, both major liquid-assimilation patterns, coda lateral retroflexion, geminate lateral palatalization, coda-lateral-before-/h/ variation, intervocalic lenis voicing, and the K-SPAN Modern vowel mergers/neutralizations. Type 2 Seoul symbol crosswalks remain explicitly positive; Type 1 vowel/release/aspiration detail is explicitly positive only with `clippyfirst_narrow_v36` and the applicable Seoul phonemic aspiration convention.
 
 Current PR head observed: `ebdce53aa0250b2c0e0ea339993307211bfd7f5c`. Exact-head Verify `47574892671`, Narrow Exact/CER `47574892686`, and multi-engine six-track matrix `47574892694` are queued/pending. No current-head test pass or v36 scores are yet confirmed.
+
+
+## 2026-12-06 — exact-head CI repair and evidence checkpoint (PR #540)
+
+**Current code/test head at benchmark execution:** `f44f1d1fb45dc95b22789e22e5578ac380c378d3` on `feat/native-nasal-palatalization-ipa-v36-2026-12-05`. PR #540 remains Draft and mergeable against stacked PR #539; no review threads or comments are open. Default `main` remains `d111a9bf30b850f01200a43ccc63f0a6760d613d`. PR #539 and the earlier stacked PRs were not modified or merged.
+
+### Repairs made after exact-head Verify failure
+
+The first Verify exposed 27 Browser test failures. The failure set had two causes, both corrected on the PR branch:
+- The reference-aware scoring test helper placed `includeResearchOnly` into the wrong positional argument whenever optional context/engine arguments were omitted. It now explicitly pads context and engine ID and passes options in the seventh position. This preserves explicit research-diagnostic opt-in without changing default benchmark scoring.
+- Browser Extended Narrow profile fixtures and token-error audit heading expectations still referenced v35. They now consistently expect v36.
+
+Repair commits: `5c6fa32268ae141384bff513c99374ed49a8c7a4`, `e6c68a19dcca42d7391ea952284d8d5f91b92517`, `f44f1d1fb45dc95b22789e22e5578ac380c378d3`.
+
+### Exact-head verification evidence
+
+- Verify run [47576265503](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265503) — **PASS**: Python regression/data integrity; Browser regression **1,772/1,772**; Browser build; public-page generation/verification; source redistribution rights gate; clean-wheel build and v36 profile installation. NIKL source inventory was skipped by metadata-only policy, not passed.
+- Narrow primary Exact/CER run [47576265531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265531) — **PASS**. Downloaded artifact `15955954595` inspected: schema v6, profile `clippyfirst-korean-narrow-contextual-allophones-v36`, version 36; UGTPHON 2,702 scored / 2,703 eligible, 197 exact, CER 0.236498; SIGMORPHON 998 scored / 999 eligible, 0 exact, CER 0.228801; zero engine errors. Scoring remains strict primary-only; dot-only normalization is a separate diagnostic and is not substituted for strict scores.
+- External UGTPHON diagnostic [47576265497](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265497) — **PASS**; paired Native/g2pK diagnostic [47576265496](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265496) — **PASS**. On the shared 2,702-token UGTPHON subset, Native diagnostic Exact 50.9252% / CER 9.2207%; g2pK Exact 6.5877% / CER 33.8627%. This is a paired diagnostic, not the 11×6 engine ranking.
+- Morphology-consensus diagnostic [47576265511](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265511) — **PASS**; research morphology adapter smoke [47576265498](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265498) — **PASS**. Kiwi and MeCab-Ko covered 1,907 words each; exact boundary-set agreement 80.6502%, boundary-overlap F1 85.7861%; Native Soft rule-event boundary alignment 94.0092% across 217 events. These are analyzer-agreement diagnostics, not gold segmentation or proof of rule licensing.
+- Exhaustive test-case extraction [47576265552](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265552) — **PASS**; artifact `15956144182` inspected. It contains 740 lexical-base rows, 7,511 lexical-test links, 55,160 Hangul literal candidates, 50,841 source-line records, and 10,712 assertion candidates/classification rows. All 10,712 classification rows remain explicitly marked for manual review; observed test outcomes were not inferred.
+- Optional CharsiuG2P and ByT5 inference jobs were skipped by configured policy, not passed.
+
+### Full matrix still in execution
+
+The exact-code-head full benchmark run is [47576265505](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265505), currently in progress at this checkpoint. Its multi-engine job has completed the standard-vs-Extended-IPA paired report (artifact `15956555622`) and is executing the multi-engine comparison. Remaining workflow stages include occurrence-ledger validation, Browser Native parity/mode checks, SIGMORPHON engine portfolio, Seoul/K-SPAN/IPA-Dict open benchmarks, Narrow v36 scoring across all six prepared corpora, and aggregate summary validation. **No 11-engine × 6-track matrix or final ranking is claimed until run 47576265505 completes and its aggregate artifact is inspected for 66 cells, engine identities, denominators, coverage, Exact and CER.**
+
+### Current task ledger
+
+- Native broad v2 / Python Narrow v36 / Browser Extended Narrow v36 implementation and cross-runtime regression — **DONE_VERIFIED** (exact-head Verify pass).
+- External g2pK isolation — **DONE_VERIFIED** (integration and paired diagnostic pass).
+- Type 1 Narrow-only / Type 2 accepted / Type 3–4 research-only default scorer contract — **DONE_VERIFIED** for regression/Verify acceptance; full six-track impact remains pending matrix.
+- Narrow v36 primary Exact/CER on UGTPHON and SIGMORPHON — **DONE_VERIFIED** (run 47576265531; artifact inspected).
+- 11-engine × six-track matrix and aggregate rankings — **PARTIAL / IN_PROGRESS** (run 47576265505 not yet complete; inspect all 66 cells and denominators).
+- Coda `ㄴ → [ɲ]` before `ㅈ/ㅉ/ㅊ` — **BLOCKED / EVIDENCE-LIMITED**: implementation is deliberately source-scoped and backed by a secondary summary of Lee (1996), but matched direct acoustic/token evidence for the exact benchmark items is still absent. Do not broaden the rule or treat this as universal categorical production.
+- Independent Ukrainian target-side gold and the future `ɲ` → Ukrainian adapter decision — **DEFERRED**; target adapter was intentionally unchanged.
+- CharsiuG2P/ByT5 inference — **DEFERRED / SKIPPED_BY_POLICY**.
+
+**Release assessment at this checkpoint:** the implementation and regression suite are verified, but the repository is not release-ready. The full 11×6 matrix remains in progress and the coda-affricate evidence limitation remains. Treat the project as a research prototype until both the benchmark artifact and independent phonetic/target-side adjudication gates are satisfied.
