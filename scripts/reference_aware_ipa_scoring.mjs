@@ -733,16 +733,21 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   if (typeof editDistance !== "function") throw new TypeError("editDistance function is required");
   const ownEngine = engineId === "clippyfirst_native" || engineId === "clippyfirst_narrow_v35";
   const removePredictionDots = engineId == null || ownEngine;
-  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, { removeDots: removePredictionDots });
+  // Dots are kept out of phonological context matching so they cannot block
+  // cross-syllable rules. For packaged engines, retain their count as explicit
+  // serialization errors in Exact/CER after contextual normalization.
+  const predictionDotCount = removePredictionDots ? 0 : [...String(prediction ?? "")].filter(char => char === ".").length;
+  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, { removeDots: true });
+  const normalizedPrediction = predicted.normalized + ".".repeat(predictionDotCount);
   const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, { removeDots: true }))
     .filter(value => value.normalized);
   if (!references.length) throw new TypeError("no usable IPA reference");
   const closest = references.map(reference => ({
-    distance: editDistance(predicted.normalized, reference.normalized),
+    distance: editDistance(normalizedPrediction, reference.normalized),
     gold: reference.normalized,
     accepted_families: reference.accepted_families
   })).sort((a, b) => a.distance - b.distance)[0];
-  const strictPrediction = tokenizeReferenceAwareIpa(prediction, { removeDots: removePredictionDots }).join("").normalize("NFC");
+  const strictPrediction = (tokenizeReferenceAwareIpa(prediction, { removeDots: true }).join("") + ".".repeat(predictionDotCount)).normalize("NFC");
   const strictReferences = String(goldRaw ?? "").split(",")
     .map(value => tokenizeReferenceAwareIpa(value, { removeDots: true }).join("").normalize("NFC"))
     .filter(Boolean);
