@@ -5256,3 +5256,5 @@ Python regression expectations now reflect the selected Native/Narrow coda/onset
 - Type 3/4 default scorer gate — implementation updated; PARTIAL pending scorer/benchmark regression.
 - Python Native and Browser Extended Narrow v36 alignment — implementation and cross-runtime tests updated; PARTIAL pending CI. Browser broad-v1 remains a separate comparison baseline.
 - Corrected 11-engine × six-track matrix — TODO; rerun only after exact-head CI passes.
+
+The benchmark plumbing was also reconciled to the new profile: the Browser Extended Narrow producer and scorer now use the canonical v36 profile ID/version, `buildNarrowV36Records` replaces the stale v35 builder name, and the mismatch analyzer imports that v36 builder. The multi-engine workflow now includes the dedicated Native/Narrow v36 branch in its push trigger, so the full six-track workflow runs on this branch rather than relying on a manual dispatch.
