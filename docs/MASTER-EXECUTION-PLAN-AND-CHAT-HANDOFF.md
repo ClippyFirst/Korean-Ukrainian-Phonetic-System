@@ -4924,3 +4924,52 @@ The dedicated residual audit successfully installed dependencies and ran its ben
 The Dataverse 403 blocker prompted a checksum-pinned fallback to the institutional UiT Open Research Data host (opendata.uit.no), which the K-SPAN paper itself names as the TROLLing archive. The canonical DataverseNO URLs remain first choice; the alternate host is attempted only after an explicit external-access failure. Both data and documentation files must still match the published K-SPAN v2.1 MD5 pins before use. Unit tests cover both successful fallback and the all-endpoints-blocked path.
 
 Official Verify [47505888942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47505888942) succeeded on code/test head eb8a950: Browser tests/build, Python regression/data integrity (including fallback tests), and clean wheel installation passed. Optional metadata-only NIKL inventory was skipped. The dedicated residual audit [47505864404](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47505864404) is testing the institutional endpoint; do not claim it worked until the audit artifact/status is inspected. The full multi-engine matrix [47505888674](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47505888674) is queued behind an older long-running benchmark job. No refreshed enrichment counts are available yet.
+
+## 2026-12-05 residual-pair classification and K-SPAN affricate update
+
+### Evidence inspected
+
+- Inspected the completed exact-head multi-engine artifact from run 47506060431 (head 28014d4), including all three reference-aware residual diagnostics.
+- Residual counts are IPA edit operations, not unique words. Hangul context maps are co-occurrence summaries, not exact segment-to-syllable alignment; they cannot alone justify a new equivalence.
+- Added source-register entry SRC-PARK-DEJONG-2017-KOREAN-OBSTRUENT-ALLOPHONES. Park & de Jong (2017), Journal of Phonetics 62, Table 1 and note, sketches lenis Korean affricate [tɕ] in onset, [dʑ] intervocalically and [tɕ̚] in coda.
+
+### Implementation
+
+- Added K-SPAN Modern/Conservative acceptance for lenis ㅈ [tɕ]~[dʑ] only when the token has exactly one Hangul ㅈ, exactly one IPA [dʑ] candidate, and voiced IPA neighbours in the source-conditioned intervocalic environment.
+- The rule is symmetric for accepted Exact, but directional enrichment still follows the existing scorer's rule: it is not an extra point.
+- Added positive tests for both K-SPAN profiles and negative controls for word-initial position, missing Hangul context and fortis ㅉ.
+- Updated the scorer's profile comment, source register, and the canonical reference-aware alternatives reconciliation with dispositions for the remaining residual families.
+- No global fortis/lenis collapse, vowel merger, nasal place merger, or generalized liquid equivalence was added.
+
+### Residual disposition
+
+- Seoul nasal place pairs (ŋ/n, m/n): retain contrast except where exact R005/R006 assimilation rules license the segment.
+- Seoul fortis/lenis pairs: only same-word R008/related source-licensed post-coda contexts; onset contrasts remain.
+- Seoul l/ɾ: existing intervocalic-only rule; no coda or word-initial expansion.
+- Seoul vowel pairs: only existing Hangul-specific source crosswalks; quantity and unrelated vowel identities remain contrastive.
+- K-SPAN tɕ/dʑ: context-conditioned lenis ㅈ voicing added based on independent phonetics evidence.
+- K-SPAN fortis pairs and Conservative vowel quality/length pairs: retain contrasts.
+- K-SPAN k/ɡ and p/b: existing source-conditioned predictable lenis-stop voicing remains; residuals are not blanket evidence.
+- K-SPAN l/ɾ and ɯ/ɰ: candidate-only pending exact source-syllable alignment; no new equivalence yet.
+- Conservative ɛ/ø on ㅚ contexts: candidate source/reference inconsistency, not a phonetic equivalence.
+
+### Branch, commits and verification
+
+- Branch: research/enrichment-aware-korean-benchmark-2026-12-05
+- PR: #538 (Draft, stacked on #537); #536/#537 remain untouched and unmerged.
+- Commits in this continuation: scorer/test change 1bfad6567b51ed4413e0916dc5fe42c4052cfe88; test commit 7f97c73cb653e0b143a2d3531b47160c692ff9b0; source registry 1524488bd0b2365ffbc21cac3e8a9724682daee0; scorer profile-comment update c87854efbc783af0cf4cf4274ad7251569d4bb67; residual reconciliation 8c8cb32f9dacc9076c3f6bc806fb52c6a6b4154b.
+- Latest known branch head before this handoff update: 8c8cb32f9dacc9076c3f6bc806fb52c6a6b4154b. The handoff update itself will advance the head.
+- GitHub Actions runs were not returned for the new commit head by the workflow-run lookup. A local shallow clone/test run was attempted but blocked because the execution environment could not resolve github.com. Therefore the new tests are ADDED, not yet RUN; do not claim CI or local test success for this change.
+- Previously verified baseline remains: Verify 47506060429, exhaustive register extraction 47506060460, and full matrix 47506060431 succeeded on the prior 28014d4 head. Their success does not verify the new affricate rule.
+
+### Task ledger
+
+- Residual family classification from existing aggregate evidence: DONE (documented dispositions; unresolved candidate classes remain explicit).
+- K-SPAN contextual lenis-affricate rule and regression fixtures: PARTIAL (code/tests committed; exact-head test execution and refreshed matrix pending).
+- Seoul residual fortition/nasal/vowel candidates: PARTIAL (existing licensed rules preserved; residual edit-to-syllable evidence insufficient for further expansion).
+- K-SPAN l/ɾ and ɯ/ɰ candidates: BLOCKED for rule expansion by lack of exact segment-to-source-syllable evidence in the aggregate-only artifact.
+- Independent acoustic superiority and speaker-matched gold: BLOCKED by absence of matched audio/annotation evidence.
+- Ukrainian target-orthography end-to-end benchmark: BLOCKED by absence of adjudicated Ukrainian target gold.
+
+Repository remains a software-verified research prototype, not release-ready. Do not publish new scores or claim the new rule verified until exact-head CI and the regenerated matrix are inspected.
+
