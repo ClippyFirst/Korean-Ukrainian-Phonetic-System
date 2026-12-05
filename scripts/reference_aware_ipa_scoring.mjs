@@ -401,6 +401,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
     && parsedSyllables.every(syllable => syllable.wordIndex === parsedSyllables[0].wordIndex);
   const syllables = oneWordContext ? parsedSyllables : [];
   const phonemic = profileId === "seoul-phonemic-v1";
+  const narrowEngine = options.engineId === "clippyfirst_narrow_v36";
   const kspanModern = profileId === "kspan-modern-worldbet-v1";
   const kspanSurfaceProfile = kspanModern || profileId === "kspan-conservative-worldbet-v1";
   const codaObstruentNasalContext = findCodaObstruentNasalContext(syllables);
@@ -424,7 +425,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   // The base vowel identity is preserved; [ɛ̝] never becomes [e].
   for (let i = 0; i < tokens.length; i += 1) {
     const token = tokens[i];
-    if (isVowel(token) && [...token].some(char =>
+    if (narrowEngine && isVowel(token) && [...token].some(char =>
       /\p{M}/u.test(char) && VOWEL_QUALITY_MARKS.has(char)
     )) {
       tokens[i] = baseOf(token);
@@ -657,7 +658,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
       // Korean lax /s/ has a post-fricative aspiration interval before low/mid
       // vowels, but not before high vowels. Only the former may omit [ʰ] as a
       // transcription convention. Stop aspiration and fortis /s͈/ stay distinct.
-      if (token === "sʰ" && hasSibilantAspirationContext) {
+      if (narrowEngine && phonemic && token === "sʰ" && hasSibilantAspirationContext) {
         token = "s";
         families.add("lax_sibilant_aspiration_notation");
       }
@@ -730,9 +731,9 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   // cross-syllable rules. For packaged engines, retain their count as explicit
   // serialization errors in Exact/CER after contextual normalization.
   const predictionDotCount = removePredictionDots ? 0 : [...String(prediction ?? "")].filter(char => char === ".").length;
-  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, { removeDots: true });
+  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, { removeDots: true, engineId });
   const normalizedPrediction = predicted.normalized + ".".repeat(predictionDotCount);
-  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, { removeDots: true }))
+  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, { removeDots: true, engineId }))
     .filter(value => value.normalized);
   if (!references.length) throw new TypeError("no usable IPA reference");
   const closest = references.map(reference => ({
