@@ -1515,3 +1515,15 @@ The visual-mode task is software-verified and ready for merge. The broader produ
 - Visual review passed 10 page/viewport combinations; the service UI was checked at 1440, 1024, 768, 390 and 320 CSS px. Geometry assertions confirm pronunciation provenance is inside the IPA panel and target status is inside the Ukrainian panel.
 - NIKL metadata-only inventory was skipped per repository policy.
 - PR #492 remains open and unmerged pending explicit merge instruction. No Pages deployment/publication is claimed.
+
+
+## Execution continuation — 2026-12-05 — reference-aware alternative-family audit
+
+**Audit branch:** `audit/reference-aware-family-audit-2026-12-05`  
+**Audit report:** [REFERENCE-AWARE-FAMILY-AUDIT-2026-12-05.md](REFERENCE-AWARE-FAMILY-AUDIT-2026-12-05.md)  
+**Reviewed scoring head:** PR #539, `6ffb18961ad6fa391f83c263f6f698f5a3e8ec5f`  
+**Completed artifact:** multi-engine workflow run [47551658303](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47551658303).
+
+The audit reconciled aggregate family attributions with `reference_aware_ipa_scoring.mjs`, its tests and the source register. It found one actionable profile-scope defect: K-SPAN Modern and Conservative currently accept low/mid-vowel /s/ aspiration omission although K-SPAN footnote 4 does not document that omission; the current Narrow report attributes this family on 74 Modern and 52 Conservative rescued rows. A second high-impact sensitivity risk is the unqualified stripping of four vowel-quality marks across all profiles (453 Seoul / 516 Modern / 394 Conservative Narrow family attributions). K-SPAN lenis-affricate voicing is supported by general phonetics literature but is not explicitly part of K-SPAN's own convention, so remains conditional.
+
+**Task ledger:** DONE_VERIFIED — artifact inspection, source/code/test reconciliation, and family disposition report. TODO — gate K-SPAN aspiration, add negative tests, rerun the 11-engine × 3-track reference-aware matrix; produce per-mark vowel-quality ablations; isolate K-SPAN lenis-affricate sensitivity. PARTIAL — several families have general phonetic evidence but lack corpus-token or source-profile adjudication. BLOCKED — speaker-/dialect-/style-matched audio and independent expert IPA adjudication are absent. No engine code or scores were changed in this audit batch. Repository remains a partial research prototype, not release-ready or independently acoustically validated.
