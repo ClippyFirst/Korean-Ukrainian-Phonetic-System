@@ -113,8 +113,12 @@ test('K-SPAN omits predictable lenis-stop voicing between voiced segments, not p
       'do not infer voicing across a word boundary');
     assert.equal(scoreReferenceAwarePair('aɡa','aka',profile,distance,'아다').exact,false,
       'the source Hangul must contain the matching lenis onset');
-    assert.equal(scoreReferenceAwarePair('adʑa','atɕa',profile,distance,'아자').exact,false,
-      'the K-SPAN footnote licenses lenis stops, not an automatic affricate merger');
+    const affricate = scoreReferenceAwarePair('adʑa','atɕa',profile,distance,'아자');
+    assert.equal(affricate.exact,true,
+      'independent Korean phonetics evidence licenses intervocalic lenis ㅈ voicing');
+    assert.ok(affricate.accepted_families.includes('kspan_predictable_lenis_affricate_voicing'));
+    assert.equal(scoreReferenceAwarePair('dʑa','tɕa',profile,distance,'자').exact,false,
+      'word-initial affricates remain voiceless');
   }
 });
 
@@ -469,7 +473,7 @@ test('K-SPAN accepts lenis affricate voicing only in a unique voiced Hangul ㅈ 
 });
 
 test('enrichment recognizes source-scoped coda nasal detail and K-SPAN Modern vowel contrast preservation',()=>{
-  const palatalNasal=scoreReferenceAwarePair('kuɲdʑu','kundʑu','kspan-modern-worldbet-v1',distance,'군주');
+  const palatalNasal=scoreReferenceAwarePair('kuɲtɕu','kuntɕu','kspan-modern-worldbet-v1',distance,'군주');
   assert.equal(palatalNasal.exact,true);
   assert.deepEqual(palatalNasal.prediction_enrichment_families,['coda_nasal_palatalization_before_affricate']);
 
