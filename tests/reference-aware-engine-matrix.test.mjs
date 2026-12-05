@@ -77,6 +77,24 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   assert.equal(result.engines.engine_a.accepted_alternative_families.lax_sibilant_aspiration_notation, 1);
 });
 
+test('matrix strips syllable dots only for Native and Narrow, not packaged engines',()=>{
+  const report={
+    eligible_token_occurrences:1,
+    engine_order:['clippyfirst_native','g2pk_0_9_4'],
+    per_engine_occurrences:{
+      clippyfirst_native:[{occurrence_id:'0',row_id:'r0',token:'가',gold:'aka',status:'scored',ipa:'a.ka',exact:false}],
+      g2pk_0_9_4:[{occurrence_id:'0',row_id:'r0',token:'가',gold:'aka',status:'scored',ipa:'a.ka',exact:false}]
+    }
+  };
+  const narrow=[{occurrence_id:'0',row_id:'r0',token:'가',gold:'aka',predicted:'a.ka',output_set:['a.ka'],exact:false}];
+  const result=scoreReferenceAwareEngineMatrix(report,'K-SPAN Modern',narrow);
+  assert.equal(result.engines.clippyfirst_native.exact_matches,1);
+  assert.equal(result.engines.g2pk_0_9_4.exact_matches,0);
+  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches,1);
+  assert.equal(result.engines.clippyfirst_native.strict_exact_matches,1);
+  assert.equal(result.engines.g2pk_0_9_4.strict_exact_matches,0);
+});
+
 test('K-SPAN retains phonemic voicing outside the intervocalic allophone and accepts coda release detail', () => {
   const modern = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Modern');
   const conservative = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Conservative');
