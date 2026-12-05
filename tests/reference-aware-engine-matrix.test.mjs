@@ -68,6 +68,8 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   assert.deepEqual(result.default_equivalence_policy, {
     accepted_types: [1, 2],
     research_only_types: [3, 4],
+    native_broad_profile_id: 'clippyfirst-korean-broad-v2',
+    narrow_profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v36',
     narrow_type1_engine_id: 'clippyfirst_narrow_v36',
     coda_nasal_palatalization: 'segmental-distinction-no-scoring-equivalence',
     research_diagnostics_opt_in: 'includeResearchOnly'
