@@ -5196,3 +5196,24 @@ The lowest dot-only CER follows the same engine leaders per track except UGTPHON
 Official Verify 47538828494 on PR head 9d65692b83dc35aa7f46821459565de960f357dc passed Python regression/data integrity, Browser regression/build (1,767/1,767) and clean wheel installation. Metadata-only NIKL inventory was skipped by workflow policy. Benchmark run 47538828446 completed; optional ByT5 and CharsiuG2P jobs were skipped by policy, not measured. PR #538 remains open, Draft, unmerged, on branch research/enrichment-aware-korean-benchmark-2026-12-05.
 
 Task ledger: dot-only implementation/tests/export — DONE_VERIFIED; 10-engine × six-track matrix — DONE_VERIFIED (artifact inspected); Narrow v35 six-track row — DONE_VERIFIED; combined 11×6 matrix — DONE_VERIFIED; optional neural engine comparisons — DEFERRED/SKIPPED_BY_POLICY. The project remains a research prototype, not release-ready: independent acoustic/normative IPA adjudication with matched audio and speaker metadata, independently adjudicated Korean→Ukrainian target gold, and per-token rule adjudication remain unavailable.
+
+## 2026-12-05 — engine-aware syllable-dot scoring correction
+
+**Reason for continuation:** the completed 47538828446 dot-only matrix erased U+002E from all engine predictions. That contradicted the project decision: only ClippyFirst Native and ClippyFirst Narrow v35 may have dots removed because only those two engines are mutable here. The nine packaged external engines must be scored with their emitted dots intact. The earlier 11×6 dot-only table and its leader conclusions are therefore superseded for this policy and must not be presented as the corrected result.
+
+**Implementation branch:** fix/engine-aware-dot-normalization-2026-12-05, based on the existing stacked enrichment-aware head 95cceea8c83838304004568e6521141b7a9d55df (PR #538 head). This is a continuation of that research stack; default branch main remains d111a9bf30b850f01200a43ccc63f0a6760d613d and does not contain the unmerged reference-aware scorer work.
+
+**Code changes committed so far:**
+- benchmark_ugtphon_ko.normalize_ipa accepts an explicit dot-removal switch; gold references retain reference-side normalization.
+- The six-track multi-engine runner passes engine identity through strict, dot-only and broad-candidate scoring. Only clippyfirst_native and clippyfirst_narrow_v35 remove prediction dots.
+- The reference-aware tokenizer/scorer receives engine identity. External dots contribute to Exact/CER, but are excluded from phonological-context adjacency so they cannot suppress a licensed alternative.
+- The 11-engine reference-aware matrix passes engine identity for all ten baseline engines and Narrow v35; the Narrow output-set oracle remains separately diagnostic.
+- Regression fixtures cover both own engines, an external engine, gold-side dots and context-conditioned alternatives across a retained external dot.
+
+**Task ledger:**
+- Engine-aware normalization implementation — **PARTIAL** (code committed; exact-head tests pending).
+- Regression coverage — **PARTIAL** (fixtures added; CI execution pending).
+- Corrected 11-engine × 6-track matrix — **TODO** (must regenerate all six track artifacts, inspect all 66 cells and denominators, and compare to the old all-engine-dot-erasure artifact).
+- Updated final rankings and six-track handoff tables — **TODO** (only after artifact inspection).
+
+**Next acceptance criteria:** PR/CI must pass Python regression/data integrity, Node reference-aware scorer/matrix tests, full multi-engine benchmark, aggregate schema validation, and clean-wheel verification. Inspect the exact-head aggregate artifact and Narrow v35 six-corpus summary; verify 11 distinct engine rows and six tracks; ensure Native/Narrow predictions have dots normalized while all nine external predictions retain dot errors; verify Exact/CER and denominators; update this handoff and suite register with the exact run/artifact IDs and final commit SHA. No scores are claimed from the corrected contract yet.
