@@ -5002,3 +5002,16 @@ The canonical reconciliation document now contains the full pre-extension residu
 
 Do not infer new post-change pair totals from the pre-change artifact. Once the audit and matrix finish, inspect their artifacts before updating score tables or changing any further acceptance rule.
 
+
+
+### 2026-12-05 — audit gate correction and exact-head rerun
+
+The first post-change residual audit run (47531040209) completed the benchmark command and generated valid diagnostics, but its aggregate-only validator failed on an overly narrow assertion requiring at least one `aligned_after_normalization` row. The Seoul diagnostic showed 447/447 traced mismatch rows were directly `aligned`, with source-alignment rate 0.990716, 747/754 edit operations mapped to source syllables, and 7 unmapped. Direct alignment is a valid stronger outcome; the validator now accepts either `aligned` or `aligned_after_normalization`, while retaining the trace-count accounting, source-span, and privacy checks.
+
+- Validator correction commit: 596b91b986b367052597938bed9322f265c78912.
+- Corrected residual audit run: [47532413354](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47532413354), running; dependencies, pinned engines, UGTPHON and SIGMORPHON acquisition passed; three-track benchmark step still in progress at handoff. No diagnostic artifact inspected yet.
+- Exact-head multi-engine workflow activation commit: 80c0140fe9051142fec2825c6006ace49a3ee154. Exact-head matrix runs [47532480822](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47532480822) (push) and [47532484696](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47532484696) (PR) were pending with no jobs assigned when checked. The stale prior matrix run 47531040240 was cancelled by GitHub; neither pending run has produced scores.
+- Exact-head Verify [47532484742](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47532484742) and duplicate push Verify [47532480866](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47532480866) succeeded: Browser regression/build, Python regression/data integrity, and clean wheel installation passed; metadata-only NIKL inventory skipped by policy.
+- Latest PR #538 head: 80c0140fe9051142fec2825c6006ace49a3ee154; remains Draft and stacked on #537.
+
+Task ledger: validator correction DONE_VERIFIED by code inspection and successful workflow launch; exact-head Verify DONE_VERIFIED; refreshed three-track residual artifact PARTIAL pending run 47532413354; refreshed 11-engine matrix PARTIAL pending runs 47532480822/47532484696; independent acoustic validation and Ukrainian target-gold benchmark remain BLOCKED by absent matched audio/annotation and adjudicated Ukrainian gold. Repository remains a partial research prototype, not release-ready. Do not publish refreshed scores until matrix artifacts are inspected.
