@@ -755,3 +755,6 @@ Key findings:
 - Seoul Table 3 crosswalks, K-SPAN Modern's documented vowel mergers, K-SPAN lenis-stop voicing, and the narrow vowel-conditioned /h/ inventory have source-backed profile scopes. They remain reference-convention compatibility, not independent acoustic truth.
 
 The audit does not change engine code or benchmark scores. Required next gates: profile-gate K-SPAN /s/ aspiration, add negative tests, rerun the 11-engine × 3-track reference-aware matrix; run per-mark vowel-quality ablations; and adjudicate the conditional families. The six-track strict/dot-only matrix remains unchanged by this audit.
+
+
+Audit report corrected to include the complete Seoul family inventory in commit `74f733fbce96bb2360158a9188d95e636b4e201f`. No scoring code or benchmark values changed.
