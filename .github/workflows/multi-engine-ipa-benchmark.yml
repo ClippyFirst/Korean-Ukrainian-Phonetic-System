@@ -709,14 +709,14 @@ jobs:
             --sample-size 1000 \
             --seed 20261108
 
-      - name: Score Narrow v35 strict, sensitivity and reference-aware diagnostics on all six prepared corpora
+      - name: Score Narrow v36 strict, sensitivity and reference-aware diagnostics on all six prepared corpora
         if: success()
         run: |
           set -euo pipefail
           PREPARED="$RUNNER_TEMP/open-korean-benchmarks-work/prepared"
           if [ -f "$RUNNER_TEMP/open-korean-benchmark-status.json" ]; then
-            echo '{"status":"BLOCKED","reason":"open Korean corpus preparation or matrix reported an external blocker; no six-corpus Narrow scores were produced","required_datasets":["UGTPHON","SIGMORPHON","Seoul Corpus SLR113","K-SPAN Modern","K-SPAN Conservative","IPA-Dict Korean"]}' > "$RUNNER_TEMP/narrow-v35-six-corpus-status.json"
-            cat "$RUNNER_TEMP/narrow-v35-six-corpus-status.json"
+            echo '{"status":"BLOCKED","reason":"open Korean corpus preparation or matrix reported an external blocker; no six-corpus Narrow scores were produced","required_datasets":["UGTPHON","SIGMORPHON","Seoul Corpus SLR113","K-SPAN Modern","K-SPAN Conservative","IPA-Dict Korean"]}' > "$RUNNER_TEMP/narrow-v36-six-corpus-status.json"
+            cat "$RUNNER_TEMP/narrow-v36-six-corpus-status.json"
             exit 0
           fi
           for file in seoul-ipa.json kspan-modern.json kspan-conservative.json ipa-dict-ko.json; do
@@ -729,15 +729,15 @@ jobs:
             --kspan-modern "$PREPARED/kspan-modern.json" \
             --kspan-conservative "$PREPARED/kspan-conservative.json" \
             --ipa-dict "$PREPARED/ipa-dict-ko.json" \
-            --output "$RUNNER_TEMP/narrow-v35-six-corpus-report.json" \
-            --token-audit-output "$RUNNER_TEMP/narrow-v35-six-corpus-token-audit.json" \
-            --token-audit-markdown "$RUNNER_TEMP/narrow-v35-six-corpus-token-audit.md"
-          node - "$RUNNER_TEMP/narrow-v35-six-corpus-report.json" "$RUNNER_TEMP/narrow-v35-six-corpus-summary.json" <<'JS'
+            --output "$RUNNER_TEMP/narrow-v36-six-corpus-report.json" \
+            --token-audit-output "$RUNNER_TEMP/narrow-v36-six-corpus-token-audit.json" \
+            --token-audit-markdown "$RUNNER_TEMP/narrow-v36-six-corpus-token-audit.md"
+          node - "$RUNNER_TEMP/narrow-v36-six-corpus-report.json" "$RUNNER_TEMP/narrow-v36-six-corpus-summary.json" <<'JS'
           const fs = require('node:fs');
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           const expected = ['UGTPHON', 'SIGMORPHON', 'Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative', 'IPA-Dict Korean'];
           if (report.schema_version !== 6 || !report.datasets || Object.keys(report.datasets).length !== 6) {
-            throw new Error('Expected six-corpus Narrow v35 report');
+            throw new Error('Expected six-corpus Narrow v36 report');
           }
           // Keep this best-of-output-set oracle separate from primary Exact/CER; its provenance is diagnostic, not gold adjudication.
           const setValuedTracks = new Set(['Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative']);
@@ -746,7 +746,7 @@ jobs:
             const d = report.datasets[name];
             if (!d) throw new Error('Missing Narrow dataset: ' + name);
             const n = d.extended_ipa.narrow, dot = d.extended_ipa.narrow_dot_normalized, shared = d.extended_ipa.narrow_shared_normalized;
-            if (n.profile_version !== 35 || !n.profile_id?.endsWith('-v35')) throw new Error(name + ': expected Narrow v35');
+            if (n.profile_version !== 36 || !n.profile_id?.endsWith('-v36')) throw new Error(name + ': expected Narrow v36');
             if (n.exact_scoring_contract !== 'single-primary-output-v1' || n.cer_scoring_contract !== 'single-primary-output-v1') throw new Error(name + ': not primary-only scoring');
             if (!n.scored_tokens || n.engine_errors !== 0) throw new Error(name + ': invalid scored denominator or engine errors');
             if (dot?.scoring_contract !== 'single-primary-output-dot-normalized-diagnostic-v1' || dot.scored_tokens !== n.scored_tokens) throw new Error(name + ': missing dot-only diagnostic');
@@ -858,9 +858,9 @@ jobs:
           # Token-level labels, predictions, mismatch queues and reviewer packets remain in CI temp storage.
           path: |
             ${{ runner.temp }}/korean-benchmark-aggregate-summary.json
-            ${{ runner.temp }}/narrow-v35-six-corpus-summary.json
+            ${{ runner.temp }}/narrow-v36-six-corpus-summary.json
             ${{ runner.temp }}/korean-reference-aware-mismatch-diagnostic.json
-            ${{ runner.temp }}/narrow-v35-six-corpus-status.json
+            ${{ runner.temp }}/narrow-v36-six-corpus-status.json
             ${{ runner.temp }}/open-korean-benchmarks-work/prepared/source-sha256.txt
             ${{ runner.temp }}/open-korean-benchmark-status.json
           if-no-files-found: warn
