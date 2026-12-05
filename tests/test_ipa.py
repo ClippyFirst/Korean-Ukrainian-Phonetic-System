@@ -117,8 +117,8 @@ def test_phonemic_ipa_does_not_add_surface_diphthong_variants():
 
 def test_section5_non_initial_ui_has_a_generic_i_variant():
     result = phoneticize_korean("민주주의")["ipa"]
-    assert result["ipa"] == "min.dʑu.dʑu.ɰi"
-    assert [variant["ipa"] for variant in result["variants"]] == ["min.dʑu.dʑu.i"]
+    assert result["ipa"] == "miɲ.dʑu.dʑu.ɰi"
+    assert [variant["ipa"] for variant in result["variants"]] == ["miɲ.dʑu.dʑu.i"]
     assert result["variants"][0]["syllable_indices"] == [3]
 
 def test_section5_does_not_generalize_non_initial_ui_across_word_boundaries():
@@ -126,9 +126,9 @@ def test_section5_does_not_generalize_non_initial_ui_across_word_boundaries():
     # The final ㅢ in 민주주의 has a §5 alternate, but the next word starts
     # independently. The exact lexical entry for 의의 preserves [ɰi.i];
     # word-internal [i] must not be applied to the initial syllable of 의의.
-    assert result["ipa"] == "min.dʑu.dʑu.ɰi ɰi.i"
+    assert result["ipa"] == "miɲ.dʑu.dʑu.ɰi ɰi.i"
     assert [variant["ipa"] for variant in result["variants"]] == [
-        "min.dʑu.dʑu.i ɰi.i"
+        "miɲ.dʑu.dʑu.i ɰi.i"
     ]
 
 
@@ -212,7 +212,7 @@ def test_broad_ipa_absorbs_yod_after_palatal_affricates():
 
 def test_yod_absorption_fixes_benchmark_mismatches():
     expected = {
-        "던져주다": "tʌn.dʑʌ.dʑu.da",
+        "던져주다": "tʌɲ.dʑʌ.dʑu.da",
         "쳐먹고": "tɕʰʌ.mʌk̚.k͈o",
         "빠져": "p͈a.dʑʌ",
     }
