@@ -254,10 +254,16 @@ test('Hangul ㅚ accepts source-attested [ø]~[we] without global vowel collapse
 test('Seoul accepts R008 post-coda fortition only in same-word licensed contexts',()=>{
   const school = scoreReferenceAwarePair('hakk͈jo','hakkjo','seoul-phonemic-v1',distance,'학교');
   assert.equal(school.exact,true);
+  assert.equal(school.strict_exact,false);
+  assert.deepEqual(school.prediction_enrichment_families,['seoul_post_coda_fortition']);
   assert.ok(school.accepted_families.includes('seoul_post_coda_fortition'));
   assert.equal(scoreReferenceAwarePair('kukp͈ap','kukpap','seoul-phonemic-v1',distance,'국밥').exact,true);
-  assert.equal(scoreReferenceAwarePair('kuks͈u','kuksu','seoul-phonemic-v1',distance,'국수').exact,true);
-  assert.equal(scoreReferenceAwarePair('ottɕ͈aŋ','ottɕaŋ','seoul-phonemic-v1',distance,'옷장').exact,true);
+  const sibilantFortition=scoreReferenceAwarePair('kuks͈u','kuksu','seoul-phonemic-v1',distance,'국수');
+  assert.equal(sibilantFortition.exact,true);
+  assert.deepEqual(sibilantFortition.prediction_enrichment_families,['seoul_post_coda_fortition']);
+  const affricateFortition=scoreReferenceAwarePair('ottɕ͈aŋ','ottɕaŋ','seoul-phonemic-v1',distance,'옷장');
+  assert.equal(affricateFortition.exact,true);
+  assert.deepEqual(affricateFortition.prediction_enrichment_families,['seoul_post_coda_fortition']);
   assert.equal(scoreReferenceAwarePair('papk͈o','papko','seoul-phonemic-v1',distance,'밟고').exact,true,
     'the licensed 밟- ㄼ exception has representative coda ㅂ');
   assert.equal(scoreReferenceAwarePair('nʌlp͈o','nʌlpo','seoul-phonemic-v1',distance,'넓고').exact,false,
