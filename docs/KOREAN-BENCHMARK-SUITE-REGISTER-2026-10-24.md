@@ -1129,3 +1129,9 @@ Current PR-head Verify run `47573614532` is queued; master-table/research corpus
 ## 2026-12-05 — scorer isolation regression
 
 Added a test proving that Type 3 contextual changes remain excluded from default pair scoring while the separate residual mismatch diagnostic may opt into them explicitly. This is diagnostic evidence only and does not alter primary engine rankings. PR #540 head at this checkpoint is `8ddbbb89a4b6ad99ab684648fd56950e51017c33`; exact-head multi-engine run `47573810355`, Verify run `47573810356`, and artifact run `47573810438` are pending/queued. No v36 scores are yet certified.
+
+## 2026-12-05 — expanded default scorer regression coverage
+
+The reference-aware scorer tests now exercise a wider set of Type 3 contextual families and Type 4 mergers/neutralizations as rejected by default, while retaining Type 2 notation crosswalks and Narrow-only Type 1 detail. Narrow vowel-quality, unreleased-stop and Seoul aspiration-notation fixtures explicitly carry `clippyfirst_narrow_v36`; Native and external engine rows do not receive that tolerance.
+
+Current PR #540 head observed: `ebdce53aa0250b2c0e0ea339993307211bfd7f5c`. Verify `47574892671`, Narrow Exact/CER `47574892686`, and multi-engine `47574892694` are queued/pending; no v36 scores are certified.
