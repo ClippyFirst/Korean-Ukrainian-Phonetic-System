@@ -403,7 +403,6 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   const phonemic = profileId === "seoul-phonemic-v1";
   const kspanModern = profileId === "kspan-modern-worldbet-v1";
   const kspanSurfaceProfile = kspanModern || profileId === "kspan-conservative-worldbet-v1";
-  const hasCodaNPalatalizationContext = hasCodaNBeforeAffricate(syllables);
   const codaObstruentNasalContext = findCodaObstruentNasalContext(syllables);
   const postCodaFortitionContext = phonemic ? findPostCodaFortitionContext(syllables) : null;
   const liquidAssimilationContext = findLiquidAssimilationContext(syllables);
@@ -628,15 +627,9 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
       }
     }
 
-    if (hasCodaNPalatalizationContext && token === "ɲ"
-        && (tokens[i + 1]?.startsWith("tɕ") || tokens[i + 1]?.startsWith("dʑ"))) {
-      token = "n";
-      families.add("coda_nasal_palatalization_before_affricate");
-    } else if (hasCodaNPalatalizationContext && token === "n" && tokens[i + 1] === "j"
-        && (tokens[i + 2]?.startsWith("tɕ") || tokens[i + 2]?.startsWith("dʑ"))) {
-      tokens.splice(i + 1, 1);
-      families.add("coda_nasal_palatalization_before_affricate");
-    }
+    // Preserve /n/ vs [ɲ] as a real segmental distinction. Coda nasal
+    // palatalization before affricates remains a research hypothesis and is
+    // not an accepted reference-aware scoring equivalence.
 
     if (hasRetroflexContext && retroflexTokenCount === 1 && token === "ɭ" && isCoda(tokens, i)
         && tokens[i - 1] && isVowel(tokens[i - 1]) && tokens[i + 1]
