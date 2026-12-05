@@ -277,3 +277,15 @@ The K-SPAN affricate rule is an evidence-based extension beyond the K-SPAN paper
 - No row-level corpus strings or IPA pairs were exported. Source-aligned operation diagnostics identify source syllables only when the trace alignment is unambiguous; the current aggregate report does not expose that alignment for each residual pair.
 - Do not change primary denominators, CER, or score the same pair twice. Enrichment remains a subset/classification of accepted Exact.
 
+### Additional residual candidates not yet accepted
+
+The same pre-extension artifact also contains these pairs; they remain candidate-only because the aggregate source-alignment fields do not expose a segment-to-Hangul-syllable mapping for the individual edit:
+
+- K-SPAN Modern/Conservative `tɕ→t` (38/23 operations): possible coda affricate neutralization only if the edited affricate is the corresponding Hangul coda and the IPA target is an unreleased coronal stop. Elsewhere this is a manner contrast. No scorer rule added.
+- K-SPAN Modern/Conservative `n→l` (2/2): possible R006 liquid assimilation only for same-word coda ㄴ + onset ㄹ; existing rule already handles that exact context. No general nasal/liquid equivalence.
+- K-SPAN Modern/Conservative `tɕ͈→dʑ` (17/26): reject as an equivalence. This changes the fortis affricate to a lenis voiced affricate; the new rule applies only to lenis ㅈ and does not erase fortisness.
+- K-SPAN Modern/Conservative `k→ɡ` (17/17) and `p→b` (5/5): retain only the already implemented predictable lenis-stop voicing when source Hangul and voiced neighbours match. Residual operation counts do not license a broader rule.
+- K-SPAN Modern/Conservative `l→ɾ` (21/20) and `ɯ→ɰ` (6/10): retain as candidates for exact intervocalic liquid and ㅢ glide contexts, respectively; no new rule without exact segment alignment.
+
+These are pre-extension operation counts from run 47506060431, not unique lexical items and not post-change totals.
+
