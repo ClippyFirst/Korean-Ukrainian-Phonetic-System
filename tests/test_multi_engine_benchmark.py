@@ -25,6 +25,7 @@ from benchmark_multi_engine_ko import (  # noqa: E402
     _metrics,
     _paired_bootstrap_delta_ci,
     _score,
+    normalize_ipa_dot_only,
     normalize_ipa_broad_candidate,
     normalize_ipa_broad_candidate_with_loss,
     kog2p_phones_to_ipa,
@@ -50,6 +51,35 @@ def test_scoring_uses_best_reference_variant_and_reference_length():
     assert exact["exact"] is True
     assert exact["distance"] == 0
     assert exact["reference_length"] == 3
+
+
+def test_dot_only_normalization_removes_only_literal_period_and_preserves_phonetic_detail():
+    assert normalize_ipa_dot_only("kʰ.a") == "kʰa"
+    assert normalize_ipa_dot_only("e̞") == "e̞"
+    assert normalize_ipa_dot_only("t͡ɕː˥") == "t͡ɕː˥"
+    assert normalize_ipa_dot_only("a b.c") == "a bc"
+
+
+def test_dot_only_scoring_uses_best_gold_variant_and_keeps_diacritic_differences():
+    dotted = _score("kʰ.a", "kʰa,ka")
+    assert dotted["dot_only"]["exact"] is True
+    assert dotted["dot_only"]["distance"] == 0
+    assert dotted["dot_only"]["reference_length"] == 3
+
+    quality = _score("e̞", "e")
+    assert quality["dot_only"]["exact"] is False
+    assert quality["dot_only"]["distance"] == 1
+
+
+def test_metrics_report_dot_only_exact_and_cer_on_the_same_scored_rows():
+    metrics = _metrics([
+        _score("kʰ.a", "kʰa"),
+        _score("e̞", "e"),
+    ])
+    assert metrics["dot_only"]["scored_tokens"] == 2
+    assert metrics["dot_only"]["exact_matches"] == 1
+    assert metrics["dot_only"]["exact_match_rate"] == 0.5
+    assert metrics["dot_only"]["character_error_rate"] == 0.25
 
 
 def test_broad_candidate_normalizer_uses_shared_profile_and_reports_feature_losses():
