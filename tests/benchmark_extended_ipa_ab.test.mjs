@@ -22,7 +22,7 @@ test('dot-normalized Narrow diagnostic removes only syllable dots and preserves 
   assert.match(report.interpretation, /does not remove tie bars, aspiration, diacritics, length or tone/);
 });
 
-test('Browser Narrow v35 primary reference-aware score uses the declared corpus profile',()=>{
+test('Narrow v36 primary reference-aware score uses the declared corpus profile',()=>{
   const engine=createBrowserKozakKimEngine();
   const rows=[{id:'intervocalic-lenis',tokens:[{canonical:'아가',phoneme:'aka'}]}];
   const seoul=summarizeNarrowVariants(rows,engine,'Seoul Corpus SLR113');
@@ -36,7 +36,7 @@ test('Browser Narrow v35 primary reference-aware score uses the declared corpus 
   assert.equal(kspan.reference_aware_primary.additional_matches_vs_strict,0);
 });
 
-test('Browser Narrow v35 reference-aware score accepts coda release detail but preserves aspiration',()=>{
+test('Narrow v36 reference-aware score accepts coda release detail but preserves aspiration',()=>{
   const engine=createBrowserKozakKimEngine();
   const coda=summarizeNarrowVariants([{id:'coda-stop',tokens:[{canonical:'각',phoneme:'kak'}]}],engine,'K-SPAN Conservative');
   assert.equal(coda.reference_aware_primary.profile_id,'kspan-conservative-worldbet-v1');
