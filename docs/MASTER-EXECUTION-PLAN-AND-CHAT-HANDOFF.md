@@ -5258,3 +5258,23 @@ Python regression expectations now reflect the selected Native/Narrow coda/onset
 - Corrected 11-engine × six-track matrix — TODO; rerun only after exact-head CI passes.
 
 The benchmark plumbing was also reconciled to the new profile: the Browser Extended Narrow producer and scorer now use the canonical v36 profile ID/version, `buildNarrowV36Records` replaces the stale v35 builder name, and the mismatch analyzer imports that v36 builder. The multi-engine workflow now includes the dedicated Native/Narrow v36 branch in its push trigger, so the full six-track workflow runs on this branch rather than relying on a manual dispatch.
+
+## 2026-12-05 — exact-head CI repair checkpoint (continued)
+
+The reference-aware residual-analysis workflow exposed one stale import after the matrix builder was renamed from `buildNarrowV35Records` to `buildNarrowV36Records`. The residual-analysis script is explicitly a research diagnostic, so it now opts into `includeResearchOnly: true` for its pair scoring and symmetric reference normalization; this does not change default benchmark/ranking scoring, which remains Type 1/2 only. Its output labels and engine ID now identify Narrow v36.
+
+The Browser Extended Narrow regression also surfaced a stale v35 expectation; the current branch test now expects profile v36. The Browser broad-v1 comparison remains separately labelled and is not treated as Native broad v2.
+
+**Latest workflow evidence at this checkpoint:**
+- Multi-engine run `47573012104` failed before producing scores because the residual-analysis test module imported the removed v35 builder. The failure is fixed in the current branch head.
+- The earlier Verify run `47572708916` failed at the Browser Extended IPA test because its expected profile ID was still v35; the test was corrected.
+- Current PR-head Verify run `47573614532` is queued (Python regression/data integrity, Browser regression/build, clean-wheel installation).
+- Current PR-head master-table/research artifact run `47573614552` has `generate-corpus` success.
+- The rerun of the full multi-engine matrix must still be observed after the residual-analysis repair; no v36 scores are yet certified.
+
+**Current task ledger:**
+- Native broad v2 / Narrow v36 IPA implementation and cross-runtime regression — PARTIAL pending current-head Verify.
+- Type 1 Narrow-only / Type 2 accepted / Type 3-4 research-only default scoring — PARTIAL pending current-head scorer tests and full matrix.
+- Residual-analysis diagnostic using explicit research opt-in — implementation fixed; PARTIAL pending multi-engine workflow.
+- Full 11-engine × six-track v36 matrix — TODO pending successful exact-head multi-engine run and artifact inspection.
+- Coda `ㄴ` before affricates — PARTIAL; direct token audio/adjudication remains the evidence blocker.
