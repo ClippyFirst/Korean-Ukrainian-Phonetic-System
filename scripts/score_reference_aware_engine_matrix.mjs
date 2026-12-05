@@ -137,7 +137,7 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
   };
 }
 
-export function buildNarrowV35Records(corpusRows) {
+export function buildNarrowV36Records(corpusRows) {
   if (!Array.isArray(corpusRows)) throw new TypeError('prepared corpus must be an array');
   const engine = createBrowserKozakKimEngine();
   const records = [];
@@ -201,7 +201,7 @@ function main() {
   const { input, track, corpusPath, output } = parseCliArgs(process.argv.slice(2));
   if (!input || !track) throw new Error('usage: node score_reference_aware_engine_matrix.mjs --report FILE --track TRACK --corpus FILE [--output FILE]');
   const report = JSON.parse(readFileSync(input, 'utf8'));
-  const narrowRecords = corpusPath ? buildNarrowV35Records(JSON.parse(readFileSync(corpusPath, 'utf8'))) : null;
+  const narrowRecords = corpusPath ? buildNarrowV36Records(JSON.parse(readFileSync(corpusPath, 'utf8'))) : null;
   report.reference_aware_engine_matrix = scoreReferenceAwareEngineMatrix(report, track, narrowRecords);
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
   const result = report.reference_aware_engine_matrix;
