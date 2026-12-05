@@ -334,14 +334,15 @@ test('IPA modifier letters stay attached to their segment and aspiration remains
 });
 
 
-test('Hangul-conditioned coda nasal palatalization is accepted only before affricates',()=>{
-  const accepted = scoreReferenceAwarePair('kuɲdʑu','kundʑu','seoul-phonemic-v1',distance,'군주');
-  assert.equal(accepted.exact,true);
-  assert.ok(accepted.accepted_families.includes('coda_nasal_palatalization_before_affricate'));
+test('coda /n/ and palatal [ɲ] remain distinct in accepted reference-aware scoring',()=>{
+  for (const profile of ['seoul-phonemic-v1','kspan-modern-worldbet-v1','kspan-conservative-worldbet-v1']) {
+    const result = scoreReferenceAwarePair('kuɲdʑu','kundʑu',profile,distance,'군주');
+    assert.equal(result.exact,false);
+    assert.equal(result.accepted_families.includes('coda_nasal_palatalization_before_affricate'),false);
+  }
   assert.equal(scoreReferenceAwarePair('kaɲa','kana','seoul-phonemic-v1',distance,'가냐').exact,false);
   assert.equal(scoreReferenceAwarePair('kuɲdʑu','kundʑu','seoul-phonemic-v1',distance,'군 주').exact,false,
-    'do not apply coda palatalization across a Hangul word boundary');
-  assert.equal(scoreReferenceAwarePair('kuɲdʑu','kundʑu','kspan-modern-worldbet-v1',distance,'군주').exact,true);
+    'the word boundary does not create an equivalence either');
 });
 
 test('NIKL R005 obstruent nasalization is accepted only before same-word ㄴ/ㅁ',()=>{
@@ -412,12 +413,12 @@ test('ㅟ front-rounded glide alternatives are accepted only when the Hangul wor
   assert.equal(scoreReferenceAwarePair('wi','y','kspan-modern-worldbet-v1',distance,'이').exact,false);
 });
 
-test('aggregate scorer passes Hangul context and attributes alternative families',()=>{
+test('aggregate scorer does not erase the /n/ versus [ɲ] distinction',()=>{
   const result=aggregateReferenceAware([
     {predicted:'kuɲdʑu',gold:'kundʑu',token:'군주',exact:false}
   ],'seoul-phonemic-v1',distance);
-  assert.equal(result.exact_matches,1);
-  assert.equal(result.accepted_alternative_families.coda_nasal_palatalization_before_affricate,1);
+  assert.equal(result.exact_matches,0);
+  assert.equal(result.accepted_alternative_families.coda_nasal_palatalization_before_affricate,undefined);
 });
 
 
@@ -489,10 +490,10 @@ test('K-SPAN accepts lenis affricate voicing only in a unique voiced Hangul ㅈ 
   }
 });
 
-test('enrichment recognizes source-scoped coda nasal detail and K-SPAN Modern vowel contrast preservation',()=>{
+test('coda nasal detail stays research-only while K-SPAN vowel families remain independently testable',()=>{
   const palatalNasal=scoreReferenceAwarePair('kuɲtɕu','kuntɕu','kspan-modern-worldbet-v1',distance,'군주');
-  assert.equal(palatalNasal.exact,true);
-  assert.deepEqual(palatalNasal.prediction_enrichment_families,['coda_nasal_palatalization_before_affricate']);
+  assert.equal(palatalNasal.exact,false);
+  assert.deepEqual(palatalNasal.prediction_enrichment_families,[]);
 
   const modernVowel=scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance,'에');
   assert.equal(modernVowel.exact,true);
