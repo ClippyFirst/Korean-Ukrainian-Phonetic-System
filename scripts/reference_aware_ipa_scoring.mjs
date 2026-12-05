@@ -11,12 +11,12 @@ const VOICED_NEIGHBOURS = new Set([...VOWELS, ...SONORANTS]);
 const VOWEL_QUALITY_MARKS = new Set(["\u0320", "\u031e", "\u031d", "\u0339"]);
 const IPA_MODIFIER_LETTERS = new Set(["ʰ", "ʷ", "ʲ", "ˠ", "ˤ", "ⁿ", "ˡ", "ᶣ", "ː", "ˑ", "ʼ"]);
 
-function tokenize(value) {
+function tokenize(value, { removeDots = true } = {}) {
   const chars = [...String(value ?? "").normalize("NFD")
     .replaceAll("c\u0327", "ç")
     .replaceAll("g", "ɡ")
     .replaceAll("͡", "").replaceAll("͜", "")
-    .replace(/[.\s]/gu, "")];
+    .replace(removeDots ? /[.\s]/gu : /\s/gu, "")];
   const tokens = [];
   for (let i = 0; i < chars.length; i += 1) {
     const char = chars[i];
@@ -38,8 +38,8 @@ function tokenize(value) {
   return tokens;
 }
 
-export function tokenizeReferenceAwareIpa(value) {
-  return tokenize(value);
+export function tokenizeReferenceAwareIpa(value, options) {
+  return tokenize(value, options);
 }
 
 function baseOf(token) {
@@ -390,11 +390,11 @@ function expectedHAllophones(syllables) {
  *   laryngeal and place/manner contrasts except explicitly source-conditioned
  *   predictable lenis voicing (stops and intervocalic ㅈ affricate).
  */
-export function normalizeReferenceAwareIpa(value, profileId, context = null) {
+export function normalizeReferenceAwareIpa(value, profileId, context = null, options = {}) {
   if (!["seoul-phonemic-v1", "kspan-modern-worldbet-v1", "kspan-conservative-worldbet-v1"].includes(profileId)) {
     throw new TypeError("unsupported reference-aware IPA profile: " + profileId);
   }
-  const tokens = tokenize(value);
+  const tokens = tokenize(value, options);
   const contextToken = typeof context === "string" ? context : context?.token;
   const parsedSyllables = parseHangulSyllables(contextToken);
   const oneWordContext = parsedSyllables.length > 0
@@ -729,10 +729,12 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null) {
   };
 }
 
-export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance, context = null) {
+export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance, context = null, engineId = null) {
   if (typeof editDistance !== "function") throw new TypeError("editDistance function is required");
-  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context);
-  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context))
+  const ownEngine = engineId === "clippyfirst_native" || engineId === "clippyfirst_narrow_v35";
+  const removePredictionDots = engineId == null || ownEngine;
+  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, { removeDots: removePredictionDots });
+  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, { removeDots: true }))
     .filter(value => value.normalized);
   if (!references.length) throw new TypeError("no usable IPA reference");
   const closest = references.map(reference => ({
@@ -740,9 +742,9 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
     gold: reference.normalized,
     accepted_families: reference.accepted_families
   })).sort((a, b) => a.distance - b.distance)[0];
-  const strictPrediction = tokenizeReferenceAwareIpa(prediction).join("").normalize("NFC");
+  const strictPrediction = tokenizeReferenceAwareIpa(prediction, { removeDots: removePredictionDots }).join("").normalize("NFC");
   const strictReferences = String(goldRaw ?? "").split(",")
-    .map(value => tokenizeReferenceAwareIpa(value).join("").normalize("NFC"))
+    .map(value => tokenizeReferenceAwareIpa(value, { removeDots: true }).join("").normalize("NFC"))
     .filter(Boolean);
   const strictExact = strictReferences.includes(strictPrediction);
   // A prediction is an enrichment over the selected reference when the scorer
@@ -784,7 +786,7 @@ export function aggregateReferenceAware(records, profileId, editDistance) {
   const enrichmentFamilies = {};
   const referenceDetailFamilies = {};
   for (const record of scored) {
-    const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance, record.token ?? record.context ?? null);
+    const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance, record.token ?? record.context ?? null, record.engine ?? null);
     if (result.exact) exact += 1;
     if (result.strict_exact) strictExact += 1;
     const newlyAccepted = result.exact && record.exact !== true;
