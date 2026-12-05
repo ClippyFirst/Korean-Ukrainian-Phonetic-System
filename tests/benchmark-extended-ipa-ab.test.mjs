@@ -55,8 +55,8 @@ test('phonemic and narrow layers are independently surfaced, not conflated with 
   assert.equal(narrow.records[0].predicted, 'ɕʰi');
   assert.equal(phonemic.scored_tokens, 1);
   assert.equal(narrow.scored_tokens, 1);
-  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v35');
-  assert.equal(narrow.ipa_profile_version, 35);
+  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v36');
+  assert.equal(narrow.ipa_profile_version, 36);
   assert.equal(narrow.ipa_profile_level, 'narrow');
 });
 
@@ -207,24 +207,24 @@ test('Narrow shared-normalization diagnostic uses the same normalizer as multi-e
   assert.equal(normalizeIpaNarrow('a̞ː'), 'a̞ː');
 });
 
-test('Narrow v35 primary reference-aware scoring is profile-specific and keeps strict Exact separate',()=>{
+test('Narrow v36 primary reference-aware scoring is profile-specific and keeps strict Exact separate',()=>{
   const engine=createBrowserKozakKimEngine();
   const rows=[{id:'intervocalic-lenis',lang:'ko',split:'test',tokens:[{canonical:'아가',phoneme:'aka'}]}];
   const seoul=summarizeNarrowVariants(rows,engine,'Seoul Corpus SLR113');
   assert.equal(seoul.reference_aware_primary.profile_id,'seoul-phonemic-v1');
   assert.equal(seoul.reference_aware_primary.scored_tokens,1);
-  assert.equal(seoul.reference_aware_primary.exact_matches,1,
-    'intervocalic [ɡ] is compatible with the broad phonemic /k/ reference');
-  assert.equal(seoul.reference_aware_primary.additional_matches_vs_strict,1,
-    'the accepted alternative is additional to strict primary Exact');
+  assert.equal(seoul.reference_aware_primary.exact_matches,0,
+    'contextual lenis voicing remains research-only');
+  assert.equal(seoul.reference_aware_primary.additional_matches_vs_strict,0,
+    'research-only Type 3 changes do not add Exact credit');
   const kspan=summarizeNarrowVariants(rows,engine,'K-SPAN Modern');
   assert.equal(kspan.reference_aware_primary.profile_id,'kspan-modern-worldbet-v1');
-  assert.equal(kspan.reference_aware_primary.exact_matches,1,
-    'the source documents predictable lenis voicing between voiced segments');
-  assert.equal(kspan.reference_aware_primary.additional_matches_vs_strict,1);
+  assert.equal(kspan.reference_aware_primary.exact_matches,0,
+    'K-SPAN contextual lenis voicing remains research-only');
+  assert.equal(kspan.reference_aware_primary.additional_matches_vs_strict,0);
 });
 
-test('Narrow v35 reference-aware scoring accepts coda release detail without erasing aspiration',()=>{
+test('Narrow v36 reference-aware scoring accepts coda release detail without erasing aspiration',()=>{
   const engine=createBrowserKozakKimEngine();
   const coda=summarizeNarrowVariants([{id:'coda-stop',lang:'ko',split:'test',tokens:[{canonical:'각',phoneme:'kak'}]}],engine,'K-SPAN Conservative');
   assert.equal(coda.reference_aware_primary.profile_id,'kspan-conservative-worldbet-v1');
@@ -319,7 +319,7 @@ test('Strict and Soft benchmark reports expose Hangul-unit rule and output cover
 test('Narrow reference-aware summary passes Hangul context to the shared scorer',()=>{
   const rows=[{id:'coda-nasal-affricate',lang:'ko',split:'test',tokens:[{canonical:'군주',phoneme:'kundʑu'}]}];
   const result=summarizeNarrowVariants(rows,createBrowserKozakKimEngine(),'K-SPAN Modern');
-  assert.equal(result.reference_aware_primary.exact_matches,1,
-    'context-conditioned coda ㄴ palatalization must be accepted in the summary as in the 11-engine matrix');
-  assert.equal(result.reference_aware_primary.accepted_alternative_families.coda_nasal_palatalization_before_affricate,1);
+  assert.equal(result.reference_aware_primary.exact_matches,0,
+    'coda ㄴ/[ɲ] is a real segmental distinction, not an accepted scoring alternative');
+  assert.equal(result.reference_aware_primary.accepted_alternative_families.coda_nasal_palatalization_before_affricate,undefined);
 });
