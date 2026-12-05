@@ -19,7 +19,7 @@ The distinction must exist in the engine's IPA output, not merely as a scoring a
 
 ### Selected environments
 
-1. **Onset `ㄴ` before a selected /j/-initial nucleus:** `냐, 얘? no` (only syllables whose onset is actually `ㄴ`), `녀, 녜, 뇨, 뉴` and the corresponding `ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ` set render onset `ㄴ` as `[ɲ]`.
+1. **Onset `ㄴ` before a selected /j/-initial nucleus:** nuclei `ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ` (e.g. `냐, 녀, 녜, 뇨, 뉴`) render onset `ㄴ` as `[ɲ]`.
 2. **Coda `ㄴ` before same-word onset `ㅈ/ㅉ/ㅊ`:** render the coda nasal as `[ɲ]` before the following alveolopalatal affricate.
 
 Both rules apply to **ClippyFirst Native broad IPA and ClippyFirst Narrow IPA**. Narrow continues to add its own phonetic detail and retains `[nj]` as an unselected alternative in the coda-before-affricate environment.
