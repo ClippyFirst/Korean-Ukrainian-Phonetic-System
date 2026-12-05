@@ -31,6 +31,14 @@ KSPAN_FILE_URLS = {
     "kspan_base.csv": "https://dataverse.no/api/access/datafile/1010?format=original",
     "kspan_doc.pdf": "https://dataverse.no/api/access/datafile/1009?gbrecs=true",
 }
+# The K-SPAN paper also publishes the same DOI at the institutional
+# opendata.uit.no Dataverse host. Try this legacy host only after the canonical
+# DataverseNO endpoint returns an explicit external-access failure; exact MD5
+# pins below remain mandatory before any source is accepted.
+KSPAN_FILE_URL_FALLBACKS = {
+    "kspan_base.csv": "https://opendata.uit.no/api/access/datafile/1010?format=original",
+    "kspan_doc.pdf": "https://opendata.uit.no/api/access/datafile/1009?gbrecs=true",
+}
 KSPAN_EXPECTED_MD5 = {
     "kspan_base.csv": "a0753c4f2421eb071d76b730eb87cbeb",
     "kspan_doc.pdf": "2bf63cc0704a2fe3b4c40445192af77f",
@@ -166,14 +174,32 @@ def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
             filename: workdir / filename
             for filename in ("kspan_base.csv", "kspan_doc.pdf")
         }
+        file_errors = []
         try:
             for filename, url in KSPAN_FILE_URLS.items():
-                _download(url, paths[filename])
+                try:
+                    _download(url, paths[filename])
+                except ExternalSourceUnavailable as primary_error:
+                    fallback_url = KSPAN_FILE_URL_FALLBACKS[filename]
+                    print(
+                        f"K-SPAN canonical file endpoint unavailable for {filename}; "
+                        f"trying the paper-linked institutional host: {primary_error}",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    try:
+                        _download(fallback_url, paths[filename])
+                    except RuntimeError as fallback_error:
+                        message = f"{filename}: canonical={primary_error}; institutional={fallback_error}"
+                        file_errors.append(message)
+                        if isinstance(fallback_error, ExternalSourceUnavailable):
+                            raise ExternalSourceUnavailable("; ".join(file_errors)) from fallback_error
+                        raise RuntimeError("; ".join(file_errors)) from fallback_error
         except RuntimeError as file_error:
             message = (
-                "K-SPAN v2.1 download failed through both the versioned bundle "
-                f"and pinned individual file endpoints; bundle error: {bundle_error}; "
-                f"individual-file error: {file_error}"
+                "K-SPAN v2.1 download failed through the versioned bundle and "
+                "all pinned individual file endpoints; bundle error: "
+                f"{bundle_error}; individual-file error: {file_error}"
             )
             # A pair of explicit HTTP-access failures is an external dependency
             # blocker, not a defect in the core engine or its benchmark outputs.

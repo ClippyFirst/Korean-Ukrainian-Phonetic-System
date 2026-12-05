@@ -12,6 +12,7 @@ from scripts.run_open_korean_benchmark_ci import (
     ExternalSourceUnavailable,
     KSPAN_EXPECTED_MD5,
     KSPAN_FILE_URLS,
+    KSPAN_FILE_URL_FALLBACKS,
     KSPAN_METADATA_URL,
     _validate_kspan_metadata,
     _download_kspan_sources,
@@ -67,11 +68,12 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with patch("scripts.run_open_korean_benchmark_ci._download", side_effect=[
                 ExternalSourceUnavailable("HTTP 403 Forbidden: bundle"),
-                ExternalSourceUnavailable("HTTP 403 Forbidden: individual file"),
+                ExternalSourceUnavailable("HTTP 403 Forbidden: canonical file"),
+                ExternalSourceUnavailable("HTTP 403 Forbidden: institutional fallback"),
             ]) as download:
-                with self.assertRaisesRegex(ExternalSourceUnavailable, "both the versioned bundle and pinned individual file endpoints"):
+                with self.assertRaisesRegex(ExternalSourceUnavailable, "versioned bundle and all pinned individual file endpoints"):
                     _download_kspan_sources(Path(directory))
-            self.assertEqual(download.call_count, 2)
+            self.assertEqual(download.call_count, 3)
 
     def test_kspan_bundle_403_with_non_http_fallback_error_stays_failure(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -150,14 +152,14 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
                 if url.endswith("versions/2.1?persistentId=doi:10.18710/TWM79F&format=original"):
                     raise RuntimeError("HTTP Error 403: Forbidden")
                 filename = Path(destination).name
-                if filename == "kspan_base.csv":
-                    self.assertEqual(url, KSPAN_FILE_URLS[filename])
-                    Path(destination).write_bytes(csv_bytes)
-                elif filename == "kspan_doc.pdf":
-                    self.assertEqual(url, KSPAN_FILE_URLS[filename])
-                    Path(destination).write_bytes(pdf_bytes)
-                else:
+                if filename not in KSPAN_FILE_URLS:
                     raise AssertionError(f"unexpected K-SPAN destination: {destination}")
+                if url == KSPAN_FILE_URLS[filename]:
+                    raise ExternalSourceUnavailable("HTTP 403 Forbidden: canonical DataverseNO host")
+                if url == KSPAN_FILE_URL_FALLBACKS[filename]:
+                    Path(destination).write_bytes(csv_bytes if filename == "kspan_base.csv" else pdf_bytes)
+                    return
+                raise AssertionError(f"unexpected K-SPAN URL: {url}")
 
             with patch("scripts.run_open_korean_benchmark_ci._download", side_effect=fake_download):
                 with patch.dict(KSPAN_EXPECTED_MD5, expected, clear=True):

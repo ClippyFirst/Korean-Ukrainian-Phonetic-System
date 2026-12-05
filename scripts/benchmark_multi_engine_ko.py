@@ -68,6 +68,34 @@ def _gold_variants(raw: str) -> list[str]:
     return [normalize_ipa(part) for part in raw.split(",") if part.strip()]
 
 
+def normalize_ipa_dot_only(value: str) -> str:
+    """NFC-normalize and remove only the literal IPA syllable separator U+002E."""
+    return unicodedata.normalize("NFC", str(value or "")).replace(".", "")
+
+
+def _score_dot_only(prediction: str, gold_raw: str) -> dict[str, Any]:
+    """Score exact/CER after removing only literal dots; retain every phonetic feature."""
+    predicted = normalize_ipa_dot_only(prediction)
+    variants = [
+        normalize_ipa_dot_only(part)
+        for part in str(gold_raw or "").split(",")
+        if part.strip()
+    ]
+    if not variants:
+        raise ValueError("no usable IPA reference variants for dot-only scoring")
+    distance, closest = min(
+        ((edit_distance(predicted, gold), gold) for gold in variants),
+        key=lambda pair: pair[0],
+    )
+    return {
+        "predicted": predicted,
+        "closest_gold": closest,
+        "distance": distance,
+        "exact": distance == 0,
+        "reference_length": len(closest),
+    }
+
+
 def _load_broad_candidate_profile() -> dict[str, Any]:
     path = Path(__file__).resolve().parents[1] / "data/korean/ipa/broad-candidate-normalization-v1.json"
     profile = json.loads(path.read_text(encoding="utf-8"))
@@ -295,6 +323,7 @@ def _score(prediction: str, gold_raw: str) -> dict[str, Any]:
     if not variants:
         raise ValueError("no usable IPA reference variants")
     distance, closest = min(((edit_distance(predicted, gold), gold) for gold in variants), key=lambda pair: pair[0])
+    dot_only = _score_dot_only(prediction, gold_raw)
     predicted_segments = _ipa_segments(predicted)
     phoneme_candidates = [(_segment_edit_distance(predicted_segments, _ipa_segments(gold)), gold, _ipa_segments(gold)) for gold in variants]
     phoneme_distance, phoneme_gold, phoneme_reference_segments = min(phoneme_candidates, key=lambda item: item[0])
@@ -315,6 +344,7 @@ def _score(prediction: str, gold_raw: str) -> dict[str, Any]:
         "closest_normalized_gold": closest, "closest_phoneme_gold": phoneme_gold,
         "closest_feature_gold": feature_gold, "distance": distance,
         "exact": distance == 0, "reference_length": len(closest),
+        "dot_only": dot_only,
         "predicted_phoneme_count": len(predicted_segments),
         "reference_phoneme_count": len(phoneme_reference_segments),
         "phoneme_distance": int(phoneme_distance),
@@ -465,6 +495,7 @@ def _build_per_engine_occurrences(
                     "status": "scored",
                     "ipa": scored.get("predicted"),
                     "normalized_predicted": scored.get("normalized_predicted"),
+                    "dot_only": scored.get("dot_only"),
                     "exact": scored.get("exact"),
                     "distance": scored.get("distance"),
                     "reference_length": scored.get("reference_length"),
@@ -493,6 +524,11 @@ def _metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
             "reference_phonemes": 0, "feature_reference_phonemes": 0,
             "predicted_phonemes": 0, "unsupported_feature_segments": 0,
             "reference_characters": 0,
+            "dot_only": {
+                "scored_tokens": 0, "exact_matches": 0,
+                "exact_match_rate": None, "character_error_rate": None,
+                "reference_characters": 0,
+            },
         }
     exact = sum(bool(x["exact"]) for x in items)
     distance = sum(int(x["distance"]) for x in items)
@@ -503,8 +539,25 @@ def _metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
     feature_errors = sum(float(x.get("feature_weighted_distance", 0)) for x in items)
     predicted_phonemes = sum(int(x.get("predicted_phoneme_count", 0)) for x in items)
     unsupported = sum(int(x.get("unsupported_feature_segments", 0)) for x in items)
+    dot_records = [x.get("dot_only") for x in items]
+    dot_metrics = None
+    if dot_records and all(isinstance(record, dict) for record in dot_records):
+        dot_exact = sum(bool(record["exact"]) for record in dot_records)
+        dot_distance = sum(int(record["distance"]) for record in dot_records)
+        dot_reference_characters = sum(int(record["reference_length"]) for record in dot_records)
+        dot_metrics = {
+            "scored_tokens": len(dot_records),
+            "exact_matches": dot_exact,
+            "exact_match_rate": round(dot_exact / len(dot_records), 6),
+            "character_error_rate": (
+                round(dot_distance / dot_reference_characters, 6)
+                if dot_reference_characters else None
+            ),
+            "reference_characters": dot_reference_characters,
+        }
     return {
         "scored_tokens": len(items), "exact_matches": exact,
+        "dot_only": dot_metrics,
         "exact_match_rate": round(exact / len(items), 6),
         "character_error_rate": round(distance / ref_chars, 6) if ref_chars else None,
         "phoneme_error_rate": round(phoneme_errors / ref_phonemes, 6) if ref_phonemes else None,
@@ -1689,6 +1742,11 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
             "function": "benchmark_ugtphon_ko.normalize_ipa",
             "rules": "NFD canonicalization, g->ɡ, tie bars and selected narrow diacritics (including retraction U+0320) removed, spaces/periods removed; stress/length/aspiration/fortis/unreleased stops retained",
             "gold_variants": "CER, PER and feature proxy independently select the best comma-separated IPA alternative for their own metric",
+        },
+        "dot_only_normalization": {
+            "contract": "nfc-remove-literal-syllable-dot-only-v1",
+            "rules": "NFC canonicalization, then remove only literal U+002E; preserve spaces, tie bars, aspiration, fortis, unreleased stops, length, tone and all diacritics",
+            "gold_variants": "Exact and CER independently select the best comma-separated raw IPA alternative after the same dot-only normalization",
         },
         "broad_candidate_profile": {
             **_BROAD_CANDIDATE_PROFILE,
