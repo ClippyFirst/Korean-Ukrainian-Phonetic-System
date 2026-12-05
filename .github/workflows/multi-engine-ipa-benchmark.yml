@@ -523,14 +523,33 @@ jobs:
           from pathlib import Path
           report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
           assert report["occurrence_identity"]["status"] == "PASS"
-          assert report["ipa_profiles"]["same_profile_contract"], report["ipa_profiles"]
-          print("IPA profiles:", report["ipa_profiles"]["parity_status"])
+          native_profile = report["ipa_profiles"]["native"]
+          browser_profile = report["ipa_profiles"]["browser"]
+          # These are intentionally different IPA products: Native broad v2 is
+          # the current Native profile; Browser broad v1 remains a historical
+          # comparison baseline. Do not silently relabel or force parity.
+          assert native_profile == {
+              "ipa_profile": "clippyfirst-korean-broad-v2",
+              "ipa_profile_version": 2,
+              "ipa_profile_level": "broad",
+              "ipa_profile_status": "unadjudicated-cross-runtime",
+          }, native_profile
+          assert browser_profile == {
+              "ipa_profile": "clippyfirst-korean-broad-v1",
+              "ipa_profile_version": 1,
+              "ipa_profile_level": "broad",
+              "ipa_profile_status": "unadjudicated-cross-runtime",
+          }, browser_profile
+          assert report["ipa_profiles"]["same_profile_contract"] is False
+          assert report["ipa_profiles"]["parity_status"] == "DIFFERENT_PROFILE_CONTRACTS"
+          assert report["ipa_profiles"]["shared_broad_candidate_profile"]["profile_id"] == "korean-broad-candidate-sensitivity-v1"
+          print("IPA profiles intentionally remain distinct:", report["ipa_profiles"]["parity_status"])
           print("Coverage:", report["coverage"])
           print("Surface parity:", report["surface_parity"])
-          print("IPA parity:", {k: v for k, v in report["ipa_parity"].items() if not k.endswith("examples")})
+          print("Broad-candidate parity diagnostic:", {k: v for k, v in report["ipa_parity"].items() if not k.endswith("examples")})
           print("Paired strict:", report["paired_gold_diagnostic"]["strict"])
           print("Paired broad:", report["paired_gold_diagnostic"]["broad_candidate"])
-          print("A profile-contract mismatch fails this paired audit; IPA parity is only interpreted under the shared profile.")
+          print("Native broad v2 and Browser broad v1 are distinct by contract; only their shared candidate profile and surface/runtime diagnostics are compared.")
           PY
 
 
