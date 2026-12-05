@@ -451,3 +451,16 @@ test('a strict member of a multi-reference gold set prevents a false enrichment 
   assert.deepEqual(result.prediction_enrichment_families,[]);
   assert.deepEqual(result.reference_more_detailed_families,[]);
 });
+
+
+test('enrichment recognizes source-scoped coda nasal detail and K-SPAN Modern vowel contrast preservation',()=>{
+  const palatalNasal=scoreReferenceAwarePair('kuɲdʑu','kundʑu','kspan-modern-worldbet-v1',distance,'군주');
+  assert.equal(palatalNasal.exact,true);
+  assert.deepEqual(palatalNasal.prediction_enrichment_families,['coda_nasal_palatalization_before_affricate']);
+
+  const modernVowel=scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance,'에');
+  assert.equal(modernVowel.exact,true);
+  assert.deepEqual(modernVowel.prediction_enrichment_families,['kspan_modern_mid_front_vowel_merger']);
+  assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-conservative-worldbet-v1',distance,'에').exact,false,
+    'Conservative K-SPAN preserves the /e/~/ɛ/ contrast');
+});
