@@ -4965,7 +4965,7 @@ Official Verify [47505888942](https://github.com/ClippyFirst/Korean-Ukrainian-Ph
 ### Task ledger
 
 - Residual family classification from existing aggregate evidence: DONE (documented dispositions; unresolved candidate classes remain explicit).
-- K-SPAN contextual lenis-affricate rule and regression fixtures: PARTIAL (code/tests committed; exact-head test execution and refreshed matrix pending).
+- K-SPAN contextual lenis-affricate rule and regression fixtures: DONE_VERIFIED (exact-head Verify 47531040206 passed Browser 1,767/1,767, Python/data integrity, clean wheel and build checks); refreshed matrix remains a separate PARTIAL task.
 - Seoul residual fortition/nasal/vowel candidates: PARTIAL (existing licensed rules preserved; residual edit-to-syllable evidence insufficient for further expansion).
 - K-SPAN l/ɾ and ɯ/ɰ candidates: BLOCKED for rule expansion by lack of exact segment-to-source-syllable evidence in the aggregate-only artifact.
 - Independent acoustic superiority and speaker-matched gold: BLOCKED by absence of matched audio/annotation evidence.
