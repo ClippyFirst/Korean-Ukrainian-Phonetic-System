@@ -542,14 +542,26 @@ jobs:
           }, browser_profile
           assert report["ipa_profiles"]["same_profile_contract"] is False
           assert report["ipa_profiles"]["parity_status"] == "DIFFERENT_PROFILE_CONTRACTS"
-          assert report["ipa_profiles"]["shared_broad_candidate_profile"]["profile_id"] == "korean-broad-candidate-sensitivity-v1"
+          shared_candidate = report["ipa_profiles"]["shared_broad_candidate_profile"]
+          assert shared_candidate == {
+              "profile_id": "korean-broad-candidate-sensitivity-v1",
+              "version": None,
+              "status": "research-only-unadjudicated",
+          }, shared_candidate
+          # Surface and shared broad-candidate parity are valid cross-runtime
+          # checks. Raw IPA equality is descriptive only because the two
+          # runtimes intentionally expose different broad IPA profile versions.
+          assert report["surface_parity"]["exact_rate"] == 1.0, report["surface_parity"]
+          assert report["ipa_parity"]["broad_ipa_exact_rate"] == 1.0, report["ipa_parity"]
+          assert report["coverage"]["both_scored"] == report["ipa_parity"]["compared_scored_occurrences"]
           print("IPA profiles intentionally remain distinct:", report["ipa_profiles"]["parity_status"])
           print("Coverage:", report["coverage"])
           print("Surface parity:", report["surface_parity"])
-          print("Broad-candidate parity diagnostic:", {k: v for k, v in report["ipa_parity"].items() if not k.endswith("examples")})
+          print("Raw IPA comparison (descriptive only):", {k: v for k, v in report["ipa_parity"].items() if not k.endswith("examples")})
+          print("Shared broad-candidate parity:", report["ipa_parity"]["broad_ipa_exact_rate"])
           print("Paired strict:", report["paired_gold_diagnostic"]["strict"])
           print("Paired broad:", report["paired_gold_diagnostic"]["broad_candidate"])
-          print("Native broad v2 and Browser broad v1 are distinct by contract; only their shared candidate profile and surface/runtime diagnostics are compared.")
+          print("Native broad v2 and Browser broad v1 are distinct by contract; surface and shared broad-candidate parity are the acceptance checks.")
           PY
 
 
