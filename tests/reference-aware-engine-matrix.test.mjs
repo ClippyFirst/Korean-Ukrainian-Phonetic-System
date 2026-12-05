@@ -65,16 +65,16 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   const result = scoreReferenceAwareEngineMatrix(fixture(), 'Seoul Corpus SLR113', narrowRecords);
   assert.equal(result.profile_id, 'seoul-phonemic-v1');
   assert.equal(result.comparison_role, 'primary_accepted_alternative_score');
-  assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v35']);
-  assert.equal(result.engines.engine_a.exact_matches, 4);
-  assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 4 / 5);
-  assert.equal(result.engines.engine_b.exact_matches, 4);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 4);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches_from_accepted_alternatives, 3, 'the strict dot/tie-bar serialization match is not counted as an alternative');
-  assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v35');
+  assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v36']);
+  assert.equal(result.engines.engine_a.exact_matches, 1);
+  assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 1 / 5);
+  assert.equal(result.engines.engine_b.exact_matches, 2);
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 3);
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches_from_accepted_alternatives, 2, 'the strict dot/tie-bar serialization match is not counted as an alternative');
+  assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v36');
   assert.equal(result.engines.engine_a.scored_tokens, 4);
   assert.equal(result.engines.engine_a.coverage, 4 / 5);
-  assert.equal(result.engines.engine_a.accepted_alternative_families.lax_sibilant_aspiration_notation, 1);
+  assert.equal(result.engines.engine_a.accepted_alternative_families.lax_sibilant_aspiration_notation, undefined);
 });
 
 test('matrix strips syllable dots only for Native and Narrow, not packaged engines',()=>{
@@ -90,7 +90,7 @@ test('matrix strips syllable dots only for Native and Narrow, not packaged engin
   const result=scoreReferenceAwareEngineMatrix(report,'K-SPAN Modern',narrow);
   assert.equal(result.engines.clippyfirst_native.exact_matches,1);
   assert.equal(result.engines.g2pk_0_9_4.exact_matches,0);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches,1);
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches,1);
   assert.equal(result.engines.clippyfirst_native.strict_exact_matches,1);
   assert.equal(result.engines.g2pk_0_9_4.strict_exact_matches,0);
 });
@@ -98,9 +98,9 @@ test('matrix strips syllable dots only for Native and Narrow, not packaged engin
 test('K-SPAN retains phonemic voicing outside the intervocalic allophone and accepts coda release detail', () => {
   const modern = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Modern');
   const conservative = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Conservative');
-  assert.equal(modern.engines.engine_a.exact_matches, 3);
-  assert.equal(conservative.engines.engine_a.exact_matches, 3);
-  assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 3 / 5);
+  assert.equal(modern.engines.engine_a.exact_matches, 1);
+  assert.equal(conservative.engines.engine_a.exact_matches, 1);
+  assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 1 / 5);
 });
 
 test('Narrow primary score stays separate from the optimistic set-valued oracle', () => {
@@ -113,11 +113,11 @@ test('Narrow primary score stays separate from the optimistic set-valued oracle'
     { occurrence_id: '4', row_id: 'row-4', token: '가', predicted: null, output_set: [], gold: 'aka', exact: false }
   ];
   const result = scoreReferenceAwareEngineMatrix(report, 'K-SPAN Modern', narrowRecords);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 3,
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 2,
     'the primary prediction remains scored against the surface-phonetic reference');
-  assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.exact_matches, 4,
+  assert.equal(result.engines.clippyfirst_narrow_v36.set_valued_oracle.exact_matches, 3,
     'the separately reported oracle may use a declared alternative output');
-  assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.scoring_contract, 'eojeol-local-set-valued-oracle-v1');
+  assert.equal(result.engines.clippyfirst_narrow_v36.set_valued_oracle.scoring_contract, 'eojeol-local-set-valued-oracle-v1');
 });
 
 test('the scorer rejects missing, reordered or cross-engine-mismatched occurrences', () => {
@@ -139,7 +139,7 @@ test('the scorer rejects missing, reordered or cross-engine-mismatched occurrenc
     exact: false
   }));
   narrowRecords[3].row_id = 'wrong-row';
-  assert.throws(() => scoreReferenceAwareEngineMatrix(narrowMismatch, 'K-SPAN Modern', narrowRecords), /Narrow v35 occurrence 3 row_id identity mismatch/);
+  assert.throws(() => scoreReferenceAwareEngineMatrix(narrowMismatch, 'K-SPAN Modern', narrowRecords), /Narrow v36 occurrence 3 row_id identity mismatch/);
   assert.throws(() => scoreReferenceAwareEngineMatrix(fixture(), 'unknown'), /unsupported/);
 });
 
@@ -147,16 +147,15 @@ test('the scorer rejects missing, reordered or cross-engine-mismatched occurrenc
 test('accepted alternative families are attributed symmetrically when the gold carries the narrow mark', async () => {
   const { aggregateReferenceAware } = await import('../scripts/reference_aware_ipa_scoring.mjs');
   const records = [
-    { predicted: 'a̠', gold: 'a', exact: true }, // stale upstream flag must not override scorer strict identity
-    { predicted: 'ak', gold: 'ak̚', exact: false },
-    { predicted: 'ala', gold: 'aɾa', exact: false }
+    { engine: 'clippyfirst_narrow_v36', predicted: 'a̠', gold: 'a', exact: true }, // stale upstream flag must not override scorer strict identity
+    { engine: 'clippyfirst_narrow_v36', predicted: 'ak', gold: 'ak̚', exact: false },
+    { engine: 'clippyfirst_narrow_v36', predicted: 'ala', gold: 'aɾa', exact: false }
   ];
   const scored = aggregateReferenceAware(records, 'kspan-modern-worldbet-v1', (a, b) => a === b ? 0 : 1);
-  assert.equal(scored.exact_matches, 3, 'each documented correspondence is accepted as an Exact alternative');
-  assert.equal(scored.additional_matches_vs_strict, 3);
-  assert.equal(scored.exact_matches_from_accepted_alternatives, 3);
+  assert.equal(scored.exact_matches, 2, 'only Narrow Type 1 detail is accepted; contextual liquid allophony remains research-only');
+  assert.equal(scored.additional_matches_vs_strict, 2);
+  assert.equal(scored.exact_matches_from_accepted_alternatives, 2);
   assert.deepEqual(scored.accepted_alternative_families, {
-    intervocalic_liquid_allophony: 1,
     narrow_vowel_quality_diacritic: 1,
     unreleased_coda_stop: 1
   }, 'family attribution must inspect both the prediction and the selected gold reference');
@@ -176,7 +175,7 @@ test('engine matrix passes the aligned Hangul token into context-conditioned alt
     }
   };
   const result=scoreReferenceAwareEngineMatrix(report,'K-SPAN Modern');
-  assert.equal(result.engines.engine_a.exact_matches,1);
-  assert.equal(result.engines.engine_a.accepted_alternative_families.coda_nasal_palatalization_before_affricate,1);
+  assert.equal(result.engines.engine_a.exact_matches,0);
+  assert.equal(result.engines.engine_a.accepted_alternative_families.coda_nasal_palatalization_before_affricate,undefined);
   assert.equal(result.engines.engine_b.exact_matches,1);
 });
