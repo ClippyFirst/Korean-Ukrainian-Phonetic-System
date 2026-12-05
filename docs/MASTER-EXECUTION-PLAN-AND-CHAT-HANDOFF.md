@@ -4973,3 +4973,18 @@ Official Verify [47505888942](https://github.com/ClippyFirst/Korean-Ukrainian-Ph
 
 Repository remains a software-verified research prototype, not release-ready. Do not publish new scores or claim the new rule verified until exact-head CI and the regenerated matrix are inspected.
 
+### Exact-head verification correction and latest status
+
+The earlier intermediate Verify on head 9d9113f failed two Browser assertions: one old negative assertion still rejected the newly source-backed affricate rule, and one enrichment fixture applied both coda nasal and affricate normalizations, so its directional label correctly failed closed. Both fixtures were corrected: the old negative assertion now tests the positive contextual ㅈ case plus word-initial negative control; the coda-nasal enrichment fixture uses a strict matching affricate so only the prediction-side nasal detail is normalized.
+
+On executable code/test head 0d6f7f9e2edee1eb8c9f077e83fb31a0b92d774e, official Verify [47531040206](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47531040206) succeeded:
+- Browser regression/build: **1,767/1,767 passed**; includes the K-SPAN affricate positive/negative fixtures and corrected enrichment-direction fixture.
+- Python regression/data integrity: passed.
+- Clean wheel installation: passed.
+- Public build and generated-page verification: passed.
+- Optional metadata-only NIKL inventory: skipped by workflow policy.
+
+The parallel PR Verify [47531045598](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47531045598) also passed its Python, clean-wheel and Browser test/build jobs. The exhaustive register extraction [47531045764](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47531045764), full matrix [47531040240](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47531040240), and residual audit [47531040209](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47531040209) were still in progress/queued when this update was written. Do not claim refreshed scores or residual counts until their exact-head artifacts are inspected.
+
+Documentation-only commits after 0d6f7f9 do not change executable code. The current branch head is recorded by the PR; keep PR #538 Draft and do not merge until the matrix and residual artifact have been reviewed.
+
