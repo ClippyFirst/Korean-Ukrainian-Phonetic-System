@@ -88,6 +88,12 @@ def test_dot_only_scoring_uses_best_gold_variant_and_keeps_diacritic_differences
     assert gold_quality["exact"] is False
     assert gold_quality["closest_normalized_gold"] == "e̞"
 
+    tie_prediction = _score("t͡ɕ", "tɕ")
+    assert tie_prediction["exact"] is True
+    tie_gold = _score("tɕ", "t͡ɕ")
+    assert tie_gold["exact"] is False
+    assert tie_gold["closest_normalized_gold"] == "t͡ɕ"
+
 
 def test_metrics_report_dot_only_exact_and_cer_on_the_same_scored_rows():
     metrics = _metrics([
@@ -102,7 +108,7 @@ def test_metrics_report_dot_only_exact_and_cer_on_the_same_scored_rows():
 
 def test_broad_candidate_normalizer_uses_shared_profile_and_reports_feature_losses():
     value = "ˈsʰɭɲɦçxɣɸβʝʷ̠ːt̚k͈"
-    normalized, losses = normalize_ipa_broad_candidate_with_loss(value, remove_diacritics=True)
+    normalized, losses = normalize_ipa_broad_candidate_with_loss(value, remove_tie_bar=True, remove_diacritics=True)
     assert normalized == "slnhhhhhhhːt̚k͈"
     assert losses["feature_loss_counts"] == {
         "fricative_aspiration": 1,
@@ -466,7 +472,7 @@ def test_broad_candidate_normalizer_matches_browser_runtime():
         "from './scripts/benchmark_kozak_kim_browser.mjs';"
         "const values = JSON.parse(readFileSync(0, 'utf8'));"
         "process.stdout.write(JSON.stringify(values.map(value => ({"
-        "prediction: normalizeIpaBroadCandidateWithLoss(value, { removeDiacritics: true }),"
+        "prediction: normalizeIpaBroadCandidateWithLoss(value, { removeTieBar: true, removeDiacritics: true }),"
         "gold: normalizeIpaBroadCandidateWithLoss(value)"
         "}))));"
     )
@@ -481,7 +487,7 @@ def test_broad_candidate_normalizer_matches_browser_runtime():
     browser = json.loads(completed.stdout)
     python = []
     for value in cases:
-        prediction, prediction_audit = normalize_ipa_broad_candidate_with_loss(value, remove_diacritics=True)
+        prediction, prediction_audit = normalize_ipa_broad_candidate_with_loss(value, remove_tie_bar=True, remove_diacritics=True)
         gold, gold_audit = normalize_ipa_broad_candidate_with_loss(value)
         python.append({
             "prediction": {
