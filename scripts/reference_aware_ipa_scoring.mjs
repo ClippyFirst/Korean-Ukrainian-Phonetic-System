@@ -825,8 +825,11 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   // Exact/CER cannot regress against the immutable-gold strict comparison.
   const useNormalized = normalizedBest.normalized_distance < strictBest.strict_distance;
   const best = useNormalized ? normalizedBest : strictBest;
-  const strictExact = strictBest.strict_distance === 0;
-  const exact = strictExact || normalizedBest.normalized_distance === 0;
+  // Legacy strict Exact remains tied to the primary source form only.
+  // Secondary source-listed forms contribute to Alternative-aware Exact,
+  // but are reported separately rather than silently redefining strict Exact.
+  const strictExact = primaryReference.strict_distance === 0;
+  const exact = strictBest.strict_distance === 0 || normalizedBest.normalized_distance === 0;
   const enrichmentFamilies = !strictExact && normalizedBest.normalized.accepted_families.length === 0
     ? [...predicted.accepted_families] : [];
   const referenceDetailFamilies = !strictExact && predicted.accepted_families.length === 0
@@ -855,6 +858,7 @@ export function aggregateReferenceAware(records, profileId, editDistance, option
   let accepted = 0;
   let strictExact = 0;
   let sourceReferenceAlternativeExact = 0;
+  let phoneticAlternativeExact = 0;
   let predictionEnrichment = 0;
   let referenceMoreDetailed = 0;
   const families = {};
@@ -865,6 +869,7 @@ export function aggregateReferenceAware(records, profileId, editDistance, option
     if (result.exact) exact += 1;
     if (result.strict_exact) strictExact += 1;
     if (result.source_reference_alternative_exact) sourceReferenceAlternativeExact += 1;
+    if (result.exact && !result.strict_exact && !result.source_reference_alternative_exact) phoneticAlternativeExact += 1;
     const newlyAccepted = result.exact && !result.strict_exact;
     if (newlyAccepted) {
       accepted += 1;
@@ -897,7 +902,8 @@ export function aggregateReferenceAware(records, profileId, editDistance, option
     strict_exact_matches: strictExact,
     source_reference_alternative_exact_matches: sourceReferenceAlternativeExact,
     source_reference_alternative_exact_rate: scored.length ? sourceReferenceAlternativeExact / scored.length : null,
-    phonetic_alternative_exact_matches: exact - strictExact,
+    accepted_alternative_exact_matches: exact - strictExact,
+    phonetic_alternative_exact_matches: phoneticAlternativeExact,
     prediction_enrichment_exact_matches: predictionEnrichment,
     prediction_enrichment_rate: scored.length ? predictionEnrichment / scored.length : null,
     prediction_enrichment_families: Object.fromEntries(Object.entries(enrichmentFamilies).sort(([a], [b]) => a.localeCompare(b))),
