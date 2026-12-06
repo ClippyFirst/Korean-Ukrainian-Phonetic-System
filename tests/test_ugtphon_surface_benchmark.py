@@ -142,7 +142,7 @@ def test_surface_evaluation_uses_train_lookup_not_test_gold_normalization(monkey
         "tokens": [{
             "text": "ㅋㅋ",
             "canonical": "MUST_NOT_BE_USED",
-            "phoneme": "kɯ.kʰɯ",
+            "phoneme": "kɯkʰɯ",
             "is_nc": True,
             "nc_type": "B2",
         }],
