@@ -380,6 +380,32 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     assert manifest["ipa_dict"]["sampled_word_types"] == sample_size
     assert manifest["seoul"]["sampled_occurrences"] == sample_size
 
+    node = shutil.which("node")
+    if not node:
+        raise RuntimeError("Node.js is required to create the IPA-Dict shared single-reference cohort")
+    ipa_dict_shared_path = open_root / "ipa-dict-ko-single-reference.json"
+    ipa_dict_filter_path = open_root / "ipa-dict-ko-single-reference-filter.json"
+    _run([
+        node, str(ROOT / "scripts/export_ipa_dict_single_reference_cohort.mjs"),
+        "--input", str(open_root / "ipa-dict-ko.json"),
+        "--output", str(ipa_dict_shared_path),
+        "--metadata", str(ipa_dict_filter_path),
+    ])
+    ipa_dict_filter = json.loads(ipa_dict_filter_path.read_text(encoding="utf-8"))
+    ipa_dict_shared_rows = json.loads(ipa_dict_shared_path.read_text(encoding="utf-8"))
+    if (
+        ipa_dict_filter.get("input_token_occurrences") != sample_size
+        or ipa_dict_filter.get("retained_token_occurrences") != len(ipa_dict_shared_rows)
+        or ipa_dict_filter.get("retained_token_occurrences", 0) < 1
+        or ipa_dict_filter.get("input_token_occurrences")
+            != ipa_dict_filter.get("ambiguous_reference_tokens_excluded", 0)
+            + ipa_dict_filter.get("retained_token_occurrences", 0)
+        or ipa_dict_filter.get("policy")
+            != "exclude-multi-pronunciation-tokens-without-selecting-a-pronunciation"
+    ):
+        raise AssertionError("IPA-Dict shared single-reference cohort has inconsistent filtering metadata")
+    print("IPA-Dict shared single-reference cohort", ipa_dict_filter, flush=True)
+
     env = os.environ.copy()
     for variable in ("KOG2P_ROOT", "KOG2PADVANCED_ROOT", "HANGUL_TO_IPA_ROOT", "PHONEMIZE_BASELINE_DIR"):
         if not env.get(variable):
@@ -387,22 +413,27 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
 
     tracks = (
         ("seoul-ipa", "Seoul Corpus SLR113 phonemic IPA sample",
-         "OpenSLR SLR113; CC BY-NC 2.0; 1,000 weighted word occurrences; phonemic IPA, aggregate-only artifact"),
+         "OpenSLR SLR113; CC BY-NC 2.0; 1,000 weighted word occurrences; phonemic IPA, aggregate-only artifact",
+         "seoul-ipa.json", sample_size),
         ("kspan-modern", "K-SPAN 2.1 Modern surface-phonetic sample",
-         "K-SPAN 2.1 kspan_base.csv; CC0 1.0; joined to NIKL MKUFS2 (KOGL Type 1); official keystroke-to-IPA mapping"),
+         "K-SPAN 2.1 kspan_base.csv; CC0 1.0; joined to NIKL MKUFS2 (KOGL Type 1); official keystroke-to-IPA mapping",
+         "kspan-modern.json", sample_size),
         ("kspan-conservative", "K-SPAN 2.1 Conservative surface-phonetic sample",
-         "K-SPAN 2.1 kspan_base.csv; CC0 1.0; joined to NIKL MKUFS2 (KOGL Type 1); official keystroke-to-IPA mapping"),
-        ("ipa-dict-ko", "IPA-Dict Korean residual lexical sample",
-         f"open-dict-data/ipa-dict@{IPA_DICT_COMMIT} data/ko.txt; Korean source CC BY-SA 4.0; Wiktionary lineage; exact overlap with UGTPHON, SIGMORPHON and K-SPAN excluded"),
+         "K-SPAN 2.1 kspan_base.csv; CC0 1.0; joined to NIKL MKUFS2 (KOGL Type 1); official keystroke-to-IPA mapping",
+         "kspan-conservative.json", sample_size),
+        ("ipa-dict-ko", "IPA-Dict Korean shared single-reference residual lexical sample",
+         f"open-dict-data/ipa-dict@{IPA_DICT_COMMIT} data/ko.txt; Korean source CC BY-SA 4.0; Wiktionary lineage; exact overlap excluded; multi-pronunciation tokens excluded without selecting a variant",
+         "ipa-dict-ko-single-reference.json", ipa_dict_filter["retained_token_occurrences"]),
     )
     multi_paths: list[str] = []
-    for track, label, source in tracks:
+    for track, label, source, corpus_filename, expected_tokens in tracks:
         report = open_root / f"{track}-multi-engine-report.json"
         stdout = open_root / f"{track}-multi-engine-stdout.json"
         phonemize = open_root / f"{track}-phonemize-predictions.json"
+        corpus_path = open_root / corpus_filename
         command = [
             sys.executable, str(ROOT / "scripts/benchmark_multi_engine_ko.py"),
-            "--corpus", str(open_root / f"{track}.json"),
+            "--corpus", str(corpus_path),
             "--output", str(report),
             "--benchmark-name", label,
             "--dataset-source", source,
@@ -421,7 +452,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
             _run([
                 node, str(ROOT / "scripts/score_reference_aware_engine_matrix.mjs"),
                 "--report", str(report),
-                "--corpus", str(open_root / f"{track}.json"),
+                "--corpus", str(corpus_path),
                 "--track", {
                     "seoul-ipa": "Seoul Corpus SLR113",
                     "kspan-modern": "K-SPAN Modern",
@@ -429,8 +460,11 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
                 }[track],
             ], env)
         result = json.loads(report.read_text(encoding="utf-8"))
-        if result["eligible_token_occurrences"] != sample_size or len(result["engine_order"]) != 10:
-            raise AssertionError(f"{track}: expected {sample_size} tokens and 10 engines")
+        if track == "ipa-dict-ko":
+            result["input_reference_filter"] = ipa_dict_filter
+            report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if result["eligible_token_occurrences"] != expected_tokens or len(result["engine_order"]) != 10:
+            raise AssertionError(f"{track}: expected {expected_tokens} shared-cohort tokens and 10 engines")
         if set(result["engine_order"]) != set(result["engines"]):
             raise AssertionError(f"{track}: engine result keys differ from engine_order")
         if result["engines"]["clippyfirst_native"]["scored_tokens"] <= 0:
