@@ -117,6 +117,10 @@ test('K-SPAN retains phonemic voicing outside the intervocalic allophone and acc
 
 test('Narrow primary score stays separate from the optimistic set-valued oracle', () => {
   const report = fixture();
+  // This fixture uses an unmarked gold coda so the Narrow prediction-side
+  // unreleased-mark allowance can be tested without changing reference identity.
+  report.per_engine_occurrences.engine_a[1].gold = 'ak';
+  report.per_engine_occurrences.engine_b[1].gold = 'ak';
   const narrowRecords = [
     { occurrence_id: '0', row_id: 'row-0', token: '가', predicted: 'aɡa', output_set: ['aɡa', 'aka'], gold: 'aka', exact: false },
     { occurrence_id: '1', row_id: 'row-1', token: '각', predicted: 'ak̚', output_set: ['ak̚'], gold: 'ak', exact: false },
