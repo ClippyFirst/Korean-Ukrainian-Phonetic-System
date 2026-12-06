@@ -830,9 +830,11 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   // but are reported separately rather than silently redefining strict Exact.
   const strictExact = primaryReference.strict_distance === 0;
   const exact = strictBest.strict_distance === 0 || normalizedBest.normalized_distance === 0;
-  const enrichmentFamilies = !strictExact && normalizedBest.normalized.accepted_families.length === 0
+  const enrichmentFamilies = !strictExact && !sourceReferenceAlternativeExact
+    && normalizedBest.normalized.accepted_families.length === 0
     ? [...predicted.accepted_families] : [];
-  const referenceDetailFamilies = !strictExact && predicted.accepted_families.length === 0
+  const referenceDetailFamilies = !strictExact && !sourceReferenceAlternativeExact
+    && predicted.accepted_families.length === 0
     ? [...normalizedBest.normalized.accepted_families] : [];
 
   return {
