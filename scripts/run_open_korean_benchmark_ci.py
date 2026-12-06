@@ -89,6 +89,11 @@ def _download(url: str, destination: Path, timeout: int = 180) -> None:
             f"public source unavailable after 3 attempts: HTTP {last_error.code} "
             f"{last_error.reason}: {url}"
         ) from last_error
+    if isinstance(last_error, (urllib.error.URLError, TimeoutError, ConnectionError)):
+        raise ExternalSourceUnavailable(
+            f"public source unavailable after 3 attempts: {type(last_error).__name__}: "
+            f"{last_error}: {url}"
+        ) from last_error
     raise RuntimeError(f"download failed after 3 attempts: {url}: {last_error}") from last_error
 
 
