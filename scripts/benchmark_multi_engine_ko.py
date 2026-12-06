@@ -70,7 +70,8 @@ def kog2p_phones_to_ipa(value: str) -> str:
 
 
 def _gold_variants(raw: str) -> list[str]:
-    return [normalize_ipa(part) for part in raw.split(",") if part.strip()]
+    # Gold IPA is immutable: preserve syllable dots and phonetic distinctions.
+    return [normalize_ipa(part, remove_dots=False) for part in raw.split(",") if part.strip()]
 
 
 def normalize_ipa_dot_only(value: str, *, remove_dots: bool = True) -> str:
@@ -83,7 +84,7 @@ def _score_dot_only(prediction: str, gold_raw: str, engine_id: str | None = None
     """Score dot-only serialization with the mutable-engine-only prediction policy."""
     predicted = normalize_ipa_dot_only(prediction, remove_dots=_remove_prediction_dots(engine_id))
     variants = [
-        normalize_ipa_dot_only(part, remove_dots=True)
+        normalize_ipa_dot_only(part, remove_dots=False)
         for part in str(gold_raw or "").split(",")
         if part.strip()
     ]
@@ -1757,7 +1758,7 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
         "normalization": {
             "normalization_contract": "multi-engine-prediction-only-diacritic-normalization-v3",
             "function": "benchmark_ugtphon_ko.normalize_ipa",
-            "rules": "NFD canonicalization and g->ɡ are normalized for comparison; tie bars and selected narrow quality diacritics are removed from prediction samples only and preserved in gold references; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are normalized away",
+            "rules": "NFD canonicalization and g->ɡ are normalized for comparison; tie bars and selected narrow quality diacritics are removed from prediction samples only and preserved in gold references; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are preserved",
             "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
             "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
             "gold_diacritic_policy": "preserve-all-present-diacritics",
@@ -1766,10 +1767,10 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
             "gold_variants": "CER, PER and feature proxy independently select the best comma-separated IPA alternative for their own metric",
         },
         "dot_only_normalization": {
-            "contract": "engine-aware-syllable-dot-normalization-v1",
+            "contract": "engine-owned-prediction-only-syllable-dot-normalization-v2",
             "prediction_policy": "remove U+002E only for clippyfirst_native and clippyfirst_narrow_v36; preserve U+002E for all nine packaged external engines",
             "rules": "NFC canonicalization; dot handling follows engine ownership; all phonetic features are preserved",
-            "gold_variants": "Reference-side syllable dots are normalized away; each prediction is normalized according to its engine identity",
+            "gold_variants": "Reference-side syllable dots are preserved exactly; only Native and Narrow predictions have U+002E removed",
         },
         "broad_candidate_profile": {
             **_BROAD_CANDIDATE_PROFILE,
