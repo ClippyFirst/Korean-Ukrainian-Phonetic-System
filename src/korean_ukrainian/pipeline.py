@@ -869,7 +869,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             after = vowel_index + 1
             while after < first_syllable_end and unicodedata.combining(chars[after]):
                 after += 1
-            if "".join(chars[vowel_index:after]) != optional_profile["vowel"]:
+            if "".join(chars[vowel_index:after]) != engine_vowel:
                 continue
             if after < len(chars) and chars[after] == "ː":
                 continue
