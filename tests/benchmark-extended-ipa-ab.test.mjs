@@ -234,12 +234,13 @@ test('Narrow shared-normalization diagnostic uses the same normalizer as multi-e
   ];
   const report = summarizeNarrowSharedNormalized(records);
   assert.equal(report.scoring_contract, 'single-primary-output-shared-normalization-diagnostic-v1');
-  assert.equal(report.normalization_contract, 'multi-engine-legacy-ipa-normalization-v1');
+  assert.equal(report.normalization_contract, 'multi-engine-prediction-only-quality-diacritic-normalization-v2');
   assert.equal(report.scored_tokens, 3);
   assert.equal(report.exact_matches, 3);
   assert.equal(report.exact_match_rate, 1);
   assert.equal(report.character_error_rate, 0);
-  assert.equal(normalizeIpa('a̞ː'), 'aː');
+  assert.equal(normalizeIpa('a̞ː'), 'a̞ː', 'gold-safe default preserves the quality mark');
+  assert.equal(normalizeIpa('a̞ː', { removeIgnorableDiacritics: true }), 'aː', 'prediction-only diagnostic may remove the selected mark');
   assert.equal(normalizeIpaNarrow('a̞ː'), 'a̞ː');
 });
 
