@@ -1186,3 +1186,10 @@ Latest scoring code head `b3ba6a58667db99e6ee4fa87b0655067e7938e98`; exact-head 
 The browser evaluator and Narrow shared-normalized diagnostic are now aligned with the Python one-sided contract. `normalizeIpa` preserves selected marks by default; only prediction call sites opt into removal. `normalizeIpaNarrow` remains strict NFC-only. Browser broad-candidate scoring applies its profile to predictions only and preserves gold alternatives after NFC. The Narrow shared-normalized diagnostic uses prediction-only quality-mark normalization. Cross-runtime tests now compare both prediction and gold-preserving modes.
 
 Latest exact-head Verify and corrected 11×6 matrix are queued on code head `469bfb8c2422c5b0b80bdb0a47674a26aa62a602`. The previous 11×6 runs predate the complete shared/browser correction and are superseded; K-SPAN download availability remains the known external blocker.
+
+
+## 2026-12-06 tie-bar directionality correction
+
+Affricate tie bars were also removed symmetrically by the legacy normalizers. They are now preserved on gold/reference paths and may be removed only from captured prediction samples. This applies to Python, browser, Narrow shared-normalized, multi-engine, paired Native/g2pk and reference-aware scoring. Strict Narrow Exact/CER preserves tie bars. Reference-aware strict_exact also preserves them; the diagnostic prediction path records `affricate_tie_bar_notation` when it removes one. Directional tests cover both comparison directions.
+
+Normalization contract: `multi-engine-prediction-only-diacritic-normalization-v3`; broad-candidate benchmark v3; aggregate multi-engine diagnostic v7. Exact-head Verify and corrected matrix are queued on `2b0d9fbf4a4386e65ed6df4fc000b8610b287ea8`. K-SPAN API 403 / institutional fallback DNS failure remains the external blocker for six-track completion.
