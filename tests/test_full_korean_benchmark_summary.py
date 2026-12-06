@@ -44,7 +44,7 @@ def multi_report(eligible=2, input_reference_filter=None):
         "per_engine_occurrences": [{"token": "비공개", "gold": "secret"}],
     }
     if input_reference_filter is not None:
-        report["input_reference_filter"] = input_reference_filter
+        report["input_reference_filter"] = dict(input_reference_filter)
     return report
 
 
