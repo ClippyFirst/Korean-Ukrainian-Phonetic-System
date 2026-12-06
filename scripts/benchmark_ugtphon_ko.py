@@ -156,6 +156,11 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "skipped_missing_gold": skipped_missing_gold,
         "skipped_empty_variants": skipped_empty_variants,
         "engine_errors": errors,
+        "normalization": {
+            "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
+            "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
+            "gold_diacritic_policy": "preserve-all-present-diacritics",
+        },
         "worst_mismatches": sorted(
             (item for item in comparable if not item["exact"]),
             key=lambda item: (-(item["distance"] / max(len(item["normalized_predicted"]), len(item["closest_normalized_gold"]), 1)), -item["distance"], item["token"]),
