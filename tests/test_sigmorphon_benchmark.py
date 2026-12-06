@@ -33,8 +33,8 @@ def test_converter_adds_only_audited_optional_length_alternatives(tmp_path):
         "wikipron_commit": "eedd3facdc121110d087e55cda936be16bbd5166",
         "words": ["건물"] + [f"기초{i}" for i in range(1, 39)],
         "optional_first_syllable_length": {
-            "words": [f"추가{i}" for i in range(11)],
-            "details": {f"추가{i}": {"vowel": "a"} for i in range(11)},
+            "words": [f"추가{i}" for i in range(13)],
+            "details": {f"추가{i}": {"vowel": "a"} for i in range(13)},
         },
     }
     rows = _load_converter().convert(source, expected_rows=2, optional_length_audit=audit)
