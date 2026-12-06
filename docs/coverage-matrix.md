@@ -1,3 +1,44 @@
+## Mandatory benchmark acceptance gate — 2026-12-06
+
+**PARTIAL — implementation committed; exact-head acceptance pending.** The requested matrix is **11 engine/mode outputs × six benchmark tracks**:
+
+| Output set | Contents |
+|---|---|
+| 10-engine shared portfolio | ClippyFirst Native + nine packaged external engines |
+| 11th output | ClippyFirst Narrow v36 |
+| Six tracks | UGTPHON; SIGMORPHON 2021 Korean; Seoul Corpus SLR113; K-SPAN Modern; K-SPAN Conservative; IPA-Dict Korean |
+
+### Mandatory normalization and scoring rules
+
+- U+002E is removed only from ClippyFirst Native and ClippyFirst Narrow v36 predictions.
+- Dots and their positions remain in all nine packaged external-engine predictions.
+- Gold-reference dots, tie bars, length, tone, and phonetic diacritics remain intact. No gold-side normalization may create an exact match.
+- Reference-aware context processing may temporarily omit dot tokens while evaluating phonological context, but it must restore the original dot positions before Exact/CER comparison.
+- Prediction-only selected quality-diacritic normalization is governed by Broad IPA v3; gold stays feature-preserving.
+- Strict Narrow Exact/CER remains a separate NFC-only primary-output metric. Dot-only and shared-normalization diagnostics are explicitly labelled and cannot replace strict scores.
+
+### Current implementation and CI state
+
+The policy is implemented in the Python multi-engine scorer, the JavaScript reference-aware scorer, Native UGTPHON and surface diagnostics, Native/g2pk paired scoring, Narrow dot-only/shared diagnostics, and browser Native/g2pk scoring. Regression tests cover gold-dot immutability, external dot-position preservation, Native/Narrow prediction-only removal, and dot restoration after tie-bar normalization.
+
+The Narrow dot-only contract is now engine-owned-prediction-only-syllable-dot-v2. Two stale CI gates were corrected: SIGMORPHON Broad IPA v2 → v3, and Narrow dot contract v1 → v2.
+
+Latest scoring/workflow code head: d35a0878ec195b5b253c6ad50a9713d164c883da; latest branch head after handoff documentation update: 965505f1569abc67c491882b3dcb8c84a2d90b1e. PR #540 remains open/draft.
+
+| Check | Run | State |
+|---|---:|---|
+| Full 11×6 multi-engine matrix | 47654875373 | PENDING |
+| Narrow Exact/CER + corrected dot diagnostics | 47654875492 | PENDING |
+| Exact-head Verify | 47654875344 | QUEUED |
+| Master table/research corpus | 47654870631 | QUEUED |
+| Morphology consensus | 47654799979 | IN_PROGRESS |
+
+A prior Narrow run (47654566659) generated a v2 scoring artifact but failed the workflow because its validator still expected v1; the validator is fixed in d35a0878 and must be rerun. A prior full multi-engine run (47651682783) failed because the SIGMORPHON gate still expected Broad IPA v2; the gate is fixed to v3 and that old artifact is not accepted.
+
+**Do not certify or publish an 11×6 matrix yet.** Acceptance requires exact-head Verify success, successful corrected Narrow and multi-engine runs, and inspection of the final aggregate artifact for all 66 cells (11 outputs × six tracks), valid denominators, and the gold-immutable prediction-only dot policy. K-SPAN v2.1 retrieval remains separately BLOCKED by official Dataverse HTTP 403 and institutional mirror DNS failure; no substitute corpus is permitted.
+
+---
+
 ## Mandatory benchmark acceptance gate — 2026-12-02
 
 **DONE_VERIFIED — v34 exact-head acceptance:** strict Narrow Exact/CER scores one selected primary output per token; emitted variants never rescue a strict mismatch. Strict normalization is NFC only, preserving syllable dots, tie bars, diacritics, length, tone, internal whitespace and `g`/`ɡ`. Candidate-oracle and reference-convention-tolerant metrics are separate, explicitly labelled diagnostics. Comma-separated references fail closed.
