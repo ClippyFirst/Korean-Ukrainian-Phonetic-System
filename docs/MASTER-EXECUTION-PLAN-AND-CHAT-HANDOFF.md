@@ -1,3 +1,47 @@
+# Current handoff — engine-owned syllable-dot matrix, 2026-12-06
+
+**Active branch:** `feat/native-nasal-palatalization-ipa-v36-2026-12-05`  
+**Current code/test head:** `1f7c88e886a3e6866290c02f299ef4ec37d2f289`  
+**Latest documentation-only continuation:** `06f9d13d6d0a66f96af2d2a248dceede0bc8c020`  
+**PR #540:** open, Draft, stacked on PR #539; do not merge or rebase either PR in this continuation.
+
+## Owner's benchmark contract
+
+The requested output is 11 engine/mode outputs across six tracks: 10-engine portfolio (ClippyFirst Native plus nine packaged external engines), plus ClippyFirst Narrow v36, on UGTPHON, SIGMORPHON 2021 Korean, Seoul Corpus SLR113, K-SPAN Modern, K-SPAN Conservative, and IPA-Dict Korean.
+
+- Remove U+002E only from ClippyFirst Native and ClippyFirst Narrow v36 predictions.
+- Preserve all nine packaged external-engine predictions, including their dot positions.
+- Preserve gold-reference dots, tie bars, length, tone, and phonetic diacritics. No gold-side normalization.
+- Reference-aware context processing may temporarily omit dot tokens, but must restore exact positions before Exact/CER.
+- Prediction-side selected diacritic normalization remains separate under Broad IPA v3; it cannot rewrite gold.
+- Strict Narrow Exact/CER is primary-output-only and NFC-only. Dot-only, shared-normalization, candidate-oracle, and reference-convention diagnostics must remain separately labelled.
+
+## Implementation and verification
+
+The policy is implemented in `scripts/benchmark_multi_engine_ko.py`, `scripts/reference_aware_ipa_scoring.mjs`, `scripts/score_reference_aware_engine_matrix.mjs`, Native UGTPHON/surface and Native-vs-g2pk diagnostics, Narrow dot-only/shared diagnostics, and Browser Native/g2pk scoring. Regression tests cover immutable gold dots, exact external dot-position preservation, Native/Narrow prediction-only dot removal, and dot-boundary restoration after tie-bar normalization.
+
+Exact-head Verify on code/test head `1f7c88e`:
+- Run 47659600935: PASS — Python regression/data integrity, Browser regression/build, clean wheel installation.
+- Run 47659596726: PASS — duplicate push-triggered Verify on the same code/test head.
+- Run 47659596748: PASS — master table/research corpus artifact generation.
+- Run 47659600878: PASS — auxiliary Narrow IPA primary Exact/CER workflow.
+- Run 47659600877: PASS — paired Native/g2pk diagnostic.
+- Run 47659600882: IN_PROGRESS — full multi-engine workflow; current active stage was the UGTPHON multi-engine comparison at last inspection.
+
+## K-SPAN v2.1 download correction
+
+Run 47658653484 exposed the cause of the checksum mismatch. Dataverse's default tabular access representation is archival `.tab`, while the repository's published MD5 pin corresponds to the uploaded original `kspan_base.csv`. Dataverse file metadata identifies file 1010 as archival `kspan_base.tab`, with original filename `kspan_base.csv`; the data access API documents `format=original` for requesting the saved original. The canonical CSV URL now uses `?format=original`. The institutional mirror fallback is now addressed by DOI and version 2.1; numeric file IDs are never reused across different Dataverse hosts. Exact MD5 pins remain mandatory for both CSV and PDF. The updated tests assert these behaviors.
+
+The prior run 47658653484 failed because it downloaded the archival representation and then correctly rejected its checksum. It is superseded and must not be used as matrix evidence. Older run 47657276911 uses the pre-fix source adapter and is not accepted. Do not accept an unpinned file or substitute another K-SPAN version.
+
+## Acceptance still pending
+
+Do not certify the 11×6 matrix until run 47659600882 completes and its aggregate artifact is downloaded and inspected for all 66 cells, valid denominators, 10 external/Native outputs plus Narrow per track, the exact prediction-only dot policy, and the K-SPAN v2.1 source checksums. If K-SPAN remains inaccessible, mark its two tracks BLOCKED_EXTERNAL_SOURCE and do not claim a complete 11×6 matrix. No substitute data, inferred scores, or gold-side normalization is permitted.
+
+The repository remains a research-stage partial prototype; this benchmark does not validate Ukrainian target adaptation or independently adjudicated speaker-matched Narrow accuracy.
+
+---
+
 # v34 continuation — primary nucleus-conditioned vowel-quality rules (2026-12-02)
 
 **Branch:** `feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02`  
