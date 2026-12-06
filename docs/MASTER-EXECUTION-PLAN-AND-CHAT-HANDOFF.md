@@ -5692,7 +5692,7 @@ Current state: scoring and benchmark implementation **DONE_VERIFIED**; full corr
 
 ## Continuation update — complete accepted-reference scoring
 
-**PARTIAL; corrected 11×6 matrix is awaiting the benchmark artifact.** The earlier matrix had two concrete reference-coverage defects: IPA-Dict sampled multi-pronunciation words were excluded, and SIGMORPHON source-verified optional first-syllable length alternatives were not represented. Both are corrected in code. IPA-Dict retains every source-listed comma-separated pronunciation (54 such tokens expected in the fixed sample); SIGMORPHON preserves primary IPA and adds 50 individually source-audited accepted forms (39 ɘː-lineage + 11 headword-reviewed). All engines receive the same accepted gold alternatives. Native/Narrow prediction-only dot removal remains; gold is never normalized to remove dots or phonetic distinctions.
+**PARTIAL; corrected 11×6 matrix is awaiting the benchmark artifact.** The earlier matrix had two concrete reference-coverage defects: IPA-Dict sampled multi-pronunciation words were excluded, and SIGMORPHON source-verified optional first-syllable length alternatives were not represented. Both are corrected in code. IPA-Dict retains every source-listed comma-separated pronunciation (54 such tokens expected in the fixed sample); SIGMORPHON preserves primary IPA and adds 52 individually source-audited accepted forms (39 ɘː-lineage + 13 headword-reviewed). All engines receive the same accepted gold alternatives. Native/Narrow prediction-only dot removal remains; gold is never normalized to remove dots or phonetic distinctions.
 
 Corrected-head verification:
 - `5d624c23cdb1e549e3700b55670113979206f48c` — current head at the time of this update.
