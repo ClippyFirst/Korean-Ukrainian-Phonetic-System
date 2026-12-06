@@ -295,7 +295,8 @@ test('Narrow Exact normalization preserves all phonetic and boundary distinction
   const fixtureEngine={convert:()=>({ipa:'a',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
   const broadNormalized=evaluateRows(rows,fixtureEngine,'strict','broad-normalization fixture');
   const narrowExact=evaluateRows(rows,fixtureEngine,'strict','narrow-normalization fixture',null,{normalizer:normalizeIpaNarrow});
-  assert.equal(broadNormalized.exact_matches,1,'legacy broad normalization remains unchanged');
+  assert.equal(broadNormalized.exact_matches,0,'shared diagnostic must not erase gold-side quality marks');
+  assert.equal(broadNormalized.records[0].closest_normalized_gold,'a̠','gold retains its original quality mark');
   assert.equal(narrowExact.exact_matches,0,'Narrow Exact must not erase meaningful IPA diacritics');
   assert.equal(narrowExact.cer_scoring_contract,'set-valued-narrow-cer-v1');
   const boundaryRows=[{id:'narrow-boundary-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'ab'}]}];
