@@ -79,8 +79,8 @@ test('Type 1 normalization is prediction-side and restricted to Narrow', () => {
   assert.equal(result.engines.engine_a.exact_matches, 1);
   assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 1 / 5);
   assert.equal(result.engines.engine_b.exact_matches, 2);
-  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 1,
-    'gold-side Type 1 detail remains significant; only the literal tie-bar serialization match remains');
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 0,
+    'gold-side Type 1 detail and tie-bar serialization remain significant; unmarked predictions cannot erase gold marks');
   assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches_from_accepted_alternatives, 0,
     'the two gold-side Type 1 marks are not removed from benchmark references');
   assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v36');
@@ -110,8 +110,8 @@ test('matrix strips syllable dots only for Native and Narrow, not packaged engin
 test('K-SPAN retains phonemic voicing outside the intervocalic allophone and accepts coda release detail', () => {
   const modern = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Modern');
   const conservative = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Conservative');
-  assert.equal(modern.engines.engine_a.exact_matches, 1);
-  assert.equal(conservative.engines.engine_a.exact_matches, 1);
+  assert.equal(modern.engines.engine_a.exact_matches, 0);
+  assert.equal(conservative.engines.engine_a.exact_matches, 0);
   assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 1 / 5);
 });
 
@@ -129,9 +129,9 @@ test('Narrow primary score stays separate from the optimistic set-valued oracle'
     { occurrence_id: '4', row_id: 'row-4', token: '가', predicted: null, output_set: [], gold: 'aka', exact: false }
   ];
   const result = scoreReferenceAwareEngineMatrix(report, 'K-SPAN Modern', narrowRecords);
-  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 2,
-    'the primary prediction may simplify its own Narrow coda-release mark, not a gold-side mark');
-  assert.equal(result.engines.clippyfirst_narrow_v36.set_valued_oracle.exact_matches, 3,
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 1,
+    'only the prediction-side coda-release mark is simplified; gold-side aspiration and tie-bar distinctions remain significant');
+  assert.equal(result.engines.clippyfirst_narrow_v36.set_valued_oracle.exact_matches, 2,
     'the separately reported oracle may use a declared alternative output');
   assert.equal(result.engines.clippyfirst_narrow_v36.set_valued_oracle.scoring_contract, 'eojeol-local-set-valued-oracle-v1');
 });
