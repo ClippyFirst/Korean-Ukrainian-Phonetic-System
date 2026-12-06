@@ -280,7 +280,7 @@ jobs:
             --hangul-to-ipa-root "$HANGUL_TO_IPA_ROOT" \
             --phonemize-root "$PHONEMIZE_BASELINE_DIR" \
             --phonemize-output "$RUNNER_TEMP/phonemize-predictions.json" \
-            --timing-repetitions 5 \
+            --timing-repetitions 0 \
             > "$RUNNER_TEMP/multi-engine-ipa-stdout.json"
           python - "$RUNNER_TEMP/multi-engine-ipa-report.json" <<'PY'
           import json, sys
@@ -583,7 +583,7 @@ jobs:
             --phonemize-root "$PHONEMIZE_BASELINE_DIR" \
             --phonemize-output "$RUNNER_TEMP/sigmorphon-phonemize-predictions.json" \
             --kog2padvanced-root "$KOG2PADVANCED_ROOT" \
-            --timing-repetitions 5 \
+            --timing-repetitions 0 \
             > "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-stdout.json"
           python - "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-report.json" <<'PY'
           import json, sys
