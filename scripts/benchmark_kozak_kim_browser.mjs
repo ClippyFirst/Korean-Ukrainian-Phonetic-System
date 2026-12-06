@@ -56,7 +56,7 @@ export function normalizeIpa(value, { removeDots = true, removeTieBar = false, r
   const text = String(value ?? '').normalize('NFD').replace(/g/gu, 'ɡ');
   const serialized = removeTieBar ? text.replaceAll(TIE_BAR, '') : text;
   return [...serialized]
-    .filter(char => !/\s/u.test(char) && char !== '.'
+    .filter(char => !/\s/u.test(char) && (!removeDots || char !== '.')
       && (!removeIgnorableDiacritics || !IGNORABLE_DIACRITICS.has(char)))
     .join('')
     .normalize('NFC');
