@@ -51,6 +51,10 @@ def _audited_optional_length_words(audit: dict[str, object] | None) -> dict[str,
         return {}
     if audit.get("status") != "PASS":
         raise ValueError("SIGMORPHON optional-length audit must have PASS status")
+    if audit.get("sigmorphon_commit") != "821bcdece5a47820872215969f275004b0abe80c":
+        raise ValueError("SIGMORPHON optional-length audit does not match the pinned test source")
+    if audit.get("wikipron_commit") != "eedd3facdc121110d087e55cda936be16bbd5166":
+        raise ValueError("SIGMORPHON optional-length audit does not match the pinned WikiPron source")
     base_words = audit.get("words")
     optional = audit.get("optional_first_syllable_length")
     if not isinstance(base_words, list) or not isinstance(optional, dict):
