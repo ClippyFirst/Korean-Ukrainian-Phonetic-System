@@ -42,6 +42,16 @@ export function tokenizeReferenceAwareIpa(value, options) {
   return tokenize(value, options);
 }
 
+function syllableDotBoundaries(value) {
+  const boundaries = [];
+  let segmentCount = 0;
+  for (const token of tokenize(value, { removeDots: false })) {
+    if (token === ".") boundaries.push(segmentCount);
+    else segmentCount += 1;
+  }
+  return boundaries;
+}
+
 function baseOf(token) {
   return [...token].find(char => !/\p{M}/u.test(char)) ?? token;
 }
@@ -307,7 +317,7 @@ function applyCodaObstruentNasalization(tokens, context, families) {
   }
 }
 
-function applyLiquidAssimilation(tokens, context, families) {
+function applyLiquidAssimilation(tokens, context, families, spliceTokens = (...args) => tokens.splice(...args)) {
   if (!context) return;
   const lateralCount = tokens.filter(token => ["l","ɾ"].includes(baseOf(token))).length;
   const longLateral = tokens.map((token, index) => ({ token, index }))
@@ -315,7 +325,7 @@ function applyLiquidAssimilation(tokens, context, families) {
   if (longLateral.length === 1 && lateralCount === 1) {
     const index = longLateral[0].index;
     if (isVowel(tokens[index - 1] ?? "") && isOnsetFollowedByVowel(tokens, index)) {
-      tokens.splice(index, 1, "l", "l");
+      spliceTokens(index, 1, "l", "l");
       families.add(context.kind === "noncoronal_l"
         ? "liquid_assimilation_after_noncoronal_coda"
         : "liquid_assimilation_across_coda_onset");
@@ -394,7 +404,23 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   if (!["seoul-phonemic-v1", "kspan-modern-worldbet-v1", "kspan-conservative-worldbet-v1"].includes(profileId)) {
     throw new TypeError("unsupported reference-aware IPA profile: " + profileId);
   }
-  const tokens = tokenize(value, options);
+  // Dots are excluded from phonological context matching, but their exact
+  // boundaries are retained for output whenever the caller does not own the
+  // prediction. Gold references always use this preservation path.
+  const dotBoundaries = options.removeDots === false ? syllableDotBoundaries(value) : [];
+  const tokens = tokenize(value, { ...options, removeDots: true });
+  const spliceTokens = (start, deleteCount, ...inserted) => {
+    const end = start + deleteCount;
+    tokens.splice(start, deleteCount, ...inserted);
+    for (let index = 0; index < dotBoundaries.length; index += 1) {
+      const boundary = dotBoundaries[index];
+      if (boundary > start && boundary < end) {
+        dotBoundaries[index] = start + Math.min(boundary - start, inserted.length);
+      } else if (boundary >= end) {
+        dotBoundaries[index] += inserted.length - deleteCount;
+      }
+    }
+  };
   const contextToken = typeof context === "string" ? context : context?.token;
   const parsedSyllables = parseHangulSyllables(contextToken);
   const oneWordContext = parsedSyllables.length > 0
@@ -518,7 +544,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
         families.add("front_rounded_vowel_glide_variation");
       } else if (tokens[i] === "w" || tokens[i] === "ɥ") {
         if (tokens[i + 1] === "i") {
-          tokens.splice(i, 2, "y");
+          spliceTokens(i, 2, "y");
           families.add("front_rounded_vowel_glide_variation");
         }
       }
@@ -533,7 +559,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   if (includeResearchOnly && !kspanModern && oeCount > 0 && oePatterns === oeCount) {
     for (let i = 0; i < tokens.length; i += 1) {
       if (tokens[i] === "w" && baseOf(tokens[i + 1] ?? "") === "e") {
-        tokens.splice(i, 2, "ø");
+        spliceTokens(i, 2, "ø");
         families.add("front_mid_rounded_vowel_monophthong_diphthong_variation");
       }
     }
@@ -578,7 +604,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
         && roundedMonophthongPatterns <= oeCount && !ambiguousRoundedMonophthong) {
       for (let i = 0; i < tokens.length; i += 1) {
         if (tokens[i] === "ø") {
-          tokens.splice(i, 1, "w", "ɛ");
+          spliceTokens(i, 1, "w", "ɛ");
           i += 1;
           families.add("kspan_modern_rounded_mid_vowel_neutralization");
         } else if (tokens[i] === "w" && tokens[i + 1] === "e") {
@@ -603,7 +629,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
     ? expectedHAllophones(syllables) : null;
   if (includeResearchOnly) {
     applyCodaObstruentNasalization(tokens, codaObstruentNasalContext, families);
-    applyLiquidAssimilation(tokens, liquidAssimilationContext, families);
+    applyLiquidAssimilation(tokens, liquidAssimilationContext, families, spliceTokens);
     applyPostCodaFortition(tokens, postCodaFortitionContext, families);
   }
   const hLikeCount = tokens.filter(token => H_LIKE_TOKENS.has(token)).length;
@@ -731,8 +757,20 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
     normalized.push(token);
   }
 
+  const serialized = [];
+  if (dotBoundaries.length) {
+    const dotsAt = new Map();
+    for (const boundary of dotBoundaries) dotsAt.set(boundary, (dotsAt.get(boundary) ?? 0) + 1);
+    for (let index = 0; index <= normalized.length; index += 1) {
+      const dotCount = dotsAt.get(index) ?? 0;
+      if (dotCount) serialized.push(".".repeat(dotCount));
+      if (index < normalized.length) serialized.push(normalized[index]);
+    }
+  } else {
+    serialized.push(...normalized);
+  }
   return {
-    normalized: normalized.join("").normalize("NFC"),
+    normalized: serialized.join("").normalize("NFC"),
     accepted_families: [...families].sort()
   };
 }
@@ -740,17 +778,15 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
 export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDistance, context = null, engineId = null, options = {}) {
   if (typeof editDistance !== "function") throw new TypeError("editDistance function is required");
   const ownEngine = engineId === "clippyfirst_native" || engineId === "clippyfirst_narrow_v36";
-  const removePredictionDots = engineId == null || ownEngine;
-  // Dots are kept out of phonological context matching so they cannot block
-  // cross-syllable rules. For packaged engines, retain their count as explicit
-  // serialization errors in Exact/CER after contextual normalization.
-  const predictionDotCount = removePredictionDots ? 0 : [...String(prediction ?? "")].filter(char => char === ".").length;
+  const removePredictionDots = ownEngine;
+  // Dot boundaries are excluded from phonological context matching but
+  // reinserted at their original positions for external predictions and gold.
   const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, {
-    ...options, removeDots: true, removeTieBar: true, engineId, normalizeType1: true
+    ...options, removeDots: removePredictionDots, removeTieBar: true, engineId, normalizeType1: true
   });
-  const normalizedPrediction = predicted.normalized + ".".repeat(predictionDotCount);
+  const normalizedPrediction = predicted.normalized;
   const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, {
-    ...options, removeDots: true, removeTieBar: false, engineId, normalizeType1: false
+    ...options, removeDots: false, removeTieBar: false, engineId, normalizeType1: false
   }))
     .filter(value => value.normalized);
   if (!references.length) throw new TypeError("no usable IPA reference");
@@ -759,9 +795,9 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
     gold: reference.normalized,
     accepted_families: reference.accepted_families
   })).sort((a, b) => a.distance - b.distance)[0];
-  const strictPrediction = (tokenizeReferenceAwareIpa(prediction, { removeDots: true }).join("") + ".".repeat(predictionDotCount)).normalize("NFC");
+  const strictPrediction = tokenizeReferenceAwareIpa(prediction, { removeDots: removePredictionDots }).join("").normalize("NFC");
   const strictReferences = String(goldRaw ?? "").split(",")
-    .map(value => tokenizeReferenceAwareIpa(value, { removeDots: true }).join("").normalize("NFC"))
+    .map(value => tokenizeReferenceAwareIpa(value, { removeDots: false }).join("").normalize("NFC"))
     .filter(Boolean);
   const strictExact = strictReferences.includes(strictPrediction);
   // A prediction is an enrichment over the selected reference when the scorer
