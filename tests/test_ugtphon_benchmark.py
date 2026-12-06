@@ -12,7 +12,7 @@ def test_ipa_normalization_preserves_gold_dots_by_default_and_can_remove_predict
 def test_ipa_quality_mark_removal_is_explicitly_prediction_side_only():
     assert normalize_ipa("a̠", remove_ignorable_diacritics=True) == normalize_ipa("a")
     assert normalize_ipa("t͡ɕ", remove_tie_bar=True) == normalize_ipa("tɕ")
-    assert normalize_ipa("t͡ɕʰɛ̝.k̚", remove_tie_bar=True, remove_ignorable_diacritics=True) == normalize_ipa("tɕʰɛk̚")
+    assert normalize_ipa("t͡ɕʰɛ̝.k̚", remove_dots=True, remove_tie_bar=True, remove_ignorable_diacritics=True) == normalize_ipa("tɕʰɛk̚", remove_dots=True)
 
 
 def test_ipa_normalization_preserves_gold_syllable_dot_positions():
