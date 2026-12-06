@@ -10,22 +10,31 @@ ENGINE_IDS = [
     "hangul_to_ipa_2026", "espeak_ng_ko", "phonemize_2_0_1",
 ]
 
-def multi_report():
+IPA_DICT_FILTER = {
+    "input_token_occurrences": 2,
+    "ambiguous_reference_tokens_excluded": 1,
+    "retained_token_occurrences": 1,
+    "policy": "exclude-multi-pronunciation-tokens-without-selecting-a-pronunciation",
+}
+
+
+def multi_report(eligible=2, input_reference_filter=None):
+    exact_rate = 1 / eligible
     engines = {
         name: {
-            "scored_tokens": 2, "exact_matches": 1, "exact_match_rate": 0.5,
+            "scored_tokens": eligible, "exact_matches": 1, "exact_match_rate": exact_rate,
             "character_error_rate": 0.1, "coverage": 1.0,
-            "coverage_adjusted_exact_match_rate": 0.5,
+            "coverage_adjusted_exact_match_rate": exact_rate,
             "dot_only": {
-                "scored_tokens": 2, "exact_matches": 1, "exact_match_rate": 0.5,
+                "scored_tokens": eligible, "exact_matches": 1, "exact_match_rate": exact_rate,
                 "character_error_rate": 0.1, "reference_characters": 20,
             },
             "per_engine_occurrences": [{"token": "비공개", "gold": "secret"}],
         } for name in ENGINE_IDS
     }
-    return {
-        "benchmark": "fixture", "dataset_source": "fixture source", "dataset_rows": 2,
-        "eligible_token_occurrences": 2, "unique_hangul_words": 2,
+    report = {
+        "benchmark": "fixture", "dataset_source": "fixture source", "dataset_rows": eligible,
+        "eligible_token_occurrences": eligible, "unique_hangul_words": eligible,
         "engine_order": ENGINE_IDS, "engines": engines,
         "dot_only_normalization": {
             "contract": "engine-owned-prediction-only-syllable-dot-v2",
@@ -34,23 +43,31 @@ def multi_report():
         },
         "per_engine_occurrences": [{"token": "비공개", "gold": "secret"}],
     }
+    if input_reference_filter is not None:
+        report["input_reference_filter"] = input_reference_filter
+    return report
+
 
 def narrow_six_corpus_report():
     names = ["UGTPHON", "SIGMORPHON", "Seoul Corpus SLR113", "K-SPAN Modern",
              "K-SPAN Conservative", "IPA-Dict Korean"]
     datasets = {}
     for name in names:
-        datasets[name] = {"extended_ipa": {
-            "narrow": {"eligible_tokens": 2, "scored_tokens": 2,
+        eligible = 1 if name == "IPA-Dict Korean" else 2
+        dataset = {"extended_ipa": {
+            "narrow": {"eligible_tokens": eligible, "scored_tokens": eligible,
                        "profile_id": "clippyfirst-korean-narrow-contextual-allophones-v36",
                        "profile_version": 36},
             "narrow_dot_normalized": {
                 "normalization_contract": "engine-owned-prediction-only-syllable-dot-v2",
                 "scoring_contract": "single-primary-output-dot-normalized-diagnostic-v1",
-                "scored_tokens": 2, "exact_matches": 1, "exact_match_rate": 0.5,
+                "scored_tokens": eligible, "exact_matches": 1, "exact_match_rate": 1 / eligible,
                 "character_error_rate": 0.1, "reference_characters": 20,
             },
         }}
+        if name == "IPA-Dict Korean":
+            dataset["input_reference_filter"] = dict(IPA_DICT_FILTER)
+        datasets[name] = dataset
     return {
         "narrow_dot_normalized_contract": "engine-owned-prediction-only-syllable-dot-v2",
         "datasets": datasets,
@@ -76,9 +93,13 @@ class FullAggregateArtifactTests(unittest.TestCase):
               "key_worldbet_integrity_status":"WARN","key_worldbet_integrity_mismatches":22843,
               "key_worldbet_integrity_mismatches_by_track":{"modern":13078,"conservative":9765},
               "key_worldbet_integrity_examples":["private-row-example"]}}),encoding="utf-8")
-            for _,relative in MULTI_ENGINE_REPORTS:
+            for track,relative in MULTI_ENGINE_REPORTS:
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
-                path.write_text(json.dumps(multi_report()),encoding="utf-8")
+                report = multi_report(
+                    eligible=1 if track == "ipa-dict-ko" else 2,
+                    input_reference_filter=IPA_DICT_FILTER if track == "ipa-dict-ko" else None,
+                )
+                path.write_text(json.dumps(report),encoding="utf-8")
             for track,relative in BROWSER_REPORTS:
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
                 path.write_text(json.dumps(browser_report(track.rsplit("-",1)[-1])),encoding="utf-8")
@@ -116,9 +137,13 @@ class FullAggregateArtifactTests(unittest.TestCase):
             (prepared/"manifest.json").write_text(json.dumps({"schema_version":1,"kspan":{
               "key_worldbet_integrity_status":"WARN","key_worldbet_integrity_mismatches":22843,
               "key_worldbet_integrity_mismatches_by_track":{"modern":13078,"conservative":9765}}}),encoding="utf-8")
-            for _,relative in MULTI_ENGINE_REPORTS:
+            for track,relative in MULTI_ENGINE_REPORTS:
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
-                path.write_text(json.dumps(multi_report()),encoding="utf-8")
+                report = multi_report(
+                    eligible=1 if track == "ipa-dict-ko" else 2,
+                    input_reference_filter=IPA_DICT_FILTER if track == "ipa-dict-ko" else None,
+                )
+                path.write_text(json.dumps(report),encoding="utf-8")
             for track,relative in BROWSER_REPORTS:
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
                 path.write_text(json.dumps(browser_report(track.rsplit("-",1)[-1])),encoding="utf-8")
@@ -128,6 +153,30 @@ class FullAggregateArtifactTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError,"Narrow eligible denominator"):
                 build_summary(root)
 
+
+    def test_rejects_ipa_dict_cohort_filter_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); prepared=root/"open-korean-benchmarks-work"/"prepared"
+            prepared.mkdir(parents=True)
+            (prepared/"manifest.json").write_text(json.dumps({"schema_version":1,"kspan":{
+              "key_worldbet_integrity_status":"WARN","key_worldbet_integrity_mismatches":22843,
+              "key_worldbet_integrity_mismatches_by_track":{"modern":13078,"conservative":9765}}}),encoding="utf-8")
+            for track,relative in MULTI_ENGINE_REPORTS:
+                path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
+                report=multi_report(
+                    eligible=1 if track == "ipa-dict-ko" else 2,
+                    input_reference_filter=IPA_DICT_FILTER if track == "ipa-dict-ko" else None,
+                )
+                if track == "ipa-dict-ko":
+                    report["input_reference_filter"]["ambiguous_reference_tokens_excluded"] = 0
+                path.write_text(json.dumps(report),encoding="utf-8")
+            for track,relative in BROWSER_REPORTS:
+                path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_text(json.dumps(browser_report(track.rsplit("-",1)[-1])),encoding="utf-8")
+            (root/"narrow-v36-six-corpus-report.json").write_text(json.dumps(narrow_six_corpus_report()),encoding="utf-8")
+            with self.assertRaisesRegex(AssertionError,"IPA-Dict multi-engine and Narrow cohorts differ"):
+                build_summary(root)
+
     def test_rejects_soft_rewriting_a_strict_resolved_ipa(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory); prepared=root/"open-korean-benchmarks-work"/"prepared"
@@ -135,9 +184,13 @@ class FullAggregateArtifactTests(unittest.TestCase):
             (prepared/"manifest.json").write_text(json.dumps({"schema_version":1,"kspan":{
               "key_worldbet_integrity_status":"WARN","key_worldbet_integrity_mismatches":22843,
               "key_worldbet_integrity_mismatches_by_track":{"modern":13078,"conservative":9765}}}),encoding="utf-8")
-            for _,relative in MULTI_ENGINE_REPORTS:
+            for track,relative in MULTI_ENGINE_REPORTS:
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
-                path.write_text(json.dumps(multi_report()),encoding="utf-8")
+                report = multi_report(
+                    eligible=1 if track == "ipa-dict-ko" else 2,
+                    input_reference_filter=IPA_DICT_FILTER if track == "ipa-dict-ko" else None,
+                )
+                path.write_text(json.dumps(report),encoding="utf-8")
             for track,relative in BROWSER_REPORTS:
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
                 path.write_text(json.dumps(browser_report(track.rsplit("-",1)[-1])),encoding="utf-8")
