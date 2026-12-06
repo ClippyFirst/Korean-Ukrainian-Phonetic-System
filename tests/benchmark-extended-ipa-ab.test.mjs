@@ -21,6 +21,8 @@ const rows = [{
 test('browser scoring normalizes selected quality marks on predictions only', () => {
   assert.notEqual(normalizeIpa('a̠'), normalizeIpa('a'));
   assert.equal(normalizeIpa('a̠', { removeIgnorableDiacritics: true }), normalizeIpa('a'));
+  assert.notEqual(normalizeIpa('t͡ɕ'), normalizeIpa('tɕ'));
+  assert.equal(normalizeIpa('t͡ɕ', { removeTieBar: true }), normalizeIpa('tɕ'));
   assert.notEqual(normalizeIpaNarrow('a̠'), normalizeIpaNarrow('a'),
     'strict Narrow Exact/CER preserves all diacritics');
 
@@ -34,6 +36,11 @@ test('browser scoring normalizes selected quality marks on predictions only', ()
   const goldMark = evaluateRows(markedGold, makeEngine('a'));
   assert.equal(goldMark.records[0].closest_normalized_gold, 'a̠');
   assert.equal(goldMark.exact_matches, 0);
+  const tiePrediction = evaluateRows(unmarkedGold.map(row => ({ ...row, tokens: [{ canonical: '가', phoneme: 'tɕ' }] })), makeEngine('t͡ɕ'));
+  assert.equal(tiePrediction.exact_matches, 1);
+  const tieGold = evaluateRows(unmarkedGold.map(row => ({ ...row, tokens: [{ canonical: '가', phoneme: 't͡ɕ' }] })), makeEngine('tɕ'));
+  assert.equal(tieGold.exact_matches, 0);
+  assert.equal(tieGold.records[0].closest_normalized_gold, 't͡ɕ');
 
   assert.equal(normalizeIpaBroadCandidateWithLoss('a̠').normalized, 'a̠');
   assert.equal(normalizeIpaBroadCandidateWithLoss('a̠', { removeDiacritics: true }).normalized, 'a');
