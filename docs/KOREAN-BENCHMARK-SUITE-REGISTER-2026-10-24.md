@@ -1172,3 +1172,10 @@ A first attempt exposed stale symmetric assumptions in three engine-matrix test 
 The first correction covered only `reference_aware_ipa_scoring.mjs`; an audit of the legacy shared normalizer found that `benchmark_ugtphon_ko.py`, `benchmark_multi_engine_ko.py` and `benchmark_native_vs_g2pk_ko.py` also stripped selected quality marks from both predictions and gold. These call sites are now one-sided: approved selected quality marks may be removed from captured prediction samples, while gold references preserve them. The broad-candidate diagnostic now has an explicit prediction-only diacritic-removal option. Strict Narrow Exact/CER and dot-only metrics remain separate and do not inherit this allowance. No engine runtime source is modified.
 
 New directional regressions exercise shared scoring, broad-candidate scoring and Native/g2pk pairing. The new exact-head Verify and corrected 11×6 matrix are pending; earlier matrix runs before this legacy-normalizer correction are superseded. Status: code **PARTIAL pending exact-head CI and aggregate artifact**.
+
+
+## 2026-12-06 — broad-candidate v3 uses prediction-only normalization
+
+The broad-candidate profile previously transformed both prediction and gold, including collapsing palatal nasal `ɲ`, lateral distinctions and aspiration. It now applies the profile only to prediction samples; gold alternatives are preserved after NFC only. `reference_feature_loss_counts` is empty by design. The profile metadata explicitly declares prediction-only application and NFC-only gold; `BROAD_CANDIDATE_BENCHMARK_VERSION` is now 3 and the aggregate multi-engine diagnostic version is v7. Directional tests verify `ɲ` prediction → `n` gold may match in this research-only diagnostic, but `n` prediction → `ɲ` gold does not. The strict/shared/reference-aware contracts remain separate.
+
+Latest scoring code head `b3ba6a58667db99e6ee4fa87b0655067e7938e98`; exact-head Verify and corrected 11×6 aggregate matrix are pending. Prior matrix runs predate this correction and are superseded.
