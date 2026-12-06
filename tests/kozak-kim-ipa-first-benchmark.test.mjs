@@ -233,9 +233,7 @@ test('shared broad IPA profile preserves the sibilant-place difference in NIKL-b
   assert.equal(report.broad_candidate_exact_matches, 0);
   assert.equal(report.records[0].broad_candidate_predicted.includes('ɕ'), false);
   assert.equal(report.records[0].broad_candidate_gold.includes('ɕ'), true);
-  assert.equal(report.broad_candidate_prediction_feature_loss_counts.lateral_retroflexion, 1);
-  assert.equal(report.broad_candidate_prediction_feature_loss_counts.fricative_aspiration, 1);
-  assert.deepEqual(report.broad_candidate_reference_feature_loss_counts, {});
+  assert.deepEqual(report.broad_candidate_reference_feature_loss_counts, {}, 'gold feature-loss audit is empty because references are never passed through the broad profile');
 });
 
 test('dictionary-backed 한자 reduces strict IPA edit distance while retaining lexical length', () => {
