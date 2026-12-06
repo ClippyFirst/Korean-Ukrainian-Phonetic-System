@@ -330,7 +330,8 @@ def _score(prediction: str, gold_raw: str, engine_id: str | None = None) -> dict
     """Score CER, PER and feature proxy using engine-aware syllable-dot normalization."""
     remove_dots = _remove_prediction_dots(engine_id)
     predicted = normalize_ipa(
-        prediction, remove_dots=remove_dots, remove_ignorable_diacritics=True
+        prediction, remove_dots=remove_dots, remove_tie_bar=True,
+        remove_ignorable_diacritics=True
     )
     variants = _gold_variants(gold_raw)
     if not variants:
@@ -344,7 +345,7 @@ def _score(prediction: str, gold_raw: str, engine_id: str | None = None) -> dict
     feature_distance, feature_gold, feature_reference_segments = min(feature_candidates, key=lambda item: item[0])
     unsupported = sum(_segment_features(segment).get("kind") == "unknown" for segment in predicted_segments + feature_reference_segments)
     broad_prediction, prediction_loss = normalize_ipa_broad_candidate_with_loss(
-        prediction, remove_dots=remove_dots, remove_diacritics=True
+        prediction, remove_dots=remove_dots, remove_tie_bar=True, remove_diacritics=True
     )
     # Broad-candidate simplification is prediction-side only. Keep each gold
     # IPA alternative intact (apart from technical NFC) so its phonetic
@@ -1755,7 +1756,7 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
         "normalization": {
             "normalization_contract": "multi-engine-prediction-only-quality-diacritic-normalization-v2",
             "function": "benchmark_ugtphon_ko.normalize_ipa",
-            "rules": "NFD canonicalization, g->ɡ, tie bars and whitespace are normalized for comparison; selected narrow quality diacritics are removed from prediction samples only and preserved in gold references; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are normalized away",
+            "rules": "NFD canonicalization and g->ɡ are normalized for comparison; tie bars and selected narrow quality diacritics are removed from prediction samples only and preserved in gold references; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are normalized away",
             "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
             "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
             "gold_diacritic_policy": "preserve-all-present-diacritics",
