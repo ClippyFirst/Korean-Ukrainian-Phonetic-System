@@ -11,12 +11,12 @@ const VOICED_NEIGHBOURS = new Set([...VOWELS, ...SONORANTS]);
 const VOWEL_QUALITY_MARKS = new Set(["\u0320", "\u031e", "\u031d", "\u0339"]);
 const IPA_MODIFIER_LETTERS = new Set(["ʰ", "ʷ", "ʲ", "ˠ", "ˤ", "ⁿ", "ˡ", "ᶣ", "ː", "ˑ", "ʼ"]);
 
-function tokenize(value, { removeDots = true } = {}) {
-  const chars = [...String(value ?? "").normalize("NFD")
+function tokenize(value, { removeDots = true, removeTieBar = false } = {}) {
+  let serialized = String(value ?? "").normalize("NFD")
     .replaceAll("c\u0327", "ç")
-    .replaceAll("g", "ɡ")
-    .replaceAll("͡", "").replaceAll("͜", "")
-    .replace(removeDots ? /[.\s]/gu : /\s/gu, "")];
+    .replaceAll("g", "ɡ");
+  if (removeTieBar) serialized = serialized.replaceAll("͡", "").replaceAll("͜", "");
+  const chars = [...serialized.replace(removeDots ? /[.\s]/gu : /\s/gu, "")];
   const tokens = [];
   for (let i = 0; i < chars.length; i += 1) {
     const char = chars[i];
@@ -424,6 +424,9 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   const geminateLateralTokenCount = tokens.filter(token => token === "ʎ").length;
   const sibilantTokenCount = tokens.filter(token => ["s","sʰ","ɕ","ɕʰ"].includes(token)).length;
   const families = new Set();
+  if (options.removeTieBar && /[͜͡]/u.test(String(value ?? ""))) {
+    families.add("affricate_tie_bar_notation");
+  }
   const normalized = [];
 
   // Remove narrow vowel-quality detail before profile-specific reference
@@ -743,11 +746,11 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   // serialization errors in Exact/CER after contextual normalization.
   const predictionDotCount = removePredictionDots ? 0 : [...String(prediction ?? "")].filter(char => char === ".").length;
   const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, {
-    ...options, removeDots: true, engineId, normalizeType1: true
+    ...options, removeDots: true, removeTieBar: true, engineId, normalizeType1: true
   });
   const normalizedPrediction = predicted.normalized + ".".repeat(predictionDotCount);
   const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, {
-    ...options, removeDots: true, engineId, normalizeType1: false
+    ...options, removeDots: true, removeTieBar: false, engineId, normalizeType1: false
   }))
     .filter(value => value.normalized);
   if (!references.length) throw new TypeError("no usable IPA reference");
