@@ -299,7 +299,12 @@ def test_wiktionary_optional_first_syllable_length_entries_enter_python_narrow_e
         if word in {"개장", "깨다"}:
             assert candidate.get("source_conditioning", {}).get("source_reference_vowel") == "ɛ"
             assert candidate.get("source_conditioning", {}).get("vowel") == "ɛ̝"
-        assert candidate.get("evidence_status") == "reference-transcription-convention-candidate-only"
+        expected_status = (
+            "dictionary-attested-lexical-pronunciation-variant-only"
+            if word in {"개장", "깨다"}
+            else "reference-transcription-convention-candidate-only"
+        )
+        assert candidate.get("evidence_status") == expected_status
         assert vowel in candidate["ipa"].split(".")[0], word
         assert candidate["ipa"] in narrow_set, word
 
