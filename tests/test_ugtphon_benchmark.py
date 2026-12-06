@@ -5,10 +5,12 @@ import json
 def test_ipa_normalization_removes_boundaries_but_preserves_gold_quality_marks():
     assert normalize_ipa("t͡ɕʰɛ̝.k̚") != normalize_ipa("tɕʰɛk̚")
     assert normalize_ipa("a̠") != normalize_ipa("a")
+    assert normalize_ipa("t͡ɕ") != normalize_ipa("tɕ")
 
 
 def test_ipa_quality_mark_removal_is_explicitly_prediction_side_only():
     assert normalize_ipa("a̠", remove_ignorable_diacritics=True) == normalize_ipa("a")
+    assert normalize_ipa("t͡ɕ", remove_tie_bar=True) == normalize_ipa("tɕ")
     assert normalize_ipa("t͡ɕʰɛ̝.k̚", remove_ignorable_diacritics=True) == normalize_ipa("tɕʰɛk̚")
 
 
