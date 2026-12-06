@@ -786,48 +786,57 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   if (typeof editDistance !== "function") throw new TypeError("editDistance function is required");
   const ownEngine = engineId === "clippyfirst_native" || engineId === "clippyfirst_narrow_v36";
   const removePredictionDots = ownEngine;
-  // Dot boundaries are excluded from phonological context matching but
-  // reinserted at their original positions for external predictions and gold.
+  // The profile-aware path is an additional accepted route, never a replacement
+  // for strict identity. Prediction-only notation handling (notably tie bars)
+  // can otherwise make a strict match disappear when the gold keeps its marks.
   const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, {
     ...options, removeDots: removePredictionDots, removeTieBar: true, engineId, normalizeType1: true
   });
-  const normalizedPrediction = predicted.normalized;
-  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, {
-    ...options, removeDots: false, removeTieBar: false, engineId, normalizeType1: false
-  }))
-    .filter(value => value.normalized);
-  if (!references.length) throw new TypeError("no usable IPA reference");
-  const closest = references.map(reference => ({
-    distance: editDistance(normalizedPrediction, reference.normalized),
-    gold: reference.normalized,
-    accepted_families: reference.accepted_families
-  })).sort((a, b) => a.distance - b.distance)[0];
-  const strictPrediction = tokenizeReferenceAwareIpa(prediction, { removeDots: removePredictionDots }).join("").normalize("NFC");
-  const strictReferences = String(goldRaw ?? "").split(",")
-    .map(value => tokenizeReferenceAwareIpa(value, { removeDots: false }).join("").normalize("NFC"))
-    .filter(Boolean);
-  const strictExact = strictReferences.includes(strictPrediction);
-  // A prediction is an enrichment over the selected reference when the scorer
-  // had to remove a source-supported detail from the prediction, but not from
-  // the reference. The reverse direction is reported separately; it is not
-  // counted as model enrichment. This is a classification of already accepted
-  // exact pairs, never an extra point or a second scoring opportunity.
-  // Be conservative: if both sides needed any phonetic normalization, their
-  // relative detail cannot be inferred safely from family names alone. Classify
-  // direction only when exactly one side needed a documented transformation.
-  const enrichmentFamilies = !strictExact && closest.accepted_families.length === 0
-    ? [...predicted.accepted_families] : [];
-  const referenceDetailFamilies = !strictExact && predicted.accepted_families.length === 0
-    ? [...closest.accepted_families] : [];
+  const goldVariants = String(goldRaw ?? "").split(",").map(raw => {
+    const normalized = normalizeReferenceAwareIpa(raw, profileId, context, {
+      ...options, removeDots: false, removeTieBar: false, engineId, normalizeType1: false
+    });
+    const strict = tokenizeReferenceAwareIpa(raw, { removeDots: false }).join("").normalize("NFC");
+    return { raw, normalized, strict, reference_length: [...strict].length };
+  }).filter(item => item.normalized.normalized && item.strict);
+
+  if (!goldVariants.length) throw new TypeError("no usable IPA reference");
+  const strictPrediction = tokenizeReferenceAwareIpa(prediction, {
+    removeDots: removePredictionDots
+  }).join("").normalize("NFC");
+
+  const candidates = goldVariants.map(reference => ({
+    ...reference,
+    normalized_distance: editDistance(predicted.normalized, reference.normalized.normalized),
+    strict_distance: editDistance(strictPrediction, reference.strict)
+  }));
+  const strictBest = [...candidates].sort((a, b) =>
+    a.strict_distance - b.strict_distance || a.reference_length - b.reference_length
+  )[0];
+  const normalizedBest = [...candidates].sort((a, b) =>
+    a.normalized_distance - b.normalized_distance || a.reference_length - b.reference_length
+  )[0];
+  // Prefer strict identity on ties. This guarantees that accepted-alternative
+  // Exact/CER cannot regress against the immutable-gold strict comparison.
+  const useStrict = strictBest.strict_distance <= normalizedBest.normalized_distance;
+  const best = useStrict ? strictBest : normalizedBest;
+  const strictExact = strictBest.strict_distance === 0;
+  const exact = best.strict_distance === 0 || best.normalized_distance === 0;
+  const newlyAccepted = exact && !strictExact;
+  const enrichmentFamilies = newlyAccepted && !predicted.accepted_families.length
+    ? [] : newlyAccepted ? [...predicted.accepted_families] : [];
+  const referenceDetailFamilies = newlyAccepted && !predicted.accepted_families.length
+    ? [...best.normalized.accepted_families] : [];
+
   return {
-    exact: closest.distance === 0,
+    exact,
     strict_exact: strictExact,
-    distance: closest.distance,
-    reference_length: [...closest.gold].length,
-    accepted_families: [...new Set([
+    distance: useStrict ? strictBest.strict_distance : normalizedBest.normalized_distance,
+    reference_length: best.reference_length,
+    accepted_families: newlyAccepted ? [...new Set([
       ...predicted.accepted_families,
-      ...closest.accepted_families
-    ])].sort(),
+      ...best.normalized.accepted_families
+    ])].sort() : [],
     prediction_enrichment_families: enrichmentFamilies.sort(),
     reference_more_detailed_families: referenceDetailFamilies.sort()
   };
