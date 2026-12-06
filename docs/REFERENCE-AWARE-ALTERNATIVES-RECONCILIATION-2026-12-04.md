@@ -481,3 +481,10 @@ Latest scoring code head `b3ba6a58667db99e6ee4fa87b0655067e7938e98`; exact-head 
 The browser benchmark's `normalizeIpa` now preserves quality marks by default and removes them only when normalizing a captured prediction. Gold alternatives remain untouched. `normalizeIpaNarrow` remains strict NFC-only. Browser broad-candidate gold is NFC-only; the broad profile is prediction-side only. The Narrow shared-normalized diagnostic is also one-sided. Python/JavaScript parity tests cover both modes. No runtime engine code is modified.
 
 Exact-head Verify and corrected matrix are queued on `469bfb8c2422c5b0b80bdb0a47674a26aa62a602`; K-SPAN source retrieval remains blocked in CI.
+
+
+## 2026-12-06 affricate tie-bar gold preservation
+
+The legacy Python/browser/reference-aware normalizers now preserve affricate tie bars in gold references; prediction call sites opt into tie-bar removal. Strict Narrow Exact/CER preserves tie bars. Reference-aware strict_exact preserves tie bars on both sides while its separate diagnostic candidate may remove them from prediction only. Directional regression tests cover both directions.
+
+Unified scoring contract v3, broad-candidate benchmark v3, multi-engine diagnostic v7. Exact-head CI and corrected matrix are queued on `2b0d9fbf4a4386e65ed6df4fc000b8610b287ea8`.
