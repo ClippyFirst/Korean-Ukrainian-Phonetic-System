@@ -27,9 +27,9 @@ class WikiPronOptionalLengthAuditTests(unittest.TestCase):
         self.assertEqual(len(set(EXPECTED_WORDS)), 39)
         self.assertEqual(len(WIKIPRON_COMMIT), 40)
 
-    def test_additional_optional_first_syllable_length_inventory_has_11_pinned_headwords(self):
-        self.assertEqual(len(OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS), 11)
-        self.assertEqual(len(set(OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS)), 11)
+    def test_additional_optional_first_syllable_length_inventory_has_13_pinned_headwords(self):
+        self.assertEqual(len(OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS), 13)
+        self.assertEqual(len(set(OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS)), 13)
         self.assertTrue(all(
             len(item["wiktionary_revision"]) == 8 and item["vowel"]
             for item in OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.values()
