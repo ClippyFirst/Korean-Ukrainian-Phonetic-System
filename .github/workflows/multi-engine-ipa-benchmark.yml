@@ -464,7 +464,7 @@ jobs:
           import json, re, sys
           from pathlib import Path
           root = Path(sys.argv[1])
-          corpus_rows = json.loads((root / "sigmorphon-kor-test.json").read_text(encoding="utf-8"))
+          corpus_rows = json.loads((root / "ko-test.json").read_text(encoding="utf-8"))
           expected_tokens = sum(
               1
               for row in corpus_rows
