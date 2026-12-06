@@ -780,8 +780,14 @@ jobs:
             if (n.profile_version !== 36 || !n.profile_id?.endsWith('-v36')) throw new Error(name + ': expected Narrow v36');
             if (n.exact_scoring_contract !== 'single-primary-output-v1' || n.cer_scoring_contract !== 'single-primary-output-v1') throw new Error(name + ': not primary-only scoring');
             if (!n.scored_tokens || n.engine_errors !== 0) throw new Error(name + ': invalid scored denominator or engine errors');
-            if (dot?.scoring_contract !== 'single-primary-output-dot-normalized-diagnostic-v1' || dot.scored_tokens !== n.scored_tokens) throw new Error(name + ': missing dot-only diagnostic');
-            if (shared?.scoring_contract !== 'single-primary-output-shared-normalization-diagnostic-v1' || shared.scored_tokens !== n.scored_tokens || shared.normalization_contract !== 'multi-engine-legacy-ipa-normalization-v1') throw new Error(name + ': missing shared-normalization diagnostic');
+            if (report.narrow_dot_normalized_contract !== 'engine-owned-prediction-only-syllable-dot-v2'
+              || dot?.normalization_contract !== report.narrow_dot_normalized_contract
+              || dot?.scoring_contract !== 'single-primary-output-dot-normalized-diagnostic-v1'
+              || dot.scored_tokens !== n.scored_tokens) throw new Error(name + ': missing prediction-only dot diagnostic v2');
+            if (shared?.scoring_contract !== 'single-primary-output-shared-normalization-diagnostic-v1'
+              || shared.scored_tokens !== n.scored_tokens
+              || shared.normalization_contract !== 'multi-engine-prediction-only-diacritic-normalization-v3'
+              || !shared.dot_policy?.includes('preserve all gold')) throw new Error(name + ': missing prediction-only shared-normalization diagnostic v3');
             summary.profile_id = n.profile_id; summary.profile_version = n.profile_version;
             summary.datasets[name] = {
               reference_layer_status: d.reference_layer_status,
