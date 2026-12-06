@@ -147,8 +147,8 @@ jobs:
           import json, sys
           from pathlib import Path
           rows = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-          assert len([row for row in rows if row["tokens"][0]["reference_alternatives"]]) == 50
-          print("Retained 50 source-audited optional-length alternatives for Narrow Exact/CER")
+          assert len([row for row in rows if row["tokens"][0]["reference_alternatives"]]) == 52
+          print("Retained 52 source-audited optional-length alternatives for Narrow Exact/CER")
           PY
 
       - name: Run Narrow scoring contract tests
