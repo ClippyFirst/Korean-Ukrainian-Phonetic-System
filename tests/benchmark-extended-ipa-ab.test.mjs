@@ -82,12 +82,22 @@ test('multi-corpus Narrow input filtering never chooses an arbitrary IPA-Dict pr
     // multi-pronunciation ambiguity and must reach the eligibility filter.
     { id: 'multi-orthographic', tokens: [{ canonical: '크크,키키,킥킥', phoneme: 'kʰɯkʰɯ,kʰikʰi,kʰikʰikʰ' }] }
   ];
-  assert.throws(() => prepareSingleReferenceRows(rows), /one canonical reference/);
+  assert.throws(() => prepareSingleReferenceRows(rows), /explicit permission to retain comma-separated source pronunciation alternatives/);
   const filtered = prepareSingleReferenceRows(rows, { excludeAmbiguous: true });
   assert.equal(filtered.input_token_occurrences, 3);
   assert.equal(filtered.ambiguous_reference_tokens_excluded, 1);
   assert.equal(filtered.retained_token_occurrences, 2);
   assert.deepEqual(filtered.rows.flatMap(row => row.tokens.map(token => token.canonical)), ['가', '크크,키키,킥킥']);
+});
+
+test('source-listed gold alternatives can be retained for all IPA layers', () => {
+  const prepared = prepareSingleReferenceRows([{
+    id: 'alternatives',
+    tokens: [{ canonical: '나', phoneme: 'na,naː' }]
+  }], { allowAlternatives: true });
+  assert.equal(prepared.source_alternative_tokens_retained, 1);
+  assert.equal(prepared.ambiguous_reference_tokens_excluded, 0);
+  assert.equal(prepared.rows[0].tokens[0].phoneme, 'na,naː');
 });
 
 test('phonemic and narrow layers are independently surfaced, not conflated with broad', () => {
