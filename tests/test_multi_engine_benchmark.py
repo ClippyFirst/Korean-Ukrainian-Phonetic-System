@@ -166,7 +166,7 @@ def test_native_competitor_error_analysis_finds_losses_to_both_baselines():
 
 
 def test_broad_candidate_benchmark_version_is_explicit():
-    assert BROAD_CANDIDATE_BENCHMARK_VERSION == 2
+    assert BROAD_CANDIDATE_BENCHMARK_VERSION == 3
 
 
 def test_broad_candidate_metrics_use_their_own_denominator_and_loss_counts():
