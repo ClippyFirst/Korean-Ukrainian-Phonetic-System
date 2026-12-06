@@ -1767,7 +1767,7 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
             "gold_variants": "CER, PER and feature proxy independently select the best comma-separated IPA alternative for their own metric",
         },
         "dot_only_normalization": {
-            "contract": "engine-owned-prediction-only-syllable-dot-normalization-v2",
+            "contract": "engine-owned-prediction-only-syllable-dot-v2",
             "prediction_policy": "remove U+002E only for clippyfirst_native and clippyfirst_narrow_v36; preserve U+002E for all nine packaged external engines",
             "rules": "NFC canonicalization; dot handling follows engine ownership; all phonetic features are preserved",
             "gold_variants": "Reference-side syllable dots are preserved exactly; only Native and Narrow predictions have U+002E removed",
