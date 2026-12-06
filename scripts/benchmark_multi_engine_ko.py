@@ -117,7 +117,8 @@ _BROAD_ALLOPHONE_MAP = _BROAD_OPS["allophone_map"]
 
 
 def normalize_ipa_broad_candidate_with_loss(
-    value: str, *, remove_dots: bool = True, remove_diacritics: bool = False
+    value: str, *, remove_dots: bool = True, remove_tie_bar: bool = False,
+    remove_diacritics: bool = False
 ) -> tuple[str, dict[str, dict[str, int]]]:
     """Apply the broad profile; selected quality marks are removed only on prediction calls."""
     text = unicodedata.normalize("NFC", str(value or ""))
@@ -130,7 +131,7 @@ def normalize_ipa_broad_candidate_with_loss(
         text = text.replace("g", canonical_g)
 
     tie_bar = _BROAD_OPS["remove_tie_bar"]
-    if tie_bar in text:
+    if remove_tie_bar and tie_bar in text:
         serialization["affricate_tie_bar_removed"] += text.count(tie_bar)
         text = text.replace(tie_bar, "")
 
