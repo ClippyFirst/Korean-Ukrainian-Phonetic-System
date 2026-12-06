@@ -1144,3 +1144,10 @@ Current PR #540 head observed: `ebdce53aa0250b2c0e0ea339993307211bfd7f5c`. Verif
 - External UGTPHON, paired Native/g2pK, morphology consensus, morphology adapter smoke, and exhaustive test-case extraction: **PASS** (runs `47576265497`, `47576265496`, `47576265511`, `47576265498`, `47576265552`). Morphology boundary agreement is diagnostic, not gold.
 - Full 11-engine × six-track matrix `47576265505`: **IN_PROGRESS**. The standard-vs-Extended-IPA report is not the aggregate matrix. Final rankings remain TODO until all 66 cells, engine identities, denominators, Exact and CER are validated from the aggregate artifact.
 - Type 1 remains Narrow-only; Type 2 notation crosswalks remain accepted; Type 3/4 remain research-only by default. Coda `ㄴ → [ɲ]` before affricates remains evidence-limited pending direct matched acoustic/token evidence. Ukrainian target mapping is unchanged.
+
+
+## 2026-12-06 — prediction-only Type 1 IPA normalization correction
+
+The Type 1 scoring allowance is one-sided. Only the captured prediction/sample from a declared ClippyFirst Narrow engine may have the approved vowel-quality, unreleased-coda and Seoul lax-/s/ notation detail simplified. Gold IPA is never passed through those Type 1 transformations; its diacritics remain significant. Native and packaged external engines do not receive this allowance. No runtime engine files are changed by this correction; the separate Native v2 / Narrow v36 `n/ɲ` implementation remains intact.
+
+Regression contract: prediction `[a̠]` against gold `[a]` may be accepted for Narrow, while prediction `[a]` against gold `[a̠]` must remain a mismatch; equivalent directional checks cover `[k̚]` and the documented `[sʰ]` notation. Focused and exact-head CI evidence is pending for scorer commit `d77bb1c100a0d12849f9bc1166526c9151d43b25` plus test commit `dc4da3ff44d34c69464caf42fbe76e23e723a116`. Status: implementation **PARTIAL pending exact-head CI**; regenerated 11×6 matrix **TODO**. Prior symmetric gold/prediction Type 1 scores are superseded and must not be reported as valid.
