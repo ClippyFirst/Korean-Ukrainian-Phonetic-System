@@ -1145,7 +1145,7 @@ function main() {
       },
       narrow_normalization_contract: 'narrow-strict-nfc-preserving-v1',
       narrow_dot_normalized_contract: 'nfc-remove-literal-syllable-dot-only-v1',
-      narrow_shared_normalization_contract: 'multi-engine-legacy-ipa-normalization-v1',
+      narrow_shared_normalization_contract: 'multi-engine-prediction-only-quality-diacritic-normalization-v2',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
       code_scope: 'Kozak Kim repository only; no second Korean engine',
