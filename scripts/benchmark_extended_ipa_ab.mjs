@@ -6,9 +6,10 @@
  * browser engine. Extended broad is expected to equal standard broad because
  * the Extended IPA contract wraps the same broad renderer. Phonemic and narrow
  * scores are cross-layer agreement diagnostics unless the reference layer is
- * independently documented as matching that layer. Headline Narrow Exact/CER
- * score one deterministic primary form against one canonical source annotation;
- * emitted variants remain available only for separately labelled oracle diagnostics.
+ * independently documented as matching that layer. Headline Exact/CER scores
+ * one deterministic primary prediction against the complete accepted source-
+ * reference set. Emitted engine variants remain available only for separately
+ * labelled oracle diagnostics.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
