@@ -367,6 +367,8 @@ SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
     "미신": {"vowel": "i", "wiktionary_revision": "62195431"},
     "곰쥐": {"vowel": "o̞", "wiktionary_revision": "81884582"},
     "문의": {"vowel": "u", "wiktionary_revision": "66073146"},
+    "개장": {"vowel": "ɛ", "wiktionary_revision": "61829025"},
+    "깨다": {"vowel": "ɛ", "wiktionary_revision": "63191168"},
 }
 
 
