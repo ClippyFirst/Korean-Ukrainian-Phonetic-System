@@ -474,3 +474,10 @@ The expanded correction is committed in `scripts/benchmark_ugtphon_ko.py`, `scri
 The broad-candidate research profile is now applied only to captured predictions; benchmark gold variants are preserved after NFC and never passed through the profile. This prevents gold-side collapse of `ɲ`, lateral distinctions, aspiration, quality diacritics or separators. The broad-candidate benchmark is version 3; the multi-engine diagnostic report is version 7. Directional tests guard against gold-side palatal-nasal collapse. This remains a research-only diagnostic and cannot replace strict Exact/CER.
 
 Latest scoring code head `b3ba6a58667db99e6ee4fa87b0655067e7938e98`; exact-head CI and the corrected 11×6 matrix are pending. Earlier matrix artifacts are superseded.
+
+
+## 2026-12-06 browser-evaluator extension
+
+The browser benchmark's `normalizeIpa` now preserves quality marks by default and removes them only when normalizing a captured prediction. Gold alternatives remain untouched. `normalizeIpaNarrow` remains strict NFC-only. Browser broad-candidate gold is NFC-only; the broad profile is prediction-side only. The Narrow shared-normalized diagnostic is also one-sided. Python/JavaScript parity tests cover both modes. No runtime engine code is modified.
+
+Exact-head Verify and corrected matrix are queued on `469bfb8c2422c5b0b80bdb0a47674a26aa62a602`; K-SPAN source retrieval remains blocked in CI.
