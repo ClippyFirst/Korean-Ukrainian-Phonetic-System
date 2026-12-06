@@ -214,6 +214,8 @@ test('broad candidate benchmark distinguishes transcription convention from engi
   assert.equal(report.scored_tokens, 2);
   assert.equal(report.exact_matches, 1);
   assert.equal(report.broad_candidate_exact_matches, 1, 'gold-side quality and other phonetic features remain intact');
+  assert.equal(report.records[0].broad_candidate_predicted, 'saːk͈ʌn');
+  assert.equal(report.records[0].broad_candidate_gold, 'ˈsʰa̠ːk͈ʌn');
   assert.deepEqual(report.broad_candidate_reference_feature_loss_counts, {}, 'broad profile never transforms gold');
 });
 
