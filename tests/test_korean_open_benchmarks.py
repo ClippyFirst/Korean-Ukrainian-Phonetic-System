@@ -122,7 +122,8 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
             }
         }
         self.assertTrue(KSPAN_METADATA_URL.startswith("https://api.datacite.org/dois/"))
-        self.assertTrue(KSPAN_FILE_URLS["kspan_doc.pdf"].endswith("?gbrecs=true"))
+        self.assertEqual(KSPAN_FILE_URLS["kspan_base.csv"], "https://dataverse.no/api/access/datafile/1010")
+        self.assertEqual(KSPAN_FILE_URLS["kspan_doc.pdf"], "https://dataverse.no/api/access/datafile/1009")
         _validate_kspan_metadata(payload)
 
         payload["data"]["attributes"]["version"] = "2.2"
