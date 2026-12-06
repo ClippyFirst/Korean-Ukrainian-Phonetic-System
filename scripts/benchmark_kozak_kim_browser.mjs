@@ -52,7 +52,7 @@ export function createBrowserKozakKimEngine() {
   return createEngine(canonical, lexical);
 }
 
-export function normalizeIpa(value, { removeTieBar = false, removeIgnorableDiacritics = false } = {}) {
+export function normalizeIpa(value, { removeDots = true, removeTieBar = false, removeIgnorableDiacritics = false } = {}) {
   const text = String(value ?? '').normalize('NFD').replace(/g/gu, 'ɡ');
   const serialized = removeTieBar ? text.replaceAll(TIE_BAR, '') : text;
   return [...serialized]
