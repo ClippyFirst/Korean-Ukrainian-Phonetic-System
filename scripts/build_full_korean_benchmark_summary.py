@@ -247,8 +247,13 @@ def main() -> int:
     result = build_summary(args.runner_temp)
     output = args.runner_temp / "korean-benchmark-aggregate-summary.json"
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"output": str(output), "multi_engine_tracks": 6,
-                      "browser_mode_reports": 10, "artifact_scope": "aggregate-only"}))
+    print(json.dumps({
+        "output": str(output),
+        "multi_engine_tracks": 6,
+        "dotless_engine_matrix": {"engine_count": 11, "track_count": 6},
+        "browser_mode_reports": 10,
+        "artifact_scope": "aggregate-only",
+    }))
     return 0
 
 if __name__ == "__main__":
