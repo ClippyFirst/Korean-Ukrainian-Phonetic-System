@@ -52,9 +52,10 @@ export function createBrowserKozakKimEngine() {
   return createEngine(canonical, lexical);
 }
 
-export function normalizeIpa(value) {
+export function normalizeIpa(value, { removeIgnorableDiacritics = false } = {}) {
   return [...String(value ?? '').normalize('NFD').replace(/g/gu, 'ɡ').replaceAll(TIE_BAR, '')]
-    .filter(char => !/\s/u.test(char) && char !== '.' && !IGNORABLE_DIACRITICS.has(char))
+    .filter(char => !/\s/u.test(char) && char !== '.'
+      && (!removeIgnorableDiacritics || !IGNORABLE_DIACRITICS.has(char)))
     .join('')
     .normalize('NFC');
 }
@@ -73,7 +74,7 @@ const BROAD_OPS = BROAD_CANDIDATE_PROFILE.operations;
 // Shared with the Python multi-engine runner through the versioned JSON profile.
 // The profile is intentionally research-only; it exposes every feature collapse
 // and preserves s/ɕ/ʃ place distinctions rather than normalizing them away.
-export function normalizeIpaBroadCandidateWithLoss(value) {
+export function normalizeIpaBroadCandidateWithLoss(value, { removeDiacritics = false } = {}) {
   let text = String(value ?? '').normalize('NFC');
   const featureLoss = {};
   const serialization = {};
@@ -92,7 +93,7 @@ export function normalizeIpaBroadCandidateWithLoss(value) {
   const normalized = [];
   const stressMarkers = new Set(BROAD_OPS.remove_stress_markers);
   const fricatives = new Set(BROAD_OPS.remove_fricative_aspiration.after);
-  const ignoredDiacritics = new Set(BROAD_OPS.remove_diacritics);
+  const ignoredDiacritics = removeDiacritics ? new Set(BROAD_OPS.remove_diacritics) : new Set();
   const separators = new Set(BROAD_OPS.remove_separators);
 
   for (let index = 0; index < chars.length; index += 1) {
@@ -138,8 +139,8 @@ export function normalizeIpaBroadCandidateWithLoss(value) {
   };
 }
 
-export function normalizeIpaBroadCandidate(value) {
-  return normalizeIpaBroadCandidateWithLoss(value).normalized;
+export function normalizeIpaBroadCandidate(value, options = {}) {
+  return normalizeIpaBroadCandidateWithLoss(value, options).normalized;
 }
 
 export function editDistance(left, right) {
@@ -306,7 +307,10 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         }
 
         const predictedRaw = result.ipa;
-        const primaryPredicted = normalizer(predictedRaw);
+        const normalizePrediction = normalizer === normalizeIpa
+          ? value => normalizeIpa(value, { removeIgnorableDiacritics: true })
+          : normalizer;
+        const primaryPredicted = normalizePrediction(predictedRaw);
         // Keep the full declared output set for inspection, but allow the scoring
         // contract to select only the deterministic primary form. Candidate variants
         // must never rescue the headline primary-output Exact/CER score.
@@ -315,7 +319,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         const seenPredictionForms = new Set();
         for (const raw of [predictedRaw, ...ipaVariantRaws]) {
           if (typeof raw !== 'string' || !raw.trim()) continue;
-          const normalized = normalizer(raw);
+          const normalized = normalizePrediction(raw);
           if (!normalized || seenPredictionForms.has(normalized)) continue;
           seenPredictionForms.add(normalized);
           predictionOptions.push({
@@ -339,9 +343,13 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
           .sort((a, b) => a.distance - b.distance || a.gold.localeCompare(b.gold));
         const primaryClosest = primaryDistances[0];
         const predicted = closest.normalized_predicted;
-        const broadPredictionAudit = normalizeIpaBroadCandidateWithLoss(predictedRaw);
+        const broadPredictionAudit = normalizeIpaBroadCandidateWithLoss(predictedRaw, { removeDiacritics: true });
         const broadPredicted = broadPredictionAudit.normalized;
-        const broadGoldAudits = goldRaw.split(',').map(normalizeIpaBroadCandidateWithLoss).filter(item => item.normalized);
+        const broadGoldAudits = goldRaw.split(',').map(value => ({
+          normalized: String(value ?? '').normalize('NFC'),
+          feature_loss_counts: {},
+          serialization_normalization_counts: {}
+        })).filter(item => item.normalized);
         const broadDistances = broadGoldAudits.map(audit => ({
           gold: audit.normalized,
           distance: editDistance(broadPredicted, audit.normalized),
@@ -414,8 +422,11 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
   return {
     benchmark: benchmarkName,
     dataset_source: datasetSource,
-    broad_candidate_benchmark: 'broad-candidate-ipa-v2',
-    broad_candidate_benchmark_version: 2,
+    broad_candidate_benchmark: 'broad-candidate-ipa-v3',
+    broad_candidate_benchmark_version: 3,
+    prediction_diacritic_contract: 'prediction-only-selected-quality-diacritics-v1',
+    prediction_quality_diacritics_removed: ['U+031D', 'U+0339', 'U+031E', 'U+0320'],
+    gold_diacritic_policy: 'preserve-all-present-diacritics',
     engine: 'Kozak Kim browser deterministic JavaScript engine',
     purpose: 'direct IPA diagnostic; headline Narrow Exact/CER score only the deterministic primary output against one canonical reference; emitted variants remain diagnostic-only; not normative acoustic accuracy or Ukrainian orthography validation',
     exact_scoring_contract: morphologyMode === 'strict' && profileMetadata?.ipa_profile_level === 'narrow' && includeVariants
@@ -498,8 +509,8 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
         ? 'Strict explicitly selects clippyfirst-korean-broad-v1, the same IPA profile as the Python Native runtime.'
         : 'Soft applies Strict first and uses explicitly typed low-confidence fallback only for unresolved cases; its profile metadata is reported separately.',
       'The selected broad IPA profile remains unadjudicated-cross-runtime. A high benchmark score does not establish normative IPA correctness.',
-      'The broad_candidate_* metrics use the shared versioned korean-broad-candidate-sensitivity-v1 profile; they are research-only and do not replace strict headline metrics.',
-      'The report exposes prediction and selected-reference feature-loss counts. The profile collapses lateral place/retroflexion, palatal nasality, several h-like realizations, fricative aspiration, stress and selected quality diacritics.',
+      'The broad_candidate_* metrics use the shared versioned korean-broad-candidate-sensitivity-v1 profile, applied to predictions only; gold references are NFC-only. They are research-only and do not replace strict headline metrics.',
+      'The report exposes prediction feature-loss counts; gold-reference feature-loss counts are empty because gold is preserved after NFC only. The broad-candidate profile collapses lateral place/retroflexion, palatal nasality, several h-like realizations, fricative aspiration, stress and selected quality diacritics on predictions only.',
       'Stop aspiration, fortisness, vowel length, unreleased codas and the s/ɕ/ʃ place distinctions are retained. Sibilant-profile disagreements therefore remain visible and require independent adjudication.',
       'This is a dataset-specific diagnostic; verify split provenance and training overlap before describing it as an untouched independent holdout.',
       'Only resolved pronunciation records are scored. Partial, heuristic, unresolved, typed fallback, and engine-error records are counted separately.',
