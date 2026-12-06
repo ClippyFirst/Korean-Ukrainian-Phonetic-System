@@ -14,6 +14,7 @@ from benchmark_multi_engine_ko import (  # noqa: E402
     _broad_candidate_metrics,
     BROAD_CANDIDATE_BENCHMARK_VERSION,
     _native_competitor_error_analysis,
+    _reference_broad_candidate_loss,
     _build_per_engine_occurrences,
     _g2pk_surface_to_ipa,
     _g2p_ko_result_to_ipa,
@@ -125,11 +126,16 @@ def test_broad_candidate_normalizer_uses_shared_profile_and_reports_feature_loss
 
 
 def test_scoring_keeps_strict_and_broad_candidate_metrics_separate():
-    scored = _score("ˈsʰa̠ːk͈ʌn", "sʰaːk͈ʌn")
+    scored = _score("ˈsʰa̠ːk͈ʌn", "saːk͈ʌn")
     assert scored["exact"] is False
     assert scored["broad_candidate"]["exact"] is True
     assert scored["broad_candidate"]["predicted"] == "saːk͈ʌn"
     assert scored["broad_candidate"]["reference_length"] == len("saːk͈ʌn")
+
+    gold_mark = _score("a", "a̠")
+    assert gold_mark["broad_candidate"]["exact"] is False
+    assert gold_mark["broad_candidate"]["closest_gold"] == "a̠"
+    assert _reference_broad_candidate_loss([{"gold": "ɲ̠"}]) == {}
 
 
 def test_native_competitor_error_analysis_finds_losses_to_both_baselines():
