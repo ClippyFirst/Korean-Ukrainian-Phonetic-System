@@ -162,10 +162,12 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "skipped_empty_variants": skipped_empty_variants,
         "engine_errors": errors,
         "normalization": {
-            "normalization_contract": "multi-engine-prediction-only-quality-diacritic-normalization-v2",
+            "normalization_contract": "multi-engine-prediction-only-diacritic-normalization-v3",
             "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
             "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
             "gold_diacritic_policy": "preserve-all-present-diacritics",
+            "prediction_tie_bar_contract": "prediction-only-affricate-tie-bar-removal-v1",
+            "gold_tie_bar_policy": "preserve-present-affricate-tie-bars",
         },
         "worst_mismatches": sorted(
             (item for item in comparable if not item["exact"]),
