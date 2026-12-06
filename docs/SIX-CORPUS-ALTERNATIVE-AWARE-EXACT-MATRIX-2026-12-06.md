@@ -1,6 +1,15 @@
 # Six-corpus 11×6 Alternative-aware Exact matrix — 2026-12-06
 
-**Status: DONE_VERIFIED** for the primary multi-engine benchmark job on exact head `b313bfe4f05f60cec2a944a61a779b7a84a841d9`.
+**Status: PARTIAL — previous score table is historical and superseded; corrected all-source-alternatives rerun is pending** on exact head `5d624c23cdb1e549e3700b55670113979206f48c`.
+
+The earlier table below is retained only as a historical baseline. It is **not** the final answer to the requirement that every engine be scored against every accepted source reference in every corpus. Do not quote its percentages as the corrected Alternative-aware result. The corrected run is [47709803222](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709803222); its Actions run currently has no published job result/artifact, so no replacement percentages are asserted yet.
+
+The corrected source-reference contract now:
+- retains every comma-separated IPA-Dict pronunciation in the sampled cohort (54 multi-pronunciation tokens are expected and CI-enforced; none are dropped);
+- retains the original SIGMORPHON IPA as primary and adds the 50 source-audited optional first-syllable-length forms (39 `ɘː`-lineage words plus 11 individually reviewed headwords);
+- passes each token's complete accepted reference list to the same scorer for all 10 baseline engines and ClippyFirst Narrow v36;
+- keeps strict primary-reference Exact separately reportable from Alternative-aware Exact;
+- removes syllable dots only from Native/Narrow predictions; all external-engine prediction dots and all gold-side dots remain intact.
 
 - Workflow: [run 47684211050](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47684211050)
 - Artifact: `multi-engine-korean-ipa-diagnostic` (artifact ID `16003449243`; SHA-256 `7b2da74c85a62e1f9c86fddb794686f6a307593406c26dcd64c32a395e3ec57b`)
@@ -8,9 +17,9 @@
 - The ByT5 and CharsiuG2P optional jobs and their dependent pairing job were SKIPPED by workflow conditions; they are not represented as passed or as columns.
 - The artifact's aggregate JSON was downloaded and parsed. All six track records expose the same 11-engine order and the expected reference-aware matrix. This table is computed from each engine's `exact_matches`, `scored_tokens`, and `character_error_rate` fields.
 
-## Primary Alternative-aware Exact (11 engines × 6 tracks)
+## Historical baseline — superseded; not the corrected matrix
 
-Each cell gives Exact percentage (numerator/denominator) and CER. Percentages are rounded to two decimals; numerators and denominators are from the aggregate artifact.
+The following cells are from the prior run and predate complete source-alternative retention. They are included for reproducibility only, not as corrected Alternative-aware scores.
 
 | Engine | UGTPHON | SIGMORPHON | Seoul | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
 |---|---:|---:|---:|---:|---:|---:|
@@ -32,13 +41,14 @@ Each cell gives Exact percentage (numerator/denominator) and CER. Percentages ar
 - The tie-bar regression specifically verifies that a strict gold-preserving match remains Exact and that prediction-side tie-bar normalization cannot erase a gold-side tie bar.
 - Gold references remain immutable: no gold-side removal of dots, tie bars, length, tone, or phonetic diacritics. Prediction-only transformations remain limited by engine and profile policy.
 - For Native and Narrow, engine-owned syllable dots are removed from predictions only. External engine prediction dots are preserved.
-- The UGTPHON, SIGMORPHON and IPA-Dict generic single-reference profiles do not import Seoul/K-SPAN phonological mergers. IPA-Dict's scored cohort excludes multi-pronunciation entries rather than choosing one variant.
+- Corpus-scoped phonetic equivalence profiles remain isolated: UGTPHON, SIGMORPHON and IPA-Dict do not import Seoul/K-SPAN phonological mergers. Source-listed alternatives are distinct from inferred phonetic equivalences and are retained for every engine.
 - Seoul is phonemic word-level IPA, not narrow phonetic gold. K-SPAN Modern and Conservative are separate tracks from the same lexical database, not independent corpora. K-SPAN key/WorldBet cross-check has a recorded WARN (22,843 mismatches); direct source WorldBet fields remain the IPA reference source.
 - This benchmark measures Korean IPA agreement only. It does not validate Ukrainian IPA-to-orthography adaptation or independently adjudicated speaker-matched narrow phonetic accuracy.
 
 ## Verification and remaining limits
 
-- Run conclusion: SUCCESS; all 26 main job steps completed, including all six reference-aware scoring tracks and aggregate summary generation.
-- Artifact inspected: six track objects × eleven engines = 66 cells; denominators range from 943 to 2,703 according to corpus eligibility and engine abstentions.
+- Historical run conclusion: SUCCESS; all 26 main job steps completed on the earlier head. Its 66 cells are now superseded because the IPA-Dict and SIGMORPHON source-alternative sets were incomplete.
+- Corrected-head Verify run [47709798584](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709798584) passed Python regression/data integrity, clean wheel installation, and browser regression/build; the metadata-only NIKL inventory was skipped by policy.
+- Corrected-head Narrow run [47709803171](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709803171) passed; its artifact confirms the SIGMORPHON optional-length audit and converter completed. The multi-engine 11×6 rerun [47709803222](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709803222) is still pending and has not yet produced a scoring artifact.
 - Main regression/build/clean-install gates were reported successful in the PR workflow context; this report does not relabel skipped optional jobs as successful.
 - Repository readiness remains **research-stage partial prototype**, not release-ready: Ukrainian target adaptation, independent acoustic adjudication, and unresolved corpus/reference limitations remain outside this benchmark.
