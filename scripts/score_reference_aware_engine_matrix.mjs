@@ -6,10 +6,13 @@ import { createBrowserKozakKimEngine } from './benchmark_kozak_kim_browser.mjs';
 import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
 
-const PROFILES = Object.freeze({
+export const PROFILES = Object.freeze({
+  'UGTPHON': 'ugtphon-single-reference-v1',
+  'SIGMORPHON': 'sigmorphon-single-reference-v1',
   'Seoul Corpus SLR113': 'seoul-phonemic-v1',
   'K-SPAN Modern': 'kspan-modern-worldbet-v1',
-  'K-SPAN Conservative': 'kspan-conservative-worldbet-v1'
+  'K-SPAN Conservative': 'kspan-conservative-worldbet-v1',
+  'IPA-Dict Korean': 'ipa-dict-single-reference-v1'
 });
 
 export function editDistance(left, right) {
@@ -133,6 +136,12 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     engine_order: matrixOrder,
     engines,
     default_equivalence_policy: {
+      source_reference_profiles: {
+        'ugtphon-single-reference-v1': 'single source IPA reference; no inferred phonetic equivalences',
+        'sigmorphon-single-reference-v1': 'single source IPA reference; optional-length notation is not expanded',
+        'ipa-dict-single-reference-v1': 'shared single-reference cohort; multi-pronunciation entries are excluded rather than selecting a variant'
+      },
+      generic_profile_policy: 'No cross-corpus Seoul/K-SPAN phonological rules are imported. Only source-listed gold alternatives and the existing Narrow-only Type 1 prediction normalization can create additional matches.',
       accepted_types: [1, 2],
       research_only_types: [3, 4],
       native_broad_profile_id: 'clippyfirst-korean-broad-v2',
