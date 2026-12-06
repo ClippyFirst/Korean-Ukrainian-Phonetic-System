@@ -8,11 +8,11 @@ import { phonemicIpaFromHangul } from '../src/app/phonemic_ipa.js';
 
 export const PROFILES = Object.freeze({
   'UGTPHON': 'ugtphon-single-reference-v1',
-  'SIGMORPHON': 'sigmorphon-single-reference-v1',
+  'SIGMORPHON': 'sigmorphon-wikipron-optional-length-v2',
   'Seoul Corpus SLR113': 'seoul-phonemic-v1',
   'K-SPAN Modern': 'kspan-modern-worldbet-v1',
   'K-SPAN Conservative': 'kspan-conservative-worldbet-v1',
-  'IPA-Dict Korean': 'ipa-dict-single-reference-v1'
+  'IPA-Dict Korean': 'ipa-dict-source-pronunciation-alternatives-v2'
 });
 
 export function editDistance(left, right) {
@@ -137,9 +137,9 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     engines,
     default_equivalence_policy: {
       source_reference_profiles: {
-        'ugtphon-single-reference-v1': 'single source IPA reference; no inferred phonetic equivalences',
-        'sigmorphon-single-reference-v1': 'single source IPA reference; optional-length notation is not expanded',
-        'ipa-dict-single-reference-v1': 'shared single-reference cohort; multi-pronunciation entries are excluded rather than selecting a variant'
+        'ugtphon-single-reference-v1': 'one source IPA annotation per eligible occurrence in the pinned split; no source-listed alternatives or conflicting repeated-word labels were found in the eligible cohort',
+        'sigmorphon-wikipron-optional-length-v2': 'the original IPA is preserved and a second accepted form is added only for 50 exact source-audited optional first-syllable length headwords',
+        'ipa-dict-source-pronunciation-alternatives-v2': 'all comma-separated pronunciations from the pinned IPA-Dict source are retained as accepted references; no multi-pronunciation entries are excluded'
       },
       generic_profile_policy: 'No cross-corpus Seoul/K-SPAN phonological rules are imported. Only source-listed gold alternatives and the existing Narrow-only Type 1 prediction normalization can create additional matches.',
       accepted_types: [1, 2],
@@ -151,8 +151,13 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
       research_diagnostics_opt_in: 'includeResearchOnly',
       research_diagnostics_enabled_in_ranking: false
     },
-    policy: 'This is the primary engine-comparison score: the same corpus-scoped accepted-reference equivalence profile is applied symmetrically to every engine primary output. Default accepted equivalences are limited to Type 1 phonetic detail for ClippyFirst Narrow v36 and Type 2 notation crosswalks in declared contexts; Type 3 contextual changes and Type 4 mergers/neutralizations remain research-only and are disabled in ranking. Exact is accepted-set membership after the permitted normalization; CER is the minimum edit distance to the accepted reference equivalence class. Strict Exact/CER remains a separate legacy audit and does not veto a documented alternative match. Whitespace and affricate tie bars are serialization-only; syllable dots are removed only from ClippyFirst Native and ClippyFirst Narrow v36 predictions; their exact positions are preserved in all nine packaged external-engine predictions and in gold references. Dot boundaries are excluded only from phonological context matching.',
-    interpretation: 'Primary accepted-alternative comparison of engine primary outputs; not independent acoustic adjudication or Ukrainian target accuracy.'
+    source_reference_alternatives: {
+      occurrences_with_multiple_source_references: identityRows.filter(row => String(row.gold ?? '').split(',').filter(value => value.trim()).length > 1).length,
+      accepted_reference_forms: identityRows.reduce((sum, row) => sum + String(row.gold ?? '').split(',').filter(value => value.trim()).length, 0),
+      policy: 'The original first source IPA form is preserved. Additional source-listed or independently audited forms are added to the accepted reference set without rewriting the original gold. Every engine primary output is scored against the same set.'
+    },
+    policy: 'This is the primary engine-comparison score: the same corpus-scoped accepted-reference equivalence profile and source-listed gold alternatives are applied to every engine primary output. Default accepted equivalences are limited to Type 1 phonetic detail for ClippyFirst Narrow v36 and Type 2 notation crosswalks in declared contexts; Type 3 contextual changes and Type 4 mergers/neutralizations remain research-only and are disabled in ranking. Exact is accepted-set membership after the permitted normalization; CER is the minimum edit distance to the accepted reference equivalence class. Strict Exact/CER remains a separate legacy audit and does not veto a documented alternative match. Whitespace and affricate tie bars are serialization-only; syllable dots are removed only from ClippyFirst Native and ClippyFirst Narrow v36 predictions; their exact positions are preserved in all nine packaged external-engine predictions and in gold references. Dot boundaries are excluded only from phonological context matching.',
+    interpretation: 'Primary accepted-alternative comparison of engine primary outputs against every source-listed/audited gold alternative plus corpus-scoped phonetic equivalences; not independent acoustic adjudication or Ukrainian target accuracy.'
   };
 }
 
