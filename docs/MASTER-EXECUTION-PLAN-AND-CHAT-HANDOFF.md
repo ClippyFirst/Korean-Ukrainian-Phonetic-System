@@ -5624,3 +5624,17 @@ Latest head `d35a0878ec195b5b253c6ad50a9713d164c883da` queue:
 - Full multi-engine matrix `47654799890`: **PENDING**.
 - Master table/research corpus `47654795807`: **QUEUED**.
 - Morphology-consensus `47654799979`: **IN_PROGRESS**.
+
+
+## 2026-12-06 17:xx — cohort-fixture repair and latest-head verification
+
+Latest branch head at this update: `197f3307b24ab53d1b93e86baa5d472882d0394a`.
+
+- The cohort mismatch regression had a fixture aliasing bug: `multi_report()` stored the shared `IPA_DICT_FILTER` dictionary by reference, then a mutation intended to create an invalid multi-engine cohort also mutated the global dictionary subsequently copied into the Narrow fixture. Fixed by copying the supplied filter on fixture construction (`dict(input_reference_filter)`). This restores the test's ability to detect a real multi-engine/Narrow cohort mismatch. Commit: `fd3cb5fb36c61cb406dea9761b35f980c5f7a78b`.
+- Explicitly set `remove_dots=False` for gold variants in the separate UGTPHON surface-retrieval diagnostic, avoiding reliance on the shared normalizer's default. Native surface predictions continue to remove their own dots. Commit: `197f3307b24ab53d1b93e86baa5d472882d0394a`.
+- Latest-head Verify `47666716744`: PASS (Python regression/data integrity, clean wheel installation, browser regression/build). NIKL inventory skipped as designed.
+- Latest-head master table/research corpus workflow `47666716576`: PASS.
+- Multi-engine run `47666547070` was still running at the time of this note in the `Run multi-engine comparison` step; its artifact did not yet contain the requested 11 × 6 aggregate. Do not publish partial or old figures. The earlier standard-vs-Extended IPA A/B artifact `15994682861` is not the requested matrix.
+- The IPA-Dict cohort fixture failure seen on head `e80a53d` was a test-fixture defect; after the copy fix, latest-head Verify is green. No scoring logic or benchmark gold data was changed to make that test pass.
+
+Acceptance still requires the multi-engine job to finish, then inspection of the produced matrix artifact for exactly 11 engines and six tracks, Native and Narrow separate rows, immutable gold dots, preserved external-engine dots, and the expected prediction-only normalization contract. The score-focused workflow omits repeated latency passes; do not report latency rankings or repeated-run confidence from this run.
