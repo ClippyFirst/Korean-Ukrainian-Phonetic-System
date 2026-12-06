@@ -18,6 +18,8 @@ on:
       - "tests/narrow-lexical-length.test.mjs"
       - "tests/test_narrow_lexical_length.py"
       - "scripts/audit_sigmorphon_wikipron_optional_length.py"
+      - "scripts/convert_sigmorphon_ko.py"
+      - "tests/test_sigmorphon_benchmark.py"
       - "tests/test_sigmorphon_wikipron_optional_length.py"
       - "tests/benchmark-extended-ipa-ab.test.mjs"
       - "tests/benchmark_extended_ipa_ab.test.mjs"
@@ -136,6 +138,18 @@ jobs:
             --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.tsv" \
             --wikipron "$RUNNER_TEMP/wikipron-kor-hang-narrow.tsv" \
             --output "$RUNNER_TEMP/sigmorphon-wikipron-optional-length-audit.json"
+          python scripts/convert_sigmorphon_ko.py \
+            --input "$RUNNER_TEMP/sigmorphon-kor-test.tsv" \
+            --output "$RUNNER_TEMP/sigmorphon-kor-test.json" \
+            --expected-rows 1000 \
+            --optional-length-audit "$RUNNER_TEMP/sigmorphon-wikipron-optional-length-audit.json"
+          python - "$RUNNER_TEMP/sigmorphon-kor-test.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          rows = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert len([row for row in rows if row["tokens"][0]["reference_alternatives"]]) == 50
+          print("Retained 50 source-audited optional-length alternatives for Narrow Exact/CER")
+          PY
 
       - name: Run Narrow scoring contract tests
         run: |
