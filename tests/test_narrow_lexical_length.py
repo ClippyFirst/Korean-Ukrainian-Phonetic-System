@@ -275,7 +275,7 @@ def test_wiktionary_optional_first_syllable_length_entries_enter_python_narrow_e
         "곰쥐": ("o̞", "81884582"),
         "문의": ("u", "66073146"),
         "개장": ("ɛ", "61829025"),
-        "깨다": ("ɛ", "63191168"),
+        "깨다": ("ɛ", "62230018"),
     }
     for word, (vowel, revision) in inventory.items():
         result = phoneticize_korean(word)
