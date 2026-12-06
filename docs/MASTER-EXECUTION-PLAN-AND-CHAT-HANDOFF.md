@@ -5421,3 +5421,12 @@ A further audit found the same symmetric quality-diacritic removal in the legacy
 - No engine runtime source under `src/` is changed. This is evaluator-side normalization of captured output samples, not engine behavior.
 
 New directional regressions cover prediction `[a̠]` → gold `[a]` (permitted) and prediction `[a]` → gold `[a̠]` (rejected), shared multi-engine scoring, broad-candidate diagnostics and paired Native/g2pk scoring. The exact-head Verify and 11×6 matrix for this expanded correction are pending on the new code head; the earlier matrix run on the reference-aware-only correction is superseded and must not be used as the final matrix.
+
+
+## 2026-12-06 — broad-candidate gold is now wholly untouched
+
+The broad-candidate sensitivity profile also contained non-diacritic feature collapses (including `ɲ→n`, lateral allophone mapping, aspiration and separator removal). Those operations are permitted only on the captured prediction/sample in this diagnostic. Gold variants are now NFC-normalized only and never passed through the broad-candidate profile; the reference feature-loss count is therefore empty by design. The profile records `application_policy: prediction-only` and `gold_reference_policy: NFC-only`; broad-candidate benchmark version is now v3 and the aggregate multi-engine diagnostic version is v7.
+
+Added directional regression: prediction `ɲ` against gold `n` may be accepted by the research-only broad candidate profile, while prediction `n` against gold `ɲ` remains a mismatch. This is not a primary accuracy metric and does not change the separate Narrow-only Type 1 reference-aware policy. The legacy shared normalizer still removes only the selected quality marks from prediction samples; gold retains them. No runtime engine source or gold corpus file is modified.
+
+Latest scoring code head: `b3ba6a58667db99e6ee4fa87b0655067e7938e98`. Exact-head Verify and the corrected 11×6 matrix have not yet started/completed on this head; the older matrix artifacts predate the legacy shared-normalizer and broad-gold corrections and are superseded.
