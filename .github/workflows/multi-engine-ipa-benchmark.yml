@@ -31,6 +31,9 @@ on:
       - "src/app/extended_ipa.js"
       - "scripts/benchmark_ugtphon_ko.py"
       - "scripts/convert_sigmorphon_ko.py"
+      - "scripts/audit_sigmorphon_wikipron_optional_length.py"
+      - "scripts/export_ipa_dict_single_reference_cohort.mjs"
+      - "tests/ipa-dict-single-reference-cohort.test.mjs"
       - "scripts/prepare_korean_open_benchmarks.py"
       - "scripts/summarize_korean_benchmark_reports.py"
       - "scripts/run_open_korean_benchmark_ci.py"
@@ -212,10 +215,19 @@ jobs:
             "https://raw.githubusercontent.com/sigmorphon/2021-task1/$SIGMORPHON_COMMIT/README.md" \
             --output "$RUNNER_TEMP/sigmorphon-README.md"
           grep -qi "Creative Commons Attribution-ShareAlike 3.0" "$RUNNER_TEMP/sigmorphon-README.md"
+          WIKIPRON_COMMIT=eedd3facdc121110d087e55cda936be16bbd5166
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/kylebgorman/wikipron/$WIKIPRON_COMMIT/data/scrape/tsv/kor_hang_narrow.tsv" \
+            --output "$RUNNER_TEMP/wikipron-kor-hang-narrow.tsv"
+          python scripts/audit_sigmorphon_wikipron_optional_length.py \
+            --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.tsv" \
+            --wikipron "$RUNNER_TEMP/wikipron-kor-hang-narrow.tsv" \
+            --output "$RUNNER_TEMP/sigmorphon-optional-length-audit.json"
           python scripts/convert_sigmorphon_ko.py \
             --input "$RUNNER_TEMP/sigmorphon-kor-test.tsv" \
             --output "$RUNNER_TEMP/sigmorphon-kor-test.json" \
-            --expected-rows 1000
+            --expected-rows 1000 \
+            --optional-length-audit "$RUNNER_TEMP/sigmorphon-optional-length-audit.json"
           python - "$RUNNER_TEMP/sigmorphon-kor-test.json" <<'PY'
           import json, sys
           from pathlib import Path
@@ -223,7 +235,9 @@ jobs:
           assert len(rows) == 1000, f"SIGMORPHON test row-count drift: {len(rows)}"
           assert all(row.get("lang") == "ko" and row.get("split") == "test" for row in rows)
           assert len({row["tokens"][0]["canonical"] for row in rows}) == 1000
-          print("Validated SIGMORPHON 2021 Korean test split: 1,000 unique word/IPA pairs; CC BY-SA 3.0 data")
+          alternatives = [row for row in rows if row["tokens"][0]["reference_alternatives"]]
+          assert len(alternatives) == 50, f"expected 50 source-audited optional-length alternatives, got {len(alternatives)}"
+          print("Validated SIGMORPHON 2021 Korean test split: 1,000 unique words; 50 source-audited optional-length alternative sets; CC BY-SA 3.0 data")
           PY
 
       - name: Run benchmark adapter tests
@@ -232,6 +246,8 @@ jobs:
           node --check scripts/benchmark_phonemize_adapter.cjs
           node --check scripts/analyze_reference_aware_mismatches.mjs
           node --test tests/reference-aware-engine-matrix.test.mjs
+          node --test tests/reference-aware-ipa-scoring.test.mjs
+          node --test tests/ipa-dict-single-reference-cohort.test.mjs
           node --test tests/reference-aware-mismatch-analysis.test.mjs
           node --test tests/benchmark-extended-ipa-ab.test.mjs
           node --test tests/kozak-kim-ipa-first-benchmark.test.mjs
