@@ -120,10 +120,11 @@ def build_dotless_engine_matrix(multi_engine_tracks: list[dict], narrow_report: 
         if track_name == "ipa-dict-ko":
             multi_filter = track.get("input_reference_filter") or {}
             narrow_filter = datasets[dataset_name].get("input_reference_filter") or {}
-            expected_filter_policy = "exclude-multi-pronunciation-tokens-without-selecting-a-pronunciation"
+            expected_filter_policy = "retain-all-source-listed-pronunciation-alternatives"
             for field in (
                 "input_token_occurrences",
                 "ambiguous_reference_tokens_excluded",
+                "source_listed_multi_pronunciation_tokens_retained",
                 "retained_token_occurrences",
                 "policy",
             ):
@@ -133,9 +134,11 @@ def build_dotless_engine_matrix(multi_engine_tracks: list[dict], narrow_report: 
                         f"{field}: {multi_filter.get(field)!r} != {narrow_filter.get(field)!r}"
                     )
             if multi_filter.get("policy") != expected_filter_policy:
-                raise AssertionError("IPA-Dict matrix must exclude ambiguous pronunciations without selecting a variant")
+                raise AssertionError("IPA-Dict matrix must retain every source-listed pronunciation alternative")
+            if multi_filter.get("ambiguous_reference_tokens_excluded") != 0:
+                raise AssertionError("IPA-Dict source alternatives must not be excluded")
             if multi_filter.get("retained_token_occurrences") != eligible:
-                raise AssertionError("IPA-Dict multi-engine denominator differs from its shared single-reference cohort")
+                raise AssertionError("IPA-Dict multi-engine denominator differs from its complete source-alternative cohort")
         if narrow_strict.get("eligible_tokens") != eligible:
             raise AssertionError(
                 f"{track_name}: Narrow eligible denominator {narrow_strict.get('eligible_tokens')} "
