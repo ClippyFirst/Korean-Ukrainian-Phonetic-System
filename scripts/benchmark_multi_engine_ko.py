@@ -346,8 +346,11 @@ def _score(prediction: str, gold_raw: str, engine_id: str | None = None) -> dict
     broad_prediction, prediction_loss = normalize_ipa_broad_candidate_with_loss(
         prediction, remove_dots=remove_dots, remove_diacritics=True
     )
+    # Broad-candidate simplification is prediction-side only. Keep each gold
+    # IPA alternative intact (apart from technical NFC) so its phonetic
+    # distinctions cannot be erased to manufacture a match.
     broad_gold_variants = [
-        normalize_ipa_broad_candidate(part)
+        unicodedata.normalize("NFC", part)
         for part in gold_raw.split(",") if part.strip()
     ]
     broad_distance, broad_closest = min(
@@ -626,13 +629,9 @@ def _broad_candidate_metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _reference_broad_candidate_loss(items: list[dict[str, Any]]) -> dict[str, int]:
-    counts: Counter[str] = Counter()
-    for item in items:
-        for variant in str(item.get("gold", "")).split(","):
-            if variant.strip():
-                _normalized, loss = normalize_ipa_broad_candidate_with_loss(variant)
-                counts.update(loss["feature_loss_counts"])
-    return dict(sorted(counts.items()))
+    # Gold references are never passed through the broad-candidate profile.
+    # Retain the field for report-schema continuity; no reference feature loss occurs.
+    return {}
 
 
 def _bootstrap_ci(items: list[dict[str, Any]], replicates: int = BOOTSTRAP_REPLICATES) -> dict[str, Any]:
@@ -1770,6 +1769,7 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
         "broad_candidate_profile": {
             **_BROAD_CANDIDATE_PROFILE,
             "diacritic_application_policy": "selected quality diacritics removed from prediction only; gold references retain them",
+            "gold_reference_policy": "NFC-only; no broad-candidate feature or serialization transformations are applied to gold",
             "reference_feature_loss_counts": _reference_broad_candidate_loss(items),
         },
         "engine_order": list(engine_results),
