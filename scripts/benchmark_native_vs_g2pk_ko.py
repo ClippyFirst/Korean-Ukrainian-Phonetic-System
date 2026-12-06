@@ -31,7 +31,7 @@ def _score_prediction(predicted_raw: str, gold_raw: str, engine_id: str | None =
     # is scored exactly as emitted, including literal syllable separators.
     predicted = normalize_ipa(
         predicted_raw, remove_dots=engine_id == "clippyfirst_native",
-        remove_ignorable_diacritics=True,
+        remove_tie_bar=True, remove_ignorable_diacritics=True,
     )
     variants = _gold_variants(gold_raw)
     if not variants:
