@@ -52,8 +52,8 @@ test('six-corpus profiles are explicit and generic corpora do not inherit Seoul/
   ], PROFILES.UGTPHON, (a, b) => a === b ? 0 : 1);
   assert.equal(scored.exact_matches, 2,
     'only Narrow prediction-side Type 1 detail and a source-listed gold alternative are accepted');
-  assert.equal(scored.strict_exact_matches, 1);
-  assert.equal(scored.additional_matches_vs_strict, 1);
+  assert.equal(scored.strict_exact_matches, 0, 'neither the Narrow-only phonetic detail nor the secondary source pronunciation is the primary gold form');
+  assert.equal(scored.additional_matches_vs_strict, 2);
 });
 
 test('CLI defaults output to the report path when --output is omitted', () => {
