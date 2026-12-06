@@ -433,6 +433,8 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     prediction_diacritic_contract: 'prediction-only-selected-quality-diacritics-v1',
     prediction_tie_bar_contract: 'prediction-only-affricate-tie-bar-removal-v1',
     gold_tie_bar_policy: 'preserve-present-affricate-tie-bars',
+    prediction_dot_policy: 'remove U+002E from project-owned Native/browser prediction only',
+    gold_dot_policy: 'preserve all reference-side U+002E positions',
     prediction_quality_diacritics_removed: ['U+031D', 'U+0339', 'U+031E', 'U+0320'],
     gold_diacritic_policy: 'preserve-all-present-diacritics',
     engine: 'Kozak Kim browser deterministic JavaScript engine',
