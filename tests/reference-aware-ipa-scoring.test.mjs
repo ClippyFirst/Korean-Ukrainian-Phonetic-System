@@ -675,7 +675,9 @@ test('source-listed secondary gold pronunciations count as accepted reference al
     { engine: 'g2pk_0_9_4', predicted: 'ka', gold: 'ka,ga', token: '가' }
   ], 'ipa-dict-source-pronunciation-alternatives-v2', (a, b) => a === b ? 0 : 1);
   assert.equal(result.exact_matches, 2);
-  assert.equal(result.strict_exact_matches, 2);
+  assert.equal(result.strict_exact_matches, 1, 'strict Exact remains tied to the primary gold form');
   assert.equal(result.source_reference_alternative_exact_matches, 1);
   assert.equal(result.source_reference_alternative_exact_rate, 0.5);
+  assert.equal(result.accepted_alternative_exact_matches, 1);
+  assert.equal(result.phonetic_alternative_exact_matches, 0);
 });
