@@ -16,7 +16,7 @@ Therefore the three-track scoring must not imply that it is reading hidden multi
 
 1. **Primary 11-engine matrix:** ten baseline engines plus Narrow v35 primary output. This is the comparable, rankable metric.
 2. **Narrow set-valued oracle:** best-of-declared `layers.narrow.output_set`, reported separately. The set contains unselected hypotheses, so this is an optimistic diagnostic, not primary accuracy and not a rankable engine score.
-3. **Serialization normalization:** whitespace and affricate tie bars are removed consistently; prediction syllable dots are removed only for ClippyFirst Native and Narrow v35, while dots from the nine packaged external engines remain scoreable. Gold-side reference dots are normalized as reference notation.
+3. **Serialization normalization (current dot-only matrix):** apply NFC and remove literal U+002E only from ClippyFirst Native v2 and ClippyFirst Narrow v36 predictions. Preserve exact dot positions in all nine packaged external-engine predictions and every gold alternative. No tie-bar, quality-diacritic, aspiration, length, tone or segment normalization is applied in this dot-only metric. In the separate reference-aware context matcher, dot tokens are excluded only while evaluating phonological context and are restored at their original boundaries for gold/external predictions; owned Native/Narrow prediction dots remain removed.
 4. **Track-specific equivalences:** Seoul phonemic lenis voicing and /ɯ/–[ɨ] notation crosswalk remain Seoul-only. K-SPAN retains its phonemic laryngeal contrasts, but footnote 4 explicitly omits predictable lenis-stop voicing between voiced segments; this narrow allophonic correspondence is now accepted for both K-SPAN profiles. Documented vowel mergers remain Modern-only.
 
 ## Dependency correction
@@ -442,17 +442,16 @@ For auditability, the artifact also records CER for every one of the strict, dot
 The reference-aware CERs in the Narrow six-track summary are 13.86% Seoul, 7.65% Modern and 11.21% Conservative. These are distinct from the residual CERs in the 11-engine residual-audit artifact (25.87%, 16.01%, 18.61%), because that audit uses its own residual-mismatch evaluation contract. Do not merge those CER series or describe them as the same denominator/metric.
 
 
-## 2026-12-05 correction — engine-owned syllable-dot normalization
+## 2026-12-05 interim correction — engine-owned syllable-dot normalization (superseded)
 
-The previous all-engine dot erasure was not the intended comparison contract and its resulting six-track matrix is superseded. The corrected policy is:
+The first implementation attempt correctly rejected all-engine dot erasure but incorrectly normalized dots away on the gold-reference side. That gold-side rule was an interim mistake and is superseded by the 2026-12-06 correction below. Do not use the interim gold-side behavior or its unverified totals.
 
-- Remove literal U+002E from **ClippyFirst Native** and **ClippyFirst Narrow v35** predictions only. These two implementations are mutable within this repository, so their output serialization can be corrected directly.
-- Preserve literal U+002E in the predictions of all nine packaged external engines. Their emitted outputs are evaluated as delivered; the benchmark must not silently repair their serialization.
-- Normalize dots away on the gold-reference side because reference-side syllable separators are annotation notation, not engine output.
-- In reference-aware scoring, retain the external prediction's dot count as a serialization error but exclude the dot from phonological context matching. This ensures a separator does not disable a valid context-conditioned alternative while still affecting Exact/CER.
-- Apply the same policy to strict/shared-normalized and broad-candidate diagnostics. The latter remains research-only and is not a substitute for primary scoring.
+- Remove U+002E only from ClippyFirst Native and ClippyFirst Narrow predictions.
+- Preserve the nine packaged external-engine predictions and every gold-reference U+002E position exactly.
+- In reference-aware context matching, exclude dot tokens only during phonological rule matching; restore gold/external dot positions at their original boundaries for serialized scoring. This keeps dots significant for Exact/CER without allowing a syllable boundary to block a cross-syllable contextual rule.
+- The dot-only Exact/CER contract is NFC plus prediction-side U+002E removal for the two mutable ClippyFirst engines only; all other IPA features remain intact.
 
-Implementation is on branch **fix/engine-aware-dot-normalization-2026-12-05**, stacked on the existing enrichment-aware research branch. Synthetic tests cover Native, Narrow and an external engine, gold-side dot normalization, and contextual alternative recognition across an external dot. Full six-track × eleven-engine results remain **TODO** until the exact-head workflow artifact is regenerated and inspected; earlier all-engine dot-only totals must not be reused as the corrected matrix.
+The final implementation is on **feat/native-nasal-palatalization-ipa-v36-2026-12-05**, stacked through PR #539. Synthetic gold-dot, external-dot-position and tie-bar boundary regressions pass. The corrected 11-engine × six-track matrix is now **DONE_VERIFIED** on workflow run [47666547070](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47666547070), artifact 15995975196; see the final matrix section in the benchmark suite register.
 
 
 ## 2026-12-06 correction — Type 1 detail is prediction-side only
@@ -518,3 +517,14 @@ Test corrections are in `0a98f85c8ba77de188a3c6845649e5778a0b5de7`, `76130828b4d
 One additional directional assertion now verifies the exact broad-candidate record: prediction is `saːk͈ʌn`, gold remains `ˈsʰa̠ːk͈ʌn`, and the aggregate gold feature-loss map is empty. This guards against a future implementation silently normalizing the reference while still producing a plausible aggregate. Latest scoring implementation head remains `f92978f5549869557be29da8997da1bcfc66b900`; latest test head is `8e9459402412848c97aa1964259ff30b297c3c71`.
 
 Exact-head runs for the latest test head are still waiting for GitHub Actions: Verify push `47631355059` and PR `47631358604` are queued; Narrow primary Exact/CER `47631358623` is queued; multi-engine matrix `47631358615` is pending. The run on the immediately preceding test head (`ec18765beeab04e3ec02900b75eac54677375c0c`) also remains queued. Do not infer success from the older intermediate Verify that passed Python and wheel checks but failed seven stale Browser expectations; those tests have been updated but the latest run has not yet executed. No final 11×6 matrix, rank or corrected Exact/CER headline is available until current Actions finish and artifacts are inspected.
+
+
+## 2026-12-06 — gold-dot immutability and corrected 11 × 6 matrix verified
+
+The gold-side syllable-dot policy is now explicit and tested across Python and JavaScript/reference-aware scoring: benchmark gold strings are immutable with respect to U+002E, phonetic diacritics and affricate tie bars. Only predictions produced by the two mutable ClippyFirst engines have their syllable dots removed for the dot-only matrix; the nine packaged engines retain their dots. Contextual scoring may ignore dot tokens while applying phonological rules, but it restores gold/external boundaries in the serialized result rather than moving or deleting them.
+
+The aggregate artifact from [workflow 47666547070](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47666547070) validates all 66 cells across UGTPHON, SIGMORPHON, Seoul SLR113, K-SPAN Modern, K-SPAN Conservative and IPA-Dict Korean. Contract: `engine-owned-prediction-only-syllable-dot-v2`; artifact 15995975196. All ten baseline engine reports have zero engine errors; Narrow v36 has the same six occurrence cohorts as the multi-engine baseline. Latest-head Verify [47667230966](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47667230966) passes. The full table and exact/scored counts are maintained in `docs/KOREAN-BENCHMARK-SUITE-REGISTER-2026-10-24.md`.
+
+K-SPAN v2.1 source files were successfully retrieved and checksum-verified in the matrix run. The 22,843 key/WorldBet discrepancy remains a source warning (Modern 13,078; Conservative 9,765), not a normalization allowance. No new equivalence family is inferred from this matrix. Source-IPA compatibility does not establish acoustic truth or Ukrainian target accuracy.
+
+Task status: gold-dot immutability **DONE_VERIFIED**; dot-only normalization and regression coverage **DONE_VERIFIED**; corrected 11 × 6 matrix **DONE_VERIFIED**; independent matched-audio adjudication and Korean→Ukrainian target gold **BLOCKED by missing evidence**.
