@@ -12,6 +12,7 @@ from scripts.run_open_korean_benchmark_ci import (
     ExternalSourceUnavailable,
     KSPAN_EXPECTED_MD5,
     KSPAN_FILE_URLS,
+    KSPAN_BUNDLE_URL,
     KSPAN_BUNDLE_FALLBACK_URL,
     KSPAN_METADATA_URL,
     _validate_kspan_metadata,
