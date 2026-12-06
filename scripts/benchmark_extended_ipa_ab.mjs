@@ -556,7 +556,9 @@ export function summarizeNarrowDotNormalized(records) {
     // This diagnostic removes exactly the literal syllable separator. NFC is
     // retained; tie bars, aspiration, quality marks, length and tone are untouched.
     const predicted = normalizeIpaNarrow(record.predicted).replaceAll('.', '');
-    const reference = normalizeIpaNarrow(record.gold).replaceAll('.', '');
+    // Only the in-house Narrow prediction is mutable. Gold syllable dots
+    // remain significant and contribute to Exact/CER.
+    const reference = normalizeIpaNarrow(record.gold);
     scoredTokens += 1;
     if (predicted === reference) exactMatches += 1;
     totalEditDistance += editDistance(predicted, reference);
@@ -564,14 +566,14 @@ export function summarizeNarrowDotNormalized(records) {
   }
   return {
     scoring_contract: 'single-primary-output-dot-normalized-diagnostic-v1',
-    normalization_contract: 'nfc-remove-literal-syllable-dot-only-v1',
+    normalization_contract: 'engine-owned-prediction-only-syllable-dot-v2',
     scored_tokens: scoredTokens,
     exact_matches: exactMatches,
     exact_match_rate: scoredTokens ? exactMatches / scoredTokens : 0,
     total_edit_distance: totalEditDistance,
     reference_characters: referenceCharacters,
     character_error_rate: referenceCharacters ? totalEditDistance / referenceCharacters : 0,
-    interpretation: 'Primary-only diagnostic on the same scored rows as strict Narrow. Removes only literal syllable dots after NFC; does not remove tie bars, aspiration, diacritics, length or tone. It is not a replacement for strict Exact/CER.'
+    interpretation: 'Primary-only diagnostic on the same scored rows as strict Narrow. Removes literal syllable dots only from the in-house Narrow prediction after NFC; gold dots remain significant. It does not remove tie bars, aspiration, diacritics, length or tone, and is not a replacement for strict Exact/CER.'
   };
 }
 
@@ -1144,7 +1146,7 @@ function main() {
         }
       },
       narrow_normalization_contract: 'narrow-strict-nfc-preserving-v1',
-      narrow_dot_normalized_contract: 'nfc-remove-literal-syllable-dot-only-v1',
+      narrow_dot_normalized_contract: 'engine-owned-prediction-only-syllable-dot-v2',
       narrow_shared_normalization_contract: 'multi-engine-prediction-only-diacritic-normalization-v3',
       engine: 'Kozak Kim deterministic browser engine',
       morphology_mode: 'strict',
