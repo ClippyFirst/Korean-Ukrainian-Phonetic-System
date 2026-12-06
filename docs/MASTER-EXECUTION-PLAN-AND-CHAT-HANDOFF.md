@@ -5442,3 +5442,15 @@ The browser-side benchmark evaluator had a parallel legacy normalizer. It is now
 - Python/JavaScript parity tests compare both prediction mode and gold-preserving mode. Browser regressions test both directions for quality marks and palatal nasal `ɲ`.
 
 No engine runtime code or benchmark gold data is modified by this extension. Strict Narrow Exact/CER continues through `normalizeIpaNarrow` (NFC only), separate from the prediction-normalized diagnostic. Exact-head Verify and the corrected multi-engine matrix are queued on code head `469bfb8c2422c5b0b80bdb0a47674a26aa62a602`; the K-SPAN source API failure described above remains the current external risk.
+
+
+## 2026-12-06 — affricate tie bars are also prediction-side only
+
+The prior shared normalizer also removed the affricate tie bar from gold. The same directional rule now covers tie bars:
+
+- Python `normalize_ipa`, browser `normalizeIpa`, the Narrow shared-normalized diagnostic, the multi-engine shared scorer, paired Native/g2pk scorer and reference-aware scorer preserve tie bars by default on gold/reference paths.
+- Prediction call sites explicitly opt into removing the documented tie-bar notation and selected quality marks. `normalizeIpaNarrow` remains NFC-only and preserves tie bars and all other distinctions.
+- Reference-aware scoring compares a prediction with the tie bar removed against untouched gold, while its `strict_exact` submetric preserves tie bars on both sides. A prediction-only tie-bar removal is recorded as `affricate_tie_bar_notation`.
+- Added directional tests for prediction `t͡ɕ` → gold `tɕ` (allowed in the diagnostic) and prediction `tɕ` → gold `t͡ɕ` (mismatch), including Python/browser and reference-aware paths.
+
+The unified contract is now `multi-engine-prediction-only-diacritic-normalization-v3`. Broad-candidate v3 continues to apply the full research profile to predictions only; gold is NFC-only. No runtime engine code or gold corpus file is modified. Exact-head CI and the corrected 11×6 matrix are queued on code/test head `2b0d9fbf4a4386e65ed6df4fc000b8610b287ea8`.
