@@ -5454,3 +5454,15 @@ The prior shared normalizer also removed the affricate tie bar from gold. The sa
 - Added directional tests for prediction `t͡ɕ` → gold `tɕ` (allowed in the diagnostic) and prediction `tɕ` → gold `t͡ɕ` (mismatch), including Python/browser and reference-aware paths.
 
 The unified contract is now `multi-engine-prediction-only-diacritic-normalization-v3`. Broad-candidate v3 continues to apply the full research profile to predictions only; gold is NFC-only. No runtime engine code or gold corpus file is modified. Exact-head CI and the corrected 11×6 matrix are queued on code/test head `2b0d9fbf4a4386e65ed6df4fc000b8610b287ea8`.
+
+
+## 2026-12-06 — final expanded correction QA queue
+
+Final scoring/test code head: `2b0d9fbf4a4386e65ed6df4fc000b8610b287ea8`; latest PR branch head after documentation-only commits: `cdae2b60d3c0100ee36f20e9a8a97766673a0763`.
+
+- Exact-head Verify push run `47630500607` and PR run `47630503615`: **QUEUED**; Browser, Python/data-integrity and clean-wheel jobs have not yet started. Do not reuse earlier Verify PASS from before the shared/browser/tie-bar changes as final-head evidence.
+- Corrected 11-engine × six-track matrix `47630503616`: **QUEUED**. Earlier run `47629494939` failed on stale Python/Browser broad-candidate parity expectations; the browser evaluator and cross-runtime tests have since been aligned. Earlier run `47628238628` failed when K-SPAN v2.1 retrieval returned HTTP 403 and the institutional mirror failed DNS. Its matrix artifact is incomplete and superseded.
+- External UGTPHON `47630503745` and paired Native/g2pk `47630503609`: **QUEUED**. Exhaustive test register `47630503667`: **QUEUED**.
+- K-SPAN metadata page confirms the public CC0 source and file metadata, but the datafile API download is unavailable to CI. Acceptance remains: retrieve the official pinned K-SPAN 2.1 file, validate its recorded hash and source metadata, complete all six tracks, inspect the aggregate 11×6 artifact and rerun any failed gate.
+
+No final full-matrix scores or release-readiness claim is made while these jobs are queued and the K-SPAN source download remains unavailable.
