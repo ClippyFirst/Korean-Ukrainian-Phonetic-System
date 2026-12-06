@@ -585,7 +585,7 @@ export function summarizeNarrowSharedNormalized(records) {
     // Apply the exact legacy broad IPA normalizer used by the multi-engine
     // benchmark. This is a cross-profile comparison diagnostic, not a
     // replacement for strict Narrow or the dot-only diagnostic.
-    const predicted = normalizeIpa(record.predicted);
+    const predicted = normalizeIpa(record.predicted, { removeIgnorableDiacritics: true });
     const reference = normalizeIpa(record.gold);
     if (!predicted || !reference) continue;
     scoredTokens += 1;
@@ -595,14 +595,14 @@ export function summarizeNarrowSharedNormalized(records) {
   }
   return {
     scoring_contract: 'single-primary-output-shared-normalization-diagnostic-v1',
-    normalization_contract: 'multi-engine-legacy-ipa-normalization-v1',
+    normalization_contract: 'multi-engine-prediction-only-quality-diacritic-normalization-v2',
     scored_tokens: scoredTokens,
     exact_matches: exactMatches,
     exact_match_rate: scoredTokens ? exactMatches / scoredTokens : 0,
     total_edit_distance: totalEditDistance,
     reference_characters: referenceCharacters,
     character_error_rate: referenceCharacters ? totalEditDistance / referenceCharacters : 0,
-    interpretation: 'Primary-only Narrow diagnostic using the same IPA normalizer as Native and external engines in the multi-engine benchmark. The Narrow-specific reference policy and scored cohort remain unchanged; this does not replace strict Narrow Exact/CER.'
+    interpretation: 'Primary-only Narrow diagnostic using the shared multi-engine policy: selected quality diacritics are removed from prediction samples only, while gold references retain them. The Narrow-specific reference policy and scored cohort remain unchanged; this does not replace strict Narrow Exact/CER.'
   };
 }
 
