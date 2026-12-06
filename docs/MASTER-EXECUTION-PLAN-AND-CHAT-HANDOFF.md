@@ -5430,3 +5430,15 @@ The broad-candidate sensitivity profile also contained non-diacritic feature col
 Added directional regression: prediction `ɲ` against gold `n` may be accepted by the research-only broad candidate profile, while prediction `n` against gold `ɲ` remains a mismatch. This is not a primary accuracy metric and does not change the separate Narrow-only Type 1 reference-aware policy. The legacy shared normalizer still removes only the selected quality marks from prediction samples; gold retains them. No runtime engine source or gold corpus file is modified.
 
 Latest scoring code head: `b3ba6a58667db99e6ee4fa87b0655067e7938e98`. Exact-head Verify and the corrected 11×6 matrix have not yet started/completed on this head; the older matrix artifacts predate the legacy shared-normalizer and broad-gold corrections and are superseded.
+
+
+## 2026-12-06 — browser and Narrow shared diagnostics aligned with output-only policy
+
+The browser-side benchmark evaluator had a parallel legacy normalizer. It is now aligned with the Python scoring layer:
+
+- `scripts/benchmark_kozak_kim_browser.mjs`: default `normalizeIpa` preserves selected quality diacritics; `evaluateRows` opts into removal only for captured prediction/output samples. Gold alternatives use the preserving default. `normalizeIpaNarrow` remains strict NFC-only.
+- Browser broad-candidate scoring applies the profile to predictions only; gold alternatives are NFC-only and their feature-loss counts are empty. The report now declares broad-candidate v3 and the output-only normalization contract.
+- `scripts/benchmark_extended_ipa_ab.mjs`: the Narrow shared-normalized diagnostic now normalizes prediction only and preserves gold; its normalization contract is versioned `multi-engine-prediction-only-quality-diacritic-normalization-v2`.
+- Python/JavaScript parity tests compare both prediction mode and gold-preserving mode. Browser regressions test both directions for quality marks and palatal nasal `ɲ`.
+
+No engine runtime code or benchmark gold data is modified by this extension. Strict Narrow Exact/CER continues through `normalizeIpaNarrow` (NFC only), separate from the prediction-normalized diagnostic. Exact-head Verify and the corrected multi-engine matrix are queued on code head `469bfb8c2422c5b0b80bdb0a47674a26aa62a602`; the K-SPAN source API failure described above remains the current external risk.
