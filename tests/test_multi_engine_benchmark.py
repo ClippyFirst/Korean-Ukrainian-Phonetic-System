@@ -77,8 +77,15 @@ def test_dot_only_scoring_uses_best_gold_variant_and_keeps_diacritic_differences
     assert narrow["exact"] is True
 
     quality = _score("e̞", "e")
+    assert quality["exact"] is True
+    assert quality["normalized_predicted"] == "e"
+    assert quality["closest_normalized_gold"] == "e"
     assert quality["dot_only"]["exact"] is False
     assert quality["dot_only"]["distance"] == 1
+
+    gold_quality = _score("e", "e̞")
+    assert gold_quality["exact"] is False
+    assert gold_quality["closest_normalized_gold"] == "e̞"
 
 
 def test_metrics_report_dot_only_exact_and_cer_on_the_same_scored_rows():
@@ -94,7 +101,7 @@ def test_metrics_report_dot_only_exact_and_cer_on_the_same_scored_rows():
 
 def test_broad_candidate_normalizer_uses_shared_profile_and_reports_feature_losses():
     value = "ˈsʰɭɲɦçxɣɸβʝʷ̠ːt̚k͈"
-    normalized, losses = normalize_ipa_broad_candidate_with_loss(value)
+    normalized, losses = normalize_ipa_broad_candidate_with_loss(value, remove_diacritics=True)
     assert normalized == "slnhhhhhhhːt̚k͈"
     assert losses["feature_loss_counts"] == {
         "fricative_aspiration": 1,
@@ -110,13 +117,15 @@ def test_broad_candidate_normalizer_uses_shared_profile_and_reports_feature_loss
         "selected_segmental_quality_diacritics": 1,
     }
     assert normalize_ipa_broad_candidate_with_loss("k.a", remove_dots=False)[0] == "k.a"
+    assert normalize_ipa_broad_candidate_with_loss("a̠")[0] == "a̠"
+    assert normalize_ipa_broad_candidate_with_loss("a̠", remove_diacritics=True)[0] == "a"
     assert normalize_ipa_broad_candidate("s͈i") == "s͈i"
     assert normalize_ipa_broad_candidate("ɕʰi") == "ɕi"
     assert normalize_ipa_broad_candidate("pʰtʰkʰk͈aːt̚") == "pʰtʰkʰk͈aːt̚"
 
 
 def test_scoring_keeps_strict_and_broad_candidate_metrics_separate():
-    scored = _score("ˈsʰa̠ːk͈ʌn", "sʰa̠ːk͈ʌn")
+    scored = _score("ˈsʰa̠ːk͈ʌn", "sʰaːk͈ʌn")
     assert scored["exact"] is False
     assert scored["broad_candidate"]["exact"] is True
     assert scored["broad_candidate"]["predicted"] == "saːk͈ʌn"
