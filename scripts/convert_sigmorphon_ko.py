@@ -28,7 +28,45 @@ from pathlib import Path
 EXPECTED_ROWS = 1000
 
 
-def convert(path: Path, expected_rows: int = EXPECTED_ROWS) -> list[dict[str, object]]:
+def _remove_first_vowel_length(phones: str) -> str | None:
+    vowel_bases = frozenset("aeiouʌɘɛøæɯɨɐɑɒɜɤɞɵʉyɪʊ")
+    chars = list(phones)
+    for index, char in enumerate(chars):
+        if char not in vowel_bases:
+            continue
+        end = index + 1
+        while end < len(chars) and unicodedata.combining(chars[end]):
+            end += 1
+        if end < len(chars) and chars[end] == "ː":
+            return "".join(chars[:end] + chars[end + 1:])
+        return None
+    return None
+
+
+def _audited_optional_length_words(audit: dict[str, object] | None) -> set[str]:
+    if audit is None:
+        return set()
+    if audit.get("status") != "PASS":
+        raise ValueError("SIGMORPHON optional-length audit must have PASS status")
+    base_words = audit.get("words")
+    optional = audit.get("optional_first_syllable_length")
+    if not isinstance(base_words, list) or not isinstance(optional, dict):
+        raise ValueError("SIGMORPHON optional-length audit lacks its verified word inventories")
+    optional_words = optional.get("words")
+    if not isinstance(optional_words, list):
+        raise ValueError("SIGMORPHON optional-length audit lacks optional first-syllable word list")
+    words = {unicodedata.normalize("NFC", str(word)) for word in [*base_words, *optional_words]}
+    if len(base_words) != 39 or len(optional_words) != 11 or len(words) != 50:
+        raise ValueError("SIGMORPHON optional-length evidence must contain exactly 39 + 11 distinct words")
+    return words
+
+
+def convert(
+    path: Path,
+    expected_rows: int = EXPECTED_ROWS,
+    optional_length_audit: dict[str, object] | None = None,
+) -> list[dict[str, object]]:
+    optional_words = _audited_optional_length_words(optional_length_audit)
     rows: list[dict[str, object]] = []
     seen: set[str] = set()
     for line_no, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -48,6 +86,18 @@ def convert(path: Path, expected_rows: int = EXPECTED_ROWS) -> list[dict[str, ob
         # representation only because the shared scorer compares normalized
         # strings and removes whitespace. Never infer IPA from the word.
         gold = "".join(phones)
+        accepted_references = [gold]
+        source_alternatives: list[dict[str, str]] = []
+        if word in optional_words:
+            short_variant = _remove_first_vowel_length(gold)
+            if not short_variant or short_variant == gold:
+                raise ValueError(f"{word}: audited optional first-syllable length has no removable first-vowel ː")
+            accepted_references.append(short_variant)
+            source_alternatives.append({
+                "ipa": short_variant,
+                "kind": "optional_first_syllable_length",
+                "evidence": "pinned WikiPron lineage plus exact Wiktionary optional [V(ː)] headword audit",
+            })
         rows.append({
             "id": f"sigmorphon-kor-test-{line_no:04d}",
             "lang": "ko",
@@ -55,7 +105,12 @@ def convert(path: Path, expected_rows: int = EXPECTED_ROWS) -> list[dict[str, ob
             "text": word,
             "canonical": word,
             "phonemes": gold,
-            "tokens": [{"canonical": word, "phoneme": gold}],
+            "tokens": [{
+                "canonical": word,
+                "phoneme": ", ".join(accepted_references),
+                "primary_phoneme": gold,
+                "reference_alternatives": source_alternatives,
+            }],
         })
     if expected_rows and len(rows) != expected_rows:
         raise ValueError(f"row-count drift: expected {expected_rows}, found {len(rows)}")
@@ -69,11 +124,15 @@ def main() -> int:
     parser.add_argument("--input", required=True, type=Path, help="pinned SIGMORPHON kor_test.tsv")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--expected-rows", type=int, default=EXPECTED_ROWS)
+    parser.add_argument("--optional-length-audit", type=Path,
+                        help="PASS JSON from audit_sigmorphon_wikipron_optional_length.py")
     args = parser.parse_args()
-    rows = convert(args.input, args.expected_rows)
+    audit = json.loads(args.optional_length_audit.read_text(encoding="utf-8")) if args.optional_length_audit else None
+    rows = convert(args.input, args.expected_rows, audit)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Converted SIGMORPHON Korean test TSV: {len(rows)} rows; no training/dev data read")
+    alternatives = sum(bool(row["tokens"][0]["reference_alternatives"]) for row in rows)
+    print(f"Converted SIGMORPHON Korean test TSV: {len(rows)} rows; {alternatives} source-audited optional-length reference sets; no training/dev data read")
     return 0
 
 
