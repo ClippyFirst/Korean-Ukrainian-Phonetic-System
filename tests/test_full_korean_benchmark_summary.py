@@ -4,13 +4,57 @@ import unittest
 from pathlib import Path
 from scripts.build_full_korean_benchmark_summary import BROWSER_REPORTS, MULTI_ENGINE_REPORTS, build_summary
 
+ENGINE_IDS = [
+    "clippyfirst_native", "g2pk_0_9_4", "g2p_ko_1_0_0", "KoG2P_2019",
+    "hama_1_7_0", "kokorog2p_0_9_15", "KoG2Padvanced_2022",
+    "hangul_to_ipa_2026", "espeak_ng_ko", "phonemize_2_0_1",
+]
+
 def multi_report():
-    return {"benchmark":"fixture","dataset_source":"fixture source","dataset_rows":2,
-      "eligible_token_occurrences":2,"unique_hangul_words":2,"engine_order":["engine"],
-      "engines":{"engine":{"scored_tokens":2,"exact_matches":1,"exact_match_rate":0.5,
-      "character_error_rate":0.1,"coverage":1.0,"coverage_adjusted_exact_match_rate":0.5,
-      "per_engine_occurrences":[{"token":"비공개","gold":"secret"}]}},
-      "per_engine_occurrences":[{"token":"비공개","gold":"secret"}]}
+    engines = {
+        name: {
+            "scored_tokens": 2, "exact_matches": 1, "exact_match_rate": 0.5,
+            "character_error_rate": 0.1, "coverage": 1.0,
+            "coverage_adjusted_exact_match_rate": 0.5,
+            "dot_only": {
+                "scored_tokens": 2, "exact_matches": 1, "exact_match_rate": 0.5,
+                "character_error_rate": 0.1, "reference_characters": 20,
+            },
+            "per_engine_occurrences": [{"token": "비공개", "gold": "secret"}],
+        } for name in ENGINE_IDS
+    }
+    return {
+        "benchmark": "fixture", "dataset_source": "fixture source", "dataset_rows": 2,
+        "eligible_token_occurrences": 2, "unique_hangul_words": 2,
+        "engine_order": ENGINE_IDS, "engines": engines,
+        "dot_only_normalization": {
+            "contract": "engine-owned-prediction-only-syllable-dot-v2",
+            "prediction_policy": "remove dots only from owned engines; external dots preserved",
+            "gold_variants": "Reference-side syllable dots are preserved exactly",
+        },
+        "per_engine_occurrences": [{"token": "비공개", "gold": "secret"}],
+    }
+
+def narrow_six_corpus_report():
+    names = ["UGTPHON", "SIGMORPHON", "Seoul Corpus SLR113", "K-SPAN Modern",
+             "K-SPAN Conservative", "IPA-Dict Korean"]
+    datasets = {}
+    for name in names:
+        datasets[name] = {"extended_ipa": {
+            "narrow": {"eligible_tokens": 2, "scored_tokens": 2,
+                       "profile_id": "clippyfirst-korean-narrow-contextual-allophones-v36",
+                       "profile_version": 36},
+            "narrow_dot_normalized": {
+                "normalization_contract": "engine-owned-prediction-only-syllable-dot-v2",
+                "scoring_contract": "single-primary-output-dot-normalized-diagnostic-v1",
+                "scored_tokens": 2, "exact_matches": 1, "exact_match_rate": 0.5,
+                "character_error_rate": 0.1, "reference_characters": 20,
+            },
+        }}
+    return {
+        "narrow_dot_normalized_contract": "engine-owned-prediction-only-syllable-dot-v2",
+        "datasets": datasets,
+    }
 
 def browser_report(mode):
     return {"benchmark":"fixture","dataset_source":"fixture source","split":"test",
@@ -38,9 +82,21 @@ class FullAggregateArtifactTests(unittest.TestCase):
             for track,relative in BROWSER_REPORTS:
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
                 path.write_text(json.dumps(browser_report(track.rsplit("-",1)[-1])),encoding="utf-8")
+            (root/"narrow-v36-six-corpus-report.json").write_text(json.dumps(narrow_six_corpus_report()),encoding="utf-8")
             result=build_summary(root); rendered=json.dumps(result,ensure_ascii=False)
             self.assertEqual(len(result["multi_engine_tracks"]),6)
             self.assertEqual(len(result["browser_mode_tracks"]),10)
+            matrix=result["dotless_engine_matrix"]
+            self.assertEqual(matrix["engine_count"],11)
+            self.assertEqual(matrix["track_count"],6)
+            self.assertEqual(len(matrix["engine_order"]),11)
+            self.assertEqual(len(matrix["tracks"]),6)
+            self.assertEqual(matrix["normalization_contract"],"engine-owned-prediction-only-syllable-dot-v2")
+            self.assertIn("all nine packaged external-engine predictions",matrix["prediction_dot_policy"])
+            self.assertIn("every gold-reference U+002E position",matrix["gold_reference_policy"])
+            self.assertEqual(matrix["tracks"][0]["engines"]["clippyfirst_native"]["exact_matches"],1)
+            self.assertEqual(matrix["tracks"][0]["engines"]["g2pk_0_9_4"]["exact_matches"],1)
+            self.assertEqual(matrix["tracks"][0]["engines"]["clippyfirst_narrow_v36"]["exact_matches"],1)
             self.assertEqual({row["morphology_mode"] for row in result["browser_mode_tracks"]},{"strict","soft"})
             for dataset in {row["benchmark"] for row in result["browser_mode_tracks"]}:
                 modes={row["morphology_mode"]:row for row in result["browser_mode_tracks"] if row["benchmark"]==dataset}
@@ -52,6 +108,25 @@ class FullAggregateArtifactTests(unittest.TestCase):
             self.assertNotIn('"token"',rendered); self.assertNotIn('"gold"',rendered)
             self.assertNotIn("private-row-example",rendered)
 
+
+    def test_rejects_narrow_denominator_mismatch_in_11_by_6_matrix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); prepared=root/"open-korean-benchmarks-work"/"prepared"
+            prepared.mkdir(parents=True)
+            (prepared/"manifest.json").write_text(json.dumps({"schema_version":1,"kspan":{
+              "key_worldbet_integrity_status":"WARN","key_worldbet_integrity_mismatches":22843,
+              "key_worldbet_integrity_mismatches_by_track":{"modern":13078,"conservative":9765}}}),encoding="utf-8")
+            for _,relative in MULTI_ENGINE_REPORTS:
+                path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_text(json.dumps(multi_report()),encoding="utf-8")
+            for track,relative in BROWSER_REPORTS:
+                path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_text(json.dumps(browser_report(track.rsplit("-",1)[-1])),encoding="utf-8")
+            narrow=narrow_six_corpus_report()
+            narrow["datasets"]["UGTPHON"]["extended_ipa"]["narrow"]["eligible_tokens"]=3
+            (root/"narrow-v36-six-corpus-report.json").write_text(json.dumps(narrow),encoding="utf-8")
+            with self.assertRaisesRegex(AssertionError,"Narrow eligible denominator"):
+                build_summary(root)
 
     def test_rejects_soft_rewriting_a_strict_resolved_ipa(self):
         with tempfile.TemporaryDirectory() as directory:
