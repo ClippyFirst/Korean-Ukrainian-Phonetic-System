@@ -393,7 +393,7 @@ def evaluate_surface(
                 raise RuntimeError("engine returned no IPA for a resolved token")
             predicted = normalize_ipa(predicted_raw, remove_dots=True)
             gold_variants = [
-                normalize_ipa(part) for part in gold_raw.split(",") if part.strip()
+                normalize_ipa(part, remove_dots=False) for part in gold_raw.split(",") if part.strip()
             ]
             if not gold_variants:
                 return {"status": "missing_gold", "distance": None, **base}
