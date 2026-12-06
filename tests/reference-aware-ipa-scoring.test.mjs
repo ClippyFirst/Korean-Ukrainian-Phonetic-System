@@ -584,10 +584,11 @@ test('enrichment direction fails closed when both sides need different phonetic 
 });
 
 
-test('a strict member of a multi-reference gold set prevents a false enrichment label',()=>{
+test('a secondary source-listed gold form is alternative Exact, not primary strict Exact',()=>{
   const result=scoreReferenceAwarePair('aɦa','aha,aɦa','seoul-phonemic-v1',distance,'아하');
   assert.equal(result.exact,true);
-  assert.equal(result.strict_exact,true);
+  assert.equal(result.strict_exact,false);
+  assert.equal(result.source_reference_alternative_exact,true);
   assert.deepEqual(result.prediction_enrichment_families,[]);
   assert.deepEqual(result.reference_more_detailed_families,[]);
 });
