@@ -375,6 +375,11 @@ jobs:
           print("Scored independent candidates:", ", ".join(usable))
           PY
 
+          node scripts/score_reference_aware_engine_matrix.mjs \
+            --report "$RUNNER_TEMP/multi-engine-ipa-report.json" \
+            --track "UGTPHON" \
+            --corpus "$RUNNER_TEMP/ko-test.json"
+
       - name: Export per-fragment mismatch ledger and unresolved review queue
         env:
           UGT_PHON_COMMIT: ef0d5a09c2ea1874c7206020f875cbd9cfea2f54
@@ -659,6 +664,11 @@ jobs:
               raise SystemExit("fewer than two independent external candidates produced scores: " + repr(usable))
           print("Scored independent candidates:", ", ".join(usable))
           PY
+
+          node scripts/score_reference_aware_engine_matrix.mjs \
+            --report "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-report.json" \
+            --track "SIGMORPHON" \
+            --corpus "$RUNNER_TEMP/sigmorphon-kor-test.json"
 
       - name: Run Browser Kozak Kim Strict and Soft on SIGMORPHON lexical gold
         run: |
