@@ -1309,7 +1309,7 @@ The scorer contract now preserves strict Exact as a floor: profile-aware accepte
 
 ## 2026-12-07 correction — source-reference alternatives (PARTIAL)
 
-The prior six-corpus matrix is historical, not the final all-alternatives result. The corrected implementation retains all source-listed IPA-Dict variants (CI expects 54 sampled multi-pronunciation tokens and excludes none) and adds only the 50 SIGMORPHON optional first-syllable-length variants verified against pinned WikiPron/Wiktionary evidence (39 ɘː-lineage entries plus 11 headword-audited entries). The primary source form remains immutable and secondary accepted forms are separately counted.
+The prior six-corpus matrix is historical, not the final all-alternatives result. The corrected implementation retains all source-listed IPA-Dict variants (CI expects 54 sampled multi-pronunciation tokens and excludes none) and adds only the 52 SIGMORPHON optional first-syllable-length variants verified against pinned WikiPron/Wiktionary evidence (39 ɘː-lineage entries plus 13 headword-audited entries). The primary source form remains immutable and secondary accepted forms are separately counted.
 
 The scorer applies the same complete accepted-reference set to every engine occurrence: all 10 packaged baseline engines plus Native/Narrow policy handling, including ClippyFirst Narrow v36. Only Native/Narrow prediction syllable dots are removed; external prediction dots and all gold dots remain unchanged. Strict primary-reference Exact remains separate from Alternative-aware Exact.
 
