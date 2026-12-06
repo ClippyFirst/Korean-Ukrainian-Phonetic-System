@@ -818,24 +818,23 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   )[0];
   // Prefer strict identity on ties. This guarantees that accepted-alternative
   // Exact/CER cannot regress against the immutable-gold strict comparison.
-  const useStrict = strictBest.strict_distance <= normalizedBest.normalized_distance;
-  const best = useStrict ? strictBest : normalizedBest;
+  const useNormalized = normalizedBest.normalized_distance < strictBest.strict_distance;
+  const best = useNormalized ? normalizedBest : strictBest;
   const strictExact = strictBest.strict_distance === 0;
   const exact = strictExact || normalizedBest.normalized_distance === 0;
-  const newlyAccepted = exact && !strictExact;
-  const enrichmentFamilies = newlyAccepted && best.normalized.accepted_families.length === 0
+  const enrichmentFamilies = !strictExact && normalizedBest.normalized.accepted_families.length === 0
     ? [...predicted.accepted_families] : [];
-  const referenceDetailFamilies = newlyAccepted && predicted.accepted_families.length === 0
-    ? [...best.normalized.accepted_families] : [];
+  const referenceDetailFamilies = !strictExact && predicted.accepted_families.length === 0
+    ? [...normalizedBest.normalized.accepted_families] : [];
 
   return {
     exact,
     strict_exact: strictExact,
-    distance: useStrict ? strictBest.strict_distance : normalizedBest.normalized_distance,
+    distance: useNormalized ? normalizedBest.normalized_distance : strictBest.strict_distance,
     reference_length: best.reference_length,
-    accepted_families: newlyAccepted ? [...new Set([
+    accepted_families: useNormalized ? [...new Set([
       ...predicted.accepted_families,
-      ...best.normalized.accepted_families
+      ...normalizedBest.normalized.accepted_families
     ])].sort() : [],
     prediction_enrichment_families: enrichmentFamilies.sort(),
     reference_more_detailed_families: referenceDetailFamilies.sort()
