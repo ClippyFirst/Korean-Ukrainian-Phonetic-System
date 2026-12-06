@@ -19,23 +19,23 @@
 
 ### Current implementation and CI state
 
-The policy is implemented in the Python multi-engine scorer, the JavaScript reference-aware scorer, Native UGTPHON and surface diagnostics, Native/g2pk paired scoring, Narrow dot-only/shared diagnostics, and browser Native/g2pk scoring. Regression tests cover gold-dot immutability, external dot-position preservation, Native/Narrow prediction-only removal, and dot restoration after tie-bar normalization.
+The engine-owned dot policy is implemented across the Python multi-engine scorer, JavaScript reference-aware scorer, Native UGTPHON and surface diagnostics, Native/g2pk paired scoring, Narrow dot-only/shared diagnostics, and Browser Native/g2pk scoring. Regression tests cover immutable gold dots, exact external dot-position preservation, Native/Narrow prediction-only removal, and restoration of dot boundaries after contextual tie-bar normalization.
 
-The Narrow dot-only contract is now engine-owned-prediction-only-syllable-dot-v2. Two stale CI gates were corrected: SIGMORPHON Broad IPA v2 → v3, and Narrow dot contract v1 → v2.
+The Narrow dot-only contract is `engine-owned-prediction-only-syllable-dot-v2`; the shared selected-diacritic diagnostic is `multi-engine-prediction-only-diacritic-normalization-v3`. The SIGMORPHON Broad IPA gate expects v3. Gold IPA remains feature-preserving.
 
-Latest scoring/workflow code head: d35a0878ec195b5b253c6ad50a9713d164c883da; latest branch head after handoff documentation update: 965505f1569abc67c491882b3dcb8c84a2d90b1e. PR #540 remains open/draft.
+Current branch / PR #540 head: `1f7c88e886a3e6866290c02f299ef4ec37d2f289`; PR #540 remains open/draft, stacked on PR #539. The K-SPAN downloader was corrected after run 47658653484 showed that the default Dataverse file endpoint returned the archival `.tab` representation while the pinned checksum belongs to the uploaded original `kspan_base.csv`. The canonical file URL now explicitly requests `?format=original`. The institutional mirror fallback now resolves the dataset by DOI and version 2.1; it no longer reuses numeric file IDs across separate Dataverse installations. Regression tests pin both behaviors.
 
 | Check | Run | State |
 |---|---:|---|
-| Full 11×6 multi-engine matrix | 47654875373 | PENDING |
-| Narrow Exact/CER + corrected dot diagnostics | 47654875492 | PENDING |
-| Exact-head Verify | 47654875344 | QUEUED |
-| Master table/research corpus | 47654870631 | QUEUED |
-| Morphology consensus | 47654799979 | IN_PROGRESS |
+| Exact-head Verify (Python, Browser/build, clean wheel) | 47659600935 | **PASS** |
+| Push Verify on the same exact head | 47659596726 | **PASS** |
+| Master table / research corpus artifacts | 47659596748 | **PASS** |
+| Narrow IPA primary Exact/CER auxiliary workflow | 47659600878 | **PASS** |
+| Full 11×6 multi-engine matrix and six-corpus Narrow v36 | 47659600882 | **IN_PROGRESS** |
+| Older pre-`format=original` matrix attempt | 47658653484 | FAIL — archival/original K-SPAN checksum mismatch; superseded |
+| Older run before K-SPAN source URL correction | 47657276911 | IN_PROGRESS on superseded source-download code; not accepted |
 
-A prior Narrow run (47654566659) generated a v2 scoring artifact but failed the workflow because its validator still expected v1; the validator is fixed in d35a0878 and must be rerun. A prior full multi-engine run (47651682783) failed because the SIGMORPHON gate still expected Broad IPA v2; the gate is fixed to v3 and that old artifact is not accepted.
-
-**Do not certify or publish an 11×6 matrix yet.** Acceptance requires exact-head Verify success, successful corrected Narrow and multi-engine runs, and inspection of the final aggregate artifact for all 66 cells (11 outputs × six tracks), valid denominators, and the gold-immutable prediction-only dot policy. K-SPAN v2.1 retrieval remains separately BLOCKED by official Dataverse HTTP 403 and institutional mirror DNS failure; no substitute corpus is permitted.
+**Do not certify or publish the 11×6 matrix yet.** Acceptance requires the current exact-head multi-engine run to finish, K-SPAN original-file checksums to validate, the six-corpus Narrow report to pass its six-track gate, and inspection of the aggregate artifact for all 66 cells (11 outputs × six tracks), correct denominators, and the gold-immutable prediction-only dot policy. K-SPAN is not considered available until the v2.1 file checksums pass; no substitute corpus or mismatched file is permitted.
 
 ---
 
