@@ -404,7 +404,9 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   const sourceReferenceProfiles = new Set([
     "ugtphon-single-reference-v1",
     "sigmorphon-single-reference-v1",
-    "ipa-dict-single-reference-v1"
+    "ipa-dict-single-reference-v1",
+    "sigmorphon-wikipron-optional-length-v2",
+    "ipa-dict-source-pronunciation-alternatives-v2"
   ]);
   if (!["seoul-phonemic-v1", "kspan-modern-worldbet-v1", "kspan-conservative-worldbet-v1"].includes(profileId)
       && !sourceReferenceProfiles.has(profileId)) {
@@ -813,6 +815,9 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   const strictBest = [...candidates].sort((a, b) =>
     a.strict_distance - b.strict_distance || a.reference_length - b.reference_length
   )[0];
+  const primaryReference = candidates[0];
+  const sourceReferenceAlternativeExact = primaryReference.strict_distance !== 0
+    && candidates.slice(1).some(candidate => candidate.strict_distance === 0);
   const normalizedBest = [...candidates].sort((a, b) =>
     a.normalized_distance - b.normalized_distance || a.reference_length - b.reference_length
   )[0];
@@ -830,6 +835,7 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   return {
     exact,
     strict_exact: strictExact,
+    source_reference_alternative_exact: sourceReferenceAlternativeExact,
     distance: useNormalized ? normalizedBest.normalized_distance : strictBest.strict_distance,
     reference_length: best.reference_length,
     accepted_families: useNormalized ? [...new Set([
@@ -848,6 +854,7 @@ export function aggregateReferenceAware(records, profileId, editDistance, option
   let referenceLength = 0;
   let accepted = 0;
   let strictExact = 0;
+  let sourceReferenceAlternativeExact = 0;
   let predictionEnrichment = 0;
   let referenceMoreDetailed = 0;
   const families = {};
@@ -857,6 +864,7 @@ export function aggregateReferenceAware(records, profileId, editDistance, option
     const result = scoreReferenceAwarePair(record.predicted, record.gold, profileId, editDistance, record.token ?? record.context ?? null, record.engine ?? null, options);
     if (result.exact) exact += 1;
     if (result.strict_exact) strictExact += 1;
+    if (result.source_reference_alternative_exact) sourceReferenceAlternativeExact += 1;
     const newlyAccepted = result.exact && !result.strict_exact;
     if (newlyAccepted) {
       accepted += 1;
@@ -887,6 +895,8 @@ export function aggregateReferenceAware(records, profileId, editDistance, option
     coverage_adjusted_exact_match_rate: records.length ? exact / records.length : null,
     character_error_rate: referenceLength ? distance / referenceLength : null,
     strict_exact_matches: strictExact,
+    source_reference_alternative_exact_matches: sourceReferenceAlternativeExact,
+    source_reference_alternative_exact_rate: scored.length ? sourceReferenceAlternativeExact / scored.length : null,
     phonetic_alternative_exact_matches: exact - strictExact,
     prediction_enrichment_exact_matches: predictionEnrichment,
     prediction_enrichment_rate: scored.length ? predictionEnrichment / scored.length : null,
