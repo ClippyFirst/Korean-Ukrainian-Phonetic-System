@@ -402,6 +402,9 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   const syllables = oneWordContext ? parsedSyllables : [];
   const phonemic = profileId === "seoul-phonemic-v1";
   const narrowEngine = ["clippyfirst_narrow_v36"].includes(options.engineId);
+  // Type 1 notation simplification is a prediction-side scoring allowance,
+  // never a transformation of the benchmark reference.
+  const normalizeType1 = options.normalizeType1 === true;
   // Contextual sound changes (Type 3) and mergers/neutralizations (Type 4)
   // remain research-only unless a caller explicitly requests diagnostic mode.
   const includeResearchOnly = options.includeResearchOnly === true;
@@ -415,7 +418,8 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   const hasCodaLBeforeH = includeResearchOnly && hasCodaLBeforeHContext(syllables);
   const hasSingleLaxSibilant = includeResearchOnly && hasSingleLaxSibilantContext(syllables);
   const hasSibilantPalatalContext = includeResearchOnly && hasLaxSibilantPalatalContext(syllables);
-  const hasSibilantAspirationContext = narrowEngine && hasLaxSibilantAspirationContext(syllables);
+  const hasSibilantAspirationContext = normalizeType1 && narrowEngine
+    && hasLaxSibilantAspirationContext(syllables);
   const retroflexTokenCount = tokens.filter(token => token === "ɭ").length;
   const geminateLateralTokenCount = tokens.filter(token => token === "ʎ").length;
   const sibilantTokenCount = tokens.filter(token => ["s","sʰ","ɕ","ɕʰ"].includes(token)).length;
@@ -428,7 +432,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   // The base vowel identity is preserved; [ɛ̝] never becomes [e].
   for (let i = 0; i < tokens.length; i += 1) {
     const token = tokens[i];
-    if (narrowEngine && isVowel(token) && [...token].some(char =>
+    if (normalizeType1 && narrowEngine && isVowel(token) && [...token].some(char =>
       /\p{M}/u.test(char) && VOWEL_QUALITY_MARKS.has(char)
     )) {
       tokens[i] = baseOf(token);
@@ -606,7 +610,8 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
     let token = tokens[i];
     const base = baseOf(token);
 
-    if (narrowEngine && ["p", "t", "k"].includes(base) && token.includes("\u031a") && isCoda(tokens, i)) {
+    if (normalizeType1 && narrowEngine && ["p", "t", "k"].includes(base)
+        && token.includes("\u031a") && isCoda(tokens, i)) {
       const withoutRelease = token.replaceAll("\u031a", "");
       if (withoutRelease === base || withoutRelease === `${base}ʰ`
           || withoutRelease === `${base}͈` || withoutRelease === `${base}ʰ͈`) {
@@ -664,7 +669,7 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
     // Type 1 notation tolerance: this is Narrow-only and applies only to the
     // documented Seoul phonemic /s/ transcription convention. It is not a
     // contextual palatalization rule and must remain active outside research mode.
-    if (narrowEngine && phonemic && sibilantTokenCount === 1 && token === "sʰ"
+    if (normalizeType1 && narrowEngine && phonemic && sibilantTokenCount === 1 && token === "sʰ"
         && hasSibilantAspirationContext && laxSibilantOnset) {
       token = "s";
       families.add("lax_sibilant_aspiration_notation");
@@ -737,9 +742,13 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   // cross-syllable rules. For packaged engines, retain their count as explicit
   // serialization errors in Exact/CER after contextual normalization.
   const predictionDotCount = removePredictionDots ? 0 : [...String(prediction ?? "")].filter(char => char === ".").length;
-  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, { ...options, removeDots: true, engineId });
+  const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, {
+    ...options, removeDots: true, engineId, normalizeType1: true
+  });
   const normalizedPrediction = predicted.normalized + ".".repeat(predictionDotCount);
-  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, { ...options, removeDots: true, engineId }))
+  const references = String(goldRaw ?? "").split(",").map(value => normalizeReferenceAwareIpa(value, profileId, context, {
+    ...options, removeDots: true, engineId, normalizeType1: false
+  }))
     .filter(value => value.normalized);
   if (!references.length) throw new TypeError("no usable IPA reference");
   const closest = references.map(reference => ({
