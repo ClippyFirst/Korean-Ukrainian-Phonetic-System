@@ -27,7 +27,7 @@ _TIE_BAR = "\u0361"
 
 
 def normalize_ipa(
-    value: str, *, remove_dots: bool = True, remove_tie_bar: bool = False,
+    value: str, *, remove_dots: bool = False, remove_tie_bar: bool = False,
     remove_ignorable_diacritics: bool = False
 ) -> str:
     """Normalize IPA serialization, with optional prediction-side quality-mark removal.
@@ -126,9 +126,9 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 })
                 continue
             predicted = normalize_ipa(
-                predicted_raw, remove_tie_bar=True, remove_ignorable_diacritics=True
+                predicted_raw, remove_dots=True, remove_tie_bar=True, remove_ignorable_diacritics=True
             )
-            gold_variants = [normalize_ipa(x) for x in gold_raw.split(",") if x.strip()]
+            gold_variants = [normalize_ipa(x, remove_dots=False) for x in gold_raw.split(",") if x.strip()]
             if not gold_variants:
                 skipped_empty_variants += 1
                 continue
