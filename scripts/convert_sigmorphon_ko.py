@@ -13,7 +13,7 @@ snapshot used for the source audit (commit eedd3facdc121110d087e55cda936be16bbd5
 documents that its default scrape removes parentheses while retaining their
 contents. In the 39 SIGMORPHON rows containing ɘː, the corresponding Wiktionary
 entries use optional ɘ(ː) notation. The converter preserves the original source string as the primary reference.
-For exactly 50 individually audited headwords, it adds a second accepted
+For exactly 52 individually audited headwords, it adds a second accepted
 reference with the optional first-syllable length mark absent. It does not
 generalize length optionality to other words or rewrite the primary gold.
 """
@@ -64,8 +64,8 @@ def _audited_optional_length_words(audit: dict[str, object] | None) -> dict[str,
     if not isinstance(optional_words, list) or not isinstance(details, dict):
         raise ValueError("SIGMORPHON optional-length audit lacks optional first-syllable details")
     words = {unicodedata.normalize("NFC", str(word)) for word in [*base_words, *optional_words]}
-    if len(base_words) != 39 or len(optional_words) != 11 or len(words) != 50 or len(details) != 11:
-        raise ValueError("SIGMORPHON optional-length evidence must contain exactly 39 + 11 distinct words and 11 reviewed details")
+    if len(base_words) != 39 or len(optional_words) != 13 or len(words) != 52 or len(details) != 13:
+        raise ValueError("SIGMORPHON optional-length evidence must contain exactly 39 + 13 distinct words and 13 reviewed details")
     expected_vowels = {unicodedata.normalize("NFC", str(word)): "ɘ" for word in base_words}
     for word in optional_words:
         normalized = unicodedata.normalize("NFC", str(word))
