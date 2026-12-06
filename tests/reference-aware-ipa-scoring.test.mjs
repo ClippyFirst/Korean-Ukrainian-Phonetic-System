@@ -681,4 +681,13 @@ test('source-listed secondary gold pronunciations count as accepted reference al
   assert.equal(result.source_reference_alternative_exact_rate, 0.5);
   assert.equal(result.accepted_alternative_exact_matches, 1);
   assert.equal(result.phonetic_alternative_exact_matches, 0);
+
+  const normalizedSecondary = aggregateReferenceAware([
+    { engine: 'clippyfirst_narrow_v36', predicted: 'a̠', gold: 'e,a', token: '가' }
+  ], 'kspan-modern-worldbet-v1', (a, b) => a === b ? 0 : 1);
+  assert.equal(normalizedSecondary.exact_matches, 1);
+  assert.equal(normalizedSecondary.strict_exact_matches, 0);
+  assert.equal(normalizedSecondary.source_reference_alternative_exact_matches, 1,
+    'a secondary source form reached through the permitted prediction normalization remains a source-alternative hit');
+  assert.equal(normalizedSecondary.phonetic_alternative_exact_matches, 0);
 });
