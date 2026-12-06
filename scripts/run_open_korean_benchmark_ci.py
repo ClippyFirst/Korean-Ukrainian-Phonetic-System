@@ -380,6 +380,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     assert manifest["ipa_dict"]["sampled_word_types"] == sample_size
     assert manifest["seoul"]["sampled_occurrences"] == sample_size
 
+    env = os.environ.copy()
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Node.js is required to create the IPA-Dict shared single-reference cohort")
@@ -390,7 +391,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
         "--input", str(open_root / "ipa-dict-ko.json"),
         "--output", str(ipa_dict_shared_path),
         "--metadata", str(ipa_dict_filter_path),
-    ])
+    ], env)
     ipa_dict_filter = json.loads(ipa_dict_filter_path.read_text(encoding="utf-8"))
     ipa_dict_shared_rows = json.loads(ipa_dict_shared_path.read_text(encoding="utf-8"))
     if (
@@ -406,7 +407,6 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
         raise AssertionError("IPA-Dict shared single-reference cohort has inconsistent filtering metadata")
     print("IPA-Dict shared single-reference cohort", ipa_dict_filter, flush=True)
 
-    env = os.environ.copy()
     for variable in ("KOG2P_ROOT", "KOG2PADVANCED_ROOT", "HANGUL_TO_IPA_ROOT", "PHONEMIZE_BASELINE_DIR"):
         if not env.get(variable):
             raise RuntimeError(f"required external engine path is not set: {variable}")
