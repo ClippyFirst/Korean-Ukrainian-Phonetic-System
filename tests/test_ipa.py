@@ -117,8 +117,8 @@ def test_phonemic_ipa_does_not_add_surface_diphthong_variants():
 
 def test_section5_non_initial_ui_has_a_generic_i_variant():
     result = phoneticize_korean("민주주의")["ipa"]
-    assert result["ipa"] == "min.dʑu.dʑu.ɰi"
-    assert [variant["ipa"] for variant in result["variants"]] == ["min.dʑu.dʑu.i"]
+    assert result["ipa"] == "miɲ.dʑu.dʑu.ɰi"
+    assert [variant["ipa"] for variant in result["variants"]] == ["miɲ.dʑu.dʑu.i"]
     assert result["variants"][0]["syllable_indices"] == [3]
 
 def test_section5_does_not_generalize_non_initial_ui_across_word_boundaries():
@@ -126,9 +126,9 @@ def test_section5_does_not_generalize_non_initial_ui_across_word_boundaries():
     # The final ㅢ in 민주주의 has a §5 alternate, but the next word starts
     # independently. The exact lexical entry for 의의 preserves [ɰi.i];
     # word-internal [i] must not be applied to the initial syllable of 의의.
-    assert result["ipa"] == "min.dʑu.dʑu.ɰi ɰi.i"
+    assert result["ipa"] == "miɲ.dʑu.dʑu.ɰi ɰi.i"
     assert [variant["ipa"] for variant in result["variants"]] == [
-        "min.dʑu.dʑu.i ɰi.i"
+        "miɲ.dʑu.dʑu.i ɰi.i"
     ]
 
 
@@ -212,7 +212,7 @@ def test_broad_ipa_absorbs_yod_after_palatal_affricates():
 
 def test_yod_absorption_fixes_benchmark_mismatches():
     expected = {
-        "던져주다": "tʌn.dʑʌ.dʑu.da",
+        "던져주다": "tʌɲ.dʑʌ.dʑu.da",
         "쳐먹고": "tɕʰʌ.mʌk̚.k͈o",
         "빠져": "p͈a.dʑʌ",
     }
@@ -223,13 +223,13 @@ def test_yod_absorption_fixes_benchmark_mismatches():
 def test_python_ipa_results_expose_a_versioned_profile_contract():
     expected = {
         "phonemic": ("clippyfirst-korean-phonemic-v1", "phonemic"),
-        "broad": ("clippyfirst-korean-broad-v1", "broad"),
-        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v35", "narrow"),
+        "broad": ("clippyfirst-korean-broad-v2", "broad"),
+        "narrow": ("clippyfirst-korean-narrow-contextual-allophones-v36", "narrow"),
     }
     for level, (profile_id, profile_level) in expected.items():
         result = phoneticize_korean("씨", ipa_level=level)["ipa"]
         assert result["ipa_profile"] == profile_id
-        assert result["ipa_profile_version"] == (35 if level == "narrow" else 1)
+        assert result["ipa_profile_version"] == (36 if level == "narrow" else (2 if level == "broad" else 1))
         assert result["ipa_profile_level"] == profile_level
         assert result["ipa_profile_status"] == (
             "partial-research-only" if level == "narrow"
@@ -251,9 +251,9 @@ def test_python_broad_profile_uses_the_shared_unadjudicated_fixture():
         result = phoneticize_korean(item["source"], ipa_level="broad")["ipa"]
         assert result["ipa"] == item["python_broad_ipa"], item["source"]
 
-def test_narrow_nasal_glide_rule_is_scoped_and_does_not_leak_to_broad_ipa():
-    # Teacher-guided candidate is narrow/research-only: [ɲ] before selected
-    # glide nuclei, not a general replacement for Korean onset /n/.
+def test_nasal_glide_rule_is_shared_by_native_and_narrow_but_not_phonemic():
+    # Source-scoped [ɲ] before selected /j/-initial nuclei is shared by
+    # Native and Narrow; it is not a general replacement for Korean /n/.
     narrow_expected = {
         "냐": "ɲja̠",
         "얘": "jɛ̝",  # no onset ㄴ: must not synthesize a nasal
@@ -269,8 +269,9 @@ def test_narrow_nasal_glide_rule_is_scoped_and_does_not_leak_to_broad_ipa():
     assert phoneticize_korean("니", ipa_level="narrow")["ipa"]["ipa"] == "ni"
     assert phoneticize_korean("난", ipa_level="narrow")["ipa"]["ipa"] == "na̠n"
 
-    # The research allophone must not leak into broad or phonemic output.
-    assert phoneticize_korean("냐", ipa_level="broad")["ipa"]["ipa"] == "nja"
+    # Native and Narrow retain the segmental distinction; phonemic IPA
+    # preserves underlying /n/. /i/ is intentionally excluded.
+    assert phoneticize_korean("냐", ipa_level="broad")["ipa"]["ipa"] == "ɲja"
     assert phoneticize_korean("냐", ipa_level="phonemic")["ipa"]["ipa"] == "nja"
 
 def test_narrow_h_after_sonorant_retains_uncertainty_instead_of_forcing_voiced_allophone():
@@ -421,3 +422,20 @@ def test_narrow_ipa_serializes_korean_affricates_with_explicit_tie_bars():
     # representations keep their existing contracts.
     assert phoneticize_korean("차")["ipa"]["ipa"] == "tɕʰa"
     assert phoneticize_korean("차", ipa_level="phonemic")["ipa"]["ipa"] == "tɕʰa"
+
+ 
+def test_coda_n_palatalization_before_same_word_affricates_is_shared_by_native_and_narrow():
+    broad_expected = {
+        "안자": "aɲ.dʑa",
+        "안짜": "aɲ.tɕ͈a",
+        "안차": "aɲ.tɕʰa",
+    }
+    for word, expected in broad_expected.items():
+        assert phoneticize_korean(word, ipa_level="broad")["ipa"]["ipa"] == expected, word
+        narrow = phoneticize_korean(word, ipa_level="narrow")["ipa"]["ipa"]
+        assert "ɲ" in narrow, (word, narrow)
+
+    # A word boundary blocks coda-to-onset palatalization.
+    assert phoneticize_korean("안 차", ipa_level="broad")["ipa"]["ipa"] == "an tɕʰa"
+    # The underlying phonemic layer remains /n/, not [ɲ].
+    assert phoneticize_korean("안자", ipa_level="phonemic")["ipa"]["ipa"] == "an.tɕa"

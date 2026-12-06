@@ -6,7 +6,8 @@ import {
   isSourceBackedPhoneticStatus, classifyNarrowMatchProvenance
 } from '../scripts/benchmark_extended_ipa_ab.mjs';
 import {
-  createBrowserKozakKimEngine, evaluateRows, normalizeIpa, normalizeIpaNarrow
+  createBrowserKozakKimEngine, evaluateRows, normalizeIpa, normalizeIpaNarrow,
+  normalizeIpaBroadCandidateWithLoss
 } from '../scripts/benchmark_kozak_kim_browser.mjs';
 
 const rows = [{
@@ -15,6 +16,48 @@ const rows = [{
   split: 'test',
   tokens: [{ canonical: '시', phoneme: 'si' }]
 }];
+
+
+test('browser scoring normalizes selected quality marks on predictions only', () => {
+  assert.notEqual(normalizeIpa('a̠'), normalizeIpa('a'));
+  assert.equal(normalizeIpa('a̠', { removeIgnorableDiacritics: true }), normalizeIpa('a'));
+  assert.notEqual(normalizeIpa('t͡ɕ'), normalizeIpa('tɕ'));
+  assert.equal(normalizeIpa('t͡ɕ', { removeTieBar: true }), normalizeIpa('tɕ'));
+  assert.notEqual(normalizeIpaNarrow('a̠'), normalizeIpaNarrow('a'),
+    'strict Narrow Exact/CER preserves all diacritics');
+
+  const makeEngine = ipa => ({ convert: () => ({ ipa, pronunciation_status: 'resolved', trace: [] }) });
+  const unmarkedGold = [{ id: 'prediction-mark', lang: 'ko', split: 'test', tokens: [{ canonical: '가', phoneme: 'a' }] }];
+  const markedGold = [{ id: 'gold-mark', lang: 'ko', split: 'test', tokens: [{ canonical: '가', phoneme: 'a̠' }] }];
+  const predictionMark = evaluateRows(unmarkedGold, makeEngine('a̠'));
+  assert.equal(predictionMark.records[0].normalized_predicted, 'a');
+  assert.equal(predictionMark.records[0].closest_normalized_gold, 'a');
+  assert.equal(predictionMark.exact_matches, 1);
+  const goldMark = evaluateRows(markedGold, makeEngine('a'));
+  assert.equal(goldMark.records[0].closest_normalized_gold, 'a̠');
+  assert.equal(goldMark.exact_matches, 0);
+  const tiePrediction = evaluateRows(unmarkedGold.map(row => ({ ...row, tokens: [{ canonical: '가', phoneme: 'tɕ' }] })), makeEngine('t͡ɕ'));
+  assert.equal(tiePrediction.exact_matches, 1);
+  const tieGold = evaluateRows(unmarkedGold.map(row => ({ ...row, tokens: [{ canonical: '가', phoneme: 't͡ɕ' }] })), makeEngine('tɕ'));
+  assert.equal(tieGold.exact_matches, 0);
+  assert.equal(tieGold.records[0].closest_normalized_gold, 't͡ɕ');
+
+  assert.equal(normalizeIpaBroadCandidateWithLoss('a̠').normalized, 'a̠');
+  assert.equal(normalizeIpaBroadCandidateWithLoss('a̠', { removeDiacritics: true }).normalized, 'a');
+  const broadPrediction = evaluateRows(
+    [{ id: 'broad-prediction', lang: 'ko', split: 'test', tokens: [{ canonical: '가', phoneme: 'n' }] }],
+    makeEngine('ɲ')
+  );
+  assert.equal(broadPrediction.broad_candidate_exact_matches, 1);
+  const broadGold = evaluateRows(
+    [{ id: 'broad-gold', lang: 'ko', split: 'test', tokens: [{ canonical: '가', phoneme: 'ɲ' }] }],
+    makeEngine('n')
+  );
+  assert.equal(broadGold.broad_candidate_exact_matches, 0);
+  assert.equal(broadGold.records[0].broad_candidate_gold, 'ɲ');
+  assert.deepEqual(broadGold.records[0].broad_candidate_gold_feature_loss_counts, {});
+  assert.equal(broadGold.broad_candidate_benchmark_version, 3);
+});
 
 test('standard IPA and Extended broad are scored on identical paired occurrences', () => {
   const engine = createBrowserKozakKimEngine();
@@ -55,8 +98,8 @@ test('phonemic and narrow layers are independently surfaced, not conflated with 
   assert.equal(narrow.records[0].predicted, 'ɕʰi');
   assert.equal(phonemic.scored_tokens, 1);
   assert.equal(narrow.scored_tokens, 1);
-  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v35');
-  assert.equal(narrow.ipa_profile_version, 35);
+  assert.equal(narrow.ipa_profile, 'clippyfirst-korean-narrow-contextual-allophones-v36');
+  assert.equal(narrow.ipa_profile_version, 36);
   assert.equal(narrow.ipa_profile_level, 'narrow');
 });
 
@@ -198,33 +241,34 @@ test('Narrow shared-normalization diagnostic uses the same normalizer as multi-e
   ];
   const report = summarizeNarrowSharedNormalized(records);
   assert.equal(report.scoring_contract, 'single-primary-output-shared-normalization-diagnostic-v1');
-  assert.equal(report.normalization_contract, 'multi-engine-legacy-ipa-normalization-v1');
+  assert.equal(report.normalization_contract, 'multi-engine-prediction-only-diacritic-normalization-v3');
   assert.equal(report.scored_tokens, 3);
   assert.equal(report.exact_matches, 3);
   assert.equal(report.exact_match_rate, 1);
   assert.equal(report.character_error_rate, 0);
-  assert.equal(normalizeIpa('a̞ː'), 'aː');
+  assert.equal(normalizeIpa('a̞ː'), 'a̞ː', 'gold-safe default preserves the quality mark');
+  assert.equal(normalizeIpa('a̞ː', { removeIgnorableDiacritics: true }), 'aː', 'prediction-only diagnostic may remove the selected mark');
   assert.equal(normalizeIpaNarrow('a̞ː'), 'a̞ː');
 });
 
-test('Narrow v35 primary reference-aware scoring is profile-specific and keeps strict Exact separate',()=>{
+test('Narrow v36 primary reference-aware scoring is profile-specific and keeps strict Exact separate',()=>{
   const engine=createBrowserKozakKimEngine();
   const rows=[{id:'intervocalic-lenis',lang:'ko',split:'test',tokens:[{canonical:'아가',phoneme:'aka'}]}];
   const seoul=summarizeNarrowVariants(rows,engine,'Seoul Corpus SLR113');
   assert.equal(seoul.reference_aware_primary.profile_id,'seoul-phonemic-v1');
   assert.equal(seoul.reference_aware_primary.scored_tokens,1);
-  assert.equal(seoul.reference_aware_primary.exact_matches,1,
-    'intervocalic [ɡ] is compatible with the broad phonemic /k/ reference');
-  assert.equal(seoul.reference_aware_primary.additional_matches_vs_strict,1,
-    'the accepted alternative is additional to strict primary Exact');
+  assert.equal(seoul.reference_aware_primary.exact_matches,0,
+    'contextual lenis voicing remains research-only');
+  assert.equal(seoul.reference_aware_primary.additional_matches_vs_strict,0,
+    'research-only Type 3 changes do not add Exact credit');
   const kspan=summarizeNarrowVariants(rows,engine,'K-SPAN Modern');
   assert.equal(kspan.reference_aware_primary.profile_id,'kspan-modern-worldbet-v1');
-  assert.equal(kspan.reference_aware_primary.exact_matches,1,
-    'the source documents predictable lenis voicing between voiced segments');
-  assert.equal(kspan.reference_aware_primary.additional_matches_vs_strict,1);
+  assert.equal(kspan.reference_aware_primary.exact_matches,0,
+    'K-SPAN contextual lenis voicing remains research-only');
+  assert.equal(kspan.reference_aware_primary.additional_matches_vs_strict,0);
 });
 
-test('Narrow v35 reference-aware scoring accepts coda release detail without erasing aspiration',()=>{
+test('Narrow v36 reference-aware scoring accepts coda release detail without erasing aspiration',()=>{
   const engine=createBrowserKozakKimEngine();
   const coda=summarizeNarrowVariants([{id:'coda-stop',lang:'ko',split:'test',tokens:[{canonical:'각',phoneme:'kak'}]}],engine,'K-SPAN Conservative');
   assert.equal(coda.reference_aware_primary.profile_id,'kspan-conservative-worldbet-v1');
@@ -251,7 +295,8 @@ test('Narrow Exact normalization preserves all phonetic and boundary distinction
   const fixtureEngine={convert:()=>({ipa:'a',pronunciation_status:'resolved',ipa_profile:'fixture-narrow',ipa_profile_level:'narrow',ipa_profile_version:1,trace:[]})};
   const broadNormalized=evaluateRows(rows,fixtureEngine,'strict','broad-normalization fixture');
   const narrowExact=evaluateRows(rows,fixtureEngine,'strict','narrow-normalization fixture',null,{normalizer:normalizeIpaNarrow});
-  assert.equal(broadNormalized.exact_matches,1,'legacy broad normalization remains unchanged');
+  assert.equal(broadNormalized.exact_matches,0,'shared diagnostic must not erase gold-side quality marks');
+  assert.equal(broadNormalized.records[0].closest_normalized_gold,'a̝','gold retains its original U+031D raising mark');
   assert.equal(narrowExact.exact_matches,0,'Narrow Exact must not erase meaningful IPA diacritics');
   assert.equal(narrowExact.cer_scoring_contract,'set-valued-narrow-cer-v1');
   const boundaryRows=[{id:'narrow-boundary-control',lang:'ko',split:'test',tokens:[{canonical:'가',phoneme:'ab'}]}];
@@ -319,7 +364,7 @@ test('Strict and Soft benchmark reports expose Hangul-unit rule and output cover
 test('Narrow reference-aware summary passes Hangul context to the shared scorer',()=>{
   const rows=[{id:'coda-nasal-affricate',lang:'ko',split:'test',tokens:[{canonical:'군주',phoneme:'kundʑu'}]}];
   const result=summarizeNarrowVariants(rows,createBrowserKozakKimEngine(),'K-SPAN Modern');
-  assert.equal(result.reference_aware_primary.exact_matches,1,
-    'context-conditioned coda ㄴ palatalization must be accepted in the summary as in the 11-engine matrix');
-  assert.equal(result.reference_aware_primary.accepted_alternative_families.coda_nasal_palatalization_before_affricate,1);
+  assert.equal(result.reference_aware_primary.exact_matches,0,
+    'coda ㄴ/[ɲ] is a real segmental distinction, not an accepted scoring alternative');
+  assert.equal(result.reference_aware_primary.accepted_alternative_families.coda_nasal_palatalization_before_affricate,undefined);
 });

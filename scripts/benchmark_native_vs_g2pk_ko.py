@@ -23,13 +23,16 @@ _HANGUL_TOKEN = re.compile(r"^[\uac00-\ud7a3]+$")
 
 
 def _gold_variants(raw: str) -> list[str]:
-    return [normalize_ipa(part) for part in raw.split(",") if part.strip()]
+    return [normalize_ipa(part, remove_dots=False) for part in raw.split(",") if part.strip()]
 
 
 def _score_prediction(predicted_raw: str, gold_raw: str, engine_id: str | None = None) -> dict[str, Any]:
     # Only the mutable Native engine receives dot cleanup. Packaged g2pk output
     # is scored exactly as emitted, including literal syllable separators.
-    predicted = normalize_ipa(predicted_raw, remove_dots=engine_id == "clippyfirst_native")
+    predicted = normalize_ipa(
+        predicted_raw, remove_dots=engine_id == "clippyfirst_native",
+        remove_tie_bar=True, remove_ignorable_diacritics=True,
+    )
     variants = _gold_variants(gold_raw)
     if not variants:
         return {"predicted": predicted_raw, "distance": None, "exact": None}
@@ -151,7 +154,13 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "clippyfirst_native": "remove literal U+002E",
                 "g2pk_0_9_4": "preserve literal U+002E",
             },
-            "gold_reference_dot_policy": "normalize reference-side U+002E away",
+            "gold_reference_dot_policy": "preserve all reference-side U+002E positions",
+            "normalization_contract": "multi-engine-prediction-only-diacritic-normalization-v3",
+            "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
+            "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
+            "gold_diacritic_policy": "preserve-all-present-diacritics",
+            "prediction_tie_bar_contract": "prediction-only-affricate-tie-bar-removal-v1",
+            "gold_tie_bar_policy": "preserve-present-affricate-tie-bars",
         },
         "dataset_rows": len(rows),
         "scorable_hangul_tokens_attempted": len(native_scored) + unresolved_native + errors_native,

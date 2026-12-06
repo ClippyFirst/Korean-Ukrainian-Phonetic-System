@@ -78,51 +78,51 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
   }
   if (narrowRecords) {
     if (!Array.isArray(narrowRecords) || narrowRecords.length !== eligible) {
-      throw new Error('Narrow v35 occurrence count differs from baseline denominator');
+      throw new Error('Narrow v36 occurrence count differs from baseline denominator');
     }
     for (let index = 0; index < narrowRecords.length; index += 1) {
       const record = narrowRecords[index];
       const reference = identityRows[index];
       if (String(record.occurrence_id) !== String(index)) {
-        throw new Error('Narrow v35 occurrence order/identity mismatch at ' + index);
+        throw new Error('Narrow v36 occurrence order/identity mismatch at ' + index);
       }
       for (const field of ['row_id', 'token', 'gold']) {
         if (String(record[field]) !== String(reference[field])) {
-          throw new Error('Narrow v35 occurrence ' + index + ' ' + field + ' identity mismatch');
+          throw new Error('Narrow v36 occurrence ' + index + ' ' + field + ' identity mismatch');
         }
       }
     }
-    const ownNarrowRecords = narrowRecords.map(record => ({ ...record, engine: 'clippyfirst_narrow_v35' }));
+    const ownNarrowRecords = narrowRecords.map(record => ({ ...record, engine: 'clippyfirst_narrow_v36' }));
     const narrow = aggregateReferenceAware(ownNarrowRecords, profileId, editDistance);
     // Separate optimistic best-of-output-set diagnostic. output_set contains
     // unselected hypotheses, so this is not primary accuracy and is not ranked.
     const oracleRows = narrowRecords.map(record => {
       const forms = Array.isArray(record.output_set) ? record.output_set : [];
-      if (!forms.length) return { engine: 'clippyfirst_narrow_v35', predicted: null, gold: record.gold, token: record.token, exact: false };
+      if (!forms.length) return { engine: 'clippyfirst_narrow_v36', predicted: null, gold: record.gold, token: record.token, exact: false };
       const scoredForms = forms.map(form => ({
         form,
-        score: scoreReferenceAwarePair(form, record.gold, profileId, editDistance, record.token, 'clippyfirst_narrow_v35')
+        score: scoreReferenceAwarePair(form, record.gold, profileId, editDistance, record.token, 'clippyfirst_narrow_v36')
       }));
       scoredForms.sort((a, b) =>
         (a.score.distance / Math.max(1, a.score.reference_length))
         - (b.score.distance / Math.max(1, b.score.reference_length))
       );
-      return { engine: 'clippyfirst_narrow_v35', predicted: scoredForms[0]?.form ?? null, gold: record.gold, token: record.token, exact: false };
+      return { engine: 'clippyfirst_narrow_v36', predicted: scoredForms[0]?.form ?? null, gold: record.gold, token: record.token, exact: false };
     });
     const oracle = aggregateReferenceAware(oracleRows, profileId, editDistance);
-    engines.clippyfirst_narrow_v35 = {
+    engines.clippyfirst_narrow_v36 = {
       ...narrow,
       eligible_tokens: eligible,
       coverage: narrow.scored_tokens / eligible,
       scoring_contract: 'symmetric-accepted-alternative-primary-v1',
-      profile_version: 35,
+      profile_version: 36,
       set_valued_oracle: {
         ...oracle,
         scoring_contract: 'eojeol-local-set-valued-oracle-v1',
         interpretation: 'optimistic best-of-declared-output-set diagnostic; unselected candidates are hypotheses, not primary predictions'
       }
     };
-    matrixOrder.push('clippyfirst_narrow_v35');
+    matrixOrder.push('clippyfirst_narrow_v36');
   }
   return {
     scoring_contract: 'symmetric-accepted-alternative-primary-v1',
@@ -132,12 +132,22 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     eligible_tokens: eligible,
     engine_order: matrixOrder,
     engines,
-    policy: 'This is the primary engine-comparison score: the same corpus-scoped accepted-reference equivalence profile is applied symmetrically to every engine primary output. Exact is accepted-set membership after contextual normalization; CER is the minimum edit distance to the accepted reference equivalence class. Strict Exact/CER remains a separate legacy audit and does not veto a documented alternative match. Whitespace and affricate tie bars are serialization-only; syllable dots are removed only from ClippyFirst Native and ClippyFirst Narrow v35 predictions, retained for all nine packaged external-engine predictions, and normalized away on the gold-reference side.',
+    default_equivalence_policy: {
+      accepted_types: [1, 2],
+      research_only_types: [3, 4],
+      native_broad_profile_id: 'clippyfirst-korean-broad-v2',
+      narrow_profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+      narrow_type1_engine_id: 'clippyfirst_narrow_v36',
+      coda_nasal_palatalization: 'segmental-distinction-no-scoring-equivalence',
+      research_diagnostics_opt_in: 'includeResearchOnly',
+      research_diagnostics_enabled_in_ranking: false
+    },
+    policy: 'This is the primary engine-comparison score: the same corpus-scoped accepted-reference equivalence profile is applied symmetrically to every engine primary output. Default accepted equivalences are limited to Type 1 phonetic detail for ClippyFirst Narrow v36 and Type 2 notation crosswalks in declared contexts; Type 3 contextual changes and Type 4 mergers/neutralizations remain research-only and are disabled in ranking. Exact is accepted-set membership after the permitted normalization; CER is the minimum edit distance to the accepted reference equivalence class. Strict Exact/CER remains a separate legacy audit and does not veto a documented alternative match. Whitespace and affricate tie bars are serialization-only; syllable dots are removed only from ClippyFirst Native and ClippyFirst Narrow v36 predictions; their exact positions are preserved in all nine packaged external-engine predictions and in gold references. Dot boundaries are excluded only from phonological context matching.',
     interpretation: 'Primary accepted-alternative comparison of engine primary outputs; not independent acoustic adjudication or Ukrainian target accuracy.'
   };
 }
 
-export function buildNarrowV35Records(corpusRows) {
+export function buildNarrowV36Records(corpusRows) {
   if (!Array.isArray(corpusRows)) throw new TypeError('prepared corpus must be an array');
   const engine = createBrowserKozakKimEngine();
   const records = [];
@@ -152,8 +162,8 @@ export function buildNarrowV35Records(corpusRows) {
         token.canonical, base, phonemicIpaFromHangul(token.canonical)
       );
       const layer = extended.layers?.narrow;
-      if (layer?.profile_version !== 35 || !String(layer.profile_id ?? '').endsWith('-v35')) {
-        throw new Error('expected Narrow v35 primary output, received ' + String(layer?.profile_id));
+      if (layer?.profile_version !== 36 || !String(layer.profile_id ?? '').endsWith('-v36')) {
+        throw new Error('expected Narrow v36 primary output, received ' + String(layer?.profile_id));
       }
       // The Extended IPA segment IR already aligns the narrow syllable trace
       // against the serialized final output and fails closed when the whole
@@ -201,7 +211,7 @@ function main() {
   const { input, track, corpusPath, output } = parseCliArgs(process.argv.slice(2));
   if (!input || !track) throw new Error('usage: node score_reference_aware_engine_matrix.mjs --report FILE --track TRACK --corpus FILE [--output FILE]');
   const report = JSON.parse(readFileSync(input, 'utf8'));
-  const narrowRecords = corpusPath ? buildNarrowV35Records(JSON.parse(readFileSync(corpusPath, 'utf8'))) : null;
+  const narrowRecords = corpusPath ? buildNarrowV36Records(JSON.parse(readFileSync(corpusPath, 'utf8'))) : null;
   report.reference_aware_engine_matrix = scoreReferenceAwareEngineMatrix(report, track, narrowRecords);
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
   const result = report.reference_aware_engine_matrix;

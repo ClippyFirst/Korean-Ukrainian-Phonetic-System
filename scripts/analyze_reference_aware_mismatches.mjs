@@ -2,7 +2,7 @@
 /** Aggregate-only residual error analysis for the three reference-aware Korean tracks. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { buildNarrowV35Records, editDistance } from './score_reference_aware_engine_matrix.mjs';
+import { buildNarrowV36Records, editDistance } from './score_reference_aware_engine_matrix.mjs';
 import { normalizeReferenceAwareIpa, scoreReferenceAwarePair, tokenizeReferenceAwareIpa } from './reference_aware_ipa_scoring.mjs';
 
 const TRACKS = Object.freeze({
@@ -15,10 +15,10 @@ const HANGUL_VOWELS = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","�
 const HANGUL_CODAS = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
 
 function chars(value) { return [...String(value ?? '').normalize('NFC')]; }
-function closestReference(predicted, rawGold, profile, token) {
-  const refs = String(rawGold ?? '').split(',').map(x => normalizeReferenceAwareIpa(x, profile, token).normalized).filter(Boolean);
+function closestReference(predicted, rawGold, profile, token, engineId = null) {
+  const refs = String(rawGold ?? '').split(',').map(x => normalizeReferenceAwareIpa(x, profile, token, { includeResearchOnly: true, engineId }).normalized).filter(Boolean);
   if (!refs.length) throw new Error('missing usable reference');
-  const p = normalizeReferenceAwareIpa(predicted, profile, token).normalized;
+  const p = normalizeReferenceAwareIpa(predicted, profile, token, { includeResearchOnly: true, engineId }).normalized;
   refs.sort((a,b) => editDistance(p,a)-editDistance(p,b));
   return { predicted:p, gold:refs[0] };
 }
@@ -201,7 +201,8 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
     if(typeof row.predicted!=='string'||typeof row.gold!=='string') continue;
     scored++;
     if(row.exact===true) strictExact++;
-    const result=scoreReferenceAwarePair(row.predicted,row.gold,profileId,editDistance,row.token);
+    const engineId = engineName === 'clippyfirst_narrow_v36' ? engineName : null;
+    const result=scoreReferenceAwarePair(row.predicted,row.gold,profileId,editDistance,row.token,engineId,{ includeResearchOnly: true });
     if(result.exact){
       exact++;
       if(row.exact!==true){
@@ -210,7 +211,7 @@ export function analyzeReferenceAwareMismatchRecords(records, profileId, engineN
       }
       continue;
     }
-    const pair=closestReference(row.predicted,row.gold,profileId,row.token);
+    const pair=closestReference(row.predicted,row.gold,profileId,row.token,engineId);
     const ops=alignmentOps(pair.predicted,pair.gold);
     const sourceAlignment=sourceSpanMapForPrediction(row,pair.predicted);
     const sourceSpans=sourceAlignment.spans;
@@ -323,13 +324,13 @@ export function analyzeTrack(report, corpusRows, track){
     const records=rows.map(row=>({predicted:row.status==='scored'&&typeof row.ipa==='string'?row.ipa:null,gold:row.gold,token:row.token,exact:row.exact===true}));
     engines.push(analyzeReferenceAwareMismatchRecords(records,profile,name));
   }
-  const narrow=buildNarrowV35Records(corpusRows);
-  if(narrow.length!==eligible) throw new Error('Narrow v35 occurrence denominator mismatch');
+  const narrow=buildNarrowV36Records(corpusRows);
+  if(narrow.length!==eligible) throw new Error('Narrow v36 occurrence denominator mismatch');
   for(let i=0;i<eligible;i++){
     const row=narrow[i], ref=identity[i];
-    for(const field of ['row_id','token','gold']) if(String(row[field])!==String(ref[field])) throw new Error('Narrow v35 occurrence '+i+' '+field+' mismatch');
+    for(const field of ['row_id','token','gold']) if(String(row[field])!==String(ref[field])) throw new Error('Narrow v36 occurrence '+i+' '+field+' mismatch');
   }
-  engines.push(analyzeReferenceAwareMismatchRecords(narrow.map(row=>({predicted:row.predicted,gold:row.gold,token:row.token,exact:row.exact,segments:row.segments,source_trace_method:row.source_trace_method})),profile,'clippyfirst_narrow_v35'));
+  engines.push(analyzeReferenceAwareMismatchRecords(narrow.map(row=>({predicted:row.predicted,gold:row.gold,token:row.token,exact:row.exact,segments:row.segments,source_trace_method:row.source_trace_method})),profile,'clippyfirst_narrow_v36'));
   return {
     schema_version:1, track, profile_id:profile,
     report_scope:'aggregate-only IPA-segment residual edits, codepoint CER, word-context co-occurrence, and Narrow source-syllable provenance counts; no Hangul tokens, row IDs, raw IPA sequences or occurrence-level records',

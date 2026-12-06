@@ -21,12 +21,12 @@ function fixture(track) {
   };
 }
 
-test('Seoul canonicalizes lenis stop voicing; K-SPAN does so only with Hangul intervocalic context', () => {
-  assert.equal(normalizeReferenceAwareIpa('aba', 'seoul-phonemic-v1').normalized, 'apa');
-  assert.equal(normalizeReferenceAwareIpa('ada', 'seoul-phonemic-v1').normalized, 'ata');
-  assert.equal(normalizeReferenceAwareIpa('aɡa', 'seoul-phonemic-v1').normalized, 'aka');
+test('contextual lenis voicing remains research-only in all default reference profiles', () => {
+  assert.equal(normalizeReferenceAwareIpa('aba', 'seoul-phonemic-v1').normalized, 'aba');
+  assert.equal(normalizeReferenceAwareIpa('ada', 'seoul-phonemic-v1').normalized, 'ada');
+  assert.equal(normalizeReferenceAwareIpa('aɡa', 'seoul-phonemic-v1').normalized, 'aɡa');
   assert.equal(normalizeReferenceAwareIpa('aba', 'kspan-modern-worldbet-v1').normalized, 'aba');
-  assert.equal(normalizeReferenceAwareIpa('aɡa', 'kspan-modern-worldbet-v1', '아가').normalized, 'aka');
+  assert.equal(normalizeReferenceAwareIpa('aɡa', 'kspan-modern-worldbet-v1', '아가').normalized, 'aɡa');
   assert.equal(normalizeReferenceAwareIpa('aɡa', 'kspan-modern-worldbet-v1', '가').normalized, 'aɡa');
 });
  
@@ -54,7 +54,7 @@ test('CLI defaults output to the report path when --output is omitted', () => {
   });
 });
 
-test('reference-aware profile scoring is applied symmetrically to every engine', () => {
+test('Type 1 normalization is prediction-side and restricted to Narrow', () => {
   const narrowRecords = [
     { occurrence_id: '0', row_id: 'row-0', token: '가', predicted: 'aɡa', gold: 'aka', exact: false },
     { occurrence_id: '1', row_id: 'row-1', token: '각', predicted: 'ak', gold: 'ak̚', exact: false },
@@ -65,16 +65,28 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   const result = scoreReferenceAwareEngineMatrix(fixture(), 'Seoul Corpus SLR113', narrowRecords);
   assert.equal(result.profile_id, 'seoul-phonemic-v1');
   assert.equal(result.comparison_role, 'primary_accepted_alternative_score');
-  assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v35']);
-  assert.equal(result.engines.engine_a.exact_matches, 4);
-  assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 4 / 5);
-  assert.equal(result.engines.engine_b.exact_matches, 4);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 4);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches_from_accepted_alternatives, 3, 'the strict dot/tie-bar serialization match is not counted as an alternative');
-  assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v35');
+  assert.deepEqual(result.default_equivalence_policy, {
+    accepted_types: [1, 2],
+    research_only_types: [3, 4],
+    native_broad_profile_id: 'clippyfirst-korean-broad-v2',
+    narrow_profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    narrow_type1_engine_id: 'clippyfirst_narrow_v36',
+    coda_nasal_palatalization: 'segmental-distinction-no-scoring-equivalence',
+    research_diagnostics_opt_in: 'includeResearchOnly',
+    research_diagnostics_enabled_in_ranking: false
+  });
+  assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v36']);
+  assert.equal(result.engines.engine_a.exact_matches, 0);
+  assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 0);
+  assert.equal(result.engines.engine_b.exact_matches, 1);
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 0,
+    'gold-side Type 1 detail and tie-bar serialization remain significant; unmarked predictions cannot erase gold marks');
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches_from_accepted_alternatives, 0,
+    'the two gold-side Type 1 marks are not removed from benchmark references');
+  assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v36');
   assert.equal(result.engines.engine_a.scored_tokens, 4);
   assert.equal(result.engines.engine_a.coverage, 4 / 5);
-  assert.equal(result.engines.engine_a.accepted_alternative_families.lax_sibilant_aspiration_notation, 1);
+  assert.equal(result.engines.engine_a.accepted_alternative_families.lax_sibilant_aspiration_notation, undefined);
 });
 
 test('matrix strips syllable dots only for Native and Narrow, not packaged engines',()=>{
@@ -90,34 +102,54 @@ test('matrix strips syllable dots only for Native and Narrow, not packaged engin
   const result=scoreReferenceAwareEngineMatrix(report,'K-SPAN Modern',narrow);
   assert.equal(result.engines.clippyfirst_native.exact_matches,1);
   assert.equal(result.engines.g2pk_0_9_4.exact_matches,0);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches,1);
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches,1);
   assert.equal(result.engines.clippyfirst_native.strict_exact_matches,1);
   assert.equal(result.engines.g2pk_0_9_4.strict_exact_matches,0);
+});
+
+test('matrix preserves gold dots and exact external dot positions',()=>{
+  const report={
+    eligible_token_occurrences:1,
+    engine_order:['clippyfirst_native','g2pk_0_9_4'],
+    per_engine_occurrences:{
+      clippyfirst_native:[{occurrence_id:'0',row_id:'r0',token:'아가',gold:'a.ka',status:'scored',ipa:'aka',exact:false}],
+      g2pk_0_9_4:[{occurrence_id:'0',row_id:'r0',token:'아가',gold:'a.ka',status:'scored',ipa:'a.ka',exact:false}]
+    }
+  };
+  const narrow=[{occurrence_id:'0',row_id:'r0',token:'아가',gold:'a.ka',predicted:'aka',output_set:['aka'],exact:false}];
+  const result=scoreReferenceAwareEngineMatrix(report,'K-SPAN Modern',narrow);
+  assert.equal(result.engines.clippyfirst_native.exact_matches,0,'Native prediction loses its own dots but gold keeps them');
+  assert.equal(result.engines.g2pk_0_9_4.exact_matches,1,'external prediction matches the gold dot position');
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches,0,'Narrow prediction loses its own dots but gold keeps them');
 });
 
 test('K-SPAN retains phonemic voicing outside the intervocalic allophone and accepts coda release detail', () => {
   const modern = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Modern');
   const conservative = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Conservative');
-  assert.equal(modern.engines.engine_a.exact_matches, 3);
-  assert.equal(conservative.engines.engine_a.exact_matches, 3);
-  assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 3 / 5);
+  assert.equal(modern.engines.engine_a.exact_matches, 0);
+  assert.equal(conservative.engines.engine_a.exact_matches, 0);
+  assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 0);
 });
 
 test('Narrow primary score stays separate from the optimistic set-valued oracle', () => {
   const report = fixture();
+  // This fixture uses an unmarked gold coda so the Narrow prediction-side
+  // unreleased-mark allowance can be tested without changing reference identity.
+  report.per_engine_occurrences.engine_a[1].gold = 'ak';
+  report.per_engine_occurrences.engine_b[1].gold = 'ak';
   const narrowRecords = [
     { occurrence_id: '0', row_id: 'row-0', token: '가', predicted: 'aɡa', output_set: ['aɡa', 'aka'], gold: 'aka', exact: false },
-    { occurrence_id: '1', row_id: 'row-1', token: '각', predicted: 'ak', output_set: ['ak'], gold: 'ak̚', exact: false },
+    { occurrence_id: '1', row_id: 'row-1', token: '각', predicted: 'ak̚', output_set: ['ak̚'], gold: 'ak', exact: false },
     { occurrence_id: '2', row_id: 'row-2', token: '사', predicted: 'sa', output_set: ['sa'], gold: 'sʰa', exact: false },
     { occurrence_id: '3', row_id: 'row-3', token: '아치', predicted: 'atɕʰi', output_set: ['atɕʰi'], gold: 'a.t͡ɕʰi', exact: false },
     { occurrence_id: '4', row_id: 'row-4', token: '가', predicted: null, output_set: [], gold: 'aka', exact: false }
   ];
   const result = scoreReferenceAwareEngineMatrix(report, 'K-SPAN Modern', narrowRecords);
-  assert.equal(result.engines.clippyfirst_narrow_v35.exact_matches, 3,
-    'the primary prediction remains scored against the surface-phonetic reference');
-  assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.exact_matches, 4,
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 1,
+    'only the prediction-side coda-release mark is simplified; gold-side aspiration and tie-bar distinctions remain significant');
+  assert.equal(result.engines.clippyfirst_narrow_v36.set_valued_oracle.exact_matches, 2,
     'the separately reported oracle may use a declared alternative output');
-  assert.equal(result.engines.clippyfirst_narrow_v35.set_valued_oracle.scoring_contract, 'eojeol-local-set-valued-oracle-v1');
+  assert.equal(result.engines.clippyfirst_narrow_v36.set_valued_oracle.scoring_contract, 'eojeol-local-set-valued-oracle-v1');
 });
 
 test('the scorer rejects missing, reordered or cross-engine-mismatched occurrences', () => {
@@ -139,27 +171,26 @@ test('the scorer rejects missing, reordered or cross-engine-mismatched occurrenc
     exact: false
   }));
   narrowRecords[3].row_id = 'wrong-row';
-  assert.throws(() => scoreReferenceAwareEngineMatrix(narrowMismatch, 'K-SPAN Modern', narrowRecords), /Narrow v35 occurrence 3 row_id identity mismatch/);
+  assert.throws(() => scoreReferenceAwareEngineMatrix(narrowMismatch, 'K-SPAN Modern', narrowRecords), /Narrow v36 occurrence 3 row_id identity mismatch/);
   assert.throws(() => scoreReferenceAwareEngineMatrix(fixture(), 'unknown'), /unsupported/);
 });
 
 
-test('accepted alternative families are attributed symmetrically when the gold carries the narrow mark', async () => {
+test('accepted Type 1 family attribution comes only from prediction-side Narrow detail', async () => {
   const { aggregateReferenceAware } = await import('../scripts/reference_aware_ipa_scoring.mjs');
   const records = [
-    { predicted: 'a̠', gold: 'a', exact: true }, // stale upstream flag must not override scorer strict identity
-    { predicted: 'ak', gold: 'ak̚', exact: false },
-    { predicted: 'ala', gold: 'aɾa', exact: false }
+    { engine: 'clippyfirst_narrow_v36', predicted: 'a̠', gold: 'a', exact: true }, // stale upstream flag must not override scorer strict identity
+    { engine: 'clippyfirst_narrow_v36', predicted: 'ak̚', gold: 'ak', exact: false },
+    { engine: 'clippyfirst_narrow_v36', predicted: 'ala', gold: 'aɾa', exact: false }
   ];
   const scored = aggregateReferenceAware(records, 'kspan-modern-worldbet-v1', (a, b) => a === b ? 0 : 1);
-  assert.equal(scored.exact_matches, 3, 'each documented correspondence is accepted as an Exact alternative');
-  assert.equal(scored.additional_matches_vs_strict, 3);
-  assert.equal(scored.exact_matches_from_accepted_alternatives, 3);
+  assert.equal(scored.exact_matches, 2, 'prediction-side Narrow Type 1 detail is accepted; contextual liquid allophony remains research-only');
+  assert.equal(scored.additional_matches_vs_strict, 2);
+  assert.equal(scored.exact_matches_from_accepted_alternatives, 2);
   assert.deepEqual(scored.accepted_alternative_families, {
-    intervocalic_liquid_allophony: 1,
     narrow_vowel_quality_diacritic: 1,
     unreleased_coda_stop: 1
-  }, 'family attribution must inspect both the prediction and the selected gold reference');
+  }, 'family attribution is derived from prediction-side normalization only');
 });
 
 
@@ -176,7 +207,7 @@ test('engine matrix passes the aligned Hangul token into context-conditioned alt
     }
   };
   const result=scoreReferenceAwareEngineMatrix(report,'K-SPAN Modern');
-  assert.equal(result.engines.engine_a.exact_matches,1);
-  assert.equal(result.engines.engine_a.accepted_alternative_families.coda_nasal_palatalization_before_affricate,1);
+  assert.equal(result.engines.engine_a.exact_matches,0);
+  assert.equal(result.engines.engine_a.accepted_alternative_families.coda_nasal_palatalization_before_affricate,undefined);
   assert.equal(result.engines.engine_b.exact_matches,1);
 });

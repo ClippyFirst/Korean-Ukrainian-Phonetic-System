@@ -17,8 +17,8 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_cha̠nging_broad():
     narrow = _ipa("사", "narrow")
     assert narrow["ipa"] == "sʰa̠"
     assert narrow["level"] == "narrow"
-    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v35"
-    assert narrow["ipa_profile_version"] == 35
+    assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v36"
+    assert narrow["ipa_profile_version"] == 36
     assert narrow["transcription_profile"]["target_compatible"] is False
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
@@ -43,8 +43,10 @@ def test_narrow_profile_palatalizes_n_before_glide_nuclei_but_not_before_i():
     # The rule is scoped to glide-initial nuclei, not generalized to /i/.
     assert _ipa("니", "narrow")["ipa"] == "ni"
     assert _ipa("난", "narrow")["ipa"] == "na̠n"
-    # Broad IPA and the production-default profile remain uncha̠nged.
-    assert _ipa("녀", "broad")["ipa"] == "njʌ"
+    # Native broad shares the source-scoped segmental distinction; Narrow
+    # adds its vowel-quality marks. Phonemic /n/ remains unchanged.
+    assert _ipa("녀", "broad")["ipa"] == "ɲjʌ"
+    assert _ipa("녀", "phonemic")["ipa"] == "njʌ"
 
 
 
@@ -218,10 +220,10 @@ def test_liquid_assimilation_plus_geminate_palatalization_is_an_unselected_inter
     assert any("regltn_code=0002" in ref for ref in candidate["evidence_refs"])
     assert any("10.3765/plsa.v6i1.5002" in ref for ref in candidate["evidence_refs"])
 
-def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
+def test_native_and_narrow_coda_n_palatalize_before_alveolopalatal_affricates():
     # Lee (1996), summarized in Kim (2011, §2.3), describes /n/ as [nj]/[ɲ]
-    # before /tɕ, tɕ͈, tɕʰ/. Select the compact [ɲ] target in this profile;
-    # retain [nj] as the source-described alternative.
+    # before /tɕ, tɕ͈, tɕʰ/. Select compact [ɲ] in Native and Narrow;
+    # Narrow additionally retains [nj] as an unselected alternative.
     for word, expected, alternate in (
         ("군주", "kuɲ.d͡ʑu", "kunj.d͡ʑu"),
         ("관점", "kwa̠ɲ.d͡ʑʌ̹m", "kwa̠nj.d͡ʑʌ̹m"),
@@ -231,6 +233,8 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
     ):
         result = realize_syllables(parse_syllables(word), level="narrow")
         assert result["ipa"] == expected, word
+        broad_expected = expected.replace("̠", "").replace("̹", "").replace("̞", "").replace("̚", "")
+        assert realize_syllables(parse_syllables(word), level="broad")["ipa"].replace("̠","").replace("̹","").replace("̞","").replace("̚","").replace("d͡ʑ","dʑ").replace("t͡ɕ","tɕ") == broad_expected.replace("d͡ʑ","dʑ").replace("t͡ɕ","tɕ"), word
         variant = next(item for item in result["variants"] if item["ipa"] == alternate)
         assert variant["selected"] is False
         assert variant["evidence_status"] == "secondary-description-coda-n-palatalization-variant-only"
@@ -246,9 +250,15 @@ def test_narrow_coda_n_palatalizes_before_alveolopalatal_affricates():
     coda_trace = next(item for item in extended["trace"]
                       if item["layer"] == "narrow" and item["source"] == "군")
     assert coda_trace["ipa"] == "kuɲ"
-    assert "narrow-coda-n-palatalization-before-affricate" in coda_trace["rule_ids"]
+    assert "native-coda-nasal-palatalization-before-affricate" in coda_trace["rule_ids"]
     assert coda_trace["evidence_status"] == "secondary-description-coda-n-palatalization-profile-choice"
     assert any("1324541" in ref for ref in coda_trace["evidence_refs"])
+
+    broad_trace = next(item for item in extended["trace"]
+                       if item["layer"] == "broad" and item["source"] == "군")
+    assert broad_trace["ipa"] == "kuɲ"
+    assert "native-coda-nasal-palatalization-before-affricate" in broad_trace["rule_ids"]
+
 
 
 
@@ -439,8 +449,8 @@ def test_coda_retroflex_candidate_exposes_source_conditioned_context_metadata():
     assert geminate_variant["evidence_status"] == "source-scoped-geminate-retroflex-lateral-candidate-only"
     assert "same-word coda ㄹ + onset ㄹ geminate" in geminate_variant["environment"]
 
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v35"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 35
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v36"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 36
 
 
 def test_narrow_profile_does_not_invent_english_dark_l_for_korean_lateral():
@@ -524,8 +534,8 @@ def test_postsonorant_nasal_h_exposes_voicing_and_segmental_deletion_candidates(
                    and item["ipa"] == "ma̠l.ɦa̠" for item in liquid["variants"])
     assert not any(item["evidence_status"] == "source-supported-postsonorant-h-deletion-candidate-only"
                    for item in liquid["variants"])
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v35"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 35
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v36"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 36
 
 
 def test_noninitial_nui_ha̠s_a_source_supported_palatalized_candidate_only():
@@ -554,8 +564,8 @@ def test_narrow_oe_ha̠s_diphthong_and_medial_h_interaction_candidates():
     assert combined["evidence_status"] == "source-scoped-h-oe-interaction-hypothesis-only"
     assert "CBO9781139342858.006" in " ".join(combined["evidence_refs"])
     assert combined["syllable_indices"] == [1]
-    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v35"
-    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 35
+    assert PROFILE_REGISTRY["narrow"]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v36"
+    assert PROFILE_REGISTRY["narrow"]["profile_version"] == 36
 
 
 def test_lexical_vowel_length_errors_do_not_create_a_grapheme_wide_automatic_rule():

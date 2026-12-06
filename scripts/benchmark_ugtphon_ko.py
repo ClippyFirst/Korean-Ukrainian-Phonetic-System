@@ -19,27 +19,33 @@ from pathlib import Path
 from typing import Any
 
 _HANGUL_TOKEN = re.compile(r"^[\uac00-\ud7a3]+$")
-# These narrow transcription diacritics are normalized away for a broad-level
-# diagnostic comparison. Fortis (U+0348), aspiration (ʰ), length (ː), and
-# unreleased-stop (̚) are intentionally retained.
+# These selected narrow quality diacritics may be removed from captured
+# prediction samples for a broad-level diagnostic; benchmark gold preserves them.
+# Fortis, aspiration, length and unreleased-stop detail are not in this set.
 _IGNORABLE_DIACRITICS = {"\u031d", "\u0339", "\u031e", "\u0320"}
 _TIE_BAR = "\u0361"
 
 
-def normalize_ipa(value: str, *, remove_dots: bool = True) -> str:
-    """Normalize IPA serialization, optionally preserving prediction syllable dots.
+def normalize_ipa(
+    value: str, *, remove_dots: bool = False, remove_tie_bar: bool = False,
+    remove_ignorable_diacritics: bool = False
+) -> str:
+    """Normalize IPA serialization, with optional prediction-side quality-mark removal.
 
-    Gold references keep the historical dot normalization. Engine predictions
-    must pass remove_dots=True only for the two mutable ClippyFirst engines;
-    packaged external engines are scored with their emitted dots intact.
+    Gold/reference callers leave ``remove_tie_bar`` and
+    ``remove_ignorable_diacritics`` false so affricate and quality-mark detail
+    remains significant. Only prediction/sample callers may opt into removing
+    the explicitly listed notation marks. Dot handling remains independently
+    controlled by engine identity.
     """
     value = unicodedata.normalize("NFD", value).replace("g", "ɡ")
-    value = value.replace(_TIE_BAR, "")
+    if remove_tie_bar:
+        value = value.replace(_TIE_BAR, "")
     value = "".join(
         char for char in value
         if not char.isspace()
         and (not remove_dots or char != ".")
-        and char not in _IGNORABLE_DIACRITICS
+        and (not remove_ignorable_diacritics or char not in _IGNORABLE_DIACRITICS)
     )
     return unicodedata.normalize("NFC", value)
 
@@ -119,8 +125,10 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                     "predicted": None, "distance": None, "error": f"{type(exc).__name__}: {exc}",
                 })
                 continue
-            predicted = normalize_ipa(predicted_raw)
-            gold_variants = [normalize_ipa(x) for x in gold_raw.split(",") if x.strip()]
+            predicted = normalize_ipa(
+                predicted_raw, remove_dots=True, remove_tie_bar=True, remove_ignorable_diacritics=True
+            )
+            gold_variants = [normalize_ipa(x, remove_dots=False) for x in gold_raw.split(",") if x.strip()]
             if not gold_variants:
                 skipped_empty_variants += 1
                 continue
@@ -153,6 +161,16 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "skipped_missing_gold": skipped_missing_gold,
         "skipped_empty_variants": skipped_empty_variants,
         "engine_errors": errors,
+        "normalization": {
+            "normalization_contract": "multi-engine-prediction-only-diacritic-normalization-v3",
+            "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
+            "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
+            "gold_diacritic_policy": "preserve-all-present-diacritics",
+            "prediction_tie_bar_contract": "prediction-only-affricate-tie-bar-removal-v1",
+            "gold_tie_bar_policy": "preserve-present-affricate-tie-bars",
+            "prediction_dot_policy": "remove U+002E only from the in-house Native prediction",
+            "gold_dot_policy": "preserve all reference-side U+002E positions",
+        },
         "worst_mismatches": sorted(
             (item for item in comparable if not item["exact"]),
             key=lambda item: (-(item["distance"] / max(len(item["normalized_predicted"]), len(item["closest_normalized_gold"]), 1)), -item["distance"], item["token"]),

@@ -30,7 +30,7 @@ from benchmark_ugtphon_ko import edit_distance, load_corpus, normalize_ipa
 _HANGUL_TOKEN = re.compile(r"^[\uac00-\ud7a3]+$")
 SEED = 20261024
 BOOTSTRAP_REPLICATES = 1000
-OWN_DOT_NORMALIZATION_ENGINES = frozenset({"clippyfirst_native", "clippyfirst_narrow_v35"})
+OWN_DOT_NORMALIZATION_ENGINES = frozenset({"clippyfirst_native", "clippyfirst_narrow_v36"})
 
 
 def _remove_prediction_dots(engine_id: str | None) -> bool:
@@ -70,7 +70,8 @@ def kog2p_phones_to_ipa(value: str) -> str:
 
 
 def _gold_variants(raw: str) -> list[str]:
-    return [normalize_ipa(part) for part in raw.split(",") if part.strip()]
+    # Gold IPA is immutable: preserve syllable dots and phonetic distinctions.
+    return [normalize_ipa(part, remove_dots=False) for part in raw.split(",") if part.strip()]
 
 
 def normalize_ipa_dot_only(value: str, *, remove_dots: bool = True) -> str:
@@ -83,7 +84,7 @@ def _score_dot_only(prediction: str, gold_raw: str, engine_id: str | None = None
     """Score dot-only serialization with the mutable-engine-only prediction policy."""
     predicted = normalize_ipa_dot_only(prediction, remove_dots=_remove_prediction_dots(engine_id))
     variants = [
-        normalize_ipa_dot_only(part, remove_dots=True)
+        normalize_ipa_dot_only(part, remove_dots=False)
         for part in str(gold_raw or "").split(",")
         if part.strip()
     ]
@@ -110,14 +111,17 @@ def _load_broad_candidate_profile() -> dict[str, Any]:
     return profile
 
 
-BROAD_CANDIDATE_BENCHMARK_VERSION = 2
+BROAD_CANDIDATE_BENCHMARK_VERSION = 3
 _BROAD_CANDIDATE_PROFILE = _load_broad_candidate_profile()
 _BROAD_OPS = _BROAD_CANDIDATE_PROFILE["operations"]
 _BROAD_ALLOPHONE_MAP = _BROAD_OPS["allophone_map"]
 
 
-def normalize_ipa_broad_candidate_with_loss(value: str, *, remove_dots: bool = True) -> tuple[str, dict[str, dict[str, int]]]:
-    """Apply the shared broad profile; preserve external prediction dots when requested."""
+def normalize_ipa_broad_candidate_with_loss(
+    value: str, *, remove_dots: bool = True, remove_tie_bar: bool = False,
+    remove_diacritics: bool = False
+) -> tuple[str, dict[str, dict[str, int]]]:
+    """Apply the broad profile; selected quality marks are removed only on prediction calls."""
     text = unicodedata.normalize("NFC", str(value or ""))
     losses: Counter[str] = Counter()
     serialization: Counter[str] = Counter()
@@ -128,7 +132,7 @@ def normalize_ipa_broad_candidate_with_loss(value: str, *, remove_dots: bool = T
         text = text.replace("g", canonical_g)
 
     tie_bar = _BROAD_OPS["remove_tie_bar"]
-    if tie_bar in text:
+    if remove_tie_bar and tie_bar in text:
         serialization["affricate_tie_bar_removed"] += text.count(tie_bar)
         text = text.replace(tie_bar, "")
 
@@ -167,7 +171,7 @@ def normalize_ipa_broad_candidate_with_loss(value: str, *, remove_dots: bool = T
     separators = set(_BROAD_OPS["remove_separators"])
     if not remove_dots:
         separators.discard(".")
-    ignored_diacritics = set(_BROAD_OPS["remove_diacritics"])
+    ignored_diacritics = set(_BROAD_OPS["remove_diacritics"]) if remove_diacritics else set()
     output: list[str] = []
     for char in normalized:
         if char.isspace() or char in separators:
@@ -183,8 +187,8 @@ def normalize_ipa_broad_candidate_with_loss(value: str, *, remove_dots: bool = T
     }
 
 
-def normalize_ipa_broad_candidate(value: str) -> str:
-    return normalize_ipa_broad_candidate_with_loss(value)[0]
+def normalize_ipa_broad_candidate(value: str, *, remove_diacritics: bool = False) -> str:
+    return normalize_ipa_broad_candidate_with_loss(value, remove_diacritics=remove_diacritics)[0]
 
 
 
@@ -327,7 +331,10 @@ def _latency_summary(samples_ms: list[float]) -> dict[str, Any]:
 def _score(prediction: str, gold_raw: str, engine_id: str | None = None) -> dict[str, Any]:
     """Score CER, PER and feature proxy using engine-aware syllable-dot normalization."""
     remove_dots = _remove_prediction_dots(engine_id)
-    predicted = normalize_ipa(prediction, remove_dots=remove_dots)
+    predicted = normalize_ipa(
+        prediction, remove_dots=remove_dots, remove_tie_bar=True,
+        remove_ignorable_diacritics=True
+    )
     variants = _gold_variants(gold_raw)
     if not variants:
         raise ValueError("no usable IPA reference variants")
@@ -339,9 +346,14 @@ def _score(prediction: str, gold_raw: str, engine_id: str | None = None) -> dict
     feature_candidates = [(_segment_edit_distance(predicted_segments, _ipa_segments(gold), weighted=True), gold, _ipa_segments(gold)) for gold in variants]
     feature_distance, feature_gold, feature_reference_segments = min(feature_candidates, key=lambda item: item[0])
     unsupported = sum(_segment_features(segment).get("kind") == "unknown" for segment in predicted_segments + feature_reference_segments)
-    broad_prediction, prediction_loss = normalize_ipa_broad_candidate_with_loss(prediction, remove_dots=remove_dots)
+    broad_prediction, prediction_loss = normalize_ipa_broad_candidate_with_loss(
+        prediction, remove_dots=remove_dots, remove_tie_bar=True, remove_diacritics=True
+    )
+    # Broad-candidate simplification is prediction-side only. Keep each gold
+    # IPA alternative intact (apart from technical NFC) so its phonetic
+    # distinctions cannot be erased to manufacture a match.
     broad_gold_variants = [
-        normalize_ipa_broad_candidate(part)
+        unicodedata.normalize("NFC", part)
         for part in gold_raw.split(",") if part.strip()
     ]
     broad_distance, broad_closest = min(
@@ -620,13 +632,9 @@ def _broad_candidate_metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _reference_broad_candidate_loss(items: list[dict[str, Any]]) -> dict[str, int]:
-    counts: Counter[str] = Counter()
-    for item in items:
-        for variant in str(item.get("gold", "")).split(","):
-            if variant.strip():
-                _normalized, loss = normalize_ipa_broad_candidate_with_loss(variant)
-                counts.update(loss["feature_loss_counts"])
-    return dict(sorted(counts.items()))
+    # Gold references are never passed through the broad-candidate profile.
+    # Retain the field for report-schema continuity; no reference feature loss occurs.
+    return {}
 
 
 def _bootstrap_ci(items: list[dict[str, Any]], replicates: int = BOOTSTRAP_REPLICATES) -> dict[str, Any]:
@@ -1733,8 +1741,8 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
 
     return {
         "benchmark": args.benchmark_name,
-        "benchmark_version": "multi-engine-ipa-diagnostic-v6",
-        "broad_candidate_benchmark": "broad-candidate-ipa-v2",
+        "benchmark_version": "multi-engine-ipa-diagnostic-v7",
+        "broad_candidate_benchmark": "broad-candidate-ipa-v3",
         "dataset_source": args.dataset_source,
         "native_abstention_audit": {
             "occurrence_count": len(native_abstention_audit),
@@ -1748,18 +1756,26 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
         "eligible_token_occurrences": len(items),
         "unique_hangul_words": len(words),
         "normalization": {
+            "normalization_contract": "multi-engine-prediction-only-diacritic-normalization-v3",
             "function": "benchmark_ugtphon_ko.normalize_ipa",
-            "rules": "NFD canonicalization, g->ɡ, tie bars and selected narrow diacritics removed; whitespace is removed for all engines; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v35, retained for all external engines; gold-side reference dots are normalized away",
+            "rules": "NFD canonicalization and g->ɡ are normalized for comparison; tie bars and selected narrow quality diacritics are removed from prediction samples only and preserved in gold references; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are preserved",
+            "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
+            "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
+            "gold_diacritic_policy": "preserve-all-present-diacritics",
+            "prediction_tie_bar_contract": "prediction-only-affricate-tie-bar-removal-v1",
+            "gold_tie_bar_policy": "preserve-present-affricate-tie-bars",
             "gold_variants": "CER, PER and feature proxy independently select the best comma-separated IPA alternative for their own metric",
         },
         "dot_only_normalization": {
-            "contract": "engine-aware-syllable-dot-normalization-v1",
-            "prediction_policy": "remove U+002E only for clippyfirst_native and clippyfirst_narrow_v35; preserve U+002E for all nine packaged external engines",
+            "contract": "engine-owned-prediction-only-syllable-dot-v2",
+            "prediction_policy": "remove U+002E only for clippyfirst_native and clippyfirst_narrow_v36; preserve U+002E for all nine packaged external engines",
             "rules": "NFC canonicalization; dot handling follows engine ownership; all phonetic features are preserved",
-            "gold_variants": "Reference-side syllable dots are normalized away; each prediction is normalized according to its engine identity",
+            "gold_variants": "Reference-side syllable dots are preserved exactly; only Native and Narrow predictions have U+002E removed",
         },
         "broad_candidate_profile": {
             **_BROAD_CANDIDATE_PROFILE,
+            "diacritic_application_policy": "selected quality diacritics removed from prediction only; gold references retain them",
+            "gold_reference_policy": "NFC-only; no broad-candidate feature or serialization transformations are applied to gold",
             "reference_feature_loss_counts": _reference_broad_candidate_loss(items),
         },
         "engine_order": list(engine_results),

@@ -152,12 +152,12 @@ jobs:
               "Seoul Corpus SLR113", "K-SPAN Modern", "K-SPAN Conservative"
           }
           for track in d["tracks"]:
-              narrow = next(engine for engine in track["engines"] if engine["engine"] == "clippyfirst_narrow_v35")
+              narrow = next(engine for engine in track["engines"] if engine["engine"] == "clippyfirst_narrow_v36")
               print(track["track"], "Narrow source alignment:", narrow["source_alignment_coverage"])
               assert len(track["engines"]) == 11
               assert track["eligible_occurrences"] == 1000
               assert all("residual_segment_substitutions" in engine for engine in track["engines"])
-              narrow = next(engine for engine in track["engines"] if engine["engine"] == "clippyfirst_narrow_v35")
+              narrow = next(engine for engine in track["engines"] if engine["engine"] == "clippyfirst_narrow_v36")
               assert narrow["source_alignment_coverage"] is not None
               assert narrow["source_alignment_coverage"]["mismatch_rows_with_any_source_span"] > 0
               assert narrow["source_alignment_coverage"]["source_syllable_aligned_edit_operations"] > 0

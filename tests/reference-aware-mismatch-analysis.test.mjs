@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeReferenceAwareMismatchRecords, sourceSpanMapForPrediction } from '../scripts/analyze_reference_aware_mismatches.mjs';
+import { scoreReferenceAwarePair } from '../scripts/reference_aware_ipa_scoring.mjs';
 
 test('residual report counts only aggregate segment edits and omits token strings', () => {
   const result = analyzeReferenceAwareMismatchRecords([
@@ -17,7 +18,7 @@ test('residual report counts only aggregate segment edits and omits token string
   assert.equal(serialized.includes('row_id'), false);
 });
 
-test('phonologically accepted intervocalic liquid alternative is not reported as residual error', () => {
+test('research residual analysis can classify the documented intervocalic liquid alternative', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     { predicted:'aɾa', gold:'ala', token:'아라', exact:false }
   ], 'kspan-modern-worldbet-v1', 'fixture');
@@ -29,7 +30,7 @@ test('phonologically accepted intervocalic liquid alternative is not reported as
   });
 });
 
-test('K-SPAN residual analysis accepts only the documented intervocalic lenis-stop allophone', () => {
+test('K-SPAN residual analysis can classify contextual lenis-stop voicing diagnostically', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     { predicted:'aɡa', gold:'aka', token:'아가', exact:false }
   ], 'kspan-modern-worldbet-v1', 'fixture');
@@ -40,7 +41,7 @@ test('K-SPAN residual analysis accepts only the documented intervocalic lenis-st
   });
 });
 
-test('Seoul phonemic profile accepts intervocalic lenis voicing symmetrically', () => {
+test('Seoul residual analysis can classify contextual lenis voicing diagnostically', () => {
   const result = analyzeReferenceAwareMismatchRecords([
     { predicted:'aɡa', gold:'aka', token:'아가', exact:false }
   ], 'seoul-phonemic-v1', 'fixture');
@@ -114,7 +115,7 @@ test('Narrow trace aligns residual IPA edits to the exact source Hangul syllable
         {ipa:'a',source_span:{start:2,end:3}}
       ]
     }
-  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v36');
   const contextRows = result.residual_pattern_source_context_rows['substitution:k→ɡ'];
   assert.equal(contextRows['onset=ㄱ|vowel=ㅏ|coda=none|position=word_medial|prev_coda=ㄱ|next_onset=ㄴ'], 1);
   assert.deepEqual(result.source_alignment_coverage, {
@@ -144,7 +145,7 @@ test('Narrow source alignment fails closed when trace and normalized IPA segment
         {ipa:'ɡ',source_span:{start:1,end:2}}
       ]
     }
-  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v36');
   assert.equal(result.source_alignment_coverage.mismatch_rows_with_trace,1);
   assert.equal(result.source_alignment_coverage.mismatch_rows_with_segment_alignment,0);
   assert.equal(result.source_alignment_coverage.source_syllable_aligned_edit_operations,0);
@@ -164,7 +165,7 @@ test('Narrow source alignment does not assign a multi-syllable provenance span t
         {ipa:'a',source_span:{start:1,end:2}}
       ]
     }
-  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v35');
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v36');
   assert.equal(result.source_alignment_coverage.mismatch_rows_with_segment_alignment,1);
   assert.equal(result.source_alignment_coverage.source_syllable_aligned_edit_operations,0);
   assert.equal(result.source_alignment_coverage.source_unmapped_edit_operations,1);
@@ -197,4 +198,35 @@ test('Narrow provenance fails closed when a collapsed IPA pair crosses source sy
   },'y');
   assert.equal(result.status,'aligned_after_normalization');
   assert.deepEqual(result.spans,[null]);
+});
+
+test('research mismatch diagnostics do not leak Type 3 alternatives into default ranking', () => {
+  const defaultScore = scoreReferenceAwarePair(
+    'aɡa', 'aka', 'kspan-modern-worldbet-v1', () => 1, '아가'
+  );
+  assert.equal(defaultScore.exact, false);
+  assert.deepEqual(defaultScore.accepted_families, []);
+
+  // The residual-analysis report deliberately opts into research-only
+  // normalization to describe a candidate explanation, not to rank engines.
+  const diagnostic = analyzeReferenceAwareMismatchRecords([
+    { predicted:'aɡa', gold:'aka', token:'아가', exact:false }
+  ], 'kspan-modern-worldbet-v1', 'fixture');
+  assert.equal(diagnostic.accepted_exact, 1);
+  assert.deepEqual(diagnostic.accepted_alternative_families_on_rescued_rows, {
+    kspan_predictable_lenis_stop_voicing: 1
+  });
+});
+
+test('Narrow residual diagnostics apply Type 1 detail only to the Narrow engine row', () => {
+  const narrow = analyzeReferenceAwareMismatchRecords([
+    { predicted:'a̠', gold:'a', token:'가', exact:false }
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v36');
+  const native = analyzeReferenceAwareMismatchRecords([
+    { predicted:'a̠', gold:'a', token:'가', exact:false }
+  ], 'kspan-modern-worldbet-v1', 'clippyfirst_native');
+  assert.equal(narrow.accepted_exact, 1);
+  assert.equal(narrow.residual_mismatch_tokens, 0);
+  assert.equal(native.accepted_exact, 0);
+  assert.equal(native.residual_mismatch_tokens, 1);
 });

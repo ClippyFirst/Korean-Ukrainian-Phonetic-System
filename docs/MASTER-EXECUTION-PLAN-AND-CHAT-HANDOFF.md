@@ -1,3 +1,47 @@
+# Current handoff — engine-owned syllable-dot matrix, 2026-12-06
+
+**Active branch:** `feat/native-nasal-palatalization-ipa-v36-2026-12-05`  
+**Current code/test head:** `1f7c88e886a3e6866290c02f299ef4ec37d2f289`  
+**Latest documentation-only continuation:** `06f9d13d6d0a66f96af2d2a248dceede0bc8c020`  
+**PR #540:** open, Draft, stacked on PR #539; do not merge or rebase either PR in this continuation.
+
+## Owner's benchmark contract
+
+The requested output is 11 engine/mode outputs across six tracks: 10-engine portfolio (ClippyFirst Native plus nine packaged external engines), plus ClippyFirst Narrow v36, on UGTPHON, SIGMORPHON 2021 Korean, Seoul Corpus SLR113, K-SPAN Modern, K-SPAN Conservative, and IPA-Dict Korean.
+
+- Remove U+002E only from ClippyFirst Native and ClippyFirst Narrow v36 predictions.
+- Preserve all nine packaged external-engine predictions, including their dot positions.
+- Preserve gold-reference dots, tie bars, length, tone, and phonetic diacritics. No gold-side normalization.
+- Reference-aware context processing may temporarily omit dot tokens, but must restore exact positions before Exact/CER.
+- Prediction-side selected diacritic normalization remains separate under Broad IPA v3; it cannot rewrite gold.
+- Strict Narrow Exact/CER is primary-output-only and NFC-only. Dot-only, shared-normalization, candidate-oracle, and reference-convention diagnostics must remain separately labelled.
+
+## Implementation and verification
+
+The policy is implemented in `scripts/benchmark_multi_engine_ko.py`, `scripts/reference_aware_ipa_scoring.mjs`, `scripts/score_reference_aware_engine_matrix.mjs`, Native UGTPHON/surface and Native-vs-g2pk diagnostics, Narrow dot-only/shared diagnostics, and Browser Native/g2pk scoring. Regression tests cover immutable gold dots, exact external dot-position preservation, Native/Narrow prediction-only dot removal, and dot-boundary restoration after tie-bar normalization.
+
+Exact-head Verify on code/test head `1f7c88e`:
+- Run 47659600935: PASS — Python regression/data integrity, Browser regression/build, clean wheel installation.
+- Run 47659596726: PASS — duplicate push-triggered Verify on the same code/test head.
+- Run 47659596748: PASS — master table/research corpus artifact generation.
+- Run 47659600878: PASS — auxiliary Narrow IPA primary Exact/CER workflow.
+- Run 47659600877: PASS — paired Native/g2pk diagnostic.
+- Run 47659600882: IN_PROGRESS — full multi-engine workflow; current active stage was the UGTPHON multi-engine comparison at last inspection.
+
+## K-SPAN v2.1 download correction
+
+Run 47658653484 exposed the cause of the checksum mismatch. Dataverse's default tabular access representation is archival `.tab`, while the repository's published MD5 pin corresponds to the uploaded original `kspan_base.csv`. Dataverse file metadata identifies file 1010 as archival `kspan_base.tab`, with original filename `kspan_base.csv`; the data access API documents `format=original` for requesting the saved original. The canonical CSV URL now uses `?format=original`. The institutional mirror fallback is now addressed by DOI and version 2.1; numeric file IDs are never reused across different Dataverse hosts. Exact MD5 pins remain mandatory for both CSV and PDF. The updated tests assert these behaviors.
+
+The prior run 47658653484 failed because it downloaded the archival representation and then correctly rejected its checksum. It is superseded and must not be used as matrix evidence. Older run 47657276911 uses the pre-fix source adapter and is not accepted. Do not accept an unpinned file or substitute another K-SPAN version.
+
+## Acceptance still pending
+
+Do not certify the 11×6 matrix until run 47659600882 completes and its aggregate artifact is downloaded and inspected for all 66 cells, valid denominators, 10 external/Native outputs plus Narrow per track, the exact prediction-only dot policy, and the K-SPAN v2.1 source checksums. If K-SPAN remains inaccessible, mark its two tracks BLOCKED_EXTERNAL_SOURCE and do not claim a complete 11×6 matrix. No substitute data, inferred scores, or gold-side normalization is permitted.
+
+The repository remains a research-stage partial prototype; this benchmark does not validate Ukrainian target adaptation or independently adjudicated speaker-matched Narrow accuracy.
+
+---
+
 # v34 continuation — primary nucleus-conditioned vowel-quality rules (2026-12-02)
 
 **Branch:** `feat/narrow-primary-epsilon-oe-reference-rules-v34-2026-12-02`  
@@ -5217,3 +5261,403 @@ Task ledger: dot-only implementation/tests/export — DONE_VERIFIED; 10-engine �
 - Updated final rankings and six-track handoff tables — **TODO** (only after artifact inspection).
 
 **Next acceptance criteria:** PR/CI must pass Python regression/data integrity, Node reference-aware scorer/matrix tests, full multi-engine benchmark, aggregate schema validation, and clean-wheel verification. Inspect the exact-head aggregate artifact and Narrow v35 six-corpus summary; verify 11 distinct engine rows and six tracks; ensure Native/Narrow predictions have dots normalized while all nine external predictions retain dot errors; verify Exact/CER and denominators; update this handoff and suite register with the exact run/artifact IDs and final commit SHA. No scores are claimed from the corrected contract yet.
+
+
+## 2026-12-05 — Native + Narrow Korean nasal palatalization
+
+**Implementation branch:** `feat/native-nasal-palatalization-ipa-v36-2026-12-05` (stacked on the dot-policy benchmark branch).  
+**Decision record:** [Korean nasal palatalization IPA decision](KOREAN-NASAL-PALATALIZATION-DECISION-2026-12-05.md).
+
+- Native broad and Narrow now preserve a source-conditioned `n/ɲ` distinction in two contexts: onset `ㄴ` before selected /j/-initial nuclei `ㅑ, ㅒ, ㅕ, ㅖ, ㅛ, ㅠ`; and coda `ㄴ` before same-word `ㅈ/ㅉ/ㅊ`.
+- The phonemic layer remains /n/. The rule is not generalized to `ㄴ + ㅣ`, other coda environments, or word-boundary sequences.
+- Narrow retains its separate unselected `[nj]` coda alternative and all Narrow-only diacritics. Native does not inherit Narrow-only aspiration, vowel-quality marks, or release detail.
+- External g2pK explicitly opts out of this ClippyFirst overlay. Ukrainian target mapping is unchanged; `ɲ` target adaptation is future work.
+- Source register row `SRC-UCL-KOREAN-PHONETICS-THESIS` now records the implementation scope and secondary-source limitation.
+- Native broad profile is now v2; Narrow profile is v36. Extended IPA provenance records the shared nasal rule in both broad and narrow layers.
+
+**Task ledger at this checkpoint:**
+- Native/Narrow onset and coda `n/ɲ` distinction — **PARTIAL** (implementation and regression tests committed; exact-head CI pending).
+- External g2pK isolation — **PARTIAL** (explicit opt-out and regression test committed; CI pending).
+- Extended IPA trace provenance — **PARTIAL** (both layers annotated; CI pending).
+- Reference-aware scorer policy — **PARTIAL**: Type 1 phonetic-detail normalization is now Narrow-engine-only; the coda `n/ɲ` family is removed from accepted Exact scoring; Type 2 notation crosswalks remain accepted. Other Type 3/4 families still need the full research-only gate.
+- Corrected six-track × eleven-engine benchmark — **TODO**: rerun against Native broad v2 and Narrow v36; inspect all 66 engine/track cells and all denominators before reporting scores.
+
+No CI pass or new benchmark score is claimed in this entry.
+
+## 2026-12-05 — reference-aware scorer policy repair (in progress)
+
+The first exact-head CI for PR #540 exposed stale clippyfirst_narrow_v35 references in the reference-aware matrix, old assertions that treated Type 3/4 as accepted equivalences, and Python fixtures that still expected [n] in the newly selected Native [ɲ] contexts. The repair batch updates the matrix engine ID/profile version to Narrow v36, keeps Type 1 normalization Narrow-only, preserves Type 2 notation crosswalks, and gates all Type 3 contextual changes and Type 4 mergers/neutralizations out of default accepted Exact/CER. The IPA normalization helper retains an explicit research-diagnostic opt-in; the benchmark scorer does not enable it.
+
+Python regression expectations now reflect the selected Native/Narrow coda/onset nasal outputs. The Browser broad-v1 comparison remains a separate baseline; its Extended Narrow layer has been bumped to v36 and now participates in the same Narrow profile contract. A cross-runtime regression compares Browser Extended Narrow v36 against Python Narrow for onset/coda [ɲ] contexts. The Native broad-vs-Narrow segment test compares the common [ɲ] segment while stripping level-specific diacritics from both sides.
+
+**Verification status:** repair commits are on the PR #540 head branch; exact-head Verify, Narrow Exact/CER and multi-engine benchmark workflows have been queued/pending. Do not mark the repair DONE_VERIFIED until all relevant CI jobs pass. No new 11×6 scores are available.
+
+**Current task ledger:**
+- Native/Narrow [n] vs [ɲ] implementation — PARTIAL pending exact-head CI and token-level coda-affricate evidence.
+- Narrow v36 reference-aware engine identity — implementation updated; PARTIAL pending matrix tests.
+- Type 1 Narrow-only scoring — implementation updated; PARTIAL pending tests.
+- Type 2 notation crosswalks — preserved; PARTIAL pending tests.
+- Type 3/4 default scorer gate — implementation updated; PARTIAL pending scorer/benchmark regression.
+- Python Native and Browser Extended Narrow v36 alignment — implementation and cross-runtime tests updated; PARTIAL pending CI. Browser broad-v1 remains a separate comparison baseline.
+- Corrected 11-engine × six-track matrix — TODO; rerun only after exact-head CI passes.
+
+The benchmark plumbing was also reconciled to the new profile: the Browser Extended Narrow producer and scorer now use the canonical v36 profile ID/version, `buildNarrowV36Records` replaces the stale v35 builder name, and the mismatch analyzer imports that v36 builder. The multi-engine workflow now includes the dedicated Native/Narrow v36 branch in its push trigger, so the full six-track workflow runs on this branch rather than relying on a manual dispatch.
+
+## 2026-12-05 — exact-head CI repair checkpoint (continued)
+
+The reference-aware residual-analysis workflow exposed one stale import after the matrix builder was renamed from `buildNarrowV35Records` to `buildNarrowV36Records`. The residual-analysis script is explicitly a research diagnostic, so it now opts into `includeResearchOnly: true` for its pair scoring and symmetric reference normalization; this does not change default benchmark/ranking scoring, which remains Type 1/2 only. Its output labels and engine ID now identify Narrow v36.
+
+The Browser Extended Narrow regression also surfaced a stale v35 expectation; the current branch test now expects profile v36. The Browser broad-v1 comparison remains separately labelled and is not treated as Native broad v2.
+
+**Latest workflow evidence at this checkpoint:**
+- Multi-engine run `47573012104` failed before producing scores because the residual-analysis test module imported the removed v35 builder. The failure is fixed in the current branch head.
+- The earlier Verify run `47572708916` failed at the Browser Extended IPA test because its expected profile ID was still v35; the test was corrected.
+- Current PR-head Verify run `47573614532` is queued (Python regression/data integrity, Browser regression/build, clean-wheel installation).
+- Current PR-head master-table/research artifact run `47573614552` has `generate-corpus` success.
+- The rerun of the full multi-engine matrix must still be observed after the residual-analysis repair; no v36 scores are yet certified.
+
+**Current task ledger:**
+- Native broad v2 / Narrow v36 IPA implementation and cross-runtime regression — PARTIAL pending current-head Verify.
+- Type 1 Narrow-only / Type 2 accepted / Type 3-4 research-only default scoring — PARTIAL pending current-head scorer tests and full matrix.
+- Residual-analysis diagnostic using explicit research opt-in — implementation fixed; PARTIAL pending multi-engine workflow.
+- Full 11-engine × six-track v36 matrix — TODO pending successful exact-head multi-engine run and artifact inspection.
+- Coda `ㄴ` before affricates — PARTIAL; direct token audio/adjudication remains the evidence blocker.
+
+## 2026-12-05 — research-only scorer isolation regression
+
+Added a regression to `tests/reference-aware-mismatch-analysis.test.mjs` proving that a Type 3 contextual lenis-stop variant is rejected by the default pair scorer but may appear in the residual mismatch report because that report explicitly enables research-only normalization. This protects the separation between exploratory phonetic diagnostics and benchmark ranking.
+
+Current PR head at this checkpoint: `8ddbbb89a4b6ad99ab684648fd56950e51017c33`. The PR is still Draft and mergeable against its stacked base; it remains unmerged.
+
+Exact-head workflows:
+- Multi-engine Korean IPA diagnostic benchmark: run `47573810355`, pending (no jobs exposed yet).
+- Verify Korean–Ukrainian system: run `47573810356`, queued (Python, Browser/build and clean-wheel jobs).
+- Master table/research corpus artifacts: run `47573810438`, queued.
+No full v36 benchmark score or Verify pass is claimed.
+
+## 2026-12-05 — Browser parity test harness correction
+
+A source review caught that the added Python-to-Node Browser Narrow parity test encoded literal backslash-n sequences rather than newline characters in the generated JavaScript program. This is corrected in commit `6ddcd89eccfad8a4cf7e95650349e21a3bf44e82`. Exact-head Verify run `47573999166` and master-table/artifact run `47573999142` are queued. The test remains unverified until that Verify run executes.
+
+## 2026-12-05 — residual diagnostics honor Narrow Type 1 identity
+
+The aggregate residual-analysis helper now passes `clippyfirst_narrow_v36` through both pair scoring and prediction/reference normalization for the Narrow row. This ensures Type 1 detail is normalized for Narrow only, while Native and the nine packaged engines do not receive Narrow-only credit. Regression coverage compares the same vowel-quality mismatch under Narrow and Native identities. Commits: `acb37a4880e7a2c4b63d110fbe4556090482404d` (implementation), `bc4a920bf8905253418d8886b653b2dcb83f898f` (test). Exact-head Verify `47574114691`, multi-engine benchmark `47574114707`, and artifact generation `47574114710` are queued/pending; none has yet produced a passing result.
+
+## 2026-12-05 — current PR-head checkpoint (f4f563c)
+
+The latest implementation checkpoint is PR #540 head `f4f563c848bd5235fcc476ab9998aaf1c3c5877d`, branch `feat/native-nasal-palatalization-ipa-v36-2026-12-05`, stacked on PR #539 head `6ffb18961ad6fa391f83c263f6f698f5a3e8ec5f`. PR #540 remains Draft; PR #539 remains Draft and untouched. No review threads are open.
+
+The Browser Extended Narrow profile and the Python Narrow profile are v36. The Browser broad-v1 baseline remains separate. The matrix builder and mismatch analyzer now use `buildNarrowV36Records`; mismatch residual analysis explicitly opts into research-only transformations for explanation, while default matrix/ranking scoring does not. The Type 3/4 default-gate regression now covers lenis voicing, coda neutralization, fortition, sibilant palatalization, /h/ allophony, nasalization, liquid assimilation, lateral retroflexion/palatalization, front-rounded-vowel variants, K-SPAN mergers and length neutralization. Type 1 remains Narrow-only; Type 2 crosswalks remain accepted; [n] and [ɲ] remain distinct.
+
+**Latest exact-head workflow state (f4f563c):**
+- Multi-engine Korean IPA diagnostic benchmark: run `47574507413`; main job `145844634181` is queued. It is the required 11-engine × six-track v36 run; no scores are available yet.
+- Verify Korean–Ukrainian system: run `47574507394`; Python regression/data integrity, Browser regression/build and clean-wheel installation are queued.
+- Narrow IPA primary Exact/CER: run `47574507284` is pending; no job results are available yet.
+- Paired Native vs g2pk: run `47574507377` queued.
+- Optional g2pK integration: run `47574507358` queued.
+- External UGTPHON diagnostic: run `47574507289` queued.
+- Research morphology adapter smoke: run `47574507328` queued.
+- Morphology consensus: run `47574507370` queued.
+- Exhaustive test-case register extraction: run `47574507312` queued.
+- Charsiu rule-review queue: run `47574507347` skipped (optional research inference not enabled).
+- Master table/research corpus artifact run `47574502776` queued. An earlier generator run `47573740348` completed successfully, but it is not a substitute for final v36 benchmark evidence.
+
+**Acceptance status:** all implementation/scorer repairs are present, but the exact-head tests and the 11×6 matrix are not DONE_VERIFIED until these queued jobs execute and their results/artifacts are inspected. The local clone attempt remains blocked by container DNS resolution for github.com; repository verification is therefore delegated to the GitHub Actions workflows above. Direct coda-`ㄴ`-before-affricate token audio remains a separate evidence blocker. No v36 benchmark score is claimed.
+
+**Task ledger:**
+- Native broad v2 / Python Narrow v36 / Browser Extended Narrow v36 — PARTIAL pending exact-head Verify and cross-runtime test results.
+- Type 1 Narrow-only / Type 2 accepted / Type 3–4 research-only default scoring — PARTIAL pending exact-head scorer tests.
+- Research-only mismatch diagnostics with explicit opt-in — implementation and regression present; PARTIAL pending CI.
+- 11-engine × six-track v36 matrix — TODO pending successful run `47574507413` and artifact inspection.
+- Full release readiness — BLOCKED pending CI, full matrix, and direct acoustic adjudication for the coda-affricate hypothesis.
+
+## 2026-12-05 — expanded default scoring regression coverage
+
+The default scorer gate now has explicit negative fixtures for Seoul coda neutralization, post-coda fortition, lax-sibilant palatalization, /h/ allophony, coda obstruent nasalization, both major liquid-assimilation patterns, coda lateral retroflexion, geminate lateral palatalization, coda-lateral-before-/h/ variation, intervocalic lenis voicing, and the K-SPAN Modern vowel mergers/neutralizations. Type 2 Seoul symbol crosswalks remain explicitly positive; Type 1 vowel/release/aspiration detail is explicitly positive only with `clippyfirst_narrow_v36` and the applicable Seoul phonemic aspiration convention.
+
+Current PR head observed: `ebdce53aa0250b2c0e0ea339993307211bfd7f5c`. Exact-head Verify `47574892671`, Narrow Exact/CER `47574892686`, and multi-engine six-track matrix `47574892694` are queued/pending. No current-head test pass or v36 scores are yet confirmed.
+
+
+## 2026-12-06 — exact-head CI repair and evidence checkpoint (PR #540)
+
+**Current code/test head at benchmark execution:** `f44f1d1fb45dc95b22789e22e5578ac380c378d3` on `feat/native-nasal-palatalization-ipa-v36-2026-12-05`. PR #540 remains Draft and mergeable against stacked PR #539; no review threads or comments are open. Default `main` remains `d111a9bf30b850f01200a43ccc63f0a6760d613d`. PR #539 and the earlier stacked PRs were not modified or merged.
+
+### Repairs made after exact-head Verify failure
+
+The first Verify exposed 27 Browser test failures. The failure set had two causes, both corrected on the PR branch:
+- The reference-aware scoring test helper placed `includeResearchOnly` into the wrong positional argument whenever optional context/engine arguments were omitted. It now explicitly pads context and engine ID and passes options in the seventh position. This preserves explicit research-diagnostic opt-in without changing default benchmark scoring.
+- Browser Extended Narrow profile fixtures and token-error audit heading expectations still referenced v35. They now consistently expect v36.
+
+Repair commits: `5c6fa32268ae141384bff513c99374ed49a8c7a4`, `e6c68a19dcca42d7391ea952284d8d5f91b92517`, `f44f1d1fb45dc95b22789e22e5578ac380c378d3`.
+
+### Exact-head verification evidence
+
+- Verify run [47576265503](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265503) — **PASS**: Python regression/data integrity; Browser regression **1,772/1,772**; Browser build; public-page generation/verification; source redistribution rights gate; clean-wheel build and v36 profile installation. NIKL source inventory was skipped by metadata-only policy, not passed.
+- Narrow primary Exact/CER run [47576265531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265531) — **PASS**. Downloaded artifact `15955954595` inspected: schema v6, profile `clippyfirst-korean-narrow-contextual-allophones-v36`, version 36; UGTPHON 2,702 scored / 2,703 eligible, 197 exact, CER 0.236498; SIGMORPHON 998 scored / 999 eligible, 0 exact, CER 0.228801; zero engine errors. Scoring remains strict primary-only; dot-only normalization is a separate diagnostic and is not substituted for strict scores.
+- External UGTPHON diagnostic [47576265497](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265497) — **PASS**; paired Native/g2pK diagnostic [47576265496](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265496) — **PASS**. On the shared 2,702-token UGTPHON subset, Native diagnostic Exact 50.9252% / CER 9.2207%; g2pK Exact 6.5877% / CER 33.8627%. This is a paired diagnostic, not the 11×6 engine ranking.
+- Morphology-consensus diagnostic [47576265511](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265511) — **PASS**; research morphology adapter smoke [47576265498](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265498) — **PASS**. Kiwi and MeCab-Ko covered 1,907 words each; exact boundary-set agreement 80.6502%, boundary-overlap F1 85.7861%; Native Soft rule-event boundary alignment 94.0092% across 217 events. These are analyzer-agreement diagnostics, not gold segmentation or proof of rule licensing.
+- Exhaustive test-case extraction [47576265552](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265552) — **PASS**; artifact `15956144182` inspected. It contains 740 lexical-base rows, 7,511 lexical-test links, 55,160 Hangul literal candidates, 50,841 source-line records, and 10,712 assertion candidates/classification rows. All 10,712 classification rows remain explicitly marked for manual review; observed test outcomes were not inferred.
+- Optional CharsiuG2P and ByT5 inference jobs were skipped by configured policy, not passed.
+
+### Full matrix still in execution
+
+The exact-code-head full benchmark run is [47576265505](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47576265505), currently in progress at this checkpoint. Its multi-engine job has completed the standard-vs-Extended-IPA paired report (artifact `15956555622`) and is executing the multi-engine comparison. Remaining workflow stages include occurrence-ledger validation, Browser Native parity/mode checks, SIGMORPHON engine portfolio, Seoul/K-SPAN/IPA-Dict open benchmarks, Narrow v36 scoring across all six prepared corpora, and aggregate summary validation. **No 11-engine × 6-track matrix or final ranking is claimed until run 47576265505 completes and its aggregate artifact is inspected for 66 cells, engine identities, denominators, coverage, Exact and CER.**
+
+### Current task ledger
+
+- Native broad v2 / Python Narrow v36 / Browser Extended Narrow v36 implementation and cross-runtime regression — **DONE_VERIFIED** (exact-head Verify pass).
+- External g2pK isolation — **DONE_VERIFIED** (integration and paired diagnostic pass).
+- Type 1 Narrow-only / Type 2 accepted / Type 3–4 research-only default scorer contract — **DONE_VERIFIED** for regression/Verify acceptance; full six-track impact remains pending matrix.
+- Narrow v36 primary Exact/CER on UGTPHON and SIGMORPHON — **DONE_VERIFIED** (run 47576265531; artifact inspected).
+- 11-engine × six-track matrix and aggregate rankings — **PARTIAL / IN_PROGRESS** (run 47576265505 not yet complete; inspect all 66 cells and denominators).
+- Coda `ㄴ → [ɲ]` before `ㅈ/ㅉ/ㅊ` — **BLOCKED / EVIDENCE-LIMITED**: implementation is deliberately source-scoped and backed by a secondary summary of Lee (1996), but matched direct acoustic/token evidence for the exact benchmark items is still absent. Do not broaden the rule or treat this as universal categorical production.
+- Independent Ukrainian target-side gold and the future `ɲ` → Ukrainian adapter decision — **DEFERRED**; target adapter was intentionally unchanged.
+- CharsiuG2P/ByT5 inference — **DEFERRED / SKIPPED_BY_POLICY**.
+
+**Release assessment at this checkpoint:** the implementation and regression suite are verified, but the repository is not release-ready. The full 11×6 matrix remains in progress and the coda-affricate evidence limitation remains. Treat the project as a research prototype until both the benchmark artifact and independent phonetic/target-side adjudication gates are satisfied.
+
+
+## 2026-12-06 — one-sided Type 1 normalization correction
+
+Owner clarification: Type 1 diacritic simplification is permitted only on the captured prediction/sample emitted by an engine during scoring. It is not permission to change Native/Narrow runtime behavior, generated IPA, source phonology, or benchmark gold.
+
+- `scripts/reference_aware_ipa_scoring.mjs` now enables the Narrow Type 1 allowances only while normalizing `prediction`. The reference/gold path explicitly disables Type 1 simplification; its existing phonetic diacritics remain significant.
+- Covered Type 1 allowances remain limited to the documented Narrow vowel-quality marks, unreleased coda-stop detail, and Seoul phonemic lax-/s/ aspiration-notation convention. Native and external engines receive no Type 1 allowance.
+- Added directional regressions: marked prediction → unmarked gold may be accepted; unmarked prediction → marked gold must not be accepted. Tests cover vowel quality, coda release, aspiration notation, and Native exclusion.
+- No files under `src/` were changed by this correction. The separate Native broad v2 / Narrow v36 `n/ɲ` implementation from PR #540 is preserved unchanged.
+
+Implementation commits: scorer `d77bb1c100a0d12849f9bc1166526c9151d43b25`; regression `dc4da3ff44d34c69464caf42fbe76e23e723a116`. Exact-head CI for these commits is not yet inspected; mark scorer correction **PARTIAL** until the focused test, full Verify, and six-track matrix pass on the final head. Acceptance requires gold-side diacritic preservation tests to pass and artifact inspection to confirm unchanged gold inputs and all 66 matrix cells. Historical symmetric-normalization scores are invalid for this contract and must not be reused.
+
+**Release assessment:** research prototype; no release-readiness change is claimed.
+
+
+## 2026-12-06 — prediction-only Type 1 correction: exact-head verification checkpoint
+
+Current tested head: `2446a777a10b2e9b4ef3fd00727a700457e46cbb` on `feat/native-nasal-palatalization-ipa-v36-2026-12-05` (PR #540, still stacked on #539; no merge performed).
+
+- The first Browser Verify attempt after the one-sided scorer change failed because three matrix tests still encoded symmetric gold-side normalization. Those fixtures were rewritten to preserve reference identity and test the allowed direction only. An intermediate fixture revision also failed the occurrence gold-identity guard; that test fixture was corrected without weakening the identity check.
+- Final exact-head Verify [47628238453](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628238453): **PASS** — Browser **1,773/1,773**, Python regression/data integrity **PASS**, clean wheel build and v36 profile installation **PASS**, source redistribution rights gate **PASS**, public-page build and generated-page verification **PASS**. NIKL metadata-only inventory was skipped by policy, not passed.
+- Master table/research corpus generation [47628238459](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628238459): **PASS** (`generate_master_table.py`, strict Korean corpus generator, artifact upload).
+- Narrow primary Exact/CER workflow [47628245678](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628245678): queued/in progress at this checkpoint; scoring-contract tests passed before benchmark execution. The primary-only score is separate from the reference-aware diagnostic.
+- Full 11-engine × six-track matrix [47628238628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628238628): in progress. The earlier run [47628158183](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628158183) failed only because it checked out the pre-fixture-fix commit; do not use it as evidence for the final head. No 66-cell matrix/rankings are claimed until the final-head artifact is inspected.
+- Exhaustive test-case extraction [47628245614](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628245614): in progress; not yet marked verified.
+
+The final Browser and Python suite plus clean-install verification establish that the prediction-only Type 1 correction does not alter runtime engines. `src/` remains untouched by the correction; Native broad v2 / Narrow v36 `n/ɲ` work remains as separately scoped in PR #540. **Scorer correction: DONE_VERIFIED for code and required Verify/regression gates; full matrix impact: PARTIAL pending final aggregate artifact.** Gold IPA remains unchanged by Type 1 normalization. The repository remains a research prototype, not release-ready or independently research-certified.
+
+
+## 2026-12-06 — primary Narrow benchmark and exhaustive register artifact inspection
+
+On tested code head `2446a777a10b2e9b4ef3fd00727a700457e46cbb`:
+
+- Narrow primary Exact/CER [47628245678](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628245678) — **PASS**; artifact `15978512075` inspected (schema v6, Narrow v36). UGTPHON: 2,702/2,703 scored, 197 exact (7.29%), CER 23.6498%; SIGMORPHON: 998/999 scored, 0 exact, CER 22.8801%; zero engine errors. Strict primary scoring is unchanged and distinct from dot/shared/reference-aware diagnostics.
+- Exhaustive test-case register extraction [47628245614](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628245614) — **PASS**; artifact `15978289389` inspected. It contains 740 lexical-base rows, 7,511 lexical-test links, 55,162 Hangul literal candidates, 50,886 source-line records, and 10,722 assertion candidates/classification rows. All 10,722 classification rows require manual review; observed test outcomes were not inferred.
+- Full 11-engine × six-track matrix [47628238628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628238628) remains **IN_PROGRESS** at `Run multi-engine comparison`; the standard-vs-Extended-IPA paired artifact is available but is not the aggregate matrix. No 66-cell result/ranking is claimed yet.
+
+
+## 2026-12-06 — extend gold-preserving policy to shared multi-engine diagnostics
+
+A further audit found the same symmetric quality-diacritic removal in the legacy shared normalizer used by the 11-engine matrix. The earlier reference-aware-only fix was therefore incomplete. The policy is now applied consistently across the scoring layer:
+
+- `scripts/benchmark_ugtphon_ko.py`: `normalize_ipa` preserves selected quality marks by default; only the prediction call opts into removing the four documented broad-diagnostic marks.
+- `scripts/benchmark_multi_engine_ko.py`: shared-normalized scoring removes those marks from every engine's captured prediction/sample only; `_gold_variants` preserves gold marks. The broad-candidate diagnostic has an explicit prediction-only `remove_diacritics` option; gold-side broad references retain those marks.
+- `scripts/benchmark_native_vs_g2pk_ko.py`: both Native and packaged g2pk prediction samples use the same output-only quality-mark allowance; gold references do not.
+- Strict Narrow Exact/CER and the separate dot-only diagnostic do not inherit this diacritic allowance. The Narrow-only reference-aware Type 1 allowance remains Narrow-specific and prediction-side only.
+- No engine runtime source under `src/` is changed. This is evaluator-side normalization of captured output samples, not engine behavior.
+
+New directional regressions cover prediction `[a̠]` → gold `[a]` (permitted) and prediction `[a]` → gold `[a̠]` (rejected), shared multi-engine scoring, broad-candidate diagnostics and paired Native/g2pk scoring. The exact-head Verify and 11×6 matrix for this expanded correction are pending on the new code head; the earlier matrix run on the reference-aware-only correction is superseded and must not be used as the final matrix.
+
+
+## 2026-12-06 — broad-candidate gold is now wholly untouched
+
+The broad-candidate sensitivity profile also contained non-diacritic feature collapses (including `ɲ→n`, lateral allophone mapping, aspiration and separator removal). Those operations are permitted only on the captured prediction/sample in this diagnostic. Gold variants are now NFC-normalized only and never passed through the broad-candidate profile; the reference feature-loss count is therefore empty by design. The profile records `application_policy: prediction-only` and `gold_reference_policy: NFC-only`; broad-candidate benchmark version is now v3 and the aggregate multi-engine diagnostic version is v7.
+
+Added directional regression: prediction `ɲ` against gold `n` may be accepted by the research-only broad candidate profile, while prediction `n` against gold `ɲ` remains a mismatch. This is not a primary accuracy metric and does not change the separate Narrow-only Type 1 reference-aware policy. The legacy shared normalizer still removes only the selected quality marks from prediction samples; gold retains them. No runtime engine source or gold corpus file is modified.
+
+Latest scoring code head: `b3ba6a58667db99e6ee4fa87b0655067e7938e98`. Exact-head Verify and the corrected 11×6 matrix have not yet started/completed on this head; the older matrix artifacts predate the legacy shared-normalizer and broad-gold corrections and are superseded.
+
+
+## 2026-12-06 — browser and Narrow shared diagnostics aligned with output-only policy
+
+The browser-side benchmark evaluator had a parallel legacy normalizer. It is now aligned with the Python scoring layer:
+
+- `scripts/benchmark_kozak_kim_browser.mjs`: default `normalizeIpa` preserves selected quality diacritics; `evaluateRows` opts into removal only for captured prediction/output samples. Gold alternatives use the preserving default. `normalizeIpaNarrow` remains strict NFC-only.
+- Browser broad-candidate scoring applies the profile to predictions only; gold alternatives are NFC-only and their feature-loss counts are empty. The report now declares broad-candidate v3 and the output-only normalization contract.
+- `scripts/benchmark_extended_ipa_ab.mjs`: the Narrow shared-normalized diagnostic now normalizes prediction only and preserves gold; its normalization contract is versioned `multi-engine-prediction-only-quality-diacritic-normalization-v2`.
+- Python/JavaScript parity tests compare both prediction mode and gold-preserving mode. Browser regressions test both directions for quality marks and palatal nasal `ɲ`.
+
+No engine runtime code or benchmark gold data is modified by this extension. Strict Narrow Exact/CER continues through `normalizeIpaNarrow` (NFC only), separate from the prediction-normalized diagnostic. Exact-head Verify and the corrected multi-engine matrix are queued on code head `469bfb8c2422c5b0b80bdb0a47674a26aa62a602`; the K-SPAN source API failure described above remains the current external risk.
+
+
+## 2026-12-06 — affricate tie bars are also prediction-side only
+
+The prior shared normalizer also removed the affricate tie bar from gold. The same directional rule now covers tie bars:
+
+- Python `normalize_ipa`, browser `normalizeIpa`, the Narrow shared-normalized diagnostic, the multi-engine shared scorer, paired Native/g2pk scorer and reference-aware scorer preserve tie bars by default on gold/reference paths.
+- Prediction call sites explicitly opt into removing the documented tie-bar notation and selected quality marks. `normalizeIpaNarrow` remains NFC-only and preserves tie bars and all other distinctions.
+- Reference-aware scoring compares a prediction with the tie bar removed against untouched gold, while its `strict_exact` submetric preserves tie bars on both sides. A prediction-only tie-bar removal is recorded as `affricate_tie_bar_notation`.
+- Added directional tests for prediction `t͡ɕ` → gold `tɕ` (allowed in the diagnostic) and prediction `tɕ` → gold `t͡ɕ` (mismatch), including Python/browser and reference-aware paths.
+
+The unified contract is now `multi-engine-prediction-only-diacritic-normalization-v3`. Broad-candidate v3 continues to apply the full research profile to predictions only; gold is NFC-only. No runtime engine code or gold corpus file is modified. Exact-head CI and the corrected 11×6 matrix are queued on code/test head `2b0d9fbf4a4386e65ed6df4fc000b8610b287ea8`.
+
+
+## 2026-12-06 — final expanded correction QA queue
+
+Final scoring/test code head: `2b0d9fbf4a4386e65ed6df4fc000b8610b287ea8`; latest PR branch head after documentation-only commits: `cdae2b60d3c0100ee36f20e9a8a97766673a0763`.
+
+- Exact-head Verify push run `47630500607` and PR run `47630503615`: **QUEUED**; Browser, Python/data-integrity and clean-wheel jobs have not yet started. Do not reuse earlier Verify PASS from before the shared/browser/tie-bar changes as final-head evidence.
+- Corrected 11-engine × six-track matrix `47630503616`: **QUEUED**. Earlier run `47629494939` failed on stale Python/Browser broad-candidate parity expectations; the browser evaluator and cross-runtime tests have since been aligned. Earlier run `47628238628` failed when K-SPAN v2.1 retrieval returned HTTP 403 and the institutional mirror failed DNS. Its matrix artifact is incomplete and superseded.
+- External UGTPHON `47630503745` and paired Native/g2pk `47630503609`: **QUEUED**. Exhaustive test register `47630503667`: **QUEUED**.
+- K-SPAN metadata page confirms the public CC0 source and file metadata, but the datafile API download is unavailable to CI. Acceptance remains: retrieve the official pinned K-SPAN 2.1 file, validate its recorded hash and source metadata, complete all six tracks, inspect the aggregate 11×6 artifact and rerun any failed gate.
+
+No final full-matrix scores or release-readiness claim is made while these jobs are queued and the K-SPAN source download remains unavailable.
+
+
+## 2026-12-06 — post-CI test repair and exact-head queue
+
+The browser regression on the intermediate evaluator head exposed one stale assertion that still expected the old symmetric quality-mark removal. The assertion was corrected: prediction `a` against gold `a̠` is now a mismatch, and the selected mark remains visible in the gold-side normalized reference. This is a test expectation correction, not a change to scoring or engine behavior. The unified normalization contract is v3 and covers prediction-only removal of the selected quality marks and affricate tie bars; gold preserves all present marks/tie bars. Strict Narrow Exact/CER remains NFC-only.
+
+Code/test head: `f92978f5549869557be29da8997da1bcfc66b900`. The earlier failing Narrow test was run `47630183703` (19/20 browser tests; only the stale symmetric-expectation assertion failed). The fix is in `b2d8352828acfb4da07a70d3b0f98e3c6d55b12e`; the Narrow shared diagnostic metadata was aligned to v3 in `f92978f5549869557be29da8997da1bcfc66b900`.
+
+Exact-head CI for the latest code is not yet complete: Verify push `47630718185` is queued; Verify PR `47630722051` is queued; multi-engine matrix push `47630718202` is pending; Narrow primary Exact/CER push `47630718194` is pending. Duplicate PR-triggered matrix/Narrow runs `47630722042` and `47630722063` were cancelled while the push-triggered counterparts remain pending. No current 11×6 scores or ranking are certified. The previously observed K-SPAN v2.1 retrieval failure remains: pinned Dataverse API HTTP 403 and institutional mirror DNS failure; no substitute data is permitted.
+
+
+Local verification limitation: an attempted shallow clone of the public repository into the disposable execution container failed before checkout because DNS resolution for `github.com` was unavailable (`Could not resolve host: github.com`). No local Node/Python test run is therefore claimed; the GitHub Actions runs listed above are still queued/pending and must provide the executable verification evidence.
+
+
+## 2026-12-06 — full Browser regression audit after gold-side protection
+
+An intermediate Browser Verify (`47630440993`, code head before the final test-only corrections) completed Python regression/data integrity and clean wheel installation successfully, but Browser regression exposed seven stale expectations in legacy tests. These were not reasons to relax the scoring contract. The tests were corrected to match the implementation:
+
+- U+031D is represented by `a̝` in the gold-preservation assertion (not `a̠`).
+- `normalizeIpa` defaults to preserving affricate tie bars; tests now opt into tie-bar removal only for prediction-side diagnostics.
+- Broad-candidate helper tests explicitly request selected-diacritic removal when modelling predictions; default helper calls preserve those marks.
+- Broad-candidate gold feature-loss totals are expected to be empty; prediction feature loss remains separately exposed.
+- The expected broad-candidate exact uplift is now 1 rather than 2 because gold no longer receives the broad profile.
+- The browser report's numeric broad-candidate version expectation is v3.
+
+Test corrections are in `0a98f85c8ba77de188a3c6845649e5778a0b5de7`, `76130828b4d3712cca0aa2db8ec9752d10813bf9`, and `ec18765beeab04e3ec02900b75eac54677375c0c`. Latest code/test head is `ec18765beeab04e3ec02900b75eac54677375c0c`; the unified prediction-only mark contract is v3. Exact-head Verify push `47631241170` and PR `47631246694` are queued; Narrow primary Exact/CER `47631246757` and multi-engine matrix `47631246806` are pending. No current 11×6 result is certified until those runs complete and the aggregate artifact is inspected. Python regression and clean-wheel success on the intermediate head are not represented as final-head verification.
+
+
+## 2026-12-06 — latest regression fixtures and final queued head
+
+One additional directional assertion now verifies the exact broad-candidate record: prediction is `saːk͈ʌn`, gold remains `ˈsʰa̠ːk͈ʌn`, and the aggregate gold feature-loss map is empty. This guards against a future implementation silently normalizing the reference while still producing a plausible aggregate. Latest scoring implementation head remains `f92978f5549869557be29da8997da1bcfc66b900`; latest test head is `8e9459402412848c97aa1964259ff30b297c3c71`.
+
+Exact-head runs for the latest test head are still waiting for GitHub Actions: Verify push `47631355059` and PR `47631358604` are queued; Narrow primary Exact/CER `47631358623` is queued; multi-engine matrix `47631358615` is pending. The run on the immediately preceding test head (`ec18765beeab04e3ec02900b75eac54677375c0c`) also remains queued. Do not infer success from the older intermediate Verify that passed Python and wheel checks but failed seven stale Browser expectations; those tests have been updated but the latest run has not yet executed. No final 11×6 matrix, rank or corrected Exact/CER headline is available until current Actions finish and artifacts are inspected.
+
+
+## 2026-12-06 — strict engine-owned syllable-dot policy and matrix rerun
+
+Latest implementation branch: `feat/native-nasal-palatalization-ipa-v36-2026-12-05`; code/test head `d3b2cdf9c95674e3d3e256b24ff1192bd5c27687`. Workflow timing-only optimization: `7a612e510870ab4edee4bfceb70c57216c55f584` sets `--timing-repetitions 0` for the two multi-engine comparison invocations. This skips five repeated full-corpus latency passes; one scored pass and its per-word timing remain. Latency repeatability is explicitly unmeasured for this score-focused run and must not be ranked from this artifact.
+
+The dot-policy audit found a remaining gold-side normalization defect in both `_gold_variants` and the dot-only score path. Corrected in `d7411e8c91892122b82ccf1de1176c46b2007a0c`: gold syllable dots are preserved; only predictions from `clippyfirst_native` and `clippyfirst_narrow_v36` have U+002E removed; all nine external-engine predictions retain dots. The dot-only metadata contract is now `engine-owned-prediction-only-syllable-dot-normalization-v2`. Selected quality diacritics and tie-bar handling remain prediction-only under the existing v3 contract; gold phonetic detail is preserved. Regression assertions for dotted gold and external predictions were added in `cdd5fc661f711d8ac3b18ad93a9debca576a7c75`.
+
+The first exact-head Verify for the new rule found one stale lexical-ablation fixture whose gold contained syllable dots while its assertion expected a match after the old gold-side dot stripping. Corrected only the fixture to use dot-free gold for that lexical-effect test; the separate gold-dot immutability regression remains. Fix: `d3b2cdf9c95674e3d3e256b24ff1192bd5c27687`.
+
+Evidence/status at handoff update:
+- PR #540 remains open and draft; head `d3b2cdf9c95674e3d3e256b24ff1192bd5c27687`; target branch remains `fix/engine-aware-dot-normalization-2026-12-05` (not merged).
+- Verify PR merge run `47652669139`: clean wheel PASS; Python regression/data integrity PASS after the fixture correction; Browser regression/build was still running at last inspection. Exact-head push Verify `47652673578` was queued.
+- Narrow primary Exact/CER `47652673614`: PASS on the corrected code/test head.
+- Master table/research corpus generation `47652669127`: PASS.
+- Corrected full multi-engine benchmark `47652673582`: pending behind the earlier multi-engine run because workflow concurrency has `cancel-in-progress: false`. Earlier run `47651682783` was launched before the gold-dot correction and must not be used as final evidence even if it completes. An intermediate run `47652520153` failed adapter tests on the now-corrected lexical-ablation fixture; it is superseded.
+- The score-focused rerun now disables repeated timing loops to avoid spending runner time on five extra full-corpus passes that are not required for the requested accuracy matrix. Its artifact must still be inspected for all 11 engines × six tracks and both Native/Narrow modes before publishing scores.
+
+No corrected 11×6 aggregate scores are certified at this point. Acceptance remains: complete the corrected multi-engine workflow, inspect the artifact for engine/track coverage and the prediction-only dot policy, validate all cells, then update this handoff with exact metrics and run IDs. K-SPAN v2.1 retrieval remains an independent evidence blocker where the official Dataverse file endpoint returns HTTP 403 and the institutional mirror fails DNS; no substitute corpus is allowed.
+
+
+## 2026-12-06 — repository-wide gold-dot preservation audit
+
+Latest scoring/workflow code head: `02e6f3a5fd4cc2fb8ae13305e544b415a51411f2` on `feat/native-nasal-palatalization-ipa-v36-2026-12-05`. PR #540 remains open/draft and mergeable; its base remains `fix/engine-aware-dot-normalization-2026-12-05`. No merge was performed.
+
+The syllable-dot rule was audited beyond the main multi-engine scorer and corrected across the active comparison paths:
+
+- `scripts/benchmark_multi_engine_ko.py`: gold variants now preserve dots; only Native/Narrow predictions remove them. Dot-only contract v2.
+- `scripts/reference_aware_ipa_scoring.mjs`: gold and external prediction dots are preserved at their original segment boundaries. Dots are excluded from phonological context matching, then restored after contextual transformations. Native/Narrow predictions alone omit them. Dot-boundary tracking is adjusted for token expansion/contraction and tie-bar tokenization.
+- `scripts/benchmark_ugtphon_ko.py`: generic IPA normalizer now preserves dots by default; the Native prediction call explicitly removes them; gold uses `remove_dots=False`.
+- `scripts/benchmark_ugtphon_ko_surface.py`: Native prediction explicitly removes dots; gold uses the preserving default.
+- `scripts/benchmark_native_vs_g2pk_ko.py`: Native prediction alone removes dots; g2pk predictions and all gold alternatives preserve them.
+
+Regression tests now cover gold-side dots, external prediction dot positions, Native/Narrow prediction-only removal, and external affricate tie-bar normalization without moving a following syllable dot. The reference-aware matrix policy string now states the same contract.
+
+The 11×6 workflow had another stale gate: the UGTPHON validator had been updated to Broad IPA v3, but the SIGMORPHON validator still required v2. The stale SIGMORPHON gate was updated in `02e6f3a5`. The earlier run `47651682783` failed specifically at the SIGMORPHON validator with `baseline report lacks Broad IPA benchmark v2`; its artifact is not accepted as final evidence. It predates the strict gold-dot policy and must not be reused for scores.
+
+Score-focused timing optimization remains in effect: both multi-engine benchmark invocations use `--timing-repetitions 0`. The scored full pass and per-word timing remain; repeated full-corpus timing/latency repeatability is deliberately not measured in this accuracy matrix.
+
+Verification evidence and queue on head `02e6f3a5`:
+- Earlier Verify run `47653112998` passed on intermediate head `2490fde0` after the first reference-aware gold-dot correction. It is not exact-head evidence for the later Native/UGTPHON and tie-bar-boundary changes.
+- Master table/research corpus generation `47653728796`: **PASS**.
+- Exact-head Verify `47653734248`: **QUEUED** at last inspection; PR Verify `47653728834`: **QUEUED**.
+- Narrow primary Exact/CER `47653734283`: **PENDING**.
+- Corrected multi-engine matrix `47653734240` and duplicate push/PR run `47653728799`: **PENDING** under the workflow's non-cancelling concurrency group.
+- External UGTPHON `47653734244`, morphology consensus `47653734277`, paired Native/g2pk `47653734281`, and exhaustive register extraction `47653734260`: **IN_PROGRESS** at last inspection.
+- The optional g2pK integration and Charsiu train-dev review jobs are respectively queued/skipped; Charsiu is skipped because the optional inference input is disabled, not because it passed.
+
+No 11×6 aggregate scores are certified yet. Acceptance remains: exact-head Verify pass, corrected multi-engine workflow completion, artifact inspection for 11 engines × six tracks and both Native/Narrow outputs, and validation of every expected cell and the prediction-only dot contract. K-SPAN v2.1 retrieval remains separately evidence-blocked by the official Dataverse datafile HTTP 403 and institutional mirror DNS failure; do not substitute another corpus.
+
+
+## 2026-12-06 — Narrow dot-only and browser-paired metric correction
+
+Latest code/test head: `d32c8370ec2c0e8f158bdf81c433dc8ae62d752e`. The full audit found two more Narrow-only diagnostic paths that still removed dots from gold: `summarizeNarrowDotNormalized` and `summarizeNarrowSharedNormalized` in `scripts/benchmark_extended_ipa_ab.mjs`. Both now remove U+002E only from the in-house Narrow prediction; gold dots remain significant and contribute to Exact/CER reference length. Contracts/metadata now declare `engine-owned-prediction-only-syllable-dot-v2` and the shared diagnostic exposes its explicit dot policy.
+
+The shared browser IPA normalizer now accepts an explicit `removeDots` option. Browser Native scoring removes dots from its own prediction but preserves gold dots. The paired Browser Kozak Kim/g2pK comparison now removes dots only for Kozak Kim, preserves g2pK prediction dots and gold dot positions, and has a regression test for the ownership split.
+
+The previous Narrow primary artifact `47653734283` completed, but its strict primary Narrow Exact/CER fields remain valid while its `narrow_dot_normalized` and shared-normalization diagnostic fields are **superseded/invalid for the user's gold-immutable dot policy**: that run predates this correction and removed dots from gold in those two diagnostic views. Do not quote its 68.43% / 58.12% dot-normalized Exact values or 3.90% / 6.61% CER as corrected results. A new Narrow artifact is required.
+
+Exact-head queue on `d32c8370`:
+- Verify `47654566602`: **QUEUED**.
+- Narrow primary Exact/CER plus corrected dot-only/shared diagnostics `47654566659`: **PENDING**.
+- Full 11-engine × six-track matrix `47654566663`: **PENDING**.
+- External UGTPHON, paired Native/g2pk, morphology and register workflows for the latest head are queued.
+- The preceding exact-head run `47653112998` passed Verify on an earlier head but is not final-head evidence.
+
+No corrected 11×6 matrix is certified. Inspect the latest Narrow and multi-engine artifacts after they finish; confirm gold dot positions are preserved and only Native/Narrow predictions are dotless before updating any numeric result table.
+
+
+## 2026-12-06 — Narrow dot-contract CI gate
+
+The corrected Narrow report generator emitted `engine-owned-prediction-only-syllable-dot-v2`, but the workflow validator still expected the superseded v1 contract. The scoring and adapter tests had passed; the workflow failed only at `Validate and print the primary Narrow Exact/CER scores` with `Expected dual-metric Narrow benchmark schema v6`. Updated both stale v1 checks in `.github/workflows/narrow-exact-ipa-benchmark.yml` to v2 in commit `d35a0878ec195b5b253c6ad50a9713d164c883da`.
+
+Artifact `narrow-exact-ipa-report-47654566659` was generated by the corrected v2 scorer before that validator failure. Its strict primary Narrow values are UGTPHON 197/2702 Exact (7.2909%), CER 23.6498%; SIGMORPHON 0/998 Exact (0%), CER 22.8801%. Its prediction-only dot diagnostic is UGTPHON 1849/2702 Exact (68.4308%), CER 3.8957%; SIGMORPHON 580/998 Exact (58.1162%), CER 6.6131%. These are Narrow-only two-corpus results, not the requested 11×6 matrix; treat them as provisional until the v2-gated rerun passes.
+
+Latest head `d35a0878ec195b5b253c6ad50a9713d164c883da` queue:
+- Verify `47654800059`: **QUEUED**.
+- Narrow corrected v2 rerun `47654799858`: **QUEUED**.
+- Full multi-engine matrix `47654799890`: **PENDING**.
+- Master table/research corpus `47654795807`: **QUEUED**.
+- Morphology-consensus `47654799979`: **IN_PROGRESS**.
+
+
+## 2026-12-06 — cohort-fixture repair and latest-head verification
+
+Latest branch head at this update: `197f3307b24ab53d1b93e86baa5d472882d0394a`.
+
+- The cohort mismatch regression had a fixture aliasing bug: `multi_report()` stored the shared `IPA_DICT_FILTER` dictionary by reference, then a mutation intended to create an invalid multi-engine cohort also mutated the global dictionary subsequently copied into the Narrow fixture. Fixed by copying the supplied filter on fixture construction (`dict(input_reference_filter)`). This restores the test's ability to detect a real multi-engine/Narrow cohort mismatch. Commit: `fd3cb5fb36c61cb406dea9761b35f980c5f7a78b`.
+- Explicitly set `remove_dots=False` for gold variants in the separate UGTPHON surface-retrieval diagnostic, avoiding reliance on the shared normalizer's default. Native surface predictions continue to remove their own dots. Commit: `197f3307b24ab53d1b93e86baa5d472882d0394a`.
+- Latest-head Verify `47666716744`: PASS (Python regression/data integrity, clean wheel installation, browser regression/build). NIKL inventory skipped as designed.
+- Latest-head master table/research corpus workflow `47666716576`: PASS.
+- Multi-engine run `47666547070` was still running at the time of this note in the `Run multi-engine comparison` step; its artifact did not yet contain the requested 11 × 6 aggregate. Do not publish partial or old figures. The earlier standard-vs-Extended IPA A/B artifact `15994682861` is not the requested matrix.
+- The IPA-Dict cohort fixture failure seen on head `e80a53d` was a test-fixture defect; after the copy fix, latest-head Verify is green. No scoring logic or benchmark gold data was changed to make that test pass.
+
+Acceptance still requires the multi-engine job to finish, then inspection of the produced matrix artifact for exactly 11 engines and six tracks, Native and Narrow separate rows, immutable gold dots, preserved external-engine dots, and the expected prediction-only normalization contract. The score-focused workflow omits repeated latency passes; do not report latency rankings or repeated-run confidence from this run.
+
+
+### Follow-up after handoff note — current head and queued exact-head matrix
+
+- Documentation follow-up commit: `20e4c15cdea6d56af0dd8ff0fcf33548821013f7`; branch head at this note is `20e4c15cdea6d56af0dd8ff0fcf33548821013f7`.
+- Latest-head Verify `47666893761`: PASS.
+- Latest-head master table/research corpus `47666888923`: PASS.
+- Latest-head Narrow primary Exact/CER `47666893757`: PASS.
+- Latest-head multi-engine benchmark `47666893796`: pending behind run `47666547070` (which is executing the long `Run multi-engine comparison` step on the same scoring implementation before the final surface-gold explicitness and documentation-only follow-ups). The workflow timeout is 90 minutes; its timing repetition count is zero by design. A successful artifact from the earlier run may be used only after checking that its scoring code is byte-for-byte equivalent for the 11×6 matrix paths; the queued latest-head run remains the preferred release evidence.
+- PR #540 remains open/draft; PR #539 and the other research/benchmark PRs remain untouched. No branch was merged, deleted, or force-pushed.
+
+
+## 2026-12-06 — verified corrected 11 × 6 matrix and final acceptance evidence
+
+The corrected aggregate matrix is now **DONE_VERIFIED**. Workflow [47666547070](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47666547070) completed successfully; artifact **15995975196** (`multi-engine-korean-ipa-diagnostic`) was downloaded and inspected. It contains exactly 11 engines × six tracks, 66 complete cells, six-corpus Narrow v36 dot-only summary, aggregate-only mismatch diagnostic and source checksums. The full table, exact/scored counts, Exact rates and CER are recorded in `docs/KOREAN-BENCHMARK-SUITE-REGISTER-2026-10-24.md`.
+
+Verified contract: remove U+002E only from ClippyFirst Native v2 and ClippyFirst Narrow v36 predictions. Preserve dot positions in all nine external-engine predictions and every gold alternative. Only NFC plus the engine-owned prediction dot removal is applied in this matrix; no gold-side dot, diacritic, tie-bar, aspiration, length, tone or segment normalization. All 10 baseline-engine reports have zero engine errors on all six tracks; all 66 cells have valid denominators and Exact/CER metrics. The summary builder's JSON Schema, engine identity/order, six-track order, cohort matching, IPA-Dict single-reference filter and Narrow cross-report parity checks all passed.
+
+Track eligible counts: UGTPHON 2,703; SIGMORPHON 999; Seoul SLR113 1,000; K-SPAN Modern 1,000; K-SPAN Conservative 1,000; IPA-Dict Korean 946. K-SPAN v2.1 sources were successfully retrieved and their SHA-256 pins verified in this run. The key-vs-WorldBet cross-check warning remains material: 22,843 mismatches (Modern 13,078; Conservative 9,765); source WorldBet fields remain the scoring references. Seoul is phonemic rather than narrow gold; K-SPAN Modern/Conservative are two profiles of one dataset; IPA-Dict is Wiktionary-derived and not independent from SIGMORPHON. This is source-side IPA compatibility, not Ukrainian target accuracy or independent acoustic truth.
+
+Latest code/test head `8a725f03236bc1461f12aac449e819797051d933` passed Verify `47667230966`, Narrow primary Exact/CER `47667230940`, master table/research corpus `47667224992`, external UGTPHON `47667230938`, paired Native/g2pK `47667231000`, morphology consensus `47667230953`, morphology adapter smoke `47667230948`, exhaustive register extraction `47667230981`, and optional g2pK integration `47667230973`. Comparing artifact-producing head `fd3cb5fb36c61cb406dea9761b35f980c5f7a78b` with code head `8a725f03236bc1461f12aac449e819797051d933` shows only a separate UGTPHON surface-diagnostic explicit gold-dot argument and documentation changes; no 11×6 scoring/preparation files changed. Latest-head matrix rerun `47667230952` was running as redundant exact-head confirmation when this note was written.
+
+Current state: scoring and benchmark implementation **DONE_VERIFIED**; full corrected 11×6 matrix **DONE_VERIFIED**; latest-head Verify **DONE_VERIFIED**; redundant exact-head matrix rerun **PARTIAL/in progress**. Independent matched-audio phonetic adjudication, per-token rule adjudication, and independently adjudicated Korean→Ukrainian target gold remain **BLOCKED by missing evidence**. Do not describe this source-IPA benchmark as Ukrainian transcription accuracy. PR #540 remains open/draft on its stacked base; PR #539 and other open research branches remain untouched. No merge, release or branch deletion was performed.

@@ -51,6 +51,7 @@ def _multi_engine(path: Path, track: str) -> dict[str, Any]:
         "dataset_source": report.get("dataset_source"),
         "dataset_rows": report.get("dataset_rows"),
         "eligible_token_occurrences": report.get("eligible_token_occurrences"),
+        "input_reference_filter": report.get("input_reference_filter"),
         "unique_hangul_words": report.get("unique_hangul_words"),
         "engine_order": report.get("engine_order"),
         "native_ipa_profile": report.get("native_ipa_profile"),

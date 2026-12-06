@@ -1,42 +1,57 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_browser.mjs';
-import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit, summarizeNarrowDotNormalized, summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown } from '../scripts/benchmark_extended_ipa_ab.mjs';
+import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit, summarizeNarrowDotNormalized, summarizeNarrowSharedNormalized, summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown } from '../scripts/benchmark_extended_ipa_ab.mjs';
 
 
-test('dot-normalized Narrow diagnostic removes only syllable dots and preserves phonetic distinctions', () => {
+test('dot-normalized Narrow diagnostic removes dots only from prediction and preserves gold phonetic detail', () => {
   const report = summarizeNarrowDotNormalized([
     { token: '가나', predicted: 'a.b', gold: 'ab', pronunciation_status: 'resolved' },
     { token: '자', predicted: 'tɕi', gold: 't͡ɕi', pronunciation_status: 'resolved' },
     { token: '아', predicted: 'aː', gold: 'a', pronunciation_status: 'resolved' },
+    { token: '가나-dot-gold', predicted: 'ab', gold: 'a.b', pronunciation_status: 'resolved' },
     { token: '미상', predicted: '', gold: null, pronunciation_status: 'unresolved' }
   ]);
   assert.equal(report.scoring_contract, 'single-primary-output-dot-normalized-diagnostic-v1');
-  assert.equal(report.normalization_contract, 'nfc-remove-literal-syllable-dot-only-v1');
-  assert.equal(report.scored_tokens, 3);
+  assert.equal(report.normalization_contract, 'engine-owned-prediction-only-syllable-dot-v2');
+  assert.equal(report.scored_tokens, 4);
   assert.equal(report.exact_matches, 1);
-  assert.equal(report.exact_match_rate, 1 / 3);
-  assert.equal(report.total_edit_distance, 2);
-  assert.equal(report.reference_characters, 7);
-  assert.equal(report.character_error_rate, 2 / 7);
+  assert.equal(report.exact_match_rate, 1 / 4);
+  assert.equal(report.total_edit_distance, 3);
+  assert.equal(report.reference_characters, 10);
+  assert.equal(report.character_error_rate, 3 / 10);
   assert.match(report.interpretation, /does not remove tie bars, aspiration, diacritics, length or tone/);
 });
 
-test('Narrow v35 primary reference-aware score uses the declared corpus profile',()=>{
+test('shared Narrow normalization preserves gold dots while normalizing only prediction', () => {
+  const report = summarizeNarrowSharedNormalized([
+    { predicted: 'a.b', gold: 'ab' },
+    { predicted: 'ab', gold: 'a.b' },
+    { predicted: 'a̠', gold: 'a' }
+  ]);
+  assert.equal(report.scored_tokens, 3);
+  assert.equal(report.exact_matches, 2);
+  assert.equal(report.total_edit_distance, 1);
+  assert.equal(report.reference_characters, 6);
+  assert.equal(report.character_error_rate, 1 / 6);
+  assert.match(report.dot_policy, /only from the in-house Narrow prediction/);
+});
+
+test('Narrow v36 primary reference-aware score uses the declared corpus profile',()=>{
   const engine=createBrowserKozakKimEngine();
   const rows=[{id:'intervocalic-lenis',tokens:[{canonical:'아가',phoneme:'aka'}]}];
   const seoul=summarizeNarrowVariants(rows,engine,'Seoul Corpus SLR113');
   assert.equal(seoul.reference_aware_primary.profile_id,'seoul-phonemic-v1');
   assert.equal(seoul.reference_aware_primary.scored_tokens,1);
-  assert.equal(seoul.reference_aware_primary.exact_matches,1);
-  assert.equal(seoul.reference_aware_primary.additional_matches_vs_strict,1);
+  assert.equal(seoul.reference_aware_primary.exact_matches,0);
+  assert.equal(seoul.reference_aware_primary.additional_matches_vs_strict,0);
   const kspan=summarizeNarrowVariants(rows,engine,'K-SPAN Modern');
   assert.equal(kspan.reference_aware_primary.profile_id,'kspan-modern-worldbet-v1');
-  assert.equal(kspan.reference_aware_primary.exact_matches,1);
-  assert.equal(kspan.reference_aware_primary.additional_matches_vs_strict,1);
+  assert.equal(kspan.reference_aware_primary.exact_matches,0);
+  assert.equal(kspan.reference_aware_primary.additional_matches_vs_strict,0);
 });
 
-test('Narrow v35 reference-aware score accepts coda release detail but preserves aspiration',()=>{
+test('Narrow v36 reference-aware score accepts coda release detail but preserves aspiration',()=>{
   const engine=createBrowserKozakKimEngine();
   const coda=summarizeNarrowVariants([{id:'coda-stop',tokens:[{canonical:'각',phoneme:'kak'}]}],engine,'K-SPAN Conservative');
   assert.equal(coda.reference_aware_primary.profile_id,'kspan-conservative-worldbet-v1');

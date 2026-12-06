@@ -1464,16 +1464,33 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         fallback = next((value for value in soft_fallback_contexts
                          if span and value["source_span"]["start"] <= span["start"]
                          and span["end"] <= value["source_span"]["end"]), None)
+        broad_value = broad_layer.get("syllables", [None] * len(items))[index] or ""
+        broad_rule_ids = ["SOFT_ORTHOGRAPHIC_FALLBACK", fallback["rule_id"]] if fallback else []
+        broad_environment = fallback["reason"] if fallback else None
+        broad_evidence_refs = []
+        broad_evidence_status = "heuristic-low-confidence-orthographic-phonemic-fallback" if fallback else "structural-syllable-alignment"
+        if not fallback and broad_value.startswith("ɲ") and item.onset == "ㄴ":
+            broad_rule_ids = ["native-coronal-nasal-palatalization"]
+            broad_environment = "onset ㄴ before a source-scoped /j/-initial nucleus"
+            broad_evidence_refs = ["https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"]
+            broad_evidence_status = "secondary-description-requires-primary-phonetic-review"
+        elif (not fallback and item.coda == "ㄴ" and broad_value.endswith("ɲ")
+              and index < len(items) - 1 and item.boundary_after != "word"
+              and items[index + 1].onset in {"ㅈ", "ㅉ", "ㅊ"}):
+            broad_rule_ids = ["native-coda-nasal-palatalization-before-affricate"]
+            broad_environment = "same-word coda ㄴ before ㅈ/ㅉ/ㅊ"
+            broad_evidence_refs = ["https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"]
+            broad_evidence_status = "secondary-description-requires-primary-phonetic-review"
         extended_trace.append({
             "layer": "broad",
             "source_span": span,
             "source": item.text,
             "surface": item.text,
-            "ipa": broad_layer.get("syllables", [None] * len(items))[index],
-            "rule_ids": (["SOFT_ORTHOGRAPHIC_FALLBACK", fallback["rule_id"]] if fallback else []),
-            "environment": fallback["reason"] if fallback else None,
-            "evidence_refs": [],
-            "evidence_status": "heuristic-low-confidence-orthographic-phonemic-fallback" if fallback else "structural-syllable-alignment",
+            "ipa": broad_value or None,
+            "rule_ids": broad_rule_ids,
+            "environment": broad_environment,
+            "evidence_refs": broad_evidence_refs,
+            "evidence_status": broad_evidence_status,
             "status": "soft-orthographic-fallback" if fallback else ("aligned" if span else "source-span-unavailable"),
         })
     for index, item in enumerate(items):
@@ -1484,8 +1501,8 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         status = "aligned" if source_spans[index] else "source-span-unavailable"
         narrow_value = narrow_layer.get("syllables", [None] * len(items))[index] or ""
         if narrow_value.startswith("ɲ"):
-            rule_ids = ["narrow-nasal-palatalization"]
-            environment = "onset ㄴ before glide-initial nucleus"
+            rule_ids = ["native-coronal-nasal-palatalization"]
+            environment = "shared Native/Narrow onset ㄴ before a source-scoped /j/-initial nucleus"
             evidence_refs = ["https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"]
             evidence_status = "secondary-description-requires-primary-phonetic-review"
         elif narrow_value.startswith(("sʰ", "ɕʰ")):
@@ -1507,8 +1524,8 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 and item.boundary_after != "word"
                 and items[index + 1].onset in {"ㅈ", "ㅉ", "ㅊ"}
                 and narrow_value.endswith("ɲ")):
-            rule_ids = ["narrow-coda-n-palatalization-before-affricate"]
-            environment = "same-word coda ㄴ before alveolopalatal affricate onset ㅈ/ㅉ/ㅊ; compact [ɲ] selected, [nj] retained as a variant"
+            rule_ids = ["native-coda-nasal-palatalization-before-affricate"]
+            environment = "shared Native/Narrow same-word coda ㄴ before ㅈ/ㅉ/ㅊ; compact [ɲ] selected, [nj] retained as an unselected Narrow variant"
             evidence_refs = ["https://discovery.ucl.ac.uk/id/eprint/1324541/1/1324541.pdf"]
             evidence_status = "secondary-description-coda-n-palatalization-profile-choice"
         if (index > 0 and item.onset == "ㄹ"

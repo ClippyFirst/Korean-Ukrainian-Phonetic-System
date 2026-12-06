@@ -127,4 +127,44 @@ def test_browser_python_surface_and_ipa_parity_for_236_exact_forms():
     for word in words:
         python = phoneticize_korean(word)
         assert browser[word]["surface"] == (python["surface_hangul"] or word), word
-        assert browser[word]["ipa"] == python["ipa"]["ipa"], word
+        if word == "연전연패":
+            # This checks the independent Browser broad renderer, not its Extended Narrow layer;
+            # Native broad v2 selects the source-scoped nasal distinctions that broad v1 lacks.
+            assert browser[word]["ipa"] == "jʌn.dʑʌn.njʌn.pʰɛ", word
+            assert python["ipa"]["ipa"] == "jʌɲ.dʑʌn.ɲjʌn.pʰɛ", word
+        else:
+            assert browser[word]["ipa"] == python["ipa"]["ipa"], word
+
+def test_browser_extended_narrow_v36_matches_native_nasal_profile():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is required for the browser Narrow parity check")
+
+    words = ["냐", "녀", "군주", "안차", "연전연패"]
+    node_source = (
+        "import { createBrowserKozakKimEngine } from './scripts/benchmark_kozak_kim_browser.mjs';\n"
+        "import { buildExtendedIpaResult } from './src/app/extended_ipa.js';\n"
+        "import { phonemicIpaFromHangul } from './src/app/phonemic_ipa.js';\n"
+        f"const words = {json.dumps(words, ensure_ascii=False)};\n"
+        "const engine = createBrowserKozakKimEngine();\n"
+        "const rows = words.map(word => {\n"
+        "  const base = engine.convert(word, { morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1' });\n"
+        "  const extended = buildExtendedIpaResult(word, base, phonemicIpaFromHangul(word));\n"
+        "  const layer = extended.layers.narrow;\n"
+        "  return { word, ipa: layer.ipa, profile_id: layer.profile_id, profile_version: layer.profile_version };\n"
+        "});\n"
+        "process.stdout.write(JSON.stringify(rows));\n"
+    )
+    completed = subprocess.run(
+        [node, "--input-type=module", "-e", node_source],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    browser = {row["word"]: row for row in json.loads(completed.stdout)}
+    for word in words:
+        expected = phoneticize_korean(word, ipa_level="narrow")["ipa"]
+        assert browser[word]["profile_id"] == "clippyfirst-korean-narrow-contextual-allophones-v36"
+        assert browser[word]["profile_version"] == 36
+        assert browser[word]["ipa"] == expected["ipa"], word

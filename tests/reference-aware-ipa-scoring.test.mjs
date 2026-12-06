@@ -1,10 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  normalizeReferenceAwareIpa,
-  scoreReferenceAwarePair,
-  aggregateReferenceAware
+  normalizeReferenceAwareIpa as normalizeReferenceAwareIpaDefault,
+  scoreReferenceAwarePair as scoreReferenceAwarePairDefault,
+  aggregateReferenceAware as aggregateReferenceAwareDefault
 } from '../scripts/reference_aware_ipa_scoring.mjs';
+
+function normalizeReferenceAwareIpa(...args) {
+  return normalizeReferenceAwareIpaDefault(args[0], args[1], args[2] ?? null, {
+    ...(args[3] ?? {}), includeResearchOnly: true
+  });
+}
+
+function scoreReferenceAwarePair(...args) {
+  return scoreReferenceAwarePairDefault(
+    args[0], args[1], args[2], args[3], args[4] ?? null, args[5] ?? null,
+    { ...(args[6] ?? {}), includeResearchOnly: true }
+  );
+}
+
+function aggregateReferenceAware(...args) {
+  return aggregateReferenceAwareDefault(...args.slice(0, 3), { includeResearchOnly: true });
+}
 
 function distance(left, right) {
   const a=[...left], b=[...right];
@@ -19,7 +36,7 @@ function distance(left, right) {
   return previous[b.length];
 }
 
-test('syllable dots are removed only for the two mutable ClippyFirst engines',()=>{
+test('syllable dots are removed only from owned predictions; gold and external positions are preserved',()=>{
   const external=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
   assert.equal(external.exact,false);
   assert.equal(external.strict_exact,false);
@@ -30,10 +47,16 @@ test('syllable dots are removed only for the two mutable ClippyFirst engines',()
   const native=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_native');
   assert.equal(native.exact,true);
   assert.equal(native.strict_exact,true);
-  const narrow=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_narrow_v35');
+  const narrow=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_narrow_v36');
   assert.equal(narrow.exact,true);
+  const externalTieBarDot=scoreReferenceAwarePair('a.t͡ɕʰi','a.tɕʰi','kspan-modern-worldbet-v1',distance,'아치','g2pk_0_9_4');
+  assert.equal(externalTieBarDot.exact,true,'dot position remains after the tie-bar prediction adapter');
+  const alignedExternal=scoreReferenceAwarePair('a.ka','a.ka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
+  assert.equal(alignedExternal.exact,true,'external prediction and gold retain matching dot positions');
   const goldDot=scoreReferenceAwarePair('aka','a.ka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
-  assert.equal(goldDot.exact,true,'gold-side reference dots are serialization-normalized');
+  assert.equal(goldDot.exact,false,'gold-side reference dots remain significant');
+  const nativeAgainstDottedGold=scoreReferenceAwarePair('aka','a.ka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_native');
+  assert.equal(nativeAgainstDottedGold.exact,false,'owned prediction dots are removed but gold dots are not');
 });
 
 test('Seoul phonemic profile accepts contextual lenis voicing, but not unconditioned contrasts',()=>{
@@ -86,24 +109,24 @@ test('K-SPAN Modern neutralizes /we~wɛ/ and /ø~wɛ/ only for matching rounded 
 });
 
 test('K-SPAN Modern applies mergers after stripping Narrow vowel-quality marks, without broadening other profiles',()=>{
-  const simple = scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance,'에');
+  const simple = scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance,'에','clippyfirst_narrow_v36');
   assert.equal(simple.exact,true);
   assert.ok(simple.accepted_families.includes('narrow_vowel_quality_diacritic'));
   assert.ok(simple.accepted_families.includes('kspan_modern_mid_front_vowel_merger'));
 
-  const palatal = scoreReferenceAwarePair('jɛ̝','je','kspan-modern-worldbet-v1',distance,'예');
+  const palatal = scoreReferenceAwarePair('jɛ̝','je','kspan-modern-worldbet-v1',distance,'예','clippyfirst_narrow_v36');
   assert.equal(palatal.exact,true);
   assert.ok(palatal.accepted_families.includes('kspan_modern_palatal_mid_front_vowel_merger'));
 
-  const rounded = scoreReferenceAwarePair('ø̞','wɛ','kspan-modern-worldbet-v1',distance,'외');
+  const rounded = scoreReferenceAwarePair('ø̞','wɛ','kspan-modern-worldbet-v1',distance,'외','clippyfirst_narrow_v36');
   assert.equal(rounded.exact,true);
   assert.ok(rounded.accepted_families.includes('kspan_modern_rounded_mid_vowel_neutralization'));
 
-  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-conservative-worldbet-v1',distance,'에').exact,false,
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-conservative-worldbet-v1',distance,'에','clippyfirst_narrow_v36').exact,false,
     'Conservative preserves /e/ versus /ɛ/');
-  assert.equal(scoreReferenceAwarePair('ø̞','wɛ','kspan-conservative-worldbet-v1',distance,'외').exact,false,
+  assert.equal(scoreReferenceAwarePair('ø̞','wɛ','kspan-conservative-worldbet-v1',distance,'외','clippyfirst_narrow_v36').exact,false,
     'Conservative preserves /ø/ versus /wɛ/');
-  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance,'에').exact,false,
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance,'에','clippyfirst_narrow_v36').exact,false,
     'Seoul does not inherit K-SPAN Modern mergers');
 });
 
@@ -141,19 +164,74 @@ test('K-SPAN omits predictable lenis-stop voicing between voiced segments, not p
 
 test('intervocalic Korean liquid tap and coda unreleased stop are accepted contextually',()=>{
   assert.equal(scoreReferenceAwarePair('aɾa','ala','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ak̚','ak','kspan-conservative-worldbet-v1',distance).exact,true);
+  assert.equal(scoreReferenceAwarePair('ak̚','ak','kspan-conservative-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
   assert.equal(scoreReferenceAwarePair('aɾk','alk','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
+test('Type 1 diacritic simplification is one-way: prediction only, never benchmark gold',()=>{
+  const predictionDetail = scoreReferenceAwarePairDefault(
+    'a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
+  );
+  assert.equal(predictionDetail.exact,true);
+  assert.equal(predictionDetail.strict_exact,false);
+  assert.ok(predictionDetail.accepted_families.includes('narrow_vowel_quality_diacritic'));
+
+  const goldDetail = scoreReferenceAwarePairDefault(
+    'a','a̠','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
+  );
+  assert.equal(goldDetail.exact,false,
+    'a diacritic present only in gold must remain significant');
+
+  const predictionRelease = scoreReferenceAwarePairDefault(
+    'ak̚','ak','kspan-conservative-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
+  );
+  assert.equal(predictionRelease.exact,true);
+  const goldRelease = scoreReferenceAwarePairDefault(
+    'ak','ak̚','kspan-conservative-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
+  );
+  assert.equal(goldRelease.exact,false,
+    'gold-side unreleased marking must not be stripped');
+
+  const predictionAspiration = scoreReferenceAwarePairDefault(
+    'sʰa','sa','seoul-phonemic-v1',distance,'사','clippyfirst_narrow_v36'
+  );
+  assert.equal(predictionAspiration.exact,true);
+  const goldAspiration = scoreReferenceAwarePairDefault(
+    'sa','sʰa','seoul-phonemic-v1',distance,'사','clippyfirst_narrow_v36'
+  );
+  assert.equal(goldAspiration.exact,false,
+    'gold-side aspiration notation must remain intact');
+
+  assert.equal(scoreReferenceAwarePairDefault(
+    'a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native'
+  ).exact,false,'Native is not granted Narrow Type 1 normalization');
+});
+
+test('affricate tie-bar normalization is prediction-side only',()=>{
+  const predictionTie = scoreReferenceAwarePairDefault(
+    't͡ɕ','tɕ','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
+  );
+  assert.equal(predictionTie.exact,true);
+  assert.equal(predictionTie.strict_exact,false,
+    'strict Exact retains the original tie bar');
+  assert.ok(predictionTie.accepted_families.includes('affricate_tie_bar_notation'));
+
+  const goldTie = scoreReferenceAwarePairDefault(
+    'tɕ','t͡ɕ','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
+  );
+  assert.equal(goldTie.exact,false,
+    'a tie bar present only in gold remains significant');
+});
+
 test('narrow vowel quality marks and Seoul phonemic vowel symbol crosswalk are explicit',()=>{
-  assert.equal(scoreReferenceAwarePair('a̠','a','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('e̞','e','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','seoul-phonemic-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance).exact,false,
+  assert.equal(scoreReferenceAwarePair('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
+  assert.equal(scoreReferenceAwarePair('e̞','e','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
+  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','seoul-phonemic-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','seoul-phonemic-v1',distance,null,'clippyfirst_narrow_v36').exact,false,
     'removing a narrow raising mark must not merge phonemic /ɛ/ and /e/');
   assert.equal(scoreReferenceAwarePair('ɨ','ɯ','seoul-phonemic-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance).exact,false);
+  assert.equal(scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
+  assert.equal(scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,false);
   assert.equal(scoreReferenceAwarePair('ɨ','ɯ','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
@@ -213,8 +291,8 @@ test('aggregate output reports only counts and metrics, not row-level corpus str
 });
 
 test('serialization-only dots and tie bars are normalized without erasing segment contrasts',()=>{
-  assert.equal(scoreReferenceAwarePair('a.t͡ɕʰi','atɕʰi','seoul-phonemic-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('a.t͜ɕʰi','atɕʰi','seoul-phonemic-v1',distance).exact,true);
+  assert.equal(scoreReferenceAwarePair('a.t͡ɕʰi','atɕʰi','seoul-phonemic-v1',distance,'','clippyfirst_native').exact,true);
+  assert.equal(scoreReferenceAwarePair('a.t͜ɕʰi','atɕʰi','seoul-phonemic-v1',distance,'','clippyfirst_native').exact,true);
   assert.equal(scoreReferenceAwarePair('aɡa','aka','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
@@ -311,12 +389,21 @@ test('lax /s/ place and aspiration alternatives require a single Hangul onset �
   assert.equal(scoreReferenceAwarePair('ɕʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,false,
     'do not erase aspiration before a high vowel where Korean lax /s/ lacks the aspiration interval');
   assert.equal(scoreReferenceAwarePair('ɕʰi','sʰi','kspan-modern-worldbet-v1',distance,'시').exact,true);
-  const lowVowel = scoreReferenceAwarePair('sʰa','sa','kspan-modern-worldbet-v1',distance,'사');
-  assert.equal(lowVowel.exact,true);
-  assert.ok(lowVowel.accepted_families.includes('lax_sibilant_aspiration_notation'));
-  assert.equal(scoreReferenceAwarePair('sʰɛ','sɛ','kspan-modern-worldbet-v1',distance,'새').exact,true);
-  assert.equal(scoreReferenceAwarePair('sʰʌ','sʌ','kspan-modern-worldbet-v1',distance,'서').exact,true);
-  assert.equal(scoreReferenceAwarePair('sʰo','so','kspan-modern-worldbet-v1',distance,'소').exact,true);
+  const narrowLowVowel = scoreReferenceAwarePairDefault(
+    'sʰa','sa','seoul-phonemic-v1',distance,'사','clippyfirst_narrow_v36'
+  );
+  assert.equal(narrowLowVowel.exact,true);
+  assert.ok(narrowLowVowel.accepted_families.includes('lax_sibilant_aspiration_notation'));
+  assert.equal(scoreReferenceAwarePairDefault(
+    'sʰa','sa','seoul-phonemic-v1',distance,'사','clippyfirst_native'
+  ).exact,false,'Type 1 aspiration notation is Narrow-only');
+  assert.equal(scoreReferenceAwarePairDefault(
+    'sʰi','si','seoul-phonemic-v1',distance,'시','clippyfirst_narrow_v36'
+  ).exact,false,'high-vowel /s/ has no matching aspiration interval');
+  assert.equal(scoreReferenceAwarePair('sʰa','sa','kspan-modern-worldbet-v1',distance,'사').exact,false);
+  assert.equal(scoreReferenceAwarePair('sʰɛ','sɛ','kspan-modern-worldbet-v1',distance,'새').exact,false);
+  assert.equal(scoreReferenceAwarePair('sʰʌ','sʌ','kspan-modern-worldbet-v1',distance,'서').exact,false);
+  assert.equal(scoreReferenceAwarePair('sʰo','so','kspan-modern-worldbet-v1',distance,'소').exact,false);
   assert.equal(scoreReferenceAwarePair('sʰi','si','kspan-modern-worldbet-v1',distance,'시').exact,false);
   assert.equal(scoreReferenceAwarePair('sʰɯ','sɯ','kspan-modern-worldbet-v1',distance,'스').exact,false);
   assert.equal(scoreReferenceAwarePair('sʰu','su','kspan-modern-worldbet-v1',distance,'수').exact,false);
@@ -334,14 +421,14 @@ test('IPA modifier letters stay attached to their segment and aspiration remains
 });
 
 
-test('Hangul-conditioned coda nasal palatalization is accepted only before affricates',()=>{
+test('coda nasal [ɲ] remains distinct from [n] even in research diagnostic mode',()=>{
   const accepted = scoreReferenceAwarePair('kuɲdʑu','kundʑu','seoul-phonemic-v1',distance,'군주');
-  assert.equal(accepted.exact,true);
-  assert.ok(accepted.accepted_families.includes('coda_nasal_palatalization_before_affricate'));
+  assert.equal(accepted.exact,false);
+  assert.ok(!accepted.accepted_families.includes('coda_nasal_palatalization_before_affricate'));
   assert.equal(scoreReferenceAwarePair('kaɲa','kana','seoul-phonemic-v1',distance,'가냐').exact,false);
   assert.equal(scoreReferenceAwarePair('kuɲdʑu','kundʑu','seoul-phonemic-v1',distance,'군 주').exact,false,
     'do not apply coda palatalization across a Hangul word boundary');
-  assert.equal(scoreReferenceAwarePair('kuɲdʑu','kundʑu','kspan-modern-worldbet-v1',distance,'군주').exact,true);
+  assert.equal(scoreReferenceAwarePair('kuɲdʑu','kundʑu','kspan-modern-worldbet-v1',distance,'군주').exact,false);
 });
 
 test('NIKL R005 obstruent nasalization is accepted only before same-word ㄴ/ㅁ',()=>{
@@ -412,12 +499,12 @@ test('ㅟ front-rounded glide alternatives are accepted only when the Hangul wor
   assert.equal(scoreReferenceAwarePair('wi','y','kspan-modern-worldbet-v1',distance,'이').exact,false);
 });
 
-test('aggregate scorer passes Hangul context and attributes alternative families',()=>{
+test('aggregate scorer preserves the coda nasal segment distinction',()=>{
   const result=aggregateReferenceAware([
     {predicted:'kuɲdʑu',gold:'kundʑu',token:'군주',exact:false}
   ],'seoul-phonemic-v1',distance);
-  assert.equal(result.exact_matches,1);
-  assert.equal(result.accepted_alternative_families.coda_nasal_palatalization_before_affricate,1);
+  assert.equal(result.exact_matches,0);
+  assert.equal(result.accepted_alternative_families.coda_nasal_palatalization_before_affricate,undefined);
 });
 
 
@@ -435,7 +522,7 @@ test('enrichment-aware classification recognizes prediction detail beyond a broa
 });
 
 test('enrichment classification distinguishes narrow vowel quality from strict identity',()=>{
-  const result=scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance,'애');
+  const result=scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance,'애','clippyfirst_narrow_v36');
   assert.equal(result.exact,true);
   assert.equal(result.strict_exact,false);
   assert.deepEqual(result.prediction_enrichment_families,['narrow_vowel_quality_diacritic']);
@@ -491,12 +578,59 @@ test('K-SPAN accepts lenis affricate voicing only in a unique voiced Hangul ㅈ 
 
 test('enrichment recognizes source-scoped coda nasal detail and K-SPAN Modern vowel contrast preservation',()=>{
   const palatalNasal=scoreReferenceAwarePair('kuɲtɕu','kuntɕu','kspan-modern-worldbet-v1',distance,'군주');
-  assert.equal(palatalNasal.exact,true);
-  assert.deepEqual(palatalNasal.prediction_enrichment_families,['coda_nasal_palatalization_before_affricate']);
+  assert.equal(palatalNasal.exact,false);
+  assert.deepEqual(palatalNasal.prediction_enrichment_families,[]);
 
   const modernVowel=scoreReferenceAwarePair('e','ɛ','kspan-modern-worldbet-v1',distance,'에');
   assert.equal(modernVowel.exact,true);
   assert.deepEqual(modernVowel.prediction_enrichment_families,['kspan_modern_mid_front_vowel_merger']);
   assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-conservative-worldbet-v1',distance,'에').exact,false,
     'Conservative K-SPAN preserves the /e/~/ɛ/ contrast');
+});
+test('default accepted scoring excludes all Type 3 contextual changes and Type 4 mergers',()=>{
+  for (const [predicted,gold,profile,context] of [
+    ['aɡa','aka','seoul-phonemic-v1','아가'],
+    ['akʰ','ak','seoul-phonemic-v1',null],
+    ['as','atɕ','seoul-phonemic-v1',null],
+    ['hakk͈jo','hakkjo','seoul-phonemic-v1','학교'],
+    ['ɕʰi','sʰi','seoul-phonemic-v1','시'],
+    ['çi','hi','seoul-phonemic-v1','히'],
+    ['kakna','kaŋna','seoul-phonemic-v1','각나'],
+    ['sinla','silla','seoul-phonemic-v1','신라'],
+    ['taɭpa','talpa','seoul-phonemic-v1','달바'],
+    ['talʎi','talli','seoul-phonemic-v1','달리'],
+    ['maɾha','malha','seoul-phonemic-v1','말하'],
+    ['aɦa','aha','seoul-phonemic-v1','아하'],
+    ['maɦa','maha','seoul-phonemic-v1','말하'],
+    ['adʑa','atɕa','seoul-phonemic-v1','아자'],
+    ['aɡa','aka','kspan-modern-worldbet-v1','아가'],
+    ['adʑa','atɕa','kspan-modern-worldbet-v1','아자'],
+    ['we','ø','seoul-phonemic-v1','외'],
+    ['wi','y','kspan-modern-worldbet-v1','위'],
+    ['je','jɛ','kspan-modern-worldbet-v1','예'],
+    ['we','wɛ','kspan-modern-worldbet-v1','웨'],
+    ['ø','wɛ','kspan-modern-worldbet-v1','외'],
+    ['e','ɛ','kspan-modern-worldbet-v1','에'],
+    ['aː','a','kspan-modern-worldbet-v1','가'],
+    ['aɾa','ala','seoul-phonemic-v1','알아'],
+    ['kaː','ka','kspan-modern-worldbet-v1',null]
+  ]) {
+    const result=scoreReferenceAwarePairDefault(predicted,gold,profile,distance,context);
+    assert.equal(result.exact,false);
+    assert.deepEqual(result.accepted_families,[]);
+  }
+  const aggregate=aggregateReferenceAwareDefault([
+    {predicted:'aɡa',gold:'aka',token:'아가',exact:false}
+  ],'seoul-phonemic-v1',distance);
+  assert.equal(aggregate.exact_matches,0);
+
+  // Type 2 notation crosswalks remain accepted by default.
+  assert.equal(scoreReferenceAwarePairDefault('ɨ','ɯ','seoul-phonemic-v1',distance).exact,true);
+  assert.equal(scoreReferenceAwarePairDefault('e','ɛ','seoul-phonemic-v1',distance,'애').exact,true);
+
+  // Type 1 detail is accepted only for a declared Narrow engine identity.
+  assert.equal(scoreReferenceAwarePairDefault('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native').exact,false);
+  assert.equal(scoreReferenceAwarePairDefault('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
+  assert.equal(scoreReferenceAwarePairDefault('ak̚','ak','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native').exact,false);
+  assert.equal(scoreReferenceAwarePairDefault('ak̚','ak','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
 });

@@ -12,7 +12,7 @@ on:
         default: false
   push:
     # Also run on this benchmark branch so corrected data adapters are validated on each head.
-    branches: [main, benchmark/five-dataset-full-matrix, research/symmetric-reference-aware-scoring-on-narrow-v35-2026-12-04, research/reference-aware-mismatch-audit-2026-12-04, research/enrichment-aware-korean-benchmark-2026-12-05]
+    branches: [main, benchmark/five-dataset-full-matrix, research/symmetric-reference-aware-scoring-on-narrow-v35-2026-12-04, research/reference-aware-mismatch-audit-2026-12-04, research/enrichment-aware-korean-benchmark-2026-12-05, feat/native-nasal-palatalization-ipa-v36-2026-12-05]
     paths:
       - "scripts/reference_aware_ipa_scoring.mjs"
       - "scripts/score_reference_aware_engine_matrix.mjs"
@@ -103,7 +103,7 @@ concurrency:
   # Do not kill a long-running, pinned benchmark when a later PR commit
   # (often documentation-only) arrives. Keep one active run and let the
   # latest queued revision run afterward.
-  group: ${{ github.workflow }}-v2-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-v2-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -280,7 +280,7 @@ jobs:
             --hangul-to-ipa-root "$HANGUL_TO_IPA_ROOT" \
             --phonemize-root "$PHONEMIZE_BASELINE_DIR" \
             --phonemize-output "$RUNNER_TEMP/phonemize-predictions.json" \
-            --timing-repetitions 5 \
+            --timing-repetitions 0 \
             > "$RUNNER_TEMP/multi-engine-ipa-stdout.json"
           python - "$RUNNER_TEMP/multi-engine-ipa-report.json" <<'PY'
           import json, sys
@@ -290,8 +290,8 @@ jobs:
           expected = r["eligible_token_occurrences"]
           if r.get("occurrence_ledger_schema_version") != 2 or not isinstance(ledger, dict):
               raise SystemExit("baseline report lacks occurrence-ledger schema v2")
-          if r.get("broad_candidate_benchmark") != "broad-candidate-ipa-v2" or r.get("broad_candidate_benchmark_version") != 2:
-              raise SystemExit("baseline report lacks Broad IPA benchmark v2")
+          if r.get("broad_candidate_benchmark") != "broad-candidate-ipa-v3" or r.get("broad_candidate_benchmark_version") != 3:
+              raise SystemExit("baseline report lacks Broad IPA benchmark v3")
           if set(ledger) != set(r["engine_order"]):
               raise SystemExit("occurrence-ledger engine keys do not match engine_order")
           expected_ids = [str(i) for i in range(expected)]
@@ -464,7 +464,7 @@ jobs:
           import json, re, sys
           from pathlib import Path
           root = Path(sys.argv[1])
-          corpus_rows = json.loads((root / "sigmorphon-kor-test.json").read_text(encoding="utf-8"))
+          corpus_rows = json.loads((root / "ko-test.json").read_text(encoding="utf-8"))
           expected_tokens = sum(
               1
               for row in corpus_rows
@@ -523,14 +523,45 @@ jobs:
           from pathlib import Path
           report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
           assert report["occurrence_identity"]["status"] == "PASS"
-          assert report["ipa_profiles"]["same_profile_contract"], report["ipa_profiles"]
-          print("IPA profiles:", report["ipa_profiles"]["parity_status"])
+          native_profile = report["ipa_profiles"]["native"]
+          browser_profile = report["ipa_profiles"]["browser"]
+          # These are intentionally different IPA products: Native broad v2 is
+          # the current Native profile; Browser broad v1 remains a historical
+          # comparison baseline. Do not silently relabel or force parity.
+          assert native_profile == {
+              "ipa_profile": "clippyfirst-korean-broad-v2",
+              "ipa_profile_version": 2,
+              "ipa_profile_level": "broad",
+              "ipa_profile_status": "unadjudicated-cross-runtime",
+          }, native_profile
+          assert browser_profile == {
+              "ipa_profile": "clippyfirst-korean-broad-v1",
+              "ipa_profile_version": 1,
+              "ipa_profile_level": "broad",
+              "ipa_profile_status": "unadjudicated-cross-runtime",
+          }, browser_profile
+          assert report["ipa_profiles"]["same_profile_contract"] is False
+          assert report["ipa_profiles"]["parity_status"] == "DIFFERENT_PROFILE_CONTRACTS"
+          shared_candidate = report["ipa_profiles"]["shared_broad_candidate_profile"]
+          assert shared_candidate == {
+              "profile_id": "korean-broad-candidate-sensitivity-v1",
+              "version": None,
+              "status": "research-only-unadjudicated",
+          }, shared_candidate
+          # Surface and shared broad-candidate parity are valid cross-runtime
+          # checks. Raw IPA equality is descriptive only because the two
+          # runtimes intentionally expose different broad IPA profile versions.
+          assert report["surface_parity"]["exact_rate"] == 1.0, report["surface_parity"]
+          assert report["ipa_parity"]["broad_ipa_exact_rate"] == 1.0, report["ipa_parity"]
+          assert report["coverage"]["both_scored"] == report["ipa_parity"]["compared_scored_occurrences"]
+          print("IPA profiles intentionally remain distinct:", report["ipa_profiles"]["parity_status"])
           print("Coverage:", report["coverage"])
           print("Surface parity:", report["surface_parity"])
-          print("IPA parity:", {k: v for k, v in report["ipa_parity"].items() if not k.endswith("examples")})
+          print("Raw IPA comparison (descriptive only):", {k: v for k, v in report["ipa_parity"].items() if not k.endswith("examples")})
+          print("Shared broad-candidate parity:", report["ipa_parity"]["broad_ipa_exact_rate"])
           print("Paired strict:", report["paired_gold_diagnostic"]["strict"])
           print("Paired broad:", report["paired_gold_diagnostic"]["broad_candidate"])
-          print("A profile-contract mismatch fails this paired audit; IPA parity is only interpreted under the shared profile.")
+          print("Native broad v2 and Browser broad v1 are distinct by contract; surface and shared broad-candidate parity are the acceptance checks.")
           PY
 
 
@@ -552,7 +583,7 @@ jobs:
             --phonemize-root "$PHONEMIZE_BASELINE_DIR" \
             --phonemize-output "$RUNNER_TEMP/sigmorphon-phonemize-predictions.json" \
             --kog2padvanced-root "$KOG2PADVANCED_ROOT" \
-            --timing-repetitions 5 \
+            --timing-repetitions 0 \
             > "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-stdout.json"
           python - "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-report.json" <<'PY'
           import json, sys
@@ -562,8 +593,8 @@ jobs:
           expected = r["eligible_token_occurrences"]
           if r.get("occurrence_ledger_schema_version") != 2 or not isinstance(ledger, dict):
               raise SystemExit("baseline report lacks occurrence-ledger schema v2")
-          if r.get("broad_candidate_benchmark") != "broad-candidate-ipa-v2" or r.get("broad_candidate_benchmark_version") != 2:
-              raise SystemExit("baseline report lacks Broad IPA benchmark v2")
+          if r.get("broad_candidate_benchmark") != "broad-candidate-ipa-v3" or r.get("broad_candidate_benchmark_version") != 3:
+              raise SystemExit("baseline report lacks Broad IPA benchmark v3")
           if set(ledger) != set(r["engine_order"]):
               raise SystemExit("occurrence-ledger engine keys do not match engine_order")
           expected_ids = [str(i) for i in range(expected)]
@@ -709,14 +740,14 @@ jobs:
             --sample-size 1000 \
             --seed 20261108
 
-      - name: Score Narrow v35 strict, sensitivity and reference-aware diagnostics on all six prepared corpora
+      - name: Score Narrow v36 strict, sensitivity and reference-aware diagnostics on all six prepared corpora
         if: success()
         run: |
           set -euo pipefail
           PREPARED="$RUNNER_TEMP/open-korean-benchmarks-work/prepared"
           if [ -f "$RUNNER_TEMP/open-korean-benchmark-status.json" ]; then
-            echo '{"status":"BLOCKED","reason":"open Korean corpus preparation or matrix reported an external blocker; no six-corpus Narrow scores were produced","required_datasets":["UGTPHON","SIGMORPHON","Seoul Corpus SLR113","K-SPAN Modern","K-SPAN Conservative","IPA-Dict Korean"]}' > "$RUNNER_TEMP/narrow-v35-six-corpus-status.json"
-            cat "$RUNNER_TEMP/narrow-v35-six-corpus-status.json"
+            echo '{"status":"BLOCKED","reason":"open Korean corpus preparation or matrix reported an external blocker; no six-corpus Narrow scores were produced","required_datasets":["UGTPHON","SIGMORPHON","Seoul Corpus SLR113","K-SPAN Modern","K-SPAN Conservative","IPA-Dict Korean"]}' > "$RUNNER_TEMP/narrow-v36-six-corpus-status.json"
+            cat "$RUNNER_TEMP/narrow-v36-six-corpus-status.json"
             exit 0
           fi
           for file in seoul-ipa.json kspan-modern.json kspan-conservative.json ipa-dict-ko.json; do
@@ -729,15 +760,15 @@ jobs:
             --kspan-modern "$PREPARED/kspan-modern.json" \
             --kspan-conservative "$PREPARED/kspan-conservative.json" \
             --ipa-dict "$PREPARED/ipa-dict-ko.json" \
-            --output "$RUNNER_TEMP/narrow-v35-six-corpus-report.json" \
-            --token-audit-output "$RUNNER_TEMP/narrow-v35-six-corpus-token-audit.json" \
-            --token-audit-markdown "$RUNNER_TEMP/narrow-v35-six-corpus-token-audit.md"
-          node - "$RUNNER_TEMP/narrow-v35-six-corpus-report.json" "$RUNNER_TEMP/narrow-v35-six-corpus-summary.json" <<'JS'
+            --output "$RUNNER_TEMP/narrow-v36-six-corpus-report.json" \
+            --token-audit-output "$RUNNER_TEMP/narrow-v36-six-corpus-token-audit.json" \
+            --token-audit-markdown "$RUNNER_TEMP/narrow-v36-six-corpus-token-audit.md"
+          node - "$RUNNER_TEMP/narrow-v36-six-corpus-report.json" "$RUNNER_TEMP/narrow-v36-six-corpus-summary.json" <<'JS'
           const fs = require('node:fs');
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           const expected = ['UGTPHON', 'SIGMORPHON', 'Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative', 'IPA-Dict Korean'];
           if (report.schema_version !== 6 || !report.datasets || Object.keys(report.datasets).length !== 6) {
-            throw new Error('Expected six-corpus Narrow v35 report');
+            throw new Error('Expected six-corpus Narrow v36 report');
           }
           // Keep this best-of-output-set oracle separate from primary Exact/CER; its provenance is diagnostic, not gold adjudication.
           const setValuedTracks = new Set(['Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative']);
@@ -746,11 +777,17 @@ jobs:
             const d = report.datasets[name];
             if (!d) throw new Error('Missing Narrow dataset: ' + name);
             const n = d.extended_ipa.narrow, dot = d.extended_ipa.narrow_dot_normalized, shared = d.extended_ipa.narrow_shared_normalized;
-            if (n.profile_version !== 35 || !n.profile_id?.endsWith('-v35')) throw new Error(name + ': expected Narrow v35');
+            if (n.profile_version !== 36 || !n.profile_id?.endsWith('-v36')) throw new Error(name + ': expected Narrow v36');
             if (n.exact_scoring_contract !== 'single-primary-output-v1' || n.cer_scoring_contract !== 'single-primary-output-v1') throw new Error(name + ': not primary-only scoring');
             if (!n.scored_tokens || n.engine_errors !== 0) throw new Error(name + ': invalid scored denominator or engine errors');
-            if (dot?.scoring_contract !== 'single-primary-output-dot-normalized-diagnostic-v1' || dot.scored_tokens !== n.scored_tokens) throw new Error(name + ': missing dot-only diagnostic');
-            if (shared?.scoring_contract !== 'single-primary-output-shared-normalization-diagnostic-v1' || shared.scored_tokens !== n.scored_tokens || shared.normalization_contract !== 'multi-engine-legacy-ipa-normalization-v1') throw new Error(name + ': missing shared-normalization diagnostic');
+            if (report.narrow_dot_normalized_contract !== 'engine-owned-prediction-only-syllable-dot-v2'
+              || dot?.normalization_contract !== report.narrow_dot_normalized_contract
+              || dot?.scoring_contract !== 'single-primary-output-dot-normalized-diagnostic-v1'
+              || dot.scored_tokens !== n.scored_tokens) throw new Error(name + ': missing prediction-only dot diagnostic v2');
+            if (shared?.scoring_contract !== 'single-primary-output-shared-normalization-diagnostic-v1'
+              || shared.scored_tokens !== n.scored_tokens
+              || shared.normalization_contract !== 'multi-engine-prediction-only-diacritic-normalization-v3'
+              || !shared.dot_policy?.includes('preserve all gold')) throw new Error(name + ': missing prediction-only shared-normalization diagnostic v3');
             summary.profile_id = n.profile_id; summary.profile_version = n.profile_version;
             summary.datasets[name] = {
               reference_layer_status: d.reference_layer_status,
@@ -858,9 +895,9 @@ jobs:
           # Token-level labels, predictions, mismatch queues and reviewer packets remain in CI temp storage.
           path: |
             ${{ runner.temp }}/korean-benchmark-aggregate-summary.json
-            ${{ runner.temp }}/narrow-v35-six-corpus-summary.json
+            ${{ runner.temp }}/narrow-v36-six-corpus-summary.json
             ${{ runner.temp }}/korean-reference-aware-mismatch-diagnostic.json
-            ${{ runner.temp }}/narrow-v35-six-corpus-status.json
+            ${{ runner.temp }}/narrow-v36-six-corpus-status.json
             ${{ runner.temp }}/open-korean-benchmarks-work/prepared/source-sha256.txt
             ${{ runner.temp }}/open-korean-benchmark-status.json
           if-no-files-found: warn

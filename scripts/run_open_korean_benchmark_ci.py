@@ -28,17 +28,18 @@ KSPAN_BUNDLE_URL = (
 )
 KSPAN_METADATA_URL = "https://api.datacite.org/dois/10.18710/TWM79F"
 KSPAN_FILE_URLS = {
+    # Dataverse's default access representation is the archival .tab form.
+    # The published MD5 pin is for the uploaded original kspan_base.csv.
     "kspan_base.csv": "https://dataverse.no/api/access/datafile/1010?format=original",
-    "kspan_doc.pdf": "https://dataverse.no/api/access/datafile/1009?gbrecs=true",
+    "kspan_doc.pdf": "https://dataverse.no/api/access/datafile/1009",
 }
-# The K-SPAN paper also publishes the same DOI at the institutional
-# opendata.uit.no Dataverse host. Try this legacy host only after the canonical
-# DataverseNO endpoint returns an explicit external-access failure; exact MD5
-# pins below remain mandatory before any source is accepted.
-KSPAN_FILE_URL_FALLBACKS = {
-    "kspan_base.csv": "https://opendata.uit.no/api/access/datafile/1010?format=original",
-    "kspan_doc.pdf": "https://opendata.uit.no/api/access/datafile/1009?gbrecs=true",
-}
+# The paper-linked institutional Dataverse mirror is used only through its
+# DOI-and-version-addressed bundle endpoint. File IDs are installation-local
+# and must never be reused across Dataverse hosts.
+KSPAN_BUNDLE_FALLBACK_URL = (
+    "https://opendata.uit.no/api/access/dataset/:persistentId/versions/2.1"
+    "?persistentId=doi:10.18710/TWM79F&format=original"
+)
 KSPAN_EXPECTED_MD5 = {
     "kspan_base.csv": "a0753c4f2421eb071d76b730eb87cbeb",
     "kspan_doc.pdf": "2bf63cc0704a2fe3b4c40445192af77f",
@@ -88,6 +89,11 @@ def _download(url: str, destination: Path, timeout: int = 180) -> None:
         raise ExternalSourceUnavailable(
             f"public source unavailable after 3 attempts: HTTP {last_error.code} "
             f"{last_error.reason}: {url}"
+        ) from last_error
+    if isinstance(last_error, (urllib.error.URLError, TimeoutError, ConnectionError)):
+        raise ExternalSourceUnavailable(
+            f"public source unavailable after 3 attempts: {type(last_error).__name__}: "
+            f"{last_error}: {url}"
         ) from last_error
     raise RuntimeError(f"download failed after 3 attempts: {url}: {last_error}") from last_error
 
@@ -153,11 +159,13 @@ def _validate_kspan_metadata(payload: dict[str, Any]) -> None:
 
 
 def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
-    """Fetch the pinned K-SPAN v2.1 files, falling back to individual file IDs.
+    """Fetch pinned K-SPAN v2.1 originals; never reuse file IDs across hosts.
 
-    Dataverse's versioned bundle endpoint can be denied independently of its
-    public per-file access endpoints. A fallback is safe only because both
-    individual files are checked against the exact published v2.1 MD5 values.
+    Dataverse's versioned bundle can be denied independently of public
+    per-file access. The per-file CSV request explicitly asks for the saved
+    original because the published MD5 is not the generated archival .tab
+    representation. If canonical access fails, the institutional mirror is
+    queried by DOI and version, not by installation-local file IDs.
     """
     workdir.mkdir(parents=True, exist_ok=True)
     bundle = workdir / "kspan-dataverse-v2.1.zip"
@@ -165,8 +173,8 @@ def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
         _download(KSPAN_BUNDLE_URL, bundle)
     except RuntimeError as bundle_error:
         print(
-            "K-SPAN versioned bundle endpoint unavailable; trying pinned public "
-            f"file IDs 1010/1009: {bundle_error}",
+            "K-SPAN versioned bundle endpoint unavailable; trying canonical "
+            f"version-pinned file URLs: {bundle_error}",
             file=sys.stderr,
             flush=True,
         )
@@ -174,41 +182,41 @@ def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
             filename: workdir / filename
             for filename in ("kspan_base.csv", "kspan_doc.pdf")
         }
-        file_errors = []
         try:
             for filename, url in KSPAN_FILE_URLS.items():
-                try:
-                    _download(url, paths[filename])
-                except ExternalSourceUnavailable as primary_error:
-                    fallback_url = KSPAN_FILE_URL_FALLBACKS[filename]
-                    print(
-                        f"K-SPAN canonical file endpoint unavailable for {filename}; "
-                        f"trying the paper-linked institutional host: {primary_error}",
-                        file=sys.stderr,
-                        flush=True,
-                    )
-                    try:
-                        _download(fallback_url, paths[filename])
-                    except RuntimeError as fallback_error:
-                        message = f"{filename}: canonical={primary_error}; institutional={fallback_error}"
-                        file_errors.append(message)
-                        if isinstance(fallback_error, ExternalSourceUnavailable):
-                            raise ExternalSourceUnavailable("; ".join(file_errors)) from fallback_error
-                        raise RuntimeError("; ".join(file_errors)) from fallback_error
+                _download(url, paths[filename])
+            sources = paths
+        except ExternalSourceUnavailable as file_error:
+            fallback_bundle = workdir / "kspan-institutional-v2.1.zip"
+            print(
+                "K-SPAN canonical file access unavailable; trying the "
+                f"paper-linked mirror by DOI/version: {file_error}",
+                file=sys.stderr,
+                flush=True,
+            )
+            try:
+                _download(KSPAN_BUNDLE_FALLBACK_URL, fallback_bundle)
+            except ExternalSourceUnavailable as fallback_error:
+                message = (
+                    "K-SPAN v2.1 unavailable through the canonical versioned "
+                    "bundle, canonical pinned files, and DOI-versioned "
+                    f"institutional mirror: bundle={bundle_error}; "
+                    f"files={file_error}; mirror={fallback_error}"
+                )
+                if isinstance(bundle_error, ExternalSourceUnavailable):
+                    raise ExternalSourceUnavailable(message) from fallback_error
+                raise RuntimeError(message) from fallback_error
+            csv_path, doc_path = _extract_kspan_dataset_bundle(fallback_bundle, workdir)
+            sources = {"kspan_base.csv": csv_path, "kspan_doc.pdf": doc_path}
         except RuntimeError as file_error:
             message = (
                 "K-SPAN v2.1 download failed through the versioned bundle and "
-                "all pinned individual file endpoints; bundle error: "
-                f"{bundle_error}; individual-file error: {file_error}"
+                f"canonical pinned file endpoints; bundle={bundle_error}; "
+                f"files={file_error}"
             )
-            # A pair of explicit HTTP-access failures is an external dependency
-            # blocker, not a defect in the core engine or its benchmark outputs.
-            # Preserve the blocker as a machine-readable status so core results
-            # and their aggregate artifact can still be published.
             if isinstance(bundle_error, ExternalSourceUnavailable) and isinstance(file_error, ExternalSourceUnavailable):
                 raise ExternalSourceUnavailable(message) from file_error
             raise RuntimeError(message) from file_error
-        sources = paths
     else:
         csv_path, doc_path = _extract_kspan_dataset_bundle(bundle, workdir)
         sources = {"kspan_base.csv": csv_path, "kspan_doc.pdf": doc_path}
@@ -373,28 +381,59 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     assert manifest["seoul"]["sampled_occurrences"] == sample_size
 
     env = os.environ.copy()
+    node = shutil.which("node")
+    if not node:
+        raise RuntimeError("Node.js is required to create the IPA-Dict shared single-reference cohort")
+    ipa_dict_shared_path = open_root / "ipa-dict-ko-single-reference.json"
+    ipa_dict_filter_path = open_root / "ipa-dict-ko-single-reference-filter.json"
+    _run([
+        node, str(ROOT / "scripts/export_ipa_dict_single_reference_cohort.mjs"),
+        "--input", str(open_root / "ipa-dict-ko.json"),
+        "--output", str(ipa_dict_shared_path),
+        "--metadata", str(ipa_dict_filter_path),
+    ], env)
+    ipa_dict_filter = json.loads(ipa_dict_filter_path.read_text(encoding="utf-8"))
+    ipa_dict_shared_rows = json.loads(ipa_dict_shared_path.read_text(encoding="utf-8"))
+    if (
+        ipa_dict_filter.get("input_token_occurrences") != sample_size
+        or ipa_dict_filter.get("retained_token_occurrences") != len(ipa_dict_shared_rows)
+        or ipa_dict_filter.get("retained_token_occurrences", 0) < 1
+        or ipa_dict_filter.get("input_token_occurrences")
+            != ipa_dict_filter.get("ambiguous_reference_tokens_excluded", 0)
+            + ipa_dict_filter.get("retained_token_occurrences", 0)
+        or ipa_dict_filter.get("policy")
+            != "exclude-multi-pronunciation-tokens-without-selecting-a-pronunciation"
+    ):
+        raise AssertionError("IPA-Dict shared single-reference cohort has inconsistent filtering metadata")
+    print("IPA-Dict shared single-reference cohort", ipa_dict_filter, flush=True)
+
     for variable in ("KOG2P_ROOT", "KOG2PADVANCED_ROOT", "HANGUL_TO_IPA_ROOT", "PHONEMIZE_BASELINE_DIR"):
         if not env.get(variable):
             raise RuntimeError(f"required external engine path is not set: {variable}")
 
     tracks = (
         ("seoul-ipa", "Seoul Corpus SLR113 phonemic IPA sample",
-         "OpenSLR SLR113; CC BY-NC 2.0; 1,000 weighted word occurrences; phonemic IPA, aggregate-only artifact"),
+         "OpenSLR SLR113; CC BY-NC 2.0; 1,000 weighted word occurrences; phonemic IPA, aggregate-only artifact",
+         "seoul-ipa.json", sample_size),
         ("kspan-modern", "K-SPAN 2.1 Modern surface-phonetic sample",
-         "K-SPAN 2.1 kspan_base.csv; CC0 1.0; joined to NIKL MKUFS2 (KOGL Type 1); official keystroke-to-IPA mapping"),
+         "K-SPAN 2.1 kspan_base.csv; CC0 1.0; joined to NIKL MKUFS2 (KOGL Type 1); official keystroke-to-IPA mapping",
+         "kspan-modern.json", sample_size),
         ("kspan-conservative", "K-SPAN 2.1 Conservative surface-phonetic sample",
-         "K-SPAN 2.1 kspan_base.csv; CC0 1.0; joined to NIKL MKUFS2 (KOGL Type 1); official keystroke-to-IPA mapping"),
-        ("ipa-dict-ko", "IPA-Dict Korean residual lexical sample",
-         f"open-dict-data/ipa-dict@{IPA_DICT_COMMIT} data/ko.txt; Korean source CC BY-SA 4.0; Wiktionary lineage; exact overlap with UGTPHON, SIGMORPHON and K-SPAN excluded"),
+         "K-SPAN 2.1 kspan_base.csv; CC0 1.0; joined to NIKL MKUFS2 (KOGL Type 1); official keystroke-to-IPA mapping",
+         "kspan-conservative.json", sample_size),
+        ("ipa-dict-ko", "IPA-Dict Korean shared single-reference residual lexical sample",
+         f"open-dict-data/ipa-dict@{IPA_DICT_COMMIT} data/ko.txt; Korean source CC BY-SA 4.0; Wiktionary lineage; exact overlap excluded; multi-pronunciation tokens excluded without selecting a variant",
+         "ipa-dict-ko-single-reference.json", ipa_dict_filter["retained_token_occurrences"]),
     )
     multi_paths: list[str] = []
-    for track, label, source in tracks:
+    for track, label, source, corpus_filename, expected_tokens in tracks:
         report = open_root / f"{track}-multi-engine-report.json"
         stdout = open_root / f"{track}-multi-engine-stdout.json"
         phonemize = open_root / f"{track}-phonemize-predictions.json"
+        corpus_path = open_root / corpus_filename
         command = [
             sys.executable, str(ROOT / "scripts/benchmark_multi_engine_ko.py"),
-            "--corpus", str(open_root / f"{track}.json"),
+            "--corpus", str(corpus_path),
             "--output", str(report),
             "--benchmark-name", label,
             "--dataset-source", source,
@@ -413,7 +452,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
             _run([
                 node, str(ROOT / "scripts/score_reference_aware_engine_matrix.mjs"),
                 "--report", str(report),
-                "--corpus", str(open_root / f"{track}.json"),
+                "--corpus", str(corpus_path),
                 "--track", {
                     "seoul-ipa": "Seoul Corpus SLR113",
                     "kspan-modern": "K-SPAN Modern",
@@ -421,8 +460,11 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
                 }[track],
             ], env)
         result = json.loads(report.read_text(encoding="utf-8"))
-        if result["eligible_token_occurrences"] != sample_size or len(result["engine_order"]) != 10:
-            raise AssertionError(f"{track}: expected {sample_size} tokens and 10 engines")
+        if track == "ipa-dict-ko":
+            result["input_reference_filter"] = ipa_dict_filter
+            report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if result["eligible_token_occurrences"] != expected_tokens or len(result["engine_order"]) != 10:
+            raise AssertionError(f"{track}: expected {expected_tokens} shared-cohort tokens and 10 engines")
         if set(result["engine_order"]) != set(result["engines"]):
             raise AssertionError(f"{track}: engine result keys differ from engine_order")
         if result["engines"]["clippyfirst_native"]["scored_tokens"] <= 0:

@@ -38,13 +38,15 @@ test('browser can explicitly select the shared Python broad IPA profile without 
 
 test('IPA normalization and edit distance match the Python benchmark contract', () => {
   assert.equal(normalizeIpa('kɡa.ɾɯn'), 'kɡaɾɯn');
-  assert.equal(normalizeIpa('t͡ɕʰi'), 'tɕʰi');
+  assert.equal(normalizeIpa('t͡ɕʰi'), 't͡ɕʰi', 'gold-safe default preserves affricate tie bars');
+  assert.equal(normalizeIpa('t͡ɕʰi', { removeTieBar: true }), 'tɕʰi', 'prediction diagnostic may remove tie-bar serialization');
   assert.equal(editDistance('kʰa', 'kʰa'), 0);
   assert.equal(editDistance('kʰa', 'k͈a'), 1);
 });
 
 test('broad candidate IPA normalization collapses documented allophones but preserves contrasts', () => {
-  assert.equal(normalizeIpaBroadCandidate('ˈsʰa̠ːk͈ʌn'), 'saːk͈ʌn');
+  assert.equal(normalizeIpaBroadCandidate('ˈsʰa̠ːk͈ʌn'), 'sa̠ːk͈ʌn', 'gold-safe default preserves selected quality marks');
+  assert.equal(normalizeIpaBroadCandidate('ˈsʰa̠ːk͈ʌn', { removeDiacritics: true }), 'saːk͈ʌn', 'prediction-side broad diagnostic may remove selected quality marks');
   assert.equal(normalizeIpaBroadCandidate('ɭɲɦçxɸβʝɣ'), 'lnhhhhhhh');
   assert.equal(normalizeIpaBroadCandidate('ɥi'), 'ɥi');
   assert.equal(normalizeIpaBroadCandidate('ɥa'), 'ɥa');
@@ -53,7 +55,7 @@ test('broad candidate IPA normalization collapses documented allophones but pres
 });
 
 test('shared broad-candidate profile exposes feature loss and keeps sibilant place distinctions', () => {
-  const audit = normalizeIpaBroadCandidateWithLoss('ˈsʰɭɲɦçxɣɸβʝʷ̠ːt̚k͈');
+  const audit = normalizeIpaBroadCandidateWithLoss('ˈsʰɭɲɦçxɣɸβʝʷ̠ːt̚k͈', { removeTieBar: true, removeDiacritics: true });
   assert.equal(audit.normalized, 'slnhhhhhhhːt̚k͈');
   assert.deepEqual(audit.feature_loss_counts, {
     fricative_aspiration: 1,
@@ -211,7 +213,10 @@ test('broad candidate benchmark distinguishes transcription convention from engi
   const report = evaluateRows(rows, createBrowserKozakKimEngine());
   assert.equal(report.scored_tokens, 2);
   assert.equal(report.exact_matches, 1);
-  assert.equal(report.broad_candidate_exact_matches, 2);
+  assert.equal(report.broad_candidate_exact_matches, 1, 'gold-side quality and other phonetic features remain intact');
+  assert.equal(report.records[0].broad_candidate_predicted, 'saːk͈ʌn');
+  assert.equal(report.records[0].broad_candidate_gold, 'ˈsʰa̠ːk͈ʌn');
+  assert.deepEqual(report.broad_candidate_reference_feature_loss_counts, {}, 'broad profile never transforms gold');
 });
 
 test('shared broad IPA profile preserves the sibilant-place difference in NIKL-backed 실수', () => {
@@ -230,8 +235,7 @@ test('shared broad IPA profile preserves the sibilant-place difference in NIKL-b
   assert.equal(report.broad_candidate_exact_matches, 0);
   assert.equal(report.records[0].broad_candidate_predicted.includes('ɕ'), false);
   assert.equal(report.records[0].broad_candidate_gold.includes('ɕ'), true);
-  assert.equal(report.broad_candidate_reference_feature_loss_counts.lateral_retroflexion, 1);
-  assert.equal(report.broad_candidate_reference_feature_loss_counts.fricative_aspiration, 1);
+  assert.deepEqual(report.broad_candidate_reference_feature_loss_counts, {}, 'gold feature-loss audit is empty because references are never passed through the broad profile');
 });
 
 test('dictionary-backed 한자 reduces strict IPA edit distance while retaining lexical length', () => {
@@ -269,7 +273,7 @@ test('Kozak Kim still withholds IPA for unlicensed Korean morphophonology', () =
 });
 
 
-test('browser Broad IPA benchmark report exposes the numeric v2 contract consumed by runtime parity audit', () => {
+test('browser Broad IPA benchmark report exposes the numeric v3 gold-safe contract consumed by runtime parity audit', () => {
   const rows = [{
     id: 'broad-version-contract',
     lang: 'ko',
@@ -286,8 +290,9 @@ test('browser Broad IPA benchmark report exposes the numeric v2 contract consume
     })
   });
 
-  assert.equal(report.broad_candidate_benchmark, 'broad-candidate-ipa-v2');
-  assert.equal(report.broad_candidate_benchmark_version, 2);
+  assert.equal(report.broad_candidate_benchmark, 'broad-candidate-ipa-v3');
+  assert.equal(report.broad_candidate_benchmark_version, 3);
+  assert.equal(report.gold_diacritic_policy, 'preserve-all-present-diacritics');
 });
 
 
