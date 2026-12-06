@@ -1943,3 +1943,9 @@ Source-syllable alignment continuation: Narrow v35 residual analysis now reuses 
 ### Verification / readiness
 
 The workflow's primary job is successful and its 66 aggregate cells have been inspected. This is benchmark-software verification, not release certification. Repository status remains **research-stage partial prototype** until Ukrainian target validation and independent acoustic/reference adjudication are complete.
+
+## 2026-12-07 audit correction: reference alternative completeness
+
+**PARTIAL pending final benchmark artifact.** Audit found that the earlier six-corpus matrix did not fully honor source-listed reference alternatives: IPA-Dict multi-pronunciation rows were excluded and SIGMORPHON optional length evidence was not materialized as accepted alternatives. Code now retains all sampled IPA-Dict pronunciations (54 multi-pronunciation tokens are CI-enforced) and 50 SIGMORPHON variants with pinned source evidence. The scorer uses each token's complete accepted reference set for all 11 engines, while retaining the original primary reference and a separate strict Exact statistic.
+
+Verification on corrected head `5d624c23cdb1e549e3700b55670113979206f48c`: Verify #47709798584 PASS; Narrow workflow #47709803171 PASS; exhaustive test register #47709803300 PASS. The corrected 11×6 scoring run #47709803222 is pending; old matrix percentages are historical only. Release readiness is not established until the final artifact passes completeness and policy audits.
