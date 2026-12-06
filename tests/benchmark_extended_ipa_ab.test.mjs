@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_browser.mjs';
-import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit, summarizeNarrowDotNormalized, summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown } from '../scripts/benchmark_extended_ipa_ab.mjs';
+import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit, summarizeNarrowDotNormalized, summarizeNarrowSharedNormalized, summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown } from '../scripts/benchmark_extended_ipa_ab.mjs';
 
 
 test('dot-normalized Narrow diagnostic removes dots only from prediction and preserves gold phonetic detail', () => {
@@ -21,6 +21,20 @@ test('dot-normalized Narrow diagnostic removes dots only from prediction and pre
   assert.equal(report.reference_characters, 10);
   assert.equal(report.character_error_rate, 3 / 10);
   assert.match(report.interpretation, /does not remove tie bars, aspiration, diacritics, length or tone/);
+});
+
+test('shared Narrow normalization preserves gold dots while normalizing only prediction', () => {
+  const report = summarizeNarrowSharedNormalized([
+    { predicted: 'a.b', gold: 'ab' },
+    { predicted: 'ab', gold: 'a.b' },
+    { predicted: 'a̠', gold: 'a' }
+  ]);
+  assert.equal(report.scored_tokens, 3);
+  assert.equal(report.exact_matches, 2);
+  assert.equal(report.total_edit_distance, 1);
+  assert.equal(report.reference_characters, 6);
+  assert.equal(report.character_error_rate, 1 / 6);
+  assert.match(report.dot_policy, /only from the in-house Narrow prediction/);
 });
 
 test('Narrow v36 primary reference-aware score uses the declared corpus profile',()=>{
