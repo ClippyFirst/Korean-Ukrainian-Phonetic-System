@@ -5548,3 +5548,21 @@ Verification evidence and queue on head `02e6f3a5`:
 - The optional g2pK integration and Charsiu train-dev review jobs are respectively queued/skipped; Charsiu is skipped because the optional inference input is disabled, not because it passed.
 
 No 11×6 aggregate scores are certified yet. Acceptance remains: exact-head Verify pass, corrected multi-engine workflow completion, artifact inspection for 11 engines × six tracks and both Native/Narrow outputs, and validation of every expected cell and the prediction-only dot contract. K-SPAN v2.1 retrieval remains separately evidence-blocked by the official Dataverse datafile HTTP 403 and institutional mirror DNS failure; do not substitute another corpus.
+
+
+## 2026-12-06 — Narrow dot-only and browser-paired metric correction
+
+Latest code/test head: `d32c8370ec2c0e8f158bdf81c433dc8ae62d752e`. The full audit found two more Narrow-only diagnostic paths that still removed dots from gold: `summarizeNarrowDotNormalized` and `summarizeNarrowSharedNormalized` in `scripts/benchmark_extended_ipa_ab.mjs`. Both now remove U+002E only from the in-house Narrow prediction; gold dots remain significant and contribute to Exact/CER reference length. Contracts/metadata now declare `engine-owned-prediction-only-syllable-dot-v2` and the shared diagnostic exposes its explicit dot policy.
+
+The shared browser IPA normalizer now accepts an explicit `removeDots` option. Browser Native scoring removes dots from its own prediction but preserves gold dots. The paired Browser Kozak Kim/g2pK comparison now removes dots only for Kozak Kim, preserves g2pK prediction dots and gold dot positions, and has a regression test for the ownership split.
+
+The previous Narrow primary artifact `47653734283` completed, but its strict primary Narrow Exact/CER fields remain valid while its `narrow_dot_normalized` and shared-normalization diagnostic fields are **superseded/invalid for the user's gold-immutable dot policy**: that run predates this correction and removed dots from gold in those two diagnostic views. Do not quote its 68.43% / 58.12% dot-normalized Exact values or 3.90% / 6.61% CER as corrected results. A new Narrow artifact is required.
+
+Exact-head queue on `d32c8370`:
+- Verify `47654566602`: **QUEUED**.
+- Narrow primary Exact/CER plus corrected dot-only/shared diagnostics `47654566659`: **PENDING**.
+- Full 11-engine × six-track matrix `47654566663`: **PENDING**.
+- External UGTPHON, paired Native/g2pk, morphology and register workflows for the latest head are queued.
+- The preceding exact-head run `47653112998` passed Verify on an earlier head but is not final-head evidence.
+
+No corrected 11×6 matrix is certified. Inspect the latest Narrow and multi-engine artifacts after they finish; confirm gold dot positions are preserved and only Native/Narrow predictions are dotless before updating any numeric result table.
