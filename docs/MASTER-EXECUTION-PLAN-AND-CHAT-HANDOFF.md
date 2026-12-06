@@ -5408,3 +5408,16 @@ On tested code head `2446a777a10b2e9b4ef3fd00727a700457e46cbb`:
 - Narrow primary Exact/CER [47628245678](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628245678) — **PASS**; artifact `15978512075` inspected (schema v6, Narrow v36). UGTPHON: 2,702/2,703 scored, 197 exact (7.29%), CER 23.6498%; SIGMORPHON: 998/999 scored, 0 exact, CER 22.8801%; zero engine errors. Strict primary scoring is unchanged and distinct from dot/shared/reference-aware diagnostics.
 - Exhaustive test-case register extraction [47628245614](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628245614) — **PASS**; artifact `15978289389` inspected. It contains 740 lexical-base rows, 7,511 lexical-test links, 55,162 Hangul literal candidates, 50,886 source-line records, and 10,722 assertion candidates/classification rows. All 10,722 classification rows require manual review; observed test outcomes were not inferred.
 - Full 11-engine × six-track matrix [47628238628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628238628) remains **IN_PROGRESS** at `Run multi-engine comparison`; the standard-vs-Extended-IPA paired artifact is available but is not the aggregate matrix. No 66-cell result/ranking is claimed yet.
+
+
+## 2026-12-06 — extend gold-preserving policy to shared multi-engine diagnostics
+
+A further audit found the same symmetric quality-diacritic removal in the legacy shared normalizer used by the 11-engine matrix. The earlier reference-aware-only fix was therefore incomplete. The policy is now applied consistently across the scoring layer:
+
+- `scripts/benchmark_ugtphon_ko.py`: `normalize_ipa` preserves selected quality marks by default; only the prediction call opts into removing the four documented broad-diagnostic marks.
+- `scripts/benchmark_multi_engine_ko.py`: shared-normalized scoring removes those marks from every engine's captured prediction/sample only; `_gold_variants` preserves gold marks. The broad-candidate diagnostic has an explicit prediction-only `remove_diacritics` option; gold-side broad references retain those marks.
+- `scripts/benchmark_native_vs_g2pk_ko.py`: both Native and packaged g2pk prediction samples use the same output-only quality-mark allowance; gold references do not.
+- Strict Narrow Exact/CER and the separate dot-only diagnostic do not inherit this diacritic allowance. The Narrow-only reference-aware Type 1 allowance remains Narrow-specific and prediction-side only.
+- No engine runtime source under `src/` is changed. This is evaluator-side normalization of captured output samples, not engine behavior.
+
+New directional regressions cover prediction `[a̠]` → gold `[a]` (permitted) and prediction `[a]` → gold `[a̠]` (rejected), shared multi-engine scoring, broad-candidate diagnostics and paired Native/g2pk scoring. The exact-head Verify and 11×6 matrix for this expanded correction are pending on the new code head; the earlier matrix run on the reference-aware-only correction is superseded and must not be used as the final matrix.
