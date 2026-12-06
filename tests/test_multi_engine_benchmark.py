@@ -84,6 +84,16 @@ def test_dot_only_scoring_uses_best_gold_variant_and_keeps_diacritic_differences
     assert quality["dot_only"]["exact"] is False
     assert quality["dot_only"]["distance"] == 1
 
+    # Gold-side syllable dots are never normalized, even for in-house engines.
+    gold_dot = _score("kʰa", "kʰ.a", "clippyfirst_native")
+    assert gold_dot["exact"] is False
+    assert gold_dot["closest_normalized_gold"] == "kʰ.a"
+    assert gold_dot["dot_only"]["closest_gold"] == "kʰ.a"
+    assert gold_dot["dot_only"]["distance"] == 1
+
+    external_gold_dot = _score("kʰ.a", "kʰ.a", "g2pk_0_9_4")
+    assert external_gold_dot["exact"] is True
+
     gold_quality = _score("e", "e̞")
     assert gold_quality["exact"] is False
     assert gold_quality["closest_normalized_gold"] == "e̞"
