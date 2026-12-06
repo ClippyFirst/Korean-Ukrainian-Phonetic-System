@@ -817,7 +817,9 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   )[0];
   const primaryReference = candidates[0];
   const sourceReferenceAlternativeExact = primaryReference.strict_distance !== 0
-    && candidates.slice(1).some(candidate => candidate.strict_distance === 0);
+    && candidates.slice(1).some(candidate =>
+      candidate.strict_distance === 0 || candidate.normalized_distance === 0
+    );
   const normalizedBest = [...candidates].sort((a, b) =>
     a.normalized_distance - b.normalized_distance || a.reference_length - b.reference_length
   )[0];
