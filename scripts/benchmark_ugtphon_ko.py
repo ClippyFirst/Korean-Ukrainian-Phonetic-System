@@ -26,12 +26,15 @@ _IGNORABLE_DIACRITICS = {"\u031d", "\u0339", "\u031e", "\u0320"}
 _TIE_BAR = "\u0361"
 
 
-def normalize_ipa(value: str, *, remove_dots: bool = True) -> str:
-    """Normalize IPA serialization, optionally preserving prediction syllable dots.
+def normalize_ipa(
+    value: str, *, remove_dots: bool = True, remove_ignorable_diacritics: bool = False
+) -> str:
+    """Normalize IPA serialization, with optional prediction-side quality-mark removal.
 
-    Gold references keep the historical dot normalization. Engine predictions
-    must pass remove_dots=True only for the two mutable ClippyFirst engines;
-    packaged external engines are scored with their emitted dots intact.
+    Gold/reference callers leave ``remove_ignorable_diacritics`` false so the
+    benchmark's phonetic detail remains significant. Only prediction/sample
+    callers may opt into removing the explicitly listed broad-diagnostic marks.
+    Dot handling remains independently controlled by engine identity.
     """
     value = unicodedata.normalize("NFD", value).replace("g", "ɡ")
     value = value.replace(_TIE_BAR, "")
@@ -39,7 +42,7 @@ def normalize_ipa(value: str, *, remove_dots: bool = True) -> str:
         char for char in value
         if not char.isspace()
         and (not remove_dots or char != ".")
-        and char not in _IGNORABLE_DIACRITICS
+        and (not remove_ignorable_diacritics or char not in _IGNORABLE_DIACRITICS)
     )
     return unicodedata.normalize("NFC", value)
 
@@ -119,7 +122,7 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                     "predicted": None, "distance": None, "error": f"{type(exc).__name__}: {exc}",
                 })
                 continue
-            predicted = normalize_ipa(predicted_raw)
+            predicted = normalize_ipa(predicted_raw, remove_ignorable_diacritics=True)
             gold_variants = [normalize_ipa(x) for x in gold_raw.split(",") if x.strip()]
             if not gold_variants:
                 skipped_empty_variants += 1
