@@ -465,7 +465,10 @@ def test_broad_candidate_normalizer_matches_browser_runtime():
         "import { normalizeIpaBroadCandidateWithLoss } "
         "from './scripts/benchmark_kozak_kim_browser.mjs';"
         "const values = JSON.parse(readFileSync(0, 'utf8'));"
-        "process.stdout.write(JSON.stringify(values.map(normalizeIpaBroadCandidateWithLoss)));"
+        "process.stdout.write(JSON.stringify(values.map(value => ({"
+        "prediction: normalizeIpaBroadCandidateWithLoss(value, { removeDiacritics: true }),"
+        "gold: normalizeIpaBroadCandidateWithLoss(value)"
+        "}))));"
     )
     completed = subprocess.run(
         [node, "--input-type=module", "-e", node_source],
@@ -478,11 +481,19 @@ def test_broad_candidate_normalizer_matches_browser_runtime():
     browser = json.loads(completed.stdout)
     python = []
     for value in cases:
-        normalized, audit = normalize_ipa_broad_candidate_with_loss(value)
+        prediction, prediction_audit = normalize_ipa_broad_candidate_with_loss(value, remove_diacritics=True)
+        gold, gold_audit = normalize_ipa_broad_candidate_with_loss(value)
         python.append({
-            "normalized": normalized,
-            "feature_loss_counts": audit["feature_loss_counts"],
-            "serialization_normalization_counts": audit["serialization_normalization_counts"],
+            "prediction": {
+                "normalized": prediction,
+                "feature_loss_counts": prediction_audit["feature_loss_counts"],
+                "serialization_normalization_counts": prediction_audit["serialization_normalization_counts"],
+            },
+            "gold": {
+                "normalized": gold,
+                "feature_loss_counts": gold_audit["feature_loss_counts"],
+                "serialization_normalization_counts": gold_audit["serialization_normalization_counts"],
+            },
         })
     assert browser == python
 
