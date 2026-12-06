@@ -110,7 +110,7 @@ def _load_broad_candidate_profile() -> dict[str, Any]:
     return profile
 
 
-BROAD_CANDIDATE_BENCHMARK_VERSION = 2
+BROAD_CANDIDATE_BENCHMARK_VERSION = 3
 _BROAD_CANDIDATE_PROFILE = _load_broad_candidate_profile()
 _BROAD_OPS = _BROAD_CANDIDATE_PROFILE["operations"]
 _BROAD_ALLOPHONE_MAP = _BROAD_OPS["allophone_map"]
@@ -1738,8 +1738,8 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
 
     return {
         "benchmark": args.benchmark_name,
-        "benchmark_version": "multi-engine-ipa-diagnostic-v6",
-        "broad_candidate_benchmark": "broad-candidate-ipa-v2",
+        "benchmark_version": "multi-engine-ipa-diagnostic-v7",
+        "broad_candidate_benchmark": "broad-candidate-ipa-v3",
         "dataset_source": args.dataset_source,
         "native_abstention_audit": {
             "occurrence_count": len(native_abstention_audit),
