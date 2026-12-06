@@ -585,7 +585,7 @@ export function summarizeNarrowSharedNormalized(records) {
     // Apply the exact legacy broad IPA normalizer used by the multi-engine
     // benchmark. This is a cross-profile comparison diagnostic, not a
     // replacement for strict Narrow or the dot-only diagnostic.
-    const predicted = normalizeIpa(record.predicted, { removeIgnorableDiacritics: true });
+    const predicted = normalizeIpa(record.predicted, { removeTieBar: true, removeIgnorableDiacritics: true });
     const reference = normalizeIpa(record.gold);
     if (!predicted || !reference) continue;
     scoredTokens += 1;
