@@ -5638,3 +5638,13 @@ Latest branch head at this update: `197f3307b24ab53d1b93e86baa5d472882d0394a`.
 - The IPA-Dict cohort fixture failure seen on head `e80a53d` was a test-fixture defect; after the copy fix, latest-head Verify is green. No scoring logic or benchmark gold data was changed to make that test pass.
 
 Acceptance still requires the multi-engine job to finish, then inspection of the produced matrix artifact for exactly 11 engines and six tracks, Native and Narrow separate rows, immutable gold dots, preserved external-engine dots, and the expected prediction-only normalization contract. The score-focused workflow omits repeated latency passes; do not report latency rankings or repeated-run confidence from this run.
+
+
+### Follow-up after handoff note — current head and queued exact-head matrix
+
+- Documentation follow-up commit: `20e4c15cdea6d56af0dd8ff0fcf33548821013f7`; branch head at this note is `20e4c15cdea6d56af0dd8ff0fcf33548821013f7`.
+- Latest-head Verify `47666893761`: PASS.
+- Latest-head master table/research corpus `47666888923`: PASS.
+- Latest-head Narrow primary Exact/CER `47666893757`: PASS.
+- Latest-head multi-engine benchmark `47666893796`: pending behind run `47666547070` (which is executing the long `Run multi-engine comparison` step on the same scoring implementation before the final surface-gold explicitness and documentation-only follow-ups). The workflow timeout is 90 minutes; its timing repetition count is zero by design. A successful artifact from the earlier run may be used only after checking that its scoring code is byte-for-byte equivalent for the 11×6 matrix paths; the queued latest-head run remains the preferred release evidence.
+- PR #540 remains open/draft; PR #539 and the other research/benchmark PRs remain untouched. No branch was merged, deleted, or force-pushed.
