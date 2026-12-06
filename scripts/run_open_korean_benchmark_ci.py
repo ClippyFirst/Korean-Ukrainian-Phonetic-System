@@ -491,7 +491,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
             "--timing-repetitions", "1",
         ]
         _run(command, env, stdout)
-        if track in {"seoul-ipa", "kspan-modern", "kspan-conservative"}:
+        if track in {"seoul-ipa", "kspan-modern", "kspan-conservative", "ipa-dict-ko"}:
             node = shutil.which("node")
             if not node:
                 raise RuntimeError("Node.js is required for symmetric reference-aware IPA scoring")
@@ -503,6 +503,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
                     "seoul-ipa": "Seoul Corpus SLR113",
                     "kspan-modern": "K-SPAN Modern",
                     "kspan-conservative": "K-SPAN Conservative",
+                    "ipa-dict-ko": "IPA-Dict Korean",
                 }[track],
             ], env)
         result = json.loads(report.read_text(encoding="utf-8"))
