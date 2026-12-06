@@ -35,6 +35,11 @@ class WikiPronOptionalLengthAuditTests(unittest.TestCase):
             for item in OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.values()
         ))
 
+    def test_source_and_narrow_adapter_vowels_are_kept_separate(self):
+        for word in ("개장", "깨다"):
+            self.assertEqual(OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS[word]["vowel"], "ɛ")
+            self.assertEqual(OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS[word]["narrow_vowel"], "ɛ̝")
+
     def test_runtime_and_source_audit_optional_length_inventories_match(self):
         self.assertEqual(
             SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS,
