@@ -12,9 +12,10 @@ ENGINE_IDS = [
 
 IPA_DICT_FILTER = {
     "input_token_occurrences": 2,
-    "ambiguous_reference_tokens_excluded": 1,
-    "retained_token_occurrences": 1,
-    "policy": "exclude-multi-pronunciation-tokens-without-selecting-a-pronunciation",
+    "ambiguous_reference_tokens_excluded": 0,
+    "source_listed_multi_pronunciation_tokens_retained": 1,
+    "retained_token_occurrences": 2,
+    "policy": "retain-all-source-listed-pronunciation-alternatives",
 }
 
 
@@ -53,7 +54,7 @@ def narrow_six_corpus_report():
              "K-SPAN Conservative", "IPA-Dict Korean"]
     datasets = {}
     for name in names:
-        eligible = 1 if name == "IPA-Dict Korean" else 2
+        eligible = 2
         dataset = {"extended_ipa": {
             "narrow": {"eligible_tokens": eligible, "scored_tokens": eligible,
                        "profile_id": "clippyfirst-korean-narrow-contextual-allophones-v36",
@@ -96,7 +97,7 @@ class FullAggregateArtifactTests(unittest.TestCase):
             for track,relative in MULTI_ENGINE_REPORTS:
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
                 report = multi_report(
-                    eligible=1 if track == "ipa-dict-ko" else 2,
+                    eligible=2,
                     input_reference_filter=IPA_DICT_FILTER if track == "ipa-dict-ko" else None,
                 )
                 path.write_text(json.dumps(report),encoding="utf-8")
