@@ -35,6 +35,8 @@ OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
     "미신": {"vowel": "i", "wiktionary_revision": "62195431"},
     "곰쥐": {"vowel": "o̞", "wiktionary_revision": "81884582"},
     "문의": {"vowel": "u", "wiktionary_revision": "66073146"},
+    "개장": {"vowel": "ɛ", "wiktionary_revision": "61829025"},
+    "깨다": {"vowel": "ɛ", "wiktionary_revision": "63191168"},
 }
 PARENTHESIS_POLICY = (
     "WikiPron default scraping removes parentheses but retains their contents; "
@@ -185,7 +187,7 @@ def audit(
             "words": sorted(optional_expected),
             "details": optional_details,
             "interpretation": (
-                "Exact headword-level Wiktionary optional [V(ː)] notation is verified for these 11 "
+                "Exact headword-level Wiktionary optional [V(ː)] notation is verified for these 13 "
                 "SIGMORPHON tokens; the corresponding long IPA is present verbatim in pinned WikiPron. "
                 "This is a reference-serialization candidate, not evidence of obligatory contemporary "
                 "Seoul vowel length."
