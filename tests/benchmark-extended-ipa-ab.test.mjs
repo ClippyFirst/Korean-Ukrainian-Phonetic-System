@@ -241,7 +241,7 @@ test('Narrow shared-normalization diagnostic uses the same normalizer as multi-e
   ];
   const report = summarizeNarrowSharedNormalized(records);
   assert.equal(report.scoring_contract, 'single-primary-output-shared-normalization-diagnostic-v1');
-  assert.equal(report.normalization_contract, 'multi-engine-prediction-only-quality-diacritic-normalization-v2');
+  assert.equal(report.normalization_contract, 'multi-engine-prediction-only-diacritic-normalization-v3');
   assert.equal(report.scored_tokens, 3);
   assert.equal(report.exact_matches, 3);
   assert.equal(report.exact_match_rate, 1);
