@@ -229,7 +229,10 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
       if (referencePolicy === 'single' && goldRaw.includes(',')) {
         throw new TypeError('Narrow benchmark requires one single canonical reference per eligible token; found comma-separated annotations for ' + canonical);
       }
-      const goldVariants = (referencePolicy === 'single' ? [goldRaw] : goldRaw.split(',')).map(normalizer).filter(Boolean);
+      const normalizeGold = normalizer === normalizeIpa
+        ? value => normalizeIpa(value, { removeDots: false })
+        : normalizer;
+      const goldVariants = (referencePolicy === 'single' ? [goldRaw] : goldRaw.split(',')).map(normalizeGold).filter(Boolean);
       if (!goldVariants.length) {
         skippedEmptyGold += 1;
         continue;
