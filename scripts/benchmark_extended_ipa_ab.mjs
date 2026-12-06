@@ -52,8 +52,9 @@ export function summarize(report) {
   };
 }
 
-export function prepareSingleReferenceRows(rows, { excludeAmbiguous = false } = {}) {
+export function prepareSingleReferenceRows(rows, { excludeAmbiguous = false, allowAlternatives = false } = {}) {
   let ambiguousReferenceTokens = 0;
+  let sourceAlternativeTokensRetained = 0;
   const prepared = [];
   for (const row of rows) {
     const tokens = [];
@@ -66,8 +67,13 @@ export function prepareSingleReferenceRows(rows, { excludeAmbiguous = false } = 
       const isEligibleHangulToken = typeof token?.canonical === 'string'
         && HANGUL_TOKEN.test(token.canonical);
       if (isEligibleHangulToken && typeof gold === 'string' && gold.includes(',')) {
+        if (allowAlternatives) {
+          sourceAlternativeTokensRetained += 1;
+          tokens.push(token);
+          continue;
+        }
         if (!excludeAmbiguous) {
-          throw new TypeError('Narrow benchmark requires one canonical reference per token; found comma-separated annotations for ' + token.canonical);
+          throw new TypeError('Narrow benchmark requires explicit permission to retain comma-separated source pronunciation alternatives for ' + token.canonical);
         }
         ambiguousReferenceTokens += 1;
         continue;
@@ -80,6 +86,7 @@ export function prepareSingleReferenceRows(rows, { excludeAmbiguous = false } = 
     rows: prepared,
     input_token_occurrences: rows.reduce((sum, row) => sum + (row.tokens?.length ?? 0), 0),
     ambiguous_reference_tokens_excluded: ambiguousReferenceTokens,
+    source_alternative_tokens_retained: sourceAlternativeTokensRetained,
     retained_token_occurrences: prepared.reduce((sum, row) => sum + row.tokens.length, 0)
   };
 }
@@ -115,7 +122,7 @@ export function scoreLayer(rows, engine, layer, datasetName) {
     {
       normalizer: layer === 'narrow' ? normalizeIpaNarrow : normalizeIpa,
       includeVariants: layer !== 'narrow',
-      referencePolicy: layer === 'narrow' ? 'single' : 'alternatives'
+      referencePolicy: 'alternatives'
     });
   // Record the profile actually returned by the same wrapper used for scoring.
   // This prevents a benchmark artifact from silently inheriting a stale profile label.
@@ -1050,12 +1057,12 @@ function main() {
   const args = process.argv.slice(2);
   const value = name => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : null; };
   const inputs = [
-    ['UGTPHON', value('--ugtphon'), false],
-    ['SIGMORPHON', value('--sigmorphon'), false],
-    ['Seoul Corpus SLR113', value('--seoul'), false],
-    ['K-SPAN Modern', value('--kspan-modern'), false],
-    ['K-SPAN Conservative', value('--kspan-conservative'), false],
-    ['IPA-Dict Korean', value('--ipa-dict'), true]
+    ['UGTPHON', value('--ugtphon'), false, false],
+    ['SIGMORPHON', value('--sigmorphon'), false, true],
+    ['Seoul Corpus SLR113', value('--seoul'), false, false],
+    ['K-SPAN Modern', value('--kspan-modern'), false, false],
+    ['K-SPAN Conservative', value('--kspan-conservative'), false, false],
+    ['IPA-Dict Korean', value('--ipa-dict'), false, true]
   ].filter(([, path]) => Boolean(path));
   const output = value('--output');
   const tokenAuditOutput = value('--token-audit-output');
@@ -1068,11 +1075,11 @@ function main() {
   try {
     const engine = createBrowserKozakKimEngine();
     const datasets = {};
-    for (const [name, path, excludeAmbiguous] of inputs) {
+    for (const [name, path, excludeAmbiguous, allowAlternatives] of inputs) {
       const rawRows = loadRows(resolve(ROOT, path));
-      const referenceFilter = prepareSingleReferenceRows(rawRows, { excludeAmbiguous });
+      const referenceFilter = prepareSingleReferenceRows(rawRows, { excludeAmbiguous, allowAlternatives });
       const rows = referenceFilter.rows;
-      if (!rows.length) throw new Error(name + ': no single-reference Hangul tokens remain after reference filtering');
+      if (!rows.length) throw new Error(name + ': no eligible Hangul tokens remain after reference preparation');
       const standard = evaluateRows(rows, engine, 'strict', name + ' / standard IPA', 'Pinned corpus');
       const broad = scoreLayer(rows, engine, 'broad', name);
       const phonemic = scoreLayer(rows, engine, 'phonemic', name);
