@@ -1105,8 +1105,13 @@ function main() {
         input_reference_filter: {
           input_token_occurrences: referenceFilter.input_token_occurrences,
           ambiguous_reference_tokens_excluded: referenceFilter.ambiguous_reference_tokens_excluded,
+          source_listed_multi_pronunciation_tokens_retained: referenceFilter.source_alternative_tokens_retained,
           retained_token_occurrences: referenceFilter.retained_token_occurrences,
-          policy: excludeAmbiguous ? 'exclude-multi-pronunciation-tokens-without-selecting-a-pronunciation' : 'require-one-canonical-reference-per-token'
+          policy: allowAlternatives
+            ? 'retain-all-source-listed-pronunciation-alternatives'
+            : excludeAmbiguous
+              ? 'exclude-multi-pronunciation-tokens-without-selecting-a-pronunciation'
+              : 'require-one-canonical-reference-per-token'
         },
         reference_layer_status: name.startsWith('Seoul Corpus') ? 'phonemic-word-level-reference-not-narrow-phonetic-gold' : 'reference-layer-not-independently-adjudicated-here',
         standard_ipa: {
