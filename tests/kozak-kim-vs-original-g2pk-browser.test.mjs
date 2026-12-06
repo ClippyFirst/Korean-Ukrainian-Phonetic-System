@@ -2,10 +2,19 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   createOriginalG2pKBrowserEngine,
-  evaluateRows
+  evaluateRows,
+  scorePrediction
 } from '../scripts/benchmark_kozak_kim_vs_g2pk_browser.mjs';
 import { createBrowserKozakKimEngine, evaluateRows as evaluateKozakKimRows, normalizeIpa } from '../scripts/benchmark_kozak_kim_browser.mjs';
 
+
+test('paired browser score removes dots only for Kozak Kim and preserves g2pK dot positions', () => {
+  const gold = ['a.ka'];
+  const native = scorePrediction('a.ka', gold, { removeDots: true });
+  const external = scorePrediction('a.ka', gold, { removeDots: false });
+  assert.equal(native.exact, false);
+  assert.equal(external.exact, true);
+});
 
 test('browser Native scoring removes dots only from predictions and preserves gold dots', () => {
   const engine = {
