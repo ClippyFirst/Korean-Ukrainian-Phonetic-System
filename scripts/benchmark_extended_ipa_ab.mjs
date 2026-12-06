@@ -587,8 +587,8 @@ export function summarizeNarrowSharedNormalized(records) {
     // Apply the exact legacy broad IPA normalizer used by the multi-engine
     // benchmark. This is a cross-profile comparison diagnostic, not a
     // replacement for strict Narrow or the dot-only diagnostic.
-    const predicted = normalizeIpa(record.predicted, { removeTieBar: true, removeIgnorableDiacritics: true });
-    const reference = normalizeIpa(record.gold);
+    const predicted = normalizeIpa(record.predicted, { removeDots: true, removeTieBar: true, removeIgnorableDiacritics: true });
+    const reference = normalizeIpa(record.gold, { removeDots: false });
     if (!predicted || !reference) continue;
     scoredTokens += 1;
     if (predicted === reference) exactMatches += 1;
@@ -598,13 +598,14 @@ export function summarizeNarrowSharedNormalized(records) {
   return {
     scoring_contract: 'single-primary-output-shared-normalization-diagnostic-v1',
     normalization_contract: 'multi-engine-prediction-only-diacritic-normalization-v3',
+    dot_policy: 'remove U+002E only from the in-house Narrow prediction; preserve all gold U+002E positions',
     scored_tokens: scoredTokens,
     exact_matches: exactMatches,
     exact_match_rate: scoredTokens ? exactMatches / scoredTokens : 0,
     total_edit_distance: totalEditDistance,
     reference_characters: referenceCharacters,
     character_error_rate: referenceCharacters ? totalEditDistance / referenceCharacters : 0,
-    interpretation: 'Primary-only Narrow diagnostic using the shared multi-engine policy: selected quality diacritics are removed from prediction samples only, while gold references retain them. The Narrow-specific reference policy and scored cohort remain unchanged; this does not replace strict Narrow Exact/CER.'
+    interpretation: 'Primary-only Narrow diagnostic using the shared multi-engine policy: selected quality diacritics and syllable dots are removed from the in-house prediction only; gold references retain their phonetic marks and dot positions. The Narrow-specific reference policy and scored cohort remain unchanged; this does not replace strict Narrow Exact/CER.'
   };
 }
 
