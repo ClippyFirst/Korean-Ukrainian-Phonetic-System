@@ -1,8 +1,10 @@
-# Current handoff — completed six-corpus Alternative-aware Exact matrix, 2026-12-06
+# Current handoff — complete source-alternative matrix correction in progress, 2026-12-07
 
-**Verified benchmark head:** `b313bfe4f05f60cec2a944a61a779b7a84a841d9`  
+**Historical pre-completeness benchmark head:** `b313bfe4f05f60cec2a944a61a779b7a84a841d9`  
 **Benchmark branch / PR:** `feat/full-six-corpus-reference-aware-matrix-2026-12-06`, [PR #542](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/542) (Open, Draft, not merged).  
-**Run:** [47684211050](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47684211050), conclusion SUCCESS.  
+**Run:** [47684211050](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47684211050), conclusion SUCCESS.
+**Current corrected code head:** `f2cb97a95eae1fec5eb9e4c3cb938410368ddd15`.  
+**Current state:** all-source-alternative implementation and summary-cohort checks are updated; corrected 11×6 run [47711698302](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47711698302) and Narrow verification [47711698358](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47711698358) are pending behind an older non-cancelling benchmark. No corrected matrix percentages are accepted yet.  
 **Artifact:** `multi-engine-korean-ipa-diagnostic`, ID `16003449243`, SHA-256 `7b2da74c85a62e1f9c86fddb794686f6a307593406c26dcd64c32a395e3ec57b`.
 
 ## Task ledger
