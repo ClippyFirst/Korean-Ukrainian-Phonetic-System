@@ -141,6 +141,7 @@ class FullAggregateArtifactTests(unittest.TestCase):
             for track,relative in BROWSER_REPORTS:
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
                 path.write_text(json.dumps(browser_report(track.rsplit("-",1)[-1])),encoding="utf-8")
+            (root/"narrow-v36-six-corpus-report.json").write_text(json.dumps(narrow_six_corpus_report()),encoding="utf-8")
             soft_path=root/dict(BROWSER_REPORTS)["ugtphon-soft"]
             soft=json.loads(soft_path.read_text(encoding="utf-8"))
             soft["records"][0]["predicted"]="changed-IPA"
