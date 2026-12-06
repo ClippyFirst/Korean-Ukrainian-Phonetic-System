@@ -467,3 +467,10 @@ The implementation is confined to `scripts/reference_aware_ipa_scoring.mjs`; no 
 The gold-preserving rule also applies to the legacy `normalize_ipa` path used by the multi-engine shared-normalized diagnostic. `normalize_ipa` now preserves selected quality diacritics by default; prediction call sites explicitly opt into removing the approved marks, while `_gold_variants` keeps gold marks. The broad-candidate diagnostic similarly removes its selected quality marks only from predictions. This is evaluator-side handling of captured outputs across the engine portfolio, not a change to any runtime engine. The separate reference-aware Type 1 acceptance remains Narrow-only. Strict Narrow Exact/CER and dot-only metrics remain separate.
 
 The expanded correction is committed in `scripts/benchmark_ugtphon_ko.py`, `scripts/benchmark_multi_engine_ko.py`, and `scripts/benchmark_native_vs_g2pk_ko.py`, with directional regression tests. New exact-head Verify and 11×6 aggregate matrix are pending. Earlier matrix artifacts produced before this change are superseded.
+
+
+## 2026-12-06 broad-candidate policy correction — prediction only
+
+The broad-candidate research profile is now applied only to captured predictions; benchmark gold variants are preserved after NFC and never passed through the profile. This prevents gold-side collapse of `ɲ`, lateral distinctions, aspiration, quality diacritics or separators. The broad-candidate benchmark is version 3; the multi-engine diagnostic report is version 7. Directional tests guard against gold-side palatal-nasal collapse. This remains a research-only diagnostic and cannot replace strict Exact/CER.
+
+Latest scoring code head `b3ba6a58667db99e6ee4fa87b0655067e7938e98`; exact-head CI and the corrected 11×6 matrix are pending. Earlier matrix artifacts are superseded.
