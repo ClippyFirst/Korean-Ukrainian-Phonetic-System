@@ -5478,3 +5478,17 @@ Exact-head CI for the latest code is not yet complete: Verify push `47630718185`
 
 
 Local verification limitation: an attempted shallow clone of the public repository into the disposable execution container failed before checkout because DNS resolution for `github.com` was unavailable (`Could not resolve host: github.com`). No local Node/Python test run is therefore claimed; the GitHub Actions runs listed above are still queued/pending and must provide the executable verification evidence.
+
+
+## 2026-12-06 — full Browser regression audit after gold-side protection
+
+An intermediate Browser Verify (`47630440993`, code head before the final test-only corrections) completed Python regression/data integrity and clean wheel installation successfully, but Browser regression exposed seven stale expectations in legacy tests. These were not reasons to relax the scoring contract. The tests were corrected to match the implementation:
+
+- U+031D is represented by `a̝` in the gold-preservation assertion (not `a̠`).
+- `normalizeIpa` defaults to preserving affricate tie bars; tests now opt into tie-bar removal only for prediction-side diagnostics.
+- Broad-candidate helper tests explicitly request selected-diacritic removal when modelling predictions; default helper calls preserve those marks.
+- Broad-candidate gold feature-loss totals are expected to be empty; prediction feature loss remains separately exposed.
+- The expected broad-candidate exact uplift is now 1 rather than 2 because gold no longer receives the broad profile.
+- The browser report's numeric broad-candidate version expectation is v3.
+
+Test corrections are in `0a98f85c8ba77de188a3c6845649e5778a0b5de7`, `76130828b4d3712cca0aa2db8ec9752d10813bf9`, and `ec18765beeab04e3ec02900b75eac54677375c0c`. Latest code/test head is `ec18765beeab04e3ec02900b75eac54677375c0c`; the unified prediction-only mark contract is v3. Exact-head Verify push `47631241170` and PR `47631246694` are queued; Narrow primary Exact/CER `47631246757` and multi-engine matrix `47631246806` are pending. No current 11×6 result is certified until those runs complete and the aggregate artifact is inspected. Python regression and clean-wheel success on the intermediate head are not represented as final-head verification.
