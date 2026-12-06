@@ -116,8 +116,10 @@ _BROAD_OPS = _BROAD_CANDIDATE_PROFILE["operations"]
 _BROAD_ALLOPHONE_MAP = _BROAD_OPS["allophone_map"]
 
 
-def normalize_ipa_broad_candidate_with_loss(value: str, *, remove_dots: bool = True) -> tuple[str, dict[str, dict[str, int]]]:
-    """Apply the shared broad profile; preserve external prediction dots when requested."""
+def normalize_ipa_broad_candidate_with_loss(
+    value: str, *, remove_dots: bool = True, remove_diacritics: bool = False
+) -> tuple[str, dict[str, dict[str, int]]]:
+    """Apply the broad profile; selected quality marks are removed only on prediction calls."""
     text = unicodedata.normalize("NFC", str(value or ""))
     losses: Counter[str] = Counter()
     serialization: Counter[str] = Counter()
@@ -167,7 +169,7 @@ def normalize_ipa_broad_candidate_with_loss(value: str, *, remove_dots: bool = T
     separators = set(_BROAD_OPS["remove_separators"])
     if not remove_dots:
         separators.discard(".")
-    ignored_diacritics = set(_BROAD_OPS["remove_diacritics"])
+    ignored_diacritics = set(_BROAD_OPS["remove_diacritics"]) if remove_diacritics else set()
     output: list[str] = []
     for char in normalized:
         if char.isspace() or char in separators:
@@ -183,8 +185,8 @@ def normalize_ipa_broad_candidate_with_loss(value: str, *, remove_dots: bool = T
     }
 
 
-def normalize_ipa_broad_candidate(value: str) -> str:
-    return normalize_ipa_broad_candidate_with_loss(value)[0]
+def normalize_ipa_broad_candidate(value: str, *, remove_diacritics: bool = False) -> str:
+    return normalize_ipa_broad_candidate_with_loss(value, remove_diacritics=remove_diacritics)[0]
 
 
 
@@ -327,7 +329,9 @@ def _latency_summary(samples_ms: list[float]) -> dict[str, Any]:
 def _score(prediction: str, gold_raw: str, engine_id: str | None = None) -> dict[str, Any]:
     """Score CER, PER and feature proxy using engine-aware syllable-dot normalization."""
     remove_dots = _remove_prediction_dots(engine_id)
-    predicted = normalize_ipa(prediction, remove_dots=remove_dots)
+    predicted = normalize_ipa(
+        prediction, remove_dots=remove_dots, remove_ignorable_diacritics=True
+    )
     variants = _gold_variants(gold_raw)
     if not variants:
         raise ValueError("no usable IPA reference variants")
@@ -339,7 +343,9 @@ def _score(prediction: str, gold_raw: str, engine_id: str | None = None) -> dict
     feature_candidates = [(_segment_edit_distance(predicted_segments, _ipa_segments(gold), weighted=True), gold, _ipa_segments(gold)) for gold in variants]
     feature_distance, feature_gold, feature_reference_segments = min(feature_candidates, key=lambda item: item[0])
     unsupported = sum(_segment_features(segment).get("kind") == "unknown" for segment in predicted_segments + feature_reference_segments)
-    broad_prediction, prediction_loss = normalize_ipa_broad_candidate_with_loss(prediction, remove_dots=remove_dots)
+    broad_prediction, prediction_loss = normalize_ipa_broad_candidate_with_loss(
+        prediction, remove_dots=remove_dots, remove_diacritics=True
+    )
     broad_gold_variants = [
         normalize_ipa_broad_candidate(part)
         for part in gold_raw.split(",") if part.strip()
@@ -1749,7 +1755,7 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
         "unique_hangul_words": len(words),
         "normalization": {
             "function": "benchmark_ugtphon_ko.normalize_ipa",
-            "rules": "NFD canonicalization, g->ɡ, tie bars and selected narrow diacritics removed; whitespace is removed for all engines; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are normalized away",
+            "rules": "NFD canonicalization, g->ɡ, tie bars and whitespace are normalized for comparison; selected narrow quality diacritics are removed from prediction samples only and preserved in gold references; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are normalized away",
             "gold_variants": "CER, PER and feature proxy independently select the best comma-separated IPA alternative for their own metric",
         },
         "dot_only_normalization": {
