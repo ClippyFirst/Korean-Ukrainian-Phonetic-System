@@ -23,7 +23,7 @@ _HANGUL_TOKEN = re.compile(r"^[\uac00-\ud7a3]+$")
 
 
 def _gold_variants(raw: str) -> list[str]:
-    return [normalize_ipa(part) for part in raw.split(",") if part.strip()]
+    return [normalize_ipa(part, remove_dots=False) for part in raw.split(",") if part.strip()]
 
 
 def _score_prediction(predicted_raw: str, gold_raw: str, engine_id: str | None = None) -> dict[str, Any]:
@@ -154,7 +154,7 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "clippyfirst_native": "remove literal U+002E",
                 "g2pk_0_9_4": "preserve literal U+002E",
             },
-            "gold_reference_dot_policy": "normalize reference-side U+002E away",
+            "gold_reference_dot_policy": "preserve all reference-side U+002E positions",
             "normalization_contract": "multi-engine-prediction-only-diacritic-normalization-v3",
             "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
             "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
