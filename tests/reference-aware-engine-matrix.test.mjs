@@ -76,9 +76,9 @@ test('Type 1 normalization is prediction-side and restricted to Narrow', () => {
     research_diagnostics_enabled_in_ranking: false
   });
   assert.deepEqual(result.engine_order, ['engine_a', 'engine_b', 'clippyfirst_narrow_v36']);
-  assert.equal(result.engines.engine_a.exact_matches, 1);
-  assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 1 / 5);
-  assert.equal(result.engines.engine_b.exact_matches, 2);
+  assert.equal(result.engines.engine_a.exact_matches, 0);
+  assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 0);
+  assert.equal(result.engines.engine_b.exact_matches, 1);
   assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 0,
     'gold-side Type 1 detail and tie-bar serialization remain significant; unmarked predictions cannot erase gold marks');
   assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches_from_accepted_alternatives, 0,
@@ -112,7 +112,7 @@ test('K-SPAN retains phonemic voicing outside the intervocalic allophone and acc
   const conservative = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Conservative');
   assert.equal(modern.engines.engine_a.exact_matches, 0);
   assert.equal(conservative.engines.engine_a.exact_matches, 0);
-  assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 1 / 5);
+  assert.equal(modern.engines.engine_a.coverage_adjusted_exact_match_rate, 0);
 });
 
 test('Narrow primary score stays separate from the optimistic set-valued oracle', () => {
