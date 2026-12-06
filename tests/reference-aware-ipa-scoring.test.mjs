@@ -49,6 +49,8 @@ test('syllable dots are removed only from owned predictions; gold and external p
   assert.equal(native.strict_exact,true);
   const narrow=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_narrow_v36');
   assert.equal(narrow.exact,true);
+  const externalTieBarDot=scoreReferenceAwarePair('a.t͡ɕʰi','a.tɕʰi','kspan-modern-worldbet-v1',distance,'아치','g2pk_0_9_4');
+  assert.equal(externalTieBarDot.exact,true,'dot position remains after the tie-bar prediction adapter');
   const alignedExternal=scoreReferenceAwarePair('a.ka','a.ka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
   assert.equal(alignedExternal.exact,true,'external prediction and gold retain matching dot positions');
   const goldDot=scoreReferenceAwarePair('aka','a.ka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
