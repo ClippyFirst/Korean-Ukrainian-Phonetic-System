@@ -499,6 +499,38 @@ test('ㅟ front-rounded glide alternatives are accepted only when the Hangul wor
   assert.equal(scoreReferenceAwarePair('wi','y','kspan-modern-worldbet-v1',distance,'이').exact,false);
 });
 
+test('accepted-alternative Exact never drops strict gold-preserving tie-bar matches',()=>{
+  const strictTieBar = scoreReferenceAwarePair(
+    'at͡ɕʰi', 'at͡ɕʰi', 'ugtphon-single-reference-v1', distance, '아치', 'clippyfirst_narrow_v36'
+  );
+  assert.equal(strictTieBar.strict_exact, true);
+  assert.equal(strictTieBar.exact, true);
+  assert.equal(strictTieBar.distance, 0);
+  assert.deepEqual(strictTieBar.accepted_families, []);
+
+  const predictionNotationAlternative = scoreReferenceAwarePair(
+    'at͡ɕʰi', 'atɕʰi', 'ugtphon-single-reference-v1', distance, '아치', 'clippyfirst_narrow_v36'
+  );
+  assert.equal(predictionNotationAlternative.strict_exact, false);
+  assert.equal(predictionNotationAlternative.exact, true);
+  assert.ok(predictionNotationAlternative.accepted_families.includes('affricate_tie_bar_notation'));
+
+  const goldTieBarIsNotErased = scoreReferenceAwarePair(
+    'atɕʰi', 'at͡ɕʰi', 'ugtphon-single-reference-v1', distance, '아치', 'clippyfirst_narrow_v36'
+  );
+  assert.equal(goldTieBarIsNotErased.strict_exact, false);
+  assert.equal(goldTieBarIsNotErased.exact, false,
+    'prediction-side tie-bar normalization must not erase the gold-side tie bar');
+
+  const aggregate = aggregateReferenceAware([
+    { engine: 'clippyfirst_narrow_v36', predicted: 'at͡ɕʰi', gold: 'at͡ɕʰi', token: '아치' }
+  ], 'ugtphon-single-reference-v1', distance);
+  assert.equal(aggregate.strict_exact_matches, 1);
+  assert.equal(aggregate.exact_matches, 1);
+  assert.equal(aggregate.additional_matches_vs_strict, 0);
+  assert.equal(aggregate.character_error_rate, 0);
+});
+
 test('aggregate scorer preserves the coda nasal segment distinction',()=>{
   const result=aggregateReferenceAware([
     {predicted:'kuɲdʑu',gold:'kundʑu',token:'군주',exact:false}
