@@ -54,7 +54,7 @@ test('CLI defaults output to the report path when --output is omitted', () => {
   });
 });
 
-test('reference-aware profile scoring is applied symmetrically to every engine', () => {
+test('Type 1 normalization is prediction-side and restricted to Narrow', () => {
   const narrowRecords = [
     { occurrence_id: '0', row_id: 'row-0', token: '가', predicted: 'aɡa', gold: 'aka', exact: false },
     { occurrence_id: '1', row_id: 'row-1', token: '각', predicted: 'ak', gold: 'ak̚', exact: false },
@@ -79,8 +79,10 @@ test('reference-aware profile scoring is applied symmetrically to every engine',
   assert.equal(result.engines.engine_a.exact_matches, 1);
   assert.equal(result.engines.engine_a.coverage_adjusted_exact_match_rate, 1 / 5);
   assert.equal(result.engines.engine_b.exact_matches, 2);
-  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 3);
-  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches_from_accepted_alternatives, 2, 'the strict dot/tie-bar serialization match is not counted as an alternative');
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 1,
+    'gold-side Type 1 detail remains significant; only the literal tie-bar serialization match remains');
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches_from_accepted_alternatives, 0,
+    'the two gold-side Type 1 marks are not removed from benchmark references');
   assert.equal(result.engine_order.at(-1), 'clippyfirst_narrow_v36');
   assert.equal(result.engines.engine_a.scored_tokens, 4);
   assert.equal(result.engines.engine_a.coverage, 4 / 5);
@@ -117,14 +119,14 @@ test('Narrow primary score stays separate from the optimistic set-valued oracle'
   const report = fixture();
   const narrowRecords = [
     { occurrence_id: '0', row_id: 'row-0', token: '가', predicted: 'aɡa', output_set: ['aɡa', 'aka'], gold: 'aka', exact: false },
-    { occurrence_id: '1', row_id: 'row-1', token: '각', predicted: 'ak', output_set: ['ak'], gold: 'ak̚', exact: false },
+    { occurrence_id: '1', row_id: 'row-1', token: '각', predicted: 'ak̚', output_set: ['ak̚'], gold: 'ak', exact: false },
     { occurrence_id: '2', row_id: 'row-2', token: '사', predicted: 'sa', output_set: ['sa'], gold: 'sʰa', exact: false },
     { occurrence_id: '3', row_id: 'row-3', token: '아치', predicted: 'atɕʰi', output_set: ['atɕʰi'], gold: 'a.t͡ɕʰi', exact: false },
     { occurrence_id: '4', row_id: 'row-4', token: '가', predicted: null, output_set: [], gold: 'aka', exact: false }
   ];
   const result = scoreReferenceAwareEngineMatrix(report, 'K-SPAN Modern', narrowRecords);
   assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches, 2,
-    'the primary prediction remains scored against the surface-phonetic reference');
+    'the primary prediction may simplify its own Narrow coda-release mark, not a gold-side mark');
   assert.equal(result.engines.clippyfirst_narrow_v36.set_valued_oracle.exact_matches, 3,
     'the separately reported oracle may use a declared alternative output');
   assert.equal(result.engines.clippyfirst_narrow_v36.set_valued_oracle.scoring_contract, 'eojeol-local-set-valued-oracle-v1');
@@ -154,21 +156,21 @@ test('the scorer rejects missing, reordered or cross-engine-mismatched occurrenc
 });
 
 
-test('accepted alternative families are attributed symmetrically when the gold carries the narrow mark', async () => {
+test('accepted Type 1 family attribution comes only from prediction-side Narrow detail', async () => {
   const { aggregateReferenceAware } = await import('../scripts/reference_aware_ipa_scoring.mjs');
   const records = [
     { engine: 'clippyfirst_narrow_v36', predicted: 'a̠', gold: 'a', exact: true }, // stale upstream flag must not override scorer strict identity
-    { engine: 'clippyfirst_narrow_v36', predicted: 'ak', gold: 'ak̚', exact: false },
+    { engine: 'clippyfirst_narrow_v36', predicted: 'ak̚', gold: 'ak', exact: false },
     { engine: 'clippyfirst_narrow_v36', predicted: 'ala', gold: 'aɾa', exact: false }
   ];
   const scored = aggregateReferenceAware(records, 'kspan-modern-worldbet-v1', (a, b) => a === b ? 0 : 1);
-  assert.equal(scored.exact_matches, 2, 'only Narrow Type 1 detail is accepted; contextual liquid allophony remains research-only');
+  assert.equal(scored.exact_matches, 2, 'prediction-side Narrow Type 1 detail is accepted; contextual liquid allophony remains research-only');
   assert.equal(scored.additional_matches_vs_strict, 2);
   assert.equal(scored.exact_matches_from_accepted_alternatives, 2);
   assert.deepEqual(scored.accepted_alternative_families, {
     narrow_vowel_quality_diacritic: 1,
     unreleased_coda_stop: 1
-  }, 'family attribution must inspect both the prediction and the selected gold reference');
+  }, 'family attribution is derived from prediction-side normalization only');
 });
 
 
