@@ -155,6 +155,7 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "g2pk_0_9_4": "preserve literal U+002E",
             },
             "gold_reference_dot_policy": "normalize reference-side U+002E away",
+            "normalization_contract": "multi-engine-prediction-only-quality-diacritic-normalization-v2",
             "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
             "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
             "gold_diacritic_policy": "preserve-all-present-diacritics",
