@@ -511,3 +511,10 @@ An intermediate Browser Verify (`47630440993`, code head before the final test-o
 - The browser report's numeric broad-candidate version expectation is v3.
 
 Test corrections are in `0a98f85c8ba77de188a3c6845649e5778a0b5de7`, `76130828b4d3712cca0aa2db8ec9752d10813bf9`, and `ec18765beeab04e3ec02900b75eac54677375c0c`. Latest code/test head is `ec18765beeab04e3ec02900b75eac54677375c0c`; the unified prediction-only mark contract is v3. Exact-head Verify push `47631241170` and PR `47631246694` are queued; Narrow primary Exact/CER `47631246757` and multi-engine matrix `47631246806` are pending. No current 11×6 result is certified until those runs complete and the aggregate artifact is inspected. Python regression and clean-wheel success on the intermediate head are not represented as final-head verification.
+
+
+## 2026-12-06 — latest regression fixtures and final queued head
+
+One additional directional assertion now verifies the exact broad-candidate record: prediction is `saːk͈ʌn`, gold remains `ˈsʰa̠ːk͈ʌn`, and the aggregate gold feature-loss map is empty. This guards against a future implementation silently normalizing the reference while still producing a plausible aggregate. Latest scoring implementation head remains `f92978f5549869557be29da8997da1bcfc66b900`; latest test head is `8e9459402412848c97aa1964259ff30b297c3c71`.
+
+Exact-head runs for the latest test head are still waiting for GitHub Actions: Verify push `47631355059` and PR `47631358604` are queued; Narrow primary Exact/CER `47631358623` is queued; multi-engine matrix `47631358615` is pending. The run on the immediately preceding test head (`ec18765beeab04e3ec02900b75eac54677375c0c`) also remains queued. Do not infer success from the older intermediate Verify that passed Python and wheel checks but failed seven stale Browser expectations; those tests have been updated but the latest run has not yet executed. No final 11×6 matrix, rank or corrected Exact/CER headline is available until current Actions finish and artifacts are inspected.
