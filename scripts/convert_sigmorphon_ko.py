@@ -12,10 +12,10 @@ The Korean IPA column has a WikiPron/Wiktionary lineage. The pinned WikiPron
 snapshot used for the source audit (commit eedd3facdc121110d087e55cda936be16bbd5166)
 documents that its default scrape removes parentheses while retaining their
 contents. In the 39 SIGMORPHON rows containing ɘː, the corresponding Wiktionary
-entries use optional ɘ(ː) notation. The converter deliberately preserves the
-published source string; it does not promote those marks to mandatory lexical
-length or change strict benchmark scoring. The separate
-audit_sigmorphon_wikipron_optional_length.py script checks the source match.
+entries use optional ɘ(ː) notation. The converter preserves the original source string as the primary reference.
+For exactly 50 individually audited headwords, it adds a second accepted
+reference with the optional first-syllable length mark absent. It does not
+generalize length optionality to other words or rewrite the primary gold.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from pathlib import Path
 EXPECTED_ROWS = 1000
 
 
-def _remove_first_vowel_length(phones: str) -> str | None:
+def _remove_first_vowel_length(phones: str, expected_vowel: str) -> str | None:
     vowel_bases = frozenset("aeiouʌɘɛøæɯɨɐɑɒɜɤɞɵʉyɪʊ")
     chars = list(phones)
     for index, char in enumerate(chars):
@@ -37,15 +37,18 @@ def _remove_first_vowel_length(phones: str) -> str | None:
         end = index + 1
         while end < len(chars) and unicodedata.combining(chars[end]):
             end += 1
+        first_vowel = "".join(chars[index:end])
+        if first_vowel != expected_vowel:
+            return None
         if end < len(chars) and chars[end] == "ː":
             return "".join(chars[:end] + chars[end + 1:])
         return None
     return None
 
 
-def _audited_optional_length_words(audit: dict[str, object] | None) -> set[str]:
+def _audited_optional_length_words(audit: dict[str, object] | None) -> dict[str, str]:
     if audit is None:
-        return set()
+        return {}
     if audit.get("status") != "PASS":
         raise ValueError("SIGMORPHON optional-length audit must have PASS status")
     base_words = audit.get("words")
@@ -53,12 +56,20 @@ def _audited_optional_length_words(audit: dict[str, object] | None) -> set[str]:
     if not isinstance(base_words, list) or not isinstance(optional, dict):
         raise ValueError("SIGMORPHON optional-length audit lacks its verified word inventories")
     optional_words = optional.get("words")
-    if not isinstance(optional_words, list):
-        raise ValueError("SIGMORPHON optional-length audit lacks optional first-syllable word list")
+    details = optional.get("details")
+    if not isinstance(optional_words, list) or not isinstance(details, dict):
+        raise ValueError("SIGMORPHON optional-length audit lacks optional first-syllable details")
     words = {unicodedata.normalize("NFC", str(word)) for word in [*base_words, *optional_words]}
-    if len(base_words) != 39 or len(optional_words) != 11 or len(words) != 50:
-        raise ValueError("SIGMORPHON optional-length evidence must contain exactly 39 + 11 distinct words")
-    return words
+    if len(base_words) != 39 or len(optional_words) != 11 or len(words) != 50 or len(details) != 11:
+        raise ValueError("SIGMORPHON optional-length evidence must contain exactly 39 + 11 distinct words and 11 reviewed details")
+    expected_vowels = {unicodedata.normalize("NFC", str(word)): "ɘ" for word in base_words}
+    for word in optional_words:
+        normalized = unicodedata.normalize("NFC", str(word))
+        detail = details.get(normalized)
+        if not isinstance(detail, dict) or not isinstance(detail.get("vowel"), str):
+            raise ValueError(f"{normalized}: optional-length audit is missing its reviewed vowel")
+        expected_vowels[normalized] = detail["vowel"]
+    return expected_vowels
 
 
 def convert(
@@ -89,7 +100,7 @@ def convert(
         accepted_references = [gold]
         source_alternatives: list[dict[str, str]] = []
         if word in optional_words:
-            short_variant = _remove_first_vowel_length(gold)
+            short_variant = _remove_first_vowel_length(gold, optional_words[word])
             if not short_variant or short_variant == gold:
                 raise ValueError(f"{word}: audited optional first-syllable length has no removable first-vowel ː")
             accepted_references.append(short_variant)
