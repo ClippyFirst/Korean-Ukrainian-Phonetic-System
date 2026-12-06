@@ -821,11 +821,11 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   const useStrict = strictBest.strict_distance <= normalizedBest.normalized_distance;
   const best = useStrict ? strictBest : normalizedBest;
   const strictExact = strictBest.strict_distance === 0;
-  const exact = best.strict_distance === 0 || best.normalized_distance === 0;
+  const exact = strictExact || normalizedBest.normalized_distance === 0;
   const newlyAccepted = exact && !strictExact;
-  const enrichmentFamilies = newlyAccepted && !predicted.accepted_families.length
-    ? [] : newlyAccepted ? [...predicted.accepted_families] : [];
-  const referenceDetailFamilies = newlyAccepted && !predicted.accepted_families.length
+  const enrichmentFamilies = newlyAccepted && best.normalized.accepted_families.length === 0
+    ? [...predicted.accepted_families] : [];
+  const referenceDetailFamilies = newlyAccepted && predicted.accepted_families.length === 0
     ? [...best.normalized.accepted_families] : [];
 
   return {
