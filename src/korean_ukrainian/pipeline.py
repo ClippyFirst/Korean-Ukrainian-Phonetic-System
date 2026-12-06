@@ -367,8 +367,8 @@ SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
     "미신": {"vowel": "i", "wiktionary_revision": "62195431"},
     "곰쥐": {"vowel": "o̞", "wiktionary_revision": "81884582"},
     "문의": {"vowel": "u", "wiktionary_revision": "66073146"},
-    "개장": {"vowel": "ɛ", "wiktionary_revision": "61829025"},
-    "깨다": {"vowel": "ɛ", "wiktionary_revision": "63191168"},
+    "개장": {"vowel": "ɛ", "narrow_vowel": "ɛ̝", "wiktionary_revision": "61829025"},
+    "깨다": {"vowel": "ɛ", "narrow_vowel": "ɛ̝", "wiktionary_revision": "63191168"},
 }
 
 
@@ -820,6 +820,8 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
 
     optional_profile = SIGMORPHON_OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS.get(source_text.strip())
     if optional_profile:
+        source_reference_vowel = optional_profile["vowel"]
+        engine_vowel = optional_profile.get("narrow_vowel", source_reference_vowel)
         vowel_bases = frozenset("aeiouʌɘɛøæɯɨɐɑɒɜɤɞɵʉyɪʊɚɝ")
         candidate_sources = [str(ipa_result.get("ipa") or "")]
         candidate_sources.extend(
@@ -845,7 +847,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             after = vowel_index + 1
             while after < first_syllable_end and unicodedata.combining(chars[after]):
                 after += 1
-            if "".join(chars[vowel_index:after]) != optional_profile["vowel"]:
+            if "".join(chars[vowel_index:after]) != engine_vowel:
                 continue
             if after < len(chars) and chars[after] == "ː":
                 continue
@@ -875,8 +877,9 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             exact_conditioning = {
                 "exact_lexeme": source_text.strip(),
                 "first_syllable": True,
-                "vowel": optional_profile["vowel"],
-                "notation": f"optional-{optional_profile['vowel']}(ː)",
+                "vowel": engine_vowel,
+                "source_reference_vowel": source_reference_vowel,
+                "notation": f"optional-{source_reference_vowel}(ː)",
                 "wiktionary_revision": optional_profile["wiktionary_revision"],
                 "reference_corpus": "SIGMORPHON-2021/WikiPron-pinned-2021",
                 "selection": "unselected",
@@ -885,7 +888,8 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             optional_environment = (
                 f"Exact 13-word SIGMORPHON/WikiPron subset; Wiktionary headword "
                 f"{source_text.strip()} (oldid={optional_profile['wiktionary_revision']}) "
-                f"marks first-syllable [{optional_profile['vowel']}(ː)] length as optional. "
+                f"marks source first-syllable [{source_reference_vowel}(ː)] length as optional; "
+                f"the Narrow adapter uses its nucleus-conditioned {engine_vowel} quality. "
                 "The pinned WikiPron narrow form retains the long realization."
             )
             optional_uncertainty = (
@@ -914,7 +918,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 "uncertainty": " ".join(base_meta["uncertainties"] + [optional_uncertainty]),
                 "note": "; ".join(base_meta["notes"] + [optional_environment]),
                 "vowels": list(dict.fromkeys(
-                    base_meta["vowels"] + [f"optional first-syllable [{optional_profile['vowel']}(ː)] notation"]
+                    base_meta["vowels"] + [f"optional first-syllable [{source_reference_vowel}(ː)] notation; Narrow adapter vowel {engine_vowel}"]
                 )),
                 "source_span": {"start": 0, "end": len(source_text.strip())},
                 "source_conditioning": exact_conditioning,
