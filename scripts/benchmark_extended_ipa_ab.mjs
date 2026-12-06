@@ -595,7 +595,7 @@ export function summarizeNarrowSharedNormalized(records) {
   }
   return {
     scoring_contract: 'single-primary-output-shared-normalization-diagnostic-v1',
-    normalization_contract: 'multi-engine-prediction-only-quality-diacritic-normalization-v2',
+    normalization_contract: 'multi-engine-prediction-only-diacritic-normalization-v3',
     scored_tokens: scoredTokens,
     exact_matches: exactMatches,
     exact_match_rate: scoredTokens ? exactMatches / scoredTokens : 0,
