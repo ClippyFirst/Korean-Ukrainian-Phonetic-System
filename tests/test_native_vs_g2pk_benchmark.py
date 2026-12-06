@@ -33,6 +33,13 @@ def test_paired_scoring_removes_selected_diacritics_from_predictions_not_gold():
     assert prediction_mark["normalized_predicted"] == "a"
     assert prediction_mark["exact"] is True
 
+    tie_prediction = MODULE._score_prediction("t͡ɕ", "tɕ", "clippyfirst_native")
+    assert tie_prediction["exact"] is True
+
+    gold_tie = MODULE._score_prediction("tɕ", "t͡ɕ", "clippyfirst_native")
+    assert gold_tie["exact"] is False
+    assert gold_tie["closest_normalized_gold"] == "t͡ɕ"
+
     gold_mark = MODULE._score_prediction("a", "a̠", "clippyfirst_native")
     assert gold_mark["normalized_predicted"] == "a"
     assert gold_mark["exact"] is False
