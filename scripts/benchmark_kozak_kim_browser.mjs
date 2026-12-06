@@ -424,6 +424,7 @@ export function evaluateRows(rows, engine, morphologyMode = 'strict', benchmarkN
     dataset_source: datasetSource,
     broad_candidate_benchmark: 'broad-candidate-ipa-v3',
     broad_candidate_benchmark_version: 3,
+    normalization_contract: 'multi-engine-prediction-only-quality-diacritic-normalization-v2',
     prediction_diacritic_contract: 'prediction-only-selected-quality-diacritics-v1',
     prediction_quality_diacritics_removed: ['U+031D', 'U+0339', 'U+031E', 'U+0320'],
     gold_diacritic_policy: 'preserve-all-present-diacritics',
