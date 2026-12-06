@@ -26,3 +26,14 @@ def test_paired_external_default_preserves_prediction_dots_but_normalizes_gold()
     external = MODULE._score_prediction("ka", "k.a")
     assert external["normalized_predicted"] == "ka"
     assert external["exact"] is True
+
+
+def test_paired_scoring_removes_selected_diacritics_from_predictions_not_gold():
+    prediction_mark = MODULE._score_prediction("a̠", "a", "clippyfirst_native")
+    assert prediction_mark["normalized_predicted"] == "a"
+    assert prediction_mark["exact"] is True
+
+    gold_mark = MODULE._score_prediction("a", "a̠", "clippyfirst_native")
+    assert gold_mark["normalized_predicted"] == "a"
+    assert gold_mark["exact"] is False
+    assert gold_mark["closest_normalized_gold"] == "a̠"
