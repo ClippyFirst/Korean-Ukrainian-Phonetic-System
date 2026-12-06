@@ -175,7 +175,7 @@ class FullAggregateArtifactTests(unittest.TestCase):
                 path=root/relative; path.parent.mkdir(parents=True,exist_ok=True)
                 path.write_text(json.dumps(browser_report(track.rsplit("-",1)[-1])),encoding="utf-8")
             (root/"narrow-v36-six-corpus-report.json").write_text(json.dumps(narrow_six_corpus_report()),encoding="utf-8")
-            with self.assertRaisesRegex(AssertionError,"IPA-Dict multi-engine and Narrow cohorts differ"):
+            with self.assertRaisesRegex(AssertionError,"IPA-Dict multi-engine denominator differs from its complete source-alternative cohort"):
                 build_summary(root)
 
     def test_rejects_soft_rewriting_a_strict_resolved_ipa(self):
