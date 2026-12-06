@@ -42,10 +42,10 @@ export function tokenizeReferenceAwareIpa(value, options) {
   return tokenize(value, options);
 }
 
-function syllableDotBoundaries(value) {
+function syllableDotBoundaries(value, { removeTieBar = false } = {}) {
   const boundaries = [];
   let segmentCount = 0;
-  for (const token of tokenize(value, { removeDots: false })) {
+  for (const token of tokenize(value, { removeDots: false, removeTieBar })) {
     if (token === ".") boundaries.push(segmentCount);
     else segmentCount += 1;
   }
@@ -407,7 +407,8 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   // Dots are excluded from phonological context matching, but their exact
   // boundaries are retained for output whenever the caller does not own the
   // prediction. Gold references always use this preservation path.
-  const dotBoundaries = options.removeDots === false ? syllableDotBoundaries(value) : [];
+  const dotBoundaries = options.removeDots === false
+    ? syllableDotBoundaries(value, { removeTieBar: options.removeTieBar }) : [];
   const tokens = tokenize(value, { ...options, removeDots: true });
   const spliceTokens = (start, deleteCount, ...inserted) => {
     const end = start + deleteCount;
