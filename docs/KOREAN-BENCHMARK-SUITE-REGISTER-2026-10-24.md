@@ -1179,3 +1179,10 @@ New directional regressions exercise shared scoring, broad-candidate scoring and
 The broad-candidate profile previously transformed both prediction and gold, including collapsing palatal nasal `ɲ`, lateral distinctions and aspiration. It now applies the profile only to prediction samples; gold alternatives are preserved after NFC only. `reference_feature_loss_counts` is empty by design. The profile metadata explicitly declares prediction-only application and NFC-only gold; `BROAD_CANDIDATE_BENCHMARK_VERSION` is now 3 and the aggregate multi-engine diagnostic version is v7. Directional tests verify `ɲ` prediction → `n` gold may match in this research-only diagnostic, but `n` prediction → `ɲ` gold does not. The strict/shared/reference-aware contracts remain separate.
 
 Latest scoring code head `b3ba6a58667db99e6ee4fa87b0655067e7938e98`; exact-head Verify and corrected 11×6 aggregate matrix are pending. Prior matrix runs predate this correction and are superseded.
+
+
+## 2026-12-06 — browser evaluator and Narrow shared diagnostic policy
+
+The browser evaluator and Narrow shared-normalized diagnostic are now aligned with the Python one-sided contract. `normalizeIpa` preserves selected marks by default; only prediction call sites opt into removal. `normalizeIpaNarrow` remains strict NFC-only. Browser broad-candidate scoring applies its profile to predictions only and preserves gold alternatives after NFC. The Narrow shared-normalized diagnostic uses prediction-only quality-mark normalization. Cross-runtime tests now compare both prediction and gold-preserving modes.
+
+Latest exact-head Verify and corrected 11×6 matrix are queued on code head `469bfb8c2422c5b0b80bdb0a47674a26aa62a602`. The previous 11×6 runs predate the complete shared/browser correction and are superseded; K-SPAN download availability remains the known external blocker.
