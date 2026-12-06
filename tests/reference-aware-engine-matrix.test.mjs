@@ -93,9 +93,9 @@ test('Type 1 normalization is prediction-side and restricted to Narrow', () => {
   assert.equal(result.comparison_role, 'primary_accepted_alternative_score');
   assert.deepEqual(result.default_equivalence_policy, {
     source_reference_profiles: {
-      'ugtphon-single-reference-v1': 'single source IPA reference; no inferred phonetic equivalences',
-      'sigmorphon-single-reference-v1': 'single source IPA reference; optional-length notation is not expanded',
-      'ipa-dict-single-reference-v1': 'shared single-reference cohort; multi-pronunciation entries are excluded rather than selecting a variant'
+      'ugtphon-single-reference-v1': 'one source IPA annotation per eligible occurrence in the pinned split; no source-listed alternatives or conflicting repeated-word labels were found in the eligible cohort',
+      'sigmorphon-wikipron-optional-length-v2': 'the original IPA is preserved and a second accepted form is added only for 50 exact source-audited optional first-syllable length headwords',
+      'ipa-dict-source-pronunciation-alternatives-v2': 'all comma-separated pronunciations from the pinned IPA-Dict source are retained as accepted references; no multi-pronunciation entries are excluded'
     },
     generic_profile_policy: 'No cross-corpus Seoul/K-SPAN phonological rules are imported. Only source-listed gold alternatives and the existing Narrow-only Type 1 prediction normalization can create additional matches.',
     accepted_types: [1, 2],
