@@ -1,28 +1,33 @@
-## Current execution checkpoint — 2026-12-06 (11 engines × six tracks)
+## Current execution checkpoint — 2026-12-06 (11 engine/mode outputs × six tracks)
 
-**Current requested comparison:** 11 engine/mode outputs × six benchmark tracks. The 11 outputs are the ten-engine shared portfolio (ClippyFirst Native plus nine packaged external engines) and the separate ClippyFirst Narrow v36 mode. The six required tracks/datasets are UGTPHON, SIGMORPHON 2021 Korean, Seoul Corpus SLR113, K-SPAN Modern, K-SPAN Conservative, and IPA-Dict Korean. This is distinct from the historical five-track/ten-engine snapshot below.
+**Requested comparison:** 11 engine/mode outputs × six benchmark tracks. The 11 outputs are the ten-engine shared portfolio (ClippyFirst Native plus nine packaged external engines) and ClippyFirst Narrow v36. Tracks: UGTPHON; SIGMORPHON 2021 Korean; Seoul Corpus SLR113; K-SPAN Modern; K-SPAN Conservative; IPA-Dict Korean. This is distinct from the historical five-track/ten-engine snapshot below.
 
-**Current dot and phonetic-detail contract:**
+**Immutable scoring contract:**
 - Remove U+002E only from ClippyFirst Native and ClippyFirst Narrow v36 predictions.
-- Preserve all external-engine prediction dots and their positions.
-- Preserve all gold-reference dots and phonetic diacritics; never normalize gold to make a prediction match.
-- For context-sensitive phonological normalization, dot boundaries are excluded from the context matcher but restored at their original segment positions for external predictions and gold.
-- Selected quality-diacritic normalization remains prediction-only under Broad IPA v3.
+- Preserve all nine packaged external-engine predictions and their dot positions.
+- Preserve every gold-reference dot and all phonetic detail: tie bars, length, tone and diacritics. No gold-side normalization.
+- Reference-aware context processing may temporarily omit dot tokens, but must restore original boundaries before Exact/CER.
+- Prediction-only selected quality-diacritic normalization remains a separate Broad IPA v3 diagnostic.
+- Strict Narrow Exact/CER is a separate primary-output metric; candidate-oracle, reference-convention, and dot-only diagnostics must remain distinctly labelled.
 
-**Implementation state:** PARTIAL — scorer, browser scorer, UGTPHON, paired Native/g2pk, Narrow dot-only/shared diagnostics, and regression fixtures have been updated. The Narrow dot contract is now engine-owned-prediction-only-syllable-dot-v2. The stale SIGMORPHON Broad IPA v2 gate and Narrow v1 contract gates have been updated. Exact-head verification is still pending.
+**Implementation:** PARTIAL pending full matrix evidence. The prediction-only dot contract is implemented across the Python multi-engine scorer, JavaScript reference-aware scorer, Native UGTPHON/surface and paired Native-g2pk paths, Browser Native/g2pk scoring, and Narrow dot-only/shared diagnostics. The Narrow dot contract is `engine-owned-prediction-only-syllable-dot-v2`; regression tests cover gold immutability, external dot-position preservation, Native/Narrow prediction-only removal, and dot restoration after tie-bar normalization. The 11×6 aggregate builder now enforces exactly 11 outputs × six tracks, identical denominators, dot-policy metadata, and no gold-side normalization.
 
-**Latest branch:** feat/native-nasal-palatalization-ipa-v36-2026-12-05; latest code/workflow commit d35a0878ec195b5b253c6ad50a9713d164c883da; documentation-only handoff update 965505f1569abc67c491882b3dcb8c84a2d90b1e. PR #540 remains open/draft; no merge or release.
+**Branch / PR:** `feat/native-nasal-palatalization-ipa-v36-2026-12-05`; code/test head `1f7c88e886a3e6866290c02f299ef4ec37d2f289`; latest PR #540 head `5f49a30d9a35b904783a0beeadd1a0878bb70043` after documentation-only updates. PR #540 remains open/draft, stacked on PR #539. No merge, rebase, release or deployment.
 
-**Latest Actions evidence:**
-- Full 11×6 multi-engine run 47654875373: PENDING.
-- Narrow v2 Exact/CER and dot-only rerun 47654875492: PENDING.
-- Verify 47654875344: QUEUED.
-- Master table/research corpus generation 47654870631: QUEUED.
-- Morphology-consensus 47654799979: IN_PROGRESS on the same scoring/workflow code head.
-- Previous Narrow run 47654566659 produced a v2 report artifact, but its workflow failed only because the validator still expected v1. The validator was corrected in d35a0878; the rerun is pending. Do not treat that failed workflow as final-head acceptance.
-- Previous full multi-engine run 47651682783 failed because the SIGMORPHON validator still expected Broad IPA v2. The gate was corrected to v3; its old artifact is not accepted.
+**Actions evidence on the code/test head:**
+- Verify 47659600935: **PASS** — Python regression/data integrity, Browser regression/build, clean wheel.
+- Duplicate push Verify 47659596726: **PASS**.
+- Master table/research corpus generation 47659596748: **PASS**.
+- Auxiliary Narrow Exact/CER workflow 47659600878: **PASS**.
+- Paired Native/g2pk diagnostic 47659600877: **PASS**.
+- Full 11×6 multi-engine run 47659600882: **IN_PROGRESS**; last observed at the open Korean benchmark matrix stage (Seoul, K-SPAN, IPA-Dict). It must finish the six-corpus Narrow v36 scoring and aggregate schema gate before any matrix is certified.
 
-**Remaining acceptance:** complete exact-head Verify and the corrected Narrow and multi-engine runs; inspect the full aggregate artifact for all 11 outputs × six tracks, denominators, engine/mode identity, and prediction-only dot handling; then replace this checkpoint with the certified matrix and exact artifact/run IDs. K-SPAN v2.1 retrieval remains a separate evidence blocker (official Dataverse HTTP 403; institutional mirror DNS failure); do not substitute an unlicensed or unverified corpus.
+**K-SPAN v2.1 retrieval correction:** Run 47658653484 failed because the default Dataverse tabular endpoint returned the archival `.tab` representation, while the pinned checksum belongs to the uploaded original `kspan_base.csv`. Official Dataverse file metadata identifies file 1010 as archival `kspan_base.tab` with original filename `kspan_base.csv`; the Data Access API documents `format=original` for retrieving the saved original. The canonical CSV URL now explicitly uses `?format=original`. The institutional mirror fallback is DOI/version-addressed; numeric file IDs are installation-local and are no longer reused across hosts. Exact MD5 pins remain mandatory. The corrected source adapter and tests are on code/test head 1f7c88e; run 47659600882 is the validation attempt. Older run 47657276911 uses superseded download code and is not accepted.
+
+**Historical score comparability:** Older results that normalized gold-side phonetic detail are not comparable to this immutable-gold contract and must not be reused as current scores. Candidate-oracle or multi-output-set percentages must not be presented as single-primary-output Exact. Only the aggregate artifact from the corrected run can certify the requested dot-policy matrix.
+
+**Acceptance still pending:** complete run 47659600882; download and inspect its aggregate artifact for all 66 cells, valid denominators, engine/mode identity, dot-only Exact/CER, all six tracks, and K-SPAN v2.1 MD5 validation. If K-SPAN remains inaccessible, mark both K-SPAN tracks BLOCKED_EXTERNAL_SOURCE and do not claim a complete 11×6 matrix. No substitute data or invented scores.
+
 
 ---
 
