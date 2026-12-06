@@ -4,21 +4,22 @@ import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_brow
 import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit, summarizeNarrowDotNormalized, summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown } from '../scripts/benchmark_extended_ipa_ab.mjs';
 
 
-test('dot-normalized Narrow diagnostic removes only syllable dots and preserves phonetic distinctions', () => {
+test('dot-normalized Narrow diagnostic removes dots only from prediction and preserves gold phonetic detail', () => {
   const report = summarizeNarrowDotNormalized([
     { token: '가나', predicted: 'a.b', gold: 'ab', pronunciation_status: 'resolved' },
     { token: '자', predicted: 'tɕi', gold: 't͡ɕi', pronunciation_status: 'resolved' },
     { token: '아', predicted: 'aː', gold: 'a', pronunciation_status: 'resolved' },
+    { token: '가나-dot-gold', predicted: 'ab', gold: 'a.b', pronunciation_status: 'resolved' },
     { token: '미상', predicted: '', gold: null, pronunciation_status: 'unresolved' }
   ]);
   assert.equal(report.scoring_contract, 'single-primary-output-dot-normalized-diagnostic-v1');
-  assert.equal(report.normalization_contract, 'nfc-remove-literal-syllable-dot-only-v1');
-  assert.equal(report.scored_tokens, 3);
+  assert.equal(report.normalization_contract, 'engine-owned-prediction-only-syllable-dot-v2');
+  assert.equal(report.scored_tokens, 4);
   assert.equal(report.exact_matches, 1);
-  assert.equal(report.exact_match_rate, 1 / 3);
-  assert.equal(report.total_edit_distance, 2);
-  assert.equal(report.reference_characters, 7);
-  assert.equal(report.character_error_rate, 2 / 7);
+  assert.equal(report.exact_match_rate, 1 / 4);
+  assert.equal(report.total_edit_distance, 3);
+  assert.equal(report.reference_characters, 10);
+  assert.equal(report.character_error_rate, 3 / 10);
   assert.match(report.interpretation, /does not remove tie bars, aspiration, diacritics, length or tone/);
 });
 
