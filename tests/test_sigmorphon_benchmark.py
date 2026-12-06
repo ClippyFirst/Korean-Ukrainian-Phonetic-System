@@ -29,6 +29,8 @@ def test_converter_adds_only_audited_optional_length_alternatives(tmp_path):
     source.write_text("건물\tk ɘː n m u ɭ\n가다\tk a d a̠\n", encoding="utf-8")
     audit = {
         "status": "PASS",
+        "sigmorphon_commit": "821bcdece5a47820872215969f275004b0abe80c",
+        "wikipron_commit": "eedd3facdc121110d087e55cda936be16bbd5166",
         "words": ["건물"] + [f"기초{i}" for i in range(1, 39)],
         "optional_first_syllable_length": {
             "words": [f"추가{i}" for i in range(11)],
