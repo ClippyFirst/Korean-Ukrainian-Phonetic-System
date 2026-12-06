@@ -430,8 +430,8 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Node.js is required to create the IPA-Dict shared single-reference cohort")
-    ipa_dict_shared_path = open_root / "ipa-dict-ko-single-reference.json"
-    ipa_dict_filter_path = open_root / "ipa-dict-ko-single-reference-filter.json"
+    ipa_dict_shared_path = open_root / "ipa-dict-ko-reference-alternatives.json"
+    ipa_dict_filter_path = open_root / "ipa-dict-ko-reference-alternatives-filter.json"
     _run([
         node, str(ROOT / "scripts/export_ipa_dict_single_reference_cohort.mjs"),
         "--input", str(open_root / "ipa-dict-ko.json"),
@@ -443,15 +443,13 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     if (
         ipa_dict_filter.get("input_token_occurrences") != sample_size
         or ipa_dict_filter.get("retained_token_occurrences") != len(ipa_dict_shared_rows)
-        or ipa_dict_filter.get("retained_token_occurrences", 0) < 1
-        or ipa_dict_filter.get("input_token_occurrences")
-            != ipa_dict_filter.get("ambiguous_reference_tokens_excluded", 0)
-            + ipa_dict_filter.get("retained_token_occurrences", 0)
+        or ipa_dict_filter.get("retained_token_occurrences") != sample_size
+        or ipa_dict_filter.get("ambiguous_reference_tokens_excluded") != 0
         or ipa_dict_filter.get("policy")
-            != "exclude-multi-pronunciation-tokens-without-selecting-a-pronunciation"
+            != "retain-all-source-listed-pronunciation-alternatives"
     ):
-        raise AssertionError("IPA-Dict shared single-reference cohort has inconsistent filtering metadata")
-    print("IPA-Dict shared single-reference cohort", ipa_dict_filter, flush=True)
+        raise AssertionError("IPA-Dict source-alternative cohort did not preserve the complete sampled set")
+    print("IPA-Dict source-alternative cohort", ipa_dict_filter, flush=True)
 
     for variable in ("KOG2P_ROOT", "KOG2PADVANCED_ROOT", "HANGUL_TO_IPA_ROOT", "PHONEMIZE_BASELINE_DIR"):
         if not env.get(variable):
@@ -467,9 +465,9 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
         ("kspan-conservative", "K-SPAN 2.1 Conservative surface-phonetic sample",
          "K-SPAN 2.1 kspan_base.csv; CC0 1.0; joined to NIKL MKUFS2 (KOGL Type 1); official keystroke-to-IPA mapping",
          "kspan-conservative.json", sample_size),
-        ("ipa-dict-ko", "IPA-Dict Korean shared single-reference residual lexical sample",
-         f"open-dict-data/ipa-dict@{IPA_DICT_COMMIT} data/ko.txt; Korean source CC BY-SA 4.0; Wiktionary lineage; exact overlap excluded; multi-pronunciation tokens excluded without selecting a variant",
-         "ipa-dict-ko-single-reference.json", ipa_dict_filter["retained_token_occurrences"]),
+        ("ipa-dict-ko", "IPA-Dict Korean source-alternative residual lexical sample",
+         f"open-dict-data/ipa-dict@{IPA_DICT_COMMIT} data/ko.txt; Korean source CC BY-SA 4.0; Wiktionary lineage; exact overlap excluded; all comma-separated source pronunciations retained as accepted references",
+         "ipa-dict-ko-reference-alternatives.json", ipa_dict_filter["retained_token_occurrences"]),
     )
     multi_paths: list[str] = []
     for track, label, source, corpus_filename, expected_tokens in tracks:
