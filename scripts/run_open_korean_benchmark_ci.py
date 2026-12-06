@@ -28,16 +28,16 @@ KSPAN_BUNDLE_URL = (
 )
 KSPAN_METADATA_URL = "https://api.datacite.org/dois/10.18710/TWM79F"
 KSPAN_FILE_URLS = {
-    "kspan_base.csv": "https://dataverse.no/api/access/datafile/1010?format=original",
-    "kspan_doc.pdf": "https://dataverse.no/api/access/datafile/1009?gbrecs=true",
+    "kspan_base.csv": "https://dataverse.no/api/access/datafile/1010",
+    "kspan_doc.pdf": "https://dataverse.no/api/access/datafile/1009",
 }
 # The K-SPAN paper also publishes the same DOI at the institutional
 # opendata.uit.no Dataverse host. Try this legacy host only after the canonical
 # DataverseNO endpoint returns an explicit external-access failure; exact MD5
 # pins below remain mandatory before any source is accepted.
 KSPAN_FILE_URL_FALLBACKS = {
-    "kspan_base.csv": "https://opendata.uit.no/api/access/datafile/1010?format=original",
-    "kspan_doc.pdf": "https://opendata.uit.no/api/access/datafile/1009?gbrecs=true",
+    "kspan_base.csv": "https://opendata.uit.no/api/access/datafile/1010",
+    "kspan_doc.pdf": "https://opendata.uit.no/api/access/datafile/1009",
 }
 KSPAN_EXPECTED_MD5 = {
     "kspan_base.csv": "a0753c4f2421eb071d76b730eb87cbeb",
