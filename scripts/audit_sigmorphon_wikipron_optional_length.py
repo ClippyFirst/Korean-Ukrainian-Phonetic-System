@@ -41,7 +41,7 @@ OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
 PARENTHESIS_POLICY = (
     "WikiPron default scraping removes parentheses but retains their contents; "
     "optional Wiktionary first-syllable [V(ː)] is therefore serialized with the long form. "
-    "The separately audited 39-word ɘ(ː) subset remains a distinct quality convention."
+    "The separately audited 39-word ɘ(ː) subset remains a distinct quality convention. The two additional 2021 Wiktionary entries 개장 and 깨다 are included; the Busan-specific 바닥 variant is excluded from the Standard Seoul set."
 )
 
 
