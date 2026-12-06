@@ -86,3 +86,14 @@ A second source-conditioned change covers sibilants before consonant-initial ㅢ
 The shared lexicon also adds NIKL entry 37397, 권총[권ː총], as an exact first-syllable lexical-length attestation. Project IPA /kwʌːn.tɕʰoŋ/ and Ukrainian target are derived; the target remains provisional. The other 22 words in the 39-word subset are not inferred from this entry or from spelling.
 
 **v29 acceptance:** profile version 29, the 39-word [ɘ(ː)] candidates, the 11 exact [V(ː)] candidates, and Python/Browser composition changes are committed. Exact-head CI and the paired benchmark are still pending at this checkpoint; keep the v28 verified metrics as the last published score until a v29 artifact reports both datasets, CER, engine errors and output-set cardinality.
+
+## Addendum — exhaustive 1,000-headword cross-check (2026-12-07)
+
+The pinned SIGMORPHON Korean test split was compared against every headword in the pinned WikiPron Korean narrow TSV, not only the original 39-word ɘː subset. All 1,000 SIGMORPHON headwords had a WikiPron match. Three headwords had a second distinct WikiPron pronunciation:
+- **개장** — accepted short first-syllable form is explicitly supported by Wiktionary Etymology 2 optional [ɛ(ː)] notation, immutable revision 61829025.
+- **깨다** — accepted short first-syllable form is explicitly supported by Wiktionary Etymology 1 optional [ɛ(ː)] notation, immutable revision 63191168.
+- **바닥** — the extra form [pɐdɐk̚] is explicitly labeled Busan, while the SIGMORPHON primary is Standard Seoul [pa̠da̠k̚]. It is therefore not an accepted alternative for this standard-Korean track and is retained as an audited exclusion, not silently credited.
+
+The SIGMORPHON accepted alternative inventory is therefore **52 forms**: 39 source-serialized [ɘ(ː)] forms plus 13 individually reviewed optional [V(ː)] headwords. The audit, converter, Python Narrow adapter, and tests now share the same 13-headword inventory. No generic vowel-length equivalence is introduced.
+
+The audit also confirmed that UGTPHON's 103 comma-separated phoneme records in the pinned test JSON all belong to multi-orthographic/non-Hangul token groups; **zero eligible Hangul-only tokens** have comma-separated IPA alternatives. IPA-Dict's 54 multi-pronunciation tokens remain retained as accepted source references. Corpus-specific source references remain distinct from inferred phonetic mergers.
