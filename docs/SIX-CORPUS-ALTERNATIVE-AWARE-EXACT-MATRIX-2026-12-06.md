@@ -6,7 +6,7 @@ The earlier table below is retained only as a historical baseline. It is **not**
 
 The corrected source-reference contract now:
 - retains every comma-separated IPA-Dict pronunciation in the sampled cohort (54 multi-pronunciation tokens are expected and CI-enforced; none are dropped);
-- retains the original SIGMORPHON IPA as primary and adds the 50 source-audited optional first-syllable-length forms (39 `ɘː`-lineage words plus 11 individually reviewed headwords);
+- retains the original SIGMORPHON IPA as primary and adds the 52 source-audited optional first-syllable-length forms (39 `ɘː`-lineage words plus 13 individually reviewed headwords);
 - passes each token's complete accepted reference list to the same scorer for all 10 baseline engines and ClippyFirst Narrow v36;
 - keeps strict primary-reference Exact separately reportable from Alternative-aware Exact;
 - removes syllable dots only from Native/Narrow predictions; all external-engine prediction dots and all gold-side dots remain intact.
