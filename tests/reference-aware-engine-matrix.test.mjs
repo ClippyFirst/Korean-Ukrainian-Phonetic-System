@@ -33,11 +33,11 @@ test('contextual lenis voicing remains research-only in all default reference pr
 test('six-corpus profiles are explicit and generic corpora do not inherit Seoul/K-SPAN mergers', async () => {
   assert.deepEqual(PROFILES, {
     UGTPHON: 'ugtphon-single-reference-v1',
-    SIGMORPHON: 'sigmorphon-single-reference-v1',
+    SIGMORPHON: 'sigmorphon-wikipron-optional-length-v2',
     'Seoul Corpus SLR113': 'seoul-phonemic-v1',
     'K-SPAN Modern': 'kspan-modern-worldbet-v1',
     'K-SPAN Conservative': 'kspan-conservative-worldbet-v1',
-    'IPA-Dict Korean': 'ipa-dict-single-reference-v1'
+    'IPA-Dict Korean': 'ipa-dict-source-pronunciation-alternatives-v2'
   });
   assert.equal(normalizeReferenceAwareIpa('aɡa', PROFILES.UGTPHON, '아가').normalized, 'aɡa');
   assert.equal(normalizeReferenceAwareIpa('ɛ', PROFILES.SIGMORPHON, '애').normalized, 'ɛ',
