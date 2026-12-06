@@ -1925,3 +1925,21 @@ The residuals are dominated by profile-sensitive vowel quality, stop/affricate v
 
 
 Source-syllable alignment continuation: Narrow v35 residual analysis now reuses the existing `Extended IPA` segment IR's `source_span` to map each predicted IPA edit to its generating Hangul syllable when segment counts align. It emits only aggregate pattern × source-syllable context counts; it does not export syllable text, IPA strings or row IDs. Multi-syllable spans, count mismatches and ambiguous deletion boundaries fail closed. Official Verify [47403236191](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47403236191) passed 1,751/1,751 Browser tests plus Python and clean-wheel checks on `3b71ce2`. Dedicated artifact run [47403236157](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47403236157) is in progress; source-aligned totals remain PARTIAL pending artifact inspection.
+
+
+## Continuation audit — 2026-12-06 — completed 11×6 Alternative-aware Exact benchmark
+
+### Task ledger
+
+- **DONE_VERIFIED — strict-preserving Alternative-aware Exact:** PR #542 head `b313bfe4f05f60cec2a944a61a779b7a84a841d9` updates the scorer so profile-aware normalization is an additional accepted route, not a replacement for strict comparison. Tests cover strict tie-bar identity, prediction-side tie-bar normalization, and preservation of gold-side tie bars.
+- **DONE_VERIFIED — six corpus scoring:** [workflow run 47684211050](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47684211050) concluded SUCCESS. The primary multi-engine job completed all 26 substantive steps, including six track scoring, aggregate summary generation and artifact upload.
+- **DONE_VERIFIED — artifact inspection:** downloaded artifact ID `16003449243`, SHA-256 `7b2da74c85a62e1f9c86fddb794686f6a307593406c26dcd64c32a395e3ec57b`; parsed six reference-aware track records and all 11 engine entries per track (66 cells). The complete matrix with numerators, denominators and CER is retained in [the 2026-12-06 matrix report](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md).
+- **DONE_VERIFIED — generic corpus profile isolation:** UGTPHON, SIGMORPHON and IPA-Dict use explicit single-reference profiles without importing Seoul/K-SPAN phonological mergers. IPA-Dict's multi-pronunciation entries are excluded from its shared single-reference cohort.
+- **PARTIAL — PR integration:** PR #542 is Open/Draft and has not been merged. Its base is the Seoul SLR113 fallback branch; stack reconciliation and final review remain required.
+- **DEFERRED — neural engines:** optional ByT5 and CharsiuG2P jobs and dependent pairing were SKIPPED by workflow conditions. No result is claimed.
+- **BLOCKED — independent narrow phonetic truth:** Seoul gold is phonemic; K-SPAN is not speaker-matched independently adjudicated narrow IPA. The K-SPAN key/WorldBet integrity warning remains 22,843 mismatches.
+- **BLOCKED — Ukrainian output quality:** this benchmark does not test IPA-to-Ukrainian adaptation.
+
+### Verification / readiness
+
+The workflow's primary job is successful and its 66 aggregate cells have been inspected. This is benchmark-software verification, not release certification. Repository status remains **research-stage partial prototype** until Ukrainian target validation and independent acoustic/reference adjudication are complete.
