@@ -101,8 +101,8 @@ test('real source register is structurally valid and unresolved rights remain vi
   const wiktionaryAppendix = report.records.find(record => record.sourceId === 'SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX');
   assert.ok(wiktionaryAppendix, 'the pinned Korean pronunciation appendix must be registered');
   assert.equal(wiktionaryAppendix.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE');
-  const wiktionaryOptionalLength = report.records.find(record => record.sourceId === 'SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11');
-  assert.ok(wiktionaryOptionalLength, 'the 11 exact optional-length headword revisions must be registered');
+  const wiktionaryOptionalLength = report.records.find(record => record.sourceId === 'SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-13');
+  assert.ok(wiktionaryOptionalLength, 'the 13 exact optional-length headword revisions must be registered');
   assert.equal(wiktionaryOptionalLength.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE');
   const wikipron = report.records.find(record => record.sourceId === 'SRC-WIKIPRON-KOR-NARROW-2021');
   assert.ok(wikipron, 'the pinned WikiPron Korean narrow source must be registered');
