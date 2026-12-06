@@ -24,6 +24,21 @@ def test_converter_preserves_ipa_and_marks_official_test_split(tmp_path):
     assert rows[1]["tokens"][0]["phoneme"] == "hak̚k͈jo̞"
 
 
+def test_converter_adds_only_audited_optional_length_alternatives(tmp_path):
+    source = tmp_path / "kor_test.tsv"
+    source.write_text("건물\\tk ɘː n m u ɭ\\n가다\\tk a d a̠\\n", encoding="utf-8")
+    audit = {
+        "status": "PASS",
+        "words": ["건물"] + [f"기초{i}" for i in range(1, 39)],
+        "optional_first_syllable_length": {"words": [f"추가{i}" for i in range(11)]},
+    }
+    rows = _load_converter().convert(source, expected_rows=2, optional_length_audit=audit)
+    assert rows[0]["tokens"][0]["phoneme"] == "kɘːnmuɭ, kɘnmuɭ"
+    assert rows[0]["tokens"][0]["primary_phoneme"] == "kɘːnmuɭ"
+    assert rows[0]["tokens"][0]["reference_alternatives"][0]["kind"] == "optional_first_syllable_length"
+    assert rows[1]["tokens"][0]["phoneme"] == "kada̠"
+
+
 def test_converter_rejects_duplicate_words_and_bad_tsv(tmp_path):
     source = tmp_path / "kor_test.tsv"
     source.write_text("가다\tk a d a̠\n가다\tk a d a̠\n", encoding="utf-8")
