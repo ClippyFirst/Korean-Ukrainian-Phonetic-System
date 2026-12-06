@@ -19,6 +19,8 @@ from scripts.run_open_korean_benchmark_ci import (
     _download_kspan_sources,
     main as run_open_benchmark_main,
     _extract_kspan_dataset_bundle,
+    _download_seoul_archive,
+    SEOUL_URLS,
 )
 from scripts.prepare_korean_open_benchmarks import (
     _load_kspan,
@@ -107,6 +109,29 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
             self.assertIn("--http1.1", curl.call_args.args[0])
             self.assertFalse(destination.with_name(destination.name + ".part").exists())
 
+
+    def test_seoul_mirror_transport_failures_remain_external_blockers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "label.tgz"
+            failures = [ExternalSourceUnavailable(f"TLS timeout: {url}") for url in SEOUL_URLS]
+            with patch("scripts.run_open_korean_benchmark_ci._download", side_effect=failures):
+                with self.assertRaisesRegex(
+                    ExternalSourceUnavailable,
+                    "all SLR113 label archive mirrors are temporarily unavailable",
+                ):
+                    _download_seoul_archive(destination)
+
+    def test_seoul_mirror_hash_mismatch_is_not_downgraded_to_transport_blocker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "label.tgz"
+
+            def wrong_payload(url, path):
+                path.write_bytes(b"not-the-pinned-SLR113-archive")
+
+            with patch("scripts.run_open_korean_benchmark_ci._download", side_effect=wrong_payload):
+                with patch("scripts.run_open_korean_benchmark_ci._sha256", return_value="wrong-hash"):
+                    with self.assertRaisesRegex(RuntimeError, "failed validation"):
+                        _download_seoul_archive(destination)
 
     def test_kspan_bundle_and_pinned_file_403s_become_external_blocker(self):
         import urllib.error

@@ -266,6 +266,30 @@ def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
     return sources["kspan_base.csv"], sources["kspan_doc.pdf"]
 
 
+def _download_seoul_archive(destination: Path) -> Path:
+    """Fetch SLR113 from its mirrors and preserve transport-blocker classification."""
+    errors: list[Exception] = []
+    for url in SEOUL_URLS:
+        try:
+            _download(url, destination)
+            actual_hash = _sha256(destination)
+            if actual_hash != SEOUL_SHA256:
+                raise ValueError(
+                    f"SLR113 mirror returned an unexpected archive hash: {url} "
+                    f"(expected {SEOUL_SHA256}, got {actual_hash})"
+                )
+            return destination
+        except Exception as exc:
+            errors.append(exc)
+
+    detail = "; ".join(f"{type(error).__name__}: {error}" for error in errors)
+    if errors and all(isinstance(error, ExternalSourceUnavailable) for error in errors):
+        raise ExternalSourceUnavailable(
+            f"all SLR113 label archive mirrors are temporarily unavailable: {detail}"
+        ) from errors[-1]
+    raise RuntimeError(f"all SLR113 label archive mirrors failed validation: {detail}") from errors[-1]
+
+
 def _extract_seoul_archive(archive_path: Path, destination: Path) -> Path:
     destination.mkdir(parents=True, exist_ok=True)
     with tarfile.open(archive_path, "r:gz") as archive:
@@ -338,18 +362,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     _download(IPA_DICT_URL, ipa_dict)
 
     seoul_archive = workdir / "seoul-label.tgz"
-    last_error: Exception | None = None
-    for url in SEOUL_URLS:
-        try:
-            _download(url, seoul_archive)
-            if _sha256(seoul_archive) != SEOUL_SHA256:
-                raise ValueError(f"SLR113 mirror returned an unexpected archive hash: {url}")
-            last_error = None
-            break
-        except Exception as exc:
-            last_error = exc
-    if last_error is not None:
-        raise RuntimeError(f"all SLR113 label archive mirrors failed: {last_error}") from last_error
+    _download_seoul_archive(seoul_archive)
     textgrid_root = _extract_seoul_archive(seoul_archive, seoul_root)
 
     inventory = workdir / "seoul-corpus-inventory.json"
