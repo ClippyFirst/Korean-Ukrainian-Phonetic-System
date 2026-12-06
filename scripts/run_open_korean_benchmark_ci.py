@@ -28,17 +28,18 @@ KSPAN_BUNDLE_URL = (
 )
 KSPAN_METADATA_URL = "https://api.datacite.org/dois/10.18710/TWM79F"
 KSPAN_FILE_URLS = {
-    "kspan_base.csv": "https://dataverse.no/api/access/datafile/1010",
+    # Dataverse's default access representation is the archival .tab form.
+    # The published MD5 pin is for the uploaded original kspan_base.csv.
+    "kspan_base.csv": "https://dataverse.no/api/access/datafile/1010?format=original",
     "kspan_doc.pdf": "https://dataverse.no/api/access/datafile/1009",
 }
-# The K-SPAN paper also publishes the same DOI at the institutional
-# opendata.uit.no Dataverse host. Try this legacy host only after the canonical
-# DataverseNO endpoint returns an explicit external-access failure; exact MD5
-# pins below remain mandatory before any source is accepted.
-KSPAN_FILE_URL_FALLBACKS = {
-    "kspan_base.csv": "https://opendata.uit.no/api/access/datafile/1010",
-    "kspan_doc.pdf": "https://opendata.uit.no/api/access/datafile/1009",
-}
+# The paper-linked institutional Dataverse mirror is used only through its
+# DOI-and-version-addressed bundle endpoint. File IDs are installation-local
+# and must never be reused across Dataverse hosts.
+KSPAN_BUNDLE_FALLBACK_URL = (
+    "https://opendata.uit.no/api/access/dataset/:persistentId/versions/2.1"
+    "?persistentId=doi:10.18710/TWM79F&format=original"
+)
 KSPAN_EXPECTED_MD5 = {
     "kspan_base.csv": "a0753c4f2421eb071d76b730eb87cbeb",
     "kspan_doc.pdf": "2bf63cc0704a2fe3b4c40445192af77f",
@@ -158,11 +159,13 @@ def _validate_kspan_metadata(payload: dict[str, Any]) -> None:
 
 
 def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
-    """Fetch the pinned K-SPAN v2.1 files, falling back to individual file IDs.
+    """Fetch pinned K-SPAN v2.1 originals; never reuse file IDs across hosts.
 
-    Dataverse's versioned bundle endpoint can be denied independently of its
-    public per-file access endpoints. A fallback is safe only because both
-    individual files are checked against the exact published v2.1 MD5 values.
+    Dataverse's versioned bundle can be denied independently of public
+    per-file access. The per-file CSV request explicitly asks for the saved
+    original because the published MD5 is not the generated archival .tab
+    representation. If canonical access fails, the institutional mirror is
+    queried by DOI and version, not by installation-local file IDs.
     """
     workdir.mkdir(parents=True, exist_ok=True)
     bundle = workdir / "kspan-dataverse-v2.1.zip"
@@ -170,8 +173,8 @@ def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
         _download(KSPAN_BUNDLE_URL, bundle)
     except RuntimeError as bundle_error:
         print(
-            "K-SPAN versioned bundle endpoint unavailable; trying pinned public "
-            f"file IDs 1010/1009: {bundle_error}",
+            "K-SPAN versioned bundle endpoint unavailable; trying canonical "
+            f"version-pinned file URLs: {bundle_error}",
             file=sys.stderr,
             flush=True,
         )
@@ -179,41 +182,41 @@ def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
             filename: workdir / filename
             for filename in ("kspan_base.csv", "kspan_doc.pdf")
         }
-        file_errors = []
         try:
             for filename, url in KSPAN_FILE_URLS.items():
-                try:
-                    _download(url, paths[filename])
-                except ExternalSourceUnavailable as primary_error:
-                    fallback_url = KSPAN_FILE_URL_FALLBACKS[filename]
-                    print(
-                        f"K-SPAN canonical file endpoint unavailable for {filename}; "
-                        f"trying the paper-linked institutional host: {primary_error}",
-                        file=sys.stderr,
-                        flush=True,
-                    )
-                    try:
-                        _download(fallback_url, paths[filename])
-                    except RuntimeError as fallback_error:
-                        message = f"{filename}: canonical={primary_error}; institutional={fallback_error}"
-                        file_errors.append(message)
-                        if isinstance(fallback_error, ExternalSourceUnavailable):
-                            raise ExternalSourceUnavailable("; ".join(file_errors)) from fallback_error
-                        raise RuntimeError("; ".join(file_errors)) from fallback_error
+                _download(url, paths[filename])
+            sources = paths
+        except ExternalSourceUnavailable as file_error:
+            fallback_bundle = workdir / "kspan-institutional-v2.1.zip"
+            print(
+                "K-SPAN canonical file access unavailable; trying the "
+                f"paper-linked mirror by DOI/version: {file_error}",
+                file=sys.stderr,
+                flush=True,
+            )
+            try:
+                _download(KSPAN_BUNDLE_FALLBACK_URL, fallback_bundle)
+            except ExternalSourceUnavailable as fallback_error:
+                message = (
+                    "K-SPAN v2.1 unavailable through the canonical versioned "
+                    "bundle, canonical pinned files, and DOI-versioned "
+                    f"institutional mirror: bundle={bundle_error}; "
+                    f"files={file_error}; mirror={fallback_error}"
+                )
+                if isinstance(bundle_error, ExternalSourceUnavailable):
+                    raise ExternalSourceUnavailable(message) from fallback_error
+                raise RuntimeError(message) from fallback_error
+            csv_path, doc_path = _extract_kspan_dataset_bundle(fallback_bundle, workdir)
+            sources = {"kspan_base.csv": csv_path, "kspan_doc.pdf": doc_path}
         except RuntimeError as file_error:
             message = (
                 "K-SPAN v2.1 download failed through the versioned bundle and "
-                "all pinned individual file endpoints; bundle error: "
-                f"{bundle_error}; individual-file error: {file_error}"
+                f"canonical pinned file endpoints; bundle={bundle_error}; "
+                f"files={file_error}"
             )
-            # A pair of explicit HTTP-access failures is an external dependency
-            # blocker, not a defect in the core engine or its benchmark outputs.
-            # Preserve the blocker as a machine-readable status so core results
-            # and their aggregate artifact can still be published.
             if isinstance(bundle_error, ExternalSourceUnavailable) and isinstance(file_error, ExternalSourceUnavailable):
                 raise ExternalSourceUnavailable(message) from file_error
             raise RuntimeError(message) from file_error
-        sources = paths
     else:
         csv_path, doc_path = _extract_kspan_dataset_bundle(bundle, workdir)
         sources = {"kspan_base.csv": csv_path, "kspan_doc.pdf": doc_path}
