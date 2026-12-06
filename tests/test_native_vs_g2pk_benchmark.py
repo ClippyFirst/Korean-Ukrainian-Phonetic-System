@@ -22,10 +22,17 @@ def test_paired_native_vs_g2pk_scoring_removes_dots_only_from_native():
     assert g2pk["exact"] is False
 
 
-def test_paired_external_default_preserves_prediction_dots_but_normalizes_gold():
+def test_paired_external_default_preserves_prediction_and_gold_dot_positions():
     external = MODULE._score_prediction("ka", "k.a")
     assert external["normalized_predicted"] == "ka"
-    assert external["exact"] is True
+    assert external["exact"] is False
+
+    aligned = MODULE._score_prediction("k.a", "k.a")
+    assert aligned["normalized_predicted"] == "k.a"
+    assert aligned["exact"] is True
+
+    native_against_dotted_gold = MODULE._score_prediction("ka", "k.a", "clippyfirst_native")
+    assert native_against_dotted_gold["exact"] is False
 
 
 def test_paired_scoring_removes_selected_diacritics_from_predictions_not_gold():
