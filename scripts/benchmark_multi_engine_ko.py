@@ -1753,6 +1753,7 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
         "eligible_token_occurrences": len(items),
         "unique_hangul_words": len(words),
         "normalization": {
+            "normalization_contract": "multi-engine-prediction-only-quality-diacritic-normalization-v2",
             "function": "benchmark_ugtphon_ko.normalize_ipa",
             "rules": "NFD canonicalization, g->ɡ, tie bars and whitespace are normalized for comparison; selected narrow quality diacritics are removed from prediction samples only and preserved in gold references; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are normalized away",
             "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
