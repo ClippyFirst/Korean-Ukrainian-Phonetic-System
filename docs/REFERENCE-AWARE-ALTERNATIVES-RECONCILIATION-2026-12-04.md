@@ -488,3 +488,12 @@ Exact-head Verify and corrected matrix are queued on `469bfb8c2422c5b0b80bdb0a47
 The legacy Python/browser/reference-aware normalizers now preserve affricate tie bars in gold references; prediction call sites opt into tie-bar removal. Strict Narrow Exact/CER preserves tie bars. Reference-aware strict_exact preserves tie bars on both sides while its separate diagnostic candidate may remove them from prediction only. Directional regression tests cover both directions.
 
 Unified scoring contract v3, broad-candidate benchmark v3, multi-engine diagnostic v7. Exact-head CI and corrected matrix are queued on `2b0d9fbf4a4386e65ed6df4fc000b8610b287ea8`.
+
+
+## 2026-12-06 — post-CI test repair and exact-head queue
+
+The browser regression on the intermediate evaluator head exposed one stale assertion that still expected the old symmetric quality-mark removal. The assertion was corrected: prediction `a` against gold `a̠` is now a mismatch, and the selected mark remains visible in the gold-side normalized reference. This is a test expectation correction, not a change to scoring or engine behavior. The unified normalization contract is v3 and covers prediction-only removal of the selected quality marks and affricate tie bars; gold preserves all present marks/tie bars. Strict Narrow Exact/CER remains NFC-only.
+
+Code/test head: `f92978f5549869557be29da8997da1bcfc66b900`. The earlier failing Narrow test was run `47630183703` (19/20 browser tests; only the stale symmetric-expectation assertion failed). The fix is in `b2d8352828acfb4da07a70d3b0f98e3c6d55b12e`; the Narrow shared diagnostic metadata was aligned to v3 in `f92978f5549869557be29da8997da1bcfc66b900`.
+
+Exact-head CI for the latest code is not yet complete: Verify push `47630718185` is queued; Verify PR `47630722051` is queued; multi-engine matrix push `47630718202` is pending; Narrow primary Exact/CER push `47630718194` is pending. Duplicate PR-triggered matrix/Narrow runs `47630722042` and `47630722063` were cancelled while the push-triggered counterparts remain pending. No current 11×6 scores or ranking are certified. The previously observed K-SPAN v2.1 retrieval failure remains: pinned Dataverse API HTTP 403 and institutional mirror DNS failure; no substitute data is permitted.
