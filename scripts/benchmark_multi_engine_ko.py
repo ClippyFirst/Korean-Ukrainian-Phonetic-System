@@ -1756,6 +1756,9 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
         "normalization": {
             "function": "benchmark_ugtphon_ko.normalize_ipa",
             "rules": "NFD canonicalization, g->ɡ, tie bars and whitespace are normalized for comparison; selected narrow quality diacritics are removed from prediction samples only and preserved in gold references; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are normalized away",
+            "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
+            "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
+            "gold_diacritic_policy": "preserve-all-present-diacritics",
             "gold_variants": "CER, PER and feature proxy independently select the best comma-separated IPA alternative for their own metric",
         },
         "dot_only_normalization": {
@@ -1766,6 +1769,7 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
         },
         "broad_candidate_profile": {
             **_BROAD_CANDIDATE_PROFILE,
+            "diacritic_application_policy": "selected quality diacritics removed from prediction only; gold references retain them",
             "reference_feature_loss_counts": _reference_broad_candidate_loss(items),
         },
         "engine_order": list(engine_results),
