@@ -5466,3 +5466,12 @@ Final scoring/test code head: `2b0d9fbf4a4386e65ed6df4fc000b8610b287ea8`; latest
 - K-SPAN metadata page confirms the public CC0 source and file metadata, but the datafile API download is unavailable to CI. Acceptance remains: retrieve the official pinned K-SPAN 2.1 file, validate its recorded hash and source metadata, complete all six tracks, inspect the aggregate 11×6 artifact and rerun any failed gate.
 
 No final full-matrix scores or release-readiness claim is made while these jobs are queued and the K-SPAN source download remains unavailable.
+
+
+## 2026-12-06 — post-CI test repair and exact-head queue
+
+The browser regression on the intermediate evaluator head exposed one stale assertion that still expected the old symmetric quality-mark removal. The assertion was corrected: prediction `a` against gold `a̠` is now a mismatch, and the selected mark remains visible in the gold-side normalized reference. This is a test expectation correction, not a change to scoring or engine behavior. The unified normalization contract is v3 and covers prediction-only removal of the selected quality marks and affricate tie bars; gold preserves all present marks/tie bars. Strict Narrow Exact/CER remains NFC-only.
+
+Code/test head: `f92978f5549869557be29da8997da1bcfc66b900`. The earlier failing Narrow test was run `47630183703` (19/20 browser tests; only the stale symmetric-expectation assertion failed). The fix is in `b2d8352828acfb4da07a70d3b0f98e3c6d55b12e`; the Narrow shared diagnostic metadata was aligned to v3 in `f92978f5549869557be29da8997da1bcfc66b900`.
+
+Exact-head CI for the latest code is not yet complete: Verify push `47630718185` is queued; Verify PR `47630722051` is queued; multi-engine matrix push `47630718202` is pending; Narrow primary Exact/CER push `47630718194` is pending. Duplicate PR-triggered matrix/Narrow runs `47630722042` and `47630722063` were cancelled while the push-triggered counterparts remain pending. No current 11×6 scores or ranking are certified. The previously observed K-SPAN v2.1 retrieval failure remains: pinned Dataverse API HTTP 403 and institutional mirror DNS failure; no substitute data is permitted.
