@@ -36,7 +36,7 @@ OPTIONAL_FIRST_SYLLABLE_LENGTH_WORDS = {
     "곰쥐": {"vowel": "o̞", "wiktionary_revision": "81884582"},
     "문의": {"vowel": "u", "wiktionary_revision": "66073146"},
     "개장": {"vowel": "ɛ", "narrow_vowel": "ɛ̝", "wiktionary_revision": "61829025"},
-    "깨다": {"vowel": "ɛ", "narrow_vowel": "ɛ̝", "wiktionary_revision": "63191168"},
+    "깨다": {"vowel": "ɛ", "narrow_vowel": "ɛ̝", "wiktionary_revision": "62230018"},
 }
 PARENTHESIS_POLICY = (
     "WikiPron default scraping removes parentheses but retains their contents; "
