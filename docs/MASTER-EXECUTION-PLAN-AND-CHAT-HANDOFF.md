@@ -5696,8 +5696,8 @@ Current state: scoring and benchmark implementation **DONE_VERIFIED**; full corr
 
 Corrected-head verification:
 - `5d624c23cdb1e549e3700b55670113979206f48c` — current head at the time of this update.
-- Verify #47709798584 PASS; Narrow benchmark #47709803171 PASS; exhaustive register #47709803300 PASS.
-- Full all-engine 11×6 benchmark #47709803222 remains pending and has no artifact. Do not publish corrected scores until it succeeds and the artifact has been parsed.
+- Verify #47709798584 PASS; Narrow benchmark #47709803171 PASS for the earlier 50-form inventory; the expanded 52-form run #47710947956 exposed an `ɛ`/`ɛ̝` adapter mismatch, now fixed in head `a21684994acf016a83e911c3e12bfa167de161c3`, with rerun #47711286467 in progress. Exhaustive register #47709803300 PASS.
+- The first 11×6 rerun #47709803222 was cancelled; #47709010066 failed only at the final summary gate because the Narrow report still declared IPA-Dict alternatives excluded. The summary metadata and shared-cohort validator are now fixed. Current all-engine 11×6 run #47711286463 is pending on corrected code head `a21684994acf016a83e911c3e12bfa167de161c3`. Do not publish corrected scores until it succeeds and the artifact has been parsed.
 - Prior matrix document has been relabeled historical/superseded in `docs/SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md`.
 
 Next genuine acceptance gate: obtain #47709803222 artifact, independently check 6×11 cells, alternative-match counts, denominators, and Native/Narrow dot policy; then replace historical table and update this handoff with final SHA and commands/evidence. Repository remains research-stage partial prototype, not release-ready.
