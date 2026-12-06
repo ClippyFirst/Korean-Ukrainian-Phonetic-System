@@ -236,8 +236,8 @@ jobs:
           assert all(row.get("lang") == "ko" and row.get("split") == "test" for row in rows)
           assert len({row["tokens"][0]["canonical"] for row in rows}) == 1000
           alternatives = [row for row in rows if row["tokens"][0]["reference_alternatives"]]
-          assert len(alternatives) == 50, f"expected 50 source-audited optional-length alternatives, got {len(alternatives)}"
-          print("Validated SIGMORPHON 2021 Korean test split: 1,000 unique words; 50 source-audited optional-length alternative sets; CC BY-SA 3.0 data")
+          assert len(alternatives) == 52, f"expected 52 source-audited optional-length alternatives, got {len(alternatives)}"
+          print("Validated SIGMORPHON 2021 Korean test split: 1,000 unique words; 52 source-audited optional-length alternative sets; CC BY-SA 3.0 data")
           PY
 
       - name: Run benchmark adapter tests
