@@ -1306,3 +1306,17 @@ The artifact's `dotless_engine_matrix` validates exactly **11 engines × 6 track
 The canonical reader-facing table, with exact numerators/denominators and CER alongside each Exact rate, is [SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md). Do not conflate this primary Alternative-aware Exact with strict-only, dot-only, shared-normalized, Broad sensitivity, or set-valued oracle metrics.
 
 The scorer contract now preserves strict Exact as a floor: profile-aware accepted alternatives add matches but cannot remove strict identity. Prediction-side tie-bar handling is tested against immutable gold-side tie bars. Optional ByT5 and CharsiuG2P jobs were SKIPPED, not passed. Seoul is phonemic rather than narrow phonetic gold; K-SPAN remains subject to the recorded key/WorldBet integrity warning. Ukrainian target adaptation and independent narrow acoustic adjudication remain outside this benchmark.
+
+## 2026-12-07 correction — source-reference alternatives (PARTIAL)
+
+The prior six-corpus matrix is historical, not the final all-alternatives result. The corrected implementation retains all source-listed IPA-Dict variants (CI expects 54 sampled multi-pronunciation tokens and excludes none) and adds only the 50 SIGMORPHON optional first-syllable-length variants verified against pinned WikiPron/Wiktionary evidence (39 ɘː-lineage entries plus 11 headword-audited entries). The primary source form remains immutable and secondary accepted forms are separately counted.
+
+The scorer applies the same complete accepted-reference set to every engine occurrence: all 10 packaged baseline engines plus Native/Narrow policy handling, including ClippyFirst Narrow v36. Only Native/Narrow prediction syllable dots are removed; external prediction dots and all gold dots remain unchanged. Strict primary-reference Exact remains separate from Alternative-aware Exact.
+
+Evidence on corrected head `5d624c23cdb1e549e3700b55670113979206f48c`:
+- Verify workflow [47709798584](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709798584): PASS (Python regression/data integrity, clean wheel install, browser regression/build); NIKL metadata-only inventory skipped by policy.
+- Narrow workflow [47709803171](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709803171): PASS; 39 + 11 SIGMORPHON reference evidence audited and converter ran.
+- Exhaustive register extraction [47709803300](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709803300): PASS.
+- Corrected 11×6 all-engine scoring [47709803222](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709803222): pending at handoff; no corrected percentages may be claimed until its artifact is available.
+
+Acceptance criterion remains a successful 11-engine × 6-track artifact with 66 cells, each scored against every accepted source reference, plus the strict-primary secondary audit. Do not reuse the old score table as the corrected result.
