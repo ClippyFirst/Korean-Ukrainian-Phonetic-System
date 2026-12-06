@@ -5518,3 +5518,33 @@ Evidence/status at handoff update:
 - The score-focused rerun now disables repeated timing loops to avoid spending runner time on five extra full-corpus passes that are not required for the requested accuracy matrix. Its artifact must still be inspected for all 11 engines × six tracks and both Native/Narrow modes before publishing scores.
 
 No corrected 11×6 aggregate scores are certified at this point. Acceptance remains: complete the corrected multi-engine workflow, inspect the artifact for engine/track coverage and the prediction-only dot policy, validate all cells, then update this handoff with exact metrics and run IDs. K-SPAN v2.1 retrieval remains an independent evidence blocker where the official Dataverse file endpoint returns HTTP 403 and the institutional mirror fails DNS; no substitute corpus is allowed.
+
+
+## 2026-12-06 — repository-wide gold-dot preservation audit
+
+Latest scoring/workflow code head: `02e6f3a5fd4cc2fb8ae13305e544b415a51411f2` on `feat/native-nasal-palatalization-ipa-v36-2026-12-05`. PR #540 remains open/draft and mergeable; its base remains `fix/engine-aware-dot-normalization-2026-12-05`. No merge was performed.
+
+The syllable-dot rule was audited beyond the main multi-engine scorer and corrected across the active comparison paths:
+
+- `scripts/benchmark_multi_engine_ko.py`: gold variants now preserve dots; only Native/Narrow predictions remove them. Dot-only contract v2.
+- `scripts/reference_aware_ipa_scoring.mjs`: gold and external prediction dots are preserved at their original segment boundaries. Dots are excluded from phonological context matching, then restored after contextual transformations. Native/Narrow predictions alone omit them. Dot-boundary tracking is adjusted for token expansion/contraction and tie-bar tokenization.
+- `scripts/benchmark_ugtphon_ko.py`: generic IPA normalizer now preserves dots by default; the Native prediction call explicitly removes them; gold uses `remove_dots=False`.
+- `scripts/benchmark_ugtphon_ko_surface.py`: Native prediction explicitly removes dots; gold uses the preserving default.
+- `scripts/benchmark_native_vs_g2pk_ko.py`: Native prediction alone removes dots; g2pk predictions and all gold alternatives preserve them.
+
+Regression tests now cover gold-side dots, external prediction dot positions, Native/Narrow prediction-only removal, and external affricate tie-bar normalization without moving a following syllable dot. The reference-aware matrix policy string now states the same contract.
+
+The 11×6 workflow had another stale gate: the UGTPHON validator had been updated to Broad IPA v3, but the SIGMORPHON validator still required v2. The stale SIGMORPHON gate was updated in `02e6f3a5`. The earlier run `47651682783` failed specifically at the SIGMORPHON validator with `baseline report lacks Broad IPA benchmark v2`; its artifact is not accepted as final evidence. It predates the strict gold-dot policy and must not be reused for scores.
+
+Score-focused timing optimization remains in effect: both multi-engine benchmark invocations use `--timing-repetitions 0`. The scored full pass and per-word timing remain; repeated full-corpus timing/latency repeatability is deliberately not measured in this accuracy matrix.
+
+Verification evidence and queue on head `02e6f3a5`:
+- Earlier Verify run `47653112998` passed on intermediate head `2490fde0` after the first reference-aware gold-dot correction. It is not exact-head evidence for the later Native/UGTPHON and tie-bar-boundary changes.
+- Master table/research corpus generation `47653728796`: **PASS**.
+- Exact-head Verify `47653734248`: **QUEUED** at last inspection; PR Verify `47653728834`: **QUEUED**.
+- Narrow primary Exact/CER `47653734283`: **PENDING**.
+- Corrected multi-engine matrix `47653734240` and duplicate push/PR run `47653728799`: **PENDING** under the workflow's non-cancelling concurrency group.
+- External UGTPHON `47653734244`, morphology consensus `47653734277`, paired Native/g2pk `47653734281`, and exhaustive register extraction `47653734260`: **IN_PROGRESS** at last inspection.
+- The optional g2pK integration and Charsiu train-dev review jobs are respectively queued/skipped; Charsiu is skipped because the optional inference input is disabled, not because it passed.
+
+No 11×6 aggregate scores are certified yet. Acceptance remains: exact-head Verify pass, corrected multi-engine workflow completion, artifact inspection for 11 engines × six tracks and both Native/Narrow outputs, and validation of every expected cell and the prediction-only dot contract. K-SPAN v2.1 retrieval remains separately evidence-blocked by the official Dataverse datafile HTTP 403 and institutional mirror DNS failure; do not substitute another corpus.
