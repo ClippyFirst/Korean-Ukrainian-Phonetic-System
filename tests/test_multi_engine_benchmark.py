@@ -137,6 +137,13 @@ def test_scoring_keeps_strict_and_broad_candidate_metrics_separate():
     assert gold_mark["broad_candidate"]["closest_gold"] == "a̠"
     assert _reference_broad_candidate_loss([{"gold": "ɲ̠"}]) == {}
 
+    # The broad profile may simplify the prediction, but never the gold.
+    prediction_palatal = _score("ɲ", "n")
+    assert prediction_palatal["broad_candidate"]["exact"] is True
+    gold_palatal = _score("n", "ɲ")
+    assert gold_palatal["broad_candidate"]["exact"] is False
+    assert gold_palatal["broad_candidate"]["closest_gold"] == "ɲ"
+
 
 def test_native_competitor_error_analysis_finds_losses_to_both_baselines():
     def item(key, distance, broad_distance):
