@@ -445,6 +445,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
         or ipa_dict_filter.get("retained_token_occurrences") != len(ipa_dict_shared_rows)
         or ipa_dict_filter.get("retained_token_occurrences") != sample_size
         or ipa_dict_filter.get("ambiguous_reference_tokens_excluded") != 0
+        or ipa_dict_filter.get("source_listed_multi_pronunciation_tokens_retained") != 54
         or ipa_dict_filter.get("policy")
             != "retain-all-source-listed-pronunciation-alternatives"
     ):
