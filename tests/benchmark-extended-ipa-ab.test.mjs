@@ -6,7 +6,8 @@ import {
   isSourceBackedPhoneticStatus, classifyNarrowMatchProvenance
 } from '../scripts/benchmark_extended_ipa_ab.mjs';
 import {
-  createBrowserKozakKimEngine, evaluateRows, normalizeIpa, normalizeIpaNarrow
+  createBrowserKozakKimEngine, evaluateRows, normalizeIpa, normalizeIpaNarrow,
+  normalizeIpaBroadCandidateWithLoss
 } from '../scripts/benchmark_kozak_kim_browser.mjs';
 
 const rows = [{
@@ -15,6 +16,41 @@ const rows = [{
   split: 'test',
   tokens: [{ canonical: '시', phoneme: 'si' }]
 }];
+
+
+test('browser scoring normalizes selected quality marks on predictions only', () => {
+  assert.notEqual(normalizeIpa('a̠'), normalizeIpa('a'));
+  assert.equal(normalizeIpa('a̠', { removeIgnorableDiacritics: true }), normalizeIpa('a'));
+  assert.notEqual(normalizeIpaNarrow('a̠'), normalizeIpaNarrow('a'),
+    'strict Narrow Exact/CER preserves all diacritics');
+
+  const makeEngine = ipa => ({ convert: () => ({ ipa, pronunciation_status: 'resolved', trace: [] }) });
+  const unmarkedGold = [{ id: 'prediction-mark', lang: 'ko', split: 'test', tokens: [{ canonical: '가', phoneme: 'a' }] }];
+  const markedGold = [{ id: 'gold-mark', lang: 'ko', split: 'test', tokens: [{ canonical: '가', phoneme: 'a̠' }] }];
+  const predictionMark = evaluateRows(unmarkedGold, makeEngine('a̠'));
+  assert.equal(predictionMark.records[0].normalized_predicted, 'a');
+  assert.equal(predictionMark.records[0].closest_normalized_gold, 'a');
+  assert.equal(predictionMark.exact_matches, 1);
+  const goldMark = evaluateRows(markedGold, makeEngine('a'));
+  assert.equal(goldMark.records[0].closest_normalized_gold, 'a̠');
+  assert.equal(goldMark.exact_matches, 0);
+
+  assert.equal(normalizeIpaBroadCandidateWithLoss('a̠').normalized, 'a̠');
+  assert.equal(normalizeIpaBroadCandidateWithLoss('a̠', { removeDiacritics: true }).normalized, 'a');
+  const broadPrediction = evaluateRows(
+    [{ id: 'broad-prediction', lang: 'ko', split: 'test', tokens: [{ canonical: '가', phoneme: 'n' }] }],
+    makeEngine('ɲ')
+  );
+  assert.equal(broadPrediction.broad_candidate_exact_matches, 1);
+  const broadGold = evaluateRows(
+    [{ id: 'broad-gold', lang: 'ko', split: 'test', tokens: [{ canonical: '가', phoneme: 'ɲ' }] }],
+    makeEngine('n')
+  );
+  assert.equal(broadGold.broad_candidate_exact_matches, 0);
+  assert.equal(broadGold.records[0].broad_candidate_gold, 'ɲ');
+  assert.deepEqual(broadGold.records[0].broad_candidate_gold_feature_loss_counts, {});
+  assert.equal(broadGold.broad_candidate_benchmark_version, 3);
+});
 
 test('standard IPA and Extended broad are scored on identical paired occurrences', () => {
   const engine = createBrowserKozakKimEngine();
