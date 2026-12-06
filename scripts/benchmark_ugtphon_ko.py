@@ -27,17 +27,20 @@ _TIE_BAR = "\u0361"
 
 
 def normalize_ipa(
-    value: str, *, remove_dots: bool = True, remove_ignorable_diacritics: bool = False
+    value: str, *, remove_dots: bool = True, remove_tie_bar: bool = False,
+    remove_ignorable_diacritics: bool = False
 ) -> str:
     """Normalize IPA serialization, with optional prediction-side quality-mark removal.
 
-    Gold/reference callers leave ``remove_ignorable_diacritics`` false so the
-    benchmark's phonetic detail remains significant. Only prediction/sample
-    callers may opt into removing the explicitly listed broad-diagnostic marks.
-    Dot handling remains independently controlled by engine identity.
+    Gold/reference callers leave ``remove_tie_bar`` and
+    ``remove_ignorable_diacritics`` false so affricate and quality-mark detail
+    remains significant. Only prediction/sample callers may opt into removing
+    the explicitly listed notation marks. Dot handling remains independently
+    controlled by engine identity.
     """
     value = unicodedata.normalize("NFD", value).replace("g", "ɡ")
-    value = value.replace(_TIE_BAR, "")
+    if remove_tie_bar:
+        value = value.replace(_TIE_BAR, "")
     value = "".join(
         char for char in value
         if not char.isspace()
@@ -122,7 +125,9 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                     "predicted": None, "distance": None, "error": f"{type(exc).__name__}: {exc}",
                 })
                 continue
-            predicted = normalize_ipa(predicted_raw, remove_ignorable_diacritics=True)
+            predicted = normalize_ipa(
+                predicted_raw, remove_tie_bar=True, remove_ignorable_diacritics=True
+            )
             gold_variants = [normalize_ipa(x) for x in gold_raw.split(",") if x.strip()]
             if not gold_variants:
                 skipped_empty_variants += 1
