@@ -1,3 +1,31 @@
+## Current execution checkpoint — 2026-12-06 (11 engines × six tracks)
+
+**Current requested comparison:** 11 engine/mode outputs × six benchmark tracks. The 11 outputs are the ten-engine shared portfolio (ClippyFirst Native plus nine packaged external engines) and the separate ClippyFirst Narrow v36 mode. The six required tracks/datasets are UGTPHON, SIGMORPHON 2021 Korean, Seoul Corpus SLR113, K-SPAN Modern, K-SPAN Conservative, and IPA-Dict Korean. This is distinct from the historical five-track/ten-engine snapshot below.
+
+**Current dot and phonetic-detail contract:**
+- Remove U+002E only from ClippyFirst Native and ClippyFirst Narrow v36 predictions.
+- Preserve all external-engine prediction dots and their positions.
+- Preserve all gold-reference dots and phonetic diacritics; never normalize gold to make a prediction match.
+- For context-sensitive phonological normalization, dot boundaries are excluded from the context matcher but restored at their original segment positions for external predictions and gold.
+- Selected quality-diacritic normalization remains prediction-only under Broad IPA v3.
+
+**Implementation state:** PARTIAL — scorer, browser scorer, UGTPHON, paired Native/g2pk, Narrow dot-only/shared diagnostics, and regression fixtures have been updated. The Narrow dot contract is now engine-owned-prediction-only-syllable-dot-v2. The stale SIGMORPHON Broad IPA v2 gate and Narrow v1 contract gates have been updated. Exact-head verification is still pending.
+
+**Latest branch:** feat/native-nasal-palatalization-ipa-v36-2026-12-05; latest code/workflow commit d35a0878ec195b5b253c6ad50a9713d164c883da; documentation-only handoff update 965505f1569abc67c491882b3dcb8c84a2d90b1e. PR #540 remains open/draft; no merge or release.
+
+**Latest Actions evidence:**
+- Full 11×6 multi-engine run 47654875373: PENDING.
+- Narrow v2 Exact/CER and dot-only rerun 47654875492: PENDING.
+- Verify 47654875344: QUEUED.
+- Master table/research corpus generation 47654870631: QUEUED.
+- Morphology-consensus 47654799979: IN_PROGRESS on the same scoring/workflow code head.
+- Previous Narrow run 47654566659 produced a v2 report artifact, but its workflow failed only because the validator still expected v1. The validator was corrected in d35a0878; the rerun is pending. Do not treat that failed workflow as final-head acceptance.
+- Previous full multi-engine run 47651682783 failed because the SIGMORPHON validator still expected Broad IPA v2. The gate was corrected to v3; its old artifact is not accepted.
+
+**Remaining acceptance:** complete exact-head Verify and the corrected Narrow and multi-engine runs; inspect the full aggregate artifact for all 11 outputs × six tracks, denominators, engine/mode identity, and prediction-only dot handling; then replace this checkpoint with the certified matrix and exact artifact/run IDs. K-SPAN v2.1 retrieval remains a separate evidence blocker (official Dataverse HTTP 403; institutional mirror DNS failure); do not substitute an unlicensed or unverified corpus.
+
+---
+
 ## Exact-main benchmark checkpoint — 2026-11-08
 
 **Reader-facing consolidated tables:** [Korean benchmark results dashboard](BENCHMARK-RESULTS-2026-11-08.md). This dashboard is a navigation/presentation layer; this register remains the detailed canonical history and evidence record.
