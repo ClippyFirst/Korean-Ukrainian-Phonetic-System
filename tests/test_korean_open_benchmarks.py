@@ -61,6 +61,24 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
                         _download("https://example.test/source", destination)
             self.assertFalse(destination.exists())
 
+    def test_dns_and_timeout_failures_are_classified_as_external_blockers(self):
+        import urllib.error
+        from scripts.run_open_korean_benchmark_ci import _download
+
+        failures = [
+            urllib.error.URLError("Name or service not known"),
+            TimeoutError("connection timed out"),
+            ConnectionError("connection reset"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            for index, failure in enumerate(failures):
+                destination = Path(directory) / f"source-{index}.dat"
+                with patch("scripts.run_open_korean_benchmark_ci.urllib.request.urlopen", side_effect=failure):
+                    with patch("scripts.run_open_korean_benchmark_ci.time.sleep"):
+                        with self.assertRaises(ExternalSourceUnavailable):
+                            _download("https://example.test/source", destination)
+                self.assertFalse(destination.exists())
+
     def test_kspan_bundle_and_pinned_file_403s_become_external_blocker(self):
         import urllib.error
 
