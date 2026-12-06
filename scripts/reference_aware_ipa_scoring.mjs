@@ -401,7 +401,13 @@ function expectedHAllophones(syllables) {
  *   predictable lenis voicing (stops and intervocalic ㅈ affricate).
  */
 export function normalizeReferenceAwareIpa(value, profileId, context = null, options = {}) {
-  if (!["seoul-phonemic-v1", "kspan-modern-worldbet-v1", "kspan-conservative-worldbet-v1"].includes(profileId)) {
+  const sourceReferenceProfiles = new Set([
+    "ugtphon-single-reference-v1",
+    "sigmorphon-single-reference-v1",
+    "ipa-dict-single-reference-v1"
+  ]);
+  if (!["seoul-phonemic-v1", "kspan-modern-worldbet-v1", "kspan-conservative-worldbet-v1"].includes(profileId)
+      && !sourceReferenceProfiles.has(profileId)) {
     throw new TypeError("unsupported reference-aware IPA profile: " + profileId);
   }
   // Dots are excluded from phonological context matching, but their exact
