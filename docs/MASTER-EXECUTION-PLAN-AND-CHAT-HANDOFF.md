@@ -5399,3 +5399,12 @@ Current tested head: `2446a777a10b2e9b4ef3fd00727a700457e46cbb` on `feat/native-
 - Exhaustive test-case extraction [47628245614](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628245614): in progress; not yet marked verified.
 
 The final Browser and Python suite plus clean-install verification establish that the prediction-only Type 1 correction does not alter runtime engines. `src/` remains untouched by the correction; Native broad v2 / Narrow v36 `n/ɲ` work remains as separately scoped in PR #540. **Scorer correction: DONE_VERIFIED for code and required Verify/regression gates; full matrix impact: PARTIAL pending final aggregate artifact.** Gold IPA remains unchanged by Type 1 normalization. The repository remains a research prototype, not release-ready or independently research-certified.
+
+
+## 2026-12-06 — primary Narrow benchmark and exhaustive register artifact inspection
+
+On tested code head `2446a777a10b2e9b4ef3fd00727a700457e46cbb`:
+
+- Narrow primary Exact/CER [47628245678](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628245678) — **PASS**; artifact `15978512075` inspected (schema v6, Narrow v36). UGTPHON: 2,702/2,703 scored, 197 exact (7.29%), CER 23.6498%; SIGMORPHON: 998/999 scored, 0 exact, CER 22.8801%; zero engine errors. Strict primary scoring is unchanged and distinct from dot/shared/reference-aware diagnostics.
+- Exhaustive test-case register extraction [47628245614](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628245614) — **PASS**; artifact `15978289389` inspected. It contains 740 lexical-base rows, 7,511 lexical-test links, 55,162 Hangul literal candidates, 50,886 source-line records, and 10,722 assertion candidates/classification rows. All 10,722 classification rows require manual review; observed test outcomes were not inferred.
+- Full 11-engine × six-track matrix [47628238628](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47628238628) remains **IN_PROGRESS** at `Run multi-engine comparison`; the standard-vs-Extended-IPA paired artifact is available but is not the aggregate matrix. No 66-cell result/ranking is claimed yet.
