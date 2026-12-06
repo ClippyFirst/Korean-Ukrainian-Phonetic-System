@@ -107,6 +107,22 @@ test('matrix strips syllable dots only for Native and Narrow, not packaged engin
   assert.equal(result.engines.g2pk_0_9_4.strict_exact_matches,0);
 });
 
+test('matrix preserves gold dots and exact external dot positions',()=>{
+  const report={
+    eligible_token_occurrences:1,
+    engine_order:['clippyfirst_native','g2pk_0_9_4'],
+    per_engine_occurrences:{
+      clippyfirst_native:[{occurrence_id:'0',row_id:'r0',token:'아가',gold:'a.ka',status:'scored',ipa:'aka',exact:false}],
+      g2pk_0_9_4:[{occurrence_id:'0',row_id:'r0',token:'아가',gold:'a.ka',status:'scored',ipa:'a.ka',exact:false}]
+    }
+  };
+  const narrow=[{occurrence_id:'0',row_id:'r0',token:'아가',gold:'a.ka',predicted:'aka',output_set:['aka'],exact:false}];
+  const result=scoreReferenceAwareEngineMatrix(report,'K-SPAN Modern',narrow);
+  assert.equal(result.engines.clippyfirst_native.exact_matches,0,'Native prediction loses its own dots but gold keeps them');
+  assert.equal(result.engines.g2pk_0_9_4.exact_matches,1,'external prediction matches the gold dot position');
+  assert.equal(result.engines.clippyfirst_narrow_v36.exact_matches,0,'Narrow prediction loses its own dots but gold keeps them');
+});
+
 test('K-SPAN retains phonemic voicing outside the intervocalic allophone and accepts coda release detail', () => {
   const modern = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Modern');
   const conservative = scoreReferenceAwareEngineMatrix(fixture(), 'K-SPAN Conservative');
