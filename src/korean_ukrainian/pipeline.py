@@ -883,7 +883,7 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
             }
             base_meta = collect_base_provenance(candidate_ipa)
             optional_environment = (
-                f"Exact 11-word SIGMORPHON/WikiPron subset; Wiktionary headword "
+                f"Exact 13-word SIGMORPHON/WikiPron subset; Wiktionary headword "
                 f"{source_text.strip()} (oldid={optional_profile['wiktionary_revision']}) "
                 f"marks first-syllable [{optional_profile['vowel']}(ː)] length as optional. "
                 "The pinned WikiPron narrow form retains the long realization."
@@ -898,8 +898,8 @@ def _apply_reference_quality_variants_to_narrow(items, ipa_result, *, source_tex
                 "SRC-SIGMORPHON-2021-KO",
                 "SRC-WIKIPRON-KOR-NARROW-2021",
                 "SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX",
-                "SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11",
-                "EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11",
+                "SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-13",
+                "EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-13",
             ]
             optional_candidate = {
                 "id": f"narrow-wiktionary-optional-first-syllable-length-{candidate_index}",
