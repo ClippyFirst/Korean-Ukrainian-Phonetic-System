@@ -274,6 +274,8 @@ def test_wiktionary_optional_first_syllable_length_entries_enter_python_narrow_e
         "미신": ("i", "62195431"),
         "곰쥐": ("o̞", "81884582"),
         "문의": ("u", "66073146"),
+        "개장": ("ɛ", "61829025"),
+        "깨다": ("ɛ", "63191168"),
     }
     for word, (vowel, revision) in inventory.items():
         result = phoneticize_korean(word)
@@ -285,8 +287,8 @@ def test_wiktionary_optional_first_syllable_length_entries_enter_python_narrow_e
         candidate = next((
             variant for variant in result["extended_ipa"]["variants"]
             if variant.get("layer") == "narrow"
-            and "EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-11" in variant.get("evidence_refs", [])
-            and "SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-11" in variant.get("evidence_refs", [])
+            and "EV-WIKTIONARY-OPTIONAL-FIRST-SYLLABLE-LENGTH-13" in variant.get("evidence_refs", [])
+            and "SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-13" in variant.get("evidence_refs", [])
             and variant.get("source_conditioning", {}).get("exact_lexeme") == word
             and variant.get("source_conditioning", {}).get("wiktionary_revision") == revision
             and variant.get("source_conditioning", {}).get("first_syllable") is True
