@@ -56,6 +56,9 @@ BROWSER_MORPHOLOGY_MODES = ("strict", "soft")
 IPA_DICT_URL = f"https://raw.githubusercontent.com/open-dict-data/ipa-dict/{IPA_DICT_COMMIT}/data/ko.txt"
 IPA_DICT_README_URL = f"https://raw.githubusercontent.com/open-dict-data/ipa-dict/{IPA_DICT_COMMIT}/README.md"
 SEOUL_URLS = (
+    # OpenSLR's public canonical host plus its two known mirrors. All downloads
+    # are checked against the same immutable SLR113 archive SHA-256 below.
+    "https://www.openslr.org/resources/113/label.tgz",
     "https://openslr.elda.org/resources/113/label.tgz",
     "https://openslr.trmal.net/resources/113/label.tgz",
 )
@@ -64,6 +67,33 @@ SEOUL_SHA256 = "63c3f8ffa6976307a732689d6c5be7b2db4ec20f14bf276faf98c886add0d24b
 
 class ExternalSourceUnavailable(RuntimeError):
     """A public source is temporarily inaccessible; core benchmarks can still run."""
+
+
+def _download_with_curl(url: str, destination: Path, timeout: int) -> None:
+    """Retry a source with curl after urllib transport failures (not HTTP denials)."""
+    partial = destination.with_name(destination.name + ".part")
+    command = [
+        "curl", "--fail", "--location", "--silent", "--show-error", "--http1.1",
+        "--retry", "3", "--retry-all-errors", "--retry-delay", "2",
+        "--retry-max-time", "300", "--connect-timeout", "30", "--max-time", "300",
+        "--user-agent", "ClippyFirst-Korean-Benchmark/1.0",
+        "--output", str(partial), url,
+    ]
+    try:
+        subprocess.run(
+            command, check=True, capture_output=True, text=True,
+            timeout=max(timeout + 120, 300),
+        )
+        if not partial.is_file() or partial.stat().st_size == 0:
+            raise RuntimeError("curl returned success without a non-empty response body")
+        os.replace(partial, destination)
+    except (OSError, subprocess.SubprocessError, RuntimeError) as exc:
+        detail = getattr(exc, "stderr", None) or str(exc)
+        raise ExternalSourceUnavailable(
+            f"public source unavailable after urllib retries and curl fallback: {detail}: {url}"
+        ) from exc
+    finally:
+        partial.unlink(missing_ok=True)
 
 
 def _download(url: str, destination: Path, timeout: int = 180) -> None:
@@ -85,16 +115,19 @@ def _download(url: str, destination: Path, timeout: int = 180) -> None:
             last_error = exc
             if attempt < 2:
                 time.sleep(2 * (attempt + 1))
-    if isinstance(last_error, urllib.error.HTTPError) and last_error.code in {403, 429, 500, 502, 503, 504}:
-        raise ExternalSourceUnavailable(
-            f"public source unavailable after 3 attempts: HTTP {last_error.code} "
-            f"{last_error.reason}: {url}"
-        ) from last_error
+    if isinstance(last_error, urllib.error.HTTPError):
+        if last_error.code in {403, 429, 500, 502, 503, 504}:
+            raise ExternalSourceUnavailable(
+                f"public source unavailable after 3 attempts: HTTP {last_error.code} "
+                f"{last_error.reason}: {url}"
+            ) from last_error
+        raise RuntimeError(f"download failed after 3 attempts: {url}: {last_error}") from last_error
     if isinstance(last_error, (urllib.error.URLError, TimeoutError, ConnectionError)):
-        raise ExternalSourceUnavailable(
-            f"public source unavailable after 3 attempts: {type(last_error).__name__}: "
-            f"{last_error}: {url}"
-        ) from last_error
+        # GitHub-hosted runners occasionally time out during the TLS handshake
+        # to OpenSLR mirrors. Retry through curl's independent transport stack
+        # before declaring the immutable source unavailable.
+        _download_with_curl(url, destination, timeout)
+        return
     raise RuntimeError(f"download failed after 3 attempts: {url}: {last_error}") from last_error
 
 
@@ -233,6 +266,30 @@ def _download_kspan_sources(workdir: Path) -> tuple[Path, Path]:
     return sources["kspan_base.csv"], sources["kspan_doc.pdf"]
 
 
+def _download_seoul_archive(destination: Path) -> Path:
+    """Fetch SLR113 from its mirrors and preserve transport-blocker classification."""
+    errors: list[Exception] = []
+    for url in SEOUL_URLS:
+        try:
+            _download(url, destination)
+            actual_hash = _sha256(destination)
+            if actual_hash != SEOUL_SHA256:
+                raise ValueError(
+                    f"SLR113 mirror returned an unexpected archive hash: {url} "
+                    f"(expected {SEOUL_SHA256}, got {actual_hash})"
+                )
+            return destination
+        except Exception as exc:
+            errors.append(exc)
+
+    detail = "; ".join(f"{type(error).__name__}: {error}" for error in errors)
+    if errors and all(isinstance(error, ExternalSourceUnavailable) for error in errors):
+        raise ExternalSourceUnavailable(
+            f"all SLR113 label archive mirrors are temporarily unavailable: {detail}"
+        ) from errors[-1]
+    raise RuntimeError(f"all SLR113 label archive mirrors failed validation: {detail}") from errors[-1]
+
+
 def _extract_seoul_archive(archive_path: Path, destination: Path) -> Path:
     destination.mkdir(parents=True, exist_ok=True)
     with tarfile.open(archive_path, "r:gz") as archive:
@@ -305,18 +362,7 @@ def run(workdir: Path, sample_size: int = 1000, seed: int = 20261108) -> Path:
     _download(IPA_DICT_URL, ipa_dict)
 
     seoul_archive = workdir / "seoul-label.tgz"
-    last_error: Exception | None = None
-    for url in SEOUL_URLS:
-        try:
-            _download(url, seoul_archive)
-            if _sha256(seoul_archive) != SEOUL_SHA256:
-                raise ValueError(f"SLR113 mirror returned an unexpected archive hash: {url}")
-            last_error = None
-            break
-        except Exception as exc:
-            last_error = exc
-    if last_error is not None:
-        raise RuntimeError(f"all SLR113 label archive mirrors failed: {last_error}") from last_error
+    _download_seoul_archive(seoul_archive)
     textgrid_root = _extract_seoul_archive(seoul_archive, seoul_root)
 
     inventory = workdir / "seoul-corpus-inventory.json"
