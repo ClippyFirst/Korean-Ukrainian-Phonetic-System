@@ -162,6 +162,45 @@ test('intervocalic Korean liquid tap and coda unreleased stop are accepted conte
   assert.equal(scoreReferenceAwarePair('aɾk','alk','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
+test('Type 1 diacritic simplification is one-way: prediction only, never benchmark gold',()=>{
+  const predictionDetail = scoreReferenceAwarePairDefault(
+    'a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
+  );
+  assert.equal(predictionDetail.exact,true);
+  assert.equal(predictionDetail.strict_exact,false);
+  assert.ok(predictionDetail.accepted_families.includes('narrow_vowel_quality_diacritic'));
+
+  const goldDetail = scoreReferenceAwarePairDefault(
+    'a','a̠','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
+  );
+  assert.equal(goldDetail.exact,false,
+    'a diacritic present only in gold must remain significant');
+
+  const predictionRelease = scoreReferenceAwarePairDefault(
+    'ak̚','ak','kspan-conservative-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
+  );
+  assert.equal(predictionRelease.exact,true);
+  const goldRelease = scoreReferenceAwarePairDefault(
+    'ak','ak̚','kspan-conservative-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
+  );
+  assert.equal(goldRelease.exact,false,
+    'gold-side unreleased marking must not be stripped');
+
+  const predictionAspiration = scoreReferenceAwarePairDefault(
+    'sʰa','sa','seoul-phonemic-v1',distance,'사','clippyfirst_narrow_v36'
+  );
+  assert.equal(predictionAspiration.exact,true);
+  const goldAspiration = scoreReferenceAwarePairDefault(
+    'sa','sʰa','seoul-phonemic-v1',distance,'사','clippyfirst_narrow_v36'
+  );
+  assert.equal(goldAspiration.exact,false,
+    'gold-side aspiration notation must remain intact');
+
+  assert.equal(scoreReferenceAwarePairDefault(
+    'a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native'
+  ).exact,false,'Native is not granted Narrow Type 1 normalization');
+});
+
 test('narrow vowel quality marks and Seoul phonemic vowel symbol crosswalk are explicit',()=>{
   assert.equal(scoreReferenceAwarePair('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
   assert.equal(scoreReferenceAwarePair('e̞','e','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
