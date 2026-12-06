@@ -518,9 +518,9 @@ def test_research_lexical_ablation_audit_reports_occurrence_level_effects():
     from scripts.benchmark_multi_engine_ko import _build_research_lexical_ablation_audit
 
     items = [
-        {"occurrence_id": "u1", "row_id": "r1", "word": "사람", "gold_ipa": "saː.ɾam"},
-        {"occurrence_id": "u2", "row_id": "r2", "word": "사람", "gold_ipa": "saː.ɾam"},
-        {"occurrence_id": "u3", "row_id": "r3", "word": "없는", "gold_ipa": "ʌm.nɯn"},
+        {"occurrence_id": "u1", "row_id": "r1", "word": "사람", "gold_ipa": "saːɾam"},
+        {"occurrence_id": "u2", "row_id": "r2", "word": "사람", "gold_ipa": "saːɾam"},
+        {"occurrence_id": "u3", "row_id": "r3", "word": "없는", "gold_ipa": "ʌmnɯn"},
     ]
     native_cache = {
         "사람": {
