@@ -666,3 +666,16 @@ test('default accepted scoring excludes all Type 3 contextual changes and Type 4
   assert.equal(scoreReferenceAwarePairDefault('ak̚','ak','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native').exact,false);
   assert.equal(scoreReferenceAwarePairDefault('ak̚','ak','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
 });
+
+
+test('source-listed secondary gold pronunciations count as accepted reference alternatives', async () => {
+  const { aggregateReferenceAware } = await import('../scripts/reference_aware_ipa_scoring.mjs');
+  const result = aggregateReferenceAware([
+    { engine: 'g2pk_0_9_4', predicted: 'naː', gold: 'na,naː', token: '나' },
+    { engine: 'g2pk_0_9_4', predicted: 'ka', gold: 'ka,ga', token: '가' }
+  ], 'ipa-dict-source-pronunciation-alternatives-v2', (a, b) => a === b ? 0 : 1);
+  assert.equal(result.exact_matches, 2);
+  assert.equal(result.strict_exact_matches, 2);
+  assert.equal(result.source_reference_alternative_exact_matches, 1);
+  assert.equal(result.source_reference_alternative_exact_rate, 0.5);
+});
