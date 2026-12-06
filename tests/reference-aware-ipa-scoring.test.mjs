@@ -36,7 +36,7 @@ function distance(left, right) {
   return previous[b.length];
 }
 
-test('syllable dots are removed only for the two mutable ClippyFirst engines',()=>{
+test('syllable dots are removed only from owned predictions; gold and external positions are preserved',()=>{
   const external=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
   assert.equal(external.exact,false);
   assert.equal(external.strict_exact,false);
@@ -49,8 +49,12 @@ test('syllable dots are removed only for the two mutable ClippyFirst engines',()
   assert.equal(native.strict_exact,true);
   const narrow=scoreReferenceAwarePair('a.ka','aka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_narrow_v36');
   assert.equal(narrow.exact,true);
+  const alignedExternal=scoreReferenceAwarePair('a.ka','a.ka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
+  assert.equal(alignedExternal.exact,true,'external prediction and gold retain matching dot positions');
   const goldDot=scoreReferenceAwarePair('aka','a.ka','kspan-modern-worldbet-v1',distance,'아가','g2pk_0_9_4');
-  assert.equal(goldDot.exact,true,'gold-side reference dots are serialization-normalized');
+  assert.equal(goldDot.exact,false,'gold-side reference dots remain significant');
+  const nativeAgainstDottedGold=scoreReferenceAwarePair('aka','a.ka','kspan-modern-worldbet-v1',distance,'아가','clippyfirst_native');
+  assert.equal(nativeAgainstDottedGold.exact,false,'owned prediction dots are removed but gold dots are not');
 });
 
 test('Seoul phonemic profile accepts contextual lenis voicing, but not unconditioned contrasts',()=>{
@@ -285,8 +289,8 @@ test('aggregate output reports only counts and metrics, not row-level corpus str
 });
 
 test('serialization-only dots and tie bars are normalized without erasing segment contrasts',()=>{
-  assert.equal(scoreReferenceAwarePair('a.t͡ɕʰi','atɕʰi','seoul-phonemic-v1',distance).exact,true);
-  assert.equal(scoreReferenceAwarePair('a.t͜ɕʰi','atɕʰi','seoul-phonemic-v1',distance).exact,true);
+  assert.equal(scoreReferenceAwarePair('a.t͡ɕʰi','atɕʰi','seoul-phonemic-v1',distance,'','clippyfirst_native').exact,true);
+  assert.equal(scoreReferenceAwarePair('a.t͜ɕʰi','atɕʰi','seoul-phonemic-v1',distance,'','clippyfirst_native').exact,true);
   assert.equal(scoreReferenceAwarePair('aɡa','aka','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
