@@ -168,6 +168,8 @@ def evaluate(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "gold_diacritic_policy": "preserve-all-present-diacritics",
             "prediction_tie_bar_contract": "prediction-only-affricate-tie-bar-removal-v1",
             "gold_tie_bar_policy": "preserve-present-affricate-tie-bars",
+            "prediction_dot_policy": "remove U+002E only from the in-house Native prediction",
+            "gold_dot_policy": "preserve all reference-side U+002E positions",
         },
         "worst_mismatches": sorted(
             (item for item in comparable if not item["exact"]),
