@@ -5626,7 +5626,7 @@ Latest head `d35a0878ec195b5b253c6ad50a9713d164c883da` queue:
 - Morphology-consensus `47654799979`: **IN_PROGRESS**.
 
 
-## 2026-12-06 17:xx — cohort-fixture repair and latest-head verification
+## 2026-12-06 — cohort-fixture repair and latest-head verification
 
 Latest branch head at this update: `197f3307b24ab53d1b93e86baa5d472882d0394a`.
 
