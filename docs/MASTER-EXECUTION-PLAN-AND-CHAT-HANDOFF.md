@@ -5371,3 +5371,17 @@ The exact-code-head full benchmark run is [47576265505](https://github.com/Clipp
 - CharsiuG2P/ByT5 inference — **DEFERRED / SKIPPED_BY_POLICY**.
 
 **Release assessment at this checkpoint:** the implementation and regression suite are verified, but the repository is not release-ready. The full 11×6 matrix remains in progress and the coda-affricate evidence limitation remains. Treat the project as a research prototype until both the benchmark artifact and independent phonetic/target-side adjudication gates are satisfied.
+
+
+## 2026-12-06 — one-sided Type 1 normalization correction
+
+Owner clarification: Type 1 diacritic simplification is permitted only on the captured prediction/sample emitted by an engine during scoring. It is not permission to change Native/Narrow runtime behavior, generated IPA, source phonology, or benchmark gold.
+
+- `scripts/reference_aware_ipa_scoring.mjs` now enables the Narrow Type 1 allowances only while normalizing `prediction`. The reference/gold path explicitly disables Type 1 simplification; its existing phonetic diacritics remain significant.
+- Covered Type 1 allowances remain limited to the documented Narrow vowel-quality marks, unreleased coda-stop detail, and Seoul phonemic lax-/s/ aspiration-notation convention. Native and external engines receive no Type 1 allowance.
+- Added directional regressions: marked prediction → unmarked gold may be accepted; unmarked prediction → marked gold must not be accepted. Tests cover vowel quality, coda release, aspiration notation, and Native exclusion.
+- No files under `src/` were changed by this correction. The separate Native broad v2 / Narrow v36 `n/ɲ` implementation from PR #540 is preserved unchanged.
+
+Implementation commits: scorer `d77bb1c100a0d12849f9bc1166526c9151d43b25`; regression `dc4da3ff44d34c69464caf42fbe76e23e723a116`. Exact-head CI for these commits is not yet inspected; mark scorer correction **PARTIAL** until the focused test, full Verify, and six-track matrix pass on the final head. Acceptance requires gold-side diacritic preservation tests to pass and artifact inspection to confirm unchanged gold inputs and all 66 matrix cells. Historical symmetric-normalization scores are invalid for this contract and must not be reused.
+
+**Release assessment:** research prototype; no release-readiness change is claimed.
