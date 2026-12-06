@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCliArgs, scoreReferenceAwareEngineMatrix } from '../scripts/score_reference_aware_engine_matrix.mjs';
+import { parseCliArgs, scoreReferenceAwareEngineMatrix, PROFILES } from '../scripts/score_reference_aware_engine_matrix.mjs';
 import { normalizeReferenceAwareIpa } from '../scripts/reference_aware_ipa_scoring.mjs';
 
 function fixture(track) {
@@ -30,6 +30,32 @@ test('contextual lenis voicing remains research-only in all default reference pr
   assert.equal(normalizeReferenceAwareIpa('aɡa', 'kspan-modern-worldbet-v1', '가').normalized, 'aɡa');
 });
  
+test('six-corpus profiles are explicit and generic corpora do not inherit Seoul/K-SPAN mergers', async () => {
+  assert.deepEqual(PROFILES, {
+    UGTPHON: 'ugtphon-single-reference-v1',
+    SIGMORPHON: 'sigmorphon-single-reference-v1',
+    'Seoul Corpus SLR113': 'seoul-phonemic-v1',
+    'K-SPAN Modern': 'kspan-modern-worldbet-v1',
+    'K-SPAN Conservative': 'kspan-conservative-worldbet-v1',
+    'IPA-Dict Korean': 'ipa-dict-single-reference-v1'
+  });
+  assert.equal(normalizeReferenceAwareIpa('aɡa', PROFILES.UGTPHON, '아가').normalized, 'aɡa');
+  assert.equal(normalizeReferenceAwareIpa('ɛ', PROFILES.SIGMORPHON, '애').normalized, 'ɛ',
+    'generic profiles must not import Seoul or K-SPAN vowel crosswalks');
+
+  const { aggregateReferenceAware } = await import('../scripts/reference_aware_ipa_scoring.mjs');
+  const scored = aggregateReferenceAware([
+    { engine: 'clippyfirst_narrow_v36', predicted: 'a̠', gold: 'a', token: '가' },
+    { engine: 'g2pk_0_9_4', predicted: 'a̠', gold: 'a', token: '가' },
+    { engine: 'g2pk_0_9_4', predicted: 'i', gold: 'e, i', token: '이' },
+    { engine: 'g2pk_0_9_4', predicted: 'e', gold: 'ɛ', token: '애' }
+  ], PROFILES.UGTPHON, (a, b) => a === b ? 0 : 1);
+  assert.equal(scored.exact_matches, 2,
+    'only Narrow prediction-side Type 1 detail and a source-listed gold alternative are accepted');
+  assert.equal(scored.strict_exact_matches, 1);
+  assert.equal(scored.additional_matches_vs_strict, 1);
+});
+
 test('CLI defaults output to the report path when --output is omitted', () => {
   assert.deepEqual(parseCliArgs([
     '--report', 'seoul-report.json',
