@@ -92,6 +92,12 @@ test('Type 1 normalization is prediction-side and restricted to Narrow', () => {
   assert.equal(result.profile_id, 'seoul-phonemic-v1');
   assert.equal(result.comparison_role, 'primary_accepted_alternative_score');
   assert.deepEqual(result.default_equivalence_policy, {
+    source_reference_profiles: {
+      'ugtphon-single-reference-v1': 'single source IPA reference; no inferred phonetic equivalences',
+      'sigmorphon-single-reference-v1': 'single source IPA reference; optional-length notation is not expanded',
+      'ipa-dict-single-reference-v1': 'shared single-reference cohort; multi-pronunciation entries are excluded rather than selecting a variant'
+    },
+    generic_profile_policy: 'No cross-corpus Seoul/K-SPAN phonological rules are imported. Only source-listed gold alternatives and the existing Narrow-only Type 1 prediction normalization can create additional matches.',
     accepted_types: [1, 2],
     research_only_types: [3, 4],
     native_broad_profile_id: 'clippyfirst-korean-broad-v2',
