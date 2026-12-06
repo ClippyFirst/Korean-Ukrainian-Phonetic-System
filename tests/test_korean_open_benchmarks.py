@@ -76,9 +76,37 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
                 destination = Path(directory) / f"source-{index}.dat"
                 with patch("scripts.run_open_korean_benchmark_ci.urllib.request.urlopen", side_effect=failure):
                     with patch("scripts.run_open_korean_benchmark_ci.time.sleep"):
-                        with self.assertRaises(ExternalSourceUnavailable):
-                            _download("https://example.test/source", destination)
+                        with patch(
+                            "scripts.run_open_korean_benchmark_ci.subprocess.run",
+                            side_effect=OSError("curl transport unavailable in test"),
+                        ):
+                            with self.assertRaises(ExternalSourceUnavailable):
+                                _download("https://example.test/source", destination)
                 self.assertFalse(destination.exists())
+
+    def test_download_falls_back_to_curl_after_urllib_tls_handshake_timeouts(self):
+        import urllib.error
+        from scripts.run_open_korean_benchmark_ci import _download
+
+        failure = urllib.error.URLError(TimeoutError("TLS handshake operation timed out"))
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "slr113-label.tgz"
+
+            def fake_curl(command, **kwargs):
+                output = Path(command[command.index("--output") + 1])
+                output.write_bytes(b"verified-by-caller")
+                return None
+
+            with patch("scripts.run_open_korean_benchmark_ci.urllib.request.urlopen", side_effect=failure):
+                with patch("scripts.run_open_korean_benchmark_ci.time.sleep"):
+                    with patch("scripts.run_open_korean_benchmark_ci.subprocess.run", side_effect=fake_curl) as curl:
+                        _download("https://www.openslr.org/resources/113/label.tgz", destination)
+
+            self.assertEqual(destination.read_bytes(), b"verified-by-caller")
+            self.assertEqual(curl.call_count, 1)
+            self.assertIn("--http1.1", curl.call_args.args[0])
+            self.assertFalse(destination.with_name(destination.name + ".part").exists())
+
 
     def test_kspan_bundle_and_pinned_file_403s_become_external_blocker(self):
         import urllib.error
