@@ -29,7 +29,10 @@ def _gold_variants(raw: str) -> list[str]:
 def _score_prediction(predicted_raw: str, gold_raw: str, engine_id: str | None = None) -> dict[str, Any]:
     # Only the mutable Native engine receives dot cleanup. Packaged g2pk output
     # is scored exactly as emitted, including literal syllable separators.
-    predicted = normalize_ipa(predicted_raw, remove_dots=engine_id == "clippyfirst_native")
+    predicted = normalize_ipa(
+        predicted_raw, remove_dots=engine_id == "clippyfirst_native",
+        remove_ignorable_diacritics=True,
+    )
     variants = _gold_variants(gold_raw)
     if not variants:
         return {"predicted": predicted_raw, "distance": None, "exact": None}
