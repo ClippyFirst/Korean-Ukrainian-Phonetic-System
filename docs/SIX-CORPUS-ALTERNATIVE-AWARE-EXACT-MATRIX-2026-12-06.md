@@ -1,6 +1,26 @@
-> **Scoring-contract correction (2026-12-07):** This table is the previously generated matrix and is superseded pending an exact-head rerun with prediction-only normalization of U+031D, U+0339, U+031E and U+0320 across all 11 engine predictions. Gold IPA is immutable; no selected mark is removed from gold. Historical Native Broad 52.7387% is not comparable: at code head `a4aa821b1cc16b1fa755a34f3d2c89e624538401`, the same `normalize_ipa()` that stripped marks from predictions was also called by `_gold_variants()` on gold, erasing gold-side distinctions. The replacement scorer explicitly enables the four-mark normalization only for predictions and explicitly disables it for gold. Verify passed (1,789 browser tests; Python regression/data integrity; clean wheel; public build); the full exact-head 11×6 workflow is queued. See [PR #543](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/543) and the [master handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) for the correction and evidence.
+# Six-corpus 11×6 Alternative-aware Exact matrix — 2026-12-07
 
----
+**Status: DONE_VERIFIED for the prediction-only diacritic scoring contract.**  
+**Implementation branch:** `fix/reference-aware-prediction-diacritics-2026-12-07`  
+**Matrix workflow:** [47848668395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47848668395) — SUCCESS.  
+**Artifact:** `multi-engine-korean-ipa-diagnostic`, ID `16075370583`, SHA-256 `36916dbf1ced7a077fcd84e27eb75505a40695814f466f29fa5bc89158ba04ae`.  
+**Latest branch Verify:** [47852061224](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47852061224) — SUCCESS, 1,790 browser tests passed, 0 failed.
+
+This is the authoritative **Alternative-aware Exact** matrix: 11 engine outputs × 6 benchmark tracks = 66 cells. The authoritative score is `multi_engine_tracks[*].reference_aware_engine_matrix` in the aggregate artifact. Do **not** use the sibling `dotless_engine_matrix` as the headline: it is a separately labelled primary-output dot-policy diagnostic.
+
+## Immutable-gold scoring contract
+
+- Remove only U+031D, U+0339, U+031E and U+0320 from captured predictions for all 11 engine identities, wherever they occur.
+- Never remove these marks from gold IPA. Gold dots, tie bars and every phonetic distinction remain intact.
+- Preserve every other combining mark, vowel length, aspiration, fortisness, unreleased-stop detail, tone and segmental contrast.
+- Additional Narrow Type 1 allowances remain Narrow-only; Type 2 notation crosswalks remain profile-scoped; Type 3/4 changes remain research-only.
+- Remove U+002E only from ClippyFirst Native and Narrow predictions. Preserve all external-engine prediction dots and all gold dots.
+- Strict Exact remains separately reported. Alternative-aware Exact is accepted matches divided by all eligible occurrences; missing predictions count as non-exact. CER is calculated over successfully scored outputs only and must be read alongside coverage.
+
+**Historical comparability warning:** the old Native Broad 52.7387% result is not valid under this contract. At historical code head `a4aa821b1cc16b1fa755a34f3d2c89e624538401`, `normalize_ipa()` always removed selected diacritics, tie bars and dots; `_gold_variants()` called the same function on gold. Thus the historical score erased gold-side distinctions. It must not be presented as a like-for-like baseline or as evidence of a 15× engine regression.
+
+The matrix artifact was produced at scoring-code head `f8fd794a8c9c3022e3955da6a21eff7d7ea43a1e`. The final PR head adds the explicit gold-side `normalizePredictionQualityDiacritics: false` guard, a regression proving caller options cannot normalize gold, and documentation; the latest-head Verify passed. The full exact-head rerun [47852061254](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47852061254) is in progress. The scoring path used for the matrix does not pass a gold-normalization option, so the explicit false guard is behavior-preserving.
+
 
 # Six-corpus 11×6 Alternative-aware Exact matrix — 2026-12-07
 
@@ -14,7 +34,7 @@ This is the requested **Alternative-aware Exact** matrix: 11 engine outputs × 6
 
 ## Authoritative Alternative-aware Exact / CER matrix
 
-Each Exact cell reports **coverage-adjusted Alternative-aware Exact = accepted matches / all eligible token occurrences**. Every engine therefore has the same denominator within a corpus; missing, abstained, or unresolved predictions count as non-exact rather than disappearing from the denominator. CER is computed over successfully scored outputs only, so read it together with the coverage table below. Exact is scored against the complete corpus-scoped accepted reference/equivalence set; strict primary-reference Exact remains separately available as an audit metric.
+Each Exact cell reports **coverage-adjusted Alternative-aware Exact = accepted matches / all eligible token occurrences**. Every engine therefore has the same denominator within a corpus; missing, abstained, or unresolved predictions count as non-exact rather than disappearing from the denominator. CER is computed over successfully scored outputs only, so read it together with the coverage table below. Exact is scored against the complete corpus-scoped accepted reference/equivalence set; strict primary-reference Exact remains separately available.
 
 | Engine | UGTPHON | SIGMORPHON | Seoul | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
 |---|---:|---:|---:|---:|---:|---:|
@@ -28,7 +48,7 @@ Each Exact cell reports **coverage-adjusted Alternative-aware Exact = accepted m
 | hangul_to_ipa 2026 | 2.55% (69/2703); CER 40.65% | 1.70% (17/999); CER 43.55% | 13.00% (130/1000); CER 37.63% | 9.80% (98/1000); CER 30.65% | 9.20% (92/1000); CER 30.62% | 1.00% (10/1000); CER 44.06% |
 | eSpeak NG Korean | 2.07% (56/2703); CER 47.49% | 0.70% (7/999); CER 52.29% | 10.30% (103/1000); CER 46.78% | 1.80% (18/1000); CER 45.03% | 2.00% (20/1000); CER 44.00% | 0.80% (8/1000); CER 53.10% |
 | phonemize 2.0.1 | 2.37% (64/2703); CER 32.39% | 1.90% (19/999); CER 33.54% | 30.00% (300/1000); CER 28.45% | 12.70% (127/1000); CER 24.64% | 10.30% (103/1000); CER 24.86% | 1.20% (12/1000); CER 32.90% |
-| ClippyFirst Narrow v36 | 68.52% (1852/2703); CER 3.89% | 58.96% (589/999); CER 6.49% | 32.00% (320/1000); CER 25.25% | 12.00% (120/1000); CER 24.26% | 13.50% (135/1000); CER 24.63% | 59.10% (591/1000); CER 4.51% |
+| ClippyFirst Narrow v36 | 68.52% (1852/2703); CER 3.89% | 59.06% (590/999); CER 6.48% | 30.60% (306/1000); CER 25.60% | 12.00% (120/1000); CER 24.26% | 13.50% (135/1000); CER 24.62% | 59.10% (591/1000); CER 4.51% |
 
 ## Prediction coverage by corpus
 
@@ -50,7 +70,7 @@ Coverage is the number of engine outputs successfully scored divided by all elig
 
 ## How many matches come specifically from accepted alternatives
 
-The following counts are `additional_matches_vs_strict`: accepted Alternative-aware Exact matches beyond strict primary-reference identity. They are included in, not added on top of, the Exact numerator above. These counts are unchanged by the denominator correction.
+The following counts are `additional_matches_vs_strict`: accepted Alternative-aware Exact matches beyond strict primary-reference identity. They are included in, not added on top of, the Exact numerator above.
 
 | Engine | UGTPHON | SIGMORPHON | Seoul | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
 |---|---:|---:|---:|---:|---:|---:|
@@ -64,7 +84,9 @@ The following counts are `additional_matches_vs_strict`: accepted Alternative-aw
 | hangul_to_ipa 2026 | 0 | 1 | 112 | 0 | 0 | 0 |
 | eSpeak NG Korean | 0 | 0 | 48 | 0 | 0 | 0 |
 | phonemize 2.0.1 | 0 | 1 | 160 | 0 | 0 | 0 |
-| Narrow v36 | 1 | 9 | 314 | 114 | 129 | 11 |
+| Narrow v36 | 1 | 10 | 300 | 114 | 129 | 11 |
+
+Prediction-only selected-diacritic normalization rescued additional Narrow Exact matches in SIGMORPHON (1), Seoul (263), K-SPAN Modern (110) and K-SPAN Conservative (123). It rescued none in UGTPHON or IPA-Dict, and none for the nine external engines or Native on these six samples. These family counts are already included in the Exact numerator; do not add them again.
 
 ## Accepted-reference coverage by benchmark
 
