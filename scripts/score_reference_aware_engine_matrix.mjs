@@ -132,6 +132,7 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
     comparison_role: 'primary_accepted_alternative_score',
     strict_exact_cer_role: 'secondary_legacy_audit',
     profile_id: profileId,
+    prediction_normalization_contract: 'prediction-only-vowel-quality-diacritics-v1',
     eligible_tokens: eligible,
     engine_order: matrixOrder,
     engines,
