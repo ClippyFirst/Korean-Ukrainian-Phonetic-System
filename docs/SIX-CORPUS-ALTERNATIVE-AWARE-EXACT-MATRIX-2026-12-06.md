@@ -10,7 +10,7 @@ This is the requested **Alternative-aware Exact** matrix: 11 engine outputs × 6
 
 ## Authoritative Alternative-aware Exact / CER matrix
 
-Each cell reports Alternative-aware Exact percentage (matches/scored tokens) and CER. Exact is scored against the complete corpus-scoped accepted reference/equivalence set; strict primary-reference Exact remains separately available as an audit metric.
+Each Exact cell reports **coverage-adjusted Alternative-aware Exact = accepted matches / all eligible token occurrences**. Every engine therefore has the same denominator within a corpus; missing, abstained, or unresolved predictions count as non-exact rather than disappearing from the denominator. CER is computed over successfully scored outputs only, so read it together with the coverage table below. Exact is scored against the complete corpus-scoped accepted reference/equivalence set; strict primary-reference Exact remains separately available as an audit metric.
 
 | Engine | UGTPHON | SIGMORPHON | Seoul | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
 |---|---:|---:|---:|---:|---:|---:|
