@@ -2,6 +2,7 @@
 
 **Branch:** `feat/full-six-corpus-reference-aware-matrix-2026-12-06`  
 **Verified benchmark code head:** `df121dfbf4790136b35307033960c6c37d19ba81`  
+**Documentation reconciliation head before this handoff close-out:** `4d7ecb554c8aef5502d9b425ba07096863be8549`  
 **PR #542:** [Open / Draft / unmerged](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/542).  
 **Authoritative benchmark run:** [47712942670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942670), SUCCESS.  
 **Artifact:** `multi-engine-korean-ipa-diagnostic`, ID `16014754320`, SHA-256 `6752b94ce2c9f54bbb7298a130d3e1eb1e6076784f49370d4b267af290b7bca7`.
@@ -15,6 +16,7 @@
 - **DONE_VERIFIED — exact-head regression/build:** Verify [47712942673](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942673) passed Python regression/data integrity, clean wheel installation and browser regression/build. Official NIKL metadata-only inventory was skipped by policy.
 - **DONE_VERIFIED — Narrow exact benchmark:** [47712942717](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942717) passed paired UGTPHON/SIGMORPHON Narrow Exact/CER.
 - **DONE_VERIFIED — artifact inspection and report:** all 66 cells, denominators, Strict-vs-alternative increments, corpus profiles, alternative counts and CER values were parsed and published in [the authoritative matrix report](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md).
+- **DONE_VERIFIED — independent artifact integrity check:** Python validation asserted six tracks, the exact eleven-engine order in each, the `symmetric-accepted-alternative-primary-v1` contract, per-engine alternative counters, Native/Narrow-only prediction-dot removal, preserved gold dots, 52 SIGMORPHON source alternatives and 54 IPA-Dict multi-reference tokens. Artifact SHA-256 recomputed to `6752b94ce2c9f54bbb7298a130d3e1eb1e6076784f49370d4b267af290b7bca7`.
 - **PARTIAL — PR finalization:** PR #542 remains Draft/Open and unmerged. Its branch/base relationship and review state still require deliberate reconciliation; no merge or retarget was performed.
 - **DEFERRED — optional neural comparisons:** ByT5 and CharsiuG2P inference and the dependent pairing job were skipped by workflow conditions. No neural scores are claimed.
 - **BLOCKED — independent narrow phonetic validation:** Seoul is phonemic, and K-SPAN is not speaker-matched independently adjudicated narrow gold.
