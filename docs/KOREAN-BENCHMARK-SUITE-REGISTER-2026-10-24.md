@@ -8,7 +8,7 @@
 - Historical Native Broad 52.7387% is not comparable. At commit `a4aa821b1cc16b1fa755a34f3d2c89e624538401`, `normalize_ipa()` always removed the selected diacritics, tie bars and dots; `_gold_variants()` called the same function on gold, erasing gold-side distinctions. Do not call the current 3.33% a 15× engine regression.
 - Exact-head matrix workflow [47853915868](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915868): **SUCCESS**; artifact `multi-engine-korean-ipa-diagnostic`, ID `16078073276`, SHA-256 `d167d00663058c33f6044c1ef37ad6db3bcd49303f3d10402500361faa7c798d`. The authoritative report contains 66 cells and the `prediction-only-vowel-quality-diacritics-v1` contract.
 - Exact-head Verify [47853915876](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915876): **SUCCESS** on the same tested SHA as the matrix workflow. Official NIKL metadata-only inventory remains skipped by policy.
-- Latest-head exact rerun [47852061254](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47852061254): **IN PROGRESS**. The earlier matrix artifact is scoring-code-equivalent; replace its evidence ID/hash if the exact-head run completes with an updated artifact.
+- Exact-head matrix run [47853915868](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915868): **SUCCESS**; artifact 16078073276 was inspected. Its six reference-aware matrices exactly reproduce artifact 16075370583.
 - Implementation and report are on Draft PR [#543](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/543), stacked on PR #542. No merge or release was performed.
 
 ---
@@ -20,7 +20,7 @@ The first reader-facing 11×6 table incorrectly displayed `exact_match_rate` (ma
 
 **Correct headline contract:** Alternative-aware Exact = accepted Exact matches / all eligible token occurrences. Missing predictions count as non-exact. Within each corpus, every engine now shares the same denominator: UGTPHON 2,703; SIGMORPHON 999; Seoul 1,000; K-SPAN Modern 1,000; K-SPAN Conservative 1,000; IPA-Dict 1,000. CER remains calculated over successfully scored outputs only and must be read alongside output coverage.
 
-Corrected notable values: Native/Narrow Seoul 29.00%/32.00% (not 30.02%/33.13%); Native/Narrow K-SPAN Modern 13.40%/12.00%; Native/Narrow K-SPAN Conservative 11.40%/13.50%; Narrow UGTPHON 68.52%; Narrow SIGMORPHON 58.96%; Narrow IPA-Dict 59.10%. The complete corrected table and coverage matrix are in [the authoritative six-corpus report](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md).
+Corrected notable values in the current matrix: Native/Narrow Seoul 29.00%/30.60%; Native/Narrow K-SPAN Modern 13.40%/12.00%; Native/Narrow K-SPAN Conservative 11.40%/13.50%; Narrow UGTPHON 68.52%; Narrow SIGMORPHON 59.06%; Narrow IPA-Dict 59.10%. The complete corrected table and coverage matrix are in [the authoritative six-corpus report](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md).
 
 Coverage is below 100% for Native and Narrow on all tracks (most notably Seoul 96.60%), and for g2p-ko on IPA-Dict (99.90%). All source-listed alternatives, Alternative-aware match numerators, and the agreed prediction-only dot policy are unchanged. The superseded per-scored-token percentages must not be quoted as the headline comparison.
 
