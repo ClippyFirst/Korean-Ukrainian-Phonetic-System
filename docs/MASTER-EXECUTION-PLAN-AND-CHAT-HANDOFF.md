@@ -1,32 +1,44 @@
-# Current handoff — complete source-alternative matrix correction in progress, 2026-12-07
+# Current handoff — corrected all-source-alternatives 11×6 matrix, 2026-12-07
 
-**Historical pre-completeness benchmark head:** `b313bfe4f05f60cec2a944a61a779b7a84a841d9`  
-**Benchmark branch / PR:** `feat/full-six-corpus-reference-aware-matrix-2026-12-06`, [PR #542](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/542) (Open, Draft, not merged).  
-**Run:** [47684211050](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47684211050), conclusion SUCCESS.
-**Current corrected code head:** `f2cb97a95eae1fec5eb9e4c3cb938410368ddd15`.  
-**Current state:** all-source-alternative implementation and summary-cohort checks are updated; corrected 11×6 run [47711698302](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47711698302) and Narrow verification [47711698358](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47711698358) are pending behind an older non-cancelling benchmark. No corrected matrix percentages are accepted yet.  
-**Artifact:** `multi-engine-korean-ipa-diagnostic`, ID `16003449243`, SHA-256 `7b2da74c85a62e1f9c86fddb794686f6a307593406c26dcd64c32a395e3ec57b`.
+**Branch:** `feat/full-six-corpus-reference-aware-matrix-2026-12-06`  
+**Verified benchmark code head:** `df121dfbf4790136b35307033960c6c37d19ba81`  
+**PR #542:** [Open / Draft / unmerged](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/542).  
+**Authoritative benchmark run:** [47712942670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942670), SUCCESS.  
+**Artifact:** `multi-engine-korean-ipa-diagnostic`, ID `16014754320`, SHA-256 `6752b94ce2c9f54bbb7298a130d3e1eb1e6076784f49370d4b267af290b7bca7`.
 
 ## Task ledger
 
-- **DONE_VERIFIED — scorer correction:** Alternative-aware Exact is the union of strict identity and accepted profile-aware alternatives; strict matches cannot be lost through prediction normalization. Regression tests explicitly cover strict tie-bar identity, prediction-side tie-bar normalization, and preservation of gold-side tie bars.
-- **DONE_VERIFIED — six-corpus benchmark:** the primary pinned multi-engine job completed all 26 substantive steps on the exact head above, including UGTPHON, SIGMORPHON, Seoul, K-SPAN Modern, K-SPAN Conservative, and IPA-Dict.
-- **DONE_VERIFIED — 66-cell artifact inspection:** downloaded and parsed the aggregate artifact; all six track matrices contain the same eleven engines. Final table and exact numerators/denominators/CER are in [the six-corpus matrix report](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md).
-- **DONE_VERIFIED — corpus/profile scope:** generic UGTPHON/SIGMORPHON/IPA-Dict profiles are explicit and do not import Seoul/K-SPAN mergers; IPA-Dict excludes multi-pronunciation entries rather than selecting a preferred variant.
-- **PARTIAL — PR finalization:** PR #542 remains Open and Draft. The benchmark is complete, but final PR review/state and stack-base integration have not been completed; do not call it merged or release-ready.
-- **DEFERRED — optional neural comparisons:** ByT5 and CharsiuG2P jobs were skipped by workflow conditions. No neural scores are claimed.
-- **BLOCKED — independent narrow phonetic validation:** Seoul references are phonemic; K-SPAN is not speaker-matched independently adjudicated narrow gold. No acoustic accuracy claim is supported.
-- **BLOCKED — Ukrainian target validation:** this run measures Korean IPA, not IPA-to-Ukrainian rendering quality.
+- **DONE_VERIFIED — complete all-engine/all-corpus Alternative-aware Exact:** artifact contains six corpus-specific `reference_aware_engine_matrix` objects × eleven engine outputs = 66 cells. The authoritative matrix is nested under `multi_engine_tracks[*].reference_aware_engine_matrix`; the sibling `dotless_engine_matrix` is a separate diagnostic and must not be substituted.
+- **DONE_VERIFIED — source alternatives retained:** SIGMORPHON has 52 independently source-audited optional first-syllable-length forms (39 WikiPron/Wiktionary serialization cases + 13 exact Wiktionary headwords); IPA-Dict retains all variants for 54 multi-pronunciation sampled tokens. Primary source references remain unchanged.
+- **DONE_VERIFIED — same accepted references for every engine:** each of the 11 outputs is scored against the complete accepted reference/equivalence set for each corpus. Strict primary-reference Exact remains separately reported; `additional_matches_vs_strict` is included in Alternative-aware Exact, not added on top.
+- **DONE_VERIFIED — dot policy:** U+002E is removed only from ClippyFirst Native and Narrow v36 predictions. All nine external-engine prediction dots and all gold-side dots/phonetic distinctions are preserved.
+- **DONE_VERIFIED — exact-head regression/build:** Verify [47712942673](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942673) passed Python regression/data integrity, clean wheel installation and browser regression/build. Official NIKL metadata-only inventory was skipped by policy.
+- **DONE_VERIFIED — Narrow exact benchmark:** [47712942717](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942717) passed paired UGTPHON/SIGMORPHON Narrow Exact/CER.
+- **DONE_VERIFIED — artifact inspection and report:** all 66 cells, denominators, Strict-vs-alternative increments, corpus profiles, alternative counts and CER values were parsed and published in [the authoritative matrix report](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md).
+- **PARTIAL — PR finalization:** PR #542 remains Draft/Open and unmerged. Its branch/base relationship and review state still require deliberate reconciliation; no merge or retarget was performed.
+- **DEFERRED — optional neural comparisons:** ByT5 and CharsiuG2P inference and the dependent pairing job were skipped by workflow conditions. No neural scores are claimed.
+- **BLOCKED — independent narrow phonetic validation:** Seoul is phonemic, and K-SPAN is not speaker-matched independently adjudicated narrow gold.
+- **BLOCKED — Ukrainian target validation:** these benchmarks measure Korean IPA agreement, not Ukrainian IPA-to-orthography quality.
 
-## Final benchmark result
+## Key corrected result
 
-The authoritative 11×6 table is in [SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md). Its 66 cells report Alternative-aware Exact, exact numerator/denominator, and CER. Do not substitute historical strict-only, dot-only, shared-normalized, broad-sensitivity, or output-set oracle scores.
+The matrix is now correctly Alternative-aware for **all 11 engines across all six benchmark tracks**. Examples of accepted-alternative gains over strict primary identity:
+- Seoul: Native +150, g2pk +73, KoG2P +234, HAMA +128, kokorog2p +241, Narrow +314.
+- K-SPAN Modern: HAMA +63, Narrow +114.
+- K-SPAN Conservative: HAMA +64, Narrow +129.
+- SIGMORPHON: Native +1, KoG2P +1, kokorog2p +1, hangul_to_ipa +1, phonemize +1, Narrow +9.
+- IPA-Dict: Narrow +11.
+- UGTPHON: no extra alternative matches in this corpus's accepted-reference set; this does not mean alternatives were disabled.
 
-## Acceptance / next action
+The full exact percentages, counts and CER are in the matrix report. In particular, Native UGTPHON remains 90/2702 = 3.33%, strict=90, alternative increment=0; that is the measured result under the corrected all-engine/all-corpus contract, not a strict-only score.
 
-1. Review PR #542's current checks, review threads, and base/head relationship.
-2. Reconcile PR #542 with its stacked base before any merge; do not merge, rebase, or retarget blindly.
-3. Keep the repo classified as a research-stage partial prototype until the Ukrainian target adapter and independent acoustic/reference adjudication are validated.
+## Remaining acceptance and readiness
+
+1. Reconcile PR #542's current checks, review threads, and stacked base/head relationship. Do not blindly merge, rebase, or retarget.
+2. Keep optional neural jobs explicitly skipped until their dependencies/conditions permit actual inference.
+3. Keep the repository classified as a research-stage partial prototype until Ukrainian target adaptation and independent speaker-/dialect-/style-matched phonetic adjudication are validated.
+
+The six-corpus Alternative-aware Exact matrix task is complete and verified; the broader repository is **not release-ready**.
 
 # Current handoff — engine-owned syllable-dot matrix, 2026-12-06
 
