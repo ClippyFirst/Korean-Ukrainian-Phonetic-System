@@ -623,7 +623,7 @@ test('enrichment recognizes source-scoped coda nasal detail and K-SPAN Modern vo
   assert.equal(scoreReferenceAwarePair('e','ɛ','kspan-conservative-worldbet-v1',distance,'에').exact,false,
     'Conservative K-SPAN preserves the /e/~/ɛ/ contrast');
 });
-test('default accepted scoring excludes all Type 3 contextual changes and Type 4 mergers',()=>{
+test('default accepted scoring excludes Type 3/4 while allowing prediction-only quality marks',()=>{
   for (const [predicted,gold,profile,context] of [
     ['aɡa','aka','seoul-phonemic-v1','아가'],
     ['akʰ','ak','seoul-phonemic-v1',null],
@@ -664,8 +664,8 @@ test('default accepted scoring excludes all Type 3 contextual changes and Type 4
   assert.equal(scoreReferenceAwarePairDefault('ɨ','ɯ','seoul-phonemic-v1',distance).exact,true);
   assert.equal(scoreReferenceAwarePairDefault('e','ɛ','seoul-phonemic-v1',distance,'애').exact,true);
 
-  // Type 1 detail is accepted only for a declared Narrow engine identity.
-  assert.equal(scoreReferenceAwarePairDefault('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native').exact,false);
+  // The four selected vowel-quality marks are prediction-only for every engine.
+  assert.equal(scoreReferenceAwarePairDefault('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native').exact,true);
   assert.equal(scoreReferenceAwarePairDefault('a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
   assert.equal(scoreReferenceAwarePairDefault('ak̚','ak','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native').exact,false);
   assert.equal(scoreReferenceAwarePairDefault('ak̚','ak','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36').exact,true);
