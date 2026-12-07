@@ -18,7 +18,7 @@ function chars(value) { return [...String(value ?? '').normalize('NFC')]; }
 function closestReference(predicted, rawGold, profile, token, engineId = null) {
   const refs = String(rawGold ?? '').split(',').map(x => normalizeReferenceAwareIpa(x, profile, token, { includeResearchOnly: true, engineId }).normalized).filter(Boolean);
   if (!refs.length) throw new Error('missing usable reference');
-  const p = normalizeReferenceAwareIpa(predicted, profile, token, { includeResearchOnly: true, engineId }).normalized;
+  const p = normalizeReferenceAwareIpa(predicted, profile, token, { includeResearchOnly: true, engineId, normalizePredictionQualityDiacritics: true }).normalized;
   refs.sort((a,b) => editDistance(p,a)-editDistance(p,b));
   return { predicted:p, gold:refs[0] };
 }
