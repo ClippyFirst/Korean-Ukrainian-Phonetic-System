@@ -226,7 +226,7 @@ test('selected quality-mark family attribution is prediction-only for Narrow and
   assert.equal(scored.additional_matches_vs_strict, 2);
   assert.equal(scored.exact_matches_from_accepted_alternatives, 2);
   assert.deepEqual(scored.accepted_alternative_families, {
-    prediction_vowel_quality_diacritic: 1,
+    prediction_ignorable_diacritic: 1,
     unreleased_coda_stop: 1
   }, 'family attribution is derived from prediction-side normalization only');
 });
