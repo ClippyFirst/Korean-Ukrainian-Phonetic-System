@@ -214,7 +214,7 @@ test('the scorer rejects missing, reordered or cross-engine-mismatched occurrenc
 });
 
 
-test('accepted Type 1 family attribution comes only from prediction-side Narrow detail', async () => {
+test('selected quality-mark family attribution is prediction-only for Narrow and other engines', async () => {
   const { aggregateReferenceAware } = await import('../scripts/reference_aware_ipa_scoring.mjs');
   const records = [
     { engine: 'clippyfirst_narrow_v36', predicted: 'a̠', gold: 'a', exact: true }, // stale upstream flag must not override scorer strict identity
@@ -226,7 +226,7 @@ test('accepted Type 1 family attribution comes only from prediction-side Narrow 
   assert.equal(scored.additional_matches_vs_strict, 2);
   assert.equal(scored.exact_matches_from_accepted_alternatives, 2);
   assert.deepEqual(scored.accepted_alternative_families, {
-    narrow_vowel_quality_diacritic: 1,
+    prediction_vowel_quality_diacritic: 1,
     unreleased_coda_stop: 1
   }, 'family attribution is derived from prediction-side normalization only');
 });
