@@ -250,6 +250,7 @@ jobs:
           node --check scripts/benchmark_phonemize_adapter.cjs
           node --check scripts/analyze_reference_aware_mismatches.mjs
           node --test tests/reference-aware-engine-matrix.test.mjs
+          node --check scripts/build_five_stage_normalization_matrices.mjs
           node --test tests/five-stage-normalization-matrices.test.mjs
           node --test tests/reference-aware-ipa-scoring.test.mjs
           node --test tests/ipa-dict-single-reference-cohort.test.mjs
