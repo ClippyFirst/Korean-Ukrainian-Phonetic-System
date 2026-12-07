@@ -1,3 +1,19 @@
+## 2026-12-07 correction — prediction-only ignorable diacritics; historical score comparability
+
+**Status: PARTIAL — scoring implementation and exact-head regression are complete; the replacement 11×6 artifact is pending.** The previous 11×6 table must not be treated as the final matrix for this policy until the exact-head multi-engine workflow completes and its artifact is inspected.
+
+- The reference-aware scorer now removes only U+031D, U+0339, U+031E and U+0320 from captured predictions for all 11 engine identities. The same marks are never removed from gold IPA.
+- The gold path explicitly sets `normalizePredictionQualityDiacritics: false`; the prediction path explicitly sets it to true. The aggregate residual mismatch diagnostic follows the same directional policy.
+- All other combining marks remain significant. Length, aspiration, fortisness, unreleased-stop detail, tone and segmental distinctions remain significant. Existing additional Type 1 allowances remain Narrow-only.
+- The existing dot contract is unchanged: remove U+002E only from Native/Narrow predictions; external predictions and every gold dot remain intact.
+- **Historical 52.7387% Native Broad is not comparable.** At commit `a4aa821b1cc16b1fa755a34f3d2c89e624538401`, `normalize_ipa()` always removed the selected diacritics, tie bars and dots; `_gold_variants()` called that same function on gold. The historical score therefore erased distinctions in gold IPA. It is not a baseline under the immutable-gold contract. Do not claim the current 3.33% is a 15× engine regression.
+- Current exact-head verification [47849029434](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47849029434): **SUCCESS** — 1,789 browser tests passed (0 failed), Python regression/data integrity, clean wheel installation, source-rights gate and public build/page verification passed. Official NIKL metadata-only inventory skipped by policy.
+- Exhaustive register extraction [47849029462](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47849029462): **SUCCESS**.
+- Exact-head full matrix workflow [47849029631](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47849029631): queued behind the previous full run. No new matrix scores are claimed until its artifact is produced and inspected.
+- Follow-up implementation is in Draft PR [#543](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/543), branch `fix/reference-aware-prediction-diacritics-2026-12-07`, based on PR #542. No merge or release was performed.
+
+---
+
 ## 2026-12-07 correction — full-cohort Exact denominator
 
 The first reader-facing 11×6 table incorrectly displayed `exact_match_rate` (matches divided by outputs successfully scored). That omitted unresolved/abstained rows from the denominator and overstated Exact for engines with incomplete output. The scorer artifact already contains `coverage_adjusted_exact_match_rate`; this was a presentation/metric-selection defect, not a source-alternative, gold-normalization, or prediction-normalization defect.
