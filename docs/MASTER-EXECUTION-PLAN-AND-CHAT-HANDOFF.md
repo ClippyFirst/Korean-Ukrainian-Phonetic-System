@@ -29,7 +29,7 @@ Coverage is below 100% for Native and Narrow on all tracks (most notably Seoul 9
 # Current handoff — prediction-only diacritic-normalized 11×6 matrix, 2026-12-07
 
 **Implementation branch:** `fix/reference-aware-prediction-diacritics-2026-12-07`  
-**Current PR head:** `124c52c7944aa563ba1db1362a8143808cef5948`  
+**Current PR head:** see the live head of [PR #543](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/543); documentation close-out commits may advance it.  
 **Base:** PR #542 head `8fb9ec187dc2dfc3add56f95d8eeb15988b7f0f2`  
 **PR #543:** [Draft/Open/unmerged](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/543), stacked on PR #542.  
 **Matrix workflow:** [47848668395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47848668395), SUCCESS.  
