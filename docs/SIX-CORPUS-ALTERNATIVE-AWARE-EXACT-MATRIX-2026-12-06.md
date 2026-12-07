@@ -1,3 +1,5 @@
+# Six-corpus 11×6 Alternative-aware Exact matrix — 2026-12-07
+
 **Status: DONE_VERIFIED — exact-head matrix artifact downloaded, hashed and compared against both the immediately preceding normalized run and the pre-change baseline.**  
 **Implementation branch:** `fix/reference-aware-prediction-diacritics-2026-12-07`  
 **Exact-head matrix workflow:** [47853915868](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915868) — SUCCESS on `195c6ab5df0fb70a6f21110e3c91f2e216e33823`.  
