@@ -14,7 +14,9 @@ This is the authoritative **Alternative-aware Exact** matrix: 11 engine outputs 
 - Preserve every other combining mark, vowel length, aspiration, fortisness, unreleased-stop detail, tone and segmental contrast.
 - Additional Narrow Type 1 allowances remain Narrow-only; Type 2 notation crosswalks remain profile-scoped; Type 3/4 changes remain research-only.
 - Remove U+002E only from ClippyFirst Native and Narrow predictions. Preserve all external-engine prediction dots and all gold dots.
-- Strict Exact remains separately reported. Alternative-aware Exact is accepted matches divided by all eligible occurrences; missing predictions count as non-exact. CER is calculated over successfully scored outputs only and must be read alongside coverage.## Artifact-to-artifact comparison
+- Strict Exact remains separately reported. Alternative-aware Exact is accepted matches divided by all eligible occurrences; missing predictions count as non-exact. CER is calculated over successfully scored outputs only and must be read alongside coverage.
+
+## Artifact-to-artifact comparison
 
 Three artifacts were downloaded and compared, rather than treating a successful rerun as a new score:
 
