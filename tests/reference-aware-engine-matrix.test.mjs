@@ -50,10 +50,10 @@ test('six-corpus profiles are explicit and generic corpora do not inherit Seoul/
     { engine: 'g2pk_0_9_4', predicted: 'i', gold: 'e, i', token: '이' },
     { engine: 'g2pk_0_9_4', predicted: 'e', gold: 'ɛ', token: '애' }
   ], PROFILES.UGTPHON, (a, b) => a === b ? 0 : 1);
-  assert.equal(scored.exact_matches, 2,
-    'only Narrow prediction-side Type 1 detail and a source-listed gold alternative are accepted');
+  assert.equal(scored.exact_matches, 3,
+    'prediction-only quality marks for Narrow and external engines plus a source-listed gold alternative are accepted');
   assert.equal(scored.strict_exact_matches, 0, 'neither the Narrow-only phonetic detail nor the secondary source pronunciation is the primary gold form');
-  assert.equal(scored.additional_matches_vs_strict, 2);
+  assert.equal(scored.additional_matches_vs_strict, 3);
 });
 
 test('CLI defaults output to the report path when --output is omitted', () => {
@@ -80,7 +80,7 @@ test('CLI defaults output to the report path when --output is omitted', () => {
   });
 });
 
-test('Type 1 normalization is prediction-side and restricted to Narrow', () => {
+test('selected quality marks are prediction-side for all engines; other Type 1 allowances stay Narrow-only', () => {
   const narrowRecords = [
     { occurrence_id: '0', row_id: 'row-0', token: '가', predicted: 'aɡa', gold: 'aka', exact: false },
     { occurrence_id: '1', row_id: 'row-1', token: '각', predicted: 'ak', gold: 'ak̚', exact: false },
@@ -97,7 +97,13 @@ test('Type 1 normalization is prediction-side and restricted to Narrow', () => {
       'sigmorphon-wikipron-optional-length-v2': 'the original IPA is preserved and a second accepted form is added only for 52 exact source-audited optional first-syllable length forms (39 ɘ(ː) plus 13 [V(ː)] headwords)',
       'ipa-dict-source-pronunciation-alternatives-v2': 'all comma-separated pronunciations from the pinned IPA-Dict source are retained as accepted references; no multi-pronunciation entries are excluded'
     },
-    generic_profile_policy: 'No cross-corpus Seoul/K-SPAN phonological rules are imported. Only source-listed gold alternatives and the existing Narrow-only Type 1 prediction normalization can create additional matches.',
+    generic_profile_policy: 'No cross-corpus Seoul/K-SPAN phonological rules are imported. The four selected vowel-quality marks are removed from every engine prediction only; gold is immutable. Other Type 1 allowances remain Narrow-only. Source-listed gold alternatives and Type 2 notation crosswalks remain profile-scoped.',
+    prediction_normalization_contract: 'prediction-only-vowel-quality-diacritics-v1',
+    prediction_only_normalization: {
+      vowel_quality_marks: ['U+031D', 'U+0339', 'U+031E', 'U+0320'],
+      applied_to: 'all 11 primary engine predictions',
+      gold: 'no normalization; all marks preserved'
+    },
     accepted_types: [1, 2],
     research_only_types: [3, 4],
     native_broad_profile_id: 'clippyfirst-korean-broad-v2',
