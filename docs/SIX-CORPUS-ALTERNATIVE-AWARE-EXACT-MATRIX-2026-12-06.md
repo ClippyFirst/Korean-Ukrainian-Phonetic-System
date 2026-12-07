@@ -1,21 +1,87 @@
-# Six-corpus 11×6 Alternative-aware Exact matrix — 2026-12-06
+# Six-corpus 11×6 Alternative-aware Exact matrix — 2026-12-07
 
-**Status: PARTIAL — previous score table is historical and superseded; corrected all-source-alternatives rerun is pending** on exact head `5d624c23cdb1e549e3700b55670113979206f48c`.
+**Status: DONE_VERIFIED — corrected all-source-alternatives matrix generated and inspected.**  
+**Branch:** `feat/full-six-corpus-reference-aware-matrix-2026-12-06`  
+**Exact code head:** `df121dfbf4790136b35307033960c6c37d19ba81`  
+**Workflow:** [47712942670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942670) — SUCCESS.  
+**Artifact:** `multi-engine-korean-ipa-diagnostic`, ID `16014754320`, SHA-256 `6752b94ce2c9f54bbb7298a130d3e1eb1e6076784f49370d4b267af290b7bca7`.
 
-The earlier table below is retained only as a historical baseline. It is **not** the final answer to the requirement that every engine be scored against every accepted source reference in every corpus. Do not quote its percentages as the corrected Alternative-aware result. The first corrected-head run [47709803222](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709803222) was cancelled before scoring. A subsequent run [47709010066](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709010066) reached the final aggregate gate but failed because the Narrow report still declared IPA-Dict multi-pronunciation rows excluded; this metadata/cohort validator is now corrected. The current complete-reference 11×6 run [47711286463](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47711286463) is pending on code head `a21684994acf016a83e911c3e12bfa167de161c3`. No replacement percentages are asserted yet.
+This is the requested **Alternative-aware Exact** matrix: 11 engine outputs × 6 benchmark tracks = 66 cells. The authoritative score is `multi_engine_tracks[*].reference_aware_engine_matrix` in the aggregate artifact. Do **not** use the sibling `dotless_engine_matrix` as the headline: it is a separately labelled primary-output dot-policy diagnostic, not the Alternative-aware score. Each reference-aware matrix reports the same 11 engines and uses the same accepted reference set for every engine within its corpus.
 
-The corrected source-reference contract now:
-- retains every comma-separated IPA-Dict pronunciation in the sampled cohort (54 multi-pronunciation tokens are expected and CI-enforced; none are dropped);
-- retains the original SIGMORPHON IPA as primary and adds the 52 source-audited optional first-syllable-length forms (39 `ɘː`-lineage words plus 13 individually reviewed headwords);
-- passes each token's complete accepted reference list to the same scorer for all 10 baseline engines and ClippyFirst Narrow v36;
-- keeps strict primary-reference Exact separately reportable from Alternative-aware Exact;
-- removes syllable dots only from Native/Narrow predictions; all external-engine prediction dots and all gold-side dots remain intact.
+## Authoritative Alternative-aware Exact / CER matrix
 
-- Workflow: [run 47684211050](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47684211050)
-- Artifact: `multi-engine-korean-ipa-diagnostic` (artifact ID `16003449243`; SHA-256 `7b2da74c85a62e1f9c86fddb794686f6a307593406c26dcd64c32a395e3ec57b`)
-- Workflow job: “Pinned multi-engine IPA comparison (Python 3.12)” — SUCCESS; all 26 substantive steps completed.
-- The ByT5 and CharsiuG2P optional jobs and their dependent pairing job were SKIPPED by workflow conditions; they are not represented as passed or as columns.
-- The artifact's aggregate JSON was downloaded and parsed. All six track records expose the same 11-engine order and the expected reference-aware matrix. This table is computed from each engine's `exact_matches`, `scored_tokens`, and `character_error_rate` fields.
+Each cell reports Alternative-aware Exact percentage (matches/scored tokens) and CER. Exact is scored against the complete corpus-scoped accepted reference/equivalence set; strict primary-reference Exact remains separately available as an audit metric.
+
+| Engine | UGTPHON | SIGMORPHON | Seoul | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
+|---|---:|---:|---:|---:|---:|---:|
+| Native | 3.33% (90/2702); CER 28.52% | 2.91% (29/998); CER 29.62% | 30.02% (290/966); CER 26.20% | 13.48% (134/994); CER 23.34% | 11.48% (114/993); CER 23.12% | 2.21% (22/996); CER 29.13% |
+| g2pk 0.9.4 | 1.33% (36/2703); CER 39.41% | 0.00% (0/999); CER 39.98% | 18.70% (187/1000); CER 49.61% | 0.20% (2/1000); CER 46.23% | 0.30% (3/1000); CER 43.89% | 0.20% (2/1000); CER 39.56% |
+| g2p-ko 1.0.0 | 1.33% (36/2703); CER 39.52% | 0.00% (0/999); CER 39.90% | 18.70% (187/1000); CER 49.59% | 0.20% (2/1000); CER 46.26% | 0.30% (3/1000); CER 43.89% | 0.20% (2/999); CER 39.54% |
+| KoG2P 2019 | 3.18% (86/2703); CER 36.41% | 1.50% (15/999); CER 37.03% | 44.60% (446/1000); CER 18.05% | 37.10% (371/1000); CER 10.23% | 30.70% (307/1000); CER 10.91% | 1.20% (12/1000); CER 38.45% |
+| HAMA 1.7.0 | 2.00% (54/2703); CER 37.25% | 1.00% (10/999); CER 38.01% | 27.20% (272/1000); CER 26.31% | 14.40% (144/1000); CER 18.29% | 13.90% (139/1000); CER 18.80% | 1.40% (14/1000); CER 39.29% |
+| kokorog2p 0.9.15 | 2.77% (75/2703); CER 42.17% | 0.90% (9/999); CER 44.25% | 40.80% (408/1000); CER 22.63% | 29.00% (290/1000); CER 19.50% | 24.90% (249/1000); CER 19.63% | 0.80% (8/1000); CER 43.91% |
+| KoG2Padvanced 2022 | 1.33% (36/2703); CER 39.72% | 0.00% (0/999); CER 40.11% | 18.70% (187/1000); CER 48.57% | 0.20% (2/1000); CER 47.06% | 0.30% (3/1000); CER 45.38% | 0.20% (2/1000); CER 39.35% |
+| hangul_to_ipa 2026 | 2.55% (69/2703); CER 40.65% | 1.70% (17/999); CER 43.55% | 13.00% (130/1000); CER 37.63% | 9.80% (98/1000); CER 30.65% | 9.20% (92/1000); CER 30.62% | 1.00% (10/1000); CER 44.06% |
+| eSpeak NG Korean | 2.07% (56/2703); CER 47.49% | 0.70% (7/999); CER 52.29% | 10.30% (103/1000); CER 46.78% | 1.80% (18/1000); CER 45.03% | 2.00% (20/1000); CER 44.00% | 0.80% (8/1000); CER 53.10% |
+| phonemize 2.0.1 | 2.37% (64/2703); CER 32.39% | 1.90% (19/999); CER 33.54% | 30.00% (300/1000); CER 28.45% | 12.70% (127/1000); CER 24.64% | 10.30% (103/1000); CER 24.86% | 1.20% (12/1000); CER 32.90% |
+| Narrow v36 | 68.54% (1852/2702); CER 3.89% | 59.02% (589/998); CER 6.49% | 33.13% (320/966); CER 25.25% | 12.07% (120/994); CER 24.26% | 13.60% (135/993); CER 24.63% | 59.34% (591/996); CER 4.51% |
+
+## How many matches come specifically from accepted alternatives
+
+The following counts are `additional_matches_vs_strict`: accepted Alternative-aware Exact matches beyond strict primary-reference identity. They are included in, not added on top of, the Exact numerator above.
+
+| Engine | UGTPHON | SIGMORPHON | Seoul | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
+|---|---:|---:|---:|---:|---:|---:|
+| Native | 0 | 1 | 150 | 0 | 0 | 0 |
+| g2pk 0.9.4 | 0 | 0 | 73 | 0 | 0 | 0 |
+| g2p-ko 1.0.0 | 0 | 0 | 73 | 0 | 0 | 0 |
+| KoG2P 2019 | 0 | 1 | 234 | 0 | 0 | 0 |
+| HAMA 1.7.0 | 0 | 0 | 128 | 63 | 64 | 0 |
+| kokorog2p 0.9.15 | 0 | 1 | 241 | 0 | 0 | 0 |
+| KoG2Padvanced 2022 | 0 | 0 | 73 | 0 | 0 | 0 |
+| hangul_to_ipa 2026 | 0 | 1 | 112 | 0 | 0 | 0 |
+| eSpeak NG Korean | 0 | 0 | 48 | 0 | 0 | 0 |
+| phonemize 2.0.1 | 0 | 1 | 160 | 0 | 0 | 0 |
+| Narrow v36 | 1 | 9 | 314 | 114 | 129 | 11 |
+
+## Accepted-reference coverage by benchmark
+
+| Benchmark | Eligible occurrences | Accepted reference forms | Occurrences with multiple source references | Profile |
+|---|---:|---:|---:|---|
+| UGTPHON | 2,703 | 2,703 | 0 | `ugtphon-single-reference-v1` |
+| SIGMORPHON | 999 | 1,051 | 52 | `sigmorphon-wikipron-optional-length-v2` |
+| Seoul | 1,000 | 1,000 | 0 | `seoul-phonemic-v1` |
+| K-SPAN Modern | 1,000 | 1,000 | 0 | `kspan-modern-worldbet-v1` |
+| K-SPAN Conservative | 1,000 | 1,000 | 0 | `kspan-conservative-worldbet-v1` |
+| IPA-Dict Korean | 1,000 | 1,056 | 54 | `ipa-dict-source-pronunciation-alternatives-v2` |
+
+Source-alternative accounting:
+- **SIGMORPHON:** 52 individually source-audited optional first-syllable-length forms: 39 WikiPron/Wiktionary `ɘ(ː)` serialization cases plus 13 exact Wiktionary `[V(ː)]` headwords. Primary TSV IPA remains unchanged. The separate Busan `바닥` form is excluded from the Standard Seoul track.
+- **IPA-Dict:** all 54 sampled tokens with multiple comma-separated source pronunciations retain every listed pronunciation; no token is dropped or collapsed to one selected variant.
+- **UGTPHON:** 103 comma-separated source records are multi-orthographic/non-Hangul groups; zero eligible Hangul-only tokens have comma-separated IPA alternatives.
+- **Seoul:** per-occurrence phonemic IPA is retained. No second same-occurrence annotation was found in the 240 TextGrid files; pronunciations from different speakers are not combined into synthetic references.
+- **K-SPAN Modern / Conservative:** separate source tracks, one WorldBet reference per WordNum. Key fields are integrity cross-checks, not alternative gold.
+
+## Scoring and normalization contract
+
+- Alternative-aware Exact is the union of strict primary-reference identity and explicitly accepted source/profile alternatives. Strict Exact remains separately reported; an alternative match does not reduce or veto it.
+- The same corpus-scoped accepted-reference set is applied to all 11 engine outputs. Type 1 Narrow phonetic-detail alternatives and Type 2 notation crosswalks are accepted only in declared contexts. Type 3 contextual changes and Type 4 mergers/neutralizations remain research-only and disabled in ranking.
+- CER is minimum edit distance to the accepted reference equivalence class; strict CER remains available as a separate legacy audit.
+- Remove literal U+002E only from ClippyFirst Native and Narrow v36 predictions. Preserve syllable dots in all nine packaged external-engine predictions and in every gold reference.
+- Whitespace and affricate tie bars are serialization-only. Gold dots, tie bars, length, tone, and phonetic diacritics are never normalized away.
+- Corpus-scoped profiles are not mixed: UGTPHON, SIGMORPHON and IPA-Dict do not import Seoul/K-SPAN mergers.
+- The artifact's sibling `dotless_engine_matrix` is a distinct diagnostic; it is not the Alternative-aware headline table.
+
+## Verification and limitations
+
+- Multi-engine workflow [47712942670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942670): **SUCCESS** on exact head `df121dfbf4790136b35307033960c6c37d19ba81`; pinned multi-engine comparison job passed all substantive steps.
+- Artifact ID `16014754320` downloaded and parsed; all six `reference_aware_engine_matrix` objects contain the same 11-engine order (66 engine/track cells). All six profile IDs, accepted-reference counts, strict counts, alternative increments, denominators and CER values were inspected.
+- Verify workflow [47712942673](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942673): **SUCCESS** on the same head.
+- Narrow workflow [47712942717](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942717): **SUCCESS** on the same head.
+- Optional licensed ByT5 and CharsiuG2P inference and their dependent pairing job were skipped by workflow conditions; they are not scored and are not represented as passed.
+- K-SPAN Key/WorldBet integrity warning remains: 22,843 mismatches (Modern 13,078; Conservative 9,765). WorldBet source fields remain the scored reference; Key fields do not overwrite them.
+- Seoul references are phonemic word-level IPA, not narrow acoustic gold. This benchmark does not validate Ukrainian IPA-to-orthography adaptation or independent speaker-matched narrow phonetic accuracy.
+- Repository status: **research-stage partial prototype**, not release-ready. The matrix requirement is complete; broader product and linguistic validation remains.
 
 ## Historical baseline — superseded; not the corrected matrix
 
