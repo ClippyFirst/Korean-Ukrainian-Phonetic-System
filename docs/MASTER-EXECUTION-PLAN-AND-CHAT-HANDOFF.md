@@ -48,7 +48,7 @@ The matrix is now correctly Alternative-aware for **all 11 engines across all si
 - IPA-Dict: Narrow +11.
 - UGTPHON: no extra alternative matches in this corpus's accepted-reference set; this does not mean alternatives were disabled.
 
-The full exact percentages, counts and CER are in the matrix report. In particular, Native UGTPHON remains 90/2702 = 3.33%, strict=90, alternative increment=0; that is the measured result under the corrected all-engine/all-corpus contract, not a strict-only score.
+The full exact percentages, counts and CER are in the matrix report. In particular, Native UGTPHON is 90/2703 = 3.33%, strict=90, alternative increment=0; the denominator is all eligible occurrences (2,703), not only successfully scored outputs (2,702).
 
 ## Remaining acceptance and readiness
 
