@@ -11,7 +11,7 @@ This is the authoritative **Alternative-aware Exact** matrix: 11 engine outputs 
 
 ## Historical Native UGTPHON score discrepancy — paired replay
 
-The historical 52.7387% Native Broad result and current 3.3309% result share the same UGTPHON cohort (2,703 eligible occurrences; 2,702 scored, one unresolved), but not the same scoring contract. The historical artifact 13621335293 preserves all raw Native IPA predictions and gold rows. Re-scoring those exact historical predictions with the current prediction-only normalization produces **90/2,702 Exact**, matching the current artifact 16078073276.
+The historical 52.7387% Native Broad result and current 3.3309% result share the same UGTPHON cohort (2,703 eligible occurrences; 2,702 scored, one unresolved), but not the same scoring contract. The historical artifact 13621335293 preserves all raw Native IPA predictions and gold rows. Re-scoring those exact historical predictions with the current prediction-only normalization produces **90/2,702 Exact**, matching the current artifact 16078073276. On that saved output, prediction-side quality-mark and tie-bar removal adds zero further Exact rows; the 90 already arise from Native dot removal.
 
 The old scorer normalized both predictions and gold, removing selected quality marks, tie bars, dots and whitespace. Sequentially applying those old symmetric operations to the saved historical outputs yields 36 raw Exact → 90 after periods → 930 after the four selected quality diacritics → 1,423 after tie bars → 1,425 after whitespace. The 1,335 extra historical Exact rows therefore depended on lossy gold-side normalization; they were not valid matches under the current immutable-gold contract.
 
