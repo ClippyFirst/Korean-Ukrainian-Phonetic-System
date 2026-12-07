@@ -1,3 +1,15 @@
+## 2026-12-07 correction — full-cohort Exact denominator
+
+The first reader-facing 11×6 table incorrectly displayed `exact_match_rate` (matches divided by outputs successfully scored). That omitted unresolved/abstained rows from the denominator and overstated Exact for engines with incomplete output. The scorer artifact already contains `coverage_adjusted_exact_match_rate`; this was a presentation/metric-selection defect, not a source-alternative, gold-normalization, or prediction-normalization defect.
+
+**Correct headline contract:** Alternative-aware Exact = accepted Exact matches / all eligible token occurrences. Missing predictions count as non-exact. Within each corpus, every engine now shares the same denominator: UGTPHON 2,703; SIGMORPHON 999; Seoul 1,000; K-SPAN Modern 1,000; K-SPAN Conservative 1,000; IPA-Dict 1,000. CER remains calculated over successfully scored outputs only and must be read alongside output coverage.
+
+Corrected notable values: Native/Narrow Seoul 29.00%/32.00% (not 30.02%/33.13%); Native/Narrow K-SPAN Modern 13.40%/12.00%; Native/Narrow K-SPAN Conservative 11.40%/13.50%; Narrow UGTPHON 68.52%; Narrow SIGMORPHON 58.96%; Narrow IPA-Dict 59.10%. The complete corrected table and coverage matrix are in [the authoritative six-corpus report](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md).
+
+Coverage is below 100% for Native and Narrow on all tracks (most notably Seoul 96.60%), and for g2p-ko on IPA-Dict (99.90%). All source-listed alternatives, Alternative-aware match numerators, and the agreed prediction-only dot policy are unchanged. The superseded per-scored-token percentages must not be quoted as the headline comparison.
+
+---
+
 # Latest benchmark correction — complete all-source-alternatives 11×6 matrix (2026-12-07)
 
 **Status: DONE_VERIFIED.** This section supersedes the older 2026-12-06 checkpoint below wherever it says the six-corpus matrix is pending, that IPA-Dict multi-pronunciation tokens are excluded, or that only a primary-reference score is available.
