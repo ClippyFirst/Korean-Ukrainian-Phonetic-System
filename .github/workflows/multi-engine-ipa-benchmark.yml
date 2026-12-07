@@ -16,6 +16,8 @@ on:
     paths:
       - "scripts/reference_aware_ipa_scoring.mjs"
       - "scripts/score_reference_aware_engine_matrix.mjs"
+      - "scripts/build_five_stage_normalization_matrices.mjs"
+      - "tests/five-stage-normalization-matrices.test.mjs"
       - "tests/reference-aware-ipa-scoring.test.mjs"
       - "tests/reference-aware-engine-matrix.test.mjs"
       - "scripts/analyze_reference_aware_mismatches.mjs"
@@ -55,6 +57,8 @@ on:
     paths:
       - "scripts/reference_aware_ipa_scoring.mjs"
       - "scripts/score_reference_aware_engine_matrix.mjs"
+      - "scripts/build_five_stage_normalization_matrices.mjs"
+      - "tests/five-stage-normalization-matrices.test.mjs"
       - "tests/reference-aware-ipa-scoring.test.mjs"
       - "tests/reference-aware-engine-matrix.test.mjs"
       - "scripts/analyze_reference_aware_mismatches.mjs"
@@ -246,6 +250,7 @@ jobs:
           node --check scripts/benchmark_phonemize_adapter.cjs
           node --check scripts/analyze_reference_aware_mismatches.mjs
           node --test tests/reference-aware-engine-matrix.test.mjs
+          node --test tests/five-stage-normalization-matrices.test.mjs
           node --test tests/reference-aware-ipa-scoring.test.mjs
           node --test tests/ipa-dict-single-reference-cohort.test.mjs
           node --test tests/reference-aware-mismatch-analysis.test.mjs
@@ -903,6 +908,37 @@ jobs:
           console.log(JSON.stringify(summary, null, 2));
           JS
 
+      - name: Build five symmetric normalization matrices (11 engines × 6 tracks)
+        if: success() && !hashFiles(runner.temp + '/open-korean-benchmark-status.json')
+        run: |
+          set -euo pipefail
+          node scripts/build_five_stage_normalization_matrices.mjs \
+            --ugtphon-report "$RUNNER_TEMP/multi-engine-ipa-report.json" \
+            --sigmorphon-report "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-report.json" \
+            --seoul-report "$RUNNER_TEMP/open-korean-benchmarks-work/prepared/seoul-ipa-multi-engine-report.json" \
+            --kspan-modern-report "$RUNNER_TEMP/open-korean-benchmarks-work/prepared/kspan-modern-multi-engine-report.json" \
+            --kspan-conservative-report "$RUNNER_TEMP/open-korean-benchmarks-work/prepared/kspan-conservative-multi-engine-report.json" \
+            --ipa-dict-report "$RUNNER_TEMP/open-korean-benchmarks-work/prepared/ipa-dict-ko-multi-engine-report.json" \
+            --narrow-report "$RUNNER_TEMP/narrow-v36-six-corpus-report.json" \
+            --output-json "$RUNNER_TEMP/five-stage-symmetric-normalization-matrices.json" \
+            --output-markdown "$RUNNER_TEMP/five-stage-symmetric-normalization-matrices.md"
+          python - "$RUNNER_TEMP/five-stage-symmetric-normalization-matrices.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert report["diagnostic_only"] is True
+          assert report["engine_count"] == 11
+          assert report["track_count"] == 6
+          assert report["cell_count_per_matrix"] == 66
+          assert report["total_stage_cells"] == 330
+          assert len(report["matrices"]) == 5
+          for matrix in report["matrices"]:
+              assert len(matrix["engine_order"]) == 11
+              assert len(matrix["track_order"]) == 6
+              assert all(len(matrix["cells"][engine]) == 6 for engine in matrix["engine_order"])
+          print("Validated five cumulative normalization matrices:", report["total_stage_cells"], "engine-track-stage cells")
+          PY
+
       - name: Build one aggregate-only summary for all benchmark tracks
         run: |
           set -euo pipefail
@@ -923,6 +959,8 @@ jobs:
             ${{ runner.temp }}/korean-benchmark-aggregate-summary.json
             ${{ runner.temp }}/narrow-v36-six-corpus-summary.json
             ${{ runner.temp }}/korean-reference-aware-mismatch-diagnostic.json
+            ${{ runner.temp }}/five-stage-symmetric-normalization-matrices.json
+            ${{ runner.temp }}/five-stage-symmetric-normalization-matrices.md
             ${{ runner.temp }}/narrow-v36-six-corpus-status.json
             ${{ runner.temp }}/open-korean-benchmarks-work/prepared/source-sha256.txt
             ${{ runner.temp }}/open-korean-benchmark-status.json
