@@ -15,6 +15,8 @@ The historical 52.7387% Native Broad result and current 3.3309% result share the
 
 The old scorer normalized both predictions and gold, removing selected quality marks, tie bars, dots and whitespace. Sequentially applying those old symmetric operations to the saved historical outputs yields 36 raw Exact → 90 after periods → 930 after the four selected quality diacritics → 1,423 after tie bars → 1,425 after whitespace. The 1,335 extra historical Exact rows therefore depended on lossy gold-side normalization; they were not valid matches under the current immutable-gold contract.
 
+This ladder is now executable as an explicitly **diagnostic-only** replay: extract `multi-engine-ipa-report.json` from historical artifact `13621335293`, then run `node scripts/replay_legacy_native_normalization_ladder.mjs --input multi-engine-ipa-report.json --output native-normalization-ladder.json`. The script validates the 2,703-row occurrence ledger, reports both 2,702-scored and 2,703-eligible denominators, and records the occurrence IDs newly counted at each cumulative stage. It does not modify or feed the production reference-aware scorer; symmetric gold normalization is retained only to reproduce and explain the legacy result.
+
 The Native profile metadata also changed from `clippyfirst-korean-broad-v1` to `clippyfirst-korean-broad-v2`. Since the current artifact is aggregate-only and contains no raw IPA or occurrence ledger, a possible generator-output change cannot yet be isolated. Full paired engine attribution requires a current token-level Native IPA export on the same pinned UGTPHON cohort. See the detailed evidence and worked examples in the [benchmark suite register](KOREAN-BENCHMARK-SUITE-REGISTER-2026-10-24.md).
 
 ## Immutable-gold scoring contract
