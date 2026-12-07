@@ -1,10 +1,21 @@
 ## 2026-12-08 — five-stage symmetric source-alternative Exact diagnostic (PARTIAL)
 
-Implementation: [PR #544](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/544), branch `feat/five-stage-normalization-matrices-2026-12-08`. The generator is intended to emit five cumulative matrices, each 11 engines × 6 benchmark tracks (66 cells; 330 total stage-cells): raw IPA with NFD/`g→ɡ`; then cumulative removal of periods; U+031D/U+0339/U+031E/U+0320; U+0361/U+035C; and whitespace. Every stage transforms prediction and all comma-separated source-listed gold alternatives symmetrically. Unresolved/missing outputs count as non-Exact against the full eligible denominator.
+Implementation: [PR #544](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/544), branch `feat/five-stage-normalization-matrices-2026-12-08`, latest code head `4ec5d554a7c1424d6e49a1b182aa904b7228dac6`.
 
-This is a diagnostic source-alternative Exact contract, not the production reference-aware matrix: profile-specific phonological crosswalks, Narrow Type 1 allowances and output-set oracles are excluded. Later stages intentionally erase distinctions and must not be used for production ranking.
+The requested output is five cumulative matrices, each 11 engines × 6 benchmark tracks (66 cells; 330 total stage-cells):
+1. NFD + canonical IPA `g→ɡ`, retaining phonetic distinctions;
+2. also remove periods;
+3. also remove U+031D/U+0339/U+031E/U+0320;
+4. also remove U+0361/U+035C affricate tie bars;
+5. also remove Unicode whitespace.
 
-Generator and unit tests are implemented. Local syntax/unit tests passed; workflow adapter tests passed 3/3 and existing reference-aware scoring tests passed 13/13. Integration run [47933177289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47933177289) was still processing the four open-corpus tracks at this checkpoint; the five-matrix step had not run. Sanitized-output rerun [47933597389](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47933597389) was queued. Status remains **PARTIAL** until the uploaded aggregate artifact is inspected and proves five complete 11×6 matrices (330 cells), valid denominators, and monotonic Exact counts. Raw token-level IPA/gold records are not uploaded.
+Each stage transforms the raw primary prediction and every comma-separated source-listed gold alternative symmetrically. The prepared SIGMORPHON gold includes its 52 source-audited optional-length alternatives; IPA-Dict retains source-listed pronunciation alternatives. Unresolved/missing/error predictions count as non-Exact against the eligible denominator.
+
+This is a diagnostic source-alternative Exact contract, not the production reference-aware matrix: profile-specific phonological crosswalks, Narrow Type 1 allowances and output-set oracles are excluded. Stages 2–5 intentionally erase distinctions and must not be used for production ranking.
+
+**Implementation evidence:** generator and three focused tests are present. The initial integration run [47933177289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47933177289) passed the adapter test step (new suite 3/3; existing reference-aware scoring regression suite 13/13), pinned UGTPHON/SIGMORPHON engine passes, and Browser Strict/Soft regression; it remains in the Seoul/K-SPAN/IPA-Dict preparation/scoring step, so it has not yet produced the five matrices. Verify [47935763303](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47935763303), register extraction [47935763388](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47935763388), and master-table generation [47935759486](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47935759486) passed on an earlier implementation head. Latest-head Verify [47936320008](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47936320008) and register extraction [47936320013](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47936320013) are in progress; current-head full matrix run [47936320046](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47936320046) is pending behind the active long benchmark.
+
+Status remains **PARTIAL** until a current-head aggregate artifact is inspected and proves five complete 11×6 matrices (330 cells), valid shared denominators, source-alternative Exact, and monotonic stage counts. Raw token-level IPA/gold records are not uploaded in the current implementation. Do not infer numeric scores from the historical Native-only replay or from the production Alternative-aware matrix.
 
 ---
 
