@@ -1,3 +1,13 @@
+## 2026-12-08 — five-stage symmetric source-alternative Exact diagnostic (PARTIAL)
+
+Implementation: [PR #544](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/544), branch `feat/five-stage-normalization-matrices-2026-12-08`. The generator is intended to emit five cumulative matrices, each 11 engines × 6 benchmark tracks (66 cells; 330 total stage-cells): raw IPA with NFD/`g→ɡ`; then cumulative removal of periods; U+031D/U+0339/U+031E/U+0320; U+0361/U+035C; and whitespace. Every stage transforms prediction and all comma-separated source-listed gold alternatives symmetrically. Unresolved/missing outputs count as non-Exact against the full eligible denominator.
+
+This is a diagnostic source-alternative Exact contract, not the production reference-aware matrix: profile-specific phonological crosswalks, Narrow Type 1 allowances and output-set oracles are excluded. Later stages intentionally erase distinctions and must not be used for production ranking.
+
+Generator and unit tests are implemented. Local syntax/unit tests passed; workflow adapter tests passed 3/3 and existing reference-aware scoring tests passed 13/13. Integration run [47933177289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47933177289) was still processing the four open-corpus tracks at this checkpoint; the five-matrix step had not run. Sanitized-output rerun [47933597389](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47933597389) was queued. Status remains **PARTIAL** until the uploaded aggregate artifact is inspected and proves five complete 11×6 matrices (330 cells), valid denominators, and monotonic Exact counts. Raw token-level IPA/gold records are not uploaded.
+
+---
+
 ## 2026-12-07 paired historical replay — Native UGTPHON 52.74% vs 3.33%
 
 **Status: DONE_VERIFIED for the scoring-contract attribution on the preserved historical Native output; engine-output delta remains PARTIAL because the current artifact is aggregate-only.**
