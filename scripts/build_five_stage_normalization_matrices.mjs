@@ -37,7 +37,6 @@ function alternatives(raw) {
 function scoreRows(rows, eligible, stage) {
   let scored = 0;
   let exact = 0;
-  const exactIds = [];
   for (const row of rows) {
     if (row.status !== 'scored') continue;
     if (typeof row.ipa !== 'string' || !row.ipa || typeof row.gold !== 'string' || !row.gold) {
@@ -49,7 +48,6 @@ function scoreRows(rows, eligible, stage) {
     const predicted = normalizeStage(row.ipa, stage);
     if (gold.some(form => normalizeStage(form, stage) === predicted)) {
       exact += 1;
-      exactIds.push(String(row.occurrence_id));
     }
   }
   if (rows.length !== eligible) throw new Error(`occurrence ledger length ${rows.length} differs from eligible denominator ${eligible}`);
@@ -59,8 +57,7 @@ function scoreRows(rows, eligible, stage) {
     eligible_tokens: eligible,
     abstentions_or_unresolved: eligible - scored,
     exact_rate_scored: scored ? exact / scored : null,
-    coverage_adjusted_exact_rate: eligible ? exact / eligible : null,
-    exact_occurrence_ids: exactIds
+    coverage_adjusted_exact_rate: eligible ? exact / eligible : null
   };
 }
 
