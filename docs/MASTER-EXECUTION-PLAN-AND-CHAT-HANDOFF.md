@@ -1,17 +1,17 @@
 ## 2026-12-07 correction — prediction-only ignorable diacritics; historical score comparability
 
-**Status: PARTIAL — scoring implementation and exact-head regression are complete; the replacement 11×6 artifact is pending.** The previous 11×6 table must not be treated as the final matrix for this policy until the exact-head multi-engine workflow completes and its artifact is inspected.
+**Status: DONE_VERIFIED — the full 11×6 matrix was regenerated and inspected under the prediction-only four-mark policy.** The matrix artifact was produced on scoring-code head `f8fd794a8c9c3022e3955da6a21eff7d7ea43a1e`; the latest PR head adds an explicit gold-side false override, its regression test, and documentation. The latest-head Verify passed, and the explicit guard is behavior-preserving for the matrix caller.
 
-- The reference-aware scorer now removes only U+031D, U+0339, U+031E and U+0320 from captured predictions for all 11 engine identities. The same marks are never removed from gold IPA.
-- The gold path explicitly sets `normalizePredictionQualityDiacritics: false`; the prediction path explicitly sets it to true. The aggregate residual mismatch diagnostic follows the same directional policy.
-- All other combining marks remain significant. Length, aspiration, fortisness, unreleased-stop detail, tone and segmental distinctions remain significant. Existing additional Type 1 allowances remain Narrow-only.
-- The existing dot contract is unchanged: remove U+002E only from Native/Narrow predictions; external predictions and every gold dot remain intact.
-- **Historical 52.7387% Native Broad is not comparable.** At commit `a4aa821b1cc16b1fa755a34f3d2c89e624538401`, `normalize_ipa()` always removed the selected diacritics, tie bars and dots; `_gold_variants()` called that same function on gold. The historical score therefore erased distinctions in gold IPA. It is not a baseline under the immutable-gold contract. Do not claim the current 3.33% is a 15× engine regression.
-- Current exact-head verification [47849029434](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47849029434): **SUCCESS** — 1,789 browser tests passed (0 failed), Python regression/data integrity, clean wheel installation, source-rights gate and public build/page verification passed. Official NIKL metadata-only inventory skipped by policy.
-- Exhaustive register extraction [47849029462](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47849029462): **SUCCESS**.
-- Exact-head full matrix workflow [47849029631](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47849029631): queued behind the previous full run. No new matrix scores are claimed until its artifact is produced and inspected.
-- Follow-up implementation is in Draft PR [#543](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/543), branch `fix/reference-aware-prediction-diacritics-2026-12-07`, based on PR #542. No merge or release was performed.
+- The reference-aware scorer removes only U+031D, U+0339, U+031E and U+0320 from captured predictions for all 11 engine identities. Gold is never normalized; the gold path explicitly sets `normalizePredictionQualityDiacritics: false`.
+- All other combining marks, vowel length, aspiration, fortisness, unreleased-stop detail, tone and segmental contrasts remain significant. Other Narrow Type 1 allowances remain Narrow-only.
+- The dot contract is unchanged: remove U+002E only from Native/Narrow predictions; external predictions and every gold dot remain intact.
+- Historical Native Broad 52.7387% is not comparable. At commit `a4aa821b1cc16b1fa755a34f3d2c89e624538401`, `normalize_ipa()` always removed the selected diacritics, tie bars and dots; `_gold_variants()` called the same function on gold, erasing gold-side distinctions. Do not call the current 3.33% a 15× engine regression.
+- Full matrix workflow [47848668395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47848668395): **SUCCESS**; artifact `multi-engine-korean-ipa-diagnostic`, ID `16075370583`, SHA-256 `36916dbf1ced7a077fcd84e27eb75505a40695814f466f29fa5bc89158ba04ae`. The authoritative report contains 66 cells and the `prediction-only-vowel-quality-diacritics-v1` contract.
+- Latest-head Verify [47852061224](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47852061224): **SUCCESS** — 1,790 browser tests passed (0 failed), Python regression/data integrity, clean wheel installation, source-rights gate and public build passed. Official NIKL metadata-only inventory skipped by policy.
+- Latest-head exact rerun [47852061254](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47852061254): **IN PROGRESS**. The earlier matrix artifact is scoring-code-equivalent; replace its evidence ID/hash if the exact-head run completes with an updated artifact.
+- Implementation and report are on Draft PR [#543](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/543), stacked on PR #542. No merge or release was performed.
 
+---
 ---
 
 ## 2026-12-07 correction — full-cohort Exact denominator
