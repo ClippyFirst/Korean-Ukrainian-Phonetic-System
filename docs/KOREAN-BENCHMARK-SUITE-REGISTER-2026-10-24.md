@@ -21,7 +21,7 @@ The historical `normalize_ipa()` instead applied the same lossy normalization to
 | Also remove affricate tie bars | 1,423/2,702 |
 | Also remove whitespace | 1,425/2,702 |
 
-Thus the historical gold-side erasure accounts for the 1,335 additional historical Exact rows relative to the current 90 when replayed in this fixed operation order: +840 after quality-mark erasure, +493 after tie-bar erasure, and +2 after whitespace erasure. These are **sequential, order-dependent increments**, not independent causal buckets. NFD canonicalization and `g→ɡ` changed no Exact count in this replay.
+Thus the historical gold-side erasure accounts for the 1,335 additional historical Exact rows relative to the current 90 when replayed in this fixed operation order: +840 after quality-mark erasure, +493 after tie-bar erasure, and +2 after whitespace erasure. These are **sequential, order-dependent increments**, not independent causal buckets. NFD canonicalization and `g→ɡ` changed no Exact count in this replay. The calculation is reproducible with `node scripts/replay_legacy_native_normalization_ladder.mjs --input multi-engine-ipa-report.json --output native-normalization-ladder.json` after extracting the report JSON from artifact `13621335293`. The diagnostic validates all 2,703 Native occurrence rows, excludes the one abstention from scored-only Exact, preserves the full eligible denominator separately, and exports per-stage occurrence IDs. It is deliberately isolated from production ranking because stages 3–5 erase distinctions in gold.
 
 Examples of historical false Exact under the old symmetric policy:
 - `대`: Native `tɛ`, gold `tɛ̝` — counted Exact only after the gold quality mark was erased.
