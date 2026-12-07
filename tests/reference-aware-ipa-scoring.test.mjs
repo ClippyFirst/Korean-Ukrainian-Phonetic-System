@@ -699,7 +699,7 @@ test('source-listed secondary gold pronunciations count as accepted reference al
 test('selected vowel-quality diacritics are normalized on predictions for every engine, never gold',()=>{
   const marks = [0x031d,0x0339,0x031e,0x0320].map(codePoint => String.fromCodePoint(codePoint));
   for (const mark of marks) {
-    for (const engine of ['clippyfirst_native','clippyfirst_narrow_v36','g2pk_0_9_4','kog2p_2019','espeak_ng_ko']) {
+    for (const engine of ['clippyfirst_native','g2pk_0_9_4','g2p_ko_1_0_0','kog2p_2019','hama_1_7_0','kokorog2p_0_9_15','kog2p_advanced_2022','hangul_to_ipa_2026','espeak_ng_ko','phonemize_2_0_1','clippyfirst_narrow_v36']) {
       const prediction = scoreReferenceAwarePairDefault(
         `a${mark}`,'a','ugtphon-single-reference-v1',distance,'가',engine
       );
