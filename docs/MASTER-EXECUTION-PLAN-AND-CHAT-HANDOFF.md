@@ -1,3 +1,12 @@
+## 2026-12-07 paired replay — historical Native UGTPHON Exact
+
+A separate replay of historical artifact `13621335293` resolves the 52.74%→3.33% discrepancy at the scoring-contract level. The historical artifact preserves raw Native IPA for all 2,703 eligible UGTPHON occurrences (2,702 scored, one unresolved). Reapplying the current prediction-only normalization to those exact historical predictions yields **90/2,702 Exact**, identical to the current Native numerator in artifact `16078073276`.
+
+The old scorer normalized prediction and gold symmetrically, removing four selected quality diacritics, affricate tie bars, periods and whitespace from both sides. On the preserved historical predictions, sequential cumulative Exact counts are 36 raw → 90 after periods → 930 after selected quality marks → 1,423 after tie bars → 1,425 after whitespace. Thus the old 1,425/2,702 result included 1,335 matches dependent on gold-side information loss. Old and current cohorts/coverage are the same (2,703 eligible; 2,702 scored; one unresolved), so denominator change is not the cause.
+
+The Native profile metadata changed from `clippyfirst-korean-broad-v1` to `clippyfirst-korean-broad-v2`. The current artifact is aggregate-only and omits raw IPA/token rows, so any additional engine-output change remains unisolated. A current raw Native prediction export on the pinned UGTPHON cohort is the remaining acceptance evidence for a complete engine-vs-scorer decomposition. Detailed counts and examples are recorded in the benchmark register and six-corpus report.
+
+---
 ## 2026-12-07 correction — prediction-only ignorable diacritics; exact-head artifact comparison
 
 **Status: DONE_VERIFIED — implementation, exact-head rerun, artifact comparison and evidence reconciliation completed.** The exact-head matrix run is [47853915868](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915868), SUCCESS on `195c6ab5df0fb70a6f21110e3c91f2e216e33823`; artifact `16078073276`, SHA-256 `d167d00663058c33f6044c1ef37ad6db3bcd49303f3d10402500361faa7c798d`.
