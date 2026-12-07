@@ -464,17 +464,21 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   }
   const normalized = [];
 
-  // Remove narrow vowel-quality detail before profile-specific reference
-  // conventions inspect vowel symbols. Otherwise [ɛ̝]/[ø̞] evade the Modern
-  // K-SPAN /e~ɛ/, /je~jɛ/ and /ø~wɛ/ pattern counters and remain false residuals.
-  // The base vowel identity is preserved; [ɛ̝] never becomes [e].
-  for (let i = 0; i < tokens.length; i += 1) {
-    const token = tokens[i];
-    if (normalizeType1 && narrowEngine && isVowel(token) && [...token].some(char =>
-      /\p{M}/u.test(char) && VOWEL_QUALITY_MARKS.has(char)
-    )) {
-      tokens[i] = baseOf(token);
-      families.add("narrow_vowel_quality_diacritic");
+  // The agreed broad-level benchmark allowance removes only these four
+  // selected vowel-quality marks from captured predictions. It applies to
+  // every engine identity, but never to gold/reference input. The base vowel
+  // identity is preserved: [ɛ̝] becomes [ɛ], never [e].
+  const normalizePredictionQualityDiacritics =
+    options.normalizePredictionQualityDiacritics === true;
+  if (normalizePredictionQualityDiacritics) {
+    for (let i = 0; i < tokens.length; i += 1) {
+      const token = tokens[i];
+      if (!isVowel(token)) continue;
+      const simplified = [...token].filter(char => !VOWEL_QUALITY_MARKS.has(char)).join("");
+      if (simplified !== token) {
+        tokens[i] = simplified;
+        families.add("prediction_vowel_quality_diacritic");
+      }
     }
   }
 
@@ -792,7 +796,8 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   // for strict identity. Prediction-only notation handling (notably tie bars)
   // can otherwise make a strict match disappear when the gold keeps its marks.
   const predicted = normalizeReferenceAwareIpa(prediction, profileId, context, {
-    ...options, removeDots: removePredictionDots, removeTieBar: true, engineId, normalizeType1: true
+    ...options, removeDots: removePredictionDots, removeTieBar: true, engineId,
+    normalizeType1: true, normalizePredictionQualityDiacritics: true
   });
   const goldVariants = String(goldRaw ?? "").split(",").map(raw => {
     const normalized = normalizeReferenceAwareIpa(raw, profileId, context, {
