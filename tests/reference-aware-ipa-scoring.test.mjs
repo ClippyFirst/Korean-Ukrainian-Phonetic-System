@@ -697,7 +697,7 @@ test('source-listed secondary gold pronunciations count as accepted reference al
 
 
 test('selected vowel-quality diacritics are normalized on predictions for every engine, never gold',()=>{
-  const marks = ['\\u031d','\\u0339','\\u031e','\\u0320'];
+  const marks = [0x031d,0x0339,0x031e,0x0320].map(codePoint => String.fromCodePoint(codePoint));
   for (const mark of marks) {
     for (const engine of ['clippyfirst_native','clippyfirst_narrow_v36','g2pk_0_9_4','kog2p_2019','espeak_ng_ko']) {
       const prediction = scoreReferenceAwarePairDefault(
