@@ -141,7 +141,13 @@ export function scoreReferenceAwareEngineMatrix(report, track, narrowRecords = n
         'sigmorphon-wikipron-optional-length-v2': 'the original IPA is preserved and a second accepted form is added only for 52 exact source-audited optional first-syllable length forms (39 ɘ(ː) plus 13 [V(ː)] headwords)',
         'ipa-dict-source-pronunciation-alternatives-v2': 'all comma-separated pronunciations from the pinned IPA-Dict source are retained as accepted references; no multi-pronunciation entries are excluded'
       },
-      generic_profile_policy: 'No cross-corpus Seoul/K-SPAN phonological rules are imported. Only source-listed gold alternatives and the existing Narrow-only Type 1 prediction normalization can create additional matches.',
+      generic_profile_policy: 'No cross-corpus Seoul/K-SPAN phonological rules are imported. The four selected vowel-quality marks are removed from every engine prediction only; gold is immutable. Other Type 1 allowances remain Narrow-only. Source-listed gold alternatives and Type 2 notation crosswalks remain profile-scoped.',
+      prediction_normalization_contract: 'prediction-only-vowel-quality-diacritics-v1',
+      prediction_only_normalization: {
+        vowel_quality_marks: ['U+031D', 'U+0339', 'U+031E', 'U+0320'],
+        applied_to: 'all 11 primary engine predictions',
+        gold: 'no normalization; all marks preserved'
+      },
       accepted_types: [1, 2],
       research_only_types: [3, 4],
       native_broad_profile_id: 'clippyfirst-korean-broad-v2',
