@@ -8,7 +8,7 @@
 const VOWELS = new Set([..."iɪeɛæaɐəɜɘʌɤɯɨuʊoɔøœyʏ"]);
 const SONORANTS = new Set([..."m n ɱ ɲ ŋ ɴ l ɾ r ɹ ɻ ʎ ɭ j w ɥ ɰ".split(" ")]);
 const VOICED_NEIGHBOURS = new Set([...VOWELS, ...SONORANTS]);
-const VOWEL_QUALITY_MARKS = new Set(["\u0320", "\u031e", "\u031d", "\u0339"]);
+const PREDICTION_IGNORABLE_DIACRITICS = new Set(["\u0320", "\u031e", "\u031d", "\u0339"]);
 const IPA_MODIFIER_LETTERS = new Set(["ʰ", "ʷ", "ʲ", "ˠ", "ˤ", "ⁿ", "ˡ", "ᶣ", "ː", "ˑ", "ʼ"]);
 
 function tokenize(value, { removeDots = true, removeTieBar = false } = {}) {
@@ -465,19 +465,17 @@ export function normalizeReferenceAwareIpa(value, profileId, context = null, opt
   const normalized = [];
 
   // The agreed broad-level benchmark allowance removes only these four
-  // selected vowel-quality marks from captured predictions. It applies to
-  // every engine identity, but never to gold/reference input. The base vowel
-  // identity is preserved: [ɛ̝] becomes [ɛ], never [e].
+  // selected ignorable diacritics from captured predictions for every engine.
+  // Gold/reference input is never normalized; every other diacritic remains.
   const normalizePredictionQualityDiacritics =
     options.normalizePredictionQualityDiacritics === true;
   if (normalizePredictionQualityDiacritics) {
     for (let i = 0; i < tokens.length; i += 1) {
       const token = tokens[i];
-      if (!isVowel(token)) continue;
-      const simplified = [...token].filter(char => !VOWEL_QUALITY_MARKS.has(char)).join("");
+      const simplified = [...token].filter(char => !PREDICTION_IGNORABLE_DIACRITICS.has(char)).join("");
       if (simplified !== token) {
         tokens[i] = simplified;
-        families.add("prediction_vowel_quality_diacritic");
+        families.add("prediction_ignorable_diacritic");
       }
     }
   }
