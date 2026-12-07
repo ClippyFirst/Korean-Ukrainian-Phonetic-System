@@ -909,9 +909,14 @@ jobs:
           JS
 
       - name: Build five symmetric normalization matrices (11 engines × 6 tracks)
-        if: success() && !hashFiles(runner.temp + '/open-korean-benchmark-status.json')
+        if: success()
         run: |
           set -euo pipefail
+          if [ -f "$RUNNER_TEMP/open-korean-benchmark-status.json" ]; then
+            echo "Five-matrix diagnostic BLOCKED: one or more supplemental open corpora were unavailable."
+            cat "$RUNNER_TEMP/open-korean-benchmark-status.json"
+            exit 0
+          fi
           node scripts/build_five_stage_normalization_matrices.mjs \
             --ugtphon-report "$RUNNER_TEMP/multi-engine-ipa-report.json" \
             --sigmorphon-report "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-report.json" \
