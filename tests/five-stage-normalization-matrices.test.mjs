@@ -32,7 +32,7 @@ test('five matrices score every engine against all comma-separated gold alternat
     extended_ipa: { narrow: { eligible_tokens: 3, scored_tokens: 2 } },
     records: { extended_narrow: [
       { occurrence_id: '0', token: '가', gold: 'a,b', predicted: 'b', pronunciation_status: 'resolved', score_variant_source: 'primary' },
-      { occurrence_id: '1', token: 'на', gold: 't͡s', predicted: 'ts', pronunciation_status: 'resolved', score_variant_source: 'primary' },
+      { occurrence_id: '1', token: '나', gold: 't͡s', predicted: 'ts', pronunciation_status: 'resolved', score_variant_source: 'primary' },
       { occurrence_id: '2', token: '다', gold: 'a.b', predicted: null, pronunciation_status: 'unresolved', score_variant_source: 'none' }
     ] }
   };
@@ -56,7 +56,7 @@ test('five matrices score every engine against all comma-separated gold alternat
 
 test('rejects engine ledger identity drift and Narrow denominator mismatch', () => {
   const report = { engine_order: ['e'], eligible_token_occurrences: 1, per_engine_occurrences: { e: [{ occurrence_id:'0', row_id:'r', token:'가', gold:'a', status:'scored', ipa:'a' }] } };
-  const narrowDataset = { extended_ipa:{narrow:{eligible_tokens:1,scored_tokens:1}}, records:{extended_narrow:[{occurrence_id:'0',token:'на',gold:'a',predicted:'a',pronunciation_status:'resolved',score_variant_source:'primary'}]} };
+  const narrowDataset = { extended_ipa:{narrow:{eligible_tokens:1,scored_tokens:1}}, records:{extended_narrow:[{occurrence_id:'0',token:'나',gold:'a',predicted:'a',pronunciation_status:'resolved',score_variant_source:'primary'}]} };
   const tracks = ['UGTPHON','SIGMORPHON','Seoul Corpus SLR113','K-SPAN Modern','K-SPAN Conservative','IPA-Dict Korean'].map(name => ({name,report,narrowDataset}));
   assert.throws(() => buildFiveStageMatrices(tracks), /identity mismatch/);
 });
