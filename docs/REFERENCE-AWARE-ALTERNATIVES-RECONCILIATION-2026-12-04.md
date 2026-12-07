@@ -1,3 +1,25 @@
+# Current six-corpus source-alternative inventory — 2026-12-07
+
+**Status: DONE_VERIFIED for the 11-engine × 6-track primary Alternative-aware Exact matrix.** This update supersedes the earlier statements below that IPA-Dict was outside the three-track reconciliation or that the six-corpus result was still pending.
+
+| Track | Source-reference inventory in scored cohort | Accepted forms | Multiple-reference occurrences |
+|---|---|---:|---:|
+| UGTPHON | One canonical IPA per eligible Hangul token; 103 comma-delimited records are multi-orthographic/non-Hangul groups | 2,703 | 0 |
+| SIGMORPHON | Pinned source IPA primary plus 52 individually source-audited optional first-syllable-length forms | 1,051 | 52 |
+| Seoul SLR113 | Per-occurrence phonemic IPA; no synthetic cross-speaker alternatives | 1,000 | 0 |
+| K-SPAN Modern | Source WorldBet field; Key field is integrity cross-check only | 1,000 | 0 |
+| K-SPAN Conservative | Source WorldBet field; Key field is integrity cross-check only | 1,000 | 0 |
+| IPA-Dict Korean | Every comma-separated source pronunciation retained for all sampled multi-pronunciation tokens | 1,056 | 54 |
+
+SIGMORPHON's 52 forms comprise 39 WikiPron/Wiktionary `ɘ(ː)` serialization-lineage cases and 13 exact Wiktionary optional `[V(ː)]` headwords. The separate Busan `바닥` reading is not admitted to the Standard Seoul track. IPA-Dict's 54 multi-pronunciation tokens retain every source-listed form; none are excluded or collapsed to one selected form.
+
+All 11 engines (Native, nine packaged external engines, Narrow v36) are scored against the same complete accepted-reference/equivalence set within each corpus. Strict primary-reference Exact remains a secondary audit; alternative matches are counted in the primary Alternative-aware Exact. Native/Narrow prediction syllable dots alone are removed; external prediction dots and all gold-side dots/phonetic detail are preserved.
+
+**Verification:** multi-engine workflow [47712942670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942670) SUCCESS; artifact ID `16014754320`, SHA-256 `6752b94ce2c9f54bbb7298a130d3e1eb1e6076784f49370d4b267af290b7bca7`; Verify [47712942673](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942673) PASS; Narrow paired Exact/CER [47712942717](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942717) PASS. The artifact contains six matrices × eleven engines = 66 cells. Exact scores, CER, strict counts and alternative increments are in [the six-corpus matrix report](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md).
+
+
+---
+
 # Seoul / K-SPAN reference-alternative reconciliation — 2026-12-04
 
 ## Source-field audit
