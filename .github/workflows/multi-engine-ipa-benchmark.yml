@@ -937,10 +937,19 @@ jobs:
           assert report["cell_count_per_matrix"] == 66
           assert report["total_stage_cells"] == 330
           assert len(report["matrices"]) == 5
+          previous = {}
           for matrix in report["matrices"]:
               assert len(matrix["engine_order"]) == 11
               assert len(matrix["track_order"]) == 6
-              assert all(len(matrix["cells"][engine]) == 6 for engine in matrix["engine_order"])
+              assert set(matrix["cells"]) == set(matrix["engine_order"])
+              for engine in matrix["engine_order"]:
+                  assert set(matrix["cells"][engine]) == set(matrix["track_order"])
+                  for track, cell in matrix["cells"][engine].items():
+                      assert 0 <= cell["exact_matches"] <= cell["scored_tokens"] <= cell["eligible_tokens"]
+                      assert cell["eligible_tokens"] > 0
+                      key = (engine, track)
+                      assert cell["exact_matches"] >= previous.get(key, 0), f"non-monotonic Exact count: {key}"
+                      previous[key] = cell["exact_matches"]
           print("Validated five cumulative normalization matrices:", report["total_stage_cells"], "engine-track-stage cells")
           PY
 
