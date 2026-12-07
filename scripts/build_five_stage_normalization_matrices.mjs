@@ -106,6 +106,9 @@ function narrowRowsForTrack(name, narrowDataset, identityRows) {
   const normalized = rows.map((row, index) => {
     const reference = identityRows[index];
     if (String(row.occurrence_id) !== String(index)) throw new Error(`${name}: Narrow v36 occurrence order mismatch at ${index}`);
+    if (row.id != null && String(row.id) !== String(reference.row_id)) {
+      throw new Error(`${name}: Narrow v36 occurrence ${index} row id identity mismatch`);
+    }
     for (const field of ['token', 'gold']) {
       if (String(row[field]) !== String(reference[field])) {
         throw new Error(`${name}: Narrow v36 occurrence ${index} ${field} identity mismatch`);
