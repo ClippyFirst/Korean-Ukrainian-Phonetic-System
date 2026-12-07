@@ -109,7 +109,7 @@ The following counts are `additional_matches_vs_strict`: accepted Alternative-aw
 | phonemize 2.0.1 | 0 | 1 | 160 | 0 | 0 | 0 |
 | Narrow v36 | 1 | 10 | 300 | 114 | 129 | 11 |
 
-Prediction-only selected-diacritic normalization rescued additional Narrow Exact matches in SIGMORPHON (1), Seoul (263), K-SPAN Modern (110) and K-SPAN Conservative (123). It rescued none in UGTPHON or IPA-Dict, and none for the nine external engines or Native on these six samples. These family counts are already included in the Exact numerator; do not add them again.
+Separately from the broader `additional_matches_vs_strict` totals in the table above, the four-mark prediction-only family is attributed to these Narrow v36 accepted Exact rows: SIGMORPHON 1, Seoul 144, K-SPAN Modern 110, K-SPAN Conservative 123, UGTPHON 0 and IPA-Dict 0. Native and the nine external engines have no additional Exact match attributed to this family in these six samples. These are family-attributed Exact rows, not net score deltas to add to the Exact numerator. Relative to the pre-change artifact, Narrow Seoul Exact is down 14 because the former Narrow normalizer removed a broader set of vowel combining marks than the four marks now permitted.
 
 ## Accepted-reference coverage by benchmark
 
