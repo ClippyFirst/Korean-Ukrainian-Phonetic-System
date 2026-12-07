@@ -168,7 +168,7 @@ test('intervocalic Korean liquid tap and coda unreleased stop are accepted conte
   assert.equal(scoreReferenceAwarePair('aɾk','alk','kspan-modern-worldbet-v1',distance).exact,false);
 });
 
-test('Type 1 diacritic simplification is one-way: prediction only, never benchmark gold',()=>{
+test('selected quality diacritic simplification is one-way: prediction only, never benchmark gold',()=>{
   const predictionDetail = scoreReferenceAwarePairDefault(
     'a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
   );
