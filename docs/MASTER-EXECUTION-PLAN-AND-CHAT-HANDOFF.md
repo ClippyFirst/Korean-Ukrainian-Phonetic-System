@@ -1,3 +1,33 @@
+## 2026-12-08 — all-engine five-stage symmetric IPA normalization ladder (PARTIAL)
+
+**Implementation branch:** `feat/five-stage-normalization-matrices-2026-12-08`  
+**Stacked PR:** [#544](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/544), Draft/Open/unmerged, based on PR #543.  
+**Current implementation head at this checkpoint:** `021e4e3d6f3aba13dffb1ead2fda869d46114c87`.
+
+### Scope and scoring contract
+
+The request is five cumulative 11-engine × 6-track matrices (66 cells each; 330 engine-track-stage results):
+1. NFD + canonical IPA `g → ɡ`; retain phonetic distinctions.
+2. Also remove periods from both prediction and every source-listed gold alternative.
+3. Also remove U+031D, U+0339, U+031E and U+0320 from both sides.
+4. Also remove U+0361 and U+035C tie bars from both sides.
+5. Also remove Unicode whitespace from both sides.
+
+The diagnostic compares each raw primary prediction with every comma-separated source-listed gold alternative. Unresolved/missing/error outputs remain in the eligible denominator and count as non-Exact. This is a **symmetric source-alternative Exact diagnostic**, not the production reference-aware score: it does not import profile-specific phonological crosswalks, Narrow Type 1 allowances, or output-set oracle candidates. It must not replace or be compared as though identical to the production Alternative-aware Exact matrix. Stages 2–5 intentionally erase distinctions and are diagnostic-only.
+
+### Implementation and verification checkpoint
+
+- **DONE_VERIFIED — generator:** `scripts/build_five_stage_normalization_matrices.mjs` consumes the two pinned multi-engine ledgers, four open-corpus ledgers and the Narrow v36 primary ledger; validates all occurrence identities, shared denominators, engine order, and monotonic cumulative Exact counts.
+- **DONE_VERIFIED — aggregate-only output:** JSON and Markdown contain only aggregate cell metrics; raw IPA, gold strings and occurrence IDs are not uploaded.
+- **DONE_VERIFIED — unit tests:** local `node --check` and `node --test tests/five-stage-normalization-matrices.test.mjs` pass; the benchmark workflow's adapter test step also passed (new tests 3/3; reference-aware scoring regression tests 13/13).
+- **DONE_VERIFIED — paired source runs:** UGTPHON multi-engine, SIGMORPHON multi-engine, Browser Strict/Soft, Browser regression, Python regression/data integrity, clean wheel and browser build completed successfully on the first integration run.
+- **PARTIAL — full matrices:** first integration run [47933177289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47933177289) was still executing the Seoul/K-SPAN/IPA-Dict open-corpus matrix at this checkpoint; Narrow v36 six-corpus scoring and the five-matrix generator had not run yet. The sanitized-output rerun [47933597389](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47933597389) was queued behind it. No 330-cell result is claimed until the aggregate artifact is produced and inspected.
+- **Acceptance gate:** require five matrices, exactly 11 engines × 6 tracks per matrix, 330 total cells, validated denominators and monotonic stage counts; inspect the aggregate artifact and compare Native/UGTPHON stage 1–5 with the preserved historical replay where cohort/runtime identity permits.
+
+Do not merge PR #544 or claim the matrices complete until the current-head aggregate artifact passes that gate.
+
+---
+
 ## 2026-12-07 paired replay — historical Native UGTPHON Exact
 
 A separate replay of historical artifact `13621335293` resolves the 52.74%→3.33% discrepancy at the scoring-contract level. The historical artifact preserves raw Native IPA for all 2,703 eligible UGTPHON occurrences (2,702 scored, one unresolved). Reapplying the current prediction-only normalization to those exact historical predictions yields **90/2,702 Exact**, identical to the current Native numerator in artifact `16078073276`. On the saved historical predictions, prediction-side quality-mark and tie-bar removal adds zero further Exact rows; the 90 are already obtained by removing Native prediction dots.
