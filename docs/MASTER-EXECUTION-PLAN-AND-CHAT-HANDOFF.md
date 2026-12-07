@@ -4,6 +4,7 @@
 **Verified benchmark code head:** `df121dfbf4790136b35307033960c6c37d19ba81`  
 **Documentation reconciliation head before this handoff close-out:** `4d7ecb554c8aef5502d9b425ba07096863be8549`  
 **Source-alternative inventory reconciliation commit:** `a6ebd4c7bc7348a1dec9851ca86cfb520c689cda`  
+**README status correction commit:** `e26065329aa4858fa8e581a35e47f45001603ccd`  
 **PR #542:** [Open / Draft / unmerged](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/542).  
 **Authoritative benchmark run:** [47712942670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942670), SUCCESS.  
 **Artifact:** `multi-engine-korean-ipa-diagnostic`, ID `16014754320`, SHA-256 `6752b94ce2c9f54bbb7298a130d3e1eb1e6076784f49370d4b267af290b7bca7`.
@@ -13,6 +14,7 @@
 - **DONE_VERIFIED — complete all-engine/all-corpus Alternative-aware Exact:** artifact contains six corpus-specific `reference_aware_engine_matrix` objects × eleven engine outputs = 66 cells. The authoritative matrix is nested under `multi_engine_tracks[*].reference_aware_engine_matrix`; the sibling `dotless_engine_matrix` is a separate diagnostic and must not be substituted.
 - **DONE_VERIFIED — source alternatives retained:** SIGMORPHON has 52 independently source-audited optional first-syllable-length forms (39 WikiPron/Wiktionary serialization cases + 13 exact Wiktionary headwords); IPA-Dict retains all variants for 54 multi-pronunciation sampled tokens. Primary source references remain unchanged.
 - **DONE_VERIFIED — source registry reconciled:** `docs/REFERENCE-AWARE-ALTERNATIVES-RECONCILIATION-2026-12-04.md` now records accepted-reference counts and source scope for all six tracks, superseding its former three-track-only inventory.
+- **DONE_VERIFIED — README reconciled:** the opening status no longer says the v36 11×6 matrix is pending; it links to PR #542 and the completed 66-cell matrix report.
 - **DONE_VERIFIED — same accepted references for every engine:** each of the 11 outputs is scored against the complete accepted reference/equivalence set for each corpus. Strict primary-reference Exact remains separately reported; `additional_matches_vs_strict` is included in Alternative-aware Exact, not added on top.
 - **DONE_VERIFIED — dot policy:** U+002E is removed only from ClippyFirst Native and Narrow v36 predictions. All nine external-engine prediction dots and all gold-side dots/phonetic distinctions are preserved.
 - **DONE_VERIFIED — exact-head regression/build:** Verify [47712942673](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942673) passed Python regression/data integrity, clean wheel installation and browser regression/build. Official NIKL metadata-only inventory was skipped by policy.
