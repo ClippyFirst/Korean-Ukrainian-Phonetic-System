@@ -1,3 +1,19 @@
+# Latest benchmark correction — complete all-source-alternatives 11×6 matrix (2026-12-07)
+
+**Status: DONE_VERIFIED.** This section supersedes the older 2026-12-06 checkpoint below wherever it says the six-corpus matrix is pending, that IPA-Dict multi-pronunciation tokens are excluded, or that only a primary-reference score is available.
+
+- Branch: `feat/full-six-corpus-reference-aware-matrix-2026-12-06`; verified code head `df121dfbf4790136b35307033960c6c37d19ba81`.
+- Multi-engine workflow [47712942670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942670): SUCCESS; artifact `multi-engine-korean-ipa-diagnostic`, ID `16014754320`, SHA-256 `6752b94ce2c9f54bbb7298a130d3e1eb1e6076784f49370d4b267af290b7bca7`.
+- Verify [47712942673](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942673): PASS — Python regression/data integrity, clean wheel install, Browser regression/build. Official NIKL metadata-only inventory skipped by policy.
+- Narrow Exact/CER [47712942717](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942717): PASS.
+- Artifact parsed: six `reference_aware_engine_matrix` tracks × eleven engines = 66 Alternative-aware Exact/CER cells. The authoritative table is `multi_engine_tracks[*].reference_aware_engine_matrix`; the sibling `dotless_engine_matrix` is not the Alternative-aware headline.
+- Source alternatives: SIGMORPHON 52 audited optional-length forms; IPA-Dict 54 multi-pronunciation tokens with every source-listed form retained. UGTPHON has zero multi-IPA alternatives among eligible Hangul tokens; its 103 comma-delimited groups are non-Hangul/multi-orthographic records. Seoul annotations are retained per occurrence; no cross-speaker variants are synthesized. K-SPAN Modern/Conservative each retain their own WorldBet source reference; Key fields are integrity checks, not alternate gold.
+- Same accepted reference set is used for all 11 engines per corpus. Strict Exact is separately reported. U+002E is removed only from Native/Narrow predictions; external predictions and all gold dots/phonetic detail remain intact.
+- Full exact values, numerators/denominators, CER, and `additional_matches_vs_strict` are in [the authoritative matrix report](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md).
+- Optional ByT5/CharsiuG2P and paired neural jobs skipped by workflow conditions. Repository remains research-stage partial prototype, not release-ready; Ukrainian target adaptation and independent narrow acoustic adjudication are not measured.
+
+---
+
 ## Current execution checkpoint — 2026-12-06 (11 engine/mode outputs × six tracks)
 
 **Requested comparison:** 11 engine/mode outputs × six benchmark tracks. The 11 outputs are the ten-engine shared portfolio (ClippyFirst Native plus nine packaged external engines) and ClippyFirst Narrow v36. Tracks: UGTPHON; SIGMORPHON 2021 Korean; Seoul Corpus SLR113; K-SPAN Modern; K-SPAN Conservative; IPA-Dict Korean. This is distinct from the historical five-track/ten-engine snapshot below.
