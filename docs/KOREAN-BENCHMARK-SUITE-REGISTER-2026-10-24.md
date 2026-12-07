@@ -1,3 +1,36 @@
+## 2026-12-07 paired historical replay — Native UGTPHON 52.74% vs 3.33%
+
+**Status: DONE_VERIFIED for the scoring-contract attribution on the preserved historical Native output; engine-output delta remains PARTIAL because the current artifact is aggregate-only.**
+
+The two runs use the same pinned source and cohort: `naver-ai/UGTPHON@ef0d5a09c2ea1874c7206020f875cbd9cfea2f54:ko/test.json`, 275 dataset rows, 2,703 eligible token occurrences and 1,907 unique Hangul words. Both artifacts report 2,702 scored Native occurrences and one unresolved/abstained occurrence. Therefore the denominator/coverage change does **not** explain the Exact gap.
+
+| Run | Native profile | Exact (scored-only) | Coverage-adjusted Exact |
+|---|---|---:|---:|
+| Historical artifact 13621335293 (2026-11-08) | `clippyfirst-korean-broad-v1` | 1,425/2,702 = **52.7387%** | 1,425/2,703 = **52.7192%** |
+| Current artifact 16078073276 (2026-12-07) | `clippyfirst-korean-broad-v2` | 90/2,702 = **3.3309%** | 90/2,703 = **3.3296%** |
+
+The historical ZIP preserves all 2,703 per-occurrence records, including raw Native `ipa` and source `gold`. Replaying those same historical raw predictions under the current prediction-only contract yields **90 Exact**, exactly the current artifact's Native Exact numerator. Current normalization canonicalizes NFD and `g→ɡ`, removes the four selected quality marks and the affricate tie bar from predictions only, and removes dots only from Native/Narrow predictions. Gold retains its diacritics, tie bars and dots.
+
+The historical `normalize_ipa()` instead applied the same lossy normalization to prediction **and gold**: NFD, `g→ɡ`, removal of tie bars, U+031D/U+0339/U+031E/U+0320, whitespace and periods. On the historical raw records, a sequential cumulative replay gives:
+
+| Cumulative scoring rule applied symmetrically to prediction and gold | Exact |
+|---|---:|
+| No lossy normalization (canonical IPA only) | 36/2,702 |
+| Remove periods | 90/2,702 |
+| Also remove the four selected quality diacritics | 930/2,702 |
+| Also remove affricate tie bars | 1,423/2,702 |
+| Also remove whitespace | 1,425/2,702 |
+
+Thus the historical gold-side erasure accounts for the 1,335 additional historical Exact rows relative to the current 90 when replayed in this fixed operation order: +840 after quality-mark erasure, +493 after tie-bar erasure, and +2 after whitespace erasure. These are **sequential, order-dependent increments**, not independent causal buckets. NFD canonicalization and `g→ɡ` changed no Exact count in this replay.
+
+Examples of historical false Exact under the old symmetric policy:
+- `대`: Native `tɛ`, gold `tɛ̝` — counted Exact only after the gold quality mark was erased.
+- `총잡이`: Native `tɕʰoŋ.dʑa.bi`, gold `t͡ɕʰo̞ŋd͡ʑa̠bi` — counted Exact after gold-side quality marks/tie bars and separators were erased.
+- `반반`: Native `pan.ban`, gold `pa̠n ba̠n` — counted Exact after gold-side quality marks and whitespace were erased.
+
+**Important remaining limitation:** the Native profile identifier also changed from Broad v1 to Broad v2. The current artifact explicitly omits token IDs and raw IPA sequences, so it cannot establish whether the engine's generated IPA changed between the two commits. The paired replay proves that the scoring-contract change alone is sufficient to reduce the old saved predictions from 1,425 to 90 Exact; it does not prove that the current engine emits byte-identical predictions. A current token-level Native IPA export (same pinned cohort) is required to isolate any additional engine-output change. Do not describe 52.74%→3.33% as a measured 15× engine regression.
+
+---
 ## 2026-12-07 correction — prediction-only ignorable diacritics; historical score comparability
 
 **Status: DONE_VERIFIED — exact-head 11×6 matrix regenerated, downloaded, hashed and compared against the previous normalized run and pre-change baseline.** Exact-head matrix workflow [47853915868](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915868) succeeded on `195c6ab5df0fb70a6f21110e3c91f2e216e33823`; artifact `16078073276`, SHA-256 `d167d00663058c33f6044c1ef37ad6db3bcd49303f3d10402500361faa7c798d`. Exact-head Verify [47853915876](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915876) and register extraction [47853915860](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915860) succeeded.
