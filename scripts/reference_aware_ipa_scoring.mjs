@@ -799,7 +799,8 @@ export function scoreReferenceAwarePair(prediction, goldRaw, profileId, editDist
   });
   const goldVariants = String(goldRaw ?? "").split(",").map(raw => {
     const normalized = normalizeReferenceAwareIpa(raw, profileId, context, {
-      ...options, removeDots: false, removeTieBar: false, engineId, normalizeType1: false
+      ...options, removeDots: false, removeTieBar: false, engineId, normalizeType1: false,
+      normalizePredictionQualityDiacritics: false
     });
     const strict = tokenizeReferenceAwareIpa(raw, { removeDots: false }).join("").normalize("NFC");
     return { raw, normalized, strict, reference_length: [...strict].length };
