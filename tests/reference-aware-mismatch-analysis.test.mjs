@@ -218,7 +218,7 @@ test('research mismatch diagnostics do not leak Type 3 alternatives into default
   });
 });
 
-test('Narrow residual diagnostics apply Type 1 detail only to the Narrow engine row', () => {
+test('residual diagnostics apply selected prediction-only quality marks to every engine row', () => {
   const narrow = analyzeReferenceAwareMismatchRecords([
     { predicted:'a̠', gold:'a', token:'가', exact:false }
   ], 'kspan-modern-worldbet-v1', 'clippyfirst_narrow_v36');
@@ -227,6 +227,6 @@ test('Narrow residual diagnostics apply Type 1 detail only to the Narrow engine 
   ], 'kspan-modern-worldbet-v1', 'clippyfirst_native');
   assert.equal(narrow.accepted_exact, 1);
   assert.equal(narrow.residual_mismatch_tokens, 0);
-  assert.equal(native.accepted_exact, 0);
-  assert.equal(native.residual_mismatch_tokens, 1);
+  assert.equal(native.accepted_exact, 1);
+  assert.equal(native.residual_mismatch_tokens, 0);
 });
