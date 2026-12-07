@@ -243,3 +243,41 @@ test('engine matrix passes the aligned Hangul token into context-conditioned alt
   assert.equal(result.engines.engine_a.accepted_alternative_families.coda_nasal_palatalization_before_affricate,undefined);
   assert.equal(result.engines.engine_b.exact_matches,1);
 });
+
+
+test('the 11-engine matrix normalizes selected vowel-quality marks on predictions only',()=>{
+  const engineIds=[
+    'clippyfirst_native','g2pk_0_9_4','g2p_ko_1_0_0','kog2p_2019','hama_1_7_0',
+    'kokorog2p_0_9_15','kog2p_advanced_2022','hangul_to_ipa','espeak_ng_ko','phonemize_2_0_1'
+  ];
+  const rows=engineIds.map(()=>[
+    {occurrence_id:'0',row_id:'r0',token:'가',gold:'a',status:'scored',ipa:'a̠',exact:false}
+  ]);
+  const report={
+    eligible_token_occurrences:1,
+    engine_order:engineIds,
+    per_engine_occurrences:Object.fromEntries(engineIds.map((id,index)=>[id,rows[index]]))
+  };
+  const narrow=[{occurrence_id:'0',row_id:'r0',token:'가',gold:'a',predicted:'a̠',output_set:['a̠'],exact:false}];
+  const result=scoreReferenceAwareEngineMatrix(report,'UGTPHON',narrow);
+  for(const engine of [...engineIds,'clippyfirst_narrow_v36']){
+    assert.equal(result.engines[engine].exact_matches,1,engine+' prediction-only quality mark should be ignored');
+    assert.equal(result.engines[engine].coverage_adjusted_exact_match_rate,1);
+  }
+  assert.equal(result.prediction_normalization_contract,'prediction-only-vowel-quality-diacritics-v1');
+});
+
+test('the 11-engine matrix never removes a quality mark found only in gold',()=>{
+  const engineIds=['clippyfirst_native','g2pk_0_9_4'];
+  const report={
+    eligible_token_occurrences:1,
+    engine_order:engineIds,
+    per_engine_occurrences:Object.fromEntries(engineIds.map(id=>[id,[
+      {occurrence_id:'0',row_id:'r0',token:'가',gold:'a̠',status:'scored',ipa:'a',exact:false}
+    ]]))
+  };
+  const result=scoreReferenceAwareEngineMatrix(report,'UGTPHON');
+  for(const engine of engineIds){
+    assert.equal(result.engines[engine].exact_matches,0,engine+' cannot normalize the immutable gold');
+  }
+});
