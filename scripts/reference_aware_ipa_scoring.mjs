@@ -8,6 +8,7 @@
 const VOWELS = new Set([..."iɪeɛæaɐəɜɘʌɤɯɨuʊoɔøœyʏ"]);
 const SONORANTS = new Set([..."m n ɱ ɲ ŋ ɴ l ɾ r ɹ ɻ ʎ ɭ j w ɥ ɰ".split(" ")]);
 const VOICED_NEIGHBOURS = new Set([...VOWELS, ...SONORANTS]);
+// Mirrors the four-mark legacy remove_ignorable_diacritics prediction option.
 const PREDICTION_IGNORABLE_DIACRITICS = new Set(["\u0320", "\u031e", "\u031d", "\u0339"]);
 const IPA_MODIFIER_LETTERS = new Set(["ʰ", "ʷ", "ʲ", "ˠ", "ˤ", "ⁿ", "ˡ", "ᶣ", "ː", "ˑ", "ʼ"]);
 
