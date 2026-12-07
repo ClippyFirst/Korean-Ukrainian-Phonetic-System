@@ -729,3 +729,13 @@ test('prediction quality normalization does not erase consonant, laryngeal, leng
       'unreleased-stop detail remains significant outside Narrow Type 1');
   }
 });
+
+
+test('gold remains immutable even when callers enable prediction-only quality normalization',()=>{
+  const result=scoreReferenceAwarePairDefault(
+    'a','a̠','ugtphon-single-reference-v1',distance,'가','clippyfirst_native',
+    {normalizePredictionQualityDiacritics:true}
+  );
+  assert.equal(result.exact,false);
+  assert.equal(result.strict_exact,false);
+});
