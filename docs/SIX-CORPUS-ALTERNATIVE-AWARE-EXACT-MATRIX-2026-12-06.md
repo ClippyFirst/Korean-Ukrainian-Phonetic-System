@@ -1,10 +1,9 @@
-# Six-corpus 11×6 Alternative-aware Exact matrix — 2026-12-07
-
-**Status: DONE_VERIFIED for the prediction-only diacritic scoring contract.**  
+**Status: DONE_VERIFIED — exact-head matrix artifact downloaded, hashed and compared against both the immediately preceding normalized run and the pre-change baseline.**  
 **Implementation branch:** `fix/reference-aware-prediction-diacritics-2026-12-07`  
-**Matrix workflow:** [47848668395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47848668395) — SUCCESS.  
-**Artifact:** `multi-engine-korean-ipa-diagnostic`, ID `16075370583`, SHA-256 `36916dbf1ced7a077fcd84e27eb75505a40695814f466f29fa5bc89158ba04ae`.  
-**Latest branch Verify:** [47852061224](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47852061224) — SUCCESS, 1,790 browser tests passed, 0 failed.
+**Exact-head matrix workflow:** [47853915868](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915868) — SUCCESS on `195c6ab5df0fb70a6f21110e3c91f2e216e33823`.  
+**Artifact:** `multi-engine-korean-ipa-diagnostic`, ID `16078073276`, SHA-256 `d167d00663058c33f6044c1ef37ad6db3bcd49303f3d10402500361faa7c798d`.  
+**Exact-head Verify:** [47853915876](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915876) — SUCCESS.  
+**Exhaustive register extraction:** [47853915860](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915860) — SUCCESS.
 
 This is the authoritative **Alternative-aware Exact** matrix: 11 engine outputs × 6 benchmark tracks = 66 cells. The authoritative score is `multi_engine_tracks[*].reference_aware_engine_matrix` in the aggregate artifact. Do **not** use the sibling `dotless_engine_matrix` as the headline: it is a separately labelled primary-output dot-policy diagnostic.
 
@@ -15,11 +14,33 @@ This is the authoritative **Alternative-aware Exact** matrix: 11 engine outputs 
 - Preserve every other combining mark, vowel length, aspiration, fortisness, unreleased-stop detail, tone and segmental contrast.
 - Additional Narrow Type 1 allowances remain Narrow-only; Type 2 notation crosswalks remain profile-scoped; Type 3/4 changes remain research-only.
 - Remove U+002E only from ClippyFirst Native and Narrow predictions. Preserve all external-engine prediction dots and all gold dots.
-- Strict Exact remains separately reported. Alternative-aware Exact is accepted matches divided by all eligible occurrences; missing predictions count as non-exact. CER is calculated over successfully scored outputs only and must be read alongside coverage.
+- Strict Exact remains separately reported. Alternative-aware Exact is accepted matches divided by all eligible occurrences; missing predictions count as non-exact. CER is calculated over successfully scored outputs only and must be read alongside coverage.## Artifact-to-artifact comparison
+
+Three artifacts were downloaded and compared, rather than treating a successful rerun as a new score:
+
+- **Pre-change baseline:** artifact `16014754320`, SHA-256 `6752b94ce2c9f54bbb7298a130d3e1eb1e6076784f49370d4b267af290b7bca7`.
+- **First prediction-only four-mark matrix:** artifact `16075370583`, SHA-256 `36916dbf1ced7a077fcd84e27eb75505a40695814f466f29fa5bc89158ba04ae`.
+- **Exact-head rerun:** artifact `16078073276`, SHA-256 `d167d00663058c33f6044c1ef37ad6db3bcd49303f3d10402500361faa7c798d`.
+
+The six `reference_aware_engine_matrix` objects in artifacts `16075370583` and `16078073276` are value-identical across all 66 cells. The latest run therefore confirms reproducibility; its runtime diagnostics changed, not its accuracy scores.
+
+Compared with the pre-change artifact `16014754320`, only three of 66 cells have any headline metric difference:
+
+| Cell | Pre-change | Four-mark policy | Net change |
+|---|---:|---:|---:|
+| Narrow v36 — SIGMORPHON Exact | 589/999 (58.96%) | 590/999 (59.06%) | +1 |
+| Narrow v36 — Seoul Exact | 320/1,000 (32.00%) | 306/1,000 (30.60%) | −14 |
+| Narrow v36 — K-SPAN Conservative CER | 24.6268% | 24.6162% | −0.0106 pp |
+
+The other 63 cells have unchanged Exact, coverage-adjusted Exact and CER. In particular, Native and all nine external engines have no newly accepted Exact match attributed to the selected-mark family in these six samples. This does **not** prove that their raw predictions contain no such marks; the aggregate-only artifact does not retain token-level IPA needed to count every occurrence.
+
+The current artifact attributes prediction-only selected-mark Exact enrichment to Narrow v36 as follows: SIGMORPHON 1, Seoul 144, K-SPAN Modern 110, K-SPAN Conservative 123, UGTPHON 0 and IPA-Dict 0. These are family-attributed accepted Exact rows, not score deltas to add to the matrix. The Seoul net Exact reduction is intentional: the pre-change Narrow Type 1 path erased every combining mark on a vowel when one selected mark was present; the corrected policy removes only U+031D, U+0339, U+031E and U+0320. The previous broad family attribution counted 157 Seoul rows; the corrected four-mark family counts 144. No row-level source IPA is present in the aggregate artifact, so the 14 lost Exact outcomes cannot be individually assigned to a specific mark from this evidence alone.
+
+
 
 **Historical comparability warning:** the old Native Broad 52.7387% result is not valid under this contract. At historical code head `a4aa821b1cc16b1fa755a34f3d2c89e624538401`, `normalize_ipa()` always removed selected diacritics, tie bars and dots; `_gold_variants()` called the same function on gold. Thus the historical score erased gold-side distinctions. It must not be presented as a like-for-like baseline or as evidence of a 15× engine regression.
 
-The matrix artifact was produced at scoring-code head `f8fd794a8c9c3022e3955da6a21eff7d7ea43a1e`. The final PR head adds the explicit gold-side `normalizePredictionQualityDiacritics: false` guard, a regression proving caller options cannot normalize gold, and documentation; the latest-head Verify passed. The full exact-head rerun [47852061254](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47852061254) is in progress. The scoring path used for the matrix does not pass a gold-normalization option, so the explicit false guard is behavior-preserving.
+The exact-head matrix run [47853915868](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915868) completed successfully on `195c6ab5df0fb70a6f21110e3c91f2e216e33823`; its artifact `16078073276` was downloaded and compared. The six reference-aware matrices are value-identical to artifact `16075370583`; this is an exact-head reproducibility confirmation, not a new accuracy result. Exact-head Verify [47853915876](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915876) and register extraction [47853915860](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915860) also succeeded. The explicit gold-side `normalizePredictionQualityDiacritics: false` guard is covered by regression tests.
 
 
 # Six-corpus 11×6 Alternative-aware Exact matrix — 2026-12-07
