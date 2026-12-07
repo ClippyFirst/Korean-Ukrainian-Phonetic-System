@@ -8,8 +8,8 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const SELECTED_QUALITY_MARKS = new Set(['\\u031d', '\\u0339', '\\u031e', '\\u0320']);
-const AFFRICATE_TIE_BARS = new Set(['\\u0361', '\\u035c']);
+const SELECTED_QUALITY_MARKS = new Set(['\u031d', '\u0339', '\u031e', '\u0320']);
+const AFFRICATE_TIE_BARS = new Set(['\u0361', '\u035c']);
 
 function canonicalIpa(value) {
   return String(value).normalize('NFD').replaceAll('g', 'ɡ');
@@ -20,7 +20,7 @@ function normalizeStage(value, stage) {
   if (stage >= 2) result = result.replaceAll('.', '');
   if (stage >= 3) result = [...result].filter(char => !SELECTED_QUALITY_MARKS.has(char)).join('');
   if (stage >= 4) result = [...result].filter(char => !AFFRICATE_TIE_BARS.has(char)).join('');
-  if (stage >= 5) result = [...result].filter(char => !/\\s/u.test(char)).join('');
+  if (stage >= 5) result = [...result].filter(char => !/\s/u.test(char)).join('');
   return result;
 }
 
