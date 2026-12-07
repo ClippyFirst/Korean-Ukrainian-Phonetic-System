@@ -111,7 +111,7 @@ test('K-SPAN Modern neutralizes /we~wɛ/ and /ø~wɛ/ only for matching rounded 
 test('K-SPAN Modern applies mergers after stripping Narrow vowel-quality marks, without broadening other profiles',()=>{
   const simple = scoreReferenceAwarePair('ɛ̝','e','kspan-modern-worldbet-v1',distance,'에','clippyfirst_narrow_v36');
   assert.equal(simple.exact,true);
-  assert.ok(simple.accepted_families.includes('narrow_vowel_quality_diacritic'));
+  assert.ok(simple.accepted_families.includes('prediction_vowel_quality_diacritic'));
   assert.ok(simple.accepted_families.includes('kspan_modern_mid_front_vowel_merger'));
 
   const palatal = scoreReferenceAwarePair('jɛ̝','je','kspan-modern-worldbet-v1',distance,'예','clippyfirst_narrow_v36');
@@ -174,7 +174,7 @@ test('Type 1 diacritic simplification is one-way: prediction only, never benchma
   );
   assert.equal(predictionDetail.exact,true);
   assert.equal(predictionDetail.strict_exact,false);
-  assert.ok(predictionDetail.accepted_families.includes('narrow_vowel_quality_diacritic'));
+  assert.ok(predictionDetail.accepted_families.includes('prediction_vowel_quality_diacritic'));
 
   const goldDetail = scoreReferenceAwarePairDefault(
     'a','a̠','kspan-modern-worldbet-v1',distance,null,'clippyfirst_narrow_v36'
@@ -204,7 +204,10 @@ test('Type 1 diacritic simplification is one-way: prediction only, never benchma
 
   assert.equal(scoreReferenceAwarePairDefault(
     'a̠','a','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native'
-  ).exact,false,'Native is not granted Narrow Type 1 normalization');
+  ).exact,true,'the selected prediction-only vowel-quality marks apply to Native too');
+  assert.equal(scoreReferenceAwarePairDefault(
+    'a','a̠','kspan-modern-worldbet-v1',distance,null,'clippyfirst_native'
+  ).exact,false,'Native predictions cannot erase marks present only in gold');
 });
 
 test('affricate tie-bar normalization is prediction-side only',()=>{
@@ -286,7 +289,7 @@ test('aggregate output reports only counts and metrics, not row-level corpus str
   assert.equal(result.exact_matches,2);
   assert.equal(Object.hasOwn(result,'records'),false);
   assert.equal(result.accepted_alternative_families.intervocalic_lenis_stop_voicing,1);
-  assert.equal(result.accepted_alternative_families.narrow_vowel_quality_diacritic,undefined,
+  assert.equal(result.accepted_alternative_families.prediction_vowel_quality_diacritic,undefined,
     'do not count a normalization family when strict Exact already matched');
 });
 
@@ -557,7 +560,7 @@ test('enrichment classification distinguishes narrow vowel quality from strict i
   const result=scoreReferenceAwarePair('ɛ̝','ɛ','kspan-modern-worldbet-v1',distance,'애','clippyfirst_narrow_v36');
   assert.equal(result.exact,true);
   assert.equal(result.strict_exact,false);
-  assert.deepEqual(result.prediction_enrichment_families,['narrow_vowel_quality_diacritic']);
+  assert.deepEqual(result.prediction_enrichment_families,['prediction_vowel_quality_diacritic']);
 });
 
 test('aggregate reports enrichment as a subset of accepted Exact, never as extra credit',()=>{
@@ -690,4 +693,37 @@ test('source-listed secondary gold pronunciations count as accepted reference al
   assert.equal(normalizedSecondary.source_reference_alternative_exact_matches, 1,
     'a secondary source form reached through the permitted prediction normalization remains a source-alternative hit');
   assert.equal(normalizedSecondary.phonetic_alternative_exact_matches, 0);
+});
+
+
+test('selected vowel-quality diacritics are normalized on predictions for every engine, never gold',()=>{
+  const marks = ['\\u031d','\\u0339','\\u031e','\\u0320'];
+  for (const mark of marks) {
+    for (const engine of ['clippyfirst_native','clippyfirst_narrow_v36','g2pk_0_9_4','kog2p_2019','espeak_ng_ko']) {
+      const prediction = scoreReferenceAwarePairDefault(
+        `a${mark}`,'a','ugtphon-single-reference-v1',distance,'가',engine
+      );
+      assert.equal(prediction.exact,true,`${engine} prediction mark U+${mark.codePointAt(0).toString(16)} is ignored`);
+      assert.ok(prediction.accepted_families.includes('prediction_vowel_quality_diacritic'));
+      const gold = scoreReferenceAwarePairDefault(
+        'a',`a${mark}`,'ugtphon-single-reference-v1',distance,'가',engine
+      );
+      assert.equal(gold.exact,false,`${engine} must not normalize gold mark U+${mark.codePointAt(0).toString(16)}`);
+    }
+  }
+});
+
+test('prediction quality normalization does not erase consonant, laryngeal, length or release contrasts',()=>{
+  for (const engine of ['clippyfirst_native','g2pk_0_9_4']) {
+    assert.equal(scoreReferenceAwarePairDefault('t̠','t','ugtphon-single-reference-v1',distance,'다',engine).exact,false,
+      'the selected quality marks are not stripped from consonants');
+    assert.equal(scoreReferenceAwarePairDefault('aː','a','ugtphon-single-reference-v1',distance,'가',engine).exact,false,
+      'vowel length remains significant');
+    assert.equal(scoreReferenceAwarePairDefault('sʰ','s','ugtphon-single-reference-v1',distance,'사',engine).exact,false,
+      'aspiration remains significant');
+    assert.equal(scoreReferenceAwarePairDefault('t͈','t','ugtphon-single-reference-v1',distance,'다',engine).exact,false,
+      'fortisness remains significant');
+    assert.equal(scoreReferenceAwarePairDefault('ak̚','ak','ugtphon-single-reference-v1',distance,'각',engine).exact,false,
+      'unreleased-stop detail remains significant outside Narrow Type 1');
+  }
 });
