@@ -1,3 +1,7 @@
+> **Scoring-contract correction (2026-12-07):** This table is the previously generated matrix and is superseded pending an exact-head rerun with prediction-only normalization of U+031D, U+0339, U+031E and U+0320 across all 11 engine predictions. Gold IPA is immutable; no selected mark is removed from gold. Historical Native Broad 52.7387% is not comparable: at code head `a4aa821b1cc16b1fa755a34f3d2c89e624538401`, the same `normalize_ipa()` that stripped marks from predictions was also called by `_gold_variants()` on gold, erasing gold-side distinctions. The replacement scorer explicitly enables the four-mark normalization only for predictions and explicitly disables it for gold. Verify passed (1,789 browser tests; Python regression/data integrity; clean wheel; public build); the full exact-head 11×6 workflow is queued. See [PR #543](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/543) and the [master handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) for the correction and evidence.
+
+---
+
 # Six-corpus 11×6 Alternative-aware Exact matrix — 2026-12-07
 
 **Status: DONE_VERIFIED — corrected all-source-alternatives matrix, using the full eligible-token denominator, generated and independently rechecked.**  
