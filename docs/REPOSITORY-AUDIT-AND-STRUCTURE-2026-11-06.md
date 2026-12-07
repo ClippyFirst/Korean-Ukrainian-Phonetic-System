@@ -1,3 +1,18 @@
+## Audit update — complete source-alternative matrix verified (2026-12-07)
+
+**DONE_VERIFIED:** The all-engine/all-corpus Alternative-aware Exact requirement is now met on branch `feat/full-six-corpus-reference-aware-matrix-2026-12-06`, code head `df121dfbf4790136b35307033960c6c37d19ba81`.
+
+Evidence:
+- Multi-engine workflow [47712942670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942670) SUCCESS; artifact ID `16014754320`, SHA-256 `6752b94ce2c9f54bbb7298a130d3e1eb1e6076784f49370d4b267af290b7bca7`.
+- Verify [47712942673](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942673) PASS for Python regression/data integrity, clean wheel installation and Browser regression/build; NIKL metadata-only inventory skipped by policy.
+- Narrow Exact/CER [47712942717](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942717) PASS.
+- All six corpus-specific reference-aware matrices contain eleven engines (66 cells). Every engine is scored against the full accepted reference set. SIGMORPHON has 52 source-audited optional-length alternatives; IPA-Dict retains all variants for 54 multi-pronunciation tokens.
+- The prior dotless primary-output matrix is a distinct diagnostic and is not the Alternative-aware result. Native/Narrow prediction dots alone are removed; external prediction dots and gold dots remain preserved.
+
+See [the authoritative six-corpus report](SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md) for the exact matrix and alternative increments. PR #542 remains Open/Draft/unmerged; branch integration and PR review are still pending. Optional neural inference is skipped. The repository is not release-ready because Ukrainian target validation and independently adjudicated narrow phonetic gold are still absent.
+
+---
+
 ## Continuation audit — 2026-12-03 — Seoul/K-SPAN set-valued Narrow evaluation
 
 **Scope:** preserve all benchmark inputs, gold annotations, primary IPA and existing Primary Exact/CER. Add a retained aggregate-only view of the already implemented eojeol-local, context-composed Narrow output-set oracle for Seoul SLR113, K-SPAN Modern and K-SPAN Conservative. Work is on the existing stacked PR [#531](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/531), not a new competing benchmark branch.
