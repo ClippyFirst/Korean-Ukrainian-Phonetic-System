@@ -18,8 +18,8 @@ test('normalization ladder applies the five cumulative stages symmetrically and 
   const input = report([
     row(0, 'a', 'a'),
     row(1, 'a.b', 'ab'),
-    row(2, 'a', 'a\\u031d'),
-    row(3, 'tɕ', 't\\u0361ɕ'),
+    row(2, 'a', 'a\u031d'),
+    row(3, 'tɕ', 't\u0361ɕ'),
     row(4, 'ab', 'a b'),
     row(5, null, 'x', 'abstained')
   ]);
