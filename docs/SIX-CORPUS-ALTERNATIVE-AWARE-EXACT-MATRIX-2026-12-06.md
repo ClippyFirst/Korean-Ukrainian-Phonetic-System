@@ -1,6 +1,6 @@
 # Six-corpus 11×6 Alternative-aware Exact matrix — 2026-12-07
 
-**Status: DONE_VERIFIED — corrected all-source-alternatives matrix generated and inspected.**  
+**Status: DONE_VERIFIED — corrected all-source-alternatives matrix, using the full eligible-token denominator, generated and independently rechecked.**  
 **Branch:** `feat/full-six-corpus-reference-aware-matrix-2026-12-06`  
 **Exact code head:** `df121dfbf4790136b35307033960c6c37d19ba81`  
 **Workflow:** [47712942670](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47712942670) — SUCCESS.  
@@ -14,9 +14,9 @@ Each cell reports Alternative-aware Exact percentage (matches/scored tokens) and
 
 | Engine | UGTPHON | SIGMORPHON | Seoul | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
 |---|---:|---:|---:|---:|---:|---:|
-| Native | 3.33% (90/2702); CER 28.52% | 2.91% (29/998); CER 29.62% | 30.02% (290/966); CER 26.20% | 13.48% (134/994); CER 23.34% | 11.48% (114/993); CER 23.12% | 2.21% (22/996); CER 29.13% |
+| ClippyFirst Native | 3.33% (90/2703); CER 28.52% | 2.90% (29/999); CER 29.62% | 29.00% (290/1000); CER 26.20% | 13.40% (134/1000); CER 23.34% | 11.40% (114/1000); CER 23.12% | 2.20% (22/1000); CER 29.13% |
 | g2pk 0.9.4 | 1.33% (36/2703); CER 39.41% | 0.00% (0/999); CER 39.98% | 18.70% (187/1000); CER 49.61% | 0.20% (2/1000); CER 46.23% | 0.30% (3/1000); CER 43.89% | 0.20% (2/1000); CER 39.56% |
-| g2p-ko 1.0.0 | 1.33% (36/2703); CER 39.52% | 0.00% (0/999); CER 39.90% | 18.70% (187/1000); CER 49.59% | 0.20% (2/1000); CER 46.26% | 0.30% (3/1000); CER 43.89% | 0.20% (2/999); CER 39.54% |
+| g2p-ko 1.0.0 | 1.33% (36/2703); CER 39.52% | 0.00% (0/999); CER 39.90% | 18.70% (187/1000); CER 49.59% | 0.20% (2/1000); CER 46.26% | 0.30% (3/1000); CER 43.89% | 0.20% (2/1000); CER 39.54% |
 | KoG2P 2019 | 3.18% (86/2703); CER 36.41% | 1.50% (15/999); CER 37.03% | 44.60% (446/1000); CER 18.05% | 37.10% (371/1000); CER 10.23% | 30.70% (307/1000); CER 10.91% | 1.20% (12/1000); CER 38.45% |
 | HAMA 1.7.0 | 2.00% (54/2703); CER 37.25% | 1.00% (10/999); CER 38.01% | 27.20% (272/1000); CER 26.31% | 14.40% (144/1000); CER 18.29% | 13.90% (139/1000); CER 18.80% | 1.40% (14/1000); CER 39.29% |
 | kokorog2p 0.9.15 | 2.77% (75/2703); CER 42.17% | 0.90% (9/999); CER 44.25% | 40.80% (408/1000); CER 22.63% | 29.00% (290/1000); CER 19.50% | 24.90% (249/1000); CER 19.63% | 0.80% (8/1000); CER 43.91% |
@@ -24,11 +24,29 @@ Each cell reports Alternative-aware Exact percentage (matches/scored tokens) and
 | hangul_to_ipa 2026 | 2.55% (69/2703); CER 40.65% | 1.70% (17/999); CER 43.55% | 13.00% (130/1000); CER 37.63% | 9.80% (98/1000); CER 30.65% | 9.20% (92/1000); CER 30.62% | 1.00% (10/1000); CER 44.06% |
 | eSpeak NG Korean | 2.07% (56/2703); CER 47.49% | 0.70% (7/999); CER 52.29% | 10.30% (103/1000); CER 46.78% | 1.80% (18/1000); CER 45.03% | 2.00% (20/1000); CER 44.00% | 0.80% (8/1000); CER 53.10% |
 | phonemize 2.0.1 | 2.37% (64/2703); CER 32.39% | 1.90% (19/999); CER 33.54% | 30.00% (300/1000); CER 28.45% | 12.70% (127/1000); CER 24.64% | 10.30% (103/1000); CER 24.86% | 1.20% (12/1000); CER 32.90% |
-| Narrow v36 | 68.54% (1852/2702); CER 3.89% | 59.02% (589/998); CER 6.49% | 33.13% (320/966); CER 25.25% | 12.07% (120/994); CER 24.26% | 13.60% (135/993); CER 24.63% | 59.34% (591/996); CER 4.51% |
+| ClippyFirst Narrow v36 | 68.52% (1852/2703); CER 3.89% | 58.96% (589/999); CER 6.49% | 32.00% (320/1000); CER 25.25% | 12.00% (120/1000); CER 24.26% | 13.50% (135/1000); CER 24.63% | 59.10% (591/1000); CER 4.51% |
+
+## Prediction coverage by corpus
+
+Coverage is the number of engine outputs successfully scored divided by all eligible occurrences. This is not an alternative score; it makes missing outputs visible while the headline Exact table above already counts them as non-exact.
+
+| Engine | UGTPHON | SIGMORPHON | Seoul | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
+|---|---:|---:|---:|---:|---:|---:|
+| ClippyFirst Native | 99.96% | 99.90% | 96.60% | 99.40% | 99.30% | 99.60% |
+| g2pk 0.9.4 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| g2p-ko 1.0.0 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 99.90% |
+| KoG2P 2019 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| HAMA 1.7.0 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| kokorog2p 0.9.15 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| KoG2Padvanced 2022 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| hangul_to_ipa 2026 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| eSpeak NG Korean | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| phonemize 2.0.1 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| ClippyFirst Narrow v36 | 99.96% | 99.90% | 96.60% | 99.40% | 99.30% | 99.60% |
 
 ## How many matches come specifically from accepted alternatives
 
-The following counts are `additional_matches_vs_strict`: accepted Alternative-aware Exact matches beyond strict primary-reference identity. They are included in, not added on top of, the Exact numerator above.
+The following counts are `additional_matches_vs_strict`: accepted Alternative-aware Exact matches beyond strict primary-reference identity. They are included in, not added on top of, the Exact numerator above. These counts are unchanged by the denominator correction.
 
 | Engine | UGTPHON | SIGMORPHON | Seoul | K-SPAN Modern | K-SPAN Conservative | IPA-Dict Korean |
 |---|---:|---:|---:|---:|---:|---:|
@@ -84,6 +102,8 @@ Source-alternative accounting:
 - Repository status: **research-stage partial prototype**, not release-ready. The matrix requirement is complete; broader product and linguistic validation remains.
 
 ## Historical baseline — superseded; not the corrected matrix
+
+**Important correction (2026-12-07):** the first published version of the table above used the per-engine `scored_tokens` denominator. That overstated Exact whenever an engine had unresolved/abstained rows. The corrected headline above uses the common `eligible_tokens` denominator for every engine in each corpus. The underlying artifact already contained `coverage_adjusted_exact_match_rate`; this was a report-presentation error, not a change to source gold, accepted alternatives, prediction normalization, or the scorer's exact-match numerator. The historical table below is retained only to document the superseded presentation and must not be used for comparisons.
 
 The following cells are from the prior run and predate complete source-alternative retention. They are included for reproducibility only, not as corrected Alternative-aware scores.
 
