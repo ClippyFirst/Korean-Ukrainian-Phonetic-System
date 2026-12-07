@@ -9,6 +9,14 @@
 
 This is the authoritative **Alternative-aware Exact** matrix: 11 engine outputs × 6 benchmark tracks = 66 cells. The authoritative score is `multi_engine_tracks[*].reference_aware_engine_matrix` in the aggregate artifact. Do **not** use the sibling `dotless_engine_matrix` as the headline: it is a separately labelled primary-output dot-policy diagnostic.
 
+## Historical Native UGTPHON score discrepancy — paired replay
+
+The historical 52.7387% Native Broad result and current 3.3309% result share the same UGTPHON cohort (2,703 eligible occurrences; 2,702 scored, one unresolved), but not the same scoring contract. The historical artifact 13621335293 preserves all raw Native IPA predictions and gold rows. Re-scoring those exact historical predictions with the current prediction-only normalization produces **90/2,702 Exact**, matching the current artifact 16078073276.
+
+The old scorer normalized both predictions and gold, removing selected quality marks, tie bars, dots and whitespace. Sequentially applying those old symmetric operations to the saved historical outputs yields 36 raw Exact → 90 after periods → 930 after the four selected quality diacritics → 1,423 after tie bars → 1,425 after whitespace. The 1,335 extra historical Exact rows therefore depended on lossy gold-side normalization; they were not valid matches under the current immutable-gold contract.
+
+The Native profile metadata also changed from `clippyfirst-korean-broad-v1` to `clippyfirst-korean-broad-v2`. Since the current artifact is aggregate-only and contains no raw IPA or occurrence ledger, a possible generator-output change cannot yet be isolated. Full paired engine attribution requires a current token-level Native IPA export on the same pinned UGTPHON cohort. See the detailed evidence and worked examples in the [benchmark suite register](KOREAN-BENCHMARK-SUITE-REGISTER-2026-10-24.md).
+
 ## Immutable-gold scoring contract
 
 - Remove only U+031D, U+0339, U+031E and U+0320 from captured predictions for all 11 engine identities, wherever they occur.
