@@ -65,6 +65,16 @@ def narrow_six_corpus_report():
                 "scored_tokens": eligible, "exact_matches": 1, "exact_match_rate": 1 / eligible,
                 "character_error_rate": 0.1, "reference_characters": 20,
             },
+            "narrow_soft_coverage": {
+                "morphology_mode": "soft",
+                "native_soft": {"candidate_output_availability_rate": 1.0},
+                "narrow_v36_soft": {
+                    "candidate_output_availability_rate": 1.0,
+                    "candidate_token_availability_rate": 1.0,
+                    "target_compatible": False,
+                },
+                "accuracy_claim": False,
+            },
         }}
         if name == "IPA-Dict Korean":
             dataset["input_reference_filter"] = dict(IPA_DICT_FILTER)
