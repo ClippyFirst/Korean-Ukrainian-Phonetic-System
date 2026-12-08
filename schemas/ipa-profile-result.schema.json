@@ -18,7 +18,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.2"
+      "const": "1.3"
     },
     "mode": {
       "const": "extended-ipa"
@@ -483,6 +483,107 @@
           "items": {
             "$ref": "#/$defs/segment_token"
           }
+        },
+        "morphology_mode": {
+          "enum": [
+            "strict",
+            "soft"
+          ]
+        },
+        "fallback_contexts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source_span",
+              "source",
+              "surface",
+              "syllable_index",
+              "fallback_ipa",
+              "fallback_strategy",
+              "reason",
+              "confidence",
+              "source_resolved",
+              "status"
+            ],
+            "properties": {
+              "source_span": {
+                "$ref": "#/$defs/span"
+              },
+              "source": {
+                "type": "string"
+              },
+              "surface": {
+                "type": "string"
+              },
+              "syllable_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fallback_ipa": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fallback_strategy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string"
+              },
+              "confidence": {
+                "const": "low"
+              },
+              "source_resolved": {
+                "const": false
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "candidate_output": {
+          "type": "object",
+          "required": [
+            "scope",
+            "eligible_syllables",
+            "candidate_syllables",
+            "candidate_output_availability_rate",
+            "fallback_syllables",
+            "accuracy_claim",
+            "interpretation"
+          ],
+          "properties": {
+            "scope": {
+              "type": "string"
+            },
+            "eligible_syllables": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "candidate_syllables": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "candidate_output_availability_rate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fallback_syllables": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "accuracy_claim": {
+              "const": false
+            },
+            "interpretation": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
