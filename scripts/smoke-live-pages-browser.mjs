@@ -62,9 +62,7 @@ try {
   // while Narrow remains IPA-only in both Strict and Soft.
   await page.locator('#mode-research').check();
   const morphologyLevel = page.locator('#morphology-level');
-  const setResearchEngine = async (value) => {
-    await page.locator(`input[name="research-engine"][value="${value}"]`).check();
-  };
+  const researchEngine = page.locator('#research-engine');
   const setResearchLevel = async (value) => {
     await morphologyLevel.evaluate((input, nextValue) => {
       input.value = String(nextValue);
@@ -72,7 +70,7 @@ try {
     }, value);
   };
 
-  await setResearchEngine('native');
+  await researchEngine.selectOption('native');
   await setResearchLevel(0);
   await page.waitForFunction(() =>
     document.querySelector('#morphology-level')?.getAttribute('aria-valuetext') === 'Строгий' &&
@@ -126,7 +124,7 @@ try {
   assert.ok(nativeSoftIpa.length > 0);
   assert.doesNotMatch(nativeSoftIpa, /[가-힣ㄱ-ㅎㅏ-ㅣ]/u, 'Native IPA must not leak Hangul/Jamo');
 
-  await setResearchEngine('narrow-v36');
+  await researchEngine.selectOption('narrow-v36');
   await setResearchLevel(0);
   await page.waitForFunction(() => {
     const status = document.querySelector('#phonology-status-value')?.textContent || '';
