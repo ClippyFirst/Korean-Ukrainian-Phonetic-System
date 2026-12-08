@@ -51,6 +51,7 @@ def test_ipa_renderer_applies_specific_surface_and_sequence_correspondences():
         "sʰ": ("с", "model-selected"),
         "ç": ("хь", "provisional"),
         "ɸʷ": ("ф", "provisional"),
+        "x": ("х", "model-selected"),
         "ɲju": ("нью", "model-selected"),
         "njʌ": ("ньо", "model-selected"),
         "ljʌ": ("льо", "model-selected"),
@@ -136,7 +137,7 @@ def test_ipa_target_override_registry_is_traceable_and_unambiguous():
     with path.open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
 
-    assert len(rows) == 45
+    assert len(rows) == 46
     assert len({row["mapping_id"] for row in rows}) == len(rows)
     assert len({row["source_ipa"] for row in rows}) == len(rows)
     for row in rows:
@@ -153,7 +154,7 @@ def test_ipa_target_override_registry_is_traceable_and_unambiguous():
         assert (root / local_path).is_file(), (row["mapping_id"], source_ref)
 
     statuses = {status: sum(row["status"] == status for row in rows) for status in ("model-selected", "provisional")}
-    assert statuses == {"model-selected": 39, "provisional": 6}
+    assert statuses == {"model-selected": 40, "provisional": 6}
 
 
 def test_rounded_vowel_target_mappings_are_explicitly_provisional():
@@ -194,7 +195,7 @@ def test_browser_and_python_renderers_match_on_shared_ipa_sequences():
         ("a̠.ʌ̹.ɛ̝.e̞.o̞", "가가가가가"),
         ("t͡ɕ.t͡ɕ͈.t͡ɕʰ.d͡ʑ", "가가가가"),
         ("ɕʰ.ʎ.ɲja̠.ɲjʌ̹", "가가가가"),
-        ("jʌ̹.sʰ.ç.ɸʷ", "가가가가"),
+        ("jʌ̹.sʰ.ç.ɸʷ.x", "가가가가가"),
     ]
     script = (
         "import { ipaTargetForSource } from './src/app/engine_ipa.js';\n"
