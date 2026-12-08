@@ -1,17 +1,18 @@
-# 2026-12-08 — research engine selector UX correction (PARTIAL)
+# 2026-12-08 — research engine selector UX correction (DONE_VERIFIED)
 
-**Branch:** `fix/research-engine-radio-card-selector-ux-2026-12-08`  
-**Base:** `5a6f1f44a8f8a06017f7290e506453ad09d55650` (`main`)  
-**Request:** replace the compact engine dropdown with an immediately legible, mutually exclusive Native / Narrow choice.
+**Implementation branch:** `fix/research-engine-radio-card-selector-ux-2026-12-08`  
+**PR:** [#551](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/551) — merged 2026-12-08  
+**Merge commit / current main at completion:** `275469431066c118459c63f3b148955fb3df142e`  
+**Starting main:** `5a6f1f44a8f8a06017f7290e506453ad09d55650`
 
-- **DONE_VERIFIED — interaction model:** two native radio inputs in a labelled fieldset; each option is a full card with engine name and concise output distinction. This is a single-choice profile selection, not an on/off checkbox or a hidden dropdown.
-- **DONE_VERIFIED — responsive and accessible structure:** keyboard-operable native radios, visible checked/focus states, descriptive text, and a one-column mobile layout.
-- **DONE_VERIFIED — state wiring:** rendering reads the currently checked radio; both options are disabled outside Research mode; changing the selected engine re-renders without clearing the Korean input or Strict/Soft level.
-- **DONE_VERIFIED — browser smoke adaptation:** live smoke selects Native and Narrow through the radio controls.
-- **DONE_VERIFIED — code regression and build:** Verify run [48066108250](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066108250) passed Python regression/data integrity, Browser regression/build, and clean wheel installation; the separate Tests run [48066108442](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066108442) passed web tests/build, Python 3.11/3.12/3.13, teacher-corpus audit and wheel installation. Browser G2P [48066108452](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066108452) passed.
-- **PARTIAL — rendered visual review:** the first desktop/tablet/mobile review exposed a stale dropdown selector in `scripts/capture-editorial-review.mjs` (not a rendered UI defect). That script is being updated to select the new radio cards and assert two-column desktop / one-column mobile layout; rerun the review before acceptance.
+- **DONE_VERIFIED — interaction model:** replaced the Native/Narrow dropdown with two native radio inputs in a labelled fieldset. Each option is a selectable profile card with a clear output distinction; it is a single-choice engine decision, not an on/off checkbox.
+- **DONE_VERIFIED — responsive/accessibility:** keyboard-operable radios, visible checked and focus states, descriptive text, two columns above 560 px and one column at or below 560 px.
+- **DONE_VERIFIED — state preservation:** rendering reads the checked radio; controls are disabled outside Research mode; switching engines preserves source text and the Strict/Soft selection.
+- **DONE_VERIFIED — test updates:** selector contract, browser G2P smoke, and desktop/tablet/mobile visual-review scripts all use the radio cards. The visual review checks five widths (1440, 1024, 768, 390, 320 px) and passed with 36 screenshots in artifact [16169824553](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066506328).
+- **DONE_VERIFIED — CI:** Verify [48066506475](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066506475), Tests [48066506342](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066506342), Browser G2P [48066506385](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066506385), and rendered visual review [48066506328](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066506328) all passed.
+- **DONE_VERIFIED — deployment/live validation:** Pages deployment [48066998008](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066998008) passed Python 3.11/3.12/3.13, browser tests, static build, public HTTP smoke, and live Chromium smoke. A fresh public-page fetch confirmed `name="research-engine"` radio controls are present and the old `#research-engine` dropdown is absent.
 
-The Strict/Soft control and engine semantics are unchanged. Narrow remains IPA-only (`target_compatible=false`); Native retains its existing Ukrainian candidate path.
+Strict/Soft behavior and phonological output semantics are unchanged. Narrow v36 remains IPA-only (`target_compatible=false`); Native retains its existing Ukrainian candidate path. The change is deployed at https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/.
 
 ---
 
