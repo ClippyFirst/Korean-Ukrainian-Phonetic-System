@@ -6029,3 +6029,13 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - **Readiness:** research-stage partial prototype; not release-ready or independently certified for Ukrainian target adaptation.
 
 **Next acceptance:** freeze a representative IPA input set across Native Broad and Narrow v36, independently adjudicate Ukrainian phonetic targets and practical spellings, add only evidence-backed mapping rows with provenance/status, and require cross-runtime parity plus target-specific evaluation before approving any profile.
+
+
+## Ukrainian target adapter punctuation normalization — 2026-12-08
+
+- **DONE_VERIFIED (implementation):** the Python IPA renderer already consumes IPA syllable dots without emitting them; a regression now explicitly verifies that `k.a` and `ka` produce the same Ukrainian practical spelling while the original dotted IPA and per-segment trace remain available.
+- **DONE_VERIFIED (Browser):** the source-aligned IPA target renderer now omits literal periods copied from source text, while retaining whitespace and non-period punctuation. The IPA `.` separators remain in the source IPA and still determine syllable alignment.
+- **Safety boundary unchanged:** only target orthography formatting is normalized. No IPA feature, mapping, profile status, confidence, or target-acceptance decision is modified. Research candidates remain research-only; the accepted-profile allowlist remains empty.
+- **Regression coverage added:** Browser comparison of `서울.역!` against `서울역!` proves the target output is identical and retains `!`; Python confirms `k.a` → `ка` with original IPA preserved.
+- **Verification status:** CI has been triggered by these commits; no result is claimed until exact-head workflows finish. Local execution remains unavailable in this connector-only session.
+- **Remaining blocker:** punctuation normalization cannot certify Ukrainian phonetic correspondences or remove research-only status. Independent target-language adjudication and real Narrow v36 IPA coverage remain separate acceptance gates.
