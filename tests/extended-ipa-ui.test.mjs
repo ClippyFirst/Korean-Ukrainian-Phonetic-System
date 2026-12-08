@@ -45,3 +45,19 @@ test('Narrow v36 Strict and Soft never derive a Ukrainian candidate from the IPA
   assert.ok(main.includes("const candidateDisplayText=narrowResearch?'':(morphologyMode==='soft'?renderSoftCandidate(r.trace,candidateText):candidateText);"));
   assert.ok(main.includes("const hasCandidate=!narrowResearch&&Boolean(candidateText||r.target_status==='provisional');"));
 });
+
+test('all public IPA surfaces omit syllable dots without mutating internal IPA results',()=>{
+  assert.match(main,/function formatIpaForDisplay\(value\)\{return String\(value\?\?''\)\.replace\(\/\\\.\/gu,''\);\}/u);
+  for(const expression of [
+    'formatIpaForDisplay(r.ipa)',
+    'formatIpaForDisplay(extendedView?.layers?.narrow?.ipa)',
+    'formatIpaForDisplay(view.layers.phonemic.ipa)',
+    'formatIpaForDisplay(view.layers.broad.ipa)',
+    'formatIpaForDisplay(view.layers.narrow.ipa)',
+    'formatIpaForDisplay(variant.ipa)',
+    'formatIpaForDisplay(item.ipa)',
+    'formatIpaForDisplay(v.ipa)',
+    'formatIpaForDisplay(t.ipa)'
+  ]) assert.ok(main.includes(expression),'missing display normalization: '+expression);
+  assert.match(main,/const broadResult=engine\.convert\(source,\{morphologyMode,ipaProfile:'clippyfirst-korean-broad-v1'\}\)/u);
+});
