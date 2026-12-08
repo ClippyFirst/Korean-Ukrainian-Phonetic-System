@@ -90,6 +90,15 @@
         <details class="mode-disclosure"><summary>Чим відрізняється докладний аналіз</summary><p>На відміну від звичайного режиму на g2pK, режим докладного аналізу перемикається на власний детермінований рушій Козака Кіма, розроблений у цьому проєкті. Він має строгий, м’який і суперм’який режими: від джерельно підтверджених правил до явно позначених евристичних кандидатів. Для окремих морфологічно складних форм це дає змогу отримати обґрунтованіший результат і побачити, як його сформовано; це не обіцянка вищої точності для кожного слова. <a href="./system.html#methodology-02c-kozak-kim">Порівняння рушіїв і методологія Козака Кіма</a>.</p></details>
       </fieldset>
       <div id="research-options" class="research-options" hidden>
+        <div class="research-engine-control">
+          <label for="research-engine">Власний дослідницький рушій ClippyFirst</label>
+          <select id="research-engine" aria-describedby="research-engine-guidance">
+            <option value="native" selected>ClippyFirst Native · широкий IPA</option>
+            <option value="narrow-v36">ClippyFirst Narrow v36 · вузький IPA</option>
+          </select>
+          <p id="research-engine-guidance" class="soft-morphology-hint">Native формує дослідницький український кандидат. Narrow v36 показує лише вузький IPA: український адаптер не схвалено (target_compatible=false), тому український результат для цього рушія не генерується.</p>
+          <p class="soft-morphology-hint">У Soft обидва рушії мають 100% наявності кандидатного IPA на шести корпусах (23 608 складів; 111 низьковпевнених fallback, з них 71 у Seoul). Це доступність виводу, а не точність вимови; незалежна фонетична та українська цільова перевірка ще не завершена.</p>
+        </div>
         <div class="morphology-control">
           <div class="morphology-control-heading">
             <label for="morphology-level">Рівень припущень</label>
