@@ -214,8 +214,11 @@ test('live browser smoke follows the inline Ukrainian result contract',()=>{
   assert.match(smoke,/page\.locator\('#candidate-note'\)\.isVisible\(\)/);
   assert.match(smoke,/page\.locator\('#candidate-panel'\)\.count\(\)/);
   assert.match(smoke,/Дослідницький результат/u);
-  assert.match(smoke,/Дослідницький режим · Суперм’який рівень/u,'live smoke must expect the explicit active mode label');
-  assert.doesNotMatch(smoke,/Суперм’який режим/u,'live smoke must not require the superseded status wording');
+  assert.match(smoke,/Дослідницький режим · М’який рівень/u,'live smoke must expect the current Soft level label');
+  assert.match(smoke,/ClippyFirst Native/u,'live smoke must verify the Native research profile');
+  assert.match(smoke,/ClippyFirst Narrow v36/u,'live smoke must verify the Narrow v36 research profile');
+  assert.match(smoke,/target_compatible=false/u,'live smoke must preserve the Narrow IPA-only boundary');
+  assert.doesNotMatch(smoke,/Суперм’який/u,'live smoke must not require the retired third slider level');
   assert.match(smoke,/#phonology-status-note/u,'live smoke reads pronunciation provenance from the IPA panel');
   assert.match(smoke,/#target-status-note/u,'live smoke reads Ukrainian candidate status from the Ukrainian panel');
   assert.doesNotMatch(smoke,/#status-note/u,'live smoke must not use the removed legacy status selector');
