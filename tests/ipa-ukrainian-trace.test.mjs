@@ -86,6 +86,8 @@ test('Ukrainian affricate inventory maps tied IPA units to atomic native graphem
     ['d͡z', 'дз'],
     ['t͡ʃ', 'ч'],
     ['d͡ʒ', 'дж'],
+    ['ʃ', 'ш'],
+    ['ʒ', 'ж'],
   ];
   for (const [ipa, target] of cases) {
     const traced = traceIpaMappingDetailed(ipa);
