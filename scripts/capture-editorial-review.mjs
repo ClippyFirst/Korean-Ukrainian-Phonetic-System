@@ -81,26 +81,41 @@ try {
         }
         const slider=page.locator('#morphology-level');
         await slider.waitFor({state:'visible'});
-        const expectedLevels=['Строгий','М’який','Суперм’який'];
+        const expectedLevels=['Строгий','М’який'];
         const levelGuidance=[];
-        for(let level=0;level<expectedLevels.length;level++){
-          await slider.evaluate((element,value)=>{
-            element.value=String(value);
-            element.dispatchEvent(new Event('input',{bubbles:true}));
-          },level);
-          const label=(await page.locator('#morphology-level-value').innerText()).trim();
-          const guidance=(await page.locator('#morphology-level-guidance').innerText()).trim();
-          const ariaValue=await slider.getAttribute('aria-valuetext');
-          const modeStatus=(await page.locator('#phonology-status-value').innerText()).trim();
-          if(label!==expectedLevels[level]||ariaValue!==expectedLevels[level]||!guidance){
-            failures.push(`index.html at ${viewport.name}: research slider level ${level} is not synchronized with its visible and accessible description: ${JSON.stringify({label,ariaValue,guidance})}`);
+        const engineSelector=page.locator('#research-engine');
+        for(const profile of [
+          {value:'native',label:'ClippyFirst Native',engineHint:'Козак Кім'},
+          {value:'narrow-v36',label:'ClippyFirst Narrow v36',engineHint:'IPA-only'}
+        ]){
+          await engineSelector.selectOption(profile.value);
+          for(let level=0;level<expectedLevels.length;level++){
+            await slider.evaluate((element,value)=>{
+              element.value=String(value);
+              element.dispatchEvent(new Event('input',{bubbles:true}));
+            },level);
+            const label=(await page.locator('#morphology-level-value').innerText()).trim();
+            const guidance=(await page.locator('#morphology-level-guidance').innerText()).trim();
+            const ariaValue=await slider.getAttribute('aria-valuetext');
+            const modeStatus=(await page.locator('#phonology-status-value').innerText()).trim();
+            if(label!==expectedLevels[level]||ariaValue!==expectedLevels[level]||!guidance){
+              failures.push(`index.html at ${viewport.name}: research slider level ${level} is not synchronized with its visible and accessible description: ${JSON.stringify({label,ariaValue,guidance})}`);
+            }
+            if(!modeStatus.includes(`Дослідницький режим · ${expectedLevels[level]} рівень`)||!modeStatus.includes(profile.label)||!modeStatus.includes(profile.engineHint)){
+              failures.push(`index.html at ${viewport.name}: result metadata does not identify the active research level and profile ${profile.label}: ${modeStatus}`);
+            }
+            if(profile.value==='narrow-v36'){
+              const targetNote=page.locator('#target-status-note');
+              const targetMessage=(await page.locator('#target-status-value').innerText()).trim();
+              if(!await targetNote.isVisible()||!targetMessage.includes('target_compatible=false')||!await page.locator('#extended-ipa-enabled').isDisabled()){
+                failures.push(`index.html at ${viewport.name}: Narrow v36 must remain IPA-only with an explicit unavailable Ukrainian adapter: ${JSON.stringify({targetVisible:await targetNote.isVisible(),targetMessage,extendedIpaDisabled:await page.locator('#extended-ipa-enabled').isDisabled()})}`);
+              }
+            }
+            levelGuidance.push({profile:profile.value,label,ariaValue,guidance,modeStatus});
+            await page.screenshot({path:`${outputDir}/index-${viewport.name}-research-${profile.value}-${level}.png`,fullPage:true});
           }
-          if(!modeStatus.includes(`Дослідницький режим · ${expectedLevels[level]} рівень`)||!modeStatus.includes('Козак Кім')){
-            failures.push(`index.html at ${viewport.name}: result metadata does not identify the active research level and engine: ${modeStatus}`);
-          }
-          levelGuidance.push({label,ariaValue,guidance,modeStatus});
-          await page.screenshot({path:`${outputDir}/index-${viewport.name}-research-${level}.png`,fullPage:true});
         }
+        await engineSelector.selectOption('native');
         await slider.evaluate(element=>{
           element.value='1';
           element.dispatchEvent(new Event('input',{bubbles:true}));
