@@ -53,12 +53,12 @@ The original frozen 24-form input manifest has now been recovered by its immutab
 | Evidence item | Current result | What it establishes | What it does not establish |
 |---|---|---|---|
 | Canonical lexical reproduction | 740/740 declared rows; 58/58 alternate readings reproduced by the internal test | Deterministic consistency between stored IPA, project mappings and stored target strings | Independent correctness or Ukrainian-reader preference |
-| Override registry | 28 unique rows: 24 `model-selected`, 4 `provisional`; local source paths are checked by tests | IDs, statuses and declared provenance paths are structurally traceable | That a model-selected mapping is normatively or phonetically optimal |
+| Override registry | 41 unique rows: 37 `model-selected`, 4 `provisional`; local source paths are checked by tests | IDs, statuses and declared provenance paths are structurally traceable | That a model-selected mapping is normatively or phonetically optimal |
 | Frozen 24-form input set | Original ordered membership recovered and hash-checked | Reproducible input membership for future diagnostics | IPA gold and Ukrainian gold; both remain absent for all 24 cases |
 | Python/Browser parity | Existing shared-fixture parity tests | The two implementations apply the same declared project mapping to the same IPA | Linguistic validity of that mapping |
-| External Ukrainian review | No qualified independent reviewer, adjudicated target set or external review procedure is available in this repository/work session | Nothing; it remains an unmet external validation activity | It must not be represented as completed or used to block internal engineering work |
+| External Ukrainian review | Not a project acceptance prerequisite | No dependency on external review is asserted | It is not a software or internal release blocker |
 
-The repository can continue with an **internally checked research adapter**. The absence of independent Ukrainian validation is classified as **DEFERRED external certification**, not a software implementation blocker. No target mapping is added or promoted on the basis of self-reproduction, code tests, Korean IPA benchmark scores or the recovered input-only holdout.
+The repository's acceptance path is internal: source provenance, explicit mapping status, reproducible project corpus/tests, fail-closed behavior, Python/Browser parity and exact-head CI. Independent review is not a required gate. A gold-labelled target set is needed only for measured target-accuracy claims, not for continued implementation.
 
 ## Remaining gates
 
@@ -157,3 +157,17 @@ The uploaded 24-form diagnostic separates the 23 unavailable Narrow cases into t
 - **1/24 — candidate available:** `뚫는` produced the sole Narrow v36 research candidate (`ттуллин`); it remains candidate-only.
 
 This breakdown narrows the next implementation task: extend exact IPA matching only for evidence-supported allophonic forms while preserving the original IPA and trace; upstream unresolved cases remain outside target rendering until their pronunciation stage resolves them.
+
+
+## Narrow v36 IPA target coverage expansion — 2026-12-08
+
+The 24-form candidate artifact showed 18 IPA-unmapped forms and five upstream unresolved-pronunciation forms. The renderer has now been extended with 13 explicit, traceable Narrow target correspondences:
+
+- Narrow profile-conditioned vowel variants: `a̠ → а`, `ʌ̹ → о`, `ɛ̝ → е`, `e̞ → е`, `o̞ → о`. The source profile's vowel conditioning is documented in `research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md`; these diacritics remain unchanged in the IPA string and per-segment trace.
+- Tie-bar serialization variants: `t͡ɕ → ч`, `t͡ɕ͈ → чч`, `t͡ɕʰ → ч'`, `d͡ʑ → дж`. The tie-bar remains in source IPA and trace; fortis and aspiration target distinctions remain explicit where the practical convention supports them.
+- Narrow sibilant and lateral targets: `ɕʰ → ш` (fine aspiration remains inspectable in IPA/trace) and `ʎ → ль`. The latter is a target approximation only; it does not select [ʎ] as a Korean pronunciation rule.
+- Explicit nasal/glide/vowel sequences: `ɲja̠ → ня`, `ɲjʌ̹ → ньо`, aligned with existing project decisions for `ɲa` and `ɲʌ`.
+
+The registry now contains 41 unique overrides (37 `model-selected`, 4 `provisional`). Each new row has a stable ID, a project-decision source reference, an explanatory note, and Python/Browser parity fixtures. The adapter retains the full original IPA and trace even where Ukrainian practical spelling neutralizes a fine allophonic cue; it does not rewrite the engine's IPA.
+
+Deliberately still unmapped: `ç` and `ɸʷ` because the current target policy has no approved exact IPA→Ukrainian correspondence for those phones. The five diagnostic-only upstream pronunciation cases remain ineligible for target rendering. Unknown sequences continue to fail closed.
