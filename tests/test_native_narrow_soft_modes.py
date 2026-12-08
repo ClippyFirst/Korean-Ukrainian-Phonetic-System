@@ -63,6 +63,10 @@ def test_narrow_soft_never_promotes_research_ipa_to_accepted_ukrainian_output():
     result = transliterate_korean("긁고", ipa_level="narrow", morphology_mode="soft")
 
     assert result["morphology_mode"] == "soft"
+    assert result["ipa_level"] == "narrow"
+    assert result["ipa_mode"] == "narrow-soft"
+    assert result["candidate_output"]["candidate_output_availability_rate"] == 1.0
+    assert result["fallback_contexts"]
     assert result["ipa"]["ipa_profile_version"] == 36
     assert result["ukrainian_orthography"] is None
     assert result["ipa_is_diagnostic_only"] is True
