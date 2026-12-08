@@ -167,9 +167,11 @@ test('IPA feature losses are inspectable without erasing the source IPA contrast
   ));
 });
 
-test('dot-separated IPA syllables align to Hangul source and preserve punctuation', () => {
-  const result = ipaTargetForSource('서울역!', 'sʌ.ul.ljʌk̚');
-  assert.ok(result.text.endsWith('!'), 'source punctuation must be preserved');
+test('dot-separated IPA syllables align while target output omits periods only', () => {
+  const result = ipaTargetForSource('서울.역!', 'sʌ.ul.ljʌk̚');
+  const withoutDot = ipaTargetForSource('서울역!', 'sʌ.ul.ljʌk̚');
+  assert.equal(result.text, withoutDot.text, 'source periods must not leak into Ukrainian practical orthography');
+  assert.ok(result.text.endsWith('!'), 'non-period source punctuation must be preserved');
   assert.ok(result.text.length > 1, 'all IPA syllables should render');
   assert.equal(result.status, 'model-selected');
   assert.equal(result.mappingTrace.length > 0, true);
