@@ -41,7 +41,7 @@ test('Extended IPA disclosure summaries meet the minimum touch target',()=>{
 });
 
 test('Narrow v36 Strict and Soft never derive a Ukrainian candidate from the IPA trace',()=>{
-  assert.match(main,/const candidateText=narrowResearch\?'':\(r\.candidate_ukrainian\?\?r\.candidate_orthography\?\?' '\);/u);
-  assert.match(main,/const candidateDisplayText=narrowResearch\?'':\(morphologyMode==='soft'\?renderSoftCandidate\(r\.trace,candidateText\):candidateText\);/u);
-  assert.match(main,/const hasCandidate=!narrowResearch&&Boolean\(candidateText\|\|r\.target_status==='provisional'\);/u);
+  assert.ok(main.includes("const candidateText=narrowResearch?'':(r.candidate_ukrainian??r.candidate_orthography??'');"));
+  assert.ok(main.includes("const candidateDisplayText=narrowResearch?'':(morphologyMode==='soft'?renderSoftCandidate(r.trace,candidateText):candidateText);"));
+  assert.ok(main.includes("const hasCandidate=!narrowResearch&&Boolean(candidateText||r.target_status==='provisional');"));
 });
