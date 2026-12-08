@@ -1,3 +1,19 @@
+# 2026-12-08 — research engine selector UX correction (PARTIAL)
+
+**Branch:** `fix/research-engine-radio-card-selector-ux-2026-12-08`  
+**Base:** `5a6f1f44a8f8a06017f7290e506453ad09d55650` (`main`)  
+**Request:** replace the compact engine dropdown with an immediately legible, mutually exclusive Native / Narrow choice.
+
+- **DONE_VERIFIED — interaction model:** two native radio inputs in a labelled fieldset; each option is a full card with engine name and concise output distinction. This is a single-choice profile selection, not an on/off checkbox or a hidden dropdown.
+- **DONE_VERIFIED — responsive and accessible structure:** keyboard-operable native radios, visible checked/focus states, descriptive text, and a one-column mobile layout.
+- **DONE_VERIFIED — state wiring:** rendering reads the currently checked radio; both options are disabled outside Research mode; changing the selected engine re-renders without clearing the Korean input or Strict/Soft level.
+- **DONE_VERIFIED — browser smoke adaptation:** live smoke selects Native and Narrow through the radio controls.
+- **PARTIAL — verification:** exact-head tests/build/browser smoke are pending CI on this branch. Do not treat this UX change as deployed until the PR is merged and Pages smoke passes.
+
+The Strict/Soft control and engine semantics are unchanged. Narrow remains IPA-only (`target_compatible=false`); Native retains its existing Ukrainian candidate path.
+
+---
+
 ## 2026-12-08 — all-engine five-stage symmetric IPA normalization ladder (PARTIAL)
 
 **Implementation branch:** `feat/five-stage-normalization-matrices-2026-12-08`  
