@@ -6048,3 +6048,24 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - **Regression coverage:** `tests/extended-ipa-ui.test.mjs` imports and executes the real formatter against dotted syllables, stress, length, tie bars, aspiration, combining diacritics, whitespace, punctuation, empty and null inputs; it also asserts every UI IPA surface routes through the shared formatter.
 - **Verification:** GitHub Actions System Verify [48077221104](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48077221104) passed on code/test commit `a2ef017d9a2f7f81633a350005ff23cf060fcaec`: Python regression/data integrity, clean wheel installation, Browser regression tests/build, source-rights gate, and generated public-page verification all succeeded. Master/research artifact workflow [48077221078](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48077221078) also succeeded. Official NIKL metadata-only inventory was skipped by workflow policy. Branch head `bcedcecc6e1eb62243ea8d16b102f2cf52d90687` adds documentation only after the tested code/test commit; no code changed after CI. Local execution remains unavailable in this connector-only session.
 - **Scope:** this is a display convention, not a change to phonetic transcription or target adaptation. Internal IPA keeps dot boundaries for alignment and reproducibility.
+
+
+## Ukrainian target validation status correction — 2026-12-08
+
+**Implementation branch:** `feat/ipa-research-target-adapter-2026-12-08`  
+**PR:** [#553](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/553), Draft/Open, unmerged.  
+**Starting branch HEAD:** `13f6baa49f231f0d0a4b5609028e896feccf8c07`.  
+**Base main HEAD:** `3d13c49467bfee7d351e53bdddb73757fd24d5e4`.  
+**Scope:** classify actual Ukrainian target evidence accurately; strengthen reproducible internal checks without manufacturing IPA or Ukrainian gold labels.
+
+- **DONE_VERIFIED — original 24-form input manifest:** the ordered fixture is recovered from immutable Git blob `f30c5fa8a59753df3d7c06bbbe7d4e43d0b8fb26`; `tests/test_target_renderer_holdout_24.py` verifies membership, order and hash. All 24 cases still have `ipa_gold_status=not_available` and `ukrainian_gold_status=not_available`. The holdout is input-only, not a target accuracy benchmark.
+- **DONE_VERIFIED — internal lexical reproduction:** existing regression test reproduces all 740 canonical lexical rows and 58 alternate readings from the project IPA/mapping data. This proves internal reproducibility only.
+- **DONE_VERIFIED — override registry hardening:** added executable checks that all 28 override source paths resolve, registry IDs/source IPA are unique, and status counts remain 24 `model-selected` plus 4 `provisional`.
+- **DONE_VERIFIED — provisional fail-closed coverage:** added default-mode assertions for all four provisional sequences (`kʰjʌ`, `ɰi`, `ø`, `y`); each remains candidate-only and unavailable as accepted orthography.
+- **DONE_VERIFIED — documentation truthfulness:** `docs/ukrainian-target-layer.md` now records recovered input-only holdout status and the exact internal/external evidence boundary. `docs/ukrainian-target-review-2026-10-10.md` is explicitly relabelled internal-only; it is not an independent review.
+- **DEFERRED — independent Ukrainian validation:** no qualified independent Ukrainian reviewer, adjudicated Ukrainian IPA→orthography holdout, reader-study participants or external adjudication process is available in the current project environment. Acceptance criterion remains independently collected target judgments on a frozen IPA set, documented reviewer qualifications, disagreement adjudication and a versioned decision register. This is external certification, not a blocker to internal software/test work.
+- **PARTIAL — target correctness evidence:** project mappings and corpus strings are internally consistent, but no empirical evidence ranks their Ukrainian phonetic fidelity/readability. Do not add mappings or promote profiles based only on internal reproduction, Korean pronunciation scores or candidate availability.
+- **BLOCKED (environment) — local execution:** this connector-only session has no repository working tree/shell. GitHub Actions is the executable verification path; no local tests are claimed.
+- **PR/branch reconciliation:** continue existing PR #553; do not create a duplicate branch or merge. Main remains at the PR base SHA above. No other PR or branch is modified by this checkpoint.
+
+**Acceptance status:** internally checked research adapter / partial prototype; not independently validated and not release-ready for normative Ukrainian target adaptation. The next feasible engineering work is exact-head CI, review of any remaining internal coverage gaps and candidate-only Narrow v36 diagnostics; external linguistic certification remains deferred until a real reviewer/evidence process exists.
