@@ -1238,6 +1238,7 @@ def _unlicensed_ambiguous_pronunciation_contexts(traces, final_items, *, lexicon
                 "rule_id": rule_id,
                 "input_span": word,
                 "pair": key[2],
+                "syllable_indices": [start + i, start + i + 1],
                 "reason": reason,
                 "source": trace.get("source"),
                 "status": "unresolved-no-exact-license",
@@ -1245,54 +1246,129 @@ def _unlicensed_ambiguous_pronunciation_contexts(traces, final_items, *, lexicon
     return findings
 
 
-def _soft_orthographic_fallback_contexts(text, contexts, *, morphology_mode, ipa_level):
-    """Type unresolved morphophonological spans as low-confidence orthographic IPA fallbacks.
+def _soft_orthographic_fallback_contexts(text, contexts, *, morphology_mode, ipa_level, underlying_items=None):
+    """Build typed low-confidence IPA candidates for every mappable unresolved span.
 
-    Mirrors the Browser Soft contract: only known morphophonological contexts are
-    eligible; lexical IPA adjudication and unsupported contexts remain unresolved.
+    Soft never invents an unlicensed surface rule. It falls back to the untouched
+    Hangul syllables rendered through the requested IPA profile (broad/Native or
+    Narrow v36). The fallback is an available candidate, not source-resolved gold.
     """
-    eligible_rule_ids = {"R002", "R003", "R004", "R007", "R008", "R013"}
-    if morphology_mode != "soft" or ipa_level != "broad":
+    if morphology_mode != "soft" or ipa_level not in {"broad", "narrow"} or underlying_items is None:
         return [], list(contexts)
+
+    source_spans = []
+    cursor = 0
+    for item in underlying_items:
+        start = text.find(item.text, cursor)
+        if start < 0:
+            source_spans.append(None)
+            continue
+        end = start + len(item.text)
+        source_spans.append({"start": start, "end": end})
+        cursor = end
 
     fallbacks = []
     remaining = []
+    fallback_keys = set()
     search_cursor = 0
     for context in contexts:
-        rule_id = context.get("rule_id")
         word = str(context.get("input_span") or "")
-        pair = str(context.get("pair") or "")
-        left, separator, _right = pair.partition(">")
-        if rule_id not in eligible_rule_ids or not word or not separator or not left:
+        indices = context.get("syllable_indices")
+        if not isinstance(indices, list) or not indices:
+            word_start = text.find(word, search_cursor) if word else -1
+            if word_start < 0 and word:
+                word_start = text.find(word)
+            if word_start >= 0:
+                word_end = word_start + len(word)
+                indices = [
+                    index for index, span in enumerate(source_spans)
+                    if span and span["start"] >= word_start and span["end"] <= word_end
+                ]
+            else:
+                indices = []
+
+        indices = sorted({
+            index for index in indices
+            if isinstance(index, int) and not isinstance(index, bool)
+            and 0 <= index < len(underlying_items)
+        })
+        if not indices:
             remaining.append(context)
             continue
 
-        word_start = text.find(word, search_cursor)
-        if word_start < 0:
-            word_start = text.find(word)
-        if word_start < 0:
+        # The fallback is local to the unresolved syllable span. Resolved
+        # neighbours retain their Strict/Soft rule output.
+        first, last = indices[0], indices[-1]
+        if indices != list(range(first, last + 1)):
             remaining.append(context)
             continue
-        word_end = word_start + len(word)
-        segment_start = text.find(left, word_start, word_end)
-        if segment_start < 0:
+        key = (str(context.get("rule_id") or "unresolved"), tuple(indices))
+        if key in fallback_keys:
+            continue
+        fallback_keys.add(key)
+
+        fallback_items = underlying_items[first:last + 1]
+        fallback_result = realize_syllables(
+            fallback_items, level=ipa_level, source_items=fallback_items
+        )
+        fallback_syllables = fallback_result.get("syllables", [])
+        if len(fallback_syllables) != len(indices) or not all(
+            isinstance(value, str) and value for value in fallback_syllables
+        ):
             remaining.append(context)
             continue
 
+        spans = [source_spans[index] for index in indices if source_spans[index]]
+        if len(spans) != len(indices):
+            remaining.append(context)
+            continue
+        source_span = {
+            "start": min(span["start"] for span in spans),
+            "end": max(span["end"] for span in spans),
+        }
+        fallback_ipa = render_syllable_sequence(fallback_items, fallback_syllables)
         fallbacks.append({
-            "rule_id": rule_id,
+            "rule_id": context.get("rule_id", "UNRESOLVED"),
             "input_span": word,
-            "pair": pair,
-            "reason": context.get("reason"),
+            "pair": context.get("pair"),
+            "reason": context.get("reason") or "Strict did not establish a source-resolved pronunciation",
             "source": context.get("source"),
-            "source_span": {"start": segment_start, "end": segment_start + len(left)},
-            "strategy": "orthographic-phonemic-fallback",
-            "phonetic_result_type": "orthographic-phonemic-fallback",
+            "source_span": source_span,
+            "syllable_indices": indices,
+            "strategy": f"underlying-grapheme-derived-{ipa_level}-ipa",
+            "fallback_strategy": f"underlying-grapheme-derived-{ipa_level}-ipa",
+            "phonetic_result_type": "typed-low-confidence-orthographic-ipa-fallback",
+            "fallback_ipa": fallback_ipa,
+            "fallback_syllables": fallback_syllables,
+            "fallback_profile_id": fallback_result.get("ipa_profile"),
+            "fallback_profile_version": fallback_result.get("ipa_profile_version"),
             "confidence": "low",
+            "source_resolved": False,
             "status": "soft-orthographic-fallback",
         })
-        search_cursor = word_end
+        search_cursor = source_span["end"]
+
     return fallbacks, remaining
+
+
+def _apply_soft_fallbacks_to_layer(layer_result, fallbacks, items):
+    """Replace only unresolved syllable positions with their typed fallback IPA."""
+    if not fallbacks or not isinstance(layer_result, dict):
+        return
+    syllables = list(layer_result.get("syllables") or [])
+    for fallback in fallbacks:
+        for index, value in zip(
+            fallback.get("syllable_indices", []),
+            fallback.get("fallback_syllables", []),
+        ):
+            if 0 <= index < len(syllables):
+                syllables[index] = value
+    if len(syllables) == len(items):
+        layer_result["syllables"] = syllables
+        layer_result["ipa"] = render_syllable_sequence(items, syllables)
+        layer_result["fallback_contexts"] = fallbacks
+        layer_result["confidence"] = "low"
+        layer_result["phonetic_result_type"] = "mixed-surface-ipa-and-orthographic-fallback"
 
 
 def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level="broad",n_insertion_licensed=False,rule_licenses=None,morphology_mode="strict",include_research_lexical=True):
@@ -1324,13 +1400,37 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             unresolved_contexts.append({
                 "rule_id":"IPA_ADJUDICATION",
                 "input_span":word,
+                "syllable_indices":list(range(i, j)),
                 "reason":"source-backed Korean surface spelling exists, but project IPA lacks independent adjudication",
                 "source":entry.get("source_url",""),
                 "status":"unresolved-ipa-adjudication",
             })
         i=j
+    if morphology_mode == "soft" and ipa_level == "narrow":
+        sonorant_codas = {"ㄴ", "ㄹ", "ㅁ", "ㅇ", "ㄵ", "ㄶ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㅀ"}
+        for index in range(1, len(items)):
+            previous, current = items[index - 1], items[index]
+            if (previous.boundary_after != "word" and previous.coda in sonorant_codas
+                    and current.onset == "ㅎ"):
+                if any(index in context.get("syllable_indices", []) for context in unresolved_contexts):
+                    continue
+                start = index - 1
+                while start > 0 and items[start - 1].boundary_after != "word":
+                    start -= 1
+                end = index
+                while end + 1 < len(items) and items[end].boundary_after != "word":
+                    end += 1
+                unresolved_contexts.append({
+                    "rule_id": "NARROW_H_VARIATION",
+                    "input_span": "".join(item.text for item in items[start:end + 1]),
+                    "syllable_indices": [index],
+                    "reason": "post-sonorant /h/ weakening/deletion is speaker- and dialect-conditioned; retain the profile's conservative grapheme-derived candidate",
+                    "status": "unresolved-narrow-variation",
+                })
+
     soft_fallback_contexts, remaining_unresolved_contexts = _soft_orthographic_fallback_contexts(
-        text, unresolved_contexts, morphology_mode=morphology_mode, ipa_level=ipa_level
+        text, unresolved_contexts, morphology_mode=morphology_mode,
+        ipa_level=ipa_level, underlying_items=underlying_items
     )
     for fallback in soft_fallback_contexts:
         all_traces.append({
@@ -1342,7 +1442,9 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             "input_span": fallback["input_span"],
             "source_span": fallback["source_span"],
             "fallback_rule_id": fallback["rule_id"],
-            "pair": fallback["pair"],
+            "pair": fallback.get("pair"),
+            "fallback_ipa": fallback.get("fallback_ipa"),
+            "fallback_strategy": fallback.get("fallback_strategy"),
             "reason": fallback["reason"],
         })
 
@@ -1357,6 +1459,15 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
     narrow_layer = _apply_lexical_length_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_items=underlying_items)
     narrow_layer = _apply_lexical_alternatives_to_narrow(items, narrow_layer, lexicon=active_lexicon, source_text=text)
     narrow_layer = _apply_reference_quality_variants_to_narrow(items, narrow_layer, source_text=text, source_items=underlying_items)
+    if soft_fallback_contexts:
+        _apply_soft_fallbacks_to_layer(ipa, soft_fallback_contexts, items)
+        if ipa_level == "broad":
+            _apply_soft_fallbacks_to_layer(broad_layer, soft_fallback_contexts, items)
+        elif ipa_level == "narrow":
+            _apply_soft_fallbacks_to_layer(narrow_layer, soft_fallback_contexts, items)
+            # The public IPA object and the Extended IPA Narrow layer are
+            # separate products; keep their primary strings aligned.
+            _apply_soft_fallbacks_to_layer(ipa, soft_fallback_contexts, items)
     layer_payloads = {}
     for level, layer_result in (
         ("phonemic", phonemic_layer), ("broad", broad_layer), ("narrow", narrow_layer)
@@ -1369,8 +1480,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             "level": level,
             "status": (
                 "diagnostic-only-unresolved-source" if remaining_unresolved_contexts
-                else "provisional-soft-orthographic-fallback" if soft_fallback_contexts and level == "broad"
-                else "diagnostic-only-soft-fallback-not-narrow" if soft_fallback_contexts and level == "narrow"
+                else "provisional-soft-orthographic-fallback" if soft_fallback_contexts and level == ipa_level
                 else layer_result.get("status", profile["status"])
             ),
             "evidence_status": profile["evidence_status"],
@@ -1569,6 +1679,16 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 if evidence_status == "no-narrow-rule-applied"
                 else evidence_status + ";cross-corpus-reference-profile"
             )
+        narrow_fallback = next((
+            value for value in soft_fallback_contexts
+            if ipa_level == "narrow" and index in value.get("syllable_indices", [])
+        ), None)
+        if narrow_fallback:
+            rule_ids = ["SOFT_ORTHOGRAPHIC_FALLBACK", str(narrow_fallback.get("rule_id") or "UNRESOLVED")]
+            environment = str(narrow_fallback.get("reason") or "unresolved Narrow syllable uses a low-confidence underlying-grapheme IPA candidate")
+            evidence_refs = []
+            evidence_status = "heuristic-low-confidence-underlying-grapheme-derived-narrow-ipa"
+            status = "soft-orthographic-fallback"
         extended_trace.append({
             "layer": "narrow",
             "source_span": source_spans[index],
@@ -1646,11 +1766,37 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
     })
     if soft_fallback_contexts:
         ipa.update({
-            "phonetic_result_type": "mixed-surface-ipa-and-orthographic-fallback",
-            "fallback_type": "orthographic-phonemic-fallback",
+            "phonetic_result_type": (
+                "mixed-surface-ipa-and-orthographic-fallback" if ipa_level == "broad"
+                else "mixed-narrow-ipa-and-underlying-grapheme-fallback"
+            ),
+            "fallback_type": f"underlying-grapheme-derived-{ipa_level}-ipa",
             "fallback_contexts": soft_fallback_contexts,
             "confidence": "low",
         })
+    eligible_syllables = len(underlying_items)
+    ipa_syllables = ipa.get("syllables", []) if isinstance(ipa, dict) else []
+    candidate_syllables = sum(
+        1 for value in ipa_syllables if isinstance(value, str) and value
+    )
+    fallback_indices = {
+        index for fallback in soft_fallback_contexts
+        for index in fallback.get("syllable_indices", [])
+    }
+    candidate_output = {
+        "scope": "parsed-modern-hangul-syllable-positions",
+        "eligible_syllables": eligible_syllables,
+        "candidate_syllables": candidate_syllables,
+        "candidate_output_availability_rate": (
+            candidate_syllables / eligible_syllables if eligible_syllables else 1.0
+        ),
+        "fallback_syllables": len(fallback_indices),
+        "fallback_coverage_rate": (
+            len(fallback_indices) / eligible_syllables if eligible_syllables else 0.0
+        ),
+        "accuracy_claim": False,
+        "interpretation": "candidate availability is not source-resolved pronunciation accuracy",
+    }
     return {
         "input":text,
         "source_adjudication_registry":registry_metadata(),
@@ -1673,6 +1819,12 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         "ipa_status_reason":ipa_status_reason,
         "unresolved_contexts": remaining_unresolved_contexts,
         "fallback_contexts": soft_fallback_contexts,
+        "candidate_output": candidate_output,
+        "ipa_mode": (
+            "native-soft" if ipa_level == "broad" and morphology_mode == "soft"
+            else "narrow-soft" if ipa_level == "narrow" and morphology_mode == "soft"
+            else f"{ipa_level}-{morphology_mode}"
+        ),
     }
 
 def _feature_vector_for_ipa(ipa:str)->dict:
