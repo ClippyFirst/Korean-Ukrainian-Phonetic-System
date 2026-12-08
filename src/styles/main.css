@@ -101,6 +101,10 @@ button { color: inherit; }
 .mode-option strong { display:block; font-size:.88rem; line-height:1.4; }
 .mode-option em { display:block; margin-top:3px; color:var(--muted); font-size:.77rem; line-height:1.5; font-style:normal; }
 .research-options { margin-top:10px; padding:13px; border-left:3px solid var(--blue); background:var(--blue-soft); }
+.research-engine-control { display:grid; gap:6px; margin:0 0 14px; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.research-engine-control>label { color:var(--ink); font-size:.82rem; font-weight:800; }
+.research-engine-control select { width:100%; min-height:42px; padding:9px 11px; border:1px solid var(--line); border-radius:2px; background:var(--surface); color:var(--ink); font:inherit; font-size:.84rem; }
+.research-engine-control select:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .soft-morphology-toggle { display:flex; gap:8px; align-items:flex-start; font-size:.84rem; }
 .practical-mode-hint,.soft-morphology-hint,.stress-hint { margin:7px 0 0; color:var(--muted); font-size:.75rem; line-height:1.5; }
 .output-workspace { min-width:0; }
