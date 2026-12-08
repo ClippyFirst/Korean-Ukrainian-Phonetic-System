@@ -1322,10 +1322,14 @@ def _soft_orthographic_fallback_contexts(text, contexts, *, morphology_mode, ipa
         if len(spans) != len(indices):
             remaining.append(context)
             continue
-        source_span = {
+        fallback_source_span = {
             "start": min(span["start"] for span in spans),
             "end": max(span["end"] for span in spans),
         }
+        # Preserve the historical source_span contract (the left member of a
+        # morphophonological pair); fallback_source_span records the complete
+        # syllable span actually replaced by Soft.
+        source_span = spans[0] if context.get("pair") else fallback_source_span
         fallback_ipa = render_syllable_sequence(fallback_items, fallback_syllables)
         fallbacks.append({
             "rule_id": context.get("rule_id", "UNRESOLVED"),
@@ -1334,6 +1338,7 @@ def _soft_orthographic_fallback_contexts(text, contexts, *, morphology_mode, ipa
             "reason": context.get("reason") or "Strict did not establish a source-resolved pronunciation",
             "source": context.get("source"),
             "source_span": source_span,
+            "fallback_source_span": fallback_source_span,
             "syllable_indices": indices,
             "strategy": f"underlying-grapheme-derived-{ipa_level}-ipa",
             "fallback_strategy": f"underlying-grapheme-derived-{ipa_level}-ipa",
@@ -1577,9 +1582,10 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             "status": "underlying-phonemic-grapheme-derived",
         })
     for index, (item, span) in enumerate(zip(items, source_spans)):
-        fallback = next((value for value in soft_fallback_contexts
-                         if span and value["source_span"]["start"] <= span["start"]
-                         and span["end"] <= value["source_span"]["end"]), None)
+        fallback = next((
+            value for value in soft_fallback_contexts
+            if index in value.get("syllable_indices", [])
+        ), None)
         broad_value = broad_layer.get("syllables", [None] * len(items))[index] or ""
         broad_rule_ids = ["SOFT_ORTHOGRAPHIC_FALLBACK", fallback["rule_id"]] if fallback else []
         broad_environment = fallback["reason"] if fallback else None
