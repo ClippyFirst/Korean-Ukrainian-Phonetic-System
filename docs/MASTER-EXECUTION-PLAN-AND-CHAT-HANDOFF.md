@@ -6015,7 +6015,7 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 **Branch:** feat/ipa-research-target-adapter-2026-12-08  
 **PR:** [#553](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/553), Draft/Open.  
 **Base:** main at 3d13c49467bfee7d351e53bdddb73757fd24d5e4.  
-**Code/test head:** 6d79abb8127be83688623b005aa9707e0cccd3a0.  
+**Code/test head:** `a2ef017d9a2f7f81633a350005ff23cf060fcaec`; documentation-only branch head: `bcedcecc6e1eb62243ea8d16b102f2cf52d90687`.  
 **Scope:** explicit IPA-derived Ukrainian research candidates for Native and typed research profiles, including Narrow v36. No new linguistic mapping values or profile approvals.
 
 - **DONE_VERIFIED — Python adapter:** render_research_profile_candidate() and opt-in transliterate_korean(..., include_research_target_candidate=True). Candidate is separate from accepted Ukrainian orthography.
@@ -6043,8 +6043,8 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 
 ## Website IPA display normalization — 2026-12-08
 
-- **DONE_VERIFIED (implementation pending exact-head CI):** added a presentation-only `formatIpaForDisplay()` in `src/app/ipa_display.js`, imported by `src/main.js`; the main IPA card (g2pK and Native), Narrow v36 IPA, Extended IPA phonemic/broad/narrow layers, Narrow variants, extended trace, Native lexical variants and per-syllable trace all omit `.` in visible IPA text.
+- **DONE_VERIFIED:** added a presentation-only `formatIpaForDisplay()` in `src/app/ipa_display.js`, imported by `src/main.js`; the main IPA card (g2pK and Native), Narrow v36 IPA, Extended IPA phonemic/broad/narrow layers, Narrow variants, extended trace, Native lexical variants and per-syllable trace all omit `.` in visible IPA text.
 - **Data boundary:** only DOM display strings are normalized. Engine result objects, extended IPA result objects, source IPA, IPA-to-Ukrainian inputs, syllable boundaries, token/feature traces and stored corpus values are unchanged. Copying the primary IPA uses the same dotless displayed string.
 - **Regression coverage:** `tests/extended-ipa-ui.test.mjs` imports and executes the real formatter against dotted syllables, stress, length, tie bars, aspiration, combining diacritics, whitespace, punctuation, empty and null inputs; it also asserts every UI IPA surface routes through the shared formatter.
-- **Verification:** exact-head GitHub Actions is triggered by the final commit; no pass is claimed until it completes. Local execution unavailable in this connector-only session.
+- **Verification:** GitHub Actions System Verify [48077221104](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48077221104) passed on code/test commit `a2ef017d9a2f7f81633a350005ff23cf060fcaec`: Python regression/data integrity, clean wheel installation, Browser regression tests/build, source-rights gate, and generated public-page verification all succeeded. Master/research artifact workflow [48077221078](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48077221078) also succeeded. Official NIKL metadata-only inventory was skipped by workflow policy. Branch head `bcedcecc6e1eb62243ea8d16b102f2cf52d90687` adds documentation only after the tested code/test commit; no code changed after CI. Local execution remains unavailable in this connector-only session.
 - **Scope:** this is a display convention, not a change to phonetic transcription or target adaptation. Internal IPA keeps dot boundaries for alignment and reproducibility.
