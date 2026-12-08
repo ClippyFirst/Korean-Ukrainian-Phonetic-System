@@ -2006,3 +2006,18 @@ The workflow's primary job is successful and its 66 aggregate cells have been in
 **PARTIAL pending final benchmark artifact.** Audit found that the earlier six-corpus matrix did not fully honor source-listed reference alternatives: IPA-Dict multi-pronunciation rows were excluded and SIGMORPHON optional length evidence was not materialized as accepted alternatives. Code now retains all sampled IPA-Dict pronunciations (54 multi-pronunciation tokens are CI-enforced) and 52 SIGMORPHON variants with pinned source evidence. The scorer uses each token's complete accepted reference set for all 11 engines, while retaining the original primary reference and a separate strict Exact statistic.
 
 Verification on expanded code head `a21684994acf016a83e911c3e12bfa167de161c3`: earlier Verify #47709798584 PASS; earlier Narrow #47709803171 PASS for 50 forms; expanded Narrow #47710947956 exposed an ɛ/ɛ̝ adapter mismatch, now fixed with rerun #47711286467 in progress; exhaustive test register #47709803300 PASS. The first corrected matrix #47709803222 was cancelled; #47709010066 failed at the final summary gate due to stale IPA-Dict single-reference metadata, now corrected. Current 11×6 run #47711286463 is pending. Old matrix percentages are historical only. Release readiness is not established until the final artifact passes completeness and policy audits.
+
+## 2026-12-08 audit update — Native / Narrow v36 Soft modes
+
+**PARTIAL — implementation verified; six-corpus candidate-availability gate pending.**
+
+- **DONE_VERIFIED — API and CLI:** paired Strict/Soft operation is available for Native broad and Narrow v36. Default behavior remains Native Strict. CLI supports --ipa-level broad|narrow and --morphology-mode strict|soft.
+- **DONE_VERIFIED — fallback provenance:** unresolved spans receive low-confidence, profile-specific IPA candidates. The fallback is localized; it does not rewrite resolved neighbours or claim that an unsupported surface rule has been adjudicated.
+- **DONE_VERIFIED — browser parity:** the Extended IPA Narrow panel now follows the active Native Strict/Soft selection. Soft output is explicitly labelled a diagnostic candidate set, not an Exact score.
+- **DONE_VERIFIED — safety boundary:** Narrow v36 remains research-only and target_compatible=false; no accepted Ukrainian output is produced from this profile.
+- **DONE_VERIFIED — tests/build:** Verify #48033614870 passed Python regression/data integrity, browser regression/build, and clean wheel installation. Browser G2P #48033614867, Narrow Strict primary Exact/CER #48033614881, paired Native-vs-g2pk #48033614911, and optional g2pK #48033615215 also passed.
+- **PARTIAL — coverage evidence:** a new benchmark pass now evaluates Native Soft and Narrow v36 Soft on the same six corpora and enforces 100% candidate-output availability. Multi-engine run #48033614814 was pending at this audit update; no six-corpus 100% result is claimed yet.
+- **BLOCKED — phonetic accuracy:** low-confidence fallback availability does not establish source-resolved pronunciation accuracy. Independent narrow phonetic gold and speaker-matched audio remain unavailable for the affected corpora.
+- **DEFERRED — target compatibility:** Narrow v36 remains excluded from accepted Ukrainian target output pending independent IPA-to-Ukrainian validation.
+
+Implementation branch: feat/native-narrow-soft-maximum-coverage-2026-12-08. PR #545 is open/draft and stacked on PR #544 because the current Narrow v36 implementation is not yet merged into the default branch. The stack was preserved; no PR was merged, closed, or deleted.
