@@ -117,6 +117,17 @@ def build_dotless_engine_matrix(multi_engine_tracks: list[dict], narrow_report: 
         extended = datasets[dataset_name].get("extended_ipa", {})
         narrow_strict = extended.get("narrow", {})
         narrow_dot = extended.get("narrow_dot_normalized", {})
+        soft_coverage = extended.get("narrow_soft_coverage") or {}
+        if soft_coverage.get("morphology_mode") != "soft":
+            raise AssertionError(f"{track_name}: Narrow v36 Soft coverage report is missing")
+        if (soft_coverage.get("native_soft", {}).get("candidate_output_availability_rate") != 1.0
+                or soft_coverage.get("narrow_v36_soft", {}).get("candidate_output_availability_rate") != 1.0
+                or soft_coverage.get("narrow_v36_soft", {}).get("candidate_token_availability_rate") != 1.0):
+            raise AssertionError(f"{track_name}: Native/Narrow Soft candidate availability must both be 100%")
+        if soft_coverage.get("narrow_v36_soft", {}).get("target_compatible") is not False:
+            raise AssertionError(f"{track_name}: Narrow v36 must remain target-incompatible in Soft mode")
+        if soft_coverage.get("accuracy_claim") is not False:
+            raise AssertionError(f"{track_name}: Soft candidate availability must not be represented as accuracy")
         if track_name == "ipa-dict-ko":
             multi_filter = track.get("input_reference_filter") or {}
             narrow_filter = datasets[dataset_name].get("input_reference_filter") or {}
