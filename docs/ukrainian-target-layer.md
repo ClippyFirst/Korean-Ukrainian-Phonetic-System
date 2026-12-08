@@ -159,6 +159,30 @@ The uploaded 24-form diagnostic separates the 23 unavailable Narrow cases into t
 This breakdown narrows the next implementation task: extend exact IPA matching only for evidence-supported allophonic forms while preserving the original IPA and trace; upstream unresolved cases remain outside target rendering until their pronunciation stage resolves them.
 
 
+## Ukrainian phonetic inventory and target distinctions
+
+The target layer uses Ukrainian phoneme values, not merely visually similar Latin transliteration. These distinctions are explicit in the IPA-to-Ukrainian adapter:
+
+| IPA source unit | Ukrainian target | Phonetic interpretation |
+|---|---|---|
+| /t͡s/ | **ц** | voiceless alveolar affricate |
+| /d͡z/ | **дз** | voiced alveolar affricate; **дз** is one affricate when the source IPA has a tie-bar |
+| /t͡ʃ/ | **ч** | voiceless postalveolar affricate |
+| /d͡ʒ/ | **дж** | voiced postalveolar affricate; **дж** is one affricate when the source IPA has a tie-bar |
+| /ɦ/ | **г** | voiced glottal fricative, the Ukrainian phoneme represented by г |
+| /ɡ/ | **ґ** | voiced velar stop |
+| /x/ | **х** | voiceless velar fricative |
+
+The adapter therefore does not collapse **г / ґ / х**: their IPA values are distinct and each has its own target mapping. The Ukrainian digraphs **дз** and **дж** are emitted as single target grapheme units for the corresponding tied IPA affricates; they are not split into separate consonant mappings. An untied sequence such as /d.z/ is not silently promoted to /d͡z/.
+
+Two source-side cases need explicit qualification:
+
+- Korean [h] is currently mapped to Ukrainian **г** by an existing project decision that prioritizes glottal place. This is an approximation, not phonetic identity: Korean [h] is voiceless, while Ukrainian /ɦ/ is voiced. It must not be confused with source [x], which maps to **х**.
+- Korean narrow [d͡ʑ] currently maps to **дж** as a practical target approximation. It is alveolo-palatal and is not identical to Ukrainian/postalveolar [d͡ʒ]. Both source IPA forms remain distinct in the trace even where the practical Ukrainian spelling converges.
+
+The explicit IPA registry now contains 51 overrides (45 model-selected, 6 provisional). The five Ukrainian-inventory entries above are target-inventory correspondences; they do not assert that every one occurs in the Korean source corpus. Runtime use still requires the source IPA sequence to be present and recognized. Provisional [ç] and [ɸʷ] remain candidate-only.
+
+
 ## Narrow v36 IPA target coverage expansion — 2026-12-08
 
 ### Narrow v36 target adaptation
