@@ -336,3 +336,89 @@ def render_profiled_ipa_to_ukrainian(
         "ipa_profile_level": level,
         "ipa_profile_status": profile_status,
     }
+
+
+RESEARCH_ONLY_IPA_PROFILE_STATUSES = frozenset({
+    "partial-research-only",
+    "unadjudicated-cross-runtime",
+    "rule-supported-broad",
+    "available-research-representation",
+})
+
+
+def render_research_profile_candidate(
+    source: str,
+    ipa_result: dict[str, Any],
+    *,
+    allow_provisional: bool = True,
+) -> dict[str, Any]:
+    """Render a typed research IPA as a candidate, never accepted target text."""
+    if not isinstance(allow_provisional, bool):
+        raise TypeError("allow_provisional must be a bool")
+    if not isinstance(ipa_result, dict):
+        return {
+            "ipa": None, "status": "unavailable",
+            "reason": "ipa_profile_result_required",
+            "ukrainian_orthography": None, "candidate_orthography": None,
+            "segments": [],
+        }
+    ipa = ipa_result.get("ipa")
+    profile = ipa_result.get("ipa_profile")
+    version = ipa_result.get("ipa_profile_version")
+    level = ipa_result.get("ipa_profile_level")
+    profile_status = ipa_result.get("ipa_profile_status")
+    base = {
+        "ipa": ipa if isinstance(ipa, str) else None,
+        "ipa_profile": profile,
+        "ipa_profile_version": version,
+        "ipa_profile_level": level,
+        "ipa_profile_status": profile_status,
+        "ukrainian_orthography": None,
+        "candidate_orthography": None,
+        "candidate_status": "research-only",
+        "segments": [],
+        "status": "unavailable",
+    }
+    if (
+        not isinstance(ipa, str) or not ipa.strip()
+        or not isinstance(profile, str) or not profile
+        or not isinstance(version, int) or isinstance(version, bool) or version < 1
+        or not isinstance(level, str) or not level
+        or not isinstance(profile_status, str) or not profile_status
+    ):
+        return {**base, "reason": "ipa_profile_metadata_incomplete"}
+    if ipa_result.get("ipa_is_diagnostic_only") or ipa_result.get("diagnostic_only"):
+        return {**base, "reason": "diagnostic_ipa_not_accepted"}
+    if profile_status == "adjudicated-compatible":
+        return {**base, "reason": "use_adjudicated_profile_renderer"}
+    if profile_status not in RESEARCH_ONLY_IPA_PROFILE_STATUSES:
+        return {**base, "reason": "ipa_profile_not_research_renderable"}
+    rendered = render_ipa_sequence_to_ukrainian(
+        ipa, allow_provisional=allow_provisional
+    )
+    candidate = rendered.get("ukrainian_orthography") or rendered.get("candidate_orthography")
+    if candidate is None:
+        return {
+            **base,
+            "reason": rendered.get("reason", "unmapped_ipa_sequence"),
+            "segments": rendered.get("segments", []),
+            "unmapped_fragment": rendered.get("unmapped_fragment"),
+            "unmapped_offset": rendered.get("unmapped_offset"),
+            "mapping_status": rendered.get("status"),
+        }
+    return {
+        **base,
+        "status": "research-candidate",
+        "reason": "research_profile_not_approved_for_target",
+        "candidate_orthography": candidate,
+        "candidate_status": "research-only" if rendered.get("status") == "model-selected" else rendered.get("status"),
+        "mapping_status": rendered.get("status"),
+        "segments": rendered.get("segments", []),
+        "ignored_source_markers": rendered.get("ignored_source_markers", []),
+        "length_adaptation_status": rendered.get("length_adaptation_status"),
+        "renderer": rendered.get("renderer"),
+        "score_type": rendered.get("score_type"),
+    }
+
+
+__all__.append("render_research_profile_candidate")
