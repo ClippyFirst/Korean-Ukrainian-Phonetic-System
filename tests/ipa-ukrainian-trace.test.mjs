@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createEngine, parseCsv } from '../src/app/engine.js';
-import { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, traceIpaMapping, traceIpaMappingDetailed, ipaTargetForSource, ipaTargetForProfile, adapterCompatibleIpaProfiles } from '../src/app/engine_ipa.js';
+import { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, traceIpaMapping, traceIpaMappingDetailed, ipaTargetForSource, ipaTargetForProfile, ipaResearchTargetCandidateForProfile, adapterCompatibleIpaProfiles } from '../src/app/engine_ipa.js';
 
 const canonicalCsv = readFileSync(new URL('../data/korean/canonical_correspondence.csv', import.meta.url), 'utf8');
 const jamoCsv = readFileSync(new URL('../data/korean/jamo.csv', import.meta.url), 'utf8');
@@ -39,6 +39,61 @@ test('IPA target output is composed from the same tokens displayed in the trace'
   }
 });
 
+
+
+test('Narrow v36 target override rows have matching Browser IPA-to-Ukrainian mappings', () => {
+  const cases = [
+    ['a̠', 'а', 'model-selected'],
+    ['ʌ̹', 'о', 'model-selected'],
+    ['ɛ̝', 'е', 'model-selected'],
+    ['e̞', 'е', 'model-selected'],
+    ['o̞', 'о', 'model-selected'],
+    ['t͡ɕ', 'ч', 'model-selected'],
+    ['t͡ɕ͈', 'чч', 'model-selected'],
+    ['t͡ɕʰ', "ч'", 'model-selected'],
+    ['d͡ʑ', 'дж', 'model-selected'],
+    ['ɕʰ', 'ш', 'model-selected'],
+    ['ʎ', 'ль', 'model-selected'],
+    ['ɲja̠', 'ня', 'model-selected'],
+    ['ɲjʌ̹', 'ньо', 'model-selected'],
+    ['jʌ̹', 'йо', 'model-selected'],
+    ['sʰ', 'с', 'model-selected'],
+    ['ç', 'хь', 'provisional'],
+    ['ɸʷ', 'ф', 'provisional'],
+    ['x', 'х', 'model-selected'],
+  ];
+
+  for (const [ipa, expected, status] of cases) {
+    const traced = traceIpaMappingDetailed(ipa);
+    assert.equal(traced.unknown, '', ipa);
+    assert.equal(traced.status, status, ipa);
+    assert.equal(traced.tokens.map(token => token.ukrainian).join(''), expected, ipa);
+    assert.equal(traced.tokens[0].source_ref.endsWith('#narrow-v36-target-adaptation'), true, ipa);
+    const rendered = ipaSyllableToUkrainian(ipa);
+    if (status === 'provisional') {
+      assert.equal(rendered.text, null, ipa);
+      assert.equal(rendered.candidateText, expected, ipa);
+      assert.equal(rendered.candidateStatus, 'provisional', ipa);
+    } else {
+      assert.equal(rendered.text, expected, ipa);
+    }
+  }
+});
+
+test('typed Narrow v36 Browser target adapter returns provisional mappings as candidates only', () => {
+  const result = ipaResearchTargetCandidateForProfile('', {
+    ipa: 'ç.ɸʷ',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only',
+  });
+  assert.equal(result.status, 'research-candidate');
+  assert.equal(result.candidateText, 'хьф');
+  assert.equal(result.candidateStatus, 'provisional');
+  assert.equal(result.text, null);
+  assert.equal(result.mappingTrace.length, 2);
+});
 
 test('ASCII Latin g is not accepted as the IPA symbol ɡ', () => {
   assert.deepEqual(traceIpaMapping('ɡ'), {
