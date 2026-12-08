@@ -6069,3 +6069,11 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - **PR/branch reconciliation:** continue existing PR #553; do not create a duplicate branch or merge. Main remains at the PR base SHA above. No other PR or branch is modified by this checkpoint.
 
 **Acceptance status:** internally checked research adapter / partial prototype; not independently validated and not release-ready for normative Ukrainian target adaptation. The next feasible engineering work is exact-head CI, review of any remaining internal coverage gaps and candidate-only Narrow v36 diagnostics; external linguistic certification remains deferred until a real reviewer/evidence process exists.
+
+
+### Exact-head CI result for the internal target-check additions
+
+- **PASS — code/test commit `4268f0f0040cee00ef2fae9bf60e3fa2d20df914`:** System Verify [48079716800](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48079716800) completed successfully. Python regression/data-integrity, clean wheel installation, and Browser regression/build jobs all succeeded; official NIKL metadata-only inventory was skipped by workflow policy.
+- **PASS — master/research artifact generation:** [48079716718](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48079716718) succeeded on the same code/test commit.
+- The Python regression job ran `python -m pytest -q` and completed successfully. The log also emitted the pre-existing diagnostic-only 20-row Python-vs-pinned-JS surface comparison (18 equal, 2 differing); those two differences are explicitly marked not independently IPA-adjudicated and do not represent Ukrainian target gold.
+- Commits `2afc43f2612cbd2611b4333435a392ab6b94393c` and `ee98679045aaf8ecbb734c48e70ee37a9b9c2040` after the tested code/test commit are documentation-only. Their follow-up System Verify run [48079931242](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48079931242) was queued at this checkpoint; the matching master/research artifact run [48079931128](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48079931128) succeeded. No claim is made that the queued docs-head Verify has completed.
