@@ -16,7 +16,10 @@ test('Extended IPA is opt-in inside Kozak Kim research mode and has separate out
   assert.match(html, /id="extended-ipa-context"/);
   assert.match(main, /extendedIpaToggle\.addEventListener\('change',render\)/);
   assert.match(main, /ipaProfile:'clippyfirst-korean-broad-v1'/);
-  assert.match(main, /renderExtendedIpa\(value,useG2p\)/);
+  assert.match(main, /renderExtendedIpa\(value,useG2p,morphologyMode\)/);
+  assert.match(main, /engine\.convert\(source,\{morphologyMode,ipaProfile:'clippyfirst-korean-broad-v1'\}\)/);
+  assert.match(main, /buildExtendedIpaResult\(source,broadResult,phonemicResult,\{morphologyMode\}\)/);
+  assert.match(main, /Soft fallback забезпечує наявність кандидата/);
 });
 
 test('Extended IPA responsive layout stacks layers on narrow screens', () => {
