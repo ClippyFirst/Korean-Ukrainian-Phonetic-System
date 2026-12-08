@@ -3,6 +3,7 @@ import lexicalCsv from '../data/korean/lexical_pronunciations.csv?raw';
 import lexicalAdditionsCsv from '../data/korean/lexical_additions_2026-10-15.csv?raw';
 import ipaAdjudicationCsv from '../data/korean/lexical_additions_ipa-adjudication-2026-10-24.csv?raw';
 import {createEngine} from './app/engine.js';
+import {formatIpaForDisplay} from './app/ipa_display.js';
 import {buildExtendedIpaResult} from './app/extended_ipa.js';
 import {phonemicIpaFromHangul} from './app/phonemic_ipa.js';
 import {createG2pWebAdapter} from './app/g2pk_web.js';
@@ -243,7 +244,6 @@ const STATUS_LABELS={'canonical':'Нормативна базова форма',
 function describeStatus(status){return STATUS_LABELS[status]||status;}
 const NARROW_VARIANT_DISPLAY_LIMIT=24;
 // IPA syllable dots are useful in internal alignment, but omitted from every public display surface.
-function formatIpaForDisplay(value){return String(value??'').replace(/\./gu,'');}
 function renderExtendedIpa(source,useG2p,morphologyMode='strict'){
   const enabled=Boolean(!useG2p&&(extendedIpaToggle?.checked||currentResearchEngine()==='narrow-v36'));
   if(extendedIpaPanel)extendedIpaPanel.hidden=!enabled;
