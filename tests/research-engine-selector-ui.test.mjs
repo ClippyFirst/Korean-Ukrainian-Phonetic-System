@@ -15,10 +15,10 @@ test('research mode exposes ClippyFirst Native and Narrow v36 as selectable engi
 
 test('Narrow v36 selection renders its own IPA and never presents Native Ukrainian output as Narrow output', () => {
   assert.match(main, /selectedResearchEngine==='narrow-v36'/);
-  assert.match(main, /view\?\.layers\?\.narrow\?\.ipa/);
+  assert.match(main, /extendedView\?\.layers\?\.narrow\?\.ipa/);
   assert.match(main, /currentTargetMessage/);
   assert.match(main, /ukrainianCopyButton\.disabled=narrowResearch/);
-  assert.match(main, /cleanCopyButton\.disabled=narrowResearch/);
+  assert.match(main, /ukrainianCleanCopyButton\.disabled=narrowResearch/);
   assert.match(main, /target_compatible=false/);
 });
 
@@ -26,5 +26,5 @@ test('Native research mode retains the existing Ukrainian candidate path and Str
   assert.match(html, /id="morphology-level"[^>]*min="0" max="1"/);
   assert.match(main, /engine\.convert\(value,\{morphologyMode\}\)/);
   assert.match(main, /candidate_ukrainian\?\?r\.candidate_orthography/);
-  assert.match(main, /selectedResearchEngine==='native'/);
+  assert.match(main, /currentResearchEngine\(\)[\s\S]*?'native'/);
 });
