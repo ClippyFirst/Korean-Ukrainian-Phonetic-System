@@ -57,6 +57,8 @@ def test_ipa_renderer_applies_specific_surface_and_sequence_correspondences():
         "d͡z": ("дз", "model-selected"),
         "d͡ʒ": ("дж", "model-selected"),
         "t͡ʃ": ("ч", "model-selected"),
+        "ʃ": ("ш", "model-selected"),
+        "ʒ": ("ж", "model-selected"),
         "ɲju": ("нью", "model-selected"),
         "njʌ": ("ньо", "model-selected"),
         "ljʌ": ("льо", "model-selected"),
@@ -170,7 +172,7 @@ def test_ipa_target_override_registry_is_traceable_and_unambiguous():
     with path.open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
 
-    assert len(rows) == 51
+    assert len(rows) == 53
     assert len({row["mapping_id"] for row in rows}) == len(rows)
     assert len({row["source_ipa"] for row in rows}) == len(rows)
     for row in rows:
@@ -187,7 +189,7 @@ def test_ipa_target_override_registry_is_traceable_and_unambiguous():
         assert (root / local_path).is_file(), (row["mapping_id"], source_ref)
 
     statuses = {status: sum(row["status"] == status for row in rows) for status in ("model-selected", "provisional")}
-    assert statuses == {"model-selected": 45, "provisional": 6}
+    assert statuses == {"model-selected": 47, "provisional": 6}
 
 
 def test_rounded_vowel_target_mappings_are_explicitly_provisional():
