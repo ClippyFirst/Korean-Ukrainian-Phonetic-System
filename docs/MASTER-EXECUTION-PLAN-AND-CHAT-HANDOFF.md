@@ -5938,8 +5938,9 @@ All results below are for `69245f37a52e0ba6959775d989cc21db86e4f018`:
 ### Runtime correction discovered by the live smoke
 
 - The first live deployment reached GitHub Pages and passed HTTP checks, but its browser smoke still expected the retired three-level “Super-soft” slider. The live smoke was rewritten to exercise Native Strict, Native Soft, Narrow Strict and Narrow Soft.
-- That live test then exposed a real UI state bug: the generic Ukrainian result-view handler could re-enable the candidate button for Narrow Soft when it inspected a hidden candidate value. The renderer now leaves the Narrow Ukrainian candidate string empty, and the shared result-view handler explicitly keeps `#ua-candidate-button` disabled for `narrow-research-only`. Regression coverage was added in `tests/research-engine-selector-ui.test.mjs`.
-- Runtime fix commit: `4cd8325519fd74a553ed5d8eb2c0f0641591bf3d`. Regression test commit: `b755431017b3ade861ac48ceb63d3942d82fae61`.
+- That live test then exposed a real UI state bug: the generic Ukrainian result-view handler could re-enable the candidate button for Narrow Soft when it inspected a hidden candidate value reconstructed from the IPA trace. The final fix sets `candidateDisplayText=''` whenever `narrowResearch` is active; consequently `hasCandidate` is false and the candidate control remains disabled. It does not attempt to generate a Ukrainian reading from the Narrow IPA trace.
+- **PR #548** [fix(ui): keep Narrow v36 Soft strictly IPA-only](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/548) merged at `df9abf162d43cff62e9a5bd47b91e5c31bd5a9a6` (head `ace7a27e6775c411aa2bdc6fcfccc92cede17bfa`). Regression coverage is in `tests/extended-ipa-ui.test.mjs`; the follow-up research-engine UI contract alignment is commit `206596c461c949a563ebdbd40ad320ac0c52c229`.
+- The earlier direct fix attempt `4cd8325519fd74a553ed5d8eb2c0f0641591bf3d` was superseded by the PR #548 implementation; do not treat its additional candidate-button guard as the final source contract.
 
 ### Live deployment verified
 
@@ -5951,7 +5952,7 @@ All results below are for `69245f37a52e0ba6959775d989cc21db86e4f018`:
   - GitHub Pages deployment [#48060735529](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48060735529) — **PASS**, including Python strict-corpus checks on Python 3.11/3.12/3.13, browser regression tests, static build of both public pages, Pages upload/deploy, HTTP smoke for `index.html`, `system.html` and the JS asset, and **live Chromium browser smoke**.
 - Public site: https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/
 - Live browser smoke now verifies Native Strict/Soft and Narrow Strict/Soft, 100% candidate IPA availability for Native Soft on the test input, explicit low-confidence marking, Narrow's own IPA layer, and the disabled Ukrainian candidate action in both Narrow levels.
-- The code change on `main` after the integration merge is limited to this live-smoke correction and the Narrow candidate-button guard/tests. The integration merge remains `d196b57335b42b8f007b90cbfa4c2ae189793474`; the runtime fix/test head above is the verified deployed source revision.
+- The final source head before this handoff correction was `206596c461c949a563ebdbd40ad320ac0c52c229`. It includes the PR #548 Narrow candidate suppression and the corresponding UI contract assertion. The integration merge remains `d196b57335b42b8f007b90cbfa4c2ae189793474`.
 
 ### Final task ledger
 
@@ -5961,3 +5962,10 @@ All results below are for `69245f37a52e0ba6959775d989cc21db86e4f018`:
 - **DEFERRED** — no new neural model training or unsupported phonological rule expansion was attempted.
 
 The follow-up handoff commit is documentation-only and will trigger a final Pages deployment for the updated `main` head; do not treat that deployment as complete until its own live smoke passes.
+
+### Final main-head deployment confirmation
+
+- **PASS — main head `206596c461c949a563ebdbd40ad320ac0c52c229`**: Tests [#48061650569](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650569), Verify [#48061650493](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650493), responsive editorial review [#48061650478](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650478), and master/research artifacts [#48061650905](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650905) all passed.
+- **PASS — Pages deployment and live browser smoke** [#48061650487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650487): Python strict corpus checks 3.11/3.12/3.13, browser tests, static build, public HTTP smoke, and live Chromium exercise of the deployed research profiles all passed.
+- The latest live public URL is https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/ .
+- This final handoff correction is documentation-only and will trigger one last Pages deployment for the resulting `main` SHA. The runtime revision above is already live and smoke-tested; record the documentation-head deployment separately when it finishes.
