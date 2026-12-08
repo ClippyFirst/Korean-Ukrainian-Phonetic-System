@@ -316,3 +316,57 @@ def test_korean_fortis_consonants_are_not_collapsed_in_ukrainian_output():
     for ipa, expected in [("k͈", "кк"), ("t͈", "тт"), ("p͈", "пп"), ("s͈", "сс"), ("tɕ͈", "чч")]:
         result = render_ipa_sequence_to_ukrainian(ipa)
         assert result["ukrainian_orthography"] == expected, ipa
+
+
+def test_research_profile_candidate_is_visible_but_never_accepted():
+    from korean_ukrainian.ipa_target_renderer import render_research_profile_candidate
+
+    narrow = {
+        "ipa": "kʰjʌ",
+        "ipa_profile": "clippyfirst-korean-narrow-contextual-allophones-v36",
+        "ipa_profile_version": 36,
+        "ipa_profile_level": "narrow",
+        "ipa_profile_status": "partial-research-only",
+    }
+    result = render_research_profile_candidate("켜", narrow)
+    assert result["status"] == "research-candidate"
+    assert result["candidate_orthography"] == "к'хьо"
+    assert result["candidate_status"] == "provisional"
+    assert result["ukrainian_orthography"] is None
+    assert result["reason"] == "research_profile_not_approved_for_target"
+    assert result["ipa_profile_version"] == 36
+
+
+def test_research_profile_candidate_fails_closed_on_unknown_or_diagnostic_ipa():
+    from korean_ukrainian.ipa_target_renderer import render_research_profile_candidate
+
+    base = {
+        "ipa_profile": "clippyfirst-korean-narrow-contextual-allophones-v36",
+        "ipa_profile_version": 36,
+        "ipa_profile_level": "narrow",
+        "ipa_profile_status": "partial-research-only",
+    }
+    unknown = render_research_profile_candidate("가", {**base, "ipa": "💥"})
+    assert unknown["status"] == "unavailable"
+    assert unknown["candidate_orthography"] is None
+    assert unknown["reason"] == "unmapped_ipa_sequence"
+
+    diagnostic = render_research_profile_candidate("가", {
+        **base, "ipa": "ka", "ipa_is_diagnostic_only": True
+    })
+    assert diagnostic["status"] == "unavailable"
+    assert diagnostic["reason"] == "diagnostic_ipa_not_accepted"
+
+
+def test_pipeline_research_target_candidate_is_opt_in_and_never_accepted():
+    import pytest
+    from korean_ukrainian.pipeline import transliterate_korean
+
+    result = transliterate_korean("가", ipa_level="narrow", include_research_target_candidate=True)
+    assert result["ukrainian_orthography"] is None
+    assert result["candidate_orthography"] is not None
+    assert result["target_status"] == "research-candidate"
+    assert result["candidate_status"] == "research-only"
+
+    with pytest.raises(ValueError, match="choose either"):
+        transliterate_korean("가", require_adjudicated_ipa_profile=True, include_research_target_candidate=True)
