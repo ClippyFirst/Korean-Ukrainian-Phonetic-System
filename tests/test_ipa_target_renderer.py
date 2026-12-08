@@ -194,6 +194,7 @@ def test_browser_and_python_renderers_match_on_shared_ipa_sequences():
         ("a̠.ʌ̹.ɛ̝.e̞.o̞", "가가가가가"),
         ("t͡ɕ.t͡ɕ͈.t͡ɕʰ.d͡ʑ", "가가가가"),
         ("ɕʰ.ʎ.ɲja̠.ɲjʌ̹", "가가가가"),
+        ("jʌ̹.sʰ.ç.ɸʷ", "가가가가"),
     ]
     script = (
         "import { ipaTargetForSource } from './src/app/engine_ipa.js';\n"
