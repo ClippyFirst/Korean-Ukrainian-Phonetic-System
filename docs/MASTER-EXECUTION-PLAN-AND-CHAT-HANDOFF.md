@@ -5961,3 +5961,56 @@ All results below are for `69245f37a52e0ba6959775d989cc21db86e4f018`:
 - **DEFERRED** — no new neural model training or unsupported phonological rule expansion was attempted.
 
 The follow-up handoff commit is documentation-only and will trigger a final Pages deployment for the updated `main` head; do not treat that deployment as complete until its own live smoke passes.
+
+## 2026-12-08 — final Narrow v36 Soft isolation and live deployment verification
+
+### Follow-up runtime fix
+
+- **DONE_VERIFIED** — [PR #548](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/548) merged at `df9abf162d43cff62e9a5bd47b91e5c31bd5a9a6`.
+- The live Pages smoke on the earlier main head exposed that Soft rendering could call `renderSoftCandidate(trace, '')` for Narrow v36. Although Narrow's Ukrainian source candidate was empty, that helper could reconstruct a hidden Ukrainian candidate from trace data.
+- The renderer now gates the *displayed* candidate on `!narrowResearch` before calling the Soft Ukrainian fallback. The shared result selector also preserves the `narrow-research-only` disabled state. Narrow Strict and Soft therefore remain IPA-only in both visible output and hidden candidate storage.
+- Regression assertion added to `tests/extended-ipa-ui.test.mjs`; the live Chromium smoke exercises Native Strict/Soft and Narrow Strict/Soft, including the Narrow Ukrainian candidate button.
+- Final runtime source revision: `206596c461c949a563ebdbd40ad320ac0c52c229` (the subsequent one-line test-only commit is included in this revision).
+
+### Final six-corpus Soft availability benchmark
+
+**PASS** — [Multi-engine Korean IPA diagnostic benchmark #48057293849](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48057293849), artifact `16166334217`.
+
+Both Native Soft and Narrow v36 Soft produced candidate IPA for every eligible syllable and token in all six corpora:
+
+| Corpus | Eligible syllables | Native Soft rule-resolved | Narrow v36 Soft fallback |
+|---|---:|---:|---:|
+| UGTPHON | 8,546 | 8,544 | 2 |
+| SIGMORPHON | 2,691 | 2,689 | 2 |
+| Seoul Corpus SLR113 | 2,347 | 2,276 | 71 |
+| K-SPAN Modern | 3,289 | 3,277 | 12 |
+| K-SPAN Conservative | 3,231 | 3,217 | 14 |
+| IPA-Dict Korean | 3,504 | 3,494 | 10 |
+| **Total** | **23,608** | **23,497** | **111** |
+
+- Native Soft candidate IPA availability: **100%** (23,608 / 23,608 syllables).
+- Narrow v36 Soft candidate IPA availability: **100%** (23,608 / 23,608 syllables); 100% token availability in each corpus; zero unresolved tokens.
+- Total low-confidence fallback: **111 syllables (0.47%)**; 71 are in the Seoul corpus. Engine errors: **0**.
+- Native Soft and Narrow v36 Soft retain Strict-resolved outputs and apply fallback only to the unresolved remainder. Fallbacks remain explicitly low-confidence and source-unresolved; they are not promoted to source-resolved rules.
+- Narrow v36 continues to declare `target_compatible=false`. No Ukrainian Narrow output is generated or borrowed from Native.
+
+**Interpretation boundary:** 100% is candidate-output availability, not 100% source-resolved rule coverage, phonetic accuracy, or validated Ukrainian adaptation. Strict Exact/CER diagnostics are layer-/reference-specific; these results do not establish that either profile is universally more accurate than the practical g2pK default. The practical mode remains the default.
+
+### Final CI and Pages evidence
+
+For runtime revision `206596c461c949a563ebdbd40ad320ac0c52c229`:
+
+- **PASS** — tests [#48061650569](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650569).
+- **PASS** — Verify Korean–Ukrainian system [#48061650493](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650493).
+- **PASS** — desktop/tablet/mobile editorial review [#48061650478](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650478).
+- **PASS** — master table and research corpus artifacts [#48061650905](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650905).
+- **PASS** — GitHub Pages deployment [#48061650487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650487): Python 3.11/3.12/3.13 checks, browser regression/build, both public pages, Pages deployment, HTTP smoke, and live Chromium browser smoke including all four research profile/level combinations and the Narrow IPA-only boundary.
+
+Public site: https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/
+
+### Final task ledger
+
+- **DONE_VERIFIED** — Native and Narrow v36 Strict/Soft selectors; low-confidence Soft fallback; 100% candidate IPA availability on all six benchmark corpora; Narrow IPA-only boundary; browser UI and live Pages deployment.
+- **PARTIAL / RESEARCH-ONLY** — benchmark diagnostics are available, but no blanket claim of universal accuracy superiority over g2pK is justified.
+- **BLOCKED / EVIDENCE-LIMITED** — independent speaker-/dialect-/style-matched Narrow phonetic gold and validated Narrow IPA → Ukrainian adaptation. Keep `target_compatible=false` until those acceptance criteria are met.
+- **DEFERRED** — new neural-model training and unsupported phonological rule expansion remain outside this completed integration.
