@@ -352,14 +352,17 @@ test('browser visual review captures the complete Ukrainian vowel set as a rende
 });
 
 
-test('rendered visual review captures the practical mode and every research slider level',()=>{
+test('rendered visual review captures practical mode and Strict/Soft for both research profiles',()=>{
   const review=read('scripts/capture-editorial-review.mjs');
   assert.match(review,/index-\$\{viewport\.name\}-mode-practical\.png/u);
-  assert.match(review,/index-\$\{viewport\.name\}-research-\$\{level\}\.png/u);
+  assert.match(review,/index-\$\{viewport\.name\}-research-\$\{profile\.value\}-\$\{level\}\.png/u);
   assert.match(review,/practicalMode\.isChecked\(\)/u);
   assert.match(review,/researchOptions\.evaluate\(element=>element\.hidden\)/u);
   assert.match(review,/researchMode\.check\(\)/u);
-  assert.match(review,/expectedLevels=\['Строгий','М’який','Суперм’який'\]/u);
+  assert.match(review,/expectedLevels=\['Строгий','М’який'\]/u);
+  assert.match(review,/value:'native',label:'ClippyFirst Native'/u);
+  assert.match(review,/value:'narrow-v36',label:'ClippyFirst Narrow v36'/u);
+  assert.match(review,/target_compatible=false/u);
 });
 
 
