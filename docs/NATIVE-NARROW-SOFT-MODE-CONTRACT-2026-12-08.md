@@ -51,3 +51,15 @@ The API equivalent is `phoneticize_korean(text, ipa_level="narrow", morphology_m
 ## Verification still required
 
 Run exact-head Python regression, CLI tests, browser regression/build, and a fresh paired benchmark on identical occurrences for Native Strict/Soft and Narrow Strict/Soft. Benchmark reporting must keep candidate availability separate from source-resolved coverage and accuracy. No new accuracy claim is made by this implementation contract.
+## Browser research selector
+
+The web UI exposes both profiles under **Режим докладного аналізу**:
+
+- **ClippyFirst Native** selects the existing browser Native broad-IPA engine and retains its Ukrainian research-output path.
+- **ClippyFirst Narrow v36** selects the Narrow v36 layer, automatically opens Extended IPA, and displays Narrow IPA, alternatives and provenance. It deliberately does not display the Native Ukrainian result as though it came from Narrow.
+- Both profiles share the Strict/Soft selector. Strict remains the evidence-gated baseline; Soft adds typed low-confidence fallback only where Strict is unresolved.
+- The standard g2pK path remains the default practical mode and is not silently replaced.
+
+The browser summary may report the verified six-corpus Soft candidate availability (100% for both profiles across 23,608 syllables; 111 low-confidence fallback syllables, including 71 from Seoul). This is an availability result, not accuracy or source-resolved coverage. Do not describe either profile as universally more accurate than g2pK.
+
+Narrow v36 is IPA-only in the UI while target_compatible=false. Its Ukrainian output is intentionally withheld until the IPA → Ukrainian target adapter is validated. The selector is an experiment interface, not a promotion of research candidates to accepted orthography.
