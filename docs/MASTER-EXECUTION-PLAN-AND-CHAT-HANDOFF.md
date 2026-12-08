@@ -6043,8 +6043,8 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 
 ## Website IPA display normalization — 2026-12-08
 
-- **DONE_VERIFIED (implementation pending exact-head CI):** added a presentation-only `formatIpaForDisplay()` in `src/main.js`; the main IPA card (g2pK and Native), Narrow v36 IPA, Extended IPA phonemic/broad/narrow layers, Narrow variants, extended trace, Native lexical variants and per-syllable trace all omit `.` in visible IPA text.
+- **DONE_VERIFIED (implementation pending exact-head CI):** added a presentation-only `formatIpaForDisplay()` in `src/app/ipa_display.js`, imported by `src/main.js`; the main IPA card (g2pK and Native), Narrow v36 IPA, Extended IPA phonemic/broad/narrow layers, Narrow variants, extended trace, Native lexical variants and per-syllable trace all omit `.` in visible IPA text.
 - **Data boundary:** only DOM display strings are normalized. Engine result objects, extended IPA result objects, source IPA, IPA-to-Ukrainian inputs, syllable boundaries, token/feature traces and stored corpus values are unchanged. Copying the primary IPA uses the same dotless displayed string.
-- **Regression coverage:** `tests/extended-ipa-ui.test.mjs` asserts every UI IPA surface routes through the display formatter.
+- **Regression coverage:** `tests/extended-ipa-ui.test.mjs` imports and executes the real formatter against dotted syllables, stress, length, tie bars, aspiration, combining diacritics, whitespace, punctuation, empty and null inputs; it also asserts every UI IPA surface routes through the shared formatter.
 - **Verification:** exact-head GitHub Actions is triggered by the final commit; no pass is claimed until it completes. Local execution unavailable in this connector-only session.
 - **Scope:** this is a display convention, not a change to phonetic transcription or target adaptation. Internal IPA keeps dot boundaries for alignment and reproducibility.
