@@ -445,3 +445,28 @@ test('research profile target adapter rejects diagnostic IPA and unknown segment
   assert.equal(ipaResearchTargetCandidateForProfile('가', {...profile,ipa:'ka',ipa_is_diagnostic_only:true}).reason,'diagnostic_ipa_not_accepted');
   assert.equal(ipaResearchTargetCandidateForProfile('가', {...profile,ipa:'💥'}).reason,'unmapped_ipa_sequence');
 });
+
+
+test('browser engine exposes research Ukrainian candidate only when explicitly requested', () => {
+  const engine = createEngine(canonicalCsv, lexicalCsv);
+  const result = engine.convert('가', {includeResearchTargetCandidate:true});
+  assert.equal(result.ukrainian, '');
+  assert.equal(result.target_adapter, 'research-candidate');
+  assert.equal(result.target_status, 'research-candidate');
+  assert.ok(result.candidate_ukrainian);
+  assert.ok(result.candidate_status);
+  assert.ok((result.trace||[]).every(item=>item.output===''&&item.candidateOutput===null));
+  assert.ok((result.variants||[]).every(item=>item.ukrainian===''));
+});
+
+test('browser engine research target option is validated and cannot override unresolved pronunciation', () => {
+  const engine = createEngine(canonicalCsv, lexicalCsv);
+  assert.throws(
+    () => engine.convert('가', {includeResearchTargetCandidate:'yes'}),
+    {name:'TypeError',message:'includeResearchTargetCandidate must be a boolean'}
+  );
+  assert.throws(
+    () => engine.convert('가', {includeResearchTargetCandidate:true,requireAdjudicatedIpaProfile:true}),
+    {name:'TypeError',message:'choose either accepted-profile gating or research target candidates, not both'}
+  );
+});
