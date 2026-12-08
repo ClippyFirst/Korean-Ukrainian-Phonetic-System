@@ -1,10 +1,10 @@
-# Ukrainian target-layer review — 2026-10-10
+# Ukrainian target-layer internal consistency review — 2026-10-10
 
 ## Scope and decision
 
-This is a first independent *internal consistency* review of the Ukrainian target layer in `data/korean/lexical_pronunciations.csv`, cross-checked against `data/korean/canonical_correspondence.csv` and the project's declared model decisions.
+This is an internal consistency review of the Ukrainian target layer in `data/korean/lexical_pronunciations.csv`, cross-checked against `data/korean/canonical_correspondence.csv` and the project's declared model decisions. It is not independent: it does not include a qualified external Ukrainian reviewer, blind reader study or independently adjudicated target labels.
 
-It is **not** a native-speaker validation and does not claim to prove that a target is wrong merely because it is an approximation. No target strings were silently rewritten in this pass. The existing data correctly distinguish a sourced Korean pronunciation from a provisional Ukrainian rendering; this review preserves that distinction.
+It is **not** a native-speaker validation, independent expert review or reader study, and does not claim to prove that a target is wrong merely because it is an approximation. No target strings were silently rewritten in this pass. The existing data correctly distinguish a sourced Korean pronunciation from a provisional Ukrainian rendering; this review preserves that distinction.
 
 ## Findings: policy decisions that must be made explicit
 
@@ -79,3 +79,10 @@ The review has found **system-level decisions requiring empirical evaluation**, 
 - `data/korean/canonical_correspondence.csv` — current project-selected correspondence decisions and documented trade-offs.
 - `data/korean/lexical_pronunciations.csv` — source-backed lexical readings and provisional Ukrainian targets.
 - [Project README and limitations](../README.md) — describes the pipeline and explicitly states that Ukrainian correspondences are model decisions, not an official national standard.
+
+
+## Status correction — 2026-12-08
+
+This document records internal analysis only. The repository contains no evidence that any qualified independent Ukrainian-language reviewer has reviewed or adjudicated the mappings. The proposed blind reader study remains **DEFERRED** because no reviewer pool, participant protocol or independently collected target labels are available in the current project environment. Do not cite this document as independent validation.
+
+The frozen 24-form input manifest is now recovered and hash-verified, but its IPA and Ukrainian gold labels remain absent for all 24 cases. It can support repeatable diagnostic output capture, not target accuracy scoring. The current internal checks reproduce 740 canonical lexical rows and 58 alternates and verify mapping registry traceability; these checks measure self-consistency only.
