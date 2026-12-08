@@ -1418,3 +1418,42 @@ Evidence on the expanded 52-form code head `a21684994acf016a83e911c3e12bfa167de1
 - First corrected 11×6 run [47709803222](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709803222): cancelled. Run [47709010066](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47709010066): failed at aggregate metadata validation because the Narrow report still described IPA-Dict as single-reference. This is fixed in the current code. Latest 11×6 run [47711286463](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47711286463): pending behind an older non-cancelling benchmark; no corrected percentages may be claimed until its artifact is available.
 
 Acceptance criterion remains a successful 11-engine × 6-track artifact with 66 cells, each scored against every accepted source reference, plus the strict-primary secondary audit. Do not reuse the old score table as the corrected result.
+
+
+---
+
+## 2026-12-08 — completed six-corpus Native/Narrow Soft coverage and five-stage symmetric matrices
+
+**DONE_VERIFIED:** exact-head multi-engine workflow [48033959247](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48033959247) completed SUCCESS on benchmark code head `8eca6d7193526a620a654406caa3673d0ef697ea`. Its primary job completed all 27 substantive steps. Downloaded artifact `multi-engine-korean-ipa-diagnostic`, ID `16159420865`, SHA-256 `74d8d4e6e570bedb248a2d3e7accd95116f56c9970875893118d93a32e90a734`.
+
+### Soft candidate availability (not pronunciation accuracy)
+
+Both Native Soft and Narrow v36 Soft achieved 100% candidate-output availability on all six tracks; Narrow Soft token availability was 100% on every track; engine errors = 0; the artifact explicitly sets `accuracy_claim=false`.
+
+| Track | Eligible syllables | Native Soft rule-resolved | Native Soft fallback | Narrow v36 Soft fallback |
+|---|---:|---:|---:|---:|
+| UGTPHON | 8,546 | 8,544 | 2 | 2 |
+| SIGMORPHON | 2,691 | 2,689 | 2 | 2 |
+| Seoul Corpus SLR113 | 2,347 | 2,276 | 71 | 71 |
+| K-SPAN Modern | 3,289 | 3,277 | 12 | 12 |
+| K-SPAN Conservative | 3,231 | 3,217 | 14 | 14 |
+| IPA-Dict Korean | 3,504 | 3,494 | 10 | 10 |
+| **Total** | **23,608** | **23,497** | **111** | **111** |
+
+Both modes emit candidates for all 23,608 eligible syllables. Aggregate fallback share is 111/23,608 = 0.4702%; Seoul contributes 71 fallback syllables and remains a material low-confidence stratum. Fallback availability is not source-resolved coverage, not pronunciation accuracy, and not a basis for inventing new phonological rules.
+
+### Five-stage symmetric normalization matrix artifact
+
+The same artifact includes `five-stage-symmetric-normalization-matrices.json` and `.md`: exactly five matrices × 11 engines × 6 tracks = 330 cell-stage results, with 66 cells in each stage and complete engine/track order.
+
+1. `phonetic_distinctions_preserved`: NFD + canonical g→ɡ only.
+2. `remove_periods`: additionally remove periods symmetrically from predictions and all source-listed gold alternatives.
+3. `remove_four_quality_diacritics`: additionally remove U+031D, U+0339, U+031E and U+0320 symmetrically.
+4. `remove_affricate_tie_bars`: additionally remove U+0361 and U+035C symmetrically.
+5. `remove_whitespace`: additionally remove Unicode whitespace symmetrically.
+
+Stages 2–5 are diagnostic-only and erase serialization/phonetic distinctions; they never replace primary reference-aware Exact/CER. The ZIP also contains the six-corpus Narrow v36 summary, aggregate-only mismatch diagnostic and pinned source checksums.
+
+**Evidence limits remain:** Seoul is phonemic rather than narrow phonetic gold; K-SPAN Modern/Conservative are two tracks from one source and its key-vs-WorldBet integrity warning remains 22,843 mismatches; IPA-Dict is Wiktionary-derived and not independent of SIGMORPHON. Optional CharsiuG2P/ByT5 inference and dependent pairing were SKIPPED, not passed. Independent matched-audio narrow adjudication remains BLOCKED; Ukrainian IPA-to-orthography validation remains DEFERRED. Narrow v36 remains `target_compatible=false`.
+
+PR #545 remains OPEN/DRAFT, stacked on OPEN/DRAFT PR #544. No merge or release was performed. Repository remains a research-stage partial prototype, not release-ready.
