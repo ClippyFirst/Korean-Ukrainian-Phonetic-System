@@ -403,6 +403,32 @@ def test_pipeline_research_target_candidate_is_opt_in_and_never_accepted():
         transliterate_korean("가", require_adjudicated_ipa_profile=True, include_research_target_candidate=True)
 
 
+
+def test_narrow_allophone_candidate_preserves_original_ipa_and_mapping_trace():
+    from korean_ukrainian.ipa_target_renderer import render_research_profile_candidate
+
+    ipa = "t͡ɕʰa̠.ɕʰi.ʎ"
+    result = render_research_profile_candidate("테스트", {
+        "ipa": ipa,
+        "ipa_profile": "clippyfirst-korean-narrow-contextual-allophones-v36",
+        "ipa_profile_version": 36,
+        "ipa_profile_level": "narrow",
+        "ipa_profile_status": "partial-research-only",
+    })
+    assert result["status"] == "research-candidate"
+    assert result["candidate_orthography"] == "ч'ашіль"
+    assert result["ukrainian_orthography"] is None
+    assert result["ipa"] == ipa
+    assert [item["source_ipa"] for item in result["segments"]] == [
+        "t͡ɕʰ", "a̠", "ɕʰ", "i", "ʎ"
+    ]
+    assert [item["target_grapheme"] for item in result["segments"]] == [
+        "ч'", "а", "ш", "і", "ль"
+    ]
+    assert all(item["source_ref"].endswith("#narrow-v36-target-adaptation")
+               for item in result["segments"][:3])
+
+
 def test_every_provisional_override_is_candidate_only_by_default():
     for ipa in ("kʰjʌ", "ɰi", "ø", "y"):
         result = render_ipa_sequence_to_ukrainian(ipa)
