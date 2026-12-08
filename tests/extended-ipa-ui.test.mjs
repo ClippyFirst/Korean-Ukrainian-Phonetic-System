@@ -35,3 +35,7 @@ test('Extended IPA displays a bounded variant preview while retaining the full E
   assert.ok(main.includes('narrowOutputSet.length'));
   assert.ok(main.includes('унікальних Narrow-форм і композицій входять до Narrow Exact'));
 });
+
+test('Extended IPA disclosure summaries meet the minimum touch target',()=>{
+  assert.match(css,/\.extended-ipa-panel details>summary\{[^}]*min-height:44px/u);
+});
