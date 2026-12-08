@@ -5893,3 +5893,12 @@ The implementation checks and Browser G2P run below used code head `2f202b21c2c9
 - Two early CI iterations exposed stale static assertions tied to the old mode-label and status strings; the UI preserved those existing contracts while adding profile-specific labels. The final exact-head CI above passed.
 
 **Release posture:** still a software-verified research prototype, not release-ready. The web selector is verified; independent phonetic and target-adapter evidence remain the substantive research gates.
+
+
+## 2026-12-08 — final evidence reconciliation after follow-up
+
+- Reconciled the Native/Narrow mode contract's stale “verification still required” paragraph with the completed exact-head evidence: paired benchmark #48043782304 (artifact 16161869921), Narrow primary Exact/CER #48043782198, paired-head Verify #48043782216, and browser selector checks on #546 (Verify #48050568994; Browser G2P #48050577940; master/research #48050569005; register extraction #48050577942).
+- Updated PR descriptions #544 and #545 to record the completed five-stage matrix and six-corpus paired Soft benchmark evidence; updated #546 to identify the exact tested UI commits and the documentation-only follow-up.
+- Latest docs-only contract reconciliation commit: `071937f6f713e576dcbb9c8613d91655fd90e77c`. It does not change runtime code. The master/research artifact workflow #48052205540 was queued at the time of this update; do not mark that new docs-head run complete until it finishes.
+- Current dependency chain is deeper than the feature PRs alone: #546 → #545 → #544 → #543 → #542 → #541 → #540. All these PRs remain OPEN / DRAFT and mergeable; none was merged, retargeted or deployed in this session. The feature is therefore software-verified in its branch but is not live on the default branch/site.
+- Task ledger: **DONE_VERIFIED** — Native/Narrow Strict/Soft implementation, typed fallback, six-corpus 100% candidate availability, five-stage 330-cell diagnostic matrix, browser selector and regression coverage. **PARTIAL** — integration/live deployment, pending the full ancestor PR chain. **BLOCKED / EVIDENCE-LIMITED** — independent speaker-/dialect-/style-matched narrow phonetic gold and Narrow IPA → Ukrainian target validation. **DEFERRED** — merging the ancestor PR stack and deployment; no blind merges were performed.
