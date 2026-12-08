@@ -66,6 +66,19 @@ export const IPA_TARGET_MAPPINGS = [
     "mapping_source": "ipa_target_overrides"
   },
   {
+    "mapping_id": "KUA-IPA-048",
+    "correspondence_ids": [
+      "KUA-IPA-048"
+    ],
+    "source_ipa": "d͡z",
+    "target_grapheme": "дз",
+    "status": "model-selected",
+    "scope": "ukrainian-affricate-phoneme",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#ukrainian-phonetic-inventory",
+    "notes": "The IPA alveolar voiced affricate /d͡z/ maps to Ukrainian digraph дз as one target affricate; the tie-bar distinguishes it from a /d.z/ sequence.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-IPA-037",
     "correspondence_ids": [
       "KUA-IPA-037"
@@ -76,6 +89,19 @@ export const IPA_TARGET_MAPPINGS = [
     "scope": "ipa-affricate-tie-bar-variant",
     "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
     "notes": "Tie-bar serialization of the existing voiced alveolo-palatal affricate /dʑ/; tie bar remains preserved in source IPA and trace.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
+    "mapping_id": "KUA-IPA-049",
+    "correspondence_ids": [
+      "KUA-IPA-049"
+    ],
+    "source_ipa": "d͡ʒ",
+    "target_grapheme": "дж",
+    "status": "model-selected",
+    "scope": "ukrainian-affricate-phoneme",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#ukrainian-phonetic-inventory",
+    "notes": "The IPA postalveolar voiced affricate /d͡ʒ/ maps to Ukrainian digraph дж; this is distinct from the source-profile alveolo-palatal /d͡ʑ/ approximation.",
     "mapping_source": "ipa_target_overrides"
   },
   {
@@ -686,6 +712,19 @@ export const IPA_TARGET_MAPPINGS = [
     ]
   },
   {
+    "mapping_id": "KUA-IPA-047",
+    "correspondence_ids": [
+      "KUA-IPA-047"
+    ],
+    "source_ipa": "t͡s",
+    "target_grapheme": "ц",
+    "status": "model-selected",
+    "scope": "ukrainian-affricate-phoneme",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#ukrainian-phonetic-inventory",
+    "notes": "The IPA alveolar voiceless affricate /t͡s/ maps to Ukrainian ц; the tie-bar is significant and the source is not decomposed into т+с.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-IPA-034",
     "correspondence_ids": [
       "KUA-IPA-034"
@@ -722,6 +761,19 @@ export const IPA_TARGET_MAPPINGS = [
     "scope": "ipa-affricate-tie-bar-variant",
     "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
     "notes": "Tie-bar serialization of the existing fortis alveolo-palatal affricate /tɕ͈/; fortis target doubling is retained.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
+    "mapping_id": "KUA-IPA-050",
+    "correspondence_ids": [
+      "KUA-IPA-050"
+    ],
+    "source_ipa": "t͡ʃ",
+    "target_grapheme": "ч",
+    "status": "model-selected",
+    "scope": "ukrainian-affricate-phoneme",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#ukrainian-phonetic-inventory",
+    "notes": "The IPA postalveolar voiceless affricate /t͡ʃ/ maps to Ukrainian ч; it remains distinct in IPA from /t͡ɕ/ even where practical target spelling coincides.",
     "mapping_source": "ipa_target_overrides"
   },
   {
@@ -943,6 +995,19 @@ export const IPA_TARGET_MAPPINGS = [
     "scope": "surface-segment",
     "source_ref": "data/korean/slavic_comparative_master.csv#C001",
     "notes": "Surface-voiced lenis velar maps to ґ in the declared practical policy.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
+    "mapping_id": "KUA-IPA-051",
+    "correspondence_ids": [
+      "KUA-IPA-051"
+    ],
+    "source_ipa": "ɦ",
+    "target_grapheme": "г",
+    "status": "model-selected",
+    "scope": "ukrainian-phoneme-identity",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#ukrainian-phonetic-inventory",
+    "notes": "The voiced glottal fricative /ɦ/ is the Ukrainian phoneme represented by г; do not collapse it with /ɡ/ ґ or /x/ х.",
     "mapping_source": "ipa_target_overrides"
   },
   {
