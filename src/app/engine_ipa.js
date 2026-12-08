@@ -213,7 +213,8 @@ export function ipaTargetForSource(source,ipa,options={}){
       const count=[...token].length;
       text+=syllables.slice(targetIndex,targetIndex+count).join('');
       targetIndex+=count;
-    }else{
+    }else if(token!=='.'){
+      // Syllable dots are IPA notation, not Ukrainian practical punctuation.
       text+=token;
     }
   }
