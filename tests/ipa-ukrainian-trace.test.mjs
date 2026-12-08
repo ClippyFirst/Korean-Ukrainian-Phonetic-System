@@ -417,3 +417,31 @@ test('engine profile-gate option rejects non-boolean values', () => {
     {name:'TypeError', message:'requireAdjudicatedIpaProfile must be a boolean'}
   );
 });
+
+
+test('research profile target adapter exposes only a candidate, never accepted Ukrainian text', async () => {
+  const { ipaResearchTargetCandidateForProfile } = await import('../src/app/engine_ipa.js');
+  const result = ipaResearchTargetCandidateForProfile('켜', {
+    ipa: 'kʰjʌ',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only'
+  });
+  assert.equal(result.status, 'research-candidate');
+  assert.equal(result.candidateText, "к'хьо");
+  assert.equal(result.text, null);
+  assert.equal(result.reason, 'research_profile_not_approved_for_target');
+});
+
+test('research profile target adapter rejects diagnostic IPA and unknown segments', async () => {
+  const { ipaResearchTargetCandidateForProfile } = await import('../src/app/engine_ipa.js');
+  const profile = {
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only'
+  };
+  assert.equal(ipaResearchTargetCandidateForProfile('가', {...profile,ipa:'ka',ipa_is_diagnostic_only:true}).reason,'diagnostic_ipa_not_accepted');
+  assert.equal(ipaResearchTargetCandidateForProfile('가', {...profile,ipa:'💥'}).reason,'unmapped_ipa_sequence');
+});
