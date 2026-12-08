@@ -385,7 +385,7 @@ def test_pipeline_research_target_candidate_is_opt_in_and_never_accepted():
 
     narrow = transliterate_korean("켜", ipa_level="narrow", include_research_target_candidate=True)
     assert narrow["ukrainian_orthography"] is None
-    assert narrow["candidate_orthography"] == "к'хьо"
+    assert narrow["candidate_orthography"] == "к'хьо", narrow
     assert narrow["target_status"] == "research-candidate"
     assert narrow["candidate_status"] == "provisional"
 
