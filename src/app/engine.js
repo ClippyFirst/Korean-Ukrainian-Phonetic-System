@@ -8,7 +8,7 @@ import { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource, ip
 import { attachSourceAdjudications } from './engine_adjudications.js';
 
 export { decompose, parseCsv } from './engine_shared.js';
-export { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource };
+export { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource, ipaResearchTargetCandidateForProfile };
 
 
 // Coverage accounting for the active Soft fallback path. The retired third-mode
