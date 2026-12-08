@@ -6,7 +6,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/styles/main.css', import.meta.url), 'utf8');
 
-test('Extended IPA is opt-in inside Kozak Kim research mode and has separate output layers', () => {
+test('Extended IPA is opt-in for Native and automatic for the Narrow v36 research engine', () => {
   assert.match(html, /id="extended-ipa-enabled"/);
   assert.match(html, /id="panel-extended-ipa"[^>]*hidden/);
   assert.match(html, /id="extended-ipa-phonemic"/);
@@ -15,6 +15,7 @@ test('Extended IPA is opt-in inside Kozak Kim research mode and has separate out
   assert.match(html, /id="extended-ipa-narrow"/);
   assert.match(html, /id="extended-ipa-context"/);
   assert.match(main, /extendedIpaToggle\.addEventListener\('change',render\)/);
+  assert.match(main, /extendedIpaToggle\\?\.checked\|\|currentResearchEngine\(\)==='narrow-v36'/);
   assert.match(main, /ipaProfile:'clippyfirst-korean-broad-v1'/);
   assert.match(main, /renderExtendedIpa\(value,useG2p,morphologyMode\)/);
   assert.match(main, /engine\.convert\(source,\{morphologyMode,ipaProfile:'clippyfirst-korean-broad-v1'\}\)/);
