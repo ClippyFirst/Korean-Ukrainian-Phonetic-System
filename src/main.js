@@ -252,10 +252,11 @@ function renderExtendedIpa(source,useG2p,morphologyMode='strict'){
   const narrowSoftNote=morphologyMode==='soft'
     ? ' · Soft-кандидати: '+Math.round((narrowCoverage.candidate_output_availability_rate??0)*100)+'% доступності, fallback-склади: '+(narrowCoverage.fallback_syllables??0)
     : '';
+  const narrowSetLabel=morphologyMode==='soft'?'Soft candidate set':'Narrow Exact';
   if(extendedIpaNarrow)extendedIpaNarrow.textContent=view.layers.narrow.ipa
-    ? view.layers.narrow.ipa+' · Narrow Exact: '+narrowOutputSet.length+' сумісних форм у множині'+narrowSoftNote
+    ? view.layers.narrow.ipa+' · '+narrowSetLabel+': '+narrowOutputSet.length+' сумісних форм у множині'+narrowSoftNote
     : 'Невизначено: IPA не формується для цього фрагмента';
-  if(extendedIpaStatus)extendedIpaStatus.textContent='Режим: '+(morphologyMode==='soft'?'Soft · низька впевненість для fallback-фрагментів':'Strict')+'. Широкий шар: '+view.layers.broad.profile_id+'. Вузький профіль: '+view.layers.narrow.profile_id+' · v'+view.layers.narrow.profile_version+' · '+view.layers.narrow.status+'. Narrow Exact оцінює повну множину primary + усі джерельно позначені сумісні варіанти та їхні внутрішньослівні комбінації; автоматичний вибір мовцево-специфічної вимови не виконується. Soft fallback забезпечує наявність кандидата, а не доведену точність чи source-resolved вимову. Український запис не перебудовується з цього часткового профілю; цільовий адаптер для нього не схвалений.';
+  if(extendedIpaStatus)extendedIpaStatus.textContent='Режим: '+(morphologyMode==='soft'?'Soft · низька впевненість для fallback-фрагментів':'Strict')+'. Широкий шар: '+view.layers.broad.profile_id+'. Вузький профіль: '+view.layers.narrow.profile_id+' · v'+view.layers.narrow.profile_version+' · '+view.layers.narrow.status+'. У Strict режимі Narrow Exact оцінює повну множину primary + усі джерельно позначені сумісні варіанти та їхні внутрішньослівні комбінації; у Soft режимі цей набір є лише діагностичним набором кандидатів. Автоматичний вибір мовцево-специфічної вимови не виконується. Soft fallback забезпечує наявність кандидата, а не доведену точність чи source-resolved вимову. Український запис не перебудовується з цього часткового профілю; цільовий адаптер для нього не схвалений.';
   if(extendedIpaContext)extendedIpaContext.textContent='Дані про мовця, діалект, вік, стиль, темп, фокус і просодичну позицію не надані. Акустичні вимірювання не виводяться з написання; для цього текстового запиту їх немає.';
   if(extendedIpaVariants){
     extendedIpaVariants.textContent='';
