@@ -1125,10 +1125,12 @@ function buildReferenceQualityVariants(source, candidates) {
   return variants;
 }
 
-export function buildExtendedIpaResult(source, engineResult, phonemicResult = null) {
+export function buildExtendedIpaResult(source, engineResult, phonemicResult = null, options = {}) {
   if (typeof source !== 'string' || !engineResult || typeof engineResult !== 'object') throw new TypeError('source and engine result are required');
+  const morphologyMode = options.morphologyMode ?? engineResult.morphologyMode ?? 'strict';
+  if (!['strict', 'soft'].includes(morphologyMode)) throw new TypeError('morphologyMode must be strict or soft');
   const sourceTrace = Array.isArray(engineResult.trace) ? engineResult.trace : [];
-  const variants = [], boundaries = [], trace = [], syllableSpans = [];
+  const variants = [], boundaries = [], trace = [], syllableSpans = [], narrowFallbackContexts = [];
   for (const item of (phonemicResult?.trace || [])) {
     trace.push({ layer: 'phonemic', source_span: item.source_span || null, source: item.source || '', surface: null, ipa: item.ipa ?? null, rule_ids: [], environment: 'underlying onset+nucleus+coda inventory; no surface rules', evidence_refs: [], evidence_status: phonemicResult.evidence_status || 'deterministic-underlying-phonemic-inventory', status: item.status || 'underlying-phonemic-grapheme-derived' });
   }
@@ -1161,6 +1163,39 @@ export function buildExtendedIpaResult(source, engineResult, phonemicResult = nu
       status: item.status || 'ungraded'
     });
     const derived = narrowSyllable(item, previousHangul, !boundarySincePrevious);
+    const softFallbackStatus = ['soft-orthographic-fallback', 'soft-practical-heuristic',
+      'soft-morphology-heuristic'].includes(item.status)
+      || item.phoneticResultType === 'orthographic-phonemic-fallback'
+      || item.uncertainty?.kind === 'unresolved-morphology';
+    const softFallback = morphologyMode === 'soft' && softFallbackStatus && Boolean(derived.ipa);
+    if (softFallback) {
+      const orthographicFallback = item.status === 'soft-orthographic-fallback'
+        || item.phoneticResultType === 'orthographic-phonemic-fallback'
+        || item.uncertainty?.kind === 'unresolved-morphology';
+      const fallbackStrategy = orthographicFallback
+        ? 'underlying-grapheme-derived-narrow-v36-ipa'
+        : 'narrow-v36-from-soft-surface-heuristic';
+      derived.rules = [...new Set([...(Array.isArray(derived.rules) ? derived.rules : []),
+        'SOFT_ORTHOGRAPHIC_FALLBACK'])];
+      derived.environment = [
+        derived.environment,
+        'Soft mode: low-confidence candidate retained for an unresolved source span; not source-resolved'
+      ].filter(Boolean).join('; ');
+      derived.evidence = [...(Array.isArray(derived.evidence) ? derived.evidence : []),
+        { status: 'heuristic-low-confidence-narrow-v36-soft-candidate' }];
+      narrowFallbackContexts.push({
+        source_span: span,
+        source: value,
+        surface: item.surface || value,
+        syllable_index: sourceIndex,
+        fallback_ipa: derived.ipa,
+        fallback_strategy: fallbackStrategy,
+        reason: item.uncertainty?.note || item.status || 'Strict did not establish a source-resolved pronunciation',
+        confidence: 'low',
+        source_resolved: false,
+        status: orthographicFallback ? 'soft-orthographic-fallback' : 'soft-morphology-heuristic'
+      });
+    }
     const currentParsed = decompose(item.surface || item.source);
     const previousParsed = !boundarySincePrevious && previousHangul
       ? decompose(previousHangul.surface || previousHangul.source) : null;
@@ -1751,7 +1786,9 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       rule_ids: [...new Set([...(Array.isArray(item.rules) ? item.rules : []), ...derived.rules])], environment: derived.environment,
       evidence_refs: derived.refs,
       evidence_status: derived.evidence.map(entry => entry.status).join(';') || (item.rules?.length ? 'browser-runtime-rule-trace-requires-review' : 'no-narrow-rule-applied'),
-      status: item.status || 'ungraded'
+      status: softFallback
+        ? (narrowFallbackContexts[narrowFallbackContexts.length - 1].status)
+        : item.status || 'ungraded'
     });
     previousHangul = item;
     previousHangulSpan = span;
@@ -2192,8 +2229,26 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v36',
         profile_version: 36,
         level: 'narrow',
-        status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source' : 'partial-research-only',
+        status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source'
+          : narrowFallbackContexts.length ? 'provisional-soft-orthographic-fallback'
+            : morphologyMode === 'soft' ? 'soft-maximum-coverage' : 'partial-research-only',
         evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
+        morphology_mode: morphologyMode,
+        fallback_contexts: narrowFallbackContexts,
+        candidate_output: (() => {
+          const eligible = sourceTrace.filter(item => /^[가-힣]$/u.test(String(item.source ?? ''))).length;
+          const narrowItems = trace.filter(item => item.layer === 'narrow' && /^[가-힣]$/u.test(String(item.source ?? '')));
+          const available = narrowItems.filter(item => typeof item.ipa === 'string' && item.ipa.length).length;
+          return {
+            scope: 'parsed-modern-hangul-syllable-positions',
+            eligible_syllables: eligible,
+            candidate_syllables: available,
+            candidate_output_availability_rate: eligible ? available / eligible : 1,
+            fallback_syllables: narrowFallbackContexts.length,
+            accuracy_claim: false,
+            interpretation: 'candidate availability is not source-resolved pronunciation accuracy'
+          };
+        })(),
         target_compatible: false
       }
     },
@@ -2210,7 +2265,8 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       status: 'not-run-for-extended-profile', input_layer: 'broad',
       profile_id: engineResult.ipa_profile || null
     },
-    pronunciation_status: engineResult.pronunciation_status || 'ungraded'
+    pronunciation_status: engineResult.pronunciation_status || 'ungraded',
+    morphology_mode: morphologyMode
   };
   for (const level of ['phonemic','broad','narrow']) {
     result.layers[level].segments = segmentsForLayer(result.layers[level].ipa, trace, level);
