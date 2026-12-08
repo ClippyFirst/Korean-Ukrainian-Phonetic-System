@@ -127,3 +127,8 @@ The adapter has two deliberately separate entry points:
 - The research preview, render_research_profile_candidate() / ipaResearchTargetCandidateForProfile(), accepts typed, non-diagnostic research IPA and returns candidate_orthography / candidateText while ukrainian_orthography / text remains null. It retains profile identity and mapping trace and fails closed on unknown IPA or diagnostic-only pronunciation.
 
 Python transliterate_korean(..., include_research_target_candidate=True) and Browser createEngine().convert()/convertSurface() with { includeResearchTargetCandidate: true } expose this path as an opt-in for the selected IPA profile, including Narrow v36. It cannot be combined with require_adjudicated_ipa_profile=True. The default remains unchanged. A research candidate is not an accepted Ukrainian transcription, and this change does not close the separate Ukrainian target-review gate.
+
+
+### Reproducible input-only candidate diagnostics
+
+The recovered 24-form holdout workflow now runs `scripts/audit_target_renderer_holdout_24.py` for both Native Broad and Narrow v36 with the explicit research-candidate opt-in. Its JSON artifact records the selected IPA, profile identity/status, candidate or fail-closed reason, and mapping trace for each profile. It also retains the optional g2pK diagnostic. The report hard-codes neither target gold nor accuracy claims: it explicitly records zero IPA/Ukrainian gold labels and reports candidate availability only. Unmapped Narrow IPA remains unavailable rather than receiving a guessed Ukrainian string.
