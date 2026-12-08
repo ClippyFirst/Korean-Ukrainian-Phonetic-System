@@ -8,7 +8,8 @@
 - **DONE_VERIFIED — responsive and accessible structure:** keyboard-operable native radios, visible checked/focus states, descriptive text, and a one-column mobile layout.
 - **DONE_VERIFIED — state wiring:** rendering reads the currently checked radio; both options are disabled outside Research mode; changing the selected engine re-renders without clearing the Korean input or Strict/Soft level.
 - **DONE_VERIFIED — browser smoke adaptation:** live smoke selects Native and Narrow through the radio controls.
-- **PARTIAL — verification:** exact-head tests/build/browser smoke are pending CI on this branch. Do not treat this UX change as deployed until the PR is merged and Pages smoke passes.
+- **DONE_VERIFIED — code regression and build:** Verify run [48066108250](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066108250) passed Python regression/data integrity, Browser regression/build, and clean wheel installation; the separate Tests run [48066108442](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066108442) passed web tests/build, Python 3.11/3.12/3.13, teacher-corpus audit and wheel installation. Browser G2P [48066108452](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48066108452) passed.
+- **PARTIAL — rendered visual review:** the first desktop/tablet/mobile review exposed a stale dropdown selector in `scripts/capture-editorial-review.mjs` (not a rendered UI defect). That script is being updated to select the new radio cards and assert two-column desktop / one-column mobile layout; rerun the review before acceptance.
 
 The Strict/Soft control and engine semantics are unchanged. Narrow remains IPA-only (`target_compatible=false`); Native retains its existing Ukrainian candidate path.
 

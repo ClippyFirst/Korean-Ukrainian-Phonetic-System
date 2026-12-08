@@ -83,12 +83,17 @@ try {
         await slider.waitFor({state:'visible'});
         const expectedLevels=['Строгий','М’який'];
         const levelGuidance=[];
-        const engineSelector=page.locator('#research-engine');
+        const setResearchEngine=async value=>page.locator(`input[name="research-engine"][value="${value}"]`).check();
+        const engineChoiceLayout=await page.locator('.research-engine-choices').evaluate(element=>({columns:getComputedStyle(element).gridTemplateColumns.split(' ').length,count:element.querySelectorAll('.research-engine-option').length,nativeChecked:element.querySelector('#research-engine-native')?.checked??false}));
+        const expectedEngineColumns=viewport.width<=560?1:2;
+        if(engineChoiceLayout.columns!==expectedEngineColumns||engineChoiceLayout.count!==2||!engineChoiceLayout.nativeChecked){
+          failures.push(`index.html at ${viewport.name}: Native/Narrow engine cards must be visible, mutually exclusive and responsive: ${JSON.stringify(engineChoiceLayout)}`);
+        }
         for(const profile of [
           {value:'native',label:'ClippyFirst Native',engineHint:'Козак Кім'},
           {value:'narrow-v36',label:'ClippyFirst Narrow v36',engineHint:'IPA-only'}
         ]){
-          await engineSelector.selectOption(profile.value);
+          await setResearchEngine(profile.value);
           for(let level=0;level<expectedLevels.length;level++){
             await slider.evaluate((element,value)=>{
               element.value=String(value);
@@ -115,7 +120,7 @@ try {
             await page.screenshot({path:`${outputDir}/index-${viewport.name}-research-${profile.value}-${level}.png`,fullPage:true});
           }
         }
-        await engineSelector.selectOption('native');
+        await setResearchEngine('native');
         await slider.evaluate(element=>{
           element.value='1';
           element.dispatchEvent(new Event('input',{bubbles:true}));
