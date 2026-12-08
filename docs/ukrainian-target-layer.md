@@ -132,3 +132,17 @@ Python transliterate_korean(..., include_research_target_candidate=True) and Bro
 ### Reproducible input-only candidate diagnostics
 
 The recovered 24-form holdout workflow now runs `scripts/audit_target_renderer_holdout_24.py` for both Native Broad and Narrow v36 with the explicit research-candidate opt-in. Its JSON artifact records the selected IPA, profile identity/status, candidate or fail-closed reason, and mapping trace for each profile. It also retains the optional g2pK diagnostic. The report hard-codes neither target gold nor accuracy claims: it explicitly records zero IPA/Ukrainian gold labels and reports candidate availability only. Unmapped Narrow IPA remains unavailable rather than receiving a guessed Ukrainian string.
+
+
+## Current internal implementation status — 2026-12-08
+
+The exact-head PR #553 CI now verifies the Python and Browser research-candidate adapters, fail-closed behavior, clean wheel installation, public-page build, source-rights gate, and regression suites. The recovered 24-form diagnostic completed on PR code head `b4903bf930d3575bfcf7ef4a16b938c56511fa84`:
+
+- Native Broad: 19/24 research candidates.
+- Narrow v36: 1/24 research candidates.
+- Accepted target outputs in this opt-in diagnostic: 0 for both profiles.
+- IPA gold labels: 0; Ukrainian gold labels: 0.
+
+Artifact: [target-renderer-holdout-24-candidate-diagnostics, ID 16177821715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48081766020/artifacts/16177821715). These counts measure candidate availability only. The Narrow v36 gap is an implementation coverage task: add only correspondences supported by the repository's source registry and add paired Python/Browser fixtures. Unknown IPA must continue to fail closed.
+
+**Project acceptance policy:** independent expert review is not a prerequisite or blocker. Internal acceptance is based on source provenance, reproducible corpus and regression tests, mapping status, fail-closed behavior, cross-runtime parity, repeatable benchmarks and exact-head CI. Gold-labelled target references are needed only when making a target-accuracy claim; their absence does not prevent further internal engineering.
