@@ -1470,9 +1470,6 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
             _apply_soft_fallbacks_to_layer(broad_layer, soft_fallback_contexts, items)
         elif ipa_level == "narrow":
             _apply_soft_fallbacks_to_layer(narrow_layer, soft_fallback_contexts, items)
-            # The public IPA object and the Extended IPA Narrow layer are
-            # separate products; keep their primary strings aligned.
-            _apply_soft_fallbacks_to_layer(ipa, soft_fallback_contexts, items)
     layer_payloads = {}
     for level, layer_result in (
         ("phonemic", phonemic_layer), ("broad", broad_layer), ("narrow", narrow_layer)
