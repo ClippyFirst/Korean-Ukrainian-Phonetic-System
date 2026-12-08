@@ -42,21 +42,33 @@ The regression suite checks:
 - retention of source IPA length markers without inventing a Ukrainian length sign;
 - fail-closed behavior for unknown or ambiguous IPA;
 - reproducibility of the 643 declared lexical rows and 45 declared alternate readings;
-- provisional status for `ɰi → ий`, `ø → ве`, `y → ві`, and `kʰjʌ → к'хьо` where those mappings are used.
+- provisional status for `ɰi → ий`, `ø → ве`, `y → ві`, and `kʰjʌ → к'хьо`, including default fail-closed behavior for all four.
 
-The lexical reproduction checks are internal consistency tests: they prove that declared project data reproduces itself, not that the declared Ukrainian forms are independently correct.
+The lexical reproduction checks are internal consistency tests: they prove that declared project data reproduces itself, not that the declared Ukrainian forms are independently correct. The current fixture contains 740 canonical lexical rows and 58 alternate readings; these are project-reference reproduction counts, not accuracy scores.
 
-The original frozen 24-form holdout has **not** been recovered from a verifiable source in the reviewed mainline history. This PR intentionally does not add the unverified candidate reconstruction or treat it as gold. Acceptance of the original holdout requires a source artifact/run input or historical revision establishing exact membership and order, plus a separate evidence record.
+The original frozen 24-form input manifest has now been recovered by its immutable Git blob SHA and its membership/order are checked by `tests/test_target_renderer_holdout_24.py`. This recovery does **not** provide IPA gold or Ukrainian gold: all 24 rows explicitly retain `ipa_gold_status=not_available` and `ukrainian_gold_status=not_available`. NIKL surface-Hangul examples are evidence for Korean readings, not IPA or Ukrainian target labels. The 24 forms can therefore support reproducible candidate-output diagnostics only; they cannot score Ukrainian adaptation accuracy.
+
+## Current evidence classification — 2026-12-08
+
+| Evidence item | Current result | What it establishes | What it does not establish |
+|---|---|---|---|
+| Canonical lexical reproduction | 740/740 declared rows; 58/58 alternate readings reproduced by the internal test | Deterministic consistency between stored IPA, project mappings and stored target strings | Independent correctness or Ukrainian-reader preference |
+| Override registry | 28 unique rows: 24 `model-selected`, 4 `provisional`; local source paths are checked by tests | IDs, statuses and declared provenance paths are structurally traceable | That a model-selected mapping is normatively or phonetically optimal |
+| Frozen 24-form input set | Original ordered membership recovered and hash-checked | Reproducible input membership for future diagnostics | IPA gold and Ukrainian gold; both remain absent for all 24 cases |
+| Python/Browser parity | Existing shared-fixture parity tests | The two implementations apply the same declared project mapping to the same IPA | Linguistic validity of that mapping |
+| External Ukrainian review | No qualified independent reviewer, adjudicated target set or external review procedure is available in this repository/work session | Nothing; it remains an unmet external validation activity | It must not be represented as completed or used to block internal engineering work |
+
+The repository can continue with an **internally checked research adapter**. The absence of independent Ukrainian validation is classified as **DEFERRED external certification**, not a software implementation blocker. No target mapping is added or promoted on the basis of self-reproduction, code tests, Korean IPA benchmark scores or the recovered input-only holdout.
 
 ## Remaining gates
 
-1. Recover and verify the original 24-form fixture; preserve its membership and order and record an immutable source locator/hash.
-2. Reconcile the historical 7 phonology / 17 target blocker report against the exact same input list and blocker taxonomy.
-3. Obtain independent Korean phonology/IPA adjudication for unresolved cases. NIKL surface Hangul evidence is not automatically IPA gold.
-4. Review Ukrainian practical mappings independently on a frozen IPA input set; keep source pronunciation and target adaptation as separate decisions.
-5. Continue auditing rule exceptions, morphology licensing, variants and Python/browser parity. Passing CI does not establish exhaustive normative coverage.
+1. **DONE_VERIFIED** — recover and verify the original 24-form fixture; preserve exact membership/order and immutable source hash. Gold labels remain absent.
+2. **PARTIAL** — reconcile the historical 7 phonology / 17 target blocker report against the recovered exact input list and blocker taxonomy; do not treat a candidate output as gold.
+3. **DEFERRED** — independent Korean phonology/IPA adjudication for unresolved cases; NIKL surface Hangul evidence is not automatically IPA gold.
+4. **DEFERRED** — independent Ukrainian practical-mapping review on a frozen IPA set. Acceptance criterion: qualified receiving-language reviewers produce documented, independently collected IPA→Ukrainian judgments and disagreements are adjudicated. No such resource/process is currently available.
+5. **PARTIAL** — continue rule-exception, morphology, variant and Python/Browser parity audits. Passing CI establishes software consistency, not exhaustive normative coverage.
 
-**Release classification:** research preview / partial prototype, not release-ready.
+**Release classification:** internally checked research preview / partial prototype; not independently validated or release-ready.
 
 
 ## Production acceptance gate for provisional target correspondences
