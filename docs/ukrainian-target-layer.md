@@ -146,3 +146,14 @@ The exact-head PR #553 CI now verifies the Python and Browser research-candidate
 Artifact: [target-renderer-holdout-24-candidate-diagnostics, ID 16177821715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48081766020/artifacts/16177821715). These counts measure candidate availability only. The Narrow v36 gap is an implementation coverage task: add only correspondences supported by the repository's source registry and add paired Python/Browser fixtures. Unknown IPA must continue to fail closed.
 
 **Project acceptance policy:** independent expert review is not a prerequisite or blocker. Internal acceptance is based on source provenance, reproducible corpus and regression tests, mapping status, fail-closed behavior, cross-runtime parity, repeatable benchmarks and exact-head CI. Gold-labelled target references are needed only when making a target-accuracy claim; their absence does not prevent further internal engineering.
+
+
+### Narrow v36 holdout gap classification
+
+The uploaded 24-form diagnostic separates the 23 unavailable Narrow cases into two distinct causes:
+
+- **18/24 — unmapped IPA sequence:** the IPA is available, but the target correspondence table has no exact match for at least one Narrow segment/diacritic sequence. Examples include `t͡ɕ͈`, `t͡ɕʰ`, `ʌ̹`, `a̠`, `ɲj`, `ʎ`, `ɸʷ` and `d͡ʑ` contexts. These require explicit, source-backed sequence handling; do not strip meaningful IPA marks globally.
+- **5/24 — unresolved Korean phonology:** `닭은`, `흙은`, `여덟은`, `긁개`, `끓이다` remain diagnostic-only because the upstream morphology/phonology stage did not resolve the pronunciation. The target adapter must not turn these into Ukrainian candidates.
+- **1/24 — candidate available:** `뚫는` produced the sole Narrow v36 research candidate (`ттуллин`); it remains candidate-only.
+
+This breakdown narrows the next implementation task: extend exact IPA matching only for evidence-supported allophonic forms while preserving the original IPA and trace; upstream unresolved cases remain outside target rendering until their pronunciation stage resolves them.
