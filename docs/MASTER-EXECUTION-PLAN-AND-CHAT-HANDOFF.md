@@ -5969,3 +5969,23 @@ The follow-up handoff commit is documentation-only and will trigger a final Page
 - **PASS — Pages deployment and live browser smoke** [#48061650487](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48061650487): Python strict corpus checks 3.11/3.12/3.13, browser tests, static build, public HTTP smoke, and live Chromium exercise of the deployed research profiles all passed.
 - The latest live public URL is https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/ .
 - This final handoff correction is documentation-only and will trigger one last Pages deployment for the resulting `main` SHA. The runtime revision above is already live and smoke-tested; record the documentation-head deployment separately when it finishes.
+
+### Six-corpus Soft availability detail
+
+The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48057293849), artifact `16166334217`, records 100% candidate IPA availability for both Native Soft and Narrow v36 Soft on every eligible syllable and token:
+
+| Corpus | Eligible syllables | Native Soft rule-resolved | Soft fallback syllables |
+|---|---:|---:|---:|
+| UGTPHON | 8,546 | 8,544 | 2 |
+| SIGMORPHON | 2,691 | 2,689 | 2 |
+| Seoul Corpus SLR113 | 2,347 | 2,276 | 71 |
+| K-SPAN Modern | 3,289 | 3,277 | 12 |
+| K-SPAN Conservative | 3,231 | 3,217 | 14 |
+| IPA-Dict Korean | 3,504 | 3,494 | 10 |
+| **Total** | **23,608** | **23,497** | **111** |
+
+- Both Soft profiles: **23,608 / 23,608 syllables = 100% candidate IPA availability**.
+- Fallback total: **111 / 23,608 = 0.47%**; Seoul accounts for 71.
+- Zero engine errors and zero unresolved tokens in the Narrow v36 Soft coverage report.
+- Fallbacks are low-confidence, source-unresolved candidates; availability must not be described as accuracy or full rule coverage.
+- Narrow v36 remains `target_compatible=false`; its Ukrainian target is intentionally unavailable.
