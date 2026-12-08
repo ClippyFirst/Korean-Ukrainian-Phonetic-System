@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createEngine } from '../src/app/engine.js';
+import { buildExtendedIpaResult } from '../src/app/extended_ipa.js';
 import {
   createBrowserKozakKimEngine,
   editDistance,
@@ -30,21 +31,22 @@ test('browser can explicitly select the shared Python broad IPA profile without 
     () => engine.convert('시파', { morphologyMode: 'strict', ipaProfile: 'unknown-profile' }),
     TypeError
   );
-  assert.throws(
-    () => engine.convert('시파', { morphologyMode: 'soft', ipaProfile: 'clippyfirst-korean-broad-v1' }),
-    TypeError
-  );
+  const soft = engine.convert('시파', { morphologyMode: 'soft', ipaProfile: 'clippyfirst-korean-broad-v1' });
+  assert.equal(soft.ipa_profile, 'clippyfirst-korean-broad-v1');
+  assert.equal(soft.ipa_profile_level, 'broad');
 });
 
 test('IPA normalization and edit distance match the Python benchmark contract', () => {
   assert.equal(normalizeIpa('kɡa.ɾɯn'), 'kɡaɾɯn');
-  assert.equal(normalizeIpa('t͡ɕʰi'), 'tɕʰi');
+  assert.equal(normalizeIpa('t͡ɕʰi'), 't͡ɕʰi', 'gold-safe default preserves affricate tie bars');
+  assert.equal(normalizeIpa('t͡ɕʰi', { removeTieBar: true }), 'tɕʰi', 'prediction diagnostic may remove tie-bar serialization');
   assert.equal(editDistance('kʰa', 'kʰa'), 0);
   assert.equal(editDistance('kʰa', 'k͈a'), 1);
 });
 
 test('broad candidate IPA normalization collapses documented allophones but preserves contrasts', () => {
-  assert.equal(normalizeIpaBroadCandidate('ˈsʰa̠ːk͈ʌn'), 'saːk͈ʌn');
+  assert.equal(normalizeIpaBroadCandidate('ˈsʰa̠ːk͈ʌn'), 'sa̠ːk͈ʌn', 'gold-safe default preserves selected quality marks');
+  assert.equal(normalizeIpaBroadCandidate('ˈsʰa̠ːk͈ʌn', { removeDiacritics: true }), 'saːk͈ʌn', 'prediction-side broad diagnostic may remove selected quality marks');
   assert.equal(normalizeIpaBroadCandidate('ɭɲɦçxɸβʝɣ'), 'lnhhhhhhh');
   assert.equal(normalizeIpaBroadCandidate('ɥi'), 'ɥi');
   assert.equal(normalizeIpaBroadCandidate('ɥa'), 'ɥa');
@@ -53,7 +55,7 @@ test('broad candidate IPA normalization collapses documented allophones but pres
 });
 
 test('shared broad-candidate profile exposes feature loss and keeps sibilant place distinctions', () => {
-  const audit = normalizeIpaBroadCandidateWithLoss('ˈsʰɭɲɦçxɣɸβʝʷ̠ːt̚k͈');
+  const audit = normalizeIpaBroadCandidateWithLoss('ˈsʰɭɲɦçxɣɸβʝʷ̠ːt̚k͈', { removeTieBar: true, removeDiacritics: true });
   assert.equal(audit.normalized, 'slnhhhhhhhːt̚k͈');
   assert.deepEqual(audit.feature_loss_counts, {
     fricative_aspiration: 1,
@@ -211,7 +213,10 @@ test('broad candidate benchmark distinguishes transcription convention from engi
   const report = evaluateRows(rows, createBrowserKozakKimEngine());
   assert.equal(report.scored_tokens, 2);
   assert.equal(report.exact_matches, 1);
-  assert.equal(report.broad_candidate_exact_matches, 2);
+  assert.equal(report.broad_candidate_exact_matches, 1, 'gold-side quality and other phonetic features remain intact');
+  assert.equal(report.records[0].broad_candidate_predicted, 'saːk͈ʌn');
+  assert.equal(report.records[0].broad_candidate_gold, 'ˈsʰa̠ːk͈ʌn');
+  assert.deepEqual(report.broad_candidate_reference_feature_loss_counts, {}, 'broad profile never transforms gold');
 });
 
 test('shared broad IPA profile preserves the sibilant-place difference in NIKL-backed 실수', () => {
@@ -230,8 +235,7 @@ test('shared broad IPA profile preserves the sibilant-place difference in NIKL-b
   assert.equal(report.broad_candidate_exact_matches, 0);
   assert.equal(report.records[0].broad_candidate_predicted.includes('ɕ'), false);
   assert.equal(report.records[0].broad_candidate_gold.includes('ɕ'), true);
-  assert.equal(report.broad_candidate_reference_feature_loss_counts.lateral_retroflexion, 1);
-  assert.equal(report.broad_candidate_reference_feature_loss_counts.fricative_aspiration, 1);
+  assert.deepEqual(report.broad_candidate_reference_feature_loss_counts, {}, 'gold feature-loss audit is empty because references are never passed through the broad profile');
 });
 
 test('dictionary-backed 한자 reduces strict IPA edit distance while retaining lexical length', () => {
@@ -269,7 +273,7 @@ test('Kozak Kim still withholds IPA for unlicensed Korean morphophonology', () =
 });
 
 
-test('browser Broad IPA benchmark report exposes the numeric v2 contract consumed by runtime parity audit', () => {
+test('browser Broad IPA benchmark report exposes the numeric v3 gold-safe contract consumed by runtime parity audit', () => {
   const rows = [{
     id: 'broad-version-contract',
     lang: 'ko',
@@ -286,8 +290,9 @@ test('browser Broad IPA benchmark report exposes the numeric v2 contract consume
     })
   });
 
-  assert.equal(report.broad_candidate_benchmark, 'broad-candidate-ipa-v2');
-  assert.equal(report.broad_candidate_benchmark_version, 2);
+  assert.equal(report.broad_candidate_benchmark, 'broad-candidate-ipa-v3');
+  assert.equal(report.broad_candidate_benchmark_version, 3);
+  assert.equal(report.gold_diacritic_policy, 'preserve-all-present-diacritics');
 });
 
 
@@ -498,7 +503,19 @@ test('236-candidate standard-rule cases are integrated as exact runtime licenses
     assert.equal(result.surfaceHangul, surface, word);
     assert.ok(result.ipa.includes(ipaPart), word + ': ' + result.ipa);
   }
-  assert.ok(convert('유사성').ipa.includes('juː'), 'NIKL dictionary long ㅠ is retained in IPA');
+  const yusaseong = convert('유사성');
+  assert.ok(!yusaseong.ipa.includes('juː'), 'short dictionary-attested reading remains primary');
+  const yusaseongNarrow = buildExtendedIpaResult('유사성', yusaseong);
+  assert.ok(
+    yusaseongNarrow.layers.narrow.output_set.some(ipa => ipa.includes('juː')),
+    'NIKL dictionary long ㅠ alternative is part of Narrow Exact output_set'
+  );
+  const longYusaseong = yusaseongNarrow.layers.narrow.variants.find(
+    variant => variant.ipa.includes('juː') &&
+      variant.evidence_status === 'dictionary-attested-lexical-pronunciation-variant-only'
+  );
+  assert.ok(longYusaseong, 'long ㅠ candidate keeps exact NIKL provenance');
+  assert.equal(longYusaseong.selected, false, 'dictionary length does not silently replace primary');
 
   for (const word of ['그놈의', '자신의']) {
     const result = convert(word);
@@ -565,59 +582,38 @@ test('Browser keeps ordinary consonant-onset ㅢ → [i] as a negative control',
 });
 
 
-test('browser benchmark runs Strict, Soft and Super-soft separately and excludes typed fallbacks from IPA accuracy', () => {
+test('browser benchmark exposes only Strict and Soft and excludes Soft fallbacks from IPA accuracy', () => {
   const row = { id: 'mode-row', split: 'test', tokens: [{ canonical: '가', phoneme: 'ka' }] };
   const calls = [];
   const engine = {
     convert(_word, options) {
       calls.push(options);
-      if (options.morphologyMode === 'super-soft') {
-        return {
-          ipa: 'ka',
-          pronunciation_status: 'heuristic',
-          phonetic_result_type: 'mixed-surface-ipa-and-orthographic-fallback',
-          ipa_profile: 'browser-super-soft-maximum-coverage-v1',
-          trace: [{
-            source: '가',
-            status: 'super-soft-orthographic-fallback',
-            phoneticResultType: 'orthographic-phonemic-fallback'
-          }]
-        };
-      }
       return {
         ipa: 'ka',
-        pronunciation_status: 'resolved',
-        phonetic_result_type: 'surface-ipa',
+        pronunciation_status: options.morphologyMode === 'soft' ? 'heuristic' : 'resolved',
+        phonetic_result_type: options.morphologyMode === 'soft' ? 'mixed-surface-ipa-and-heuristic' : 'surface-ipa',
         ipa_profile: options.ipaProfile ?? 'browser-soft-profile',
         ipa_profile_status: 'unadjudicated-cross-runtime',
-        trace: []
+        trace: options.morphologyMode === 'soft' ? [{ source: '가', status: 'super-soft-practical-heuristic' }] : []
       };
     }
   };
 
   const strict = evaluateRows([row], engine, 'strict');
   const soft = evaluateRows([row], engine, 'soft');
-  const superSoft = evaluateRows([row], engine, 'super-soft');
 
   assert.equal(strict.morphology_mode, 'strict');
   assert.equal(soft.morphology_mode, 'soft');
-  assert.equal(superSoft.morphology_mode, 'super-soft');
   assert.equal(calls[0].ipaProfile, 'clippyfirst-korean-broad-v1');
-  assert.equal(calls[1].ipaProfile, undefined);
-  assert.equal(calls[2].ipaProfile, undefined);
+  assert.equal(calls[1].ipaProfile, 'clippyfirst-korean-broad-v1');
   assert.equal(strict.scored_tokens, 1);
-  assert.equal(soft.scored_tokens, 1);
-  assert.equal(superSoft.scored_tokens, 0);
-  assert.equal(superSoft.heuristic_tokens, 1);
-  assert.equal(superSoft.typed_fallback_tokens, 1);
-  assert.equal(superSoft.source_resolved_scored_tokens, 0);
+  assert.equal(soft.scored_tokens, 0);
+  assert.equal(soft.heuristic_tokens, 1);
+  assert.equal(soft.source_resolved_scored_tokens, 0);
   assert.equal(strict.output_available_tokens, 1);
   assert.equal(soft.output_available_tokens, 1);
-  assert.equal(superSoft.output_available_tokens, 1);
-  assert.equal(superSoft.output_availability_rate, 1);
   assert.equal(strict.source_resolved_coverage_rate, strict.coverage_rate);
-  assert.equal(superSoft.candidate_output_availability_rate, 1);
-  assert.equal(superSoft.records[0].typed_fallback, true);
+  assert.throws(() => evaluateRows([row], engine, 'super-soft'), /morphologyMode/u);
   assert.throws(() => evaluateRows([row], engine, 'unknown'), /morphologyMode/u);
 });
 

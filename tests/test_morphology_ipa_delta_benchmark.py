@@ -94,8 +94,14 @@ def test_paired_benchmark_compares_strict_soft_and_keeps_morphology_separate(mon
     }]
     report = evaluate(rows, "kiwi")
     assert report["native_ipa"]["strict"]["exact_match_rate"] == 1.0
-    assert report["native_ipa"]["soft"]["exact_match_rate"] == 0.5
-    assert report["native_ipa"]["paired_subset"]["exact_rate_delta_soft_minus_strict"] == -0.5
+    assert report["native_ipa"]["soft"]["scored_occurrences"] == 1
+    assert report["native_ipa"]["soft"]["exact_match_rate"] == 1.0
+    assert report["native_ipa"]["paired_subset"]["occurrences_scored_by_both"] == 1
+    assert report["native_ipa"]["paired_subset"]["exact_rate_delta_soft_minus_strict"] == 0.0
+    availability = report["native_ipa"]["output_availability"]["soft"]
+    assert availability["output_available_occurrences"] == 2
+    assert availability["source_resolved_scored_occurrences"] == 1
+    assert availability["heuristic_output_occurrences"] == 1
     assert report["morphology"]["status"] == "completed_diagnostic"
     assert report["morphology"]["unique_words_analyzed"] == 2
     assert report["morphology"]["multi_morpheme_words"] == 1
@@ -112,9 +118,9 @@ def test_paired_benchmark_compares_strict_soft_and_keeps_morphology_separate(mon
     assert alignment["boundary_not_observed"] == 1
     assert report["morphology"]["results"][1]["native_soft_rule_boundary_events"][0]["pair"] == "국>어"
     paired = gated["paired_comparison"]
-    assert paired["scored_occurrences_by_all_three"] == 2
+    assert paired["scored_occurrences_by_all_three"] == 1
     assert paired["boundary_gated_vs_strict"]["exact_rate_delta_candidate_minus_baseline"] == 0.0
-    assert paired["boundary_gated_vs_soft"]["exact_rate_delta_candidate_minus_baseline"] == 0.5
-    assert paired["boundary_gated_vs_soft"]["occurrence_outcomes"]["candidate_exact_wins"] == 1
+    assert paired["boundary_gated_vs_soft"]["exact_rate_delta_candidate_minus_baseline"] == 0.0
+    assert paired["boundary_gated_vs_soft"]["occurrence_outcomes"]["candidate_exact_wins"] == 0
     assert paired["boundary_gated_vs_soft"]["occurrence_outcomes"]["candidate_exact_losses"] == 0
     assert "identical denominator" in paired["boundary_gated_vs_strict"]["cer_contract"]

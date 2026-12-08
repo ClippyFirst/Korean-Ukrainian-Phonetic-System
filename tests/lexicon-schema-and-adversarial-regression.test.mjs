@@ -69,6 +69,16 @@ test('every lexical row has valid provenance, explicit confidence/status, and al
   }
 });
 
+test('깨다 homonymous long reading is retained as a sourced unselected alternative', () => {
+  const row = entries.get('깨다');
+  assert.ok(row);
+  assert.equal(row.alternate_ipa_syllables, 'k͈ɛː|da');
+  assert.match(row.variant_note, /homonymous|sense/i);
+  assert.match(row.source_url, /ParaWordNo=62332/u);
+  const result = engine.convert('깨다');
+  assert.equal(result.status, 'lexical-review');
+});
+
 test('dictionary-attested 얇은 is resolved exactly while unknown morphology still fails closed', () => {
   const thin = entries.get('얇은');
   assert.ok(thin, 'NIKL dictionary directly lists 얇은[얄븐]');

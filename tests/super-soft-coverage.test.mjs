@@ -19,7 +19,7 @@ const SOFT={morphologyMode:'soft'};
 test('Soft marks only low-confidence IPA-derived Ukrainian spans with square brackets',()=>{
   const trace=[
     {source:'가',status:'canonical',output:'ка',confidence:'ungraded'},
-    {source:'값',status:'super-soft-orthographic-fallback',output:'кап',confidence:'low'},
+    {source:'값',status:'soft-orthographic-fallback',output:'кап',confidence:'low'},
     {source:'이',status:'canonical',output:'і',confidence:'ungraded'},
     {source:'잇',status:'lexical-review',candidateOutput:'іт',candidateStatus:'provisional'},
     {source:' ',status:'literal',output:' '}
@@ -38,7 +38,7 @@ test('Soft uncertainty markup follows actual trace confidence without mutating e
   assert.equal(display, result.trace.map(item=>{
     const value=String(item.candidateOutput??item.output??'');
     const uncertain=item.confidence==='low'||item.uncertainty?.confidence==='low'||
-      ['super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic','lexical-review'].includes(item.status)||
+      ['soft-orthographic-fallback','soft-practical-heuristic','soft-morphology-heuristic','lexical-review'].includes(item.status)||
       item.candidateStatus==='provisional'||item.targetStatus==='provisional'||
       item.targetReason==='provisional_mapping_requires_review';
     return value?(uncertain?'['+value+']':value):'';
@@ -83,15 +83,15 @@ test('Soft applies the orthographic-phonemic fallback to unresolved §30 saisiot
   const result=convertText(source,canonicalMap,new Map(),true,{...SOFT,preserveUnresolvedSource:true});
   assert.equal(strict.status,'unresolved','strict mode remains fail-closed');
   assert.equal(strict.ukrainian,'','strict mode must not change');
-  assert.equal(result.status,'super-soft-orthographic-fallback');
+  assert.equal(result.status,'soft-orthographic-fallback');
     assert.ok(result.ipa,'fallback retains a complete inspectable IPA string');
   assert.ok(result.candidate_ukrainian,'fallback exposes a complete Ukrainian candidate');
-  assert.equal(result.candidate_status,'super-soft-low-confidence');
-  const fallbacks=result.trace.filter(item=>item.status==='super-soft-orthographic-fallback');
+  assert.equal(result.candidate_status,'soft-low-confidence');
+  const fallbacks=result.trace.filter(item=>item.status==='soft-orthographic-fallback');
   assert.ok(fallbacks.length>0);
   assert.ok(fallbacks.every(item=>item.phoneticResultType==='orthographic-phonemic-fallback'&&item.confidence==='low'));
   assert.ok(fallbacks.every(item=>item.unresolvedMorphologyFlags.length>0&&item.uncertainty?.kind==='unresolved-morphology'));
-  assert.ok(fallbacks.every(item=>(item.rules||[]).includes('super-soft-orthographic-fallback')));
+  assert.ok(fallbacks.every(item=>(item.rules||[]).includes('soft-orthographic-fallback')));
   assert.ok(fallbacks.every(item=>{
     const mapped=traceIpaMappingDetailed(item.ipa);
     return mapped.unknown===''&&mapped.tokens.length>0&&
@@ -103,11 +103,11 @@ test('Soft applies the orthographic-phonemic fallback to unresolved §30 saisiot
 
 test('Soft exposes practical morphology guesses only as low-confidence candidates',()=>{
   const result=engine.convert('짧은소리의',SOFT);
-  assert.equal(result.status,'super-soft-heuristic-coverage');
+  assert.equal(result.status,'soft-heuristic-coverage');
   assert.equal(result.ukrainian,'');
   assert.ok(result.candidate_ukrainian);
-  assert.equal(result.candidate_status,'super-soft-low-confidence');
-  const heuristic=result.trace.filter(item=>['super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(item.status));
+  assert.equal(result.candidate_status,'soft-low-confidence');
+  const heuristic=result.trace.filter(item=>['soft-practical-heuristic','soft-morphology-heuristic'].includes(item.status));
   assert.ok(heuristic.length>0);
   assert.ok(heuristic.every(item=>item.confidence==='low'));
 });
@@ -139,7 +139,7 @@ test('Soft covers the full adversarial NIKL master passage without dropping Hang
   assert.doesNotMatch(visible,/[⟦⟧]/u,'no Hangul span may be replaced by unresolved placeholders');
 });
 
-test('Soft preserves non-syllabic Jamo and non-Korean literals without inventing IPA',()=>{
+test('Soft preserves non-syllabic Jamo and non-Korean literals and rejects retired Super-soft',()=>{
   const source='안녕 ㄱ 가 123, 🙂!';
   const result=engine.convert(source,SOFT);
   const target=result.ukrainian||result.candidate_ukrainian||'';
@@ -152,9 +152,7 @@ test('Soft preserves non-syllabic Jamo and non-Korean literals without inventing
   assert.equal(jamo?.output,'ㄱ');
   assert.ok(result.coverage.complete,'all source spans, including literal spans, must be traceable');
   assert.equal(result.coverage.input_coverage,1);
-  const graphemeOnly=graphemeEngine.convert(source,{morphologyMode:'super-soft'});
-  assert.ok((graphemeOnly.candidate_ukrainian||'').includes('ㄱ'),'Super-soft preserves standalone Jamo literally');
-  assert.ok(graphemeOnly.trace.some(item=>item.source==='ㄱ'&&item.status==='literal-preserved'&&item.ipa===''));
+  assert.throws(()=>graphemeEngine.convert(source,{morphologyMode:'super-soft'}),/retired; use soft/u);
 });
 
 test('Soft records exact monotonic UTF-16 source offsets for repeated and mixed Unicode spans',()=>{
@@ -203,19 +201,24 @@ test('Soft is opt-in and leaves the strict default unchanged',()=>{
   assert.notEqual(engine.convert('짧은소리의',SOFT).status,engine.convert('짧은소리의',STRICT).status);
 });
 
-test('service exposes the opt-in control only inside research mode and labels its limitation',()=>{
+test('service exposes only the two active research modes and labels Soft fallback coverage',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(html,/id="super-soft-morphology"/u);
-  assert.match(main,/description:'Розкладає склади хангиля на графеми, формує IPA й передає його до українського адаптера\. Контекстні правила не вгадуються; це найширше графемне покриття з найнижчою впевненістю\.'/u);
+  assert.match(html,/id="soft-morphology"/u);
+  assert.match(html,/id="morphology-level"[^>]*max="1"/u);
+  assert.match(main,/mode:'strict'/u);
+  assert.match(main,/mode:'soft'/u);
+  assert.match(main,/100% наявності IPA-виходу, а не 100% точність/u);
   assert.match(main,/morphologyDescriptions\[Number\(morphologyLevel\?\.value\)\|\|0\]\?\.mode/u);
-  assert.match(main,/super-soft-low-confidence/u);
+  assert.match(main,/soft-low-confidence/u);
   assert.match(html,/id="morphology-level-guidance"/u);
-  assert.match(main,/покриття складів Hangul/iu);
-  assert.match(main,/r\.coverage\.input_covered/u);
-  assert.match(main,/if\(superSoftToggle\)superSoftToggle\.checked=level===2/u);
+  assert.match(main,/Strict rule coverage/u);
+  assert.match(main,/Soft output coverage/u);
+  assert.match(main,/rule_coverage/u);
+  assert.match(main,/output_coverage/u);
+  assert.doesNotMatch(html,/super-soft-morphology|Суперм’який/u);
   const methodology=readFileSync(new URL('../system.html',import.meta.url),'utf8');
-  assert.match(methodology,/methodology-02a-super-soft/u);
+  assert.match(methodology,/methodology-02a-soft/u);
   assert.match(methodology,/11&nbsp;172 сучасні склади хангиля/u);
   assert.match(methodology,/не 100% фонетичної правильності/u);
 });
@@ -234,7 +237,7 @@ test('Soft reports candidate coverage, low-confidence share, and target certaint
       }
       sourceOffset+=char.length;
     }
-    const lowConfidence=items.filter(item=>item&&(item.confidence==='low'||['super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(item.status))).length;
+    const lowConfidence=items.filter(item=>item&&(item.confidence==='low'||['soft-orthographic-fallback','soft-practical-heuristic','soft-morphology-heuristic'].includes(item.status))).length;
     const provisional=items.filter(item=>item&&(item.candidateStatus==='provisional'||item.targetStatus==='provisional'||item.targetReason==='provisional_mapping_requires_review')).length;
     const modelSelected=items.filter(item=>item&&item.targetStatus==='model-selected').length;
     const unavailable=items.filter(item=>item&&item.targetStatus==='unavailable'&&item.candidateStatus!=='provisional').length;
@@ -265,41 +268,59 @@ test('Soft preserves the strict engine output for exact source-backed passage co
   const controls=['국립국어원','굳이','같이','읽다','읽고','맑다','맑고','밟다','넓죽하다','값어치','꽃잎','솜이불','색연필','신라','국물','먹는','놓고','좋던','많고','싫어','밭이','맛있다','멋있다','서울역','검열','금융','수많은'];
   for(const source of controls){
     const strict=engine.convert(source,STRICT);
-    const superSoft=engine.convert(source,SOFT);
-    assert.equal(superSoft.ipa,strict.ipa,source+': Soft must not replace exact/source-backed IPA');
-    assert.equal(superSoft.surfaceHangul,strict.surfaceHangul,source+': Soft must preserve the sourced surface form');
-    assert.equal(superSoft.ukrainian||superSoft.candidate_ukrainian||'',strict.ukrainian||strict.candidate_ukrainian||'',source+': Soft must not change the IPA-derived target for a sourced control');
-    assert.ok(superSoft.coverage.complete,source+': trace and candidate coverage remain complete');
+    const soft=engine.convert(source,SOFT);
+    assert.equal(soft.ipa_profile,'browser-soft-strict-first-fallback-v1');
+    assert.equal(soft.ipa_profile_level,'strict-first-soft-fallback');
+    assert.equal(soft.ipa,strict.ipa,source+': Soft must not replace exact/source-backed IPA');
+    assert.equal(soft.surfaceHangul,strict.surfaceHangul,source+': Soft must preserve the sourced surface form');
+    assert.equal(soft.ukrainian||soft.candidate_ukrainian||'',strict.ukrainian||strict.candidate_ukrainian||'',source+': Soft must not change the IPA-derived target for a sourced control');
+    assert.ok(soft.coverage.complete,source+': trace and candidate coverage remain complete');
   }
 });
 
 
-test('new Super-soft profile maps underlying Hangul graphemes to IPA without contextual rule inference',()=>{
-  const source='값이 신라 국립국어원';
-  const result=graphemeEngine.convert(source,{morphologyMode:'super-soft'});
-  assert.equal(result.status,'super-soft-grapheme-fallback');
-  assert.equal(result.coverage.complete,true,JSON.stringify(result.coverage));
-  assert.equal(result.coverage.input_coverage,1);
-  assert.ok(result.candidate_ukrainian);
-  assert.equal(result.ukrainian,'');
-  const syllables=result.trace.filter(item=>/^[가-힣]$/u.test(item.source));
-  assert.ok(syllables.length>0);
-  assert.ok(syllables.every(item=>item.phoneticResultType==='orthographic-phonemic-fallback'));
-  assert.ok(syllables.every(item=>item.confidence==='low'));
-  assert.ok(syllables.every(item=>(item.rules||[]).includes('super-soft-grapheme-ipa-fallback')));
-  assert.ok(syllables.every(item=>item.uncertainty?.strategy==='underlying-jamo-to-ipa'));
-  assert.ok(syllables.every(item=>item.ipa&&item.targetMappings?.length));
-  assert.ok(!syllables.some(item=>(item.rules||[]).some(rule=>/assimilation|palatalization|tensification|liaison/u.test(rule))));
-  assert.ok(!syllables.some(item=>(item.rules||[]).some(rule=>/vowel-ui-to-i|vowel-ui-default-ɰi|vowel-yeo-monophthongization|lexical-vowel-length|contextual-voicing|tensification|liquid-assimilation/u.test(rule))));
+test('the active research UI exposes exactly Strict and Soft; Super-soft is not selectable',()=>{
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
+  assert.match(html,/id="morphology-level"[^>]*max="1"/u);
+  assert.match(html,/<datalist id="morphology-levels"><option value="0" label="Строгий"><\/option><option value="1" label="М’який"><\/option><\/datalist>/u);
+  assert.doesNotMatch(html,/Суперм’який|super-soft-morphology/u);
+  assert.match(main,/mode:'strict'/u);
+  assert.match(main,/mode:'soft'/u);
+  assert.doesNotMatch(main,/mode:'super-soft'|Суперм’який/u);
 });
 
-test('new Super-soft covers all modern Hangul blocks through the IPA adapter',()=>{
-  const syllables=Array.from({length:11172},(_,i)=>String.fromCodePoint(0xAC00+i));
-  const result=graphemeEngine.convert(syllables.join(' '),{morphologyMode:'super-soft'});
-  assert.equal(result.coverage.input_total,11172);
-  assert.equal(result.coverage.input_covered,11172);
-  assert.equal(result.coverage.input_coverage,1);
-  assert.equal(result.coverage.complete,true);
-  assert.ok(result.candidate_ukrainian);
-  assert.equal(result.trace.filter(item=>/^[가-힣]$/u.test(item.source)&&item.ipa).length,11172);
+
+test('only Strict and Soft are accepted by public and direct conversion entry points',()=>{
+  assert.throws(()=>engine.convert('가',{morphologyMode:'super-soft'}),/retired; use soft/u);
+  assert.throws(()=>engine.convert('가',{morphologyMode:'practical'}),/morphologyMode must be strict or soft/u);
+  assert.throws(()=>convertText('가',canonicalMap,new Map(),true,{morphologyMode:'practical'}),/practical morphology mode has been retired; use soft/u);
+  assert.throws(()=>convertText('가',canonicalMap,new Map(),true,{morphologyMode:'super-soft'}),/retired; use soft/u);
+});
+
+
+test('Soft preserves Strict-resolved IPA and uses fallback only for Strict-unresolved spans',()=>{
+  for(const source of ['가나다라','국립국어원','신라','읽고','밟다']){
+    const strict=engine.convert(source,STRICT);
+    const soft=engine.convert(source,SOFT);
+    if(strict.pronunciation_status==='resolved'){
+      assert.equal(soft.ipa,strict.ipa,source+': Soft must preserve every Strict-resolved IPA token');
+      assert.equal(soft.surfaceHangul,strict.surfaceHangul,source+': Soft must preserve the Strict surface form');
+    }
+    assert.equal(soft.coverage.input_coverage,1,source+': Soft must provide output coverage');
+  }
+});
+
+
+test('Strict reports rule coverage while Soft preserves it and fills output coverage',()=>{
+  const source='칡칡이';
+  const strict=engine.convert(source,STRICT);
+  const soft=engine.convert(source,SOFT);
+  assert.ok(strict.coverage,'Strict must expose coverage metrics');
+  assert.ok(soft.coverage,'Soft must expose coverage metrics');
+  assert.equal(soft.coverage.rule_coverage,strict.coverage.rule_coverage,'Soft cannot lower Strict rule coverage');
+  assert.equal(soft.coverage.output_coverage,1,'Soft must fill every eligible output span');
+  assert.equal(soft.coverage.output_covered,soft.coverage.input_total);
+  assert.ok(strict.coverage.rule_coverage<1,'the selected unresolved control must expose a Strict gap');
+  assert.ok(soft.coverage.fallback_covered>0,'Soft must mark the filled gap as fallback');
 });

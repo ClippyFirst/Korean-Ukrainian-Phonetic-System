@@ -13,7 +13,7 @@ def test_complex_coda_ipa_is_supported():
 
 def test_complex_coda_liaison_requires_formal_morpheme_evidence_for_unlisted_forms():
     expected={
-        "앉아":("an.dʑa","앉>아"),
+        "앉아":("aɲ.dʑa","앉>아"),
         "닭을":("tal.ɡɯl","닭>을"),
         "젊어":("tɕʌl.mʌ","젊>어"),
     }

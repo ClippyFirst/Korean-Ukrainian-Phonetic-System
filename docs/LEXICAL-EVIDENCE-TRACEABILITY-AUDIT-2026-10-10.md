@@ -4,7 +4,7 @@
 
 This is a **metadata audit**, not a claim that these records lack normative support. It identifies lexical rows whose `rule_notes` do not explicitly name a numbered article (for example, `§18`) or cite the Standard Pronunciation Rules by title. Many notes already describe a sound process and point to an official National Institute of Korean Language (NIKL) source; the gap is that the mapping from that evidence to a numbered rule is not normalized.
 
-Snapshot: `data/korean/lexical_pronunciations.csv` contains **644** rows; **0** rows meet the audit filter.
+Snapshot: `data/korean/lexical_pronunciations.csv` contains **740** rows; **0** rows meet the audit filter.
 
 ## Source-type counts
 
@@ -117,3 +117,20 @@ The FAQ explicitly names `한글맞춤법` §§13/17, not `표준 발음법`. Le
 - Q&A `qna_seq=312381` (answer 2025-04-05) directly attests `좋아[조ː아]` and cites Standard Pronunciation Rules §12(4) for ㅎ deletion.
 - Updated both source-register records and three lexical notes; added regression tests for exact forms, direct-source scope, and the §29 negative-control interpretation.
 - **Current inventory:** 16/60 newly inventoried pages content-checked: 9 direct for target forms, 2 partial, 5 contextual-example-only; 44 remain citation-only/unreviewed. Item-level KOGL marks and independent IPA/Ukrainian validation remain unresolved.
+
+
+## 2026-11-29: lexical length controls
+
+The inventory now contains 36 additional exact NIKL Korean Basic Dictionary headword records. They are explicitly marked `Lexical-source control` because each row records a dictionary-listed Hangul pronunciation for one exact lexical item; the 2026-11-29 additions include `벌이다` [버ː리다], `연예인` [여ː녜인], `정리하다` [정ː니하다], and `전략` [절ː략]. They do not claim a productive phonological rule or infer length from spelling. The Hangul length mark is source-attested; IPA is project-derived, and Ukrainian target candidates remain provisional. These controls therefore do not enter the article-mapping review queue. No audio or independent expert adjudication was available or used; item-level reuse markings remain unverified.
+
+
+## 2026-11-29 IPA length placement and shared-runtime audit
+
+The 740-row shared lexical-pronunciation table contains 189 length-marked primary IPA rows. `유사성` [유ː사썽] preserves the dictionary-attested ㅠː as an unselected `juː` lexical variant while retaining the short primary reading observed in UGTPHON. `개장` has an additional unselected `kɛː.dʑaŋ` Narrow candidate directly attested by NIKL Q&A 331801 for the opening sense; it is not selected because the benchmark token lacks sense context. The newly integrated exact NIKL entry `유사성` [유ː사썽] preserves ㅠː as `juː` and the word-specific fortis onset; it is an exact lexical record, not a productive suffix rule. A segment-level scan found 18 cases where the length mark was attached to a coda consonant rather than the vowel nucleus; all 18 were corrected. Examples: `한문` `hanː|mun` → `haːn|mun`, `항목` `haŋː|mok̚` → `haːŋ|mok̚`, and `항로` `haŋː|no` → `haːŋ|no`. The regression suite now asserts that lexical IPA length marks do not attach to consonant segments.
+
+The five exact NIKL entries `다하다`, `대형`, `돌다`, `매번`, and `말씀하다` are already represented with their source/evidence rows. They are applied through the shared CSV in both Python and Browser; duplicate hard-coded length maps were removed from the low-level IPA modules. Exact lexical length is limited to the first syllable of the exact word. The negative control `개장` remains short; the SIGMORPHON/WikiPron length label is not allowed to override the official dictionary reading.
+
+
+## 2026-11-30: exact NIKL attestation for 권총
+
+NIKL Korean Basic Dictionary entry 37397 directly lists `권총[권ː총]`. The shared lexical table stores the exact headword's first-syllable length as project IPA `kwʌːn|tɕʰoŋ`; this is derived IPA, not source IPA. The corresponding SIGMORPHON row also contains coda-nasal palatalization and the reference [ɘː] notation; existing source-conditioned and reference-quality candidates compose with the newly source-attested length candidate inside Narrow Exact. The reading is exact-word scoped and unselected; no generic length rule is added. The 22 other unadjudicated words remain excluded from length overrides.

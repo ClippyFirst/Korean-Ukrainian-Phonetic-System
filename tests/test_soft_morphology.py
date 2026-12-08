@@ -6,6 +6,11 @@ Run: pytest tests/test_soft_morphology.py -q
 
 from __future__ import annotations
 
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
 import pytest
 
 # Adjust import path if package layout differs in the target repo.
@@ -17,6 +22,9 @@ from korean_ukrainian.soft_morphology import (
 )
 from korean_ukrainian.phonology import parse_syllables
 from korean_ukrainian.rules import apply_ordered_rules, RuleTrace
+from korean_ukrainian.pipeline import phoneticize_korean
+from korean_ukrainian.pipeline import transliterate_korean
+from korean_ukrainian import pipeline as pipeline_module
 
 
 def test_inventory_is_closed():
@@ -125,3 +133,155 @@ def test_mark_heuristic_only_allowed_rules():
     # R016 is not in SOFT_ALLOWED_RULES → unchanged
     assert tr.status == "established"
     assert tr.source == "NIKL"
+
+
+def test_pipeline_soft_resolves_licensed_ending_only_as_low_confidence():
+    strict = phoneticize_korean("칡칡이", morphology_mode="strict")
+    soft = phoneticize_korean("칡칡이", morphology_mode="soft")
+
+    assert strict["pronunciation_status"] == "unresolved"
+    assert soft["pronunciation_status"] != "unresolved"
+    assert soft["ipa"]["ipa"]
+    assert soft["ipa_status"] == "provisional"
+    assert any(
+        trace.get("rule_id") == "R002"
+        and trace.get("status") == "heuristic-low-confidence"
+        and trace.get("confidence") == "low"
+        for trace in soft["rules"]
+    )
+    assert soft["extended_ipa"]["target_adapter"]["status"] == "not-run-by-phoneticizer"
+
+
+def test_soft_unresolved_morphology_gets_typed_candidate_only_fallback():
+    strict = phoneticize_korean("긁고", morphology_mode="strict")
+    soft = phoneticize_korean("긁고", morphology_mode="soft")
+
+    assert strict["pronunciation_status"] == "unresolved"
+    assert soft["pronunciation_status"] == "heuristic"
+    assert soft["ipa"]["ipa"] == strict["ipa"]["ipa"]
+    assert soft["ipa"]["phonetic_result_type"] == "mixed-surface-ipa-and-orthographic-fallback"
+    assert soft["ipa"]["confidence"] == "low"
+    assert soft["ipa"]["fallback_contexts"][0]["rule_id"] == "R008"
+    assert soft["ipa_is_diagnostic_only"] is True
+    assert soft["extended_ipa"]["target_adapter"]["status"] == "not-run-by-phoneticizer"
+
+    target = transliterate_korean("긁고", morphology_mode="soft")
+    assert target["ukrainian_orthography"] is None
+    assert target["candidate_orthography"]
+    assert target["candidate_status"] == "soft-low-confidence"
+    assert target["target_status"] == "provisional"
+
+
+@pytest.mark.parametrize(
+    ("word", "rule_id", "browser_flag"),
+    [
+        ("긁고", "R008", "__rieulGiyeokUnlicensed"),
+        ("넋하고", "R004", "__complexHAspirationUnlicensed"),
+    ],
+)
+def test_python_soft_fallback_matches_browser_engine_on_same_fixtures(word, rule_id, browser_flag):
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable; cross-runtime parity runs in CI")
+
+    repository_root = Path(__file__).resolve().parents[1]
+    probe = repository_root / "tests" / "soft_fallback_browser_probe.mjs"
+    completed = subprocess.run(
+        [node, str(probe), word],
+        cwd=repository_root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    browser = json.loads(completed.stdout.strip().splitlines()[-1])
+    python = phoneticize_korean(word, morphology_mode="soft")
+    target = transliterate_korean(word, morphology_mode="soft")
+
+    assert browser["ipa"] == python["ipa"]["ipa"], (
+        f"Browser={browser['ipa']!r}; Python={python['ipa']['ipa']!r}"
+    )
+    assert browser["pronunciation_status"] == python["pronunciation_status"] == "heuristic"
+    assert browser["phonetic_result_type"] == python["ipa"]["phonetic_result_type"]
+    assert browser["status"] == "soft-orthographic-fallback"
+    assert browser["ukrainian"] == ""
+    assert browser["candidate_ukrainian"] == target["candidate_orthography"]
+    assert browser["candidate_status"] == target["candidate_status"]
+    assert target["ukrainian_orthography"] is None
+    assert browser["fallback"][0]["source"] == word[0]
+    assert browser_flag in browser["fallback"][0]["unresolvedMorphologyFlags"]
+    assert python["fallback_contexts"][0]["rule_id"] == rule_id
+    assert python["fallback_contexts"][0]["source_span"] == {"start": 0, "end": 1}
+
+
+def test_soft_fallback_does_not_cross_an_eojeol_boundary_in_either_runtime():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable; cross-runtime parity runs in CI")
+
+    word = "긁 고"
+    repository_root = Path(__file__).resolve().parents[1]
+    probe = repository_root / "tests" / "soft_fallback_browser_probe.mjs"
+    completed = subprocess.run(
+        [node, str(probe), word],
+        cwd=repository_root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    browser = json.loads(completed.stdout.strip().splitlines()[-1])
+    python = phoneticize_korean(word, morphology_mode="soft")
+
+    assert python["fallback_contexts"] == []
+    assert browser["fallback"] == []
+    assert python["pronunciation_status"] != "heuristic"
+    assert browser["status"] != "soft-orthographic-fallback"
+
+
+def test_soft_mode_rejects_mixed_non_hangul_input_without_filtering():
+    with pytest.raises(ValueError, match="unsupported non-Hangul"):
+        phoneticize_korean("가A", morphology_mode="soft")
+
+
+def test_lexicon_additions_are_loaded_only_from_the_selected_base_directory(tmp_path, monkeypatch):
+    repository_dir = tmp_path / "checkout-data"
+    installed_dir = tmp_path / "site-packages-data"
+    repository_dir.mkdir()
+    installed_dir.mkdir()
+    (repository_dir / "lexical_pronunciations.csv").write_text(
+        "input,ipa_syllables\nrepo-base,ka\n", encoding="utf-8"
+    )
+    (repository_dir / "lexical_additions_repo.csv").write_text(
+        "input,ipa_syllables\nrepo-addition,ko\n", encoding="utf-8"
+    )
+    (installed_dir / "lexical_additions_stale.csv").write_text(
+        "input,ipa_syllables\nstale-installed-addition,k͈o\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(pipeline_module, "_LEXICON_PATH", repository_dir / "lexical_pronunciations.csv")
+    monkeypatch.setattr(pipeline_module, "_INSTALLED_LEXICON_PATH", installed_dir / "lexical_pronunciations.csv")
+
+    lexicon = pipeline_module._load_lexicon()
+
+    assert set(lexicon) == {"repo-base", "repo-addition"}
+    assert "stale-installed-addition" not in lexicon
+
+
+def test_lexicon_loader_uses_installed_data_when_checkout_base_is_absent(tmp_path, monkeypatch):
+    repository_dir = tmp_path / "checkout-data"
+    installed_dir = tmp_path / "site-packages-data"
+    repository_dir.mkdir()
+    installed_dir.mkdir()
+    (installed_dir / "lexical_pronunciations.csv").write_text(
+        "input,ipa_syllables\nwheel-base,ka\n", encoding="utf-8"
+    )
+    (installed_dir / "lexical_additions_wheel.csv").write_text(
+        "input,ipa_syllables\nwheel-addition,ko\n", encoding="utf-8"
+    )
+    (repository_dir / "lexical_additions_orphan.csv").write_text(
+        "input,ipa_syllables\norphan-checkout-addition,k͈o\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(pipeline_module, "_LEXICON_PATH", repository_dir / "lexical_pronunciations.csv")
+    monkeypatch.setattr(pipeline_module, "_INSTALLED_LEXICON_PATH", installed_dir / "lexical_pronunciations.csv")
+
+    lexicon = pipeline_module._load_lexicon()
+
+    assert set(lexicon) == {"wheel-base", "wheel-addition"}

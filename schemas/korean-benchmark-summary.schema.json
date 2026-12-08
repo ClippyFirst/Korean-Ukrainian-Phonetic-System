@@ -166,8 +166,7 @@
           "morphology_mode": {
             "enum": [
               "strict",
-              "soft",
-              "super-soft"
+              "soft"
             ]
           },
           "ipa_profile": {
@@ -331,6 +330,187 @@
         },
         "additionalProperties": true
       }
+    },
+    "dotless_engine_matrix": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "engine_count",
+        "track_count",
+        "engine_order",
+        "track_order",
+        "scoring_contract",
+        "normalization_contract",
+        "prediction_dot_policy",
+        "gold_reference_policy",
+        "other_normalization",
+        "tracks",
+        "interpretation"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "engine_count": {
+          "const": 11
+        },
+        "track_count": {
+          "const": 6
+        },
+        "engine_order": {
+          "type": "array",
+          "minItems": 11,
+          "maxItems": 11,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "track_order": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "scoring_contract": {
+          "const": "single-primary-output-dot-normalized-diagnostic-v1"
+        },
+        "normalization_contract": {
+          "const": "engine-owned-prediction-only-syllable-dot-v2"
+        },
+        "prediction_dot_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gold_reference_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "other_normalization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interpretation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tracks": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "track",
+              "benchmark",
+              "eligible_tokens",
+              "engine_order",
+              "engines"
+            ],
+            "properties": {
+              "track": {
+                "type": "string",
+                "minLength": 1
+              },
+              "benchmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "eligible_tokens": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "engine_order": {
+                "type": "array",
+                "minItems": 11,
+                "maxItems": 11,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "engines": {
+                "type": "object",
+                "minProperties": 11,
+                "maxProperties": 11,
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "eligible_tokens",
+                    "scored_tokens",
+                    "coverage",
+                    "exact_matches",
+                    "exact_match_rate",
+                    "coverage_adjusted_exact_match_rate",
+                    "character_error_rate",
+                    "scoring_contract"
+                  ],
+                  "properties": {
+                    "eligible_tokens": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "scored_tokens": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "coverage": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "exact_matches": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "exact_match_rate": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "coverage_adjusted_exact_match_rate": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "character_error_rate": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "reference_characters": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "scoring_contract": {
+                      "const": "single-primary-output-dot-normalized-diagnostic-v1"
+                    },
+                    "profile_id": {
+                      "type": "string"
+                    },
+                    "profile_version": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

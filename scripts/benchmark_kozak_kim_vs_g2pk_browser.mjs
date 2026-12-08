@@ -26,8 +26,8 @@ const G2PK_OPTIONS = Object.freeze({
   toSyl: true
 });
 
-function scorePrediction(predictedRaw, variants) {
-  const predicted = normalizeIpa(predictedRaw);
+export function scorePrediction(predictedRaw, variants, { removeDots = false } = {}) {
+  const predicted = normalizeIpa(predictedRaw, { removeDots });
   const distances = variants.map((gold, index) => ({
     index,
     gold,
@@ -194,7 +194,7 @@ export function evaluateRows(rows, kozakKimEngine, rawG2pK) {
         skippedMissingGold += 1;
         continue;
       }
-      const variants = goldRaw.split(',').map(normalizeIpa).filter(Boolean);
+      const variants = goldRaw.split(',').map(value => normalizeIpa(value, { removeDots: false })).filter(Boolean);
       if (!variants.length) {
         skippedMissingGold += 1;
         continue;
@@ -213,7 +213,7 @@ export function evaluateRows(rows, kozakKimEngine, rawG2pK) {
         const result = kozakKimEngine.convert(source, { morphologyMode: 'strict' });
         const status = result.pronunciation_status ?? (result.ipa ? 'resolved' : 'unresolved');
         if (status === 'resolved' && typeof result.ipa === 'string' && result.ipa.trim()) {
-          kozak = scorePrediction(result.ipa, variants);
+          kozak = scorePrediction(result.ipa, variants, { removeDots: true });
           kozak.surface = result.surfaceHangul || source;
           kozak.pronunciation_status = status;
         } else {
@@ -242,7 +242,7 @@ export function evaluateRows(rows, kozakKimEngine, rawG2pK) {
           const result = kozakKimEngine.convertSurface(g2pkSurface, { morphologyMode: 'strict' });
           const status = result.pronunciation_status ?? (result.ipa ? 'resolved' : 'unresolved');
           if (status === 'resolved' && typeof result.ipa === 'string' && result.ipa.trim()) {
-            g2pk = scorePrediction(result.ipa, variants);
+            g2pk = scorePrediction(result.ipa, variants, { removeDots: false });
             g2pk.surface = g2pkSurface;
             g2pk.pronunciation_status = status;
           } else {

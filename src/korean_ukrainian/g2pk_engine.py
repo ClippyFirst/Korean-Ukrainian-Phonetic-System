@@ -99,7 +99,7 @@ def _surface_ipa(surface: str, source_text: str) -> dict[str, Any]:
             items = parse_syllables(token)
             source_word = source_words[source_index] if source_index < len(source_words) else ""
             source_index += 1
-            rendered = realize_syllables(items, level="broad")
+            rendered = realize_syllables(items, level="broad", palatalize_nasals=False)
             word_ipa = rendered["ipa"]
             syllables.extend(rendered["syllables"])
             display_parts.append(word_ipa)

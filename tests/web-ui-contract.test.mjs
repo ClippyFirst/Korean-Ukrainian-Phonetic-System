@@ -79,7 +79,7 @@ test('editable adversarial passage has a complete IPA path without inline placeh
   const lexicalCsv=read('data/korean/lexical_pronunciations.csv');
   const engine=createEngine(csv,lexicalCsv);
   const passage='국립국어원 표준 발음 규정을 확인하는 연구자는 다음을 한 번에 비교했다.';
-  const r=engine.convert(passage,{morphologyMode:'practical'});
+  const r=engine.convert(passage,{morphologyMode:'soft'});
   const visibleTarget=r.ukrainian||r.candidate_ukrainian||'';
   assert.ok(visibleTarget.length>0);
   if(r.candidate_status==='provisional') assert.equal(r.ukrainian,'');
@@ -151,13 +151,13 @@ test('result provenance uses compact labelled metadata and names the active proc
   assert.match(main,/Дослідницький режим · \$\{morphologyDescriptions\.find/);
   assert.match(main,/phonologyStatusValue\.textContent=/);
   assert.match(main,/phonologyCoverageValue\.textContent=coverageLabel/);
-  assert.match(main,/r\.candidate_status==='super-soft-low-confidence'/);
+  assert.match(main,/r\.candidate_status==='soft-low-confidence'/);
   assert.match(ukrainianPanel,/id="target-status-note" class="results-note target-status-note" hidden/);
   assert.match(ukrainianPanel,/id="target-status-value" class="status-meta-value"/);
   assert.match(main,/targetStatusValue\.textContent=/);
   assert.match(main,/if\(targetStatusValue&&currentCandidateStatus==='provisional'\)targetStatusValue\.textContent=/);
   assert.doesNotMatch(main,/targetStatusNote\.textContent/);
-  assert.match(main,/r\.candidate_status==='super-soft-low-confidence'\?\(candidateText\?/);
+  assert.match(main,/r\.candidate_status==='soft-low-confidence'\?\(candidateText\?/);
   assert.match(main,/Український запис недоступний; резервні читання мають низьку впевненість/);
   assert.match(main,/Показано попередній кандидат, не підтверджений результат/);
   assert.match(editorial,/\.editorial-site \.result-provenance,\.editorial-site \.target-status-note\{display:flex;flex-wrap:wrap;[\s\S]*?width:fit-content;max-width:100%/);
@@ -222,25 +222,36 @@ test('live browser smoke follows the inline Ukrainian result contract',()=>{
   assert.doesNotMatch(smoke,/candidate-copy-button|Показано попередній кандидат.*окрем/u);
 });
 
-test('Super-soft status reports the low-confidence share alongside input coverage',()=>{
+test('Soft status reports the low-confidence share alongside input coverage',()=>{
   const main=read('src/main.js');
-  assert.match(main,/low_confidence_share/u);
-  assert.match(main,/низька впевненість:/u);
+  assert.match(main,/fallback_coverage/u);
+  assert.match(main,/fallback:/u);
 });
 
 
-test('three research profiles distinguish heuristic Soft from grapheme-only Super-soft',()=>{
+test('two research modes expose Soft fallback while retiring Super-soft',()=>{
   const html=read('index.html');
   const engine=read('src/app/engine_convert.js');
   const main=read('src/main.js');
   assert.match(html,/id="morphology-level" type="range"/u);
-  assert.match(html,/Строгий[\s\S]*М’який[\s\S]*Суперм’який/u);
+  assert.match(html,/Строгий/u);
+  assert.match(html,/М’який/u);
+  assert.doesNotMatch(html,/Суперм’який|super-soft-morphology/u);
   assert.ok(html.indexOf('id="morphology-level"')<html.indexOf('id="soft-morphology"'),'the visible slider precedes hidden compatibility inputs');
-  assert.match(engine,/requestedMorphologyMode==='soft'\?'super-soft'/u);
-  assert.match(engine,/requestedMorphologyMode==='super-soft'\?'grapheme-fallback'/u);
-  assert.match(engine,/super-soft-grapheme-ipa-fallback/u);
-  assert.match(main,/morphologyDescriptions[\s\S]*mode:'strict'[\s\S]*mode:'soft'[\s\S]*mode:'super-soft'/u);
+  assert.ok(engine.includes("requestedMorphologyMode==='soft'?'soft-fallback'"));
+  assert.match(engine,/super-soft mode has been retired; use soft/u);
+
+  assert.ok(main.includes("mode:'strict'")&&main.includes("mode:'soft'"));
+  assert.doesNotMatch(main,/mode:'super-soft'/u);
   assert.match(main,/morphologyLevel\?\.value/u);
+  assert.match(main,/Soft output coverage/u);
+  assert.match(main,/точних фонетичних і морфологічних умов/u);
+  assert.match(main,/частку складів, визначених саме правилами Strict/u);
+  assert.match(main,/не змінює їхні визначені IPA-результати/u);
+  assert.match(main,/100% наявності IPA-виходу/u);
+  assert.match(main,/Strict rule coverage/u);
+  assert.ok(main.includes('view.layers.narrow.output_set'));
+  assert.match(main,/Narrow Exact оцінює повну множину/u);
 });
 
 
@@ -290,4 +301,13 @@ test('jogakbo hero keeps all three specimen labels and values visible without ov
   assert.match(css,/grid-template-rows:repeat\(3,minmax\(116px,auto\)\)/);
   assert.match(css,/\.specimen-flow \.specimen-label\{[\s\S]*display:block/);
   assert.match(css,/\.specimen-flow \.specimen-ua\{[\s\S]*white-space:normal/);
+});
+
+
+test('Extended IPA bounds the visible variant preview without truncating the Narrow Exact set',()=>{
+  const main=read('src/main.js');
+  assert.ok(main.includes('const NARROW_VARIANT_DISPLAY_LIMIT=24;'));
+  assert.ok(main.includes('narrowVariants.slice(0,NARROW_VARIANT_DISPLAY_LIMIT)'));
+  assert.ok(main.includes('narrowOutputSet.length'));
+  assert.ok(main.includes('унікальних Narrow-форм і композицій входять до Narrow Exact'));
 });

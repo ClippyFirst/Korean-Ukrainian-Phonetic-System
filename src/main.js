@@ -3,10 +3,12 @@ import lexicalCsv from '../data/korean/lexical_pronunciations.csv?raw';
 import lexicalAdditionsCsv from '../data/korean/lexical_additions_2026-10-15.csv?raw';
 import ipaAdjudicationCsv from '../data/korean/lexical_additions_ipa-adjudication-2026-10-24.csv?raw';
 import {createEngine} from './app/engine.js';
+import {buildExtendedIpaResult} from './app/extended_ipa.js';
+import {phonemicIpaFromHangul} from './app/phonemic_ipa.js';
 import {createG2pWebAdapter} from './app/g2pk_web.js';
 import {traceIpaMappingDetailed} from './app/engine_ipa.js';
 import {romanizeRevised} from './app/romanization.js';
-import {renderSuperSoftCandidate, stripUncertaintyBrackets} from './app/super_soft_annotation.js';
+import {renderSuperSoftCandidate as renderSoftCandidate, stripUncertaintyBrackets} from './app/super_soft_annotation.js';
 import {convertHangulToHanja, createHanjaConverter} from './app/hanja.js';
 import niklMasterPassage from '../tests/fixtures/nikl-all-articles-master-passage-2026-10-22.txt?raw';
 
@@ -37,17 +39,16 @@ const engine=createEngine(canonicalCsv, mergedLexicalCsv);
 // is passed to the separate research engine above, never as a practical override.
 const webEngine=createG2pWebAdapter(engine);
 const softToggle=document.querySelector('#soft-morphology');
-const superSoftToggle=document.querySelector('#super-soft-morphology');
 const morphologyLevel=document.querySelector('#morphology-level');
 const morphologyLevelValue=document.querySelector('#morphology-level-value');
 const morphologyLevelGuidance=document.querySelector('#morphology-level-guidance');
 const modePractical=document.querySelector('#mode-practical');
 const modeResearch=document.querySelector('#mode-research');
 const researchOptions=document.querySelector('#research-options');
+const researchEngine=document.querySelector('#research-engine');
 const morphologyDescriptions=[
-  {name:'Строгий',mode:'strict',description:'Лише правила з належним джерельним обґрунтуванням. Найвища обережність; невирішені випадки залишаються невизначеними.'},
-  {name:'М’який',mode:'soft',description:'Додає формальні морфологічні та практичні евристики й типізований IPA-резерв для невирішених переходів. Покриття ширше, але частина результатів має низьку впевненість.'},
-  {name:'Суперм’який',mode:'super-soft',description:'Розкладає склади хангиля на графеми, формує IPA й передає його до українського адаптера. Контекстні правила не вгадуються; це найширше графемне покриття з найнижчою впевненістю.'}
+  {name:'Строгий',mode:'strict',description:'Лише джерельно обґрунтовані правила за точних фонетичних і морфологічних умов. Невирішені випадки залишаються невизначеними; покриття показує частку складів, визначених саме правилами Strict.'},
+  {name:'М’який',mode:'soft',description:'Спочатку застосовує всі правила Strict і не змінює їхні визначені IPA-результати. Лише для невирішених фрагментів додає найближчий доступний варіант із низькою впевненістю. Ціль — 100% наявності IPA-виходу, а не 100% точність.'}
 ];
 function currentMorphologyMode(){
   if(modeResearch&&modeResearch.checked){
@@ -55,11 +56,13 @@ function currentMorphologyMode(){
   }
   return 'practical';
 }
+function currentResearchEngine(){
+  return researchEngine?.value==='narrow-v36'?'narrow-v36':'native';
+}
 function syncMorphologyLevel(){
-  const level=Math.max(0,Math.min(2,Number(morphologyLevel?.value)||0));
+  const level=Math.max(0,Math.min(1,Number(morphologyLevel?.value)||0));
   const selected=morphologyDescriptions[level];
   if(softToggle)softToggle.checked=level===1;
-  if(superSoftToggle)superSoftToggle.checked=level===2;
   if(morphologyLevelValue)morphologyLevelValue.textContent=selected.name;
   if(morphologyLevelGuidance)morphologyLevelGuidance.textContent=selected.description;
   if(morphologyLevel)morphologyLevel.setAttribute('aria-valuetext',selected.name);
@@ -68,6 +71,7 @@ function syncModeUi(){
   if(researchOptions){
     researchOptions.hidden=!(modeResearch&&modeResearch.checked);
   }
+  if(researchEngine)researchEngine.disabled=!(modeResearch&&modeResearch.checked);
   syncMorphologyLevel();
 }
 const input=document.querySelector('#source-input');
@@ -96,6 +100,16 @@ const ukrainianCleanCopyButton=document.querySelector('#ukrainian-clean-copy-but
 const surfaceReading=document.querySelector('#surface-reading');
 const surfaceOutput=document.querySelector('#result-surface');
 const ipa=document.querySelector('#result-ipa');
+const extendedIpaToggle=document.querySelector('#extended-ipa-enabled');
+const extendedIpaPanel=document.querySelector('#panel-extended-ipa');
+const extendedIpaPhonemic=document.querySelector('#extended-ipa-phonemic');
+const extendedIpaPhonemicStatus=document.querySelector('#extended-ipa-phonemic-status');
+const extendedIpaBroad=document.querySelector('#extended-ipa-broad');
+const extendedIpaNarrow=document.querySelector('#extended-ipa-narrow');
+const extendedIpaStatus=document.querySelector('#extended-ipa-status');
+const extendedIpaVariants=document.querySelector('#extended-ipa-variants');
+const extendedIpaTrace=document.querySelector('#extended-ipa-trace');
+const extendedIpaContext=document.querySelector('#extended-ipa-context');
 const romanization=document.querySelector('#result-romanization');
 const hanjaOutput=document.querySelector('#result-hanja');
 const hanjaEngineStatus=document.querySelector('#hanja-engine-status');
@@ -178,6 +192,7 @@ const uaCandidateButton=document.querySelector('#ua-candidate-button');
 let selectedUaView='unconfirmed';
 let currentConfirmedOutput='';
 let currentTargetUnconfirmed=true;
+let currentTargetMessage='';
 let currentCandidateStatus='';
 function selectUaView(view){
   selectedUaView=view==='candidate'?'candidate':'unconfirmed';
@@ -195,7 +210,7 @@ function selectUaView(view){
   // switching to a candidate: candidateValue is only hidden storage.
   if(output){
     output.hidden=false;
-    output.textContent=candidateSelected?(candidateValue?.textContent||'Дослідницький результат недоступний'):(currentTargetUnconfirmed?'Немає підтвердженого запису':currentConfirmedOutput);
+    output.textContent=candidateSelected?(candidateValue?.textContent||'Дослідницький результат недоступний'):(currentTargetUnconfirmed?(currentTargetMessage||'Немає підтвердженого запису'):currentConfirmedOutput);
     output.classList.toggle('result-unconfirmed',currentTargetUnconfirmed&&!candidateSelected);
   }
   if(candidateNote)candidateNote.hidden=!candidateSelected||!candidateValue?.textContent;
@@ -207,11 +222,11 @@ function selectUaView(view){
 if(uaUnconfirmedButton)uaUnconfirmedButton.addEventListener('click',()=>selectUaView('unconfirmed'));
 if(uaCandidateButton)uaCandidateButton.addEventListener('click',()=>selectUaView('candidate'));
 const RULE_LABELS={
-  'super-soft-grapheme-fallback':'суперм’який графемний IPA-резерв · низька впевненість',
-  'super-soft-orthographic-fallback':'м’який резерв: складове IPA без морфологічного припущення',
-  'super-soft-practical-heuristic':'суперм’яка евристика практичного рівня · низька впевненість',
-  'super-soft-morphology-heuristic':'суперм’яка морфологічна гіпотеза · низька впевненість',
-  'super-soft-literal-preservation':'нескладовий знак збережено без вигаданої вимови',
+  'retired-grapheme-fallback':'застарілий графемний IPA-резерв · низька впевненість',
+  'soft-orthographic-fallback':'м’який резерв: складове IPA без морфологічного припущення',
+  'soft-practical-heuristic':'м’який практичний резерв · низька впевненість',
+  'soft-morphology-heuristic':'м’яка морфологічна гіпотеза · низька впевненість',
+  'soft-literal-preservation':'нескладовий знак збережено без вигаданої вимови',
   'g2pk-js-surface-realization':'g2pK: нормативна поверхнева реалізація',
   'contextual-voicing':'контекстне озвончення ㄱ/ㄷ/ㅂ/ㅈ',
   'tensification':'напруження початкового приголосного',
@@ -223,21 +238,73 @@ const RULE_LABELS={
   'ipa-to-ukrainian-unmapped-segment':'немає українського відповідника для сегмента IPA'
 };
 function describeRule(rule){return RULE_LABELS[rule]||rule.replaceAll('-',' ');}
-const STATUS_LABELS={'canonical':'Нормативна базова форма','contextual':'Контекстне правило застосовано','lexical':'Словникова вимова','lexical-review':'Потребує перевірки','practical-transliteration':'Практична евристика','heuristic-low-confidence':'Низька впевненість','super-soft-grapheme-fallback':'Суперм’який графемний IPA-резерв · низька впевненість','super-soft-orthographic-fallback':'М’який резервний запис · низька впевненість','super-soft-practical-heuristic':'М’яка практична евристика · низька впевненість','super-soft-morphology-heuristic':'М’яка морфологічна гіпотеза · низька впевненість','super-soft-heuristic-coverage':'М’який режим · евристичне покриття','super-soft-maximum-coverage':'М’який режим · широке покриття','literal-preserved':'Збережено як буквальний запис','unresolved':'Не визначено'};
+const STATUS_LABELS={'canonical':'Нормативна базова форма','contextual':'Контекстне правило застосовано','lexical':'Словникова вимова','lexical-review':'Потребує перевірки','practical-transliteration':'Практична евристика','heuristic-low-confidence':'Низька впевненість','retired-grapheme-fallback':'Застарілий графемний IPA-резерв · низька впевненість','soft-orthographic-fallback':'М’який резервний запис · низька впевненість','soft-practical-heuristic':'М’який практичний резерв · низька впевненість','soft-morphology-heuristic':'М’яка морфологічна гіпотеза · низька впевненість','soft-heuristic-coverage':'М’який режим · евристичне покриття','soft-maximum-coverage':'М’який режим · широке покриття','literal-preserved':'Збережено як буквальний запис','unresolved':'Не визначено'};
 function describeStatus(status){return STATUS_LABELS[status]||status;}
-function render(){const value=input.value;copyFeedback.hidden=true;count.textContent=`${[...value].length} символів`;if(!value){results.hidden=true;empty.hidden=false;issue.hidden=true;return;}const morphologyMode=currentMorphologyMode();const useG2p=!(modeResearch&&modeResearch.checked);const r=useG2p?webEngine.convert(value):engine.convert(value,{morphologyMode});empty.hidden=true;results.hidden=false;const candidateText=r.candidate_ukrainian??r.candidate_orthography??'';const candidateDisplayText=['soft','super-soft'].includes(morphologyMode)?renderSuperSoftCandidate(r.trace,candidateText):candidateText;const hasCandidate=Boolean(candidateText||r.target_status==='provisional');const targetUnconfirmed=hasCandidate||r.target_status==='unavailable'||r.target_status==='provisional';currentTargetUnconfirmed=targetUnconfirmed;currentCandidateStatus=r.candidate_status||'';currentConfirmedOutput=r.ukrainian||'';if(candidateValue)candidateValue.textContent=candidateDisplayText;if(candidateNote)candidateNote.textContent=['soft','super-soft'].includes(morphologyMode)?'Попередній кандидат — не підтверджений результат. У квадратних дужках [фрагмент] позначено ділянки з низькою впевненістю. Перед використанням перевірте IPA та українську адаптацію.':'Попередній кандидат — не підтверджений результат. Перед використанням перевірте IPA та українську адаптацію.';if(uaCandidateButton)uaCandidateButton.disabled=!hasCandidate;if(!hasCandidate&&selectedUaView==='candidate')selectedUaView='unconfirmed';selectUaView(selectedUaView);surfaceOutput.textContent=r.surfaceHangul||'';surfaceReading.hidden=!r.surfaceHangul;ipa.textContent=r.ipa;romanization.textContent=r.surfaceHangul?romanizeRevised(r.surfaceHangul):'—';analysis.textContent=r.analysis;renderHanja(value);const coverageLabel=['soft','super-soft'].includes(morphologyMode)&&r.coverage&&r.coverage.input_total?`покриття складів Hangul: ${Math.round(r.coverage.input_coverage*100)}% (${r.coverage.input_covered}/${r.coverage.input_total}) · облік фрагментів: ${Math.round(r.coverage.trace_coverage*100)}% · низька впевненість: ${Math.round((r.coverage.low_confidence_share??0)*100)}% (${r.coverage.low_confidence_units??0}/${r.coverage.input_total})`:'';
+const NARROW_VARIANT_DISPLAY_LIMIT=24;
+function renderExtendedIpa(source,useG2p,morphologyMode='strict'){
+  const enabled=Boolean(!useG2p&&(extendedIpaToggle?.checked||currentResearchEngine()==='narrow-v36'));
+  if(extendedIpaPanel)extendedIpaPanel.hidden=!enabled;
+  if(!enabled)return null;
+  const phonemicResult=phonemicIpaFromHangul(source);
+  // Narrow v36 follows the same Strict/Soft selection as Native. Soft
+  // keeps low-confidence spans explicit and never upgrades Narrow to target-ready.
+  const broadResult=engine.convert(source,{morphologyMode,ipaProfile:'clippyfirst-korean-broad-v1'});
+  const view=buildExtendedIpaResult(source,broadResult,phonemicResult,{morphologyMode});
+  if(extendedIpaPhonemic)extendedIpaPhonemic.textContent=view.layers.phonemic.ipa||'Немає повного фонемного аналізу для цього вводу';
+  if(extendedIpaPhonemicStatus)extendedIpaPhonemicStatus.textContent='Профіль: '+(view.layers.phonemic.profile_id||'недоступний')+' · '+view.layers.phonemic.status+'. Це детерміноване відображення фонемних складників (початковий приголосний — голосний — кінцевий приголосний); поверхневі чергування, лексичні винятки й акустична реалізація не моделюються. Це не незалежно вивірена еталонна транскрипція.';
+  if(extendedIpaBroad)extendedIpaBroad.textContent=view.layers.broad.ipa||'Немає повного результату';
+  const narrowOutputSet=Array.isArray(view.layers.narrow.output_set)?view.layers.narrow.output_set:[view.layers.narrow.ipa].filter(Boolean);
+  const narrowCoverage=view.layers.narrow.candidate_output||{};
+  const narrowSoftNote=morphologyMode==='soft'
+    ? ' · Soft-кандидати: '+Math.round((narrowCoverage.candidate_output_availability_rate??0)*100)+'% доступності, fallback-склади: '+(narrowCoverage.fallback_syllables??0)
+    : '';
+  const narrowSetLabel=morphologyMode==='soft'?'Soft candidate set':'Narrow Exact';
+  if(extendedIpaNarrow)extendedIpaNarrow.textContent=view.layers.narrow.ipa
+    ? view.layers.narrow.ipa+' · '+narrowSetLabel+': '+narrowOutputSet.length+' сумісних форм у множині'+narrowSoftNote
+    : 'Невизначено: IPA не формується для цього фрагмента';
+  if(extendedIpaStatus)extendedIpaStatus.textContent='Режим: '+(morphologyMode==='soft'?'Soft · низька впевненість для fallback-фрагментів':'Strict')+'. Широкий шар: '+view.layers.broad.profile_id+'. Вузький профіль: '+view.layers.narrow.profile_id+' · v'+view.layers.narrow.profile_version+' · '+view.layers.narrow.status+'. У Strict режимі Narrow Exact оцінює повну множину primary + усі джерельно позначені сумісні варіанти та їхні внутрішньослівні комбінації; у Soft режимі цей набір є лише діагностичним набором кандидатів. Автоматичний вибір мовцево-специфічної вимови не виконується. Soft fallback забезпечує наявність кандидата, а не доведену точність чи source-resolved вимову. Український запис не перебудовується з цього часткового профілю; цільовий адаптер для нього не схвалений.';
+  if(extendedIpaContext)extendedIpaContext.textContent='Дані про мовця, діалект, вік, стиль, темп, фокус і просодичну позицію не надані. Акустичні вимірювання не виводяться з написання; для цього текстового запиту їх немає.';
+  if(extendedIpaVariants){
+    extendedIpaVariants.textContent='';
+    const narrowVariants=[...new Map(view.layers.narrow.variants.map(variant=>[variant.ipa,variant])).values()];
+    const visibleVariants=narrowVariants.slice(0,NARROW_VARIANT_DISPLAY_LIMIT);
+    for(const variant of visibleVariants){
+      const item=document.createElement('p');
+      item.textContent='Варіант '+variant.id+': '+variant.ipa+' · '+(variant.environment||variant.evidence_status);
+      extendedIpaVariants.append(item);
+    }
+    if(narrowVariants.length>visibleVariants.length){
+      const omitted=document.createElement('p');
+      omitted.textContent='Ще '+(narrowOutputSet.length-1-visibleVariants.length)+' унікальних Narrow-форм і композицій входять до Narrow Exact, але не показані в цьому попередньому перегляді.';
+      extendedIpaVariants.append(omitted);
+    }
+    if(!narrowVariants.length)extendedIpaVariants.textContent='Для цього фрагмента немає окремо зареєстрованих Narrow-варіантів.';
+  }
+  if(extendedIpaTrace){
+    extendedIpaTrace.textContent='';
+    for(const item of view.trace){
+      const row=document.createElement('p');
+      row.textContent='['+(item.layer||'analysis')+'] '+item.source+' → '+(item.ipa||'—')+' · '+(item.rule_ids.join(', ')||'без контекстної зміни')+' · '+(item.environment||item.evidence_status);
+      extendedIpaTrace.append(row);
+    }
+  }
+  return view;
+}
+function render(){const value=input.value;copyFeedback.hidden=true;count.textContent=`${[...value].length} символів`;if(!value){results.hidden=true;empty.hidden=false;issue.hidden=true;return;}const morphologyMode=currentMorphologyMode();const useG2p=!(modeResearch&&modeResearch.checked);const selectedResearchEngine=useG2p?'g2pk':currentResearchEngine();const narrowResearch=selectedResearchEngine==='narrow-v36';if(extendedIpaToggle){extendedIpaToggle.disabled=narrowResearch;if(narrowResearch)extendedIpaToggle.checked=true;}const r=useG2p?webEngine.convert(value):engine.convert(value,{morphologyMode});empty.hidden=true;results.hidden=false;const candidateText=narrowResearch?'':(r.candidate_ukrainian??r.candidate_orthography??'');const candidateDisplayText=morphologyMode==='soft'?renderSoftCandidate(r.trace,candidateText):candidateText;const hasCandidate=!narrowResearch&&Boolean(candidateText||r.target_status==='provisional');const targetUnconfirmed=narrowResearch||hasCandidate||r.target_status==='unavailable'||r.target_status==='provisional';currentTargetUnconfirmed=targetUnconfirmed;currentTargetMessage=narrowResearch?'Narrow v36 — лише дослідницький IPA; український адаптер не схвалено (target_compatible=false).':'';currentCandidateStatus=narrowResearch?'narrow-research-only':r.candidate_status||'';currentConfirmedOutput=narrowResearch?'':r.ukrainian||'';if(candidateValue)candidateValue.textContent=candidateDisplayText;if(candidateNote)candidateNote.textContent=narrowResearch?'Narrow v36 не має схваленого IPA → українського адаптера. Для цього рушія показується лише IPA, без українського кандидата.':morphologyMode==='soft'?'Попередній кандидат — не підтверджений результат. У квадратних дужках [фрагмент] позначено ділянки з низькою впевненістю. Перед використанням перевірте IPA та українську адаптацію.':'Попередній кандидат — не підтверджений результат. Перед використанням перевірте IPA та українську адаптацію.';if(uaCandidateButton)uaCandidateButton.disabled=!hasCandidate;if(!hasCandidate&&selectedUaView==='candidate')selectedUaView='unconfirmed';selectUaView(selectedUaView);if(ukrainianCopyButton)ukrainianCopyButton.disabled=narrowResearch;if(ukrainianCleanCopyButton)ukrainianCleanCopyButton.disabled=narrowResearch;surfaceOutput.textContent=r.surfaceHangul||'';surfaceReading.hidden=!r.surfaceHangul;const extendedView=renderExtendedIpa(value,useG2p,morphologyMode);ipa.textContent=narrowResearch?(extendedView?.layers?.narrow?.ipa||'Narrow v36 IPA недоступний для цього фрагмента'):r.ipa;romanization.textContent=r.surfaceHangul?romanizeRevised(r.surfaceHangul):'—';analysis.textContent=narrowResearch?'Narrow v36 — дослідницький вузький IPA-профіль; деталі й альтернативи наведено в панелі розширеного IPA.':r.analysis;renderHanja(value);const coverageRatio=morphologyMode==='soft'?(r.coverage?.output_coverage??r.coverage?.input_coverage):(r.coverage?.rule_coverage??r.coverage?.ipa_coverage);const coverageCount=morphologyMode==='soft'?(r.coverage?.output_covered??r.coverage?.input_covered):(r.coverage?.rule_covered??r.coverage?.ipa_covered);const ruleCoverageText=morphologyMode==='soft'?` · Strict rules: ${Math.round((r.coverage?.rule_coverage??0)*100)}%`:'';const coverageLabel=r.coverage&&r.coverage.input_total?`${morphologyMode==='soft'?'Soft output coverage':'Strict rule coverage'}: ${Math.round((coverageRatio??0)*100)}% (${coverageCount??0}/${r.coverage.input_total})${ruleCoverageText} · target mapping: ${Math.round((r.coverage.target_coverage??0)*100)}% · fallback: ${Math.round((r.coverage.fallback_coverage??0)*100)}% · trace: ${Math.round(r.coverage.trace_coverage*100)}%`:'';
 const modeLabel=useG2p?'Звичайний режим':`Дослідницький режим · ${morphologyDescriptions.find(item=>item.mode===morphologyMode)?.name||'Строгий'} рівень`;
-const pronunciationLabel=r.status==='super-soft-grapheme-fallback'?'графемний IPA-кандидат':r.status==='super-soft-orthographic-fallback'?'резервна вимова низької впевненості':r.status==='super-soft-heuristic-coverage'?'евристичний результат низької впевненості':r.status==='super-soft-maximum-coverage'?'широке покриття':r.status==='canonical'?'канонічна форма':r.status==='contextual'?'контекстну вимову застосовано':r.status==='lexical'?'словникову вимову застосовано':r.status==='lexical-review'?'словникову вимову; український запис попередній':r.status==='practical-transliteration'?'практична транслітерація (нижча точність)':r.status==='heuristic-low-confidence'?'евристична вимова (низька впевненість)':'є невизначені ділянки';
-phonologyStatusValue.textContent=`${modeLabel} · ${useG2p?'g2pK':'Козак Кім'} · ${pronunciationLabel}${r.candidate_status==='super-soft-low-confidence'?' · є резервні читання низької впевненості':''}`;
-phonologyCoverageLabel.hidden=!coverageLabel;
-phonologyCoverageValue.hidden=!coverageLabel;
+const pronunciationLabel=r.status==='retired-grapheme-fallback'?'графемний IPA-кандидат':r.status==='soft-orthographic-fallback'?'резервна вимова низької впевненості':r.status==='soft-heuristic-coverage'?'евристичний результат низької впевненості':r.status==='soft-maximum-coverage'?'широке покриття':r.status==='canonical'?'канонічна форма':r.status==='contextual'?'контекстну вимову застосовано':r.status==='lexical'?'словникову вимову застосовано':r.status==='lexical-review'?'словникову вимову; український запис попередній':r.status==='practical-transliteration'?'практична транслітерація (нижча точність)':r.status==='heuristic-low-confidence'?'евристична вимова (низька впевненість)':'є невизначені ділянки';
+phonologyStatusValue.textContent=narrowResearch?`${modeLabel} · ClippyFirst Narrow v36 · IPA-only · target_compatible=false · ${morphologyMode==='soft'?'кандидатне покриття з низьковпевненими fallback':'без Soft fallback'}`:`${modeLabel} · ${useG2p?'g2pK':'Козак Кім'} · ClippyFirst Native · ${pronunciationLabel}${r.candidate_status==='soft-low-confidence'?' · є резервні читання низької впевненості':''}`;
+phonologyCoverageLabel.hidden=!coverageLabel||narrowResearch;
+phonologyCoverageValue.hidden=!coverageLabel||narrowResearch;
 phonologyCoverageValue.textContent=coverageLabel;
-targetStatusNote.hidden=!(r.candidate_status==='provisional'||r.candidate_status==='super-soft-low-confidence'||r.target_status==='unavailable'||r.target_status==='model-selected');
-targetStatusValue.textContent=r.candidate_status==='provisional'?(selectedUaView==='candidate'?'Показано попередній кандидат, не підтверджений результат':'Доступний попередній кандидат, не підтверджений результат'):r.candidate_status==='super-soft-low-confidence'?(candidateText?'Український кандидат містить резервні читання низької впевненості':'Український запис недоступний; резервні читання мають низьку впевненість'):r.target_status==='model-selected'?'Український запис за проєктними відповідностями; незалежно не валідований':r.target_status==='unavailable'?'Український запис недоступний':'';issue.hidden=!r.issues.length;issueText.textContent=r.issues.join(' ');variantList.textContent='';const variants=r.variants||[];variantPanel.hidden=variants.length===0;for(const v of variants){const row=document.createElement('div');row.className='trace-row';const source=document.createElement('span');source.className='trace-source';source.dataset.label='Варіант · джерело';source.textContent=`${v.source||value} → ${v.surface}`;const out=document.createElement('span');out.className='trace-output';out.dataset.label='Український варіант';out.textContent=v.ukrainian;const details=document.createElement('span');details.className='trace-ipa';details.dataset.label='IPA та примітка';details.textContent=`IPA: ${v.ipa}${v.note?' · '+v.note:''}`;const state=document.createElement('span');state.className=`trace-status ${v.status}`;state.dataset.label='Статус';state.textContent=v.note&&v.note.includes('§4')?'нормативний варіант вимови; український запис може збігатися':v.status==='lexical-review'?'український запис попередній':'словниковий варіант';row.append(source,out,details,state);variantList.append(row);}traceList.textContent='';for(const t of r.trace){if(t.status==='literal')continue;const row=document.createElement('div');row.className='trace-row';const source=document.createElement('span');source.className='trace-source';source.dataset.label='Корейський сегмент · вхід';source.textContent=t.source;source.title='Початковий корейський склад';const surface=document.createElement('span');surface.className='trace-surface';surface.dataset.label='Корейська вимова';surface.textContent=t.surface||t.source;surface.title='Склад після застосування правил вимови';const ipaValue=document.createElement('span');ipaValue.className='trace-ipa';ipaValue.dataset.label='IPA';ipaValue.textContent=t.ipa||'—';ipaValue.title='IPA — єдине джерело для українського відповідника';const mapping=document.createElement('span');mapping.className='trace-mapping';mapping.dataset.label='IPA-токени → українські графеми';const mappingResult=traceIpaMappingDetailed(t.ipa||'');const tokenTrace=mappingResult.tokens.map(token=>token.ipa+' → '+token.ukrainian+' ['+token.mapping_id+'; '+token.status+']').join(' · ');const featureTrace=(mappingResult.features||[]).map(feature=>feature.ipa+' — '+feature.note).join(' · ');const targetStatusNote=mappingResult.status==='provisional'?'цільова відповідність попередня':mappingResult.status==='unavailable'?'відповідність недоступна':'відповідність задана проєктом';mapping.textContent=[tokenTrace,featureTrace,targetStatusNote].filter(Boolean).join(' · ')||'—';mapping.title='Відображення IPA-токенів і явний облік ознак, які не мають окремого позначення в українському записі';const out=document.createElement('span');out.className='trace-output';out.dataset.label='Український запис';out.textContent=t.candidateStatus==='provisional'?'Кандидат: '+(t.candidateOutput||''):t.output||'∅';out.title=t.candidateStatus==='provisional'?'Попередній кандидат; не підтверджений український запис':'Повний український відповідник, складений з IPA-токенів';const rules=document.createElement('span');rules.className='trace-rules';rules.dataset.label='Нюанс / правило';const ruleNames=(t.rules||[]).map(describeRule);rules.textContent=ruleNames.length?ruleNames.join(' · '):'без контекстної зміни';rules.title=(t.rules||[]).join(' | ')||'Канонічне відображення IPA';const state=document.createElement('span');state.className='trace-status '+t.status;state.dataset.label='Статус';state.textContent=describeStatus(t.status);state.title='Технічний статус: '+t.status;row.append(source,surface,ipaValue,mapping,out,rules,state);traceList.append(row);}const spokenOutput=targetUnconfirmed?(hasCandidate&&candidateText?'Дослідницький результат: '+candidateDisplayText:'Достовірний варіант не підтверджено.'):('Достовірний варіант: '+(r.ukrainian||'немає результату'));const announcement=(r.issues.length?'Обробку завершено з попередженнями. ':'Обробку завершено. ')+spokenOutput;announceResult(announcement.slice(0,220));}
+targetStatusNote.hidden=!(narrowResearch||r.candidate_status==='provisional'||r.candidate_status==='soft-low-confidence'||r.target_status==='unavailable'||r.target_status==='model-selected');
+targetStatusValue.textContent=r.candidate_status==='provisional'&&!narrowResearch?(selectedUaView==='candidate'?'Показано попередній кандидат, не підтверджений результат':'Доступний попередній кандидат, не підтверджений результат'):narrowResearch?currentTargetMessage:r.candidate_status==='soft-low-confidence'?(candidateText?'Український кандидат містить резервні читання низької впевненості':'Український запис недоступний; резервні читання мають низьку впевненість'):r.target_status==='model-selected'?'Український запис за проєктними відповідностями; незалежно не валідований':r.target_status==='unavailable'?'Український запис недоступний':'';issue.hidden=!r.issues.length;issueText.textContent=r.issues.join(' ');variantList.textContent='';const variants=r.variants||[];variantPanel.hidden=variants.length===0;if(narrowResearch)variantPanel.hidden=true;traceList.hidden=narrowResearch;for(const v of variants){const row=document.createElement('div');row.className='trace-row';const source=document.createElement('span');source.className='trace-source';source.dataset.label='Варіант · джерело';source.textContent=`${v.source||value} → ${v.surface}`;const out=document.createElement('span');out.className='trace-output';out.dataset.label='Український варіант';out.textContent=v.ukrainian;const details=document.createElement('span');details.className='trace-ipa';details.dataset.label='IPA та примітка';details.textContent=`IPA: ${v.ipa}${v.note?' · '+v.note:''}`;const state=document.createElement('span');state.className=`trace-status ${v.status}`;state.dataset.label='Статус';state.textContent=v.note&&v.note.includes('§4')?'нормативний варіант вимови; український запис може збігатися':v.status==='lexical-review'?'український запис попередній':'словниковий варіант';row.append(source,out,details,state);variantList.append(row);}traceList.textContent='';for(const t of r.trace){if(t.status==='literal')continue;const row=document.createElement('div');row.className='trace-row';const source=document.createElement('span');source.className='trace-source';source.dataset.label='Корейський сегмент · вхід';source.textContent=t.source;source.title='Початковий корейський склад';const surface=document.createElement('span');surface.className='trace-surface';surface.dataset.label='Корейська вимова';surface.textContent=t.surface||t.source;surface.title='Склад після застосування правил вимови';const ipaValue=document.createElement('span');ipaValue.className='trace-ipa';ipaValue.dataset.label='IPA';ipaValue.textContent=t.ipa||'—';ipaValue.title='IPA — єдине джерело для українського відповідника';const mapping=document.createElement('span');mapping.className='trace-mapping';mapping.dataset.label='IPA-токени → українські графеми';const mappingResult=traceIpaMappingDetailed(t.ipa||'');const tokenTrace=mappingResult.tokens.map(token=>token.ipa+' → '+token.ukrainian+' ['+token.mapping_id+'; '+token.status+']').join(' · ');const featureTrace=(mappingResult.features||[]).map(feature=>feature.ipa+' — '+feature.note).join(' · ');const targetStatusNote=mappingResult.status==='provisional'?'цільова відповідність попередня':mappingResult.status==='unavailable'?'відповідність недоступна':'відповідність задана проєктом';mapping.textContent=[tokenTrace,featureTrace,targetStatusNote].filter(Boolean).join(' · ')||'—';mapping.title='Відображення IPA-токенів і явний облік ознак, які не мають окремого позначення в українському записі';const out=document.createElement('span');out.className='trace-output';out.dataset.label='Український запис';out.textContent=t.candidateStatus==='provisional'?'Кандидат: '+(t.candidateOutput||''):t.output||'∅';out.title=t.candidateStatus==='provisional'?'Попередній кандидат; не підтверджений український запис':'Повний український відповідник, складений з IPA-токенів';const rules=document.createElement('span');rules.className='trace-rules';rules.dataset.label='Нюанс / правило';const ruleNames=(t.rules||[]).map(describeRule);rules.textContent=ruleNames.length?ruleNames.join(' · '):'без контекстної зміни';rules.title=(t.rules||[]).join(' | ')||'Канонічне відображення IPA';const state=document.createElement('span');state.className='trace-status '+t.status;state.dataset.label='Статус';state.textContent=describeStatus(t.status);state.title='Технічний статус: '+t.status;row.append(source,surface,ipaValue,mapping,out,rules,state);traceList.append(row);}const spokenOutput=currentTargetUnconfirmed?(hasCandidate&&candidateText?'Дослідницький результат: '+candidateDisplayText:(currentTargetMessage||'Достовірний варіант не підтверджено.')):('Достовірний варіант: '+(r.ukrainian||'немає результату'));const announcement=(r.issues.length?'Обробку завершено з попередженнями. ':'Обробку завершено. ')+spokenOutput;announceResult(announcement.slice(0,220));}
 
 if(morphologyLevel)morphologyLevel.addEventListener('input',()=>{syncMorphologyLevel();render();});
 if(modePractical)modePractical.addEventListener('change',()=>{syncModeUi();render();});
 if(modeResearch)modeResearch.addEventListener('change',()=>{syncModeUi();render();});
+if(extendedIpaToggle)extendedIpaToggle.addEventListener('change',render);
+if(researchEngine)researchEngine.addEventListener('change',render);
 syncModeUi();
 input.addEventListener('input',render);
 document.querySelector('#clear-button').addEventListener('click',()=>{input.value='';render();input.focus();});
