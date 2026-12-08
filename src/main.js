@@ -45,7 +45,7 @@ const morphologyLevelGuidance=document.querySelector('#morphology-level-guidance
 const modePractical=document.querySelector('#mode-practical');
 const modeResearch=document.querySelector('#mode-research');
 const researchOptions=document.querySelector('#research-options');
-const researchEngine=document.querySelector('#research-engine');
+const researchEngineInputs=[...document.querySelectorAll('input[name="research-engine"]')];
 const morphologyDescriptions=[
   {name:'Строгий',mode:'strict',description:'Лише джерельно обґрунтовані правила за точних фонетичних і морфологічних умов. Невирішені випадки залишаються невизначеними; покриття показує частку складів, визначених саме правилами Strict.'},
   {name:'М’який',mode:'soft',description:'Спочатку застосовує всі правила Strict і не змінює їхні визначені IPA-результати. Лише для невирішених фрагментів додає найближчий доступний варіант із низькою впевненістю. Ціль — 100% наявності IPA-виходу, а не 100% точність.'}
@@ -57,7 +57,8 @@ function currentMorphologyMode(){
   return 'practical';
 }
 function currentResearchEngine(){
-  return researchEngine?.value==='narrow-v36'?'narrow-v36':'native';
+  const selected=document.querySelector('input[name="research-engine"]:checked');
+  return selected?.value==='narrow-v36'?'narrow-v36':'native';
 }
 function syncMorphologyLevel(){
   const level=Math.max(0,Math.min(1,Number(morphologyLevel?.value)||0));
@@ -71,7 +72,7 @@ function syncModeUi(){
   if(researchOptions){
     researchOptions.hidden=!(modeResearch&&modeResearch.checked);
   }
-  if(researchEngine)researchEngine.disabled=!(modeResearch&&modeResearch.checked);
+  researchEngineInputs.forEach(control=>{control.disabled=!(modeResearch&&modeResearch.checked);});
   syncMorphologyLevel();
 }
 const input=document.querySelector('#source-input');
@@ -304,7 +305,7 @@ if(morphologyLevel)morphologyLevel.addEventListener('input',()=>{syncMorphologyL
 if(modePractical)modePractical.addEventListener('change',()=>{syncModeUi();render();});
 if(modeResearch)modeResearch.addEventListener('change',()=>{syncModeUi();render();});
 if(extendedIpaToggle)extendedIpaToggle.addEventListener('change',render);
-if(researchEngine)researchEngine.addEventListener('change',render);
+researchEngineInputs.forEach(control=>control.addEventListener('change',render));
 syncModeUi();
 input.addEventListener('input',render);
 document.querySelector('#clear-button').addEventListener('click',()=>{input.value='';render();input.focus();});
