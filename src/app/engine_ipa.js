@@ -292,3 +292,41 @@ export function ipaTargetForProfile(source, ipaResult, options = {}) {
     ipa_profile_status: profileStatus
   };
 }
+
+
+/**
+ * Explicit research-only target preview for typed, unapproved IPA profiles.
+ * Unlike ipaTargetForProfile(), this never returns accepted target text.
+ */
+export function ipaResearchTargetCandidateForProfile(source, ipaResult, options = {}) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) {
+    throw new TypeError('IPA target options must be an object');
+  }
+  const allowProvisional = options.allowProvisional ?? true;
+  if (typeof allowProvisional !== 'boolean') {
+    throw new TypeError('allowProvisional must be a boolean');
+  }
+  if (!ipaResult || typeof ipaResult !== 'object' || Array.isArray(ipaResult)) {
+    return {text:null,candidateText:null,status:'unavailable',reason:'ipa_profile_result_required',mappingTrace:[]};
+  }
+  const {ipa,ipa_profile:profile,ipa_profile_version:version,ipa_profile_level:level,ipa_profile_status:profileStatus}=ipaResult;
+  const base={text:null,candidateText:null,status:'unavailable',mappingTrace:[],ipa_profile:profile,ipa_profile_version:version,ipa_profile_level:level,ipa_profile_status:profileStatus};
+  if(typeof ipa!=='string'||!ipa.trim()||typeof profile!=='string'||!profile||!Number.isInteger(version)||version<1||typeof level!=='string'||!level||typeof profileStatus!=='string'||!profileStatus){
+    return {...base,reason:'ipa_profile_metadata_incomplete'};
+  }
+  if(ipaResult.ipa_is_diagnostic_only===true||ipaResult.diagnostic_only===true){
+    return {...base,reason:'diagnostic_ipa_not_accepted'};
+  }
+  if(profileStatus==='adjudicated-compatible'){
+    return {...base,reason:'use_adjudicated_profile_renderer'};
+  }
+  if(!['partial-research-only','unadjudicated-cross-runtime','rule-supported-broad','available-research-representation'].includes(profileStatus)){
+    return {...base,reason:'ipa_profile_not_research_renderable'};
+  }
+  const rendered=ipaTargetForSource(source,ipa,{allowProvisional});
+  const candidate=rendered.text??rendered.candidateText??null;
+  if(candidate===null){
+    return {...base,reason:rendered.reason||'unmapped_ipa_sequence',mappingTrace:rendered.mappingTrace||[],unknown:rendered.unknown||''};
+  }
+  return {...base,status:'research-candidate',reason:'research_profile_not_approved_for_target',candidateText:candidate,candidateStatus:rendered.status==='provisional'?'provisional':'research-only',mappingTrace:rendered.mappingTrace||[],syllables:rendered.syllables||[]};
+}
