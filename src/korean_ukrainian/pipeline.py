@@ -12,7 +12,7 @@ from .ipa import generate_vowel_variants, realize_syllables, nucleus_ipa, render
 from .ipa_profiles import PROFILE_REGISTRY, build_extended_ipa_result
 from .ukrainian_adapter import UkrainianTargetAdapter
 from .orthography import render_sequence
-from .ipa_target_renderer import render_ipa_sequence_to_ukrainian, render_profiled_ipa_to_ukrainian
+from .ipa_target_renderer import render_ipa_sequence_to_ukrainian, render_profiled_ipa_to_ukrainian, render_research_profile_candidate
 from .source_adjudications import source_adjudications_for_input, registry_metadata
 
 _LEXICON_PATH=Path(__file__).resolve().parents[2]/"data"/"korean"/"lexical_pronunciations.csv"
@@ -2281,9 +2281,13 @@ def render_ipa_analysis_to_ukrainian(
     }
 
 
-def transliterate_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level="broad",target_adapter=None,n_insertion_licensed=False,rule_licenses=None,morphology_mode="strict",require_adjudicated_ipa_profile=False):
+def transliterate_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level="broad",target_adapter=None,n_insertion_licensed=False,rule_licenses=None,morphology_mode="strict",require_adjudicated_ipa_profile=False,include_research_target_candidate=False):
     if not isinstance(require_adjudicated_ipa_profile, bool):
         raise TypeError("require_adjudicated_ipa_profile must be a bool")
+    if not isinstance(include_research_target_candidate, bool):
+        raise TypeError("include_research_target_candidate must be a bool")
+    if require_adjudicated_ipa_profile and include_research_target_candidate:
+        raise ValueError("choose either accepted-profile gating or research target candidates, not both")
     surface=phoneticize_korean(text,rule_ids=rule_ids,boundary_mode=boundary_mode,ipa_level=ipa_level,n_insertion_licensed=n_insertion_licensed,rule_licenses=rule_licenses,morphology_mode=morphology_mode)
     source_ipa=surface["ipa"]["ipa"]
     target_inventory_analysis,selected,inventory_diagnostic=_target_inventory_diagnostic(source_ipa,target_adapter)
@@ -2310,6 +2314,8 @@ def transliterate_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_leve
         }
     elif require_adjudicated_ipa_profile:
         target_mapping=render_profiled_ipa_to_ukrainian(text, surface["ipa"])
+    elif include_research_target_candidate:
+        target_mapping=render_research_profile_candidate(text, surface["ipa"])
     elif surface["ipa"].get("transcription_profile", {}).get("target_compatible") is False:
         target_mapping={
             "ipa":source_ipa,"status":"unavailable",
