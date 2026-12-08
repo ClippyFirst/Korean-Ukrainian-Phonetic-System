@@ -130,6 +130,13 @@ def test_ipa_target_override_registry_is_traceable_and_unambiguous():
         assert row["scope"]
         assert row["source_ref"]
         assert row["notes"]
+        source_ref = row["source_ref"]
+        local_ref = source_ref.split(":", 1)[1] if source_ref.startswith("project-decision:") else source_ref
+        local_path = local_ref.split("#", 1)[0]
+        assert (root / local_path).is_file(), (row["mapping_id"], source_ref)
+
+    statuses = {status: sum(row["status"] == status for row in rows) for status in ("model-selected", "provisional")}
+    assert statuses == {"model-selected": 24, "provisional": 4}
 
 
 def test_rounded_vowel_target_mappings_are_explicitly_provisional():
@@ -378,3 +385,13 @@ def test_pipeline_research_target_candidate_is_opt_in_and_never_accepted():
 
     with pytest.raises(ValueError, match="choose either"):
         transliterate_korean("가", require_adjudicated_ipa_profile=True, include_research_target_candidate=True)
+
+
+def test_every_provisional_override_is_candidate_only_by_default():
+    for ipa in ("kʰjʌ", "ɰi", "ø", "y"):
+        result = render_ipa_sequence_to_ukrainian(ipa)
+        assert result["status"] == "unavailable", ipa
+        assert result["ukrainian_orthography"] is None, ipa
+        assert result["reason"] == "provisional_mapping_requires_review", ipa
+        assert result["candidate_status"] == "provisional", ipa
+        assert result["candidate_orthography"], ipa
