@@ -235,6 +235,19 @@ export const IPA_TARGET_MAPPINGS = [
     ]
   },
   {
+    "mapping_id": "KUA-IPA-042",
+    "correspondence_ids": [
+      "KUA-IPA-042"
+    ],
+    "source_ipa": "jʌ̹",
+    "target_grapheme": "йо",
+    "status": "model-selected",
+    "scope": "narrow-profile-sequence",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow profile's rounded /ʌ/ after /j/ retains the existing /jʌ/ practical target йо; the source diacritic remains in IPA and trace.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-CAN-4163f1e6a25c",
     "source_ipa": "k",
     "target_grapheme": "к",
@@ -550,6 +563,19 @@ export const IPA_TARGET_MAPPINGS = [
     ]
   },
   {
+    "mapping_id": "KUA-IPA-043",
+    "correspondence_ids": [
+      "KUA-IPA-043"
+    ],
+    "source_ipa": "sʰ",
+    "target_grapheme": "с",
+    "status": "model-selected",
+    "scope": "narrow-profile-allophone",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow non-palatalized aspirated alveolar sibilant maps to Ukrainian с; aspiration remains inspectable in IPA and trace but is not encoded in practical target spelling.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-CAN-68f7378d347d",
     "source_ipa": "s͈",
     "target_grapheme": "сс",
@@ -790,6 +816,19 @@ export const IPA_TARGET_MAPPINGS = [
     "mapping_source": "ipa_target_overrides"
   },
   {
+    "mapping_id": "KUA-IPA-044",
+    "correspondence_ids": [
+      "KUA-IPA-044"
+    ],
+    "source_ipa": "ç",
+    "target_grapheme": "хь",
+    "status": "provisional",
+    "scope": "narrow-profile-allophone",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Research approximation of the narrow palatal fricative with Ukrainian хь; candidate-only because the exact Ukrainian practical rendering is not yet a settled project convention.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-IPA-026",
     "correspondence_ids": [
       "KUA-IPA-026"
@@ -1021,6 +1060,19 @@ export const IPA_TARGET_MAPPINGS = [
     "scope": "ipa-sequence",
     "source_ref": "project-decision:docs/ukrainian-target-layer.md#mapping-status-and-project-decisions",
     "notes": "The palatal nasal before /ʌ/ maps to ньо.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
+    "mapping_id": "KUA-IPA-045",
+    "correspondence_ids": [
+      "KUA-IPA-045"
+    ],
+    "source_ipa": "ɸʷ",
+    "target_grapheme": "ф",
+    "status": "provisional",
+    "scope": "narrow-profile-allophone",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Research approximation of the narrow labialized bilabial fricative with Ukrainian ф; candidate-only and explicitly neutralizes the labialization cue only in practical spelling, not in IPA trace.",
     "mapping_source": "ipa_target_overrides"
   },
   {
