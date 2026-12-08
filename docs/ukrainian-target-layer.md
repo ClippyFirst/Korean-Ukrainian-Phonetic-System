@@ -179,14 +179,14 @@ The target layer uses Ukrainian phoneme values, not merely visually similar Lati
 
 The Ukrainian sibilant inventory is also kept explicit: /ʃ/ maps to **ш**, /ʒ/ maps to **ж**, and source /ɕ/ (the Korean narrow alveolo-palatal fricative) remains a distinct IPA token even where the practical Ukrainian approximation is also **ш**. Likewise /ʒ/ **ж** is not conflated with /d͡ʒ/ **дж**. This prevents target spelling convergence from erasing the source-side phonetic distinction in the IPA trace.
 
-The adapter therefore does not collapse **г / ґ / х**: their IPA values are distinct and each has its own target mapping. The Ukrainian digraphs **дз** and **дж** are emitted as single target grapheme units for the corresponding tied IPA affricates; they are not split into separate consonant mappings. An untied sequence such as /d.z/ is not silently promoted to /d͡z/.
+The adapter therefore does not collapse **г / ґ / х**: their IPA values are distinct and each has its own target mapping. The Ukrainian digraphs **дз** and **дж** are emitted as single target-adapter tokens for the corresponding tied IPA affricates; each token is spelled with the appropriate two-letter Ukrainian digraph rather than split into separate consonant mappings. An untied sequence such as /d.z/ is not silently promoted to /d͡z/.
 
 Two source-side cases need explicit qualification:
 
 - Korean [h] is currently mapped to Ukrainian **г** by an existing project decision that prioritizes glottal place. This is an approximation, not phonetic identity: Korean [h] is voiceless, while Ukrainian /ɦ/ is voiced. It must not be confused with source [x], which maps to **х**.
 - Korean narrow [d͡ʑ] currently maps to **дж** as a practical target approximation. It is alveolo-palatal and is not identical to Ukrainian/postalveolar [d͡ʒ]. Both source IPA forms remain distinct in the trace even where the practical Ukrainian spelling converges.
 
-The explicit IPA registry now contains 53 overrides (47 model-selected, 6 provisional). The seven Ukrainian-inventory entries above are target-inventory correspondences; they do not assert that every one occurs in the Korean source corpus. Runtime use still requires the source IPA sequence to be present and recognized. Provisional [ç] and [ɸʷ] remain candidate-only.
+The explicit IPA registry now contains 53 overrides (47 model-selected, 6 provisional). The nine IPA correspondences in this inventory are target-inventory correspondences; they do not assert that every one occurs in the Korean source corpus. Runtime use still requires the source IPA sequence to be present and recognized. Provisional [ç] and [ɸʷ] remain candidate-only.
 
 
 ## Narrow v36 IPA target coverage expansion — 2026-12-08
