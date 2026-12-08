@@ -1246,7 +1246,7 @@ def _unlicensed_ambiguous_pronunciation_contexts(traces, final_items, *, lexicon
     return findings
 
 
-def _soft_orthographic_fallback_contexts(text, contexts, *, morphology_mode, ipa_level, underlying_items=None):
+def _soft_orthographic_fallback_contexts(text, contexts, *, morphology_mode, ipa_level, underlying_items=None, render_items=None):
     """Build typed low-confidence IPA candidates for every mappable unresolved span.
 
     Soft never invents an unlicensed surface rule. It falls back to the untouched
@@ -1266,6 +1266,16 @@ def _soft_orthographic_fallback_contexts(text, contexts, *, morphology_mode, ipa
         end = start + len(item.text)
         source_spans.append({"start": start, "end": end})
         cursor = end
+
+    fallback_render_items = render_items if render_items is not None else underlying_items
+    if len(fallback_render_items) != len(underlying_items):
+        return [], list(contexts)
+    fallback_render = realize_syllables(
+        fallback_render_items, level=ipa_level, source_items=underlying_items
+    )
+    all_fallback_syllables = fallback_render.get("syllables", [])
+    if len(all_fallback_syllables) != len(underlying_items):
+        return [], list(contexts)
 
     fallbacks = []
     remaining = []
@@ -1307,11 +1317,8 @@ def _soft_orthographic_fallback_contexts(text, contexts, *, morphology_mode, ipa
             continue
         fallback_keys.add(key)
 
-        fallback_items = underlying_items[first:last + 1]
-        fallback_result = realize_syllables(
-            fallback_items, level=ipa_level, source_items=fallback_items
-        )
-        fallback_syllables = fallback_result.get("syllables", [])
+        fallback_items = fallback_render_items[first:last + 1]
+        fallback_syllables = [all_fallback_syllables[index] for index in indices]
         if len(fallback_syllables) != len(indices) or not all(
             isinstance(value, str) and value for value in fallback_syllables
         ):
@@ -1345,8 +1352,8 @@ def _soft_orthographic_fallback_contexts(text, contexts, *, morphology_mode, ipa
             "phonetic_result_type": "typed-low-confidence-orthographic-ipa-fallback",
             "fallback_ipa": fallback_ipa,
             "fallback_syllables": fallback_syllables,
-            "fallback_profile_id": fallback_result.get("ipa_profile"),
-            "fallback_profile_version": fallback_result.get("ipa_profile_version"),
+            "fallback_profile_id": fallback_render.get("ipa_profile"),
+            "fallback_profile_version": fallback_render.get("ipa_profile_version"),
             "confidence": "low",
             "source_resolved": False,
             "status": "soft-orthographic-fallback",
@@ -1435,7 +1442,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
 
     soft_fallback_contexts, remaining_unresolved_contexts = _soft_orthographic_fallback_contexts(
         text, unresolved_contexts, morphology_mode=morphology_mode,
-        ipa_level=ipa_level, underlying_items=underlying_items
+        ipa_level=ipa_level, underlying_items=underlying_items, render_items=items
     )
     for fallback in soft_fallback_contexts:
         all_traces.append({
