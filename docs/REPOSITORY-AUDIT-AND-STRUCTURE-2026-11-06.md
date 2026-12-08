@@ -2021,3 +2021,47 @@ Verification on expanded code head `a21684994acf016a83e911c3e12bfa167de161c3`: e
 - **DEFERRED — target compatibility:** Narrow v36 remains excluded from accepted Ukrainian target output pending independent IPA-to-Ukrainian validation.
 
 Implementation branch: feat/native-narrow-soft-maximum-coverage-2026-12-08. PR #545 is open/draft and stacked on PR #544 because the current Narrow v36 implementation is not yet merged into the default branch. The stack was preserved; no PR was merged, closed, or deleted.
+
+## 2026-12-08 audit close-out — six-corpus Soft coverage and five-stage matrices
+
+**DONE_VERIFIED — workflow and aggregate artifact inspected.** Exact-head run [48033959247](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48033959247) completed SUCCESS on `8eca6d7193526a620a654406caa3673d0ef697ea`. Its primary job completed all 27 substantive steps. Artifact `16159420865` (`multi-engine-korean-ipa-diagnostic`) was downloaded and inspected; SHA-256: `74d8d4e6e570bedb248a2d3e7accd95116f56c9970875893118d93a32e90a734`.
+
+### Verified candidate-output availability
+
+Both Native Soft and Narrow v36 Soft report **100% candidate-output availability on all six tracks**, with zero engine errors. Narrow Soft token availability is 100% on every track. This is not a pronunciation-accuracy claim and does not convert fallback output into source-resolved IPA.
+
+| Track | Eligible syllables | Native Soft rule-resolved | Narrow v36 Soft fallback |
+|---|---:|---:|---:|
+| UGTPHON | 8,546 | 8,544 | 2 |
+| SIGMORPHON | 2,691 | 2,689 | 2 |
+| Seoul Corpus SLR113 | 2,347 | 2,276 | 71 |
+| K-SPAN Modern | 3,289 | 3,277 | 12 |
+| K-SPAN Conservative | 3,231 | 3,217 | 14 |
+| IPA-Dict Korean | 3,504 | 3,494 | 10 |
+| **Total** | **23,608** | **23,497** | **111** |
+
+Native Soft has the same fallback counts by track. Both modes emit candidates for all eligible syllables. Aggregate fallback share is 111/23,608 = 0.4702%. Seoul Corpus accounts for 71 fallback syllables; this is a material limitation to report, not a reason to infer new phonological rules. The artifact marks `accuracy_claim=false`.
+
+### Verified five-stage normalization matrices
+
+The JSON and Markdown artifacts contain exactly five cumulative symmetric matrices, each with 11 engines × 6 tracks = 66 cells (330 cell-stage results total). All five stages have the complete 11×6 shape and matching track/engine order:
+
+1. `phonetic_distinctions_preserved` — NFD + canonical g→ɡ only.
+2. `remove_periods` — additionally remove periods on predictions and all source-listed gold alternatives.
+3. `remove_four_quality_diacritics` — additionally remove U+031D, U+0339, U+031E and U+0320 on both sides.
+4. `remove_affricate_tie_bars` — additionally remove U+0361 and U+035C on both sides.
+5. `remove_whitespace` — additionally remove Unicode whitespace on both sides.
+
+Stages 2–5 are explicitly diagnostic-only because they erase serialization or phonetic distinctions symmetrically. They do not replace the primary reference-aware scoring contract.
+
+### Additional evidence and limitations
+
+- The six-corpus Narrow v36 summary and aggregate-only mismatch diagnostic are present in the artifact; the source checksum manifest is included.
+- Seoul reference is phonemic, not independently adjudicated narrow phonetic gold.
+- K-SPAN Modern and Conservative are two tracks from one dataset; key-vs-WorldBet integrity warning remains 22,843 mismatches. Source WorldBet fields remain the declared scoring references.
+- IPA-Dict is Wiktionary-derived and not independent of SIGMORPHON.
+- Optional CharsiuG2P and ByT5 inference, plus dependent neural pairing, were SKIPPED by workflow conditions; no neural results are claimed.
+- Independent matched-audio narrow phonetic adjudication remains BLOCKED by missing evidence. Narrow v36 target compatibility remains DEFERRED/BLOCKED pending independent IPA→Ukrainian validation; `target_compatible=false` remains in force.
+- PR #545 and PR #544 remain OPEN/DRAFT and unmerged. No release or merge was performed.
+
+**Task ledger update:** six-corpus Native/Narrow Soft candidate availability — DONE_VERIFIED; five symmetric 11×6 matrices — DONE_VERIFIED; independent narrow phonetic accuracy — BLOCKED (acceptance requires independently adjudicated speaker-/dialect-/style-matched narrow references and/or matched acoustic evidence); Ukrainian target compatibility — DEFERRED pending independent target validation. Repository remains a research-stage partial prototype, not release-ready.
