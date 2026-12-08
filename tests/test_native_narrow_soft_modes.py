@@ -67,3 +67,23 @@ def test_narrow_soft_never_promotes_research_ipa_to_accepted_ukrainian_output():
     assert result["ukrainian_orthography"] is None
     assert result["ipa_is_diagnostic_only"] is True
     assert result["target_status"] == "provisional"
+
+
+def test_cli_exposes_narrow_soft_without_changing_default_native_mode():
+    from korean_ukrainian.cli import _result, build_parser
+
+    default = build_parser().parse_args(["analyze", "긁고"])
+    narrow_soft = build_parser().parse_args([
+        "analyze", "긁고", "--ipa-level", "narrow", "--morphology-mode", "soft"
+    ])
+    assert default.ipa_level == "broad"
+    assert default.morphology_mode == "strict"
+    assert narrow_soft.ipa_level == "narrow"
+    assert narrow_soft.morphology_mode == "soft"
+
+    result = _result(
+        "긁고", "transliterate", pronunciation_engine="native",
+        morphology_mode="soft", ipa_level="narrow"
+    )
+    assert result["ipa"]["ipa_profile_version"] == 36
+    assert result["morphology_mode"] == "soft"
