@@ -18,7 +18,7 @@ test('additional NIKL examples expose compound boundaries and coda exceptions', 
     '밭갈이': { surface: '받까리', ipa: 'pat̚ k͈a ɾi' },
     '값지다': { surface: '갑찌다', ipa: 'kap̚ tɕ͈i da' },
     '짧다': { surface: '짤따', ipa: 'tɕ͈al t͈a' },
-    '삶다': { surface: '삼따', ipa: 'samː t͈a' },
+    '삶다': { surface: '삼따', ipa: 'saːm t͈a' },
     '읽거든': { surface: '일꺼든', ipa: 'il k͈ʌ dɯn' },
   };
   for (const [input, want] of Object.entries(expected)) {

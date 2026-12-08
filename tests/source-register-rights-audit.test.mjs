@@ -66,8 +66,7 @@ test('real source register is structurally valid and unresolved rights remain vi
   const csv = readFileSync(new URL('../research/SOURCE-REGISTER.csv', import.meta.url), 'utf8');
   const report = auditSourceRegister(csv);
   assert.equal(report.structuralErrorCount, 0, JSON.stringify(report.structuralErrors));
-  assert.equal(report.sourceRegisterRows, 239);
-  assert.equal(report.rightsClassificationCounts.ITEM_LEVEL_LICENSE_RECORDED, 11);
+  assert.equal(report.rightsClassificationCounts.ITEM_LEVEL_LICENSE_RECORDED, 14);
   assert.equal(report.rightsClassificationCounts.NOT_APPLICABLE_RECORDED, 1);
   assert.ok(report.rightsClassificationCounts.CITATION_ONLY_NO_REUSE > 0);
   assert.ok(report.rightsClassificationCounts.REVIEW_REQUIRED > 0);
@@ -96,6 +95,23 @@ test('real source register is structurally valid and unresolved rights remain vi
   assert.ok(c12AcousticSource, 'the newly registered C12 primary acoustic source must be present');
   assert.equal(c12AcousticSource.rightsReviewStatus, 'ITEM_LEVEL_LICENSE_RECORDED');
   assert.match(c12AcousticSource.currentLicenseStatus, /^CC-BY-4\.0 verified/u);
+  const compoundTensification = report.records.find(record => record.sourceId === 'SRC-JEON-2023-COMPOUND-TENSIFICATION');
+  assert.ok(compoundTensification, 'compound tensification study must be registered');
+  assert.equal(compoundTensification.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE');
+  const wiktionaryAppendix = report.records.find(record => record.sourceId === 'SRC-WIKTIONARY-KOREAN-PRONUNCIATION-APPENDIX');
+  assert.ok(wiktionaryAppendix, 'the pinned Korean pronunciation appendix must be registered');
+  assert.equal(wiktionaryAppendix.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE');
+  const wiktionaryOptionalLength = report.records.find(record => record.sourceId === 'SRC-WIKTIONARY-OPTIONAL-LENGTH-HEADWORDS-13');
+  assert.ok(wiktionaryOptionalLength, 'the 13 exact optional-length headword revisions must be registered');
+  assert.equal(wiktionaryOptionalLength.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE');
+  const wikipron = report.records.find(record => record.sourceId === 'SRC-WIKIPRON-KOR-NARROW-2021');
+  assert.ok(wikipron, 'the pinned WikiPron Korean narrow source must be registered');
+  assert.equal(wikipron.rightsReviewStatus, 'ITEM_LEVEL_LICENSE_RECORDED');
+  for (const sourceId of ['SRC-NIKL-KRDICT-59072', 'SRC-NIKL-KRDICT-14021', 'SRC-NIKL-KRDICT-75784', 'SRC-NIKL-KRDICT-74957', 'SRC-NIKL-KRDICT-37397']) {
+    const record = report.records.find(item => item.sourceId === sourceId);
+    assert.ok(record, sourceId + ' must be registered');
+    assert.equal(record.rightsReviewStatus, 'CITATION_ONLY_NO_REUSE', sourceId);
+  }
   const unresolvedIds = new Set(report.itemLevelRightsNotClosed.map(item => item.sourceId));
   assert.ok(unresolvedIds.has('SRC-NIKL-QNA-327466'));
   assert.ok(unresolvedIds.has('SRC-NIKL-QNA-313481'));
@@ -122,6 +138,7 @@ test('real source register is structurally valid and unresolved rights remain vi
   assert.ok(unresolvedIds.has('SRC-CHUNG-2022-MID-FRONT-PHONEMIC-STATUS'));
   assert.ok(unresolvedIds.has('SRC-LEE-2023-REVISITING-MID-FRONT-MERGER'));
   assert.ok(unresolvedIds.has('SRC-NIKL-KRDICT-YUSASEONG'));
+  assert.ok(unresolvedIds.has('SRC-NIKL-QNA-331801'));
 });
 
 test('CLI reports structure by default and strict rights gate checks redistribution, not citations', () => {
@@ -129,7 +146,8 @@ test('CLI reports structure by default and strict rights gate checks redistribut
   const normal = spawnSync(process.execPath, [script, '--json'], { cwd: process.cwd(), encoding: 'utf8' });
   assert.equal(normal.status, 0, normal.stderr);
   const report = JSON.parse(normal.stdout);
-  assert.equal(report.sourceRegisterRows, 239);
+  const sourceRows = parseCsv(readFileSync(new URL('../research/SOURCE-REGISTER.csv', import.meta.url), 'utf8')).slice(1).filter((row) => row[0]?.trim());
+  assert.equal(report.sourceRegisterRows, sourceRows.length);
   assert.equal(report.structuralErrorCount, 0);
   assert.ok(report.itemLevelRightsNotClosed.length > 0);
   assert.equal(report.redistributionRightsNotClosed.length, 0);

@@ -1,9 +1,11 @@
 {
   "schema_version": 1,
   "profile_id": "korean-broad-candidate-sensitivity-v1",
-  "profile_version": 1,
+  "profile_version": 2,
   "status": "research-only-unadjudicated",
-  "purpose": "Sensitivity-only normalization that compares broad Korean IPA outputs with predictable narrow allophone variants in phonetic corpus annotations. It is not an adjudicated pronunciation standard and must never replace strict scoring.",
+  "purpose": "Sensitivity-only normalization applied to captured engine predictions to compare broad Korean IPA outputs with predictable narrow allophone variants. Benchmark gold references are left intact after NFC; this is not an adjudicated pronunciation standard and must never replace strict scoring.",
+  "application_policy": "prediction-only",
+  "gold_reference_policy": "NFC-only; no profile operations are applied to gold references",
   "operations": {
     "canonicalize_g": "ɡ",
     "remove_tie_bar": "͡",

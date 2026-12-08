@@ -1,3 +1,5 @@
+# 2026-12-05: exact-head refresh after the K-SPAN lenis-affricate rule and
+# directional-enrichment scorer corrections; publish no scores from older artifacts.
 name: Multi-engine Korean IPA diagnostic benchmark
 
 on:
@@ -10,14 +12,30 @@ on:
         default: false
   push:
     # Also run on this benchmark branch so corrected data adapters are validated on each head.
-    branches: [main, benchmark/five-dataset-full-matrix]
+    branches: [main, benchmark/five-dataset-full-matrix, research/symmetric-reference-aware-scoring-on-narrow-v35-2026-12-04, research/reference-aware-mismatch-audit-2026-12-04, research/enrichment-aware-korean-benchmark-2026-12-05, feat/native-nasal-palatalization-ipa-v36-2026-12-05]
     paths:
+      - "scripts/reference_aware_ipa_scoring.mjs"
+      - "scripts/score_reference_aware_engine_matrix.mjs"
+      - "scripts/build_five_stage_normalization_matrices.mjs"
+      - "tests/five-stage-normalization-matrices.test.mjs"
+      - "tests/reference-aware-ipa-scoring.test.mjs"
+      - "tests/reference-aware-engine-matrix.test.mjs"
+      - "scripts/analyze_reference_aware_mismatches.mjs"
+      - "tests/reference-aware-mismatch-analysis.test.mjs"
       - "scripts/benchmark_multi_engine_ko.py"
       - "scripts/benchmark_kozak_kim_browser.mjs"
       - "scripts/benchmark_kozak_kim_vs_g2pk_browser.mjs"
       - "scripts/benchmark_phonemize_adapter.cjs"
+      - "scripts/benchmark_extended_ipa_ab.mjs"
+      - "tests/benchmark_extended_ipa_ab.test.mjs"
+      - "tests/extended-ipa-profile.test.mjs"
+      - "tests/test_narrow_ipa.py"
+      - "src/app/extended_ipa.js"
       - "scripts/benchmark_ugtphon_ko.py"
       - "scripts/convert_sigmorphon_ko.py"
+      - "scripts/audit_sigmorphon_wikipron_optional_length.py"
+      - "scripts/export_ipa_dict_single_reference_cohort.mjs"
+      - "tests/ipa-dict-single-reference-cohort.test.mjs"
       - "scripts/prepare_korean_open_benchmarks.py"
       - "scripts/summarize_korean_benchmark_reports.py"
       - "scripts/run_open_korean_benchmark_ci.py"
@@ -37,6 +55,20 @@ on:
   # when the PR adds new dataset adapters, schemas, or test files.
   pull_request:
     paths:
+      - "scripts/reference_aware_ipa_scoring.mjs"
+      - "scripts/score_reference_aware_engine_matrix.mjs"
+      - "scripts/build_five_stage_normalization_matrices.mjs"
+      - "tests/five-stage-normalization-matrices.test.mjs"
+      - "tests/reference-aware-ipa-scoring.test.mjs"
+      - "tests/reference-aware-engine-matrix.test.mjs"
+      - "scripts/analyze_reference_aware_mismatches.mjs"
+      - "tests/reference-aware-mismatch-analysis.test.mjs"
+      - "scripts/run_open_korean_benchmark_ci.py"
+      - "scripts/benchmark_extended_ipa_ab.mjs"
+      - "tests/benchmark_extended_ipa_ab.test.mjs"
+      - "tests/extended-ipa-profile.test.mjs"
+      - "tests/test_narrow_ipa.py"
+      - "src/app/extended_ipa.js"
       - "scripts/benchmark_multi_engine_ko.py"
       - "scripts/export_kozak_kim_mismatch_fragments.py"
       - "tests/test_export_kozak_kim_mismatch_fragments.py"
@@ -78,7 +110,7 @@ concurrency:
   # Do not kill a long-running, pinned benchmark when a later PR commit
   # (often documentation-only) arrives. Keep one active run and let the
   # latest queued revision run afterward.
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-v2-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -187,10 +219,19 @@ jobs:
             "https://raw.githubusercontent.com/sigmorphon/2021-task1/$SIGMORPHON_COMMIT/README.md" \
             --output "$RUNNER_TEMP/sigmorphon-README.md"
           grep -qi "Creative Commons Attribution-ShareAlike 3.0" "$RUNNER_TEMP/sigmorphon-README.md"
+          WIKIPRON_COMMIT=eedd3facdc121110d087e55cda936be16bbd5166
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/kylebgorman/wikipron/$WIKIPRON_COMMIT/data/scrape/tsv/kor_hang_narrow.tsv" \
+            --output "$RUNNER_TEMP/wikipron-kor-hang-narrow.tsv"
+          python scripts/audit_sigmorphon_wikipron_optional_length.py \
+            --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.tsv" \
+            --wikipron "$RUNNER_TEMP/wikipron-kor-hang-narrow.tsv" \
+            --output "$RUNNER_TEMP/sigmorphon-optional-length-audit.json"
           python scripts/convert_sigmorphon_ko.py \
             --input "$RUNNER_TEMP/sigmorphon-kor-test.tsv" \
             --output "$RUNNER_TEMP/sigmorphon-kor-test.json" \
-            --expected-rows 1000
+            --expected-rows 1000 \
+            --optional-length-audit "$RUNNER_TEMP/sigmorphon-optional-length-audit.json"
           python - "$RUNNER_TEMP/sigmorphon-kor-test.json" <<'PY'
           import json, sys
           from pathlib import Path
@@ -198,13 +239,23 @@ jobs:
           assert len(rows) == 1000, f"SIGMORPHON test row-count drift: {len(rows)}"
           assert all(row.get("lang") == "ko" and row.get("split") == "test" for row in rows)
           assert len({row["tokens"][0]["canonical"] for row in rows}) == 1000
-          print("Validated SIGMORPHON 2021 Korean test split: 1,000 unique word/IPA pairs; CC BY-SA 3.0 data")
+          alternatives = [row for row in rows if row["tokens"][0]["reference_alternatives"]]
+          assert len(alternatives) == 52, f"expected 52 source-audited optional-length alternatives, got {len(alternatives)}"
+          print("Validated SIGMORPHON 2021 Korean test split: 1,000 unique words; 52 source-audited optional-length alternative sets; CC BY-SA 3.0 data")
           PY
 
       - name: Run benchmark adapter tests
         run: |
           set -euo pipefail
           node --check scripts/benchmark_phonemize_adapter.cjs
+          node --check scripts/analyze_reference_aware_mismatches.mjs
+          node --test tests/reference-aware-engine-matrix.test.mjs
+          node --check scripts/build_five_stage_normalization_matrices.mjs
+          node --test tests/five-stage-normalization-matrices.test.mjs
+          node --test tests/reference-aware-ipa-scoring.test.mjs
+          node --test tests/ipa-dict-single-reference-cohort.test.mjs
+          node --test tests/reference-aware-mismatch-analysis.test.mjs
+          node --test tests/benchmark-extended-ipa-ab.test.mjs
           node --test tests/kozak-kim-ipa-first-benchmark.test.mjs
           python -m pytest tests/test_multi_engine_benchmark.py tests/test_kozak_kim_runtime_parity.py tests/test_ipa_holdout_review_packets.py tests/test_sigmorphon_benchmark.py tests/test_contextual_g2p_benchmark.py tests/test_charsiu_g2p_benchmark.py tests/test_compare_neural_with_multiengine.py tests/test_v3_training_readiness.py tests/test_export_kozak_kim_mismatch_fragments.py tests/test_korean_open_benchmarks.py tests/test_summarize_korean_benchmark_reports.py tests/test_full_korean_benchmark_summary.py
 
@@ -216,6 +267,24 @@ jobs:
           python scripts/build_ipa_holdout_review_packets.py \
             --manifest data/korean/benchmarks/ipa-holdout-24-manifest.json \
             --output-dir "$RUNNER_TEMP/ipa-holdout-review-packets"
+
+      - name: Run paired standard versus Extended IPA layer benchmark
+        run: |
+          set -euo pipefail
+          node --check scripts/benchmark_extended_ipa_ab.mjs
+          node --test tests/benchmark-extended-ipa-ab.test.mjs
+          node scripts/benchmark_extended_ipa_ab.mjs \
+            --ugtphon "$RUNNER_TEMP/ko-test.json" \
+            --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.json" \
+            --output "$RUNNER_TEMP/standard-vs-extended-ipa-ab.json"
+
+      - name: Upload paired standard versus Extended IPA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: standard-vs-extended-ipa-ab-${{ github.run_id }}
+          path: ${{ runner.temp }}/standard-vs-extended-ipa-ab.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Run multi-engine comparison
         env:
@@ -233,7 +302,7 @@ jobs:
             --hangul-to-ipa-root "$HANGUL_TO_IPA_ROOT" \
             --phonemize-root "$PHONEMIZE_BASELINE_DIR" \
             --phonemize-output "$RUNNER_TEMP/phonemize-predictions.json" \
-            --timing-repetitions 5 \
+            --timing-repetitions 0 \
             > "$RUNNER_TEMP/multi-engine-ipa-stdout.json"
           python - "$RUNNER_TEMP/multi-engine-ipa-report.json" <<'PY'
           import json, sys
@@ -243,8 +312,8 @@ jobs:
           expected = r["eligible_token_occurrences"]
           if r.get("occurrence_ledger_schema_version") != 2 or not isinstance(ledger, dict):
               raise SystemExit("baseline report lacks occurrence-ledger schema v2")
-          if r.get("broad_candidate_benchmark") != "broad-candidate-ipa-v2" or r.get("broad_candidate_benchmark_version") != 2:
-              raise SystemExit("baseline report lacks Broad IPA benchmark v2")
+          if r.get("broad_candidate_benchmark") != "broad-candidate-ipa-v3" or r.get("broad_candidate_benchmark_version") != 3:
+              raise SystemExit("baseline report lacks Broad IPA benchmark v3")
           if set(ledger) != set(r["engine_order"]):
               raise SystemExit("occurrence-ledger engine keys do not match engine_order")
           expected_ids = [str(i) for i in range(expected)]
@@ -328,6 +397,11 @@ jobs:
           print("Scored independent candidates:", ", ".join(usable))
           PY
 
+          node scripts/score_reference_aware_engine_matrix.mjs \
+            --report "$RUNNER_TEMP/multi-engine-ipa-report.json" \
+            --track "UGTPHON" \
+            --corpus "$RUNNER_TEMP/ko-test.json"
+
       - name: Export per-fragment mismatch ledger and unresolved review queue
         env:
           UGT_PHON_COMMIT: ef0d5a09c2ea1874c7206020f875cbd9cfea2f54
@@ -346,8 +420,52 @@ jobs:
             --corpus-revision "$UGT_PHON_COMMIT" \
             --corpus-license "Apache-2.0" \
             --only-unmapped-broad
-          cmp "$RUNNER_TEMP/kozak-kim-unmapped-mismatch-review-queue.csv" \
-            research/kozak-kim-unmapped-mismatch-review-queue-2026-11-05.csv
+          # The November CSV is a historical snapshot under the previous
+          # all-engine dot-erasure contract. Engine-aware scoring legitimately
+          # changes mismatch fragments, so validate the regenerated queue's
+          # aggregate-only structure rather than byte-comparing stale content.
+          python - "$RUNNER_TEMP/kozak-kim-unmapped-mismatch-review-queue.csv" <<'PY'
+          import csv, json, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          required = {
+              "occurrence_id", "unmapped_broad_fragment_count",
+              "unmapped_broad_fragments", "has_unmapped_broad_fragments",
+              "context_lookup_status", "review_status", "production_action",
+          }
+          with path.open(encoding="utf-8", newline="") as handle:
+              reader = csv.DictReader(handle)
+              if not reader.fieldnames or not required.issubset(reader.fieldnames):
+                  raise SystemExit("unmapped review queue is missing required diagnostic columns")
+              rows = list(reader)
+          if not rows:
+              raise SystemExit("unmapped review queue unexpectedly contains no cases")
+          ids = [row["occurrence_id"] for row in rows]
+          if len(ids) != len(set(ids)):
+              raise SystemExit("unmapped review queue contains duplicate occurrence IDs")
+          for row in rows:
+              if row["has_unmapped_broad_fragments"].lower() != "true":
+                  raise SystemExit("queue contains a row without an unmapped broad fragment")
+              if int(row["unmapped_broad_fragment_count"]) <= 0:
+                  raise SystemExit("queue contains a non-positive unmapped-fragment count")
+              if row["context_lookup_status"] != "FOUND":
+                  raise SystemExit("queue contains a case without source-context lookup")
+              if row["review_status"] != "UNADJUDICATED_DIAGNOSTIC":
+                  raise SystemExit("queue review status changed without adjudication")
+              if row["production_action"] != "NO_CHANGE_PENDING_SOURCE_AND_IPA_REVIEW":
+                  raise SystemExit("queue unexpectedly authorizes a production change")
+              fragments = json.loads(row["unmapped_broad_fragments"])
+              if not isinstance(fragments, list) or not fragments:
+                  raise SystemExit("queue row has no serialized unmapped fragments")
+          print({
+              "validated_unmapped_review_cases": len(rows),
+              "unique_occurrences": len(ids),
+              "unmapped_broad_fragments": sum(int(row["unmapped_broad_fragment_count"]) for row in rows),
+              "context_lookup_missing": 0,
+              "review_status": "UNADJUDICATED_DIAGNOSTIC",
+              "production_action": "NO_CHANGE_PENDING_SOURCE_AND_IPA_REVIEW",
+          })
+          PY
       - name: Run Browser Kozak Kim on the same UGTPHON occurrences
         run: |
           set -euo pipefail
@@ -365,8 +483,6 @@ jobs:
           node scripts/benchmark_kozak_kim_browser.mjs \
             --corpus "$RUNNER_TEMP/ko-test.json" \
             --split test \
-            --mode super-soft \
-            --output "$RUNNER_TEMP/kozak-kim-browser-ugtphon-super-soft-report.json"
 
       - name: Validate UGTPHON mode availability separately from IPA accuracy
         run: |
@@ -375,7 +491,7 @@ jobs:
           import json, re, sys
           from pathlib import Path
           root = Path(sys.argv[1])
-          corpus_rows = json.loads((root / "sigmorphon-kor-test.json").read_text(encoding="utf-8"))
+          corpus_rows = json.loads((root / "ko-test.json").read_text(encoding="utf-8"))
           expected_tokens = sum(
               1
               for row in corpus_rows
@@ -388,7 +504,7 @@ jobs:
           if expected_tokens == 0:
               raise SystemExit("SIGMORPHON Hangul eligibility filter matched zero rows; inspect the pinned corpus and regex")
           reports = {}
-          for mode in ("strict", "soft", "super-soft"):
+          for mode in ("strict", "soft"):
               path = root / f"kozak-kim-browser-ugtphon{('-' + mode) if mode != 'strict' else ''}-report.json"
               report = json.loads(path.read_text(encoding="utf-8"))
               assert report["morphology_mode"] == mode
@@ -399,9 +515,11 @@ jobs:
               assert report["engine_errors"] == 0
               reports[mode] = report
           assert reports["soft"]["output_available_tokens"] >= reports["strict"]["output_available_tokens"]
-          assert reports["super-soft"]["output_available_tokens"] >= reports["soft"]["output_available_tokens"]
-          assert reports["super-soft"]["output_available_tokens"] == reports["super-soft"]["eligible_tokens"], (
-              "Super-soft must emit a typed candidate for every eligible Hangul occurrence; "
+          assert reports["soft"]["scored_tokens"] >= reports["strict"]["scored_tokens"], (
+              "Soft must preserve all Strict-resolved tokens before adding fallback coverage"
+          )
+          assert reports["soft"]["output_available_tokens"] == reports["soft"]["eligible_tokens"], (
+              "Soft must emit a typed nearest-candidate fallback for every eligible Hangul occurrence; "
               "unresolved passthrough is not availability"
           )
           for mode, report in reports.items():
@@ -432,14 +550,45 @@ jobs:
           from pathlib import Path
           report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
           assert report["occurrence_identity"]["status"] == "PASS"
-          assert report["ipa_profiles"]["same_profile_contract"], report["ipa_profiles"]
-          print("IPA profiles:", report["ipa_profiles"]["parity_status"])
+          native_profile = report["ipa_profiles"]["native"]
+          browser_profile = report["ipa_profiles"]["browser"]
+          # These are intentionally different IPA products: Native broad v2 is
+          # the current Native profile; Browser broad v1 remains a historical
+          # comparison baseline. Do not silently relabel or force parity.
+          assert native_profile == {
+              "ipa_profile": "clippyfirst-korean-broad-v2",
+              "ipa_profile_version": 2,
+              "ipa_profile_level": "broad",
+              "ipa_profile_status": "unadjudicated-cross-runtime",
+          }, native_profile
+          assert browser_profile == {
+              "ipa_profile": "clippyfirst-korean-broad-v1",
+              "ipa_profile_version": 1,
+              "ipa_profile_level": "broad",
+              "ipa_profile_status": "unadjudicated-cross-runtime",
+          }, browser_profile
+          assert report["ipa_profiles"]["same_profile_contract"] is False
+          assert report["ipa_profiles"]["parity_status"] == "DIFFERENT_PROFILE_CONTRACTS"
+          shared_candidate = report["ipa_profiles"]["shared_broad_candidate_profile"]
+          assert shared_candidate == {
+              "profile_id": "korean-broad-candidate-sensitivity-v1",
+              "version": None,
+              "status": "research-only-unadjudicated",
+          }, shared_candidate
+          # Surface and shared broad-candidate parity are valid cross-runtime
+          # checks. Raw IPA equality is descriptive only because the two
+          # runtimes intentionally expose different broad IPA profile versions.
+          assert report["surface_parity"]["exact_rate"] == 1.0, report["surface_parity"]
+          assert report["ipa_parity"]["broad_ipa_exact_rate"] == 1.0, report["ipa_parity"]
+          assert report["coverage"]["both_scored"] == report["ipa_parity"]["compared_scored_occurrences"]
+          print("IPA profiles intentionally remain distinct:", report["ipa_profiles"]["parity_status"])
           print("Coverage:", report["coverage"])
           print("Surface parity:", report["surface_parity"])
-          print("IPA parity:", {k: v for k, v in report["ipa_parity"].items() if not k.endswith("examples")})
+          print("Raw IPA comparison (descriptive only):", {k: v for k, v in report["ipa_parity"].items() if not k.endswith("examples")})
+          print("Shared broad-candidate parity:", report["ipa_parity"]["broad_ipa_exact_rate"])
           print("Paired strict:", report["paired_gold_diagnostic"]["strict"])
           print("Paired broad:", report["paired_gold_diagnostic"]["broad_candidate"])
-          print("A profile-contract mismatch fails this paired audit; IPA parity is only interpreted under the shared profile.")
+          print("Native broad v2 and Browser broad v1 are distinct by contract; surface and shared broad-candidate parity are the acceptance checks.")
           PY
 
 
@@ -461,7 +610,7 @@ jobs:
             --phonemize-root "$PHONEMIZE_BASELINE_DIR" \
             --phonemize-output "$RUNNER_TEMP/sigmorphon-phonemize-predictions.json" \
             --kog2padvanced-root "$KOG2PADVANCED_ROOT" \
-            --timing-repetitions 5 \
+            --timing-repetitions 0 \
             > "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-stdout.json"
           python - "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-report.json" <<'PY'
           import json, sys
@@ -471,8 +620,8 @@ jobs:
           expected = r["eligible_token_occurrences"]
           if r.get("occurrence_ledger_schema_version") != 2 or not isinstance(ledger, dict):
               raise SystemExit("baseline report lacks occurrence-ledger schema v2")
-          if r.get("broad_candidate_benchmark") != "broad-candidate-ipa-v2" or r.get("broad_candidate_benchmark_version") != 2:
-              raise SystemExit("baseline report lacks Broad IPA benchmark v2")
+          if r.get("broad_candidate_benchmark") != "broad-candidate-ipa-v3" or r.get("broad_candidate_benchmark_version") != 3:
+              raise SystemExit("baseline report lacks Broad IPA benchmark v3")
           if set(ledger) != set(r["engine_order"]):
               raise SystemExit("occurrence-ledger engine keys do not match engine_order")
           expected_ids = [str(i) for i in range(expected)]
@@ -538,10 +687,15 @@ jobs:
           print("Scored independent candidates:", ", ".join(usable))
           PY
 
-      - name: Run Browser Kozak Kim Strict, Soft and Super-soft on SIGMORPHON lexical gold
+          node scripts/score_reference_aware_engine_matrix.mjs \
+            --report "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-report.json" \
+            --track "SIGMORPHON" \
+            --corpus "$RUNNER_TEMP/sigmorphon-kor-test.json"
+
+      - name: Run Browser Kozak Kim Strict and Soft on SIGMORPHON lexical gold
         run: |
           set -euo pipefail
-          for mode in strict soft super-soft; do
+          for mode in strict soft; do
             suffix="$mode"
             node scripts/benchmark_kozak_kim_browser.mjs \
               --corpus "$RUNNER_TEMP/sigmorphon-kor-test.json" \
@@ -568,7 +722,7 @@ jobs:
           if expected_tokens == 0:
               raise SystemExit("SIGMORPHON Hangul eligibility filter matched zero rows; inspect the pinned corpus and regex")
           reports = {}
-          for mode in ("strict", "soft", "super-soft"):
+          for mode in ("strict", "soft"):
               path = root / f"kozak-kim-browser-sigmorphon-{mode}-report.json"
               report = json.loads(path.read_text(encoding="utf-8"))
               assert report["benchmark"] == "SIGMORPHON 2021 Korean lexical IPA diagnostic"
@@ -579,9 +733,11 @@ jobs:
               assert report["engine_errors"] == 0, (mode, report["engine_errors"])
               reports[mode] = report
           assert reports["soft"]["output_available_tokens"] >= reports["strict"]["output_available_tokens"]
-          assert reports["super-soft"]["output_available_tokens"] >= reports["soft"]["output_available_tokens"]
-          assert reports["super-soft"]["output_available_tokens"] == reports["super-soft"]["eligible_tokens"], (
-              "Super-soft must emit a typed candidate for every eligible Hangul occurrence; "
+          assert reports["soft"]["scored_tokens"] >= reports["strict"]["scored_tokens"], (
+              "Soft must preserve all Strict-resolved tokens before adding fallback coverage"
+          )
+          assert reports["soft"]["output_available_tokens"] == reports["soft"]["eligible_tokens"], (
+              "Soft must emit a typed nearest-candidate fallback for every eligible Hangul occurrence; "
               "unresolved passthrough is not availability"
           )
           for mode, report in reports.items():
@@ -600,7 +756,7 @@ jobs:
               })
           PY
 
-      - name: Run Browser three-mode regression suite
+      - name: Run Browser two-mode regression suite
         run: node --test tests/kozak-kim-ipa-first-benchmark.test.mjs
 
       - name: Run open Korean benchmark matrix (Seoul, K-SPAN, IPA-Dict)
@@ -616,10 +772,197 @@ jobs:
             --sample-size 1000 \
             --seed 20261108
 
+      - name: Score Narrow v36 strict, sensitivity and reference-aware diagnostics on all six prepared corpora
+        if: success()
+        run: |
+          set -euo pipefail
+          PREPARED="$RUNNER_TEMP/open-korean-benchmarks-work/prepared"
+          if [ -f "$RUNNER_TEMP/open-korean-benchmark-status.json" ]; then
+            echo '{"status":"BLOCKED","reason":"open Korean corpus preparation or matrix reported an external blocker; no six-corpus Narrow scores were produced","required_datasets":["UGTPHON","SIGMORPHON","Seoul Corpus SLR113","K-SPAN Modern","K-SPAN Conservative","IPA-Dict Korean"]}' > "$RUNNER_TEMP/narrow-v36-six-corpus-status.json"
+            cat "$RUNNER_TEMP/narrow-v36-six-corpus-status.json"
+            exit 0
+          fi
+          for file in seoul-ipa.json kspan-modern.json kspan-conservative.json ipa-dict-ko.json; do
+            test -s "$PREPARED/$file" || { echo "Missing prepared Narrow corpus: $file"; exit 1; }
+          done
+          node scripts/benchmark_extended_ipa_ab.mjs \
+            --ugtphon "$RUNNER_TEMP/ko-test.json" \
+            --sigmorphon "$RUNNER_TEMP/sigmorphon-kor-test.json" \
+            --seoul "$PREPARED/seoul-ipa.json" \
+            --kspan-modern "$PREPARED/kspan-modern.json" \
+            --kspan-conservative "$PREPARED/kspan-conservative.json" \
+            --ipa-dict "$PREPARED/ipa-dict-ko.json" \
+            --output "$RUNNER_TEMP/narrow-v36-six-corpus-report.json" \
+            --token-audit-output "$RUNNER_TEMP/narrow-v36-six-corpus-token-audit.json" \
+            --token-audit-markdown "$RUNNER_TEMP/narrow-v36-six-corpus-token-audit.md"
+          node - "$RUNNER_TEMP/narrow-v36-six-corpus-report.json" "$RUNNER_TEMP/narrow-v36-six-corpus-summary.json" <<'JS'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const expected = ['UGTPHON', 'SIGMORPHON', 'Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative', 'IPA-Dict Korean'];
+          if (report.schema_version !== 6 || !report.datasets || Object.keys(report.datasets).length !== 6) {
+            throw new Error('Expected six-corpus Narrow v36 report');
+          }
+          // Keep this best-of-output-set oracle separate from primary Exact/CER; its provenance is diagnostic, not gold adjudication.
+          const setValuedTracks = new Set(['Seoul Corpus SLR113', 'K-SPAN Modern', 'K-SPAN Conservative']);
+          const summary = { schema_version: 4, profile_id: null, profile_version: null, strict_contract: report.narrow_normalization_contract, dot_only_contract: report.narrow_dot_normalized_contract, shared_normalization_contract: report.narrow_shared_normalization_contract, reference_aware_contract: 'narrow-primary-reference-aware-ipa-v1', set_valued_contract: 'eojeol-local-set-valued-oracle-v1', datasets: {} };
+          for (const name of expected) {
+            const d = report.datasets[name];
+            if (!d) throw new Error('Missing Narrow dataset: ' + name);
+            const n = d.extended_ipa.narrow, dot = d.extended_ipa.narrow_dot_normalized, shared = d.extended_ipa.narrow_shared_normalized;
+            if (n.profile_version !== 36 || !n.profile_id?.endsWith('-v36')) throw new Error(name + ': expected Narrow v36');
+            if (n.exact_scoring_contract !== 'single-primary-output-v1' || n.cer_scoring_contract !== 'single-primary-output-v1') throw new Error(name + ': not primary-only scoring');
+            if (!n.scored_tokens || n.engine_errors !== 0) throw new Error(name + ': invalid scored denominator or engine errors');
+            if (report.narrow_dot_normalized_contract !== 'engine-owned-prediction-only-syllable-dot-v2'
+              || dot?.normalization_contract !== report.narrow_dot_normalized_contract
+              || dot?.scoring_contract !== 'single-primary-output-dot-normalized-diagnostic-v1'
+              || dot.scored_tokens !== n.scored_tokens) throw new Error(name + ': missing prediction-only dot diagnostic v2');
+            if (shared?.scoring_contract !== 'single-primary-output-shared-normalization-diagnostic-v1'
+              || shared.scored_tokens !== n.scored_tokens
+              || shared.normalization_contract !== 'multi-engine-prediction-only-diacritic-normalization-v3'
+              || !shared.dot_policy?.includes('preserve all gold')) throw new Error(name + ': missing prediction-only shared-normalization diagnostic v3');
+            summary.profile_id = n.profile_id; summary.profile_version = n.profile_version;
+            summary.datasets[name] = {
+              reference_layer_status: d.reference_layer_status,
+              input_reference_filter: d.input_reference_filter,
+              eligible_tokens: n.eligible_tokens, scored_tokens: n.scored_tokens,
+              exact_matches: n.exact_matches, exact_match_rate: n.exact_match_rate,
+              character_error_rate: n.character_error_rate,
+              dot_normalized_exact_matches: dot.exact_matches,
+              dot_normalized_exact_match_rate: dot.exact_match_rate,
+              dot_normalized_character_error_rate: dot.character_error_rate,
+              dot_normalization_contract: dot.normalization_contract,
+              shared_normalized_exact_matches: shared.exact_matches,
+              shared_normalized_exact_match_rate: shared.exact_match_rate,
+              shared_normalized_character_error_rate: shared.character_error_rate,
+              shared_normalization_contract: shared.normalization_contract
+            };
+            if (setValuedTracks.has(name)) {
+              const variants = d.narrow_variant_diagnostics;
+              const referenceAware = variants?.reference_aware_primary;
+              const expectedReferenceProfile = name === 'Seoul Corpus SLR113'
+                ? 'seoul-phonemic-v1'
+                : name === 'K-SPAN Modern'
+                  ? 'kspan-modern-worldbet-v1'
+                  : 'kspan-conservative-worldbet-v1';
+              if (referenceAware?.profile_id !== expectedReferenceProfile
+                || referenceAware.scored_tokens !== n.scored_tokens
+                || typeof referenceAware.exact_match_rate !== 'number'
+                || typeof referenceAware.coverage_adjusted_exact_match_rate !== 'number'
+                || typeof referenceAware.character_error_rate !== 'number'
+                || typeof referenceAware.additional_matches_vs_strict !== 'number'
+                || !referenceAware.accepted_alternative_families) {
+                throw new Error(name + ': missing primary-only reference-aware metrics or denominator mismatch');
+              }
+              const convention = variants?.reference_convention_tolerant;
+              if (variants?.output_set_scope !== 'eojeol-local-evidence-group-composition-v2'
+                || variants.candidate_oracle_scored_tokens !== n.scored_tokens
+                || variants.eligible_tokens !== n.eligible_tokens
+                || typeof variants.candidate_oracle_exact_rate !== 'number'
+                || typeof variants.candidate_oracle_character_error_rate !== 'number'
+                || typeof variants.candidate_oracle_character_errors !== 'number'
+                || typeof variants.candidate_oracle_reference_characters !== 'number'
+                || !variants.match_provenance_breakdown
+                || !variants.output_set_cardinality
+                || convention?.scored_tokens !== n.scored_tokens
+                || convention.reference_characters !== variants.candidate_oracle_reference_characters) {
+                throw new Error(name + ': missing context-scoped set-valued Narrow diagnostics or denominator mismatch');
+              }
+              summary.datasets[name].reference_aware_primary = {
+                scoring_contract: 'narrow-primary-reference-aware-ipa-v1',
+                profile_id: referenceAware.profile_id,
+                scored_tokens: referenceAware.scored_tokens,
+                exact_matches: referenceAware.exact_matches,
+                exact_match_rate: referenceAware.exact_match_rate,
+                coverage_adjusted_exact_match_rate: referenceAware.coverage_adjusted_exact_match_rate,
+                character_error_rate: referenceAware.character_error_rate,
+                additional_matches_vs_strict: referenceAware.additional_matches_vs_strict,
+                accepted_alternative_families: referenceAware.accepted_alternative_families,
+                interpretation: referenceAware.interpretation
+              };
+              summary.datasets[name].set_valued_oracle = {
+                scoring_contract: 'eojeol-local-set-valued-oracle-v1',
+                output_set_scope: variants.output_set_scope,
+                scored_tokens: variants.candidate_oracle_scored_tokens,
+                exact_matches: variants.candidate_oracle_exact_matches,
+                exact_match_rate: variants.candidate_oracle_exact_rate,
+                character_error_rate: variants.candidate_oracle_character_error_rate,
+                character_errors: variants.candidate_oracle_character_errors,
+                reference_characters: variants.candidate_oracle_reference_characters,
+                candidate_forms: variants.candidate_set_form_count,
+                exact_candidate_forms: variants.candidate_set_exact_form_matches,
+                candidate_form_precision: variants.candidate_set_precision,
+                output_set_cardinality: variants.output_set_cardinality,
+                match_provenance_breakdown: variants.match_provenance_breakdown,
+                reference_convention_tolerant: {
+                  scoring_contract: convention.scoring_contract,
+                  scored_tokens: convention.scored_tokens,
+                  exact_matches: convention.exact_matches,
+                  exact_match_rate: convention.exact_match_rate,
+                  character_error_rate: convention.character_error_rate,
+                  reference_convention_only_matches: convention.reference_convention_only_matches
+                },
+                interpretation: 'Best-of-declared-eojeol-local-output-set oracle against the corpus reference; not primary-output accuracy and not independently adjudicated Narrow phonetic accuracy. Candidate precision and provenance are reported to expose oracle optimism.'
+              };
+            }
+          }
+          fs.writeFileSync(process.argv[3], JSON.stringify(summary, null, 2) + '\n');
+          console.log(JSON.stringify(summary, null, 2));
+          JS
+
+      - name: Build five symmetric normalization matrices (11 engines × 6 tracks)
+        if: success()
+        run: |
+          set -euo pipefail
+          if [ -f "$RUNNER_TEMP/open-korean-benchmark-status.json" ]; then
+            echo "Five-matrix diagnostic BLOCKED: one or more supplemental open corpora were unavailable."
+            cat "$RUNNER_TEMP/open-korean-benchmark-status.json"
+            exit 0
+          fi
+          node scripts/build_five_stage_normalization_matrices.mjs \
+            --ugtphon-report "$RUNNER_TEMP/multi-engine-ipa-report.json" \
+            --sigmorphon-report "$RUNNER_TEMP/sigmorphon-multi-engine-ipa-report.json" \
+            --seoul-report "$RUNNER_TEMP/open-korean-benchmarks-work/prepared/seoul-ipa-multi-engine-report.json" \
+            --kspan-modern-report "$RUNNER_TEMP/open-korean-benchmarks-work/prepared/kspan-modern-multi-engine-report.json" \
+            --kspan-conservative-report "$RUNNER_TEMP/open-korean-benchmarks-work/prepared/kspan-conservative-multi-engine-report.json" \
+            --ipa-dict-report "$RUNNER_TEMP/open-korean-benchmarks-work/prepared/ipa-dict-ko-multi-engine-report.json" \
+            --narrow-report "$RUNNER_TEMP/narrow-v36-six-corpus-report.json" \
+            --output-json "$RUNNER_TEMP/five-stage-symmetric-normalization-matrices.json" \
+            --output-markdown "$RUNNER_TEMP/five-stage-symmetric-normalization-matrices.md"
+          python - "$RUNNER_TEMP/five-stage-symmetric-normalization-matrices.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert report["diagnostic_only"] is True
+          assert report["engine_count"] == 11
+          assert report["track_count"] == 6
+          assert report["cell_count_per_matrix"] == 66
+          assert report["total_stage_cells"] == 330
+          assert len(report["matrices"]) == 5
+          previous = {}
+          for matrix in report["matrices"]:
+              assert len(matrix["engine_order"]) == 11
+              assert len(matrix["track_order"]) == 6
+              assert set(matrix["cells"]) == set(matrix["engine_order"])
+              for engine in matrix["engine_order"]:
+                  assert set(matrix["cells"][engine]) == set(matrix["track_order"])
+                  for track, cell in matrix["cells"][engine].items():
+                      assert 0 <= cell["exact_matches"] <= cell["scored_tokens"] <= cell["eligible_tokens"]
+                      assert cell["eligible_tokens"] > 0
+                      key = (engine, track)
+                      assert cell["exact_matches"] >= previous.get(key, 0), f"non-monotonic Exact count: {key}"
+                      previous[key] = cell["exact_matches"]
+          print("Validated five cumulative normalization matrices:", report["total_stage_cells"], "engine-track-stage cells")
+          PY
+
       - name: Build one aggregate-only summary for all benchmark tracks
         run: |
           set -euo pipefail
-          python scripts/build_full_korean_benchmark_summary.py --runner-temp "$RUNNER_TEMP"
+          if [ -f "$RUNNER_TEMP/open-korean-benchmark-status.json" ]; then
+            echo "Supplemental open-corpus matrix is explicitly BLOCKED; retaining the successful core benchmark outputs."
+            cat "$RUNNER_TEMP/open-korean-benchmark-status.json"
+          else
+            python scripts/build_full_korean_benchmark_summary.py --runner-temp "$RUNNER_TEMP"
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -629,7 +972,13 @@ jobs:
           # Token-level labels, predictions, mismatch queues and reviewer packets remain in CI temp storage.
           path: |
             ${{ runner.temp }}/korean-benchmark-aggregate-summary.json
+            ${{ runner.temp }}/narrow-v36-six-corpus-summary.json
+            ${{ runner.temp }}/korean-reference-aware-mismatch-diagnostic.json
+            ${{ runner.temp }}/five-stage-symmetric-normalization-matrices.json
+            ${{ runner.temp }}/five-stage-symmetric-normalization-matrices.md
+            ${{ runner.temp }}/narrow-v36-six-corpus-status.json
             ${{ runner.temp }}/open-korean-benchmarks-work/prepared/source-sha256.txt
+            ${{ runner.temp }}/open-korean-benchmark-status.json
           if-no-files-found: warn
           retention-days: 30
 

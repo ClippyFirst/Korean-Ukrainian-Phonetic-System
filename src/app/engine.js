@@ -11,7 +11,9 @@ export { decompose, parseCsv } from './engine_shared.js';
 export { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource };
 
 
-function attachSuperSoftCoverage(source,result){
+// Coverage accounting for the active Soft fallback path. The retired third-mode
+// API remains only as a legacy compatibility alias and is not exposed in UI.
+function attachCoverage(source,result){
   const text=String(source??'');
   const codepoints=[...text];
   const spans=[];
@@ -51,10 +53,14 @@ function attachSuperSoftCoverage(source,result){
     const item=spanAt[unit.start];
     return item&&spanAt[unit.end-1]===item?item:null;
   });
-  const lowConfidenceUnits=hangulItems.filter(item=>item&&(
+  const lowConfidenceUnits=hangulItems.filter(item=>item&&item.ipa&&(
     item.confidence==='low'||
-    ['super-soft-orthographic-fallback','super-soft-practical-heuristic','super-soft-morphology-heuristic'].includes(item.status)
+    ['soft-orthographic-fallback','soft-practical-heuristic','soft-morphology-heuristic'].includes(item.status)
   )).length;
+  const ipaCovered=hangulItems.filter(item=>item&&String(item.ipa||'').trim()).length;
+  const ruleCovered=hangulItems.filter(item=>item&&String(item.ipa||'').trim()&&item.confidence!=='low'&&
+    !['soft-orthographic-fallback','soft-practical-heuristic','soft-morphology-heuristic'].includes(item.status)
+  ).length;
   const provisionalTargetUnits=hangulItems.filter(item=>item&&(
     item.candidateStatus==='provisional'||item.targetStatus==='provisional'||
     item.targetReason==='provisional_mapping_requires_review'
@@ -71,6 +77,17 @@ function attachSuperSoftCoverage(source,result){
     input_covered:covered.length,
     input_uncovered:hangul.length-covered.length,
     input_coverage:ratio(covered.length,hangul.length),
+    output_covered:ipaCovered,
+    output_coverage:ratio(ipaCovered,hangul.length),
+    target_covered:covered.length,
+    target_coverage:ratio(covered.length,hangul.length),
+    ipa_covered:ipaCovered,
+    ipa_coverage:ratio(ipaCovered,hangul.length),
+    rule_covered:ruleCovered,
+    rule_coverage:ratio(ruleCovered,hangul.length),
+    strict_rule_coverage:ratio(ruleCovered,hangul.length),
+    fallback_covered:lowConfidenceUnits,
+    fallback_coverage:ratio(lowConfidenceUnits,hangul.length),
     source_span_total:sourceUnits.length,
     source_span_covered:traced.length,
     source_span_uncovered:sourceUnits.length-traced.length,
@@ -86,6 +103,8 @@ function attachSuperSoftCoverage(source,result){
     verified_pronunciation_units:null,
     verified_pronunciation_rate:null,
     pronunciation_verification_status:'not_independently_adjudicated',
+    ipa_complete:ipaCovered===hangul.length&&traced.length===sourceUnits.length,
+    target_complete:covered.length===hangul.length&&traced.length===sourceUnits.length,
     complete:covered.length===hangul.length&&traced.length===sourceUnits.length
   };
   return result;
@@ -130,7 +149,7 @@ export function createEngine(csv, lexiconCsv=''){
   const map=createMap(csv);
   const lexicon=new Map(parseCsv(lexiconCsv).map(r=>[r.input,r]));
   return{
-    convert:function(text,options={}){const mode=options.morphologyMode==='super-soft'?'super-soft':options.morphologyMode==='soft'?'soft':options.morphologyMode;const result=convertText(text,map,lexicon,false,{...options,morphologyMode:mode,preserveUnresolvedSource:options.preserveUnresolvedSource??(['soft','super-soft'].includes(mode)||(/[가-힣]/u.test(text)&&/[^가-힣]/u.test(text)))});const gated=applyProfileGate(text,result,options);const adjudicated=attachSourceAdjudications(text,gated);return ['soft','super-soft'].includes(mode)?attachSuperSoftCoverage(text,adjudicated):adjudicated},
+    convert:function(text,options={}){const mode=options.morphologyMode??'strict';if(mode==='super-soft')throw new TypeError('super-soft mode has been retired; use soft');if(!['strict','soft'].includes(mode))throw new TypeError('morphologyMode must be strict or soft; practical fallback is part of soft');const result=convertText(text,map,lexicon,false,{...options,morphologyMode:mode,preserveUnresolvedSource:options.preserveUnresolvedSource??(mode==='soft'||(/[가-힣]/u.test(text)&&/[^가-힣]/u.test(text)))});const gated=applyProfileGate(text,result,options);const adjudicated=attachSourceAdjudications(text,gated);return attachCoverage(text,adjudicated)},
     // G2P surface text is already normalized; derive IPA/target without
     // re-running coda, liaison, assimilation, or fortition rules.
     convertSurface:function(text,options={}){const result=convertText(text,map,new Map(),true,{...options,morphologyMode:'strict',surfaceMode:true,preserveUnresolvedSource:/[가-힣]/u.test(text)&&/[^가-힣]/u.test(text)});return applyProfileGate(text,result,options)},

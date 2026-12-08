@@ -30,6 +30,11 @@ from benchmark_ugtphon_ko import edit_distance, load_corpus, normalize_ipa
 _HANGUL_TOKEN = re.compile(r"^[\uac00-\ud7a3]+$")
 SEED = 20261024
 BOOTSTRAP_REPLICATES = 1000
+OWN_DOT_NORMALIZATION_ENGINES = frozenset({"clippyfirst_native", "clippyfirst_narrow_v36"})
+
+
+def _remove_prediction_dots(engine_id: str | None) -> bool:
+    return engine_id in OWN_DOT_NORMALIZATION_ENGINES
 
 # KoG2P documents these romanized-phone labels in its README. This explicit
 # adapter is lossy and is scored as a separate layer, not treated as KoG2P IPA.
@@ -65,7 +70,37 @@ def kog2p_phones_to_ipa(value: str) -> str:
 
 
 def _gold_variants(raw: str) -> list[str]:
-    return [normalize_ipa(part) for part in raw.split(",") if part.strip()]
+    # Gold IPA is immutable: preserve syllable dots and phonetic distinctions.
+    return [normalize_ipa(part, remove_dots=False) for part in raw.split(",") if part.strip()]
+
+
+def normalize_ipa_dot_only(value: str, *, remove_dots: bool = True) -> str:
+    """NFC-normalize; dot removal is selected per engine for predictions."""
+    text = unicodedata.normalize("NFC", str(value or ""))
+    return text.replace(".", "") if remove_dots else text
+
+
+def _score_dot_only(prediction: str, gold_raw: str, engine_id: str | None = None) -> dict[str, Any]:
+    """Score dot-only serialization with the mutable-engine-only prediction policy."""
+    predicted = normalize_ipa_dot_only(prediction, remove_dots=_remove_prediction_dots(engine_id))
+    variants = [
+        normalize_ipa_dot_only(part, remove_dots=False)
+        for part in str(gold_raw or "").split(",")
+        if part.strip()
+    ]
+    if not variants:
+        raise ValueError("no usable IPA reference variants for dot-only scoring")
+    distance, closest = min(
+        ((edit_distance(predicted, gold), gold) for gold in variants),
+        key=lambda pair: pair[0],
+    )
+    return {
+        "predicted": predicted,
+        "closest_gold": closest,
+        "distance": distance,
+        "exact": distance == 0,
+        "reference_length": len(closest),
+    }
 
 
 def _load_broad_candidate_profile() -> dict[str, Any]:
@@ -76,14 +111,17 @@ def _load_broad_candidate_profile() -> dict[str, Any]:
     return profile
 
 
-BROAD_CANDIDATE_BENCHMARK_VERSION = 2
+BROAD_CANDIDATE_BENCHMARK_VERSION = 3
 _BROAD_CANDIDATE_PROFILE = _load_broad_candidate_profile()
 _BROAD_OPS = _BROAD_CANDIDATE_PROFILE["operations"]
 _BROAD_ALLOPHONE_MAP = _BROAD_OPS["allophone_map"]
 
 
-def normalize_ipa_broad_candidate_with_loss(value: str) -> tuple[str, dict[str, dict[str, int]]]:
-    """Apply the shared research-only broad-candidate profile and expose every feature loss."""
+def normalize_ipa_broad_candidate_with_loss(
+    value: str, *, remove_dots: bool = True, remove_tie_bar: bool = False,
+    remove_diacritics: bool = False
+) -> tuple[str, dict[str, dict[str, int]]]:
+    """Apply the broad profile; selected quality marks are removed only on prediction calls."""
     text = unicodedata.normalize("NFC", str(value or ""))
     losses: Counter[str] = Counter()
     serialization: Counter[str] = Counter()
@@ -94,7 +132,7 @@ def normalize_ipa_broad_candidate_with_loss(value: str) -> tuple[str, dict[str, 
         text = text.replace("g", canonical_g)
 
     tie_bar = _BROAD_OPS["remove_tie_bar"]
-    if tie_bar in text:
+    if remove_tie_bar and tie_bar in text:
         serialization["affricate_tie_bar_removed"] += text.count(tie_bar)
         text = text.replace(tie_bar, "")
 
@@ -131,7 +169,9 @@ def normalize_ipa_broad_candidate_with_loss(value: str) -> tuple[str, dict[str, 
         index += 1
 
     separators = set(_BROAD_OPS["remove_separators"])
-    ignored_diacritics = set(_BROAD_OPS["remove_diacritics"])
+    if not remove_dots:
+        separators.discard(".")
+    ignored_diacritics = set(_BROAD_OPS["remove_diacritics"]) if remove_diacritics else set()
     output: list[str] = []
     for char in normalized:
         if char.isspace() or char in separators:
@@ -147,8 +187,8 @@ def normalize_ipa_broad_candidate_with_loss(value: str) -> tuple[str, dict[str, 
     }
 
 
-def normalize_ipa_broad_candidate(value: str) -> str:
-    return normalize_ipa_broad_candidate_with_loss(value)[0]
+def normalize_ipa_broad_candidate(value: str, *, remove_diacritics: bool = False) -> str:
+    return normalize_ipa_broad_candidate_with_loss(value, remove_diacritics=remove_diacritics)[0]
 
 
 
@@ -288,22 +328,32 @@ def _latency_summary(samples_ms: list[float]) -> dict[str, Any]:
     }
 
 
-def _score(prediction: str, gold_raw: str) -> dict[str, Any]:
-    """Score CER, PER and the feature proxy against their own best gold variant."""
-    predicted = normalize_ipa(prediction)
+def _score(prediction: str, gold_raw: str, engine_id: str | None = None) -> dict[str, Any]:
+    """Score CER, PER and feature proxy using engine-aware syllable-dot normalization."""
+    remove_dots = _remove_prediction_dots(engine_id)
+    predicted = normalize_ipa(
+        prediction, remove_dots=remove_dots, remove_tie_bar=True,
+        remove_ignorable_diacritics=True
+    )
     variants = _gold_variants(gold_raw)
     if not variants:
         raise ValueError("no usable IPA reference variants")
     distance, closest = min(((edit_distance(predicted, gold), gold) for gold in variants), key=lambda pair: pair[0])
+    dot_only = _score_dot_only(prediction, gold_raw, engine_id)
     predicted_segments = _ipa_segments(predicted)
     phoneme_candidates = [(_segment_edit_distance(predicted_segments, _ipa_segments(gold)), gold, _ipa_segments(gold)) for gold in variants]
     phoneme_distance, phoneme_gold, phoneme_reference_segments = min(phoneme_candidates, key=lambda item: item[0])
     feature_candidates = [(_segment_edit_distance(predicted_segments, _ipa_segments(gold), weighted=True), gold, _ipa_segments(gold)) for gold in variants]
     feature_distance, feature_gold, feature_reference_segments = min(feature_candidates, key=lambda item: item[0])
     unsupported = sum(_segment_features(segment).get("kind") == "unknown" for segment in predicted_segments + feature_reference_segments)
-    broad_prediction, prediction_loss = normalize_ipa_broad_candidate_with_loss(prediction)
+    broad_prediction, prediction_loss = normalize_ipa_broad_candidate_with_loss(
+        prediction, remove_dots=remove_dots, remove_tie_bar=True, remove_diacritics=True
+    )
+    # Broad-candidate simplification is prediction-side only. Keep each gold
+    # IPA alternative intact (apart from technical NFC) so its phonetic
+    # distinctions cannot be erased to manufacture a match.
     broad_gold_variants = [
-        normalize_ipa_broad_candidate(part)
+        unicodedata.normalize("NFC", part)
         for part in gold_raw.split(",") if part.strip()
     ]
     broad_distance, broad_closest = min(
@@ -315,6 +365,7 @@ def _score(prediction: str, gold_raw: str) -> dict[str, Any]:
         "closest_normalized_gold": closest, "closest_phoneme_gold": phoneme_gold,
         "closest_feature_gold": feature_gold, "distance": distance,
         "exact": distance == 0, "reference_length": len(closest),
+        "dot_only": dot_only,
         "predicted_phoneme_count": len(predicted_segments),
         "reference_phoneme_count": len(phoneme_reference_segments),
         "phoneme_distance": int(phoneme_distance),
@@ -348,9 +399,9 @@ def _build_research_lexical_ablation_audit(items, native_cache, ablated_cache):
         for kind in kinds:
             input_kind_counts[kind] += 1
         gold = item.get("gold", item.get("gold_ipa", ""))
-        full_score = _score(native.get("ipa", ""), gold) if native.get("ipa") and gold else None
+        full_score = _score(native.get("ipa", ""), gold, "clippyfirst_native") if native.get("ipa") and gold else None
         ablated = ablated_cache.get(word, {})
-        ablated_score = _score(ablated.get("ipa", ""), gold) if ablated.get("ipa") and gold else None
+        ablated_score = _score(ablated.get("ipa", ""), gold, "clippyfirst_native") if ablated.get("ipa") and gold else None
         affected.append({
             "occurrence_id": str(item.get("occurrence_id", "")),
             "row_id": str(item.get("row_id", "")),
@@ -384,9 +435,9 @@ def _build_pairwise_engine_audit(items, native_cache, candidate_predictions, *, 
         native_score = None
         candidate_score = None
         if not native.get("unresolved") and not native.get("error") and native.get("ipa"):
-            native_score = _score(native["ipa"], gold)
+            native_score = _score(native["ipa"], gold, "clippyfirst_native")
         if isinstance(candidate, dict) and not candidate.get("error") and candidate.get("ipa"):
-            candidate_score = _score(candidate["ipa"], gold)
+            candidate_score = _score(candidate["ipa"], gold, candidate_name)
         if native.get("unresolved"):
             category = "native_abstained_g2pk_exact" if candidate_score and candidate_score["exact"] else "native_abstained_g2pk_not_exact"
         elif native.get("error") or not native.get("ipa"):
@@ -465,6 +516,7 @@ def _build_per_engine_occurrences(
                     "status": "scored",
                     "ipa": scored.get("predicted"),
                     "normalized_predicted": scored.get("normalized_predicted"),
+                    "dot_only": scored.get("dot_only"),
                     "exact": scored.get("exact"),
                     "distance": scored.get("distance"),
                     "reference_length": scored.get("reference_length"),
@@ -493,6 +545,11 @@ def _metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
             "reference_phonemes": 0, "feature_reference_phonemes": 0,
             "predicted_phonemes": 0, "unsupported_feature_segments": 0,
             "reference_characters": 0,
+            "dot_only": {
+                "scored_tokens": 0, "exact_matches": 0,
+                "exact_match_rate": None, "character_error_rate": None,
+                "reference_characters": 0,
+            },
         }
     exact = sum(bool(x["exact"]) for x in items)
     distance = sum(int(x["distance"]) for x in items)
@@ -503,8 +560,25 @@ def _metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
     feature_errors = sum(float(x.get("feature_weighted_distance", 0)) for x in items)
     predicted_phonemes = sum(int(x.get("predicted_phoneme_count", 0)) for x in items)
     unsupported = sum(int(x.get("unsupported_feature_segments", 0)) for x in items)
+    dot_records = [x.get("dot_only") for x in items]
+    dot_metrics = None
+    if dot_records and all(isinstance(record, dict) for record in dot_records):
+        dot_exact = sum(bool(record["exact"]) for record in dot_records)
+        dot_distance = sum(int(record["distance"]) for record in dot_records)
+        dot_reference_characters = sum(int(record["reference_length"]) for record in dot_records)
+        dot_metrics = {
+            "scored_tokens": len(dot_records),
+            "exact_matches": dot_exact,
+            "exact_match_rate": round(dot_exact / len(dot_records), 6),
+            "character_error_rate": (
+                round(dot_distance / dot_reference_characters, 6)
+                if dot_reference_characters else None
+            ),
+            "reference_characters": dot_reference_characters,
+        }
     return {
         "scored_tokens": len(items), "exact_matches": exact,
+        "dot_only": dot_metrics,
         "exact_match_rate": round(exact / len(items), 6),
         "character_error_rate": round(distance / ref_chars, 6) if ref_chars else None,
         "phoneme_error_rate": round(phoneme_errors / ref_phonemes, 6) if ref_phonemes else None,
@@ -558,13 +632,9 @@ def _broad_candidate_metrics(items: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _reference_broad_candidate_loss(items: list[dict[str, Any]]) -> dict[str, int]:
-    counts: Counter[str] = Counter()
-    for item in items:
-        for variant in str(item.get("gold", "")).split(","):
-            if variant.strip():
-                _normalized, loss = normalize_ipa_broad_candidate_with_loss(variant)
-                counts.update(loss["feature_loss_counts"])
-    return dict(sorted(counts.items()))
+    # Gold references are never passed through the broad-candidate profile.
+    # Retain the field for report-schema continuity; no reference feature loss occurs.
+    return {}
 
 
 def _bootstrap_ci(items: list[dict[str, Any]], replicates: int = BOOTSTRAP_REPLICATES) -> dict[str, Any]:
@@ -1523,7 +1593,7 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
                     continue
                 raw_prediction = entry["ipa"]
             try:
-                scored = _score(raw_prediction, gold)
+                scored = _score(raw_prediction, gold, name)
                 scored.update({"occurrence_id": item["occurrence_id"], "row_id": row_id, "token": word, "gold": gold})
                 scored_by_engine[name].append(scored)
             except Exception:
@@ -1610,7 +1680,7 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
                 row[name] = {"status": "unresolved_or_error", "reason": entry.get("error") or entry.get("reason")}
                 any_error = True
                 continue
-            scored = _score(value, gold)
+            scored = _score(value, gold, name)
             row[name] = {"ipa": value, "exact": scored["exact"], "distance": scored["distance"]}
             if not scored["exact"]:
                 any_error = True
@@ -1647,7 +1717,7 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
             candidate = engine_predictions.get(item["word"], {})
             value = candidate.get("ipa") if isinstance(candidate, dict) else None
             if isinstance(value, str) and value:
-                scored_candidate = _score(value, item["gold"])
+                scored_candidate = _score(value, item["gold"], name)
                 occurrence["candidate_outputs"][name] = {
                     "ipa": value,
                     "exact": scored_candidate["exact"],
@@ -1671,8 +1741,8 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
 
     return {
         "benchmark": args.benchmark_name,
-        "benchmark_version": "multi-engine-ipa-diagnostic-v6",
-        "broad_candidate_benchmark": "broad-candidate-ipa-v2",
+        "benchmark_version": "multi-engine-ipa-diagnostic-v7",
+        "broad_candidate_benchmark": "broad-candidate-ipa-v3",
         "dataset_source": args.dataset_source,
         "native_abstention_audit": {
             "occurrence_count": len(native_abstention_audit),
@@ -1686,12 +1756,26 @@ def evaluate(rows: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, 
         "eligible_token_occurrences": len(items),
         "unique_hangul_words": len(words),
         "normalization": {
+            "normalization_contract": "multi-engine-prediction-only-diacritic-normalization-v3",
             "function": "benchmark_ugtphon_ko.normalize_ipa",
-            "rules": "NFD canonicalization, g->ɡ, tie bars and selected narrow diacritics (including retraction U+0320) removed, spaces/periods removed; stress/length/aspiration/fortis/unreleased stops retained",
+            "rules": "NFD canonicalization and g->ɡ are normalized for comparison; tie bars and selected narrow quality diacritics are removed from prediction samples only and preserved in gold references; prediction syllable dots are removed only for clippyfirst_native and clippyfirst_narrow_v36, retained for all external engines; gold-side reference dots are preserved",
+            "prediction_diacritic_contract": "prediction-only-selected-quality-diacritics-v1",
+            "prediction_quality_diacritics_removed": ["U+031D", "U+0339", "U+031E", "U+0320"],
+            "gold_diacritic_policy": "preserve-all-present-diacritics",
+            "prediction_tie_bar_contract": "prediction-only-affricate-tie-bar-removal-v1",
+            "gold_tie_bar_policy": "preserve-present-affricate-tie-bars",
             "gold_variants": "CER, PER and feature proxy independently select the best comma-separated IPA alternative for their own metric",
+        },
+        "dot_only_normalization": {
+            "contract": "engine-owned-prediction-only-syllable-dot-v2",
+            "prediction_policy": "remove U+002E only for clippyfirst_native and clippyfirst_narrow_v36; preserve U+002E for all nine packaged external engines",
+            "rules": "NFC canonicalization; dot handling follows engine ownership; all phonetic features are preserved",
+            "gold_variants": "Reference-side syllable dots are preserved exactly; only Native and Narrow predictions have U+002E removed",
         },
         "broad_candidate_profile": {
             **_BROAD_CANDIDATE_PROFILE,
+            "diacritic_application_policy": "selected quality diacritics removed from prediction only; gold references retain them",
+            "gold_reference_policy": "NFC-only; no broad-candidate feature or serialization transformations are applied to gold",
             "reference_feature_loss_counts": _reference_broad_candidate_loss(items),
         },
         "engine_order": list(engine_results),

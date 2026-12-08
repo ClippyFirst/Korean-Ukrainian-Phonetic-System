@@ -14,6 +14,7 @@ from benchmark_multi_engine_ko import (  # noqa: E402
     _broad_candidate_metrics,
     BROAD_CANDIDATE_BENCHMARK_VERSION,
     _native_competitor_error_analysis,
+    _reference_broad_candidate_loss,
     _build_per_engine_occurrences,
     _g2pk_surface_to_ipa,
     _g2p_ko_result_to_ipa,
@@ -25,6 +26,7 @@ from benchmark_multi_engine_ko import (  # noqa: E402
     _metrics,
     _paired_bootstrap_delta_ci,
     _score,
+    normalize_ipa_dot_only,
     normalize_ipa_broad_candidate,
     normalize_ipa_broad_candidate_with_loss,
     kog2p_phones_to_ipa,
@@ -52,9 +54,71 @@ def test_scoring_uses_best_reference_variant_and_reference_length():
     assert exact["reference_length"] == 3
 
 
+def test_dot_only_normalization_removes_only_literal_period_and_preserves_phonetic_detail():
+    assert normalize_ipa_dot_only("kʰ.a") == "kʰa"
+    assert normalize_ipa_dot_only("kʰ.a", remove_dots=False) == "kʰ.a"
+    assert normalize_ipa_dot_only("e̞") == "e̞"
+    assert normalize_ipa_dot_only("t͡ɕː˥") == "t͡ɕː˥"
+    assert normalize_ipa_dot_only("a b.c") == "a bc"
+
+
+def test_dot_only_scoring_uses_best_gold_variant_and_keeps_diacritic_differences():
+    dotted = _score("kʰ.a", "kʰa,ka", "clippyfirst_native")
+    assert dotted["exact"] is True
+    assert dotted["dot_only"]["exact"] is True
+    assert dotted["dot_only"]["distance"] == 0
+    assert dotted["dot_only"]["reference_length"] == 3
+
+    external = _score("kʰ.a", "kʰa,ka", "g2pk_0_9_4")
+    assert external["exact"] is False
+    assert external["normalized_predicted"] == "kʰ.a"
+    assert external["dot_only"]["exact"] is False
+
+    narrow = _score("kʰ.a", "kʰa,ka", "clippyfirst_narrow_v36")
+    assert narrow["exact"] is True
+
+    quality = _score("e̞", "e")
+    assert quality["exact"] is True
+    assert quality["normalized_predicted"] == "e"
+    assert quality["closest_normalized_gold"] == "e"
+    assert quality["dot_only"]["exact"] is False
+    assert quality["dot_only"]["distance"] == 1
+
+    # Gold-side syllable dots are never normalized, even for in-house engines.
+    gold_dot = _score("kʰa", "kʰ.a", "clippyfirst_native")
+    assert gold_dot["exact"] is False
+    assert gold_dot["closest_normalized_gold"] == "kʰ.a"
+    assert gold_dot["dot_only"]["closest_gold"] == "kʰ.a"
+    assert gold_dot["dot_only"]["distance"] == 1
+
+    external_gold_dot = _score("kʰ.a", "kʰ.a", "g2pk_0_9_4")
+    assert external_gold_dot["exact"] is True
+
+    gold_quality = _score("e", "e̞")
+    assert gold_quality["exact"] is False
+    assert gold_quality["closest_normalized_gold"] == "e̞"
+
+    tie_prediction = _score("t͡ɕ", "tɕ")
+    assert tie_prediction["exact"] is True
+    tie_gold = _score("tɕ", "t͡ɕ")
+    assert tie_gold["exact"] is False
+    assert tie_gold["closest_normalized_gold"] == "t͡ɕ"
+
+
+def test_metrics_report_dot_only_exact_and_cer_on_the_same_scored_rows():
+    metrics = _metrics([
+        _score("kʰ.a", "kʰa", "clippyfirst_native"),
+        _score("e̞", "e"),
+    ])
+    assert metrics["dot_only"]["scored_tokens"] == 2
+    assert metrics["dot_only"]["exact_matches"] == 1
+    assert metrics["dot_only"]["exact_match_rate"] == 0.5
+    assert metrics["dot_only"]["character_error_rate"] == 0.25
+
+
 def test_broad_candidate_normalizer_uses_shared_profile_and_reports_feature_losses():
     value = "ˈsʰɭɲɦçxɣɸβʝʷ̠ːt̚k͈"
-    normalized, losses = normalize_ipa_broad_candidate_with_loss(value)
+    normalized, losses = normalize_ipa_broad_candidate_with_loss(value, remove_tie_bar=True, remove_diacritics=True)
     assert normalized == "slnhhhhhhhːt̚k͈"
     assert losses["feature_loss_counts"] == {
         "fricative_aspiration": 1,
@@ -69,17 +133,32 @@ def test_broad_candidate_normalizer_uses_shared_profile_and_reports_feature_loss
         "nasal_palatalization": 1,
         "selected_segmental_quality_diacritics": 1,
     }
+    assert normalize_ipa_broad_candidate_with_loss("k.a", remove_dots=False)[0] == "k.a"
+    assert normalize_ipa_broad_candidate_with_loss("a̠")[0] == "a̠"
+    assert normalize_ipa_broad_candidate_with_loss("a̠", remove_diacritics=True)[0] == "a"
     assert normalize_ipa_broad_candidate("s͈i") == "s͈i"
     assert normalize_ipa_broad_candidate("ɕʰi") == "ɕi"
     assert normalize_ipa_broad_candidate("pʰtʰkʰk͈aːt̚") == "pʰtʰkʰk͈aːt̚"
 
 
 def test_scoring_keeps_strict_and_broad_candidate_metrics_separate():
-    scored = _score("ˈsʰa̠ːk͈ʌn", "sʰa̠ːk͈ʌn")
+    scored = _score("ˈsʰa̠ːk͈ʌn", "saːk͈ʌn")
     assert scored["exact"] is False
     assert scored["broad_candidate"]["exact"] is True
     assert scored["broad_candidate"]["predicted"] == "saːk͈ʌn"
     assert scored["broad_candidate"]["reference_length"] == len("saːk͈ʌn")
+
+    gold_mark = _score("a", "a̠")
+    assert gold_mark["broad_candidate"]["exact"] is False
+    assert gold_mark["broad_candidate"]["closest_gold"] == "a̠"
+    assert _reference_broad_candidate_loss([{"gold": "ɲ̠"}]) == {}
+
+    # The broad profile may simplify the prediction, but never the gold.
+    prediction_palatal = _score("ɲ", "n")
+    assert prediction_palatal["broad_candidate"]["exact"] is True
+    gold_palatal = _score("n", "ɲ")
+    assert gold_palatal["broad_candidate"]["exact"] is False
+    assert gold_palatal["broad_candidate"]["closest_gold"] == "ɲ"
 
 
 def test_native_competitor_error_analysis_finds_losses_to_both_baselines():
@@ -110,7 +189,7 @@ def test_native_competitor_error_analysis_finds_losses_to_both_baselines():
 
 
 def test_broad_candidate_benchmark_version_is_explicit():
-    assert BROAD_CANDIDATE_BENCHMARK_VERSION == 2
+    assert BROAD_CANDIDATE_BENCHMARK_VERSION == 3
 
 
 def test_broad_candidate_metrics_use_their_own_denominator_and_loss_counts():
@@ -402,7 +481,10 @@ def test_broad_candidate_normalizer_matches_browser_runtime():
         "import { normalizeIpaBroadCandidateWithLoss } "
         "from './scripts/benchmark_kozak_kim_browser.mjs';"
         "const values = JSON.parse(readFileSync(0, 'utf8'));"
-        "process.stdout.write(JSON.stringify(values.map(normalizeIpaBroadCandidateWithLoss)));"
+        "process.stdout.write(JSON.stringify(values.map(value => ({"
+        "prediction: normalizeIpaBroadCandidateWithLoss(value, { removeTieBar: true, removeDiacritics: true }),"
+        "gold: normalizeIpaBroadCandidateWithLoss(value)"
+        "}))));"
     )
     completed = subprocess.run(
         [node, "--input-type=module", "-e", node_source],
@@ -415,11 +497,19 @@ def test_broad_candidate_normalizer_matches_browser_runtime():
     browser = json.loads(completed.stdout)
     python = []
     for value in cases:
-        normalized, audit = normalize_ipa_broad_candidate_with_loss(value)
+        prediction, prediction_audit = normalize_ipa_broad_candidate_with_loss(value, remove_tie_bar=True, remove_diacritics=True)
+        gold, gold_audit = normalize_ipa_broad_candidate_with_loss(value)
         python.append({
-            "normalized": normalized,
-            "feature_loss_counts": audit["feature_loss_counts"],
-            "serialization_normalization_counts": audit["serialization_normalization_counts"],
+            "prediction": {
+                "normalized": prediction,
+                "feature_loss_counts": prediction_audit["feature_loss_counts"],
+                "serialization_normalization_counts": prediction_audit["serialization_normalization_counts"],
+            },
+            "gold": {
+                "normalized": gold,
+                "feature_loss_counts": gold_audit["feature_loss_counts"],
+                "serialization_normalization_counts": gold_audit["serialization_normalization_counts"],
+            },
         })
     assert browser == python
 
@@ -428,9 +518,9 @@ def test_research_lexical_ablation_audit_reports_occurrence_level_effects():
     from scripts.benchmark_multi_engine_ko import _build_research_lexical_ablation_audit
 
     items = [
-        {"occurrence_id": "u1", "row_id": "r1", "word": "사람", "gold_ipa": "saː.ɾam"},
-        {"occurrence_id": "u2", "row_id": "r2", "word": "사람", "gold_ipa": "saː.ɾam"},
-        {"occurrence_id": "u3", "row_id": "r3", "word": "없는", "gold_ipa": "ʌm.nɯn"},
+        {"occurrence_id": "u1", "row_id": "r1", "word": "사람", "gold_ipa": "saːɾam"},
+        {"occurrence_id": "u2", "row_id": "r2", "word": "사람", "gold_ipa": "saːɾam"},
+        {"occurrence_id": "u3", "row_id": "r3", "word": "없는", "gold_ipa": "ʌmnɯn"},
     ]
     native_cache = {
         "사람": {

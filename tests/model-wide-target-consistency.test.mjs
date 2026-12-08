@@ -75,6 +75,10 @@ test('word-initial lenis and affricate targets follow the declared Ukrainian map
       assert.equal(result.ukrainian, '', 'source-derived ɰi target remains candidate-only');
       assert.equal(result.candidate_ukrainian, 'гьобий');
       assert.equal(result.target_status, 'provisional');
+    } else if (word === '한국어') {
+      assert.equal(result.ukrainian, '', 'NIKL-derived target remains provisional');
+      assert.equal(result.candidate_ukrainian, target.replaceAll('|', ''), 'IPA-derived target remains inspectable');
+      assert.equal(result.target_status, 'provisional');
     } else {
       assert.equal(result.ukrainian, target.replaceAll('|', ''), word + ': runtime target');
     }
@@ -166,10 +170,10 @@ test('context-sensitive vowel and voicing decisions remain explicit in the lexic
     '협의': ['гьо|бий', 'hjʌ|bɰi'],
     '말씨': ["мал|шші", 'maːl|ɕ͈i'],
     '반신반의': ['пан|шін|ба|ні', 'paːn|ɕin|baː|ni'],
-    '임진란': ['ім|джін|нан', 'imː|dʑin|nan'],
+    '임진란': ['ім|джін|нан', 'iːm|dʑin|nan'],
     '결단력': ["кйол|ттан|ньок", 'kjʌl|t͈an|njʌk̚'],
     '공권력': ["кон|кквон|ньок", 'koŋ|k͈wʌn|njʌk̚'],
-    '동원령': ['тон|вон|ньон', 'toŋː|wʌn|njʌŋ'],
+    '동원령': ['тон|вон|ньон', 'toːŋ|wʌn|njʌŋ'],
     '많습니다': ["ман|ссим|ні|да", 'man|s͈ɯm|ni|da'],
     '좋습니다': ["чо|ссим|ні|да", 'tɕo|s͈ɯm|ni|da'],
     '읽었습니다': ["іл|ґо|ссим|ні|да", 'il|ɡʌ|s͈ɯm|ni|da'],
@@ -318,7 +322,7 @@ function oracleIpaSyllableToUkrainian(ipa) {
 }
 
 test('all lexical Ukrainian targets are mechanically reproducible from their IPA, including variants', () => {
-  assert.equal(rows.length, 644, 'update the reviewed corpus snapshot deliberately when lexical rows change');
+  assert.equal(rows.length, 740, 'update the reviewed corpus snapshot deliberately when lexical rows change');
   for (const row of rows) {
     const ipa = row.ipa_syllables.split('|');
     const target = row.target_syllables.split('|');

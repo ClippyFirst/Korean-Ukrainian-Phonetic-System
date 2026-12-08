@@ -101,6 +101,10 @@ button { color: inherit; }
 .mode-option strong { display:block; font-size:.88rem; line-height:1.4; }
 .mode-option em { display:block; margin-top:3px; color:var(--muted); font-size:.77rem; line-height:1.5; font-style:normal; }
 .research-options { margin-top:10px; padding:13px; border-left:3px solid var(--blue); background:var(--blue-soft); }
+.research-engine-control { display:grid; gap:6px; margin:0 0 14px; padding:0 0 12px; border-bottom:1px solid var(--line); }
+.research-engine-control>label { color:var(--ink); font-size:.82rem; font-weight:800; }
+.research-engine-control select { width:100%; min-height:42px; padding:9px 11px; border:1px solid var(--line); border-radius:2px; background:var(--surface); color:var(--ink); font:inherit; font-size:.84rem; }
+.research-engine-control select:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .soft-morphology-toggle { display:flex; gap:8px; align-items:flex-start; font-size:.84rem; }
 .practical-mode-hint,.soft-morphology-hint,.stress-hint { margin:7px 0 0; color:var(--muted); font-size:.75rem; line-height:1.5; }
 .output-workspace { min-width:0; }
@@ -487,3 +491,18 @@ button { color: inherit; }
 
 .target-status-note{margin:9px 0 0;color:var(--muted);font-size:.76rem;line-height:1.45;text-align:left;overflow-wrap:anywhere}
 .target-status-note[hidden]{display:none}
+
+/* Extended IPA research view: separate layers, explicit limitations. */
+.extended-ipa-toggle{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding:14px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.extended-ipa-toggle input{margin-top:5px;accent-color:var(--blue)}
+.extended-ipa-toggle span{display:grid;gap:3px}
+.extended-ipa-toggle small{color:var(--muted);line-height:1.5}
+.extended-ipa-panel{margin-top:18px}
+.extended-ipa-caveat{padding:10px 12px;border-left:3px solid var(--warning);background:var(--surface-soft);color:var(--muted)}
+.extended-ipa-layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.extended-ipa-layers article{min-width:0;padding:14px;border:1px solid var(--line);background:var(--surface)}
+.extended-ipa-layers h4{margin:0 0 8px;font-size:.9rem}
+.extended-ipa-panel details{margin-top:12px;padding:10px;border-top:1px solid var(--line)}
+.extended-ipa-panel details>summary{display:flex;align-items:center;min-height:44px;padding:10px 8px;cursor:pointer}
+.extended-ipa-panel details p{overflow-wrap:anywhere;color:var(--muted);font-size:.86rem}
+@media(max-width:760px){.extended-ipa-layers{grid-template-columns:1fr}}

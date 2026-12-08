@@ -391,9 +391,9 @@ def evaluate_surface(
             predicted_raw = ipa.get("ipa", "") if isinstance(ipa, dict) else ""
             if not isinstance(predicted_raw, str) or not predicted_raw:
                 raise RuntimeError("engine returned no IPA for a resolved token")
-            predicted = normalize_ipa(predicted_raw)
+            predicted = normalize_ipa(predicted_raw, remove_dots=True)
             gold_variants = [
-                normalize_ipa(part) for part in gold_raw.split(",") if part.strip()
+                normalize_ipa(part, remove_dots=False) for part in gold_raw.split(",") if part.strip()
             ]
             if not gold_variants:
                 return {"status": "missing_gold", "distance": None, **base}
@@ -601,6 +601,8 @@ def evaluate_surface(
         "paired_subset": paired_subset,
         "normalization": {
             "policy": "train-only exact local-context lookup, exact surface lookup, then unique B1-only lengthening-signature retrieval; canonical collision guards; abstain on ambiguity",
+            "prediction_dot_policy": "remove U+002E only from the in-house Native prediction",
+            "gold_dot_policy": "preserve all reference-side U+002E positions",
             "store_size": len(store.mapping),
             "ambiguous_keys": len(store.ambiguous_keys),
             "blocked_canonical_collisions": len(store.blocked_canonical_collisions),

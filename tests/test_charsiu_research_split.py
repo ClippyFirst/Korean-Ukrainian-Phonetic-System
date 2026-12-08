@@ -85,7 +85,7 @@ def test_pair_ledger_never_promotes_a_rule():
         "per_occurrence": [{
             "occurrence_id": "0",
             "row_id": "row-1",
-            "clippyfirst_native": {"status": "scored", "ipa": "sʰa", "exact": True, "distance": 0},
+            "clippyfirst_native": {"status": "scored", "ipa": "sʰa̠", "exact": True, "distance": 0},
         }]
     }
     broad_profile_report = {
@@ -102,7 +102,7 @@ def test_pair_ledger_never_promotes_a_rule():
     assert row["strict_ipa_raw"] == "ka.ɡo.k̚"
     assert row["strict_broad_profile_ipa_raw"] == "ka.ɡo.k̚"
     assert row["strict_broad_profile_status"] == "scored"
-    assert row["strict_narrow_ipa_raw"] == "sʰa"
+    assert row["strict_narrow_ipa_raw"] == "sʰa̠"
     assert row["comparison_status"] == "DIAGNOSTIC_ONLY_IPA_CONVENTION_UNREVIEWED"
     assert row["production_rule_promotion"] is False
 
@@ -111,7 +111,7 @@ def test_pair_ledger_never_promotes_a_rule():
 def test_broad_narrow_profile_pair_is_controlled_and_preserves_unresolved_abstentions():
     broad, narrow = render_profile_pair(["사", "시", "쇼", "값에서는"])
     assert broad["사"]["ipa"] == "sa"
-    assert narrow["사"]["ipa"] == "sʰa"
+    assert narrow["사"]["ipa"] == "sʰa̠"
     assert broad["시"]["ipa"] == "si"
     assert narrow["시"]["ipa"] == "ɕʰi"
     assert broad["쇼"]["ipa"] == "sjo"

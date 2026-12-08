@@ -2,6 +2,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from .phonology import Syllable, split_coda
 from .soft_morphology import soft_formal_licenses, merge_licenses, mark_heuristic_trace
+from .rule_plan import default_rule_ids
 
 FINAL_REPRESENTATIVE={"ㄳ":"ㄱ","ㄵ":"ㄴ","ㄶ":"ㄴ","ㄺ":"ㄱ","ㄻ":"ㅁ","ㄼ":"ㄹ","ㄽ":"ㄹ","ㄾ":"ㄹ","ㄿ":"ㅂ","ㅀ":"ㄹ","ㅄ":"ㅂ","ㅅ":"ㄷ","ㅆ":"ㄷ","ㅈ":"ㄷ","ㅊ":"ㄷ","ㅌ":"ㄷ","ㅎ":"ㄷ","ㄲ":"ㄱ","ㅋ":"ㄱ","ㅍ":"ㅂ"}
 PLAIN_TO_FORTIS={"ㄱ":"ㄲ","ㄷ":"ㄸ","ㅂ":"ㅃ","ㅅ":"ㅆ","ㅈ":"ㅉ"}
@@ -227,6 +228,8 @@ _NIKL_R012_WORD_LICENSES = {
     "실시간": "실>시",  # NIKL lexical source records 실시간(實時間); §26 licenses this exact Sino-Korean boundary.
     "팔자걸음": "팔>자",  # NIKL Basic Dictionary 팔자[팔짜]; exact corpus compound only.
     "출시미정에": "출>시",  # Exact 출시[출씨] + NIKL §26; SRC-KPEDIA-CHULSI and SRC-NIKL-QNA-330766.
+    "솔직": "솔>직",  # NIKL Q&A 327592: exact bare form [솔찍], inferred from 솔직하다[솔찍하다].
+    "일제": "일>제",  # NIKL Basic Dictionary directly lists 일제[일쩨], ParaWordNo=72394.
 }
 
 # Exact examples explicitly listed in NIKL §28 (fortition in compounds
@@ -283,9 +286,12 @@ _NIKL_R014_WORD_LICENSES = {
     "물가": "물>가", "물가로": "물>가", "봄비": "봄>비",
     # NIKL Basic Dictionary 정신병자[정신뼝자]; exact corpus form with -네 only.
     "정신병자네": "신>병",
+    # NIKL Q&A 335858 explicitly identifies 물고기[물꼬기] as a §28 compound-fortition case.
+    # Exact eojeol only; do not generalize tensing to every ㄹ+ㄱ sequence.
+    "물고기": "물>고",
     # Korean Basic Dictionary directly lists 닭갈비[닥깔비] (ParaWordNo=56047).
     # Exact-form only: the dictionary attests the surface, not IPA or Ukrainian output.
-    "닭갈비": "닭>갈",
+    "닭갈비": "닭>갈"
 }
 
 # Exact examples explicitly listed in NIKL §30. Each form is licensed only
@@ -930,10 +936,9 @@ def apply_ordered_rules(
     if boundary_mode not in {"unknown", "same_word", "morpheme", "word", "phrase"}:
         raise ValueError("invalid boundary_mode")
 
-    ids = rule_ids or [
-        "R009", "R003", "R002", "R004", "R006", "R005", "R007",
-        "R010", "R011", "R012", "R013", "R014", "R015", "R016", "R008", "R001",
-    ]
+    # The canonical CSV plan is the only default ordering source. Explicit
+    # diagnostic sequences remain caller-controlled and are never reordered.
+    ids = default_rule_ids() if rule_ids is None else tuple(rule_ids)
     exact = list(rule_licenses or ())
     # Use exact-form licenses for source-listed examples in NIKL §§25–30.
     # Other words still need an explicit caller license or verified morphology.

@@ -829,11 +829,11 @@ test('NIKL §20 general liquid-assimilation examples use the general rules', () 
 test('NIKL §20 lexical ㄹ-to-ㄴ exceptions are exact source-backed entries', () => {
   const expected = {
     '줄넘기': ['줄럼끼', 'tɕul.lʌm.k͈i', 'чулломккі'],
-    '임진란': ['임진난', 'imː.dʑin.nan', 'імджіннан'],
+    '임진란': ['임진난', 'iːm.dʑin.nan', 'імджіннан'],
     '생산량': ['생산냥', 'sɛŋ san njaŋ', 'сенсаннян'],
     '결단력': ['결딴녁', 'kjʌl t͈an njʌk̚', "кйолттанньок"],
     '공권력': ['공꿘녁', 'koŋ k͈wʌn njʌk̚', "конкквонньок"],
-    '동원령': ['동원녕', 'toŋː wʌn njʌŋ', 'тонвонньон'],
+    '동원령': ['동원녕', 'toːŋ wʌn njʌŋ', 'тонвонньон'],
     '상견례': ['상견녜', 'saŋ ɡjʌn nje', 'санґйоннє'],
     '이원론': ['이원논', 'iː wʌn non', 'івоннон'],
     '입원료': ['이붠뇨', 'i bwʌn njo', 'ібвонньо'],
