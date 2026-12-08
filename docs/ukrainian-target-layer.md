@@ -10,6 +10,8 @@ Terminology boundary: this target renderer is not the Korean surface-to-IPA modu
 
 The production target renderer is `src/korean_ukrainian/ipa_target_renderer.py`. It accepts IPA only; it does not accept Hangul or Jamo as mapping inputs. It reads `data/korean/canonical_correspondence.csv` plus explicit sequence overrides in `data/korean/ipa_target_overrides.csv`, applies longest-match tokenization, and returns a per-segment trace with mapping ID, status, provenance, word/syllable indices and length-marker handling.
 
+**Syllable-dot normalization:** literal IPA syllable separators (`.`) are consumed as alignment metadata and are never emitted in Ukrainian practical orthography. The browser source adapter also omits literal periods copied from the source text while retaining whitespace and other punctuation (for example `!` and `,`). The original IPA string and its syllable boundaries remain intact in the IPA result/trace; this normalization affects only target display text. It does not alter segment mappings, stress, length, tone, aspiration, tie bars or other IPA features.
+
 ## Runtime ownership and optional dependency
 
 The ClippyFirst engine owns the Korean-specific IPA→Ukrainian practical mapping. The separate `ClippyFirst/Ukrainian-Phonetic-Inventory` package (UPI 0.8.0) is optional and is used only for target phoneme/feature metadata and candidate-analysis diagnostics. UPI's feature similarity and heuristic ranking never select the production practical output. Missing UPI therefore makes its diagnostics unavailable, not the IPA-derived target output.
