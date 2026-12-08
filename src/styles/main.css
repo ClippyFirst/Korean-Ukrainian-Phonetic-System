@@ -503,5 +503,6 @@ button { color: inherit; }
 .extended-ipa-layers article{min-width:0;padding:14px;border:1px solid var(--line);background:var(--surface)}
 .extended-ipa-layers h4{margin:0 0 8px;font-size:.9rem}
 .extended-ipa-panel details{margin-top:12px;padding:10px;border-top:1px solid var(--line)}
+.extended-ipa-panel details>summary{display:flex;align-items:center;min-height:44px;padding:10px 8px;cursor:pointer}
 .extended-ipa-panel details p{overflow-wrap:anywhere;color:var(--muted);font-size:.86rem}
 @media(max-width:760px){.extended-ipa-layers{grid-template-columns:1fr}}
