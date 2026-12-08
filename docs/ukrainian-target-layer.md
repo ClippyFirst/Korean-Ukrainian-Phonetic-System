@@ -216,3 +216,26 @@ The subsequent 4-map batch adds `jʌ̹ → йо` and `sʰ → с` as profile-bas
 ### Strict/Soft holdout coverage extension
 
 The recovered holdout diagnostic now runs both Strict and Soft policies for Native Broad and Narrow v36. The latest exact-code-head 46-row artifact [16208925538](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48146350635/artifacts/16208925538) verifies Native Soft **24/24** candidates and Narrow v36 Soft **24/24** candidates, with one fallback form in each profile. Of the five Strict-unresolved cases, four receive Soft candidates through the existing closed-set R002/R003 formal-ending licenses; `긁개` uses the R008 low-confidence orthographic fallback. Strict remains at 19/24 and keeps all five unresolved. Soft candidates never become accepted Ukrainian output: accepted count remains zero, and the fallback records `source_resolved=false`, preserves spans/reasons, and uses typed low-confidence IPA. Soft availability is not Strict coverage or accuracy.
+
+
+### Ukrainian phonetic inventory — 2026-12-09
+
+The IPA-first target adapter now has explicit coverage for the core Ukrainian consonant contrasts most likely to be confused by a generic Cyrillic approximation. These are target-side correspondences; their presence in this inventory does not assert that every segment occurs in a given Korean input or engine profile.
+
+| IPA unit | Ukrainian practical spelling | Target interpretation |
+|---|---|---|
+| /t͡s/ | ц | voiceless alveolar affricate |
+| /d͡z/ | дз | voiced alveolar affricate; one target unit |
+| /t͡ʃ/ | ч | voiceless postalveolar affricate |
+| /d͡ʒ/ | дж | voiced postalveolar affricate; one target unit |
+| /ʃ/ | ш | voiceless postalveolar fricative |
+| /ʒ/ | ж | voiced postalveolar fricative |
+| /ɦ/ | г | voiced glottal fricative; Ukrainian phoneme identity |
+| /ɡ/ | ґ | voiced velar stop |
+| /x/ | х | voiceless velar fricative |
+
+The renderer preserves the exact source IPA and mapping trace. Tie-bar affricates are consumed as single IPA units; target digraphs `дз` and `дж` are emitted as single correspondence outputs. The negative regression for untied `d.z` ensures that an arbitrary stop-plus-fricative sequence is not silently reinterpreted as /d͡z/. Fricative /ʒ/ is kept distinct from affricate /d͡ʒ/; /ʃ/ is kept distinct from Korean narrow /ɕ/, even where practical spellings coincide.
+
+Two source-profile approximations are intentionally not described as phonetic identities: Korean [h] → г is a project choice that preserves glottal place but differs in voicing from Ukrainian [ɦ], and Narrow [d͡ʑ] → дж is distinct in IPA from Ukrainian /d͡ʒ/. Their source IPA and provenance remain visible. The six provisional registry entries, including [ç] → хь and [ɸʷ] → ф, remain candidate-only and fail closed in the default renderer.
+
+**Current override registry:** 53 unique rows (47 model-selected, 6 provisional); generated Browser projection: 93 mappings. Exact-head Python and Browser regressions, generator consistency, clean wheel installation and source-rights gate passed on implementation head `33ed9ca77c3534c79c95a9c300583ffdf695ecaa` (System Verify [48171047376](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48171047376); Python/browser matrix [48171047104](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48171047104); Browser G2P [48171047214](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48171047214)). A versioned Ukrainian target gold set does not yet exist, so these checks establish implementation coverage and deterministic behavior, not measured adaptation accuracy.
