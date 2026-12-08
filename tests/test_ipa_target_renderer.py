@@ -34,6 +34,19 @@ def test_ipa_renderer_applies_specific_surface_and_sequence_correspondences():
         "dʑi": ("джі", "model-selected"),
         "ɕ͈i": ("шші", "model-selected"),
         "tɕʰi": ("ч\'і", "model-selected"),
+        "a̠": ("а", "model-selected"),
+        "ʌ̹": ("о", "model-selected"),
+        "ɛ̝": ("е", "model-selected"),
+        "e̞": ("е", "model-selected"),
+        "o̞": ("о", "model-selected"),
+        "t͡ɕ": ("ч", "model-selected"),
+        "t͡ɕ͈": ("чч", "model-selected"),
+        "t͡ɕʰ": ("ч\'", "model-selected"),
+        "d͡ʑ": ("дж", "model-selected"),
+        "ɕʰ": ("ш", "model-selected"),
+        "ʎ": ("ль", "model-selected"),
+        "ɲja̠": ("ня", "model-selected"),
+        "ɲjʌ̹": ("ньо", "model-selected"),
         "ɲju": ("нью", "model-selected"),
         "njʌ": ("ньо", "model-selected"),
         "ljʌ": ("льо", "model-selected"),
@@ -119,7 +132,7 @@ def test_ipa_target_override_registry_is_traceable_and_unambiguous():
     with path.open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
 
-    assert len(rows) == 28
+    assert len(rows) == 41
     assert len({row["mapping_id"] for row in rows}) == len(rows)
     assert len({row["source_ipa"] for row in rows}) == len(rows)
     for row in rows:
@@ -136,7 +149,7 @@ def test_ipa_target_override_registry_is_traceable_and_unambiguous():
         assert (root / local_path).is_file(), (row["mapping_id"], source_ref)
 
     statuses = {status: sum(row["status"] == status for row in rows) for status in ("model-selected", "provisional")}
-    assert statuses == {"model-selected": 24, "provisional": 4}
+    assert statuses == {"model-selected": 37, "provisional": 4}
 
 
 def test_rounded_vowel_target_mappings_are_explicitly_provisional():
@@ -174,6 +187,9 @@ def test_browser_and_python_renderers_match_on_shared_ipa_sequences():
         ("tɕʰi", "가"),
         ("k͈a", "가"),
         ("p̚", "가"),
+        ("a̠.ʌ̹.ɛ̝.e̞.o̞", "가가가가가"),
+        ("t͡ɕ.t͡ɕ͈.t͡ɕʰ.d͡ʑ", "가가가가"),
+        ("ɕʰ.ʎ.ɲja̠.ɲjʌ̹", "가가가가"),
     ]
     script = (
         "import { ipaTargetForSource } from './src/app/engine_ipa.js';\n"
