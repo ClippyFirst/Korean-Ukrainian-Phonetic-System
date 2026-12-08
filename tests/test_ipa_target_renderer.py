@@ -100,6 +100,7 @@ def test_untied_stop_fricative_sequence_is_not_inferred_as_an_affricate():
 def test_ukrainian_h_hard_g_and_x_are_not_collapsed():
     cases = {
         "ɦ": "г",  # Ukrainian voiced glottal fricative
+        "h": "г",  # separate Korean [h] approximation, not phonetic identity
         "ɡ": "ґ",  # voiced velar stop
         "x": "х",  # voiceless velar fricative
     }
