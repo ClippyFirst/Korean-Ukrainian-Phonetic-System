@@ -140,6 +140,91 @@ export function scoreLayer(rows, engine, layer, datasetName) {
   };
 }
 
+export function summarizeNativeNarrowSoftCoverage(rows, engine, datasetName = 'dataset') {
+  let eligibleTokens = 0;
+  let eligibleSyllables = 0;
+  let nativeCandidateSyllables = 0;
+  let nativeRuleResolvedSyllables = 0;
+  let narrowCandidateSyllables = 0;
+  let narrowFallbackSyllables = 0;
+  let narrowCandidateTokens = 0;
+  let unresolvedNarrowTokens = 0;
+  let engineErrors = 0;
+
+  for (const row of rows) {
+    for (const token of row.tokens ?? []) {
+      const word = token?.canonical;
+      if (typeof word !== 'string' || !HANGUL_TOKEN.test(word)
+          || typeof token?.phoneme !== 'string' || !token.phoneme.trim()) continue;
+      eligibleTokens += 1;
+      try {
+        const nativeSoft = engine.convert(word, {
+          morphologyMode: 'soft',
+          ipaProfile: 'clippyfirst-korean-broad-v1'
+        });
+        const nativeCoverage = nativeSoft.coverage || {};
+        const tokenSyllables = Number(nativeCoverage.input_total) || [...word].length;
+        eligibleSyllables += tokenSyllables;
+        nativeCandidateSyllables += Number(nativeCoverage.output_covered) || 0;
+        nativeRuleResolvedSyllables += Number(nativeCoverage.rule_covered) || 0;
+
+        const extended = buildExtendedIpaResult(
+          word, nativeSoft, phonemicIpaFromHangul(word), { morphologyMode: 'soft' }
+        );
+        const narrow = extended.layers.narrow;
+        const coverage = narrow.candidate_output || {};
+        narrowCandidateSyllables += Number(coverage.candidate_syllables) || 0;
+        narrowFallbackSyllables += Number(coverage.fallback_syllables) || 0;
+        const fullyAvailable = typeof narrow.ipa === 'string' && narrow.ipa.length > 0
+          && coverage.candidate_output_availability_rate === 1;
+        if (fullyAvailable) narrowCandidateTokens += 1;
+        else unresolvedNarrowTokens += 1;
+      } catch (error) {
+        engineErrors += 1;
+        unresolvedNarrowTokens += 1;
+      }
+    }
+  }
+
+  const ratio = (part, total) => total ? part / total : 1;
+  const report = {
+    morphology_mode: 'soft',
+    dataset: datasetName,
+    eligible_tokens: eligibleTokens,
+    eligible_syllables: eligibleSyllables,
+    native_soft: {
+      candidate_syllables: nativeCandidateSyllables,
+      candidate_output_availability_rate: ratio(nativeCandidateSyllables, eligibleSyllables),
+      rule_resolved_syllables: nativeRuleResolvedSyllables,
+      rule_coverage_rate: ratio(nativeRuleResolvedSyllables, eligibleSyllables)
+    },
+    narrow_v36_soft: {
+      candidate_tokens: narrowCandidateTokens,
+      candidate_token_availability_rate: ratio(narrowCandidateTokens, eligibleTokens),
+      candidate_syllables: narrowCandidateSyllables,
+      candidate_output_availability_rate: ratio(narrowCandidateSyllables, eligibleSyllables),
+      fallback_syllables: narrowFallbackSyllables,
+      fallback_coverage_rate: ratio(narrowFallbackSyllables, eligibleSyllables),
+      unresolved_tokens: unresolvedNarrowTokens,
+      profile_id: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+      profile_version: 36,
+      target_compatible: false
+    },
+    engine_errors: engineErrors,
+    accuracy_claim: false,
+    interpretation: '100% candidate availability is not 100% source-resolved coverage or pronunciation accuracy; fallback syllables remain low-confidence.'
+  };
+  if (report.native_soft.candidate_output_availability_rate !== 1) {
+    throw new Error(datasetName + ': Native Soft candidate output availability is below 100%');
+  }
+  if (report.narrow_v36_soft.candidate_output_availability_rate !== 1
+      || report.narrow_v36_soft.candidate_token_availability_rate !== 1
+      || engineErrors !== 0) {
+    throw new Error(datasetName + ': Narrow v36 Soft failed 100% candidate availability; inspect unresolved token/fallback diagnostics');
+  }
+  return report;
+}
+
 
 const IPA_AFFRICATE_SEGMENTS = ['tɕ', 'dʑ', 'tʃ', 'dʒ', 'ts', 'dz', 'pf', 'bv', 'kx', 'ɡɣ'];
 const IPA_SEGMENT_MODIFIERS = new Set('ʰʲʷːˑ˞ʼ̩̃');
@@ -1085,6 +1170,7 @@ function main() {
       const broad = scoreLayer(rows, engine, 'broad', name);
       const phonemic = scoreLayer(rows, engine, 'phonemic', name);
       const narrow = scoreLayer(rows, engine, 'narrow', name);
+      const narrowSoftCoverage = summarizeNativeNarrowSoftCoverage(rows, engine, name);
       const standardProfile = engine.convert('가', 'strict');
       const narrowVariants = summarizeNarrowVariants(rows, engine, name);
       const narrowErrors = summarizeNarrowErrorPatterns(narrow.records);
@@ -1123,6 +1209,7 @@ function main() {
           broad: { ...summarize(broad), profile_id: broad.ipa_profile, profile_version: broad.ipa_profile_version },
           phonemic: { ...summarize(phonemic), profile_id: phonemic.ipa_profile, profile_version: phonemic.ipa_profile_version },
           narrow: { ...summarize(narrow), profile_id: narrow.ipa_profile, profile_version: narrow.ipa_profile_version },
+          narrow_soft_coverage: narrowSoftCoverage,
           narrow_dot_normalized: narrowDotNormalized,
           narrow_shared_normalized: summarizeNarrowSharedNormalized(narrow.records)
         },
@@ -1194,6 +1281,7 @@ function main() {
         extended_broad: data.extended_ipa.broad,
         extended_phonemic: data.extended_ipa.phonemic,
         extended_narrow: data.extended_ipa.narrow,
+        narrow_soft_coverage: data.extended_ipa.narrow_soft_coverage,
         extended_narrow_dot_normalized: data.extended_ipa.narrow_dot_normalized,
         narrow_variant_diagnostics: data.narrow_variant_diagnostics,
         narrow_reference_serialization_audit: data.narrow_reference_serialization_audit,
