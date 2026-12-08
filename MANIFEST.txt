@@ -1,0 +1,10 @@
+# Historical soft-morphology upload manifest — superseded 2026-10-21
+
+This file originally described a local upload pack for the 2026-10-11 soft-morphology branch. It is historical only and must not be used as an active copy/upload checklist.
+
+The listed Python and browser modules, integration files, documentation, and regression tests are already present in the current mainline. Current implementation status is tracked in:
+- docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md
+- docs/audits/COMPLETION-AUDIT-2026-10-20.md
+- docs/SOFT-HEURISTIC-MORPHOLOGY-LAYER-2026-10-11.md
+
+As of 2026-10-21, the shared cross-runtime parity fixture and regression tests had been added. The cited CI runs are historical evidence only. The root-level [LICENSE](LICENSE) was subsequently established as the ClippyFirst Project License v1.0; it is a custom, purpose-limited licence, not an OSI-approved open-source licence. Current permission boundaries are documented in [the licensing guide](docs/LICENSING-AND-PERMISSIONS.md) and [third-party licence index](licenses/README.md). This historical manifest is not a release checklist or an active upload/copy manifest.

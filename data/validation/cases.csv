@@ -1,0 +1,54 @@
+case_id,input,expected_phonology,expected_ipa,expected_ua,status,source_id,notes
+V001,가,가,ka,,established,S002,Hangul round-trip baseline
+V002,각,각,kak̚,,established,S001,Simple coda
+V003,낫,낟,nat̚,,established,S001,Final neutralization
+V004,신라,실라,sil.la,,established,S001,Liquid assimilation
+V005,같이,가치,ka.tɕʰi,,established,S001,Palatalization
+V006,국밥,국빱,kuk̚.p͈ap,,established,S001,Tensification
+V007,축하,추카,tɕʰu.kʰa,,established,S001,Aspiration
+V008,넋이,넉씨,nʌk̚.s͈i,,established,S001,Complex coda liaison
+V009,값이,갑씨,kap̚.s͈i,,established,S001,Complex coda liaison with ㅅ fortition
+V010,앉아,안자,an.dʑa,,established,S001,Complex coda liaison
+V011,닭을,달글,tal.ɡɯl,,established,S001,Complex coda liaison
+V012,젊어,절머,tɕʌl.mʌ,,established,S001,Complex coda liaison
+V013,무슨 일,,, ,conditional,S001,Phrase-level n-insertion only when connected phrase and insertion licensing are supplied
+V014,먹이,먹이,, ,negative,S001,Adversarial: n-insertion must not fire merely from a vowel-initial suffix-like sequence
+V015,긁는,긍는,, ,established,S001,Adversarial complex-coda neutralization before nasal
+V016,뚫네,뚤레,, ,established,S001,Adversarial ㅀ simplification followed by liquid assimilation
+V017,핥네,할레,, ,established,S001,Adversarial ㄾ simplification followed by liquid assimilation
+V018,몇 년,,, ,conditional,S001,Cross-word nasalization requires phrase-connected context
+V019,밟는,밤는,pam.nɯn,памнин,established,S001,"Adversarial lexical ㄼ exception: 밟- is [ㅂ] before consonants, then nasalization"
+V020,신라,실라,sil.la,сілла,established,S001,"Adversarial liquid assimilation: post-liquid ㄹ is lateral [l], not onset flap [ɾ]"
+V021,칼날,칼랄,kal.lal,каллал,established,S001,Adversarial ㄹ+ㄴ liquid assimilation
+V022,넓죽하다,넙쭈카다,nʌp.tɕ͈u.kʰa.da,нопчукада,established,S001,Lexical ㄼ exception plus fortition and aspiration
+V023,앞문,암문,am.mun,аммун,established,S001,"Adversarial: aspirated ㅍ neutralizes then assimilates before nasal"
+V024,많다,만타,man.tʰa,манта,established,S001,"Complex ㅎ coda aspirates following ㄷ while retaining ㄴ"
+V025,싫다,실타,sil.tʰa,шілта,established,S001,"Complex ㅎ coda aspirates following ㄷ while retaining ㄹ"
+V026,표준,표준,pʰjo.dʑun,пйоджун,established,S001,"Intervocalic lenis ㅈ is voiced in broad surface IPA"
+V027,읽히다,일키다,il.kʰi.da,ілкіда,established,S001,"Complex ㄺ before ㅎ retains ㄹ while ㄱ aspirates"
+V028,앉히다,안치다,an.tɕʰi.da,анчіда,established,S001,"Complex ㄵ before ㅎ retains ㄴ while ㅈ aspirates"
+V029,넓히다,널피다,nʌl.pʰi.da,нолпіда,established,S001,"Complex ㄼ before ㅎ retains ㄹ while ㅂ aspirates"
+V030,옷하고,오타고,o.tʰa.ɡo,отаґо,established,S001,"Final obstruent plus ㅎ uses aspiration after final neutralization where applicable"
+V031,희망,희망,hi.maŋ,хіман,established,S001,"ㅢ with a consonant onset is realized as [i]; ㅇ+ㅢ remains context-dependent"
+V032,맞히다,마치다,ma.tɕʰi.da,мачіда,established,S001,"Simple ㅈ+ㅎ has a distinct aspirated affricate outcome ㅊ, not ㅌ"
+V033,값없다,가법따,ka.bʌp̚.t͈a,кабопта,established,S007,"Official NIKL lexical rule: before a following substantive morpheme 없-, simplify ㅄ to ㅂ then resyllabify"
+V034,의견란,의견난,ɰiː.ɡjʌn.nan,ийґйоннан,established,S008,"Lexical ㄹ-to-ㄴ exception; dictionary-based reading of initial 의 and long vowel"
+V035,읽고,일꼬,il.k͈o,ілко,established,S009,"Verbal-stem ㄺ before ㄱ-initial ending retains ㄹ and fortifies ㄱ"
+V036,읽다,익따,ik̚.t͈a,ікта,established,S009,"Verbal stem ㄺ before non-ㄱ consonant: ㄹ deletion plus fortition"
+V037,읽어,일거,il.ɡʌ,ілґо,established,S009,"Complex coda liaison before a grammatical vowel-initial ending"
+V038,읽는,잉는,iŋ.nɯn,іннин,established,S009,"Coda simplification and nasal assimilation"
+V039,읽지,익찌,ik̚.tɕ͈i,ікчі,established,S009,"Coda simplification and fortition"
+V040,맑게,말께,mal.k͈e,малке,established,S009,"Verbal-stem ㄺ before ㄱ-initial ending retains ㄹ"
+V041,맑고,말꼬,mal.k͈o,малко,established,S009,"Verbal-stem ㄺ before ㄱ-initial ending retains ㄹ"
+V042,맑다,막따,mak̚.t͈a,макта,established,S009,"General coda simplification for ㄺ before a consonant"
+V043,밝기,발끼,pal.k͈i,палкі,established,S011,"Stem-derived form with ㄺ before ㄱ follows the ㄹ-retaining exception"
+V044,닭고기,닥꼬기,tak̚.k͈o.ɡi,таккоґі,established,S010,"Noun 닭- does not receive the verbal-stem ㄺ+ㄱ exception"
+V045,꽃잎,꼰닙,k͈on.nip̚,конніп,established,S001,"Compound n-insertion and nasal assimilation; source standard pronunciation [꼰닙]"
+V046,밭이,바치,pa.tɕʰi,пачі,established,S001,"Palatalization before particle 이; standard pronunciation [바치]"
+V047,밭을,바틀,pa.tʰɯl,патил,established,S001,"Liaison before vowel-initial particle; standard pronunciation [바틀]"
+V048,넓네,널레,nʌl.le,нольле,established,S001,"ㄼ simplification followed by liquid assimilation; standard pronunciation [널레]"
+V049,없다,업따,ʌːp̚.t͈a,опта,established,S001,"Complex coda simplification and tensification; preserve lexical vowel length"
+V050,없는,엄는,ʌːm.nɯn,омнин,established,S001,"Complex coda simplification followed by nasal assimilation; preserve lexical vowel length"
+V051,국물,궁물,kuŋ.mul,кунмул,established,S001,"Velar coda nasalizes before nasal onset"
+V052,떡볶이,떡뽀끼,t͈ʌk̚.p͈o.k͈i,токпокі,established,S001,"Lexical suffix liaison and tensification; official standard pronunciation [떡뽀끼]"
+V053,옷이,오시,o.ɕi,оші,established,S001,"Liaison and sibilant realization before i-like vowel"

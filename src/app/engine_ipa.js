@@ -1,0 +1,294 @@
+/**
+ * IPA → Ukrainian mapping layer.
+ *
+ * The generated table is a projection of canonical_correspondence.csv plus
+ * ipa_target_overrides.csv. Those CSVs are the source of truth; CI checks
+ * that this browser artifact has not drifted from them.
+ */
+import { IPA_TARGET_MAPPINGS, IPA_MAPPING_CONFLICTS } from './ipa_target_data.js';
+
+const ORDERED_MAPPINGS = [...IPA_TARGET_MAPPINGS].sort(
+  (a,b) => b.source_ipa.length-a.source_ipa.length || a.source_ipa.localeCompare(b.source_ipa)
+);
+const MAPPING_BY_IPA = new Map(IPA_TARGET_MAPPINGS.map(row => [row.source_ipa,row]));
+
+// Compatibility export for consumers that need the simple IPA/grapheme pairs.
+export const IPA_TO_UKRAINIAN = ORDERED_MAPPINGS.map(
+  row => [row.source_ipa,row.target_grapheme]
+);
+
+function addFeature(features, ipa, offset, feature, note){
+  features.push({
+    ipa,
+    offset,
+    feature,
+    handling:'preserved-in-ipa-not-rendered-in-ukrainian-target',
+    note
+  });
+}
+
+export function traceIpaMappingDetailed(ipa){
+  ipa=String(ipa??'').normalize('NFC');
+  const tokens=[];
+  const features=[];
+  for(let i=0;i<ipa.length;){
+    if(/\s/u.test(ipa[i]) || ipa[i]==='.' || ipa[i]==='#'){i++;continue;}
+    if(ipa[i]==='ː'){
+      addFeature(features,'ː',i,'vowel-length','Довгота збережена в IPA; окремого знака довготи в практичному українському записі немає.');
+      i++;
+      continue;
+    }
+    const match=ORDERED_MAPPINGS.find(row=>ipa.startsWith(row.source_ipa,i));
+    if(!match){
+      return {tokens,features,unknown:ipa.slice(i),reason:'unmapped_ipa_sequence',status:'unavailable'};
+    }
+    if(Object.hasOwn(IPA_MAPPING_CONFLICTS,match.source_ipa)){
+      return {tokens,features,unknown:match.source_ipa,reason:'ambiguous_ipa_mapping',status:'unavailable'};
+    }
+    tokens.push({
+      ipa:match.source_ipa,
+      ukrainian:match.target_grapheme,
+      mapping_id:match.mapping_id,
+      status:match.status,
+      scope:match.scope,
+      source_ref:match.source_ref,
+      notes:match.notes,
+      mapping_source:match.mapping_source,
+      offset:i
+    });
+    if(match.source_ipa.includes('ʰ')){
+      addFeature(features,'ʰ',i+match.source_ipa.indexOf('ʰ'),'aspiration','Аспірація збережена в IPA, але окремо не позначена українською графемою.');
+    }
+    if(match.source_ipa.includes('͈')){
+      addFeature(features,'͈',i+match.source_ipa.indexOf('͈'),'fortisness','Фортісність збережена в IPA, але окремо не позначена українською графемою.');
+    }
+    if(match.source_ipa.includes('̚')){
+      addFeature(features,'̚',i+match.source_ipa.indexOf('̚'),'unreleased-stop','Невибуховість коди збережена в IPA, але окремо не позначена українською графемою.');
+    }
+    i+=match.source_ipa.length;
+  }
+  if(!tokens.length){
+    return {tokens:[],features,unknown:'',reason:'no_renderable_ipa_segments',status:'unavailable'};
+  }
+  return {
+    tokens,
+    features,
+    unknown:'',
+    reason:null,
+    status:tokens.some(token=>token.status==='provisional')?'provisional':'model-selected'
+  };
+}
+
+// Stable legacy trace shape; detailed metadata is available via the new API.
+export function traceIpaMapping(ipa){
+  const result=traceIpaMappingDetailed(ipa);
+  return {
+    tokens:result.tokens.map(({ipa,ukrainian})=>({ipa,ukrainian})),
+    features:result.features,
+    unknown:result.unknown
+  };
+}
+
+export function ipaSyllableToUkrainian(ipa,options={}){
+  if(!options||typeof options!=='object'||Array.isArray(options)){
+    throw new TypeError('IPA target options must be an object');
+  }
+  const allowProvisional=options.allowProvisional??false;
+  if(typeof allowProvisional!=='boolean'){
+    throw new TypeError('allowProvisional must be a boolean');
+  }
+  const mapped=traceIpaMappingDetailed(ipa);
+  // Preserve the legacy unknown-fragment shape, but never report an empty or
+  // feature-only IPA input as a successful empty Ukrainian spelling.
+  if(mapped.unknown) return {text:'',unknown:mapped.unknown};
+  const candidateText=mapped.tokens.map(token=>token.ukrainian).join('');
+  if(mapped.status==='unavailable'){
+    return {
+      text:null,candidateText:'',unknown:'',status:'unavailable',
+      reason:mapped.reason||'no_renderable_ipa_segments'
+    };
+  }
+  if(mapped.status==='provisional'&&!allowProvisional){
+    return {text:null,candidateText,unknown:'',status:'unavailable',candidateStatus:'provisional',reason:'provisional_mapping_requires_review'};
+  }
+  return mapped.status==='provisional'
+    ? {text:candidateText,unknown:'',status:'provisional'}
+    : {text:candidateText,unknown:'',status:'model-selected'};
+}
+
+export function ipaSyllablesToUkrainian(ipaSyllables,options={}){
+  if(!Array.isArray(ipaSyllables)){
+    throw new TypeError('IPA syllables must be an array');
+  }
+  if(!options||typeof options!=='object'||Array.isArray(options)){
+    throw new TypeError('IPA target options must be an object');
+  }
+  const allowProvisional=options.allowProvisional??false;
+  if(typeof allowProvisional!=='boolean'){
+    throw new TypeError('allowProvisional must be a boolean');
+  }
+  if(!ipaSyllables.length){
+    return {syllables:[],candidates:[],unknown:'',status:'unavailable',reason:'no_renderable_ipa_segments'};
+  }
+  const mapped=ipaSyllables.map(ipa=>ipaSyllableToUkrainian(ipa,{allowProvisional}));
+  const unknown=mapped.find(item=>item.unknown)?.unknown||'';
+  const hardUnavailable=mapped.find(item=>(item.status==='unavailable'&&!item.candidateStatus)||item.unknown);
+  const provisional=mapped.some(item=>item.status==='provisional'||item.candidateStatus==='provisional');
+  if(hardUnavailable){
+    return {
+      syllables:[],candidates:[],unknown,
+      status:'unavailable',
+      reason:hardUnavailable.reason||'unmapped_ipa_sequence'
+    };
+  }
+  if(provisional && !allowProvisional){
+    return {
+      syllables:[],candidates:mapped.map(item=>item.candidateText??item.text),
+      unknown:'',status:'unavailable',
+      reason:'provisional_mapping_requires_review',
+      candidateStatus:'provisional'
+    };
+  }
+  return {
+    syllables:mapped.map(item=>item.text),
+    candidates:mapped.map(item=>item.candidateText??item.text),
+    unknown:'',
+    status:provisional?'provisional':'model-selected'
+  };
+}
+
+export function ipaTargetForSource(source,ipa,options={}){
+  if(!options||typeof options!=='object'||Array.isArray(options)){
+    throw new TypeError('IPA target options must be an object');
+  }
+  const allowProvisional=options.allowProvisional??false;
+  if(typeof allowProvisional!=='boolean'){
+    throw new TypeError('allowProvisional must be a boolean');
+  }
+  const sourceText=String(source??'');
+  const sourceIpa=String(ipa??'').normalize('NFC');
+  const ipaUnits=sourceIpa.split(/[.\s]+/u).filter(Boolean);
+  if(!ipaUnits.length){
+    return {
+      text:null,syllables:[],unknown:'',status:'unavailable',
+      reason:sourceIpa.trim()?'no_renderable_ipa_segments':'empty_ipa',
+      mappingTrace:[]
+    };
+  }
+  const detailed=ipaUnits.map(traceIpaMappingDetailed);
+  const syllables=detailed.map(item=>item.unknown?'':item.tokens.map(token=>token.ukrainian).join(''));
+  const unknown=detailed.find(item=>item.unknown)?.unknown||'';
+  const unavailable=detailed.find(item=>item.status==='unavailable');
+  const mappingTrace=detailed.flatMap(item=>item.tokens);
+  const status=unknown||unavailable
+    ? 'unavailable'
+    : detailed.some(item=>item.status==='provisional')?'provisional':'model-selected';
+  if(unknown||unavailable){
+    const failed=detailed.find(item=>item.unknown)||unavailable;
+    // Never return an empty string as if it were a successful target spelling,
+    // and never expose partial syllables when any IPA segment is unmapped or
+    // contains no renderable IPA segment.
+    return {text:null,syllables:[],unknown,status:'unavailable',reason:failed?.reason||'unmapped_ipa_sequence',mappingTrace};
+  }
+
+  // The IPA contract is syllable-aligned. A mismatch is not repaired by
+  // guessing which Ukrainian syllable belongs to which Hangul syllable.
+  const expectedSyllables=[...sourceText].filter(ch=>/[가-힣]/u.test(ch)).length;
+  if(expectedSyllables && expectedSyllables!==ipaUnits.length){
+    return {text:null,syllables:[],unknown:'',status:'unavailable',reason:'ipa_source_alignment_mismatch',mappingTrace};
+  }
+
+  if(!/[가-힣]/u.test(sourceText)){
+    const candidateText=syllables.join('');
+    if(status==='provisional'&&!allowProvisional){
+      return {text:null,candidateText,syllables,unknown:'',status:'unavailable',candidateStatus:'provisional',reason:'provisional_mapping_requires_review',mappingTrace};
+    }
+    return {text:candidateText,syllables,unknown:'',status,reason:null,mappingTrace};
+  }
+  let text='';
+  let targetIndex=0;
+  for(const token of (sourceText.match(/\s+|[가-힣]+|[^\s가-힣]+/gu)||[])){
+    if(/^\s+$/u.test(token)){text+=token;continue;}
+    if(/^[가-힣]+$/u.test(token)){
+      const count=[...token].length;
+      text+=syllables.slice(targetIndex,targetIndex+count).join('');
+      targetIndex+=count;
+    }else{
+      text+=token;
+    }
+  }
+  if(status==='provisional'&&!allowProvisional){
+    return {text:null,candidateText:text,syllables,unknown:'',status:'unavailable',candidateStatus:'provisional',reason:'provisional_mapping_requires_review',mappingTrace};
+  }
+  return {text,syllables,unknown:'',status,reason:null,mappingTrace};
+}
+
+
+// Fail-closed adapter boundary for callers that have a complete IPA result
+// object rather than an untyped string. No runtime profile is approved yet:
+// the set must only be populated after independent phonetic adjudication and
+// explicit cross-runtime/target-inventory acceptance. Do not add profiles
+// merely because their output maps successfully.
+const ADAPTER_COMPATIBLE_IPA_PROFILES = new Set();
+
+export function adapterCompatibleIpaProfiles() {
+  return Object.freeze([...ADAPTER_COMPATIBLE_IPA_PROFILES]);
+}
+
+export function ipaTargetForProfile(source, ipaResult, options = {}) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) {
+    throw new TypeError('IPA target options must be an object');
+  }
+  const allowProvisional = options.allowProvisional ?? false;
+  if (typeof allowProvisional !== 'boolean') {
+    throw new TypeError('allowProvisional must be a boolean');
+  }
+  if (!ipaResult || typeof ipaResult !== 'object' || Array.isArray(ipaResult)) {
+    return {
+      text: null, syllables: [], unknown: '', status: 'unavailable',
+      reason: 'ipa_profile_result_required', mappingTrace: []
+    };
+  }
+  const profile = ipaResult.ipa_profile;
+  const version = ipaResult.ipa_profile_version;
+  const level = ipaResult.ipa_profile_level;
+  const profileStatus = ipaResult.ipa_profile_status;
+  if (typeof profile !== 'string' || !profile ||
+      !Number.isInteger(version) || version < 1 ||
+      typeof level !== 'string' || !level ||
+      typeof profileStatus !== 'string' || !profileStatus ||
+      typeof ipaResult.ipa !== 'string' || !ipaResult.ipa.trim()) {
+    return {
+      text: null, syllables: [], unknown: '', status: 'unavailable',
+      reason: 'ipa_profile_metadata_incomplete', mappingTrace: []
+    };
+  }
+  if (profileStatus !== 'adjudicated-compatible') {
+    return {
+      text: null, syllables: [], unknown: '', status: 'unavailable',
+      reason: profileStatus === 'partial-research-only'
+        ? 'ipa_profile_partial_research_only'
+        : 'ipa_profile_not_adjudicated_compatible',
+      ipa_profile: profile, ipa_profile_version: version,
+      ipa_profile_level: level, ipa_profile_status: profileStatus,
+      mappingTrace: []
+    };
+  }
+  if (!ADAPTER_COMPATIBLE_IPA_PROFILES.has(`${profile}@${version}:${level}`)) {
+    return {
+      text: null, syllables: [], unknown: '', status: 'unavailable',
+      reason: 'ipa_profile_not_allowlisted_for_target_adapter',
+      ipa_profile: profile, ipa_profile_version: version,
+      ipa_profile_level: level, ipa_profile_status: profileStatus,
+      mappingTrace: []
+    };
+  }
+  const adapted = ipaTargetForSource(source, ipaResult.ipa, options);
+  return {
+    ...adapted,
+    ipa_profile: profile,
+    ipa_profile_version: version,
+    ipa_profile_level: level,
+    ipa_profile_status: profileStatus
+  };
+}

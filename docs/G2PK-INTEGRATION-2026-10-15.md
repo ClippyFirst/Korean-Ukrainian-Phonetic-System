@@ -1,0 +1,100 @@
+# g2pK integration boundary (2026-10-16)
+
+## Decision
+
+The public browser service's practical mode uses the vendored browser-only JavaScript port adapted from `ntdgo/korean-pronunciation` 1.0.1, itself a JavaScript port of Kyubyong Park's g2pK. The original Python package `g2pK==0.9.4` remains an optional backend for the Python library, CLI, and FastAPI API.
+
+These are related implementations, not identical runtimes. In particular, the browser port does **not** reproduce the original Python package's MeCab-based morphological analysis. A successful conversion is therefore not proof that every morphology-sensitive homograph or connected-speech case has been resolved normatively.
+
+- Original Python upstream: https://github.com/kyubyong/g2pK
+- Browser-port upstream: https://github.com/ntdgo/korean-pronunciation
+- Python package: https://pypi.org/project/g2pK/0.9.4/
+- Browser source: `src/vendor/g2pk/`
+- Browser adapter: `src/app/g2pk_web.js`
+- Public app selection: `src/main.js`
+- License: Apache-2.0; notices are shipped in `public/THIRD_PARTY_NOTICES.txt` and `public/LICENSES/Apache-2.0.txt`.
+
+## Public browser data flow
+
+    Korean text
+      → browser JavaScript g2pK port (prescriptive mode)
+      → Korean surface spelling
+      → this project's IPA renderer (adapter only; no new phonological rules)
+      → this project's IPA-to-Ukrainian target inventory
+
+The browser's practical mode calls `webEngine.convert(text)`; the research mode intentionally calls the project's separate evidence-gated native engine. The Ukrainian target is generated from IPA, never through a parallel Hangul-to-Ukrainian conversion.
+
+The practical adapter preserves the raw surface returned by the pinned port. It does not apply exact-form NIKL surface corrections, lexical IPA overrides, or pronunciation variants. Normative NIKL rule integration is owned by Kozak Kim only; the g2pK adapter remains an independent baseline.
+
+## Python data flow
+
+    Korean text
+      → optional Python g2pK 0.9.4 (prescriptive by default)
+      → Korean surface spelling
+      → project IPA renderer
+      → exact source-backed corrections when licensed
+      → project Ukrainian target inventory
+
+The native Python target adapter depends on the separate `ClippyFirst/Ukrainian-Phonetic-Inventory` repository, expected version `0.8.0`. It is deliberately not vendored here or added as a private VCS dependency. In a development checkout where both repositories are sibling directories, install it into the same environment:
+
+    python -m pip install -e ../Ukrainian-Phonetic-Inventory
+
+If the shared inventory is unavailable, native Korean surface/IPA analysis still runs, but Ukrainian orthography is returned as unresolved/unavailable. A stored `target_syllables` value is retained only as a comparison reference; it must not override the IPA-derived adapter result.
+
+Install the optional g2pK dependency on a compatible Python environment with:
+
+    python -m pip install -e ".[g2pk]"
+
+The optional MeCab binding is documented as supported on Python 3.11/3.12 in this repository. On Python 3.13/3.14, use a separate 3.11/3.12 environment or the native engine. A missing or uninitializable backend must remain an explicit error; it must never silently fall back to another engine.
+
+## Validation policy
+
+The upstream G2P implementation is a useful, established rule-based foundation, but is not an infallible standard oracle. Validate it against the National Institute of Korean Language (NIKL) Standard Pronunciation Rules and source-backed exact-form fixtures.
+
+- Keep Korean surface realization separate from IPA rendering and Ukrainian target mapping.
+- Test exact outputs for difficult codas, liaison, tensification, aspiration, palatalization, nasal/liquid assimilation, ㄴ insertion, and negative controls.
+- Keep the user's adversarial long passage as an end-to-end regression fixture; a test that merely checks for non-empty output or absence of placeholders is a smoke test, not a pronunciation-accuracy test.
+- In **practical browser mode**, preserve the raw vendored-port surface without NIKL or Kozak Kim overlays. Do not add exact-form corrections, lexical IPA overrides, or pronunciation variants to this adapter.
+- Research-only and Python integrations may have their own evidence-backed lexical controls, but these must not leak into the practical browser path.
+- Do not invent per-rule NIKL trace entries: the upstream JS port does not expose an auditable NIKL rule-by-rule derivation. Label the G2P surface realization honestly.
+- If the port cannot determine morphology, preserve the port's own output; document the limitation rather than silently substituting another pronunciation engine.
+
+## Known boundary
+
+The browser port has heuristic annotation rather than the original Python g2pK's MeCab morphological analysis. Therefore the practical mode prioritizes usable coverage, while the research mode retains the project's stricter evidence gates. The two modes are complementary: practical output should not be presented as proof that every output is normatively verified.
+
+Related validation documents:
+- `docs/WEB-SERVICE-QA.md`
+- `docs/IPA-FIRST-TARGET-CONSISTENCY-AUDIT-2026-10-11.md`
+- `tests/g2pk-web-engine.test.mjs`
+
+
+## Practical-mode contract correction — 2026-10-21
+
+The practical browser mode is intentionally strict about the selected JavaScript port, not about matching normative NIKL output in every word. Its Korean surface form must equal `G2pBrowser.convert` with `descriptive: false`, `verbose: false`, `groupVowels: false`, and `toSyl: true`, after the documented literal-preservation boundary for Latin/digits/jamo. The adapter then derives IPA and Ukrainian target from that surface. It must not patch the surface or IPA using the research lexicon. For example, the port's `값어치` output is kept as a known upstream divergence from NIKL's `가버치`; this is not a claim that the port is normatively correct.
+
+
+## Source-adjudicated surface regression — 2026-10-21
+
+See [surface regression source adjudication](audits/SURFACE-REGRESSION-SOURCE-ADJUDICATION-2026-10-21.md). The 18-case fixture now keeps the pinned JS-port expected output separate from the NIKL normative comparator. Eleven cases have direct NIKL example/Q&A support; seven are rule-derived candidates and remain explicitly unadjudicated. All 18 IPA gold values remain pending independent review.
+
+The public UI identifies the ordinary g2pK mode as an independent practical path and the detailed Kozak Kim mode as the owner of source-backed NIKL rules. It does not claim that g2pK is NIKL-corrected or normatively certified.
+
+
+## Shared target-rendering ownership — 2026-10-24
+
+The Python g2pK adapter is a pronunciation provider, not the owner of Ukrainian rendering. `transliterate_with_g2pk()` delegates to `pipeline.render_ipa_analysis_to_ukrainian()`, the shared ClippyFirst core boundary also available to other pronunciation engines. That core performs IPA-to-target mapping, candidate selection, Ukrainian orthographic rendering, punctuation preservation, and fail-closed handling when per-word IPA analyses do not align with the surface text.
+
+Acceptance checks:
+- external G2P adapters provide surface pronunciation and IPA analysis only;
+- target mapping and Ukrainian orthography remain in the ClippyFirst core;
+- punctuation and spacing are preserved;
+- missing/misaligned IPA word analyses never produce a partial string presented as a complete result;
+- the native pipeline and external G2P paths use the same `render_sequence()` orthographic primitive.
+
+This is an architecture correction, not a claim that the external pronunciation engine or Ukrainian target mapping is independently linguistically validated.
+
+
+## 2026-11-05 — strict NIKL ownership boundary
+
+The owner-directed scope is now enforced in both adapters. `src/app/g2pk_web.js` passes raw pinned-port Hangul to the shared IPA/target adapter; `src/korean_ukrainian/g2pk_engine.py` derives IPA only from the returned g2pK surface. Neither imports Kozak Kim lexical surface/IPA overlays or NIKL correction maps. The NIKL rule inventory and exact-form licenses remain in the Kozak Kim rule modules. Regression tests verify raw-port parity and the contrast between the two engines. Historical sections above document the superseded correction policy and are retained as dated decision history.
