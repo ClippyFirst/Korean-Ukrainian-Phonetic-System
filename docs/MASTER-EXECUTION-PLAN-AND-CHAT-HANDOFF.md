@@ -5856,7 +5856,7 @@ The former pending six-corpus Soft gate is now closed. The next genuine blockers
 **Repository state:** default `main` remained at `d111a9bf30b850f01200a43ccc63f0a6760d613d`. The required Native/Narrow v36 implementation is still on the unmerged PR #545 stack, so the website work was created as a dedicated stacked branch rather than duplicating or porting that implementation:
 - Branch: `feat/research-engine-selector-native-narrow-v36-2026-12-08`
 - Base: `feat/native-narrow-soft-maximum-coverage-2026-12-08` at `12b95be9b7a260876872cd2483a1dd65e2916e03` (PR #545 head)
-- Final head: `2f202b21c2c98794c202a7a8de8b660b6aac10a4`
+- Implementation/code head: `2f202b21c2c98794c202a7a8de8b660b6aac10a4`; the subsequent handoff append was documentation-only.
 - PR #546: https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/546 — OPEN / DRAFT, mergeable, intentionally stacked on #545.
 - PR #545 and its base PR #544 remain OPEN / DRAFT and were not modified, merged, rebased or closed.
 
@@ -5881,9 +5881,10 @@ The former pending six-corpus Soft gate is now closed. The next genuine blockers
 
 ### Exact-head verification
 
-All runs below used final head `2f202b21c2c98794c202a7a8de8b660b6aac10a4`:
+The implementation checks and Browser G2P run below used code head `2f202b21c2c98794c202a7a8de8b660b6aac10a4`. The handoff-only update commit `2fe39add218db0413883524b31e4b6be31cd3f34` was then rechecked by exact-head Verify #48050333266; its browser tests, build, generated-page verification, source-rights gate and Python regression/data-integrity tests passed:
 
 - **PASS** — Verify Korean–Ukrainian system #48049938591: Browser regression tests 1,801/1,801; `npm run build`; generated-page verification; source redistribution rights gate; Python regression/data-integrity tests; clean wheel installation.
+- **PASS** — Documentation-only handoff-head Verify #48050333266: Browser regression tests 1,801/1,801; `npm run build`; generated-page verification; source redistribution rights gate; Python regression/data-integrity tests; clean wheel installation.
 - **PASS** — Browser G2P integration #48049938560.
 - **PASS** — Master table and research corpus artifacts #48049930273.
 - **PASS** — Exhaustive test-case register extraction #48049938696.
