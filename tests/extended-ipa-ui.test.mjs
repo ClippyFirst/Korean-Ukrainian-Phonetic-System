@@ -39,3 +39,9 @@ test('Extended IPA displays a bounded variant preview while retaining the full E
 test('Extended IPA disclosure summaries meet the minimum touch target',()=>{
   assert.match(css,/\.extended-ipa-panel details>summary\{[^}]*min-height:44px/u);
 });
+
+test('Narrow v36 Strict and Soft never derive a Ukrainian candidate from the IPA trace',()=>{
+  assert.match(main,/const candidateText=narrowResearch\?'':\(r\.candidate_ukrainian\?\?r\.candidate_orthography\?\?' '\);/u);
+  assert.match(main,/const candidateDisplayText=narrowResearch\?'':\(morphologyMode==='soft'\?renderSoftCandidate\(r\.trace,candidateText\):candidateText\);/u);
+  assert.match(main,/const hasCandidate=!narrowResearch&&Boolean\(candidateText\|\|r\.target_status==='provisional'\);/u);
+});
