@@ -57,50 +57,114 @@ try {
   }
   await page.locator('#ua-unconfirmed-button').click();
 
-  // Verify the deployed research-only Super-soft path itself, not just the
-  // source-level unit test: every Hangul syllable in this mixed input must
-  // have IPA and a Ukrainian candidate, with explicit coverage/confidence UI.
+  // Verify both ClippyFirst research profiles and both supported levels on the
+  // deployed site: Native keeps a provisional Ukrainian candidate in Soft,
+  // while Narrow remains IPA-only in both Strict and Soft.
   await page.locator('#mode-research').check();
   const morphologyLevel = page.locator('#morphology-level');
-  await morphologyLevel.evaluate((input) => {
-    input.value = '2';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
+  const researchEngine = page.locator('#research-engine');
+  const setResearchLevel = async (value) => {
+    await morphologyLevel.evaluate((input, nextValue) => {
+      input.value = String(nextValue);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
+  };
+
+  await researchEngine.selectOption('native');
+  await setResearchLevel(0);
   await page.waitForFunction(() =>
-    document.querySelector('#morphology-level')?.getAttribute('aria-valuetext') === 'Суперм’який'
+    document.querySelector('#morphology-level')?.getAttribute('aria-valuetext') === 'Строгий' &&
+    (document.querySelector('#phonology-status-value')?.textContent || '').includes('ClippyFirst Native')
   );
-  assert.equal(await morphologyLevel.inputValue(), '2',
-    'live Super-soft mode must be selected through the public three-position slider');
-  const superSoftInput = '짧은소리의 베갯잇 ㄱ 123 🙂';
-  await page.locator('#source-input').fill(superSoftInput);
+  const nativeStrictStatus = (await page.locator('#phonology-status-value').innerText()).trim();
+  assert.match(nativeStrictStatus, /Дослідницький режим · Строгий рівень/u);
+  assert.match(nativeStrictStatus, /ClippyFirst Native/u);
+  assert.ok((await page.locator('#result-ipa').innerText()).trim().length > 0,
+    'Native Strict must render IPA');
+
+  await setResearchLevel(1);
+  await page.waitForFunction(() =>
+    document.querySelector('#morphology-level')?.getAttribute('aria-valuetext') === 'М’який'
+  );
+  assert.equal(await morphologyLevel.inputValue(), '1',
+    'Soft must be selected through the public two-position Strict/Soft control');
+  const softInput = '짧은소리의 베갯잇 ㄱ 123 🙂';
+  await page.locator('#source-input').fill(softInput);
   await page.waitForFunction(() => {
-    const status = document.querySelector('#phonology-status-note')?.textContent || '';
+    const status = document.querySelector('#phonology-status-value')?.textContent || '';
+    const coverage = document.querySelector('#phonology-coverage-value')?.textContent || '';
     const candidate = document.querySelector('#candidate-value')?.textContent?.trim() || '';
     const ipa = document.querySelector('#result-ipa')?.textContent?.trim() || '';
-    return status.includes('покриття складів Hangul: 100%') &&
-      status.includes('облік фрагментів: 100%') && candidate.length > 0 && ipa.length > 0;
+    return status.includes('Дослідницький режим · М’який рівень') &&
+      status.includes('ClippyFirst Native') &&
+      coverage.includes('Soft output coverage: 100%') &&
+      candidate.length > 0 && ipa.length > 0;
   }, null, { timeout: 20000 });
-  const superSoftStatus = (await page.locator('#phonology-status-note').innerText()).trim();
-  const superSoftCandidate = (await page.locator('#candidate-value').innerText()).trim();
-  assert.ok(superSoftCandidate.length > 0, 'live Super-soft must expose a Ukrainian candidate');
-  assert.match(superSoftStatus, /Дослідницький режим · Суперм’який рівень/u, 'live status must identify the active research mode and Super-soft level');
-  assert.match(superSoftStatus, /Козак Кім/u, 'live status must identify the research engine');
-  assert.match(superSoftStatus, /низької впевненості/u, 'live status must disclose low-confidence fallback');
-  assert.match(superSoftStatus, /низька впевненість: \d+% \(\d+\/\d+\)/u, 'live status must quantify the low-confidence share and its Hangul denominator');
+  const nativeSoftStatus = (await page.locator('#phonology-status-value').innerText()).trim();
+  const nativeSoftCoverage = (await page.locator('#phonology-coverage-value').innerText()).trim();
+  const nativeSoftCandidate = (await page.locator('#candidate-value').innerText()).trim();
+  assert.ok(nativeSoftCandidate.length > 0, 'Native Soft must expose a Ukrainian candidate');
+  assert.match(nativeSoftStatus, /ClippyFirst Native/u);
+  assert.match(nativeSoftStatus, /низької впевненості/u,
+    'Native Soft must disclose low-confidence fallback');
+  assert.match(nativeSoftCoverage, /Soft output coverage: 100%/u,
+    'Native Soft must disclose complete candidate-output availability');
   await page.locator('#ua-candidate-button').click();
   assert.equal(await page.locator('#target-status-note').isVisible(), true,
-    'live Super-soft target confidence must be disclosed in the Ukrainian result panel');
+    'Native Soft target confidence must be disclosed in the Ukrainian result panel');
   assert.match(await page.locator('#target-status-note').innerText(), /низької впевненості/u,
-    'live Super-soft target status must identify low-confidence Ukrainian readings');
-  const annotatedSuperSoftCandidate = (await page.locator('#result-ukrainian').innerText()).trim();
-  assert.match(annotatedSuperSoftCandidate, /\[[^\]]+\]/u,
-    'live Super-soft candidate must bracket at least one low-confidence target span');
+    'Native Soft target status must identify low-confidence Ukrainian readings');
+  const annotatedNativeSoftCandidate = (await page.locator('#result-ukrainian').innerText()).trim();
+  assert.match(annotatedNativeSoftCandidate, /\[[^\]]+\]/u,
+    'Native Soft candidate must bracket at least one low-confidence target span');
   assert.match(await page.locator('#candidate-note').innerText(), /квадратних дужках \[фрагмент\]/u,
-    'live Super-soft candidate note must explain square-bracket uncertainty notation');
+    'Native Soft candidate note must explain square-bracket uncertainty notation');
   await page.locator('#ua-unconfirmed-button').click();
-  const superSoftIpa = (await page.locator('#result-ipa').innerText()).trim();
-  assert.ok(superSoftIpa.length > 0);
-  assert.doesNotMatch(superSoftIpa, /[가-힣ㄱ-ㅎㅏ-ㅣ]/u, 'live IPA must not leak Hangul/Jamo');
+  const nativeSoftIpa = (await page.locator('#result-ipa').innerText()).trim();
+  assert.ok(nativeSoftIpa.length > 0);
+  assert.doesNotMatch(nativeSoftIpa, /[가-힣ㄱ-ㅎㅏ-ㅣ]/u, 'Native IPA must not leak Hangul/Jamo');
+
+  await researchEngine.selectOption('narrow-v36');
+  await setResearchLevel(0);
+  await page.waitForFunction(() => {
+    const status = document.querySelector('#phonology-status-value')?.textContent || '';
+    const ipa = document.querySelector('#result-ipa')?.textContent?.trim() || '';
+    return status.includes('ClippyFirst Narrow v36') && status.includes('IPA-only') &&
+      status.includes('target_compatible=false') && ipa.length > 0;
+  }, null, { timeout: 20000 });
+  const narrowStrictStatus = (await page.locator('#phonology-status-value').innerText()).trim();
+  assert.match(narrowStrictStatus, /Дослідницький режим · Строгий рівень/u);
+  assert.match(narrowStrictStatus, /ClippyFirst Narrow v36/u);
+  assert.match(narrowStrictStatus, /IPA-only · target_compatible=false/u);
+  assert.equal(await page.locator('#target-status-note').isVisible(), true,
+    'Narrow Strict must disclose that the Ukrainian adapter is unavailable');
+  assert.match(await page.locator('#target-status-value').innerText(), /target_compatible=false/u);
+  assert.equal(await page.locator('#ua-candidate-button').isDisabled(), true,
+    'Narrow Strict must not expose a Ukrainian candidate');
+  assert.ok((await page.locator('#extended-ipa-narrow').innerText()).trim().length > 0,
+    'Narrow Strict must render its own narrow IPA layer');
+
+  await setResearchLevel(1);
+  await page.waitForFunction(() => {
+    const status = document.querySelector('#phonology-status-value')?.textContent || '';
+    const ipa = document.querySelector('#result-ipa')?.textContent?.trim() || '';
+    return status.includes('Дослідницький режим · М’який рівень') &&
+      status.includes('ClippyFirst Narrow v36') &&
+      status.includes('кандидатне покриття з низьковпевненими fallback') &&
+      ipa.length > 0;
+  }, null, { timeout: 20000 });
+  const narrowSoftStatus = (await page.locator('#phonology-status-value').innerText()).trim();
+  assert.match(narrowSoftStatus, /ClippyFirst Narrow v36/u);
+  assert.match(narrowSoftStatus, /IPA-only · target_compatible=false/u);
+  assert.equal(await page.locator('#target-status-note').isVisible(), true,
+    'Narrow Soft must keep the Ukrainian adapter unavailable');
+  assert.match(await page.locator('#target-status-value').innerText(), /target_compatible=false/u);
+  assert.equal(await page.locator('#ua-candidate-button').isDisabled(), true,
+    'Narrow Soft must not expose a Ukrainian candidate');
+  assert.ok((await page.locator('#extended-ipa-narrow').innerText()).trim().length > 0,
+    'Narrow Soft must render its own narrow IPA candidate set');
+  const narrowSoftIpa = (await page.locator('#result-ipa').innerText()).trim();
+  assert.doesNotMatch(narrowSoftIpa, /[가-힣ㄱ-ㅎㅏ-ㅣ]/u, 'Narrow IPA must not leak Hangul/Jamo');
   await page.locator('#mode-practical').check();
 
   // The Hanja data chunk must be loaded from the same-origin static build,
