@@ -4,7 +4,7 @@
  */
 import { parseCsv, decompose, createMap } from './engine_shared.js';
 import { convertText } from './engine_convert.js';
-import { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource, ipaTargetForProfile } from './engine_ipa.js';
+import { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource, ipaTargetForProfile, ipaResearchTargetCandidateForProfile } from './engine_ipa.js';
 import { attachSourceAdjudications } from './engine_adjudications.js';
 
 export { decompose, parseCsv } from './engine_shared.js';
