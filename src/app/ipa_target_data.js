@@ -1167,6 +1167,19 @@ export const IPA_TARGET_MAPPINGS = [
     ]
   },
   {
+    "mapping_id": "KUA-IPA-052",
+    "correspondence_ids": [
+      "KUA-IPA-052"
+    ],
+    "source_ipa": "ʃ",
+    "target_grapheme": "ш",
+    "status": "model-selected",
+    "scope": "ukrainian-phoneme-identity",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#ukrainian-phonetic-inventory",
+    "notes": "The voiceless postalveolar fricative /ʃ/ maps to Ukrainian ш; it is distinct in IPA from alveolo-palatal /ɕ/ even where the practical target is shared.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-CAN-3c25848fdb1f",
     "source_ipa": "ʌ",
     "target_grapheme": "о",
@@ -1203,6 +1216,19 @@ export const IPA_TARGET_MAPPINGS = [
     "scope": "ipa-segment-approximation",
     "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
     "notes": "A supplied palatal-lateral IPA segment is approximated by Ukrainian ль; this target correspondence does not select or predict [ʎ] in Korean phonology.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
+    "mapping_id": "KUA-IPA-053",
+    "correspondence_ids": [
+      "KUA-IPA-053"
+    ],
+    "source_ipa": "ʒ",
+    "target_grapheme": "ж",
+    "status": "model-selected",
+    "scope": "ukrainian-phoneme-identity",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#ukrainian-phonetic-inventory",
+    "notes": "The voiced postalveolar fricative /ʒ/ maps to Ukrainian ж and remains distinct from the affricate /d͡ʒ/ дж.",
     "mapping_source": "ipa_target_overrides"
   }
 ];
