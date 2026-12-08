@@ -803,6 +803,19 @@ export const IPA_TARGET_MAPPINGS = [
     ]
   },
   {
+    "mapping_id": "KUA-IPA-046",
+    "correspondence_ids": [
+      "KUA-IPA-046"
+    ],
+    "source_ipa": "x",
+    "target_grapheme": "х",
+    "status": "model-selected",
+    "scope": "narrow-profile-allophone",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow [x] before /ɯ/ is a voiceless velar fricative and maps directly to Ukrainian х [x]; this is distinct from the [h], [ç] and [ɸʷ] allophones.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-IPA-027",
     "correspondence_ids": [
       "KUA-IPA-027"
