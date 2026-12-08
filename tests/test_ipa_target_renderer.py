@@ -19,6 +19,14 @@ def test_ipa_renderer_uses_longest_match_and_keeps_trace():
     assert result["score_type"] == "explicit_correspondence_not_probability"
 
 
+def test_ipa_syllable_dots_are_removed_from_target_but_retained_in_source_ipa():
+    dotted = render_ipa_sequence_to_ukrainian("k.a")
+    plain = render_ipa_sequence_to_ukrainian("ka")
+    assert dotted["ipa"] == "k.a"
+    assert dotted["ukrainian_orthography"] == plain["ukrainian_orthography"] == "ка"
+    assert [item["source_ipa"] for item in dotted["segments"]] == ["k", "a"]
+
+
 def test_ipa_renderer_applies_specific_surface_and_sequence_correspondences():
     cases = {
         "ka": ("ка", "model-selected"),
