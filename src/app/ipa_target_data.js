@@ -14,6 +14,19 @@ export const IPA_TARGET_MAPPINGS = [
     ]
   },
   {
+    "mapping_id": "KUA-IPA-029",
+    "correspondence_ids": [
+      "KUA-IPA-029"
+    ],
+    "source_ipa": "a̠",
+    "target_grapheme": "а",
+    "status": "model-selected",
+    "scope": "narrow-profile-allophone",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow v36 source-conditioned retracted /a/ maps to the existing Ukrainian а target; exact source IPA and diacritic remain in the IPA field and mapping trace.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-IPA-003",
     "correspondence_ids": [
       "KUA-IPA-003"
@@ -53,6 +66,19 @@ export const IPA_TARGET_MAPPINGS = [
     "mapping_source": "ipa_target_overrides"
   },
   {
+    "mapping_id": "KUA-IPA-037",
+    "correspondence_ids": [
+      "KUA-IPA-037"
+    ],
+    "source_ipa": "d͡ʑ",
+    "target_grapheme": "дж",
+    "status": "model-selected",
+    "scope": "ipa-affricate-tie-bar-variant",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Tie-bar serialization of the existing voiced alveolo-palatal affricate /dʑ/; tie bar remains preserved in source IPA and trace.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-CAN-5680f457c246",
     "source_ipa": "e",
     "target_grapheme": "е",
@@ -64,6 +90,19 @@ export const IPA_TARGET_MAPPINGS = [
     "correspondence_ids": [
       "KUA-CAN-5680f457c246"
     ]
+  },
+  {
+    "mapping_id": "KUA-IPA-032",
+    "correspondence_ids": [
+      "KUA-IPA-032"
+    ],
+    "source_ipa": "e̞",
+    "target_grapheme": "е",
+    "status": "model-selected",
+    "scope": "narrow-profile-allophone",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow source-conditioned lowered /e/ maps to the existing /e/ target е; the lowering mark is retained in source IPA and trace.",
+    "mapping_source": "ipa_target_overrides"
   },
   {
     "mapping_id": "KUA-CAN-90e2249b4878",
@@ -430,6 +469,19 @@ export const IPA_TARGET_MAPPINGS = [
     ]
   },
   {
+    "mapping_id": "KUA-IPA-033",
+    "correspondence_ids": [
+      "KUA-IPA-033"
+    ],
+    "source_ipa": "o̞",
+    "target_grapheme": "о",
+    "status": "model-selected",
+    "scope": "narrow-profile-allophone",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow source-conditioned lowered /o/ maps to the existing /o/ target о; the lowering mark is retained in source IPA and trace.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-CAN-bfaacc167fef",
     "source_ipa": "p",
     "target_grapheme": "п",
@@ -608,6 +660,45 @@ export const IPA_TARGET_MAPPINGS = [
     ]
   },
   {
+    "mapping_id": "KUA-IPA-034",
+    "correspondence_ids": [
+      "KUA-IPA-034"
+    ],
+    "source_ipa": "t͡ɕ",
+    "target_grapheme": "ч",
+    "status": "model-selected",
+    "scope": "ipa-affricate-tie-bar-variant",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Tie-bar serialization of the existing alveolo-palatal affricate /tɕ/; the tie bar is preserved in source IPA and trace.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
+    "mapping_id": "KUA-IPA-036",
+    "correspondence_ids": [
+      "KUA-IPA-036"
+    ],
+    "source_ipa": "t͡ɕʰ",
+    "target_grapheme": "ч'",
+    "status": "model-selected",
+    "scope": "ipa-affricate-tie-bar-variant",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Tie-bar serialization of the existing aspirated alveolo-palatal affricate /tɕʰ/; aspiration remains explicit in Ukrainian target apostrophe.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
+    "mapping_id": "KUA-IPA-035",
+    "correspondence_ids": [
+      "KUA-IPA-035"
+    ],
+    "source_ipa": "t͡ɕ͈",
+    "target_grapheme": "чч",
+    "status": "model-selected",
+    "scope": "ipa-affricate-tie-bar-variant",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Tie-bar serialization of the existing fortis alveolo-palatal affricate /tɕ͈/; fortis target doubling is retained.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-CAN-057f227d8a5b",
     "source_ipa": "u",
     "target_grapheme": "у",
@@ -738,6 +829,19 @@ export const IPA_TARGET_MAPPINGS = [
     "mapping_source": "ipa_target_overrides"
   },
   {
+    "mapping_id": "KUA-IPA-038",
+    "correspondence_ids": [
+      "KUA-IPA-038"
+    ],
+    "source_ipa": "ɕʰ",
+    "target_grapheme": "ш",
+    "status": "model-selected",
+    "scope": "narrow-profile-allophone",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow profile's restricted aspirated postalveolar sibilant maps to Ukrainian ш; aspiration remains inspectable in IPA and trace, while practical target spelling does not encode this fine allophonic cue.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-IPA-005",
     "correspondence_ids": [
       "KUA-IPA-005"
@@ -762,6 +866,19 @@ export const IPA_TARGET_MAPPINGS = [
     "correspondence_ids": [
       "KUA-CAN-9172453dc9fa"
     ]
+  },
+  {
+    "mapping_id": "KUA-IPA-031",
+    "correspondence_ids": [
+      "KUA-IPA-031"
+    ],
+    "source_ipa": "ɛ̝",
+    "target_grapheme": "е",
+    "status": "model-selected",
+    "scope": "narrow-profile-allophone",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow v34/v36 source-nucleus-conditioned raised /ɛ/ convention maps to the existing /ɛ/ target е; the raising mark is retained in source IPA and trace.",
+    "mapping_source": "ipa_target_overrides"
   },
   {
     "mapping_id": "KUA-IPA-001",
@@ -829,6 +946,19 @@ export const IPA_TARGET_MAPPINGS = [
     "mapping_source": "ipa_target_overrides"
   },
   {
+    "mapping_id": "KUA-IPA-040",
+    "correspondence_ids": [
+      "KUA-IPA-040"
+    ],
+    "source_ipa": "ɲja̠",
+    "target_grapheme": "ня",
+    "status": "model-selected",
+    "scope": "narrow-profile-sequence",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow palatal-nasal plus glide and retracted /a/ sequence uses the existing /ɲa/ practical target ня; source sequence remains fully traceable.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
     "mapping_id": "KUA-IPA-024",
     "correspondence_ids": [
       "KUA-IPA-024"
@@ -839,6 +969,19 @@ export const IPA_TARGET_MAPPINGS = [
     "scope": "ipa-sequence",
     "source_ref": "data/korean/lexical_pronunciations.csv#국민윤리",
     "notes": "The lexical IPA ɲjul has the declared target ньюл; this explicit sequence maps the palatal nasal plus glide-vowel sequence to нью.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
+    "mapping_id": "KUA-IPA-041",
+    "correspondence_ids": [
+      "KUA-IPA-041"
+    ],
+    "source_ipa": "ɲjʌ̹",
+    "target_grapheme": "ньо",
+    "status": "model-selected",
+    "scope": "narrow-profile-sequence",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow palatal-nasal plus glide and rounded /ʌ/ sequence uses the existing /ɲʌ/ practical target ньо; source sequence remains fully traceable.",
     "mapping_source": "ipa_target_overrides"
   },
   {
@@ -905,6 +1048,32 @@ export const IPA_TARGET_MAPPINGS = [
     "correspondence_ids": [
       "KUA-CAN-3c25848fdb1f"
     ]
+  },
+  {
+    "mapping_id": "KUA-IPA-030",
+    "correspondence_ids": [
+      "KUA-IPA-030"
+    ],
+    "source_ipa": "ʌ̹",
+    "target_grapheme": "о",
+    "status": "model-selected",
+    "scope": "narrow-profile-allophone",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "Narrow v36 source-conditioned rounded /ʌ/ maps to the established /ʌ/ target о; rounding remains inspectable in source IPA and trace.",
+    "mapping_source": "ipa_target_overrides"
+  },
+  {
+    "mapping_id": "KUA-IPA-039",
+    "correspondence_ids": [
+      "KUA-IPA-039"
+    ],
+    "source_ipa": "ʎ",
+    "target_grapheme": "ль",
+    "status": "model-selected",
+    "scope": "ipa-segment-approximation",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
+    "notes": "A supplied palatal-lateral IPA segment is approximated by Ukrainian ль; this target correspondence does not select or predict [ʎ] in Korean phonology.",
+    "mapping_source": "ipa_target_overrides"
   }
 ];
 export const IPA_MAPPING_CONFLICTS = {};
