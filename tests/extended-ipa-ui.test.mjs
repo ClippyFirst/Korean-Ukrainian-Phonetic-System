@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { formatIpaForDisplay } from '../src/app/ipa_display.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
@@ -46,8 +47,22 @@ test('Narrow v36 Strict and Soft never derive a Ukrainian candidate from the IPA
   assert.ok(main.includes("const hasCandidate=!narrowResearch&&Boolean(candidateText||r.target_status==='provisional');"));
 });
 
-test('all public IPA surfaces omit syllable dots without mutating internal IPA results',()=>{
-  assert.match(main,/function formatIpaForDisplay\(value\)\{return String\(value\?\?''\)\.replace\(\/\\\.\/gu,''\);\}/u);
+test('IPA display formatter removes syllable dots and preserves every other character',()=>{
+  const cases=[
+    ['sʌ.ul.ljʌk̚','sʌulljʌk̚'],
+    ['k.a','ka'],
+    ['ˈsɛː.ul','ˈsɛːul'],
+    ['t͡ɕʰaŋ.ɡɯk̚','t͡ɕʰaŋɡɯk̚'],
+    ['.a..b.','ab'],
+    ['a b! ,?','a b! ,?'],
+    ['','']
+  ];
+  for(const [input,expected] of cases)assert.equal(formatIpaForDisplay(input),expected);
+  assert.equal(formatIpaForDisplay(null),'');
+});
+
+test('all public IPA surfaces use the shared display formatter without mutating engine results',()=>{
+  assert.match(main,/import \{formatIpaForDisplay\} from '\.\/app\/ipa_display\.js';/u);
   for(const expression of [
     'formatIpaForDisplay(r.ipa)',
     'formatIpaForDisplay(extendedView?.layers?.narrow?.ipa)',
