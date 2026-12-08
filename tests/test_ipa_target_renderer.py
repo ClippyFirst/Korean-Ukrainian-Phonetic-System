@@ -383,10 +383,11 @@ def test_pipeline_research_target_candidate_is_opt_in_and_never_accepted():
     assert result["target_status"] == "research-candidate"
     assert result["candidate_status"] == "research-only"
 
-    narrow = transliterate_korean("가", ipa_level="narrow", include_research_target_candidate=True)
+    narrow = transliterate_korean("켜", ipa_level="narrow", include_research_target_candidate=True)
     assert narrow["ukrainian_orthography"] is None
-    assert narrow["candidate_orthography"] is not None
+    assert narrow["candidate_orthography"] == "к'хьо"
     assert narrow["target_status"] == "research-candidate"
+    assert narrow["candidate_status"] == "provisional"
 
     with pytest.raises(ValueError, match="choose either"):
         transliterate_korean("가", require_adjudicated_ipa_profile=True, include_research_target_candidate=True)
