@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserKozakKimEngine } from '../scripts/benchmark_kozak_kim_browser.mjs';
-import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit, summarizeNarrowDotNormalized, summarizeNarrowSharedNormalized, summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown } from '../scripts/benchmark_extended_ipa_ab.mjs';
+import { summarizeNarrowVariants, summarizeNarrowErrorPatterns, summarizeNarrowSerializationAudit, summarizeNarrowDotNormalized, summarizeNarrowSharedNormalized, summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown, summarizeNativeNarrowSoftCoverage } from '../scripts/benchmark_extended_ipa_ab.mjs';
 
 
 test('dot-normalized Narrow diagnostic removes dots only from prediction and preserves gold phonetic detail', () => {
@@ -297,4 +297,23 @@ test('token audit reports affected rows separately from edit occurrences and tok
   assert.equal(family.unique_token_types, 1);
   assert.equal(family.surface_syllable_contexts[0].affected_rows, 2);
   assert.match(narrowTokenErrorAuditMarkdown(report), /\| substitution \| l → ɭ \| 2 \| 2 \| 1 \|/);
+});
+
+
+test('paired Native and Narrow v36 Soft modes provide 100% candidate availability without claiming accuracy', () => {
+  const engine = createBrowserKozakKimEngine();
+  const report = summarizeNativeNarrowSoftCoverage([
+    { id: 'soft-fixture', tokens: [
+      { canonical: '긁고', phoneme: 'kɯlk͈o' },
+      { canonical: '씨', phoneme: 's͈i' }
+    ] }
+  ], engine, 'soft-fixture');
+
+  assert.equal(report.native_soft.candidate_output_availability_rate, 1);
+  assert.equal(report.narrow_v36_soft.candidate_output_availability_rate, 1);
+  assert.equal(report.narrow_v36_soft.candidate_token_availability_rate, 1);
+  assert.equal(report.narrow_v36_soft.profile_version, 36);
+  assert.ok(report.narrow_v36_soft.fallback_syllables > 0);
+  assert.equal(report.narrow_v36_soft.target_compatible, false);
+  assert.equal(report.accuracy_claim, false);
 });
