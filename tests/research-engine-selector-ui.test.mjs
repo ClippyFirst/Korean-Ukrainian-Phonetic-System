@@ -16,6 +16,7 @@ test('research mode exposes ClippyFirst Native and Narrow v36 as selectable engi
 test('Narrow v36 selection renders its own IPA and never presents Native Ukrainian output as Narrow output', () => {
   assert.match(main, /selectedResearchEngine==='narrow-v36'/);
   assert.match(main, /extendedView\?\.layers\?\.narrow\?\.ipa/);
+  assert.match(main, /extendedIpaToggle\.disabled=narrowResearch/);
   assert.match(main, /currentTargetMessage/);
   assert.match(main, /ukrainianCopyButton\.disabled=narrowResearch/);
   assert.match(main, /ukrainianCleanCopyButton\.disabled=narrowResearch/);
