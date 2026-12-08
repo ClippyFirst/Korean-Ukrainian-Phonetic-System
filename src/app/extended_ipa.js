@@ -2265,8 +2265,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
       status: 'not-run-for-extended-profile', input_layer: 'broad',
       profile_id: engineResult.ipa_profile || null
     },
-    pronunciation_status: engineResult.pronunciation_status || 'ungraded',
-    morphology_mode: morphologyMode
+    pronunciation_status: engineResult.pronunciation_status || 'ungraded'
   };
   for (const level of ['phonemic','broad','narrow']) {
     result.layers[level].segments = segmentsForLayer(result.layers[level].ipa, trace, level);
