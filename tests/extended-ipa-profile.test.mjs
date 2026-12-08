@@ -9,7 +9,36 @@ import { summarizeNarrowTokenErrorAudit, narrowTokenErrorAuditMarkdown } from '.
 const canonical = readFileSync(new URL('../data/korean/canonical_correspondence.csv', import.meta.url), 'utf8');
 const lexical = readFileSync(new URL('../data/korean/lexical_pronunciations.csv', import.meta.url), 'utf8');
 const engine = createEngine(canonical, lexical);
-const extended = source => buildExtendedIpaResult(source, engine.convert(source, { morphologyMode: 'strict', ipaProfile: 'clippyfirst-korean-broad-v1' }), phonemicIpaFromHangul(source));
+const extended = (source, morphologyMode = 'strict') => buildExtendedIpaResult(
+  source,
+  engine.convert(source, { morphologyMode, ipaProfile: 'clippyfirst-korean-broad-v1' }),
+  phonemicIpaFromHangul(source),
+  { morphologyMode }
+);
+
+test('Narrow v36 follows Native Strict/Soft mode and reports full candidate availability separately from accuracy', () => {
+  const strict = extended('긁고', 'strict');
+  const soft = extended('긁고', 'soft');
+
+  assert.equal(strict.layers.narrow.ipa, '');
+  assert.equal(strict.layers.narrow.status, 'diagnostic-only-unresolved-source');
+  assert.ok(soft.layers.narrow.ipa, 'Soft must retain a usable Narrow IPA candidate');
+  assert.equal(soft.layers.narrow.morphology_mode, 'soft');
+  assert.equal(soft.layers.narrow.status, 'provisional-soft-orthographic-fallback');
+  assert.equal(soft.layers.narrow.profile_version, 36);
+  assert.equal(soft.layers.narrow.candidate_output.candidate_output_availability_rate, 1);
+  assert.equal(soft.layers.narrow.candidate_output.accuracy_claim, false);
+  assert.ok(soft.layers.narrow.fallback_contexts.length > 0);
+  assert.ok(soft.layers.narrow.fallback_contexts.every(item => item.confidence === 'low' && item.source_resolved === false));
+  assert.equal(soft.layers.narrow.target_compatible, false);
+  assert.equal(soft.target_adapter.status, 'not-run-for-extended-profile');
+
+  const resolvedStrict = extended('씨', 'strict');
+  const resolvedSoft = extended('씨', 'soft');
+  assert.equal(resolvedSoft.layers.narrow.ipa, resolvedStrict.layers.narrow.ipa,
+    'Soft must not alter already-resolved Narrow primary output');
+  assert.equal(resolvedSoft.layers.narrow.fallback_contexts.length, 0);
+});
 
 test('Extended IPA contract exposes separate layers without changing the default Ukrainian target', () => {
   const result = extended('시');
