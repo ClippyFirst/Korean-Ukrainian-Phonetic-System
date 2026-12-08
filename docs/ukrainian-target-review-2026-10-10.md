@@ -81,8 +81,10 @@ The review has found **system-level decisions requiring empirical evaluation**, 
 - [Project README and limitations](../README.md) — describes the pipeline and explicitly states that Ukrainian correspondences are model decisions, not an official national standard.
 
 
-## Status correction — 2026-12-08
+## Status correction — 2026-12-08 (supersedes the earlier acceptance framing)
 
-This document records internal analysis only. The repository contains no evidence that any qualified independent Ukrainian-language reviewer has reviewed or adjudicated the mappings. The proposed blind reader study remains **DEFERRED** because no reviewer pool, participant protocol or independently collected target labels are available in the current project environment. Do not cite this document as independent validation.
+This document records the project's internal target-layer analysis and design decisions. It is not presented as an independent review. **Independent expert review and a blind reader study are not project acceptance prerequisites or blockers.** The project proceeds using its own source-provenance registry, explicit mapping statuses, internally reproducible corpus and regression tests, fail-closed behavior, Python/Browser parity, repeatable benchmarks and CI evidence.
 
-The frozen 24-form input manifest is now recovered and hash-verified, but its IPA and Ukrainian gold labels remain absent for all 24 cases. It can support repeatable diagnostic output capture, not target accuracy scoring. The current internal checks reproduce 740 canonical lexical rows and 58 alternates and verify mapping registry traceability; these checks measure self-consistency only.
+The recovered 24-form input manifest is hash-verified, but all 24 cases have no IPA gold labels and no Ukrainian gold labels. The exact-head diagnostic completed: Native Broad produced 19/24 research candidates; Narrow v36 produced 1/24. Neither profile produced accepted target output in this opt-in candidate diagnostic. These are candidate-availability counts, not accuracy scores.
+
+Internal reproduction covers 740 canonical lexical rows and 58 alternate readings; override provenance checks cover 28 paths (24 model-selected, 4 provisional). Provisional mappings remain fail-closed by default. The current actionable engineering gap is Narrow v36 candidate coverage: expand only where existing source-backed correspondence evidence supports a mapping, and add paired runtime fixtures. A versioned IPA/Ukrainian gold set is required only to claim measured target accuracy; it is not a condition for continuing implementation.
