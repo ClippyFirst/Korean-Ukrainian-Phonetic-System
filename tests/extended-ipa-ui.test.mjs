@@ -15,7 +15,7 @@ test('Extended IPA is opt-in for Native and automatic for the Narrow v36 researc
   assert.match(html, /id="extended-ipa-narrow"/);
   assert.match(html, /id="extended-ipa-context"/);
   assert.match(main, /extendedIpaToggle\.addEventListener\('change',render\)/);
-  assert.match(main, /extendedIpaToggle\\?\.checked\|\|currentResearchEngine\(\)==='narrow-v36'/);
+  assert.ok(main.includes("extendedIpaToggle?.checked||currentResearchEngine()==='narrow-v36'"));
   assert.match(main, /ipaProfile:'clippyfirst-korean-broad-v1'/);
   assert.match(main, /renderExtendedIpa\(value,useG2p,morphologyMode\)/);
   assert.match(main, /engine\.convert\(source,\{morphologyMode,ipaProfile:'clippyfirst-korean-broad-v1'\}\)/);
