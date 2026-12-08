@@ -100,6 +100,12 @@ test('Ukrainian affricate inventory maps tied IPA units to atomic native graphem
   }
 });
 
+test('untied stop-plus-fricative is not silently treated as an affricate', () => {
+  const traced = traceIpaMappingDetailed('d.z');
+  assert.notEqual(traced.status, 'model-selected');
+  assert.notEqual(ipaSyllableToUkrainian('d.z').text, 'дз');
+});
+
 test('Ukrainian г ґ х phonetic values remain distinct in the IPA adapter', () => {
   const cases = [
     ['ɦ', 'г'], // voiced glottal fricative
