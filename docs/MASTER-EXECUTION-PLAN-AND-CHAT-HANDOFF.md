@@ -5931,3 +5931,33 @@ All results below are for `69245f37a52e0ba6959775d989cc21db86e4f018`:
 - Native and Narrow v36 each expose Strict and Soft. Soft provides 100% candidate IPA availability over 23,608 syllables in six corpora, with 111 low-confidence fallback syllables (71 Seoul). Availability is not accuracy.
 - Narrow v36 remains IPA-only in the web UI because `target_compatible=false`; no Native Ukrainian output is reused as Narrow output. Independent speaker-/dialect-/style-matched Narrow gold and IPA → Ukrainian target validation remain **BLOCKED / EVIDENCE-LIMITED**.
 - Task ledger: **DONE_VERIFIED** — engines, Strict/Soft fallback, paired availability benchmark, five diagnostic matrices, browser selector and CI. **PARTIAL** — Pages deployment pending final live smoke. **BLOCKED / EVIDENCE-LIMITED** — independent Narrow phonetic gold and target adapter validation. **DEFERRED** — no additional neural-model training or unsupported rule expansion was attempted.
+
+
+## 2026-12-08 — live Pages deployment and Narrow candidate-control fix
+
+### Runtime correction discovered by the live smoke
+
+- The first live deployment reached GitHub Pages and passed HTTP checks, but its browser smoke still expected the retired three-level “Super-soft” slider. The live smoke was rewritten to exercise Native Strict, Native Soft, Narrow Strict and Narrow Soft.
+- That live test then exposed a real UI state bug: the generic Ukrainian result-view handler could re-enable the candidate button for Narrow Soft when it inspected a hidden candidate value. The renderer now leaves the Narrow Ukrainian candidate string empty, and the shared result-view handler explicitly keeps `#ua-candidate-button` disabled for `narrow-research-only`. Regression coverage was added in `tests/research-engine-selector-ui.test.mjs`.
+- Runtime fix commit: `4cd8325519fd74a553ed5d8eb2c0f0641591bf3d`. Regression test commit: `b755431017b3ade861ac48ceb63d3942d82fae61`.
+
+### Live deployment verified
+
+- **PASS — final runtime main head** `b755431017b3ade861ac48ceb63d3942d82fae61`:
+  - Tests [#48060735444](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48060735444) — PASS.
+  - Verify [#48060735455](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48060735455) — PASS.
+  - Desktop/tablet/mobile editorial review [#48060735422](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48060735422) — PASS.
+  - Master/research artifacts [#48060735703](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48060735703) — PASS.
+  - GitHub Pages deployment [#48060735529](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48060735529) — **PASS**, including Python strict-corpus checks on Python 3.11/3.12/3.13, browser regression tests, static build of both public pages, Pages upload/deploy, HTTP smoke for `index.html`, `system.html` and the JS asset, and **live Chromium browser smoke**.
+- Public site: https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/
+- Live browser smoke now verifies Native Strict/Soft and Narrow Strict/Soft, 100% candidate IPA availability for Native Soft on the test input, explicit low-confidence marking, Narrow's own IPA layer, and the disabled Ukrainian candidate action in both Narrow levels.
+- The code change on `main` after the integration merge is limited to this live-smoke correction and the Narrow candidate-button guard/tests. The integration merge remains `d196b57335b42b8f007b90cbfa4c2ae189793474`; the runtime fix/test head above is the verified deployed source revision.
+
+### Final task ledger
+
+- **DONE_VERIFIED** — Native and Narrow v36 Strict/Soft; low-confidence fallback with provenance; six-corpus paired availability benchmark; five 11×6 symmetric normalization matrices; browser engine selector; responsive/editorial UI; Narrow IPA-only safety boundary; all CI and live Pages smoke checks.
+- **PARTIAL / RESEARCH-ONLY** — the research profiles are deployed, but this does not establish that either engine is universally more accurate than g2pK.
+- **BLOCKED / EVIDENCE-LIMITED** — independent speaker-/dialect-/style-matched Narrow phonetic gold and a validated Narrow IPA → Ukrainian adapter. Narrow Ukrainian output remains unavailable by design.
+- **DEFERRED** — no new neural model training or unsupported phonological rule expansion was attempted.
+
+The follow-up handoff commit is documentation-only and will trigger a final Pages deployment for the updated `main` head; do not treat that deployment as complete until its own live smoke passes.
