@@ -90,6 +90,13 @@ def test_ukrainian_affricates_are_atomic_ipa_units_with_native_grapheme_targets(
         assert result["segments"][0]["target_grapheme"] == target
 
 
+def test_untied_stop_fricative_sequence_is_not_inferred_as_an_affricate():
+    result = render_ipa_sequence_to_ukrainian("d.z")
+    assert result["status"] == "unavailable"
+    assert result["ukrainian_orthography"] is None
+    assert result["reason"] == "unmapped_ipa_sequence"
+
+
 def test_ukrainian_h_hard_g_and_x_are_not_collapsed():
     cases = {
         "ɦ": "г",  # Ukrainian voiced glottal fricative
@@ -231,6 +238,7 @@ def test_browser_and_python_renderers_match_on_shared_ipa_sequences():
         ("t͡ɕ.t͡ɕ͈.t͡ɕʰ.d͡ʑ", "가가가가"),
         ("ɕʰ.ʎ.ɲja̠.ɲjʌ̹", "가가가가"),
         ("jʌ̹.sʰ.ç.ɸʷ.x", "가가가가가"),
+        ("t͡s.d͡z.t͡ʃ.d͡ʒ.ʃ.ʒ.ɦ.ɡ.x", "가가가가가가가가가"),
     ]
     script = (
         "import { ipaTargetForSource } from './src/app/engine_ipa.js';\n"
