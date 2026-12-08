@@ -6007,3 +6007,21 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - Zero engine errors and zero unresolved tokens in the Narrow v36 Soft coverage report.
 - Fallbacks are low-confidence, source-unresolved candidates; availability must not be described as accuracy or full rule coverage.
 - Narrow v36 remains `target_compatible=false`; its Ukrainian target is intentionally unavailable.
+
+
+
+## Ukrainian IPA target adapter continuation — 2026-12-08
+
+**Branch:** feat/ipa-research-target-adapter-2026-12-08  
+**PR:** [#553](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/553), Draft/Open.  
+**Base:** main at 3d13c49467bfee7d351e53bdddb73757fd24d5e4.  
+**Latest code/test head at this checkpoint:** 08c63e2217d1f9739bb905758a515c1869eb9403.
+
+- **DONE (implementation; exact-head verification pending):** added Python render_research_profile_candidate() and opt-in transliterate_korean(..., include_research_target_candidate=True); added Browser ipaResearchTargetCandidateForProfile() and opt-in createEngine(...).convert(..., {includeResearchTargetCandidate:true}).
+- **DONE (contract):** research output is returned only as candidate_orthography/candidate_ukrainian; accepted ukrainian_orthography/ukrainian stays null/empty. Diagnostic-only IPA and unknown segments fail closed. The accepted-profile allowlist remains empty; no Broad or Narrow profile is certified.
+- **DONE (tests authored):** Python and Browser regression tests cover candidate-only semantics, Narrow v36 metadata, diagnostic-only rejection, unknown IPA rejection, option validation, and unresolved-pronunciation guard.
+- **PARTIAL:** this is adapter plumbing using existing correspondence data only. It does not add new guessed IPA→Ukrainian mappings or claim improved linguistic accuracy/coverage. Independent Ukrainian target review remains BLOCKED pending a frozen IPA set and qualified receiving-language adjudication.
+- **BLOCKED (local execution):** GitHub DNS resolution failed during attempted clone; no local test result is claimed.
+- **CI at head b95f612145cecd16d24d0e29ec8aee80fe412719:** Verify run 48071076809, master artifacts 48071076797, and Narrow benchmark 48071076754 were in progress at the time of this checkpoint. PR-head runs for head 08c63e2217d1f9739bb905758a515c1869eb9403 (tests 48071092302, Verify 48071092367, Browser G2P 48071092504, Narrow benchmark 48071092404) were queued. These are not passes.
+- **Next acceptance:** exact final-head Python/Browser tests and clean build must pass; confirm Python/Browser parity for same typed IPA fixtures; then use a frozen IPA set with independent Ukrainian-language reviewers to adjudicate target mappings before any profile is moved into the accepted allowlist.
+- **Readiness:** repository remains a research-stage partial prototype, not release-ready.
