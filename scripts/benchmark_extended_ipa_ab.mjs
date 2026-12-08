@@ -186,7 +186,10 @@ export function summarizeNativeNarrowSoftCoverage(rows, engine, datasetName = 'd
     }
   }
 
-  const ratio = (part, total) => total ? part / total : 1;
+  if (eligibleTokens === 0 || eligibleSyllables === 0) {
+    throw new Error(datasetName + ': no eligible Hangul token occurrences for Native/Narrow Soft coverage');
+  }
+  const ratio = (part, total) => total ? part / total : 0;
   const report = {
     morphology_mode: 'soft',
     dataset: datasetName,
