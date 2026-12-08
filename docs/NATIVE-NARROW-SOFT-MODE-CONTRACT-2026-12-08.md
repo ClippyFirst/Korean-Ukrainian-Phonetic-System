@@ -48,9 +48,19 @@ Narrow v36 remains `partial-research-only` and `target_compatible=false`. Narrow
 
 The API equivalent is `phoneticize_korean(text, ipa_level="narrow", morphology_mode="soft")`, or `transliterate_korean(...)` for a provisional downstream target candidate.
 
-## Verification still required
+## Verification record — 2026-12-08
 
-Run exact-head Python regression, CLI tests, browser regression/build, and a fresh paired benchmark on identical occurrences for Native Strict/Soft and Narrow Strict/Soft. Benchmark reporting must keep candidate availability separate from source-resolved coverage and accuracy. No new accuracy claim is made by this implementation contract.
+The required paired benchmark and exact-head software checks have completed:
+
+- **PASS — paired Native/Narrow Strict/Soft and six-corpus availability benchmark:** [workflow run 48043782304](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48043782304), code head `12b95be9b7a260876872cd2483a1dd65e2916e03`. Its aggregate artifact is `16161869921` (SHA-256 `779f583e096fb10311bea5abf242a283f11e173812f8790a171504ace435629d`). The six-corpus result reports 100% candidate-output availability for both Soft profiles over 23,608 syllables, with 111 low-confidence fallback syllables (71 Seoul).
+- **PASS — Narrow primary Exact/CER benchmark:** [workflow run 48043782198](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48043782198).
+- **PASS — Python/system verification on the paired-engine head:** [workflow run 48043782216](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48043782216).
+- **PASS — browser research selector exact-head verification:** [workflow run 48050568994](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48050568994), UI branch head `ad6fab2aa440af6e69bed1ee0da30d6268f35692`. Browser regression tests passed 1,801/1,801, together with build, generated-page verification, source-rights gate, Python regression/data-integrity tests and clean wheel installation.
+- **PASS — Browser G2P integration:** [workflow run 48050577940](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48050577940).
+- **PASS — master/research artifacts:** [workflow run 48050569005](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48050569005).
+- **PASS — exhaustive test-case register extraction:** [workflow run 48050577942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48050577942).
+
+The benchmark establishes candidate availability and reproducible comparison mechanics, not 100% source-resolved coverage or pronunciation accuracy. The browser feature remains in stacked Draft PRs #544–#546 and is not deployed to the live site until that dependency chain is reviewed and merged. Local tests were not run in the implementation session because no local checkout/network was available; the repository's exact-head GitHub Actions performed the checks listed above.
 ## Browser research selector
 
 The web UI exposes both profiles under **Режим докладного аналізу**:
