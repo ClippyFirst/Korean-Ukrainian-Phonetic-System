@@ -5848,3 +5848,47 @@ Inspect the six-corpus benchmark artifact for each track: Native Soft candidate-
 - PR #545 remains OPEN/DRAFT, stacked on PR #544; PR #544 remains OPEN/DRAFT. No merge, release, rebase, or branch deletion was performed.
 
 The former pending six-corpus Soft gate is now closed. The next genuine blockers are independent narrow phonetic adjudication and Ukrainian target validation; they are evidence gaps, not failures of the completed candidate-availability or matrix-generation workflow.
+
+## 2026-12-08 — Browser research-engine selector: Native and Narrow v36
+
+**Request:** expose both own ClippyFirst research profiles on the website, with Strict and Soft modes, while retaining the ordinary g2pK mode.
+
+**Repository state:** default `main` remained at `d111a9bf30b850f01200a43ccc63f0a6760d613d`. The required Native/Narrow v36 implementation is still on the unmerged PR #545 stack, so the website work was created as a dedicated stacked branch rather than duplicating or porting that implementation:
+- Branch: `feat/research-engine-selector-native-narrow-v36-2026-12-08`
+- Base: `feat/native-narrow-soft-maximum-coverage-2026-12-08` at `12b95be9b7a260876872cd2483a1dd65e2916e03` (PR #545 head)
+- Final head: `2f202b21c2c98794c202a7a8de8b660b6aac10a4`
+- PR #546: https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/546 — OPEN / DRAFT, mergeable, intentionally stacked on #545.
+- PR #545 and its base PR #544 remain OPEN / DRAFT and were not modified, merged, rebased or closed.
+
+### Implementation
+
+- Added a research-profile selector for **ClippyFirst Native** (broad IPA) and **ClippyFirst Narrow v36** (narrow IPA). The existing Strict / Soft control applies to either profile.
+- Kept g2pK as the default practical mode; the new selector is visible only in research mode.
+- Native retains the existing Ukrainian research-output path.
+- Narrow v36 automatically opens the Extended IPA view and uses its own Narrow IPA, alternatives and trace. Its Ukrainian output is withheld because `target_compatible=false`; the UI never passes Native's Ukrainian result off as Narrow's.
+- Added the six-corpus Soft availability note: 100% candidate IPA availability across 23,608 syllables, 111 low-confidence fallback syllables total, 71 from Seoul. The copy explicitly says availability is not pronunciation accuracy.
+- Updated `index.html`, `src/main.js`, `src/styles/main.css`, `system.html`, `README.md`, `docs/NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md`, and UI tests.
+
+### Task ledger
+
+- **DONE_VERIFIED** — Native / Narrow v36 selector and shared Strict / Soft control are implemented and covered by browser regression contracts.
+- **DONE_VERIFIED** — Narrow selection shows the Narrow IPA profile, automatically reveals Extended IPA, and withholds Ukrainian output/copy controls while `target_compatible=false`.
+- **DONE_VERIFIED** — ordinary g2pK mode remains the default and is not silently replaced.
+- **DONE_VERIFIED** — exact-head browser tests, build, generated-page verification, source-rights gate, Python regressions, clean wheel install and Browser G2P integration passed (evidence below).
+- **PARTIAL** — the feature is in an open Draft PR, not yet merged or deployed to the live website.
+- **BLOCKED / EVIDENCE-LIMITED** — independent speaker-/dialect-matched narrow phonetic adjudication and independent IPA → Ukrainian target validation remain open; do not claim universal accuracy superiority over g2pK.
+- **DEFERRED** — merge and deployment remain pending review and integration of the #544 → #545 → #546 stack.
+
+### Exact-head verification
+
+All runs below used final head `2f202b21c2c98794c202a7a8de8b660b6aac10a4`:
+
+- **PASS** — Verify Korean–Ukrainian system #48049938591: Browser regression tests 1,801/1,801; `npm run build`; generated-page verification; source redistribution rights gate; Python regression/data-integrity tests; clean wheel installation.
+- **PASS** — Browser G2P integration #48049938560.
+- **PASS** — Master table and research corpus artifacts #48049930273.
+- **PASS** — Exhaustive test-case register extraction #48049938696.
+- **SKIPPED by policy** — Official NIKL source inventory metadata-only job; it is not counted as a pass.
+- Local tests were not run because the session had no local repository checkout and direct GitHub network access from the container was unavailable. Exact-head GitHub Actions ran the relevant repository checks.
+- Two early CI iterations exposed stale static assertions tied to the old mode-label and status strings; the UI preserved those existing contracts while adding profile-specific labels. The final exact-head CI above passed.
+
+**Release posture:** still a software-verified research prototype, not release-ready. The web selector is verified; independent phonetic and target-adapter evidence remain the substantive research gates.
