@@ -18,6 +18,8 @@ test('Narrow v36 selection renders its own IPA and never presents Native Ukraini
   assert.match(main, /extendedView\?\.layers\?\.narrow\?\.ipa/);
   assert.match(main, /extendedIpaToggle\.disabled=narrowResearch/);
   assert.match(main, /currentTargetMessage/);
+  assert.match(main, /candidateDisplayText=narrowResearch\?''/);
+  assert.match(main, /uaCandidateButton\.disabled=currentCandidateStatus==='narrow-research-only'\|\|!candidateValue\?\.textContent/);
   assert.match(main, /ukrainianCopyButton\.disabled=narrowResearch/);
   assert.match(main, /ukrainianCleanCopyButton\.disabled=narrowResearch/);
   assert.match(main, /target_compatible=false/);
