@@ -109,6 +109,7 @@ test('untied stop-plus-fricative is not silently treated as an affricate', () =>
 test('Ukrainian г ґ х phonetic values remain distinct in the IPA adapter', () => {
   const cases = [
     ['ɦ', 'г'], // voiced glottal fricative
+    ['h', 'г'], // Korean voiceless glottal fricative; project approximation
     ['ɡ', 'ґ'], // voiced velar stop
     ['x', 'х'], // voiceless velar fricative
   ];
