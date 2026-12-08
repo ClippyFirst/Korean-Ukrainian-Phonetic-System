@@ -80,6 +80,39 @@ test('Narrow v36 target override rows have matching Browser IPA-to-Ukrainian map
   }
 });
 
+test('Ukrainian affricate inventory maps tied IPA units to atomic native graphemes', () => {
+  const cases = [
+    ['t͡s', 'ц'],
+    ['d͡z', 'дз'],
+    ['t͡ʃ', 'ч'],
+    ['d͡ʒ', 'дж'],
+  ];
+  for (const [ipa, target] of cases) {
+    const traced = traceIpaMappingDetailed(ipa);
+    assert.equal(traced.unknown, '', ipa);
+    assert.equal(traced.status, 'model-selected', ipa);
+    assert.equal(traced.tokens.length, 1, ipa);
+    assert.equal(traced.tokens[0].ipa, ipa);
+    assert.equal(traced.tokens[0].ukrainian, target);
+    assert.equal(ipaSyllableToUkrainian(ipa).text, target);
+  }
+});
+
+test('Ukrainian г ґ х phonetic values remain distinct in the IPA adapter', () => {
+  const cases = [
+    ['ɦ', 'г'], // voiced glottal fricative
+    ['ɡ', 'ґ'], // voiced velar stop
+    ['x', 'х'], // voiceless velar fricative
+  ];
+  for (const [ipa, target] of cases) {
+    const traced = traceIpaMappingDetailed(ipa);
+    assert.equal(traced.unknown, '', ipa);
+    assert.equal(traced.tokens.length, 1, ipa);
+    assert.equal(traced.tokens[0].ipa, ipa);
+    assert.equal(traced.tokens[0].ukrainian, target);
+  }
+});
+
 test('typed Narrow v36 Browser target adapter returns provisional mappings as candidates only', () => {
   const result = ipaResearchTargetCandidateForProfile('', {
     ipa: 'ç.ɸʷ',
