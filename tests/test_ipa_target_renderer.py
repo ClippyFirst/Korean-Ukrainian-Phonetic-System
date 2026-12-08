@@ -52,6 +52,11 @@ def test_ipa_renderer_applies_specific_surface_and_sequence_correspondences():
         "ç": ("хь", "provisional"),
         "ɸʷ": ("ф", "provisional"),
         "x": ("х", "model-selected"),
+        "ɦ": ("г", "model-selected"),
+        "t͡s": ("ц", "model-selected"),
+        "d͡z": ("дз", "model-selected"),
+        "d͡ʒ": ("дж", "model-selected"),
+        "t͡ʃ": ("ч", "model-selected"),
         "ɲju": ("нью", "model-selected"),
         "njʌ": ("ньо", "model-selected"),
         "ljʌ": ("льо", "model-selected"),
@@ -65,6 +70,34 @@ def test_ipa_renderer_applies_specific_surface_and_sequence_correspondences():
         result = render_ipa_sequence_to_ukrainian(ipa, allow_provisional=(status == "provisional"))
         assert result["ukrainian_orthography"] == expected, ipa
         assert result["status"] == status, ipa
+
+
+def test_ukrainian_affricates_are_atomic_ipa_units_with_native_grapheme_targets():
+    cases = {
+        "t͡s": "ц",
+        "d͡z": "дз",
+        "t͡ʃ": "ч",
+        "d͡ʒ": "дж",
+    }
+    for ipa, target in cases.items():
+        result = render_ipa_sequence_to_ukrainian(ipa)
+        assert result["status"] == "model-selected", ipa
+        assert result["ukrainian_orthography"] == target, ipa
+        assert len(result["segments"]) == 1, ipa
+        assert result["segments"][0]["source_ipa"] == ipa
+        assert result["segments"][0]["target_grapheme"] == target
+
+
+def test_ukrainian_h_hard_g_and_x_are_not_collapsed():
+    cases = {
+        "ɦ": "г",  # Ukrainian voiced glottal fricative
+        "ɡ": "ґ",  # voiced velar stop
+        "x": "х",  # voiceless velar fricative
+    }
+    for ipa, target in cases.items():
+        result = render_ipa_sequence_to_ukrainian(ipa)
+        assert result["ukrainian_orthography"] == target, ipa
+        assert len(result["segments"]) == 1, ipa
 
 
 def test_length_is_retained_in_ipa_trace_but_not_written_as_a_target_character():
@@ -137,7 +170,7 @@ def test_ipa_target_override_registry_is_traceable_and_unambiguous():
     with path.open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
 
-    assert len(rows) == 46
+    assert len(rows) == 51
     assert len({row["mapping_id"] for row in rows}) == len(rows)
     assert len({row["source_ipa"] for row in rows}) == len(rows)
     for row in rows:
@@ -154,7 +187,7 @@ def test_ipa_target_override_registry_is_traceable_and_unambiguous():
         assert (root / local_path).is_file(), (row["mapping_id"], source_ref)
 
     statuses = {status: sum(row["status"] == status for row in rows) for status in ("model-selected", "provisional")}
-    assert statuses == {"model-selected": 40, "provisional": 6}
+    assert statuses == {"model-selected": 45, "provisional": 6}
 
 
 def test_rounded_vowel_target_mappings_are_explicitly_provisional():
