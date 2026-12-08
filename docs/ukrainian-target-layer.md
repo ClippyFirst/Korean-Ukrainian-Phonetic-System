@@ -168,6 +168,13 @@ The 24-form candidate artifact showed 18 IPA-unmapped forms and five upstream un
 - Narrow sibilant and lateral targets: `ɕʰ → ш` (fine aspiration remains inspectable in IPA/trace) and `ʎ → ль`. The latter is a target approximation only; it does not select [ʎ] as a Korean pronunciation rule.
 - Explicit nasal/glide/vowel sequences: `ɲja̠ → ня`, `ɲjʌ̹ → ньо`, aligned with existing project decisions for `ɲa` and `ɲʌ`.
 
-The registry now contains 41 unique overrides (37 `model-selected`, 4 `provisional`). Each new row has a stable ID, a project-decision source reference, an explanatory note, and Python/Browser parity fixtures. The adapter retains the full original IPA and trace even where Ukrainian practical spelling neutralizes a fine allophonic cue; it does not rewrite the engine's IPA.
+The registry now contains 45 unique overrides (39 `model-selected`, 6 `provisional`). Each new row has a stable ID, a project-decision source reference, an explanatory note, and Python/Browser parity fixtures. The adapter retains the full original IPA and trace even where Ukrainian practical spelling neutralizes a fine allophonic cue; it does not rewrite the engine's IPA.
 
-Deliberately still unmapped: `ç` and `ɸʷ` because the current target policy has no approved exact IPA→Ukrainian correspondence for those phones. The five diagnostic-only upstream pronunciation cases remain ineligible for target rendering. Unknown sequences continue to fail closed.
+`ç → хь` and `ɸʷ → ф` are now explicit **provisional** research correspondences, so they can appear only in the opt-in research-candidate path and remain withheld from default accepted output. These choices are approximations, not phonetic identities. The five diagnostic-only upstream pronunciation cases remain ineligible for target rendering. Any other unknown sequence continues to fail closed.
+
+
+### Follow-up Narrow v36 candidate coverage — 2026-12-08
+
+After the first 13-map expansion, the recovered 24-form workflow reported **15/24 Narrow v36 research candidates** (run [48140791741](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48140791741), artifact [16204830903](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48140791741/artifacts/16204830903)). The four remaining IPA-unmapped forms at that tested code head were `협력` (`ç`), `석류` (`sʰ`), `훗일` (`ɸʷ`), and `영영` (`jʌ̹`). The five unresolved-phonology forms remained correctly blocked.
+
+The subsequent 4-map batch adds `jʌ̹ → йо` and `sʰ → с` as profile-based correspondences, plus provisional candidate-only approximations `ç → хь` and `ɸʷ → ф`. This brings the registry to 45 rows (39 model-selected, 6 provisional). **The 15/24 figure belongs to the earlier 41-row tested head; the 45-row head still requires a fresh exact-head CI/holdout run before its updated coverage is reported.**
