@@ -161,6 +161,8 @@ This breakdown narrows the next implementation task: extend exact IPA matching o
 
 ## Narrow v36 IPA target coverage expansion — 2026-12-08
 
+### Narrow v36 target adaptation
+
 The 24-form candidate artifact showed 18 IPA-unmapped forms and five upstream unresolved-pronunciation forms. The renderer has now been extended with 13 explicit, traceable Narrow target correspondences:
 
 - Narrow profile-conditioned vowel variants: `a̠ → а`, `ʌ̹ → о`, `ɛ̝ → е`, `e̞ → е`, `o̞ → о`. The source profile's vowel conditioning is documented in `research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md`; these diacritics remain unchanged in the IPA string and per-segment trace.
