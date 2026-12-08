@@ -78,8 +78,12 @@ def test_segment_ir_schema_is_versioned_and_requires_typed_layer_tokens():
     import json
     from pathlib import Path
     schema = json.loads((Path(__file__).resolve().parents[1] / "schemas" / "ipa-profile-result.schema.json").read_text(encoding="utf-8"))
-    assert schema["properties"]["schema_version"]["const"] == "1.2"
+    assert schema["properties"]["schema_version"]["const"] == "1.3"
     assert "segments" in schema["$defs"]["layer"]["required"]
+    layer = schema["$defs"]["layer"]
+    assert layer["properties"]["morphology_mode"]["enum"] == ["strict", "soft"]
+    assert layer["properties"]["fallback_contexts"]["items"]["properties"]["source_resolved"]["const"] is False
+    assert layer["properties"]["candidate_output"]["properties"]["accuracy_claim"]["const"] is False
     token = schema["$defs"]["segment_token"]
     assert len(token["allOf"]) == 3
     assert "features" in token["allOf"][0]["then"]["required"]
