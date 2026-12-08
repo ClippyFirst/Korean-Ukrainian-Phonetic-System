@@ -364,7 +364,7 @@ def test_pipeline_research_target_candidate_is_opt_in_and_never_accepted():
 
     result = transliterate_korean("켜", ipa_level="narrow", include_research_target_candidate=True)
     assert result["ukrainian_orthography"] is None
-    assert result["candidate_orthography"] == "к'хьо", result.get("target_unavailable_reason")
+    assert result["candidate_orthography"] == "к'хьо", result
     assert result["target_status"] == "research-candidate"
     assert result["candidate_status"] == "research-only"
 
