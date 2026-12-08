@@ -5784,3 +5784,39 @@ Corrected-head verification:
 - Prior matrix document has been relabeled historical/superseded in `docs/SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md`.
 
 Next genuine acceptance gate: obtain #47709803222 artifact, independently check 6×11 cells, alternative-match counts, denominators, and Native/Narrow dot policy; then replace historical table and update this handoff with final SHA and commands/evidence. Repository remains research-stage partial prototype, not release-ready.
+
+## Continuation update — paired Native / Narrow v36 Soft modes (2026-12-08)
+
+**PARTIAL — implementation and regression verification passed; six-corpus Soft coverage gate is pending.**
+
+### Implementation
+- Added paired Strict/Soft selection to the Python IPA pipeline: Native broad uses ipa_level=broad; Narrow uses ipa_level=narrow and profile version 36. Strict remains the default.
+- Native Soft and Narrow Soft retain the existing closed-set morphology licenses. Unresolved spans receive typed, low-confidence candidates rendered through the selected IPA profile. The fallback is limited to affected syllable positions; resolved neighbours retain their output.
+- Added fallback provenance (source span, syllable indices, strategy, IPA, profile/version, confidence, source_resolved=false) and candidate-output availability metadata. Availability is explicitly not pronunciation accuracy or source-resolved coverage.
+- Added CLI --ipa-level broad|narrow and --morphology-mode strict|soft.
+- Browser Extended IPA now follows the selected Native Strict/Soft mode. Soft is labelled as a diagnostic candidate set, not Narrow Exact.
+- Narrow v36 remains target_compatible=false. Soft may provide a provisional Ukrainian candidate, never accepted Ukrainian orthography.
+- Added a six-corpus paired Native Soft / Narrow v36 Soft candidate-availability benchmark and a 100% availability gate, with rule coverage and fallback share reported separately.
+
+### Task ledger
+- DONE_VERIFIED — Python Native/Narrow Strict/Soft API and CLI implementation; targeted regression tests; schema v1.3 metadata contract.
+- DONE_VERIFIED — Browser Extended IPA Strict/Soft selection, UI status labeling, and browser regression/build.
+- DONE_VERIFIED — Narrow v36 Strict primary Exact/CER benchmark on the implementation branch.
+- DONE_VERIFIED — clean wheel installation and Python regression/data-integrity workflow.
+- PARTIAL — Native Soft and Narrow v36 Soft 100% candidate-output availability across all six benchmark tracks; the new full multi-engine workflow is still pending. Do not claim 100% corpus coverage until its artifact is inspected.
+- BLOCKED — independently adjudicated narrow phonetic truth and speaker-matched acoustic evidence remain unavailable; fallback candidates cannot be scored as verified pronunciations.
+- DEFERRED — Narrow v36 IPA-to-Ukrainian target acceptance remains outside scope until target compatibility is independently validated.
+
+### Exact verification evidence
+- Starting base: PR #544 head 0caf874474f58991bd613d2077e350c95066f236.
+- Implementation code head tested: 80176c3ed304ddf93fe41ddd6daa9e220dd83103.
+- Verify run #48033614870: SUCCESS (Python regression/data integrity, browser regression/build, clean wheel installation).
+- Browser G2P integration #48033614867: SUCCESS.
+- Narrow IPA primary Exact/CER benchmark #48033614881: SUCCESS.
+- Paired native Korean engine vs g2pk diagnostic #48033614911: SUCCESS.
+- Optional g2pK integration #48033615215: SUCCESS.
+- Multi-engine six-corpus Soft coverage benchmark #48033614814: PENDING at handoff update; required to establish the 100% coverage claim.
+- PR #545 is OPEN/DRAFT on feat/native-narrow-soft-maximum-coverage-2026-12-08, stacked on PR #544 because the Narrow v36 implementation is still in that unmerged branch. PR #544 and earlier stacked PRs were not merged or altered.
+
+### Next acceptance gate
+Inspect the six-corpus benchmark artifact for each track: Native Soft candidate-output availability, Narrow v36 Soft candidate-output availability, fallback syllable share, and rule-resolved coverage. If any eligible track is below 100% candidate availability, repair the uncovered cases without inventing phonological rules, rerun the benchmark, and update this handoff. The repository remains a research-stage partial prototype, not release-ready.
