@@ -11,7 +11,7 @@
     "dev": "vite",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "build": "vite build",
-    "check:release": "npm test && npm run audit:source-rights && npm run build",
+    "check:release": "npm test && npm run audit:source-rights && npm run check:ipa-target-data && npm run build",
     "crawl:nikl": "node scripts/nikl-norm-crawler.mjs",
     "import:nikl-evidence": "node scripts/nikl-evidence-import.mjs",
     "template:nikl-evidence": "node scripts/nikl-evidence-template.mjs",
