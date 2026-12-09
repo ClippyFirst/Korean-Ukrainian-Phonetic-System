@@ -1,3 +1,21 @@
+# 2026-12-09 — Narrow v36 IPA → Ukrainian correspondence research (DONE_VERIFIED / runtime integration TODO)
+
+**Research branch:** `research/narrow-v36-ipa-ukrainian-correspondence-2026-12-09`  
+**Base:** `abe21a1dc8728e813b9eeb3adf10798be86bccbf`  
+**Research artifact commit:** `78df0633b29acf6e2e36f121d7d94547b71b8d5c`  
+**Primary report:** [Narrow v36 IPA → Ukrainian practical correspondence table](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md)
+
+- **DONE_VERIFIED — repository inventory:** inspected the actual Narrow v36 source profile in `src/korean_ukrainian/ipa.py`, generic parser in `src/app/ipa_segments.js`, and generated target table. Separated selected phones from optional candidate variants and from the parser's broader 55-base/21-modifier inventory.
+- **DONE_VERIFIED — literature synthesis:** consulted direct Korean–Ukrainian consonant research (Shim 2021), Ukrainian learner perception of Korean obstruents (Shim 2022), Korean stop acoustics (Cho, Jun & Ladefoged 2002), Ukrainian JIPA reference (2017), Ukrainian vowel studies (Vakulenko 2018; Ćavar et al. 2025), and conflicting [h] comparisons (Ishchenko 2019; Vakulenko 2011). DOIs and evidence limits are recorded in the report and source registry.
+- **DONE_VERIFIED — correspondence table:** the report records IPA phone, current ClippyFirst mapping, recommended closest Ukrainian practical target, confidence/status, and the relevant mismatch or lost feature.
+- **PARTIAL — current target coverage:** selected Narrow outputs [ʝ], [ɣ], [β], [ø̞] and several quality-marked glide-vowel sequences have no exact target row. [ç], [ɸʷ], [ɰi] and some other rows are provisional and fail closed by default. [ʎ]/[ɰ] are absent from the generic segment parser despite being selected profile phones/sequences.
+- **DONE_VERIFIED — source registry:** added the key cross-language and Ukrainian phonetics publications to `data/korean/sources.csv`.
+- **TODO — runtime integration:** decide the disputed practical conventions ([h], alveolo-palatal affricates, [ɕʰ], fortis-vs-geminate notation, [ø̞], [y], [ɰi]); add exact rows for selected modified vowel sequences; align parser coverage with selected profile outputs. Do not promote optional variants to primary output without their profile evidence gates.
+- **Policy clarification:** independent Ukrainian gold labels or external approval are **not** required to publish the project's authored practical adaptation. Such labels would be needed only for quantitative accuracy claims or external comparative validation.
+- **Verification:** documentation/source-registry changes only; no runtime code or generated artifact was changed, so no runtime test result is claimed in this research entry. Existing fail-closed behavior remains the safety boundary for unmapped IPA.
+
+---
+
 # 2026-12-08 — research engine selector UX correction (DONE_VERIFIED)
 
 **Implementation branch:** `fix/research-engine-radio-card-selector-ux-2026-12-08`  
