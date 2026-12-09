@@ -15,7 +15,7 @@ test('Narrow v36 uses its own Ukrainian correspondences without changing Native 
     ipaProfile: NARROW_V36,
     allowProvisional: true
   });
-  assert.equal(narrow.text, 'цьчдзьксь');
+  assert.equal(narrow.text, 'цьч\'дзькс\'ь');
   assert.equal(narrow.status, 'model-selected');
   assert.ok(narrow.mappingTrace.every(row => row.mapping_source === 'narrow_v36_ipa_target_overrides'));
 
@@ -35,18 +35,19 @@ test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
     ['ø̞', 'е'],
     ['y', 'і'],
     ['ɰi', 'йі'],
-    ['t͡ɕʰ', 'ч'],
-    ['t͡ɕʰa̠', 'ча'],
-    ['t͡ɕʰi', 'чі'],
-    ['ɕʰi', 'сі'],
+    ['t͡ɕʰ', 'ч\''],
+    ['sʰ', 'с\''], 
+    ['t͡ɕʰa̠', 'ч\'а'], 
+    ['t͡ɕʰi', 'ч\'і'], 
+    ['ɕʰi', 'с\'і'], 
     ['d͡ʑu', 'дзю'],
     ['ʎi', 'лі'],
     ['ø', 'е'],
     ['ɛ', 'е'],
     ['ɕ', 'сь'],
     ['wi', 'ві'],
-    ['kʰjʌ', 'кйо'],
-    ['ɕʰɥi', 'сьюі']
+    ['kʰjʌ', 'к\'йо'], 
+    ['ɕʰɥi', 'с\'ьюі']
   ];
   for (const [ipa, target] of cases) {
     const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
@@ -79,7 +80,7 @@ test('unprofiled detailed IPA trace remains on the shared Native/default mapping
 });
 
 test('every generated Narrow v36 mapping is reachable through the profile-scoped browser adapter', () => {
-  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.length, 103);
+  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.length, 104);
   for (const row of NARROW_V36_IPA_TARGET_MAPPINGS) {
     const result = ipaTargetForSource('', row.source_ipa, {
       ipaProfile: NARROW_V36,
