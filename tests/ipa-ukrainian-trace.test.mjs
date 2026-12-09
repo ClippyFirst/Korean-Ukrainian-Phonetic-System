@@ -569,3 +569,41 @@ test('browser engine research target option is validated and cannot override unr
     {name:'TypeError',message:'choose either accepted-profile gating or research target candidates, not both'}
   );
 });
+
+
+test('Narrow v36 Strict and Soft profile statuses can use the typed Ukrainian target adapter', () => {
+  const base = {
+    ipa: 'd͡zɡɦx',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+  };
+  for (const ipa_profile_status of ['partial-research-only', 'soft-maximum-coverage', 'provisional-soft-orthographic-fallback']) {
+    const result = ipaResearchTargetCandidateForProfile('source', {
+      ...base,
+      ipa_profile_status,
+    });
+    assert.equal(result.status, 'research-candidate', ipa_profile_status);
+    assert.equal(result.candidateText, 'дзґгх', ipa_profile_status);
+  }
+});
+
+test('Narrow v36 target candidate fails closed for diagnostic-only or unknown IPA', () => {
+  const base = {
+    ipa: 'd͡zɡɦx',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only',
+  };
+  assert.equal(ipaResearchTargetCandidateForProfile('source', {
+    ...base,
+    ipa_is_diagnostic_only: true,
+  }).candidateText, null);
+  const unknown = ipaResearchTargetCandidateForProfile('source', {
+    ...base,
+    ipa: 'd͡z☃',
+  });
+  assert.equal(unknown.candidateText, null);
+  assert.equal(unknown.status, 'unavailable');
+});
