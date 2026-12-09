@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { NARROW_V36_IPA_TARGET_MAPPINGS } from '../src/app/ipa_target_data.js';
 import {
   ipaTargetForSource,
   ipaResearchTargetCandidateForProfile,
@@ -63,4 +64,17 @@ test('unprofiled detailed IPA trace remains on the shared Native/default mapping
   const normal = traceIpaMappingDetailed('t͡ɕ');
   assert.equal(narrow.tokens[0].ukrainian, 'ць');
   assert.equal(normal.tokens[0].ukrainian, 'ч');
+});
+
+test('every generated Narrow v36 mapping is reachable through the profile-scoped browser adapter', () => {
+  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.length, 43);
+  for (const row of NARROW_V36_IPA_TARGET_MAPPINGS) {
+    const result = ipaTargetForSource('', row.source_ipa, {
+      ipaProfile: NARROW_V36,
+      allowProvisional: true
+    });
+    assert.equal(result.text, row.target_grapheme, row.source_ipa);
+    assert.equal(result.mappingTrace[0].mapping_id, row.mapping_id, row.source_ipa);
+    assert.equal(result.mappingTrace[0].status, row.status, row.source_ipa);
+  }
 });
