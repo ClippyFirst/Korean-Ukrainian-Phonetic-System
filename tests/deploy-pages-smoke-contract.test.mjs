@@ -34,6 +34,7 @@ test('live browser smoke selects the ordinary-mode disclosure without ambiguous 
 
 test('live browser smoke verifies inline research candidate and neutral confirmed-result option', () => {
   assert.match(browserSmoke, /#ua-unconfirmed-button/u);
+  assert.match(browserSmoke,/if \(await page\.locator\('\.ua-output-switch'\)\.isVisible\(\)\) await page\.locator\('#ua-unconfirmed-button'\)\.click\(\)/u);
   assert.match(browserSmoke, /g2pK ·/u, 'live smoke must check the current ordinary-mode engine label');
   assert.match(browserSmoke, /#ua-candidate-button/u);
   assert.match(browserSmoke, /#candidate-value/u);
