@@ -56,6 +56,23 @@ test('service follows one task path from input through the selected mode to resu
   assert.doesNotMatch(html,/placeholder=/u);
 });
 
+test('supporting result cards are progressively disclosed instead of competing with the Ukrainian answer',()=>{
+  const html=read('index.html');
+  const gridStart=html.indexOf('<div class="result-grid">');
+  const disclosureStart=html.indexOf('<details class="supporting-results-disclosure">');
+  const disclosureEnd=html.indexOf('</details>',disclosureStart);
+  const primary=html.slice(gridStart,disclosureStart);
+  const supporting=html.slice(disclosureStart,disclosureEnd);
+  assert.ok(gridStart>=0&&disclosureStart>gridStart&&disclosureEnd>disclosureStart);
+  assert.match(primary,/id="panel-ukrainian"/u);
+  assert.match(primary,/id="panel-ipa"/u);
+  assert.doesNotMatch(primary,/id="panel-romanization"|id="panel-hanja"|id="panel-analysis"/u);
+  for(const id of ['panel-romanization','panel-hanja','panel-analysis']) assert.ok(supporting.includes('id="'+id+'"'));
+  assert.match(supporting,/<summary>[\\s\\S]*Додаткові відомості/u);
+  assert.match(html,/<details class="long-text-example">/u);
+  assert.match(html,/id="nikl-stress-example"/u);
+});
+
 test('the page uses no object-level heading or footer strips',()=>{
   for(const page of ['index.html','system.html']){
     const html=read(page);
