@@ -2,7 +2,7 @@
 
 **Implementation branch:** `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`  
 **Base:** `abe21a1dc8728e813b9eeb3adf10798be86bccbf`  
-**Code/test head:** `a04347387d6e0fcca789b847938c104ab454ccce` (later commits update documentation/handoff only)  
+**Code/test head:** `9a80603e325152ee93869363476ddc1320d1337c`  
 **Research input:** [Narrow v36 IPA → Ukrainian correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), previously prepared on PR #555.  
 **Scope boundary:** Narrow v36 profile-specific target adaptation only. Native default IPA inventory and default target correspondences remain unchanged. PR #554's post-deploy smoke-test changes and PR #555's research report/source additions were ported into this branch; both earlier PRs were closed as superseded (their source branches were left intact).
 
@@ -6247,3 +6247,11 @@ Other shared rows such as `[ŋ]→н`, `[ɲ]→нь`, `[ɾ]→р`, `[l]→л`, `
 - **SKIPPED — official NIKL inventory** in Verify, due to the workflow path filter; no metadata-only inventory task was required by this change.
 
 Do not mark the implementation fully verified or merge while Python and Browser regression jobs remain queued. No local test pass is claimed.
+
+
+### CI retry after regression-test corrections — code/test head 9a80603e325152ee93869363476ddc1320d1337c
+
+- The prior Verify run 48261164468 **failed** Python regression on three test assertions: the expected Narrow candidate still said `к'хьо` instead of the new provisional `кйо`, and two assertions read `status` instead of the trace contract field `mapping_status`. Those assertions were corrected.
+- The prior Browser regression in the same run **failed** on stale contract assertions: the old “Достовірний варіант недоступний” and `target_compatible=false` expectations, plus the old `к'хьо` candidate. The smoke and design contract tests now assert the current Ukrainian target label, inline candidate state, and `кйо` result.
+- **QUEUED retry:** Verify 48262137206, multi-version tests 48262137207, Editorial visual review 48262137191. These have not reported outcomes yet.
+- Previous PASS results remain: clean wheel, editorial visual review on the prior test contract, master table generation, and paired upstream IPA diagnostic. They do not substitute for the pending retry.
