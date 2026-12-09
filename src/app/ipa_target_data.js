@@ -1469,6 +1469,19 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
+    "mapping_id": "N36-UKR-102",
+    "correspondence_ids": [
+      "N36-UKR-102"
+    ],
+    "source_ipa": "kʰjʌ",
+    "target_grapheme": "кйо",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional composed Narrow [kʰjʌ] candidate; the practical sequence avoids treating Ukrainian apostrophe as aspiration and preserves glide-before-vowel order. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
     "mapping_id": "N36-UKR-001",
     "correspondence_ids": [
       "N36-UKR-001"
@@ -1976,6 +1989,19 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
+    "mapping_id": "N36-UKR-101",
+    "correspondence_ids": [
+      "N36-UKR-101"
+    ],
+    "source_ipa": "wi",
+    "target_grapheme": "ві",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional ㅟ [wi] reading; ві is retained as the practical sequence but the variant remains candidate-only because position/speaker conditions select [wi] versus [y]/[ɥi].",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
     "mapping_id": "N36-UKR-026",
     "correspondence_ids": [
       "N36-UKR-026"
@@ -2028,6 +2054,19 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
+    "mapping_id": "N36-UKR-098",
+    "correspondence_ids": [
+      "N36-UKR-098"
+    ],
+    "source_ipa": "ø",
+    "target_grapheme": "е",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional monophthong alternative to primary [y]/[ɥi]; е is the nearest front vowel without inserting an unrelated consonant. Candidate only; rounding is lost.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
     "mapping_id": "N36-UKR-018",
     "correspondence_ids": [
       "N36-UKR-018"
@@ -2038,6 +2077,19 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest Ukrainian vowel by frontness and approximate height is е [ɛ]; rounding is lost. о preserves rounding but is back and lower, giving a larger frontness/formant mismatch. No exact Ukrainian front rounded vowel exists.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-100",
+    "correspondence_ids": [
+      "N36-UKR-100"
+    ],
+    "source_ipa": "ɕ",
+    "target_grapheme": "сь",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional lenis Korean /s/ palatalization candidate before selected high-front/glide contexts; soft с is the nearest Ukrainian fronted sibilant. Candidate only, not a categorical Korean rule.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2145,6 +2197,19 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
+    "mapping_id": "N36-UKR-103",
+    "correspondence_ids": [
+      "N36-UKR-103"
+    ],
+    "source_ipa": "ɕʰɥi",
+    "target_grapheme": "сьюі",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional combined ㅅ+ㅟ candidate [ɕʰɥi]; transparent practical sequence retains the soft sibilant and labio-palatal glide/vowel order. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
     "mapping_id": "N36-UKR-088",
     "correspondence_ids": [
       "N36-UKR-088"
@@ -2194,6 +2259,19 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "scope": "narrow-v36-candidate",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional central mid unrounded vowel candidate; и is the nearest available central unrounded Ukrainian vowel, but height and exact quality differ. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-099",
+    "correspondence_ids": [
+      "N36-UKR-099"
+    ],
+    "source_ipa": "ɛ",
+    "target_grapheme": "е",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional corpus-notation alternative for the selected raised/lowered front vowel quality; е is the nearest Ukrainian front-mid target. Candidate only; source notation lineage is not independent acoustic validation.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
