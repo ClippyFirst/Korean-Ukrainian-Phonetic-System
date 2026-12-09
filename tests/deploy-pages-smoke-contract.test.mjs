@@ -50,6 +50,10 @@ test('live browser smoke verifies inline research candidate and neutral confirme
 });
 
 
+test('live Hanja smoke reads the hidden supporting card without treating it as visible text',()=>{
+  assert.match(browserSmoke,/const hanjaOutput = \(await page\.locator\('\#result-hanja'\)\.textContent\(\)\)\.trim\(\)/u);
+});
+
 test('technical engine provenance is kept on the researcher-facing methodology page', () => {
   assert.doesNotMatch(index, /JavaScript-порту g2pK/u);
   assert.match(index, /href="\.\/system\.html">«Методологія»/u);
