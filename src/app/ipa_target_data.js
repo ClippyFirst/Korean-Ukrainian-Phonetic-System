@@ -1461,11 +1461,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-005"
     ],
     "source_ipa": "kʰ",
-    "target_grapheme": "к",
+    "target_grapheme": "к'",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Nearest practical spelling: Ukrainian к preserves velar voiceless plosive; aspiration is retained in IPA/trace because Ukrainian apostrophe is not an aspiration mark.",
+    "notes": "Nearest practical spelling: Ukrainian к preserves velar voiceless plosive place and manner; the project marks Korean aspiration with an apostrophe immediately after the consonant (к'). Source aspiration remains explicit in IPA and trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1474,7 +1474,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-102"
     ],
     "source_ipa": "kʰjʌ",
-    "target_grapheme": "кйо",
+    "target_grapheme": "к'йо",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1513,11 +1513,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-007"
     ],
     "source_ipa": "pʰ",
-    "target_grapheme": "п",
+    "target_grapheme": "п'",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Nearest practical spelling: Ukrainian п preserves bilabial voiceless plosive; aspiration is retained in IPA/trace and not marked with an apostrophe.",
+    "notes": "Nearest practical spelling: Ukrainian п preserves bilabial voiceless plosive place and manner; the project marks Korean aspiration with an apostrophe immediately after the consonant (п'). Source aspiration remains explicit in IPA and trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1531,6 +1531,19 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical spelling: Ukrainian п preserves bilabial voiceless plosive; fortisness remains in IPA metadata, not doubled пп.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-104",
+    "correspondence_ids": [
+      "N36-UKR-104"
+    ],
+    "source_ipa": "sʰ",
+    "target_grapheme": "с'",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Aspiration is marked by an apostrophe immediately after the Ukrainian consonant; source IPA remains explicit in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1552,11 +1565,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-006"
     ],
     "source_ipa": "tʰ",
-    "target_grapheme": "т",
+    "target_grapheme": "т'",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Nearest practical spelling: Ukrainian т preserves alveolar voiceless plosive; aspiration is retained in IPA/trace and not marked with an apostrophe.",
+    "notes": "Nearest practical spelling: Ukrainian т preserves alveolar voiceless plosive place and manner; the project marks Korean aspiration with an apostrophe immediately after the consonant (т'). Source aspiration remains explicit in IPA and trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1708,11 +1721,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-010"
     ],
     "source_ipa": "t͡ɕʰ",
-    "target_grapheme": "ч",
+    "target_grapheme": "ч'",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Narrow v36 [t͡ɕʰ] is an alveolo-palatal aspirated affricate; ч is the closest practical Ukrainian affricate in the direct correspondence, while aspiration and exact fronting remain in IPA/trace.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Narrow v36 [t͡ɕʰ] is an alveolo-palatal aspirated affricate; ч' is the project practical spelling, with the apostrophe marking aspiration and IPA retaining exact fronting and phonetic detail.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1721,7 +1734,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-062"
     ],
     "source_ipa": "t͡ɕʰa̠",
-    "target_grapheme": "ча",
+    "target_grapheme": "ч'а",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1734,7 +1747,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-065"
     ],
     "source_ipa": "t͡ɕʰe̞",
-    "target_grapheme": "че",
+    "target_grapheme": "ч'е",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1747,7 +1760,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-068"
     ],
     "source_ipa": "t͡ɕʰi",
-    "target_grapheme": "чі",
+    "target_grapheme": "ч'і",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1760,7 +1773,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-064"
     ],
     "source_ipa": "t͡ɕʰo̞",
-    "target_grapheme": "чо",
+    "target_grapheme": "ч'о",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1773,7 +1786,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-069"
     ],
     "source_ipa": "t͡ɕʰu",
-    "target_grapheme": "чу",
+    "target_grapheme": "ч'у",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1786,7 +1799,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-067"
     ],
     "source_ipa": "t͡ɕʰø̞",
-    "target_grapheme": "че",
+    "target_grapheme": "ч'е",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1799,7 +1812,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-066"
     ],
     "source_ipa": "t͡ɕʰɛ̝",
-    "target_grapheme": "че",
+    "target_grapheme": "ч'е",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1812,7 +1825,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-070"
     ],
     "source_ipa": "t͡ɕʰɯ",
-    "target_grapheme": "чи",
+    "target_grapheme": "ч'и",
     "status": "provisional",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1825,7 +1838,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-063"
     ],
     "source_ipa": "t͡ɕʰʌ̹",
-    "target_grapheme": "чо",
+    "target_grapheme": "ч'о",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2098,11 +2111,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-012"
     ],
     "source_ipa": "ɕʰ",
-    "target_grapheme": "сь",
+    "target_grapheme": "с'ь",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Nearest Ukrainian sibilant is soft с [sʲ], as in сіль/сьогодні; it preserves voicelessness and fronted/palatalized articulation better than hard ш. Aspiration remains in IPA.",
+    "notes": "Nearest Ukrainian sibilant is soft с [sʲ]. The project adds an apostrophe immediately after the consonant to mark aspiration; the soft-sign cue retains the fronted/palatalized target approximation. Source IPA remains in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2111,7 +2124,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-080"
     ],
     "source_ipa": "ɕʰa̠",
-    "target_grapheme": "ся",
+    "target_grapheme": "с'я",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2124,7 +2137,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-083"
     ],
     "source_ipa": "ɕʰe̞",
-    "target_grapheme": "сє",
+    "target_grapheme": "с'є",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2137,7 +2150,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-086"
     ],
     "source_ipa": "ɕʰi",
-    "target_grapheme": "сі",
+    "target_grapheme": "с'і",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2150,7 +2163,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-082"
     ],
     "source_ipa": "ɕʰo̞",
-    "target_grapheme": "сьо",
+    "target_grapheme": "с'ьо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2163,7 +2176,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-087"
     ],
     "source_ipa": "ɕʰu",
-    "target_grapheme": "сю",
+    "target_grapheme": "с'ю",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2176,7 +2189,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-085"
     ],
     "source_ipa": "ɕʰø̞",
-    "target_grapheme": "сє",
+    "target_grapheme": "с'є",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2189,7 +2202,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-084"
     ],
     "source_ipa": "ɕʰɛ̝",
-    "target_grapheme": "сє",
+    "target_grapheme": "с'є",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2202,7 +2215,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-103"
     ],
     "source_ipa": "ɕʰɥi",
-    "target_grapheme": "сьюі",
+    "target_grapheme": "с'ьюі",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2215,7 +2228,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-088"
     ],
     "source_ipa": "ɕʰɯ",
-    "target_grapheme": "сьи",
+    "target_grapheme": "с'и",
     "status": "provisional",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2228,7 +2241,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-081"
     ],
     "source_ipa": "ɕʰʌ̹",
-    "target_grapheme": "сьо",
+    "target_grapheme": "с'ьо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -2397,11 +2410,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-038"
     ],
     "source_ipa": "ʃʰ",
-    "target_grapheme": "ш",
+    "target_grapheme": "ш'",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Optional aspirated postalveolar sibilant; ш is the nearest Ukrainian postalveolar fricative. Aspiration remains in IPA. Candidate only.",
+    "notes": "Optional aspirated postalveolar sibilant candidate; ш' uses the project apostrophe convention to mark aspiration after the consonant. Candidate only; source IPA remains explicit.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
