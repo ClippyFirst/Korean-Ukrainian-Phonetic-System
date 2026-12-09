@@ -5,7 +5,12 @@
  * ipa_target_overrides.csv. Those CSVs are the source of truth; CI checks
  * that this browser artifact has not drifted from them.
  */
-import { IPA_TARGET_MAPPINGS, IPA_MAPPING_CONFLICTS } from './ipa_target_data.js';
+import { IPA_TARGET_MAPPINGS, IPA_MAPPING_CONFLICTS, NARROW_V36_IPA_TARGET_MAPPINGS } from './ipa_target_data.js';
+
+const NARROW_V36_IPA_PROFILE = 'clippyfirst-korean-narrow-contextual-allophones-v36';
+const NARROW_V36_ORDERED_MAPPINGS = [...NARROW_V36_IPA_TARGET_MAPPINGS].sort(
+  (a,b) => b.source_ipa.length-a.source_ipa.length || a.source_ipa.localeCompare(b.source_ipa)
+);
 
 const ORDERED_MAPPINGS = [...IPA_TARGET_MAPPINGS].sort(
   (a,b) => b.source_ipa.length-a.source_ipa.length || a.source_ipa.localeCompare(b.source_ipa)
@@ -27,8 +32,13 @@ function addFeature(features, ipa, offset, feature, note){
   });
 }
 
-export function traceIpaMappingDetailed(ipa){
+export function traceIpaMappingDetailed(ipa,options={}){
   ipa=String(ipa??'').normalize('NFC');
+  const narrowProfile=options?.ipaProfile===NARROW_V36_IPA_PROFILE;
+  const orderedMappings=narrowProfile
+    ? [...NARROW_V36_ORDERED_MAPPINGS,...ORDERED_MAPPINGS].sort((a,b)=>b.source_ipa.length-a.source_ipa.length || a.source_ipa.localeCompare(b.source_ipa))
+    : ORDERED_MAPPINGS;
+  const mappingConflicts=narrowProfile ? {} : IPA_MAPPING_CONFLICTS;
   const tokens=[];
   const features=[];
   for(let i=0;i<ipa.length;){
@@ -38,11 +48,11 @@ export function traceIpaMappingDetailed(ipa){
       i++;
       continue;
     }
-    const match=ORDERED_MAPPINGS.find(row=>ipa.startsWith(row.source_ipa,i));
+    const match=orderedMappings.find(row=>ipa.startsWith(row.source_ipa,i));
     if(!match){
       return {tokens,features,unknown:ipa.slice(i),reason:'unmapped_ipa_sequence',status:'unavailable'};
     }
-    if(Object.hasOwn(IPA_MAPPING_CONFLICTS,match.source_ipa)){
+    if(Object.hasOwn(mappingConflicts,match.source_ipa)){
       return {tokens,features,unknown:match.source_ipa,reason:'ambiguous_ipa_mapping',status:'unavailable'};
     }
     tokens.push({
@@ -97,7 +107,7 @@ export function ipaSyllableToUkrainian(ipa,options={}){
   if(typeof allowProvisional!=='boolean'){
     throw new TypeError('allowProvisional must be a boolean');
   }
-  const mapped=traceIpaMappingDetailed(ipa);
+  const mapped=traceIpaMappingDetailed(ipa,options);
   // Preserve the legacy unknown-fragment shape, but never report an empty or
   // feature-only IPA input as a successful empty Ukrainian spelling.
   if(mapped.unknown) return {text:'',unknown:mapped.unknown};
@@ -175,7 +185,7 @@ export function ipaTargetForSource(source,ipa,options={}){
       mappingTrace:[]
     };
   }
-  const detailed=ipaUnits.map(traceIpaMappingDetailed);
+  const detailed=ipaUnits.map(unit=>traceIpaMappingDetailed(unit,options));
   const syllables=detailed.map(item=>item.unknown?'':item.tokens.map(token=>token.ukrainian).join(''));
   const unknown=detailed.find(item=>item.unknown)?.unknown||'';
   const unavailable=detailed.find(item=>item.status==='unavailable');
@@ -284,7 +294,7 @@ export function ipaTargetForProfile(source, ipaResult, options = {}) {
       mappingTrace: []
     };
   }
-  const adapted = ipaTargetForSource(source, ipaResult.ipa, options);
+  const adapted = ipaTargetForSource(source, ipaResult.ipa, {...options,ipaProfile:profile});
   return {
     ...adapted,
     ipa_profile: profile,
@@ -324,7 +334,7 @@ export function ipaResearchTargetCandidateForProfile(source, ipaResult, options 
   if(!['partial-research-only','unadjudicated-cross-runtime','rule-supported-broad','available-research-representation','soft-maximum-coverage','provisional-soft-orthographic-fallback'].includes(profileStatus)){
     return {...base,reason:'ipa_profile_not_research_renderable'};
   }
-  const rendered=ipaTargetForSource(source,ipa,{allowProvisional});
+  const rendered=ipaTargetForSource(source,ipa,{allowProvisional,ipaProfile:profile});
   const candidate=rendered.text??rendered.candidateText??null;
   if(candidate===null){
     return {...base,reason:rendered.reason||'unmapped_ipa_sequence',mappingTrace:rendered.mappingTrace||[],unknown:rendered.unknown||''};
