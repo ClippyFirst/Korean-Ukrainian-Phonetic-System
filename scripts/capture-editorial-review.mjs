@@ -46,6 +46,8 @@ try {
         await longTextDisclosure.locator('summary').click();
         const practicalSwitchVisible=await page.locator('.ua-output-switch').isVisible();
         if(practicalSwitchVisible) failures.push(`index.html at ${viewport.name}: candidate switch should be hidden when no alternative Ukrainian candidate exists`);
+        const practicalIpaLabel=(await page.locator('#ipa-output-label').innerText()).trim();
+        if(practicalIpaLabel!=='Широкий IPA') failures.push(`index.html at ${viewport.name}: practical mode must label its broad IPA output accurately`);
         const practicalStatus=(await page.locator('#phonology-status-value').innerText()).trim();
         const inspectStatus=async (selector,forcedText)=>{
           const note=page.locator(selector);
@@ -115,6 +117,9 @@ try {
           {value:'narrow-v36',label:'ClippyFirst Narrow v36',engineHint:'IPA → українська транскрипція'}
         ]){
           await setResearchEngine(profile.value);
+          const expectedIpaLabel=profile.value==='narrow-v36'?'Вузький IPA':'Широкий IPA';
+          const activeIpaLabel=(await page.locator('#ipa-output-label').innerText()).trim();
+          if(activeIpaLabel!==expectedIpaLabel) failures.push(`index.html at ${viewport.name}: ${profile.label} must label its IPA layer as ${expectedIpaLabel}, got ${activeIpaLabel}`);
           for(let level=0;level<expectedLevels.length;level++){
             await slider.evaluate((element,value)=>{
               element.value=String(value);
