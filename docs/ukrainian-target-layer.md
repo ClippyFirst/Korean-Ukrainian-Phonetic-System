@@ -301,3 +301,8 @@ The 103-row Narrow registry intentionally contains **nearest practical spellings
 | `[i u]` | `і у` | Same close front unrounded and close back rounded vowel categories. |
 
 Other shared rows such as `[ŋ]→н`, `[ɲ]→нь`, `[ɾ]→р`, `[l]→л`, `[ʎ]→ль`, and unreleased stops `[k̚ t̚ p̚]→к т п` are nearest practical spellings, not exact matches. This distinction is documented in the mapping notes and the report; the Native/default table remains untouched.
+
+
+## Narrow v36 aspiration notation
+
+For the Narrow v36 profile only, the target adapter writes an apostrophe immediately after an aspirated target consonant: к', т', п', ч', с'; the palatalized sibilant is represented as с'ь. The marker is a project-specific practical transcription convention, not normative Ukrainian spelling. Explicit sequence rows retain it before the following vowel (for example ч'а and с'і). The profile-scoped overlay leaves Native/default correspondences untouched. Source IPA and its aspiration modifier remain available in the trace.
