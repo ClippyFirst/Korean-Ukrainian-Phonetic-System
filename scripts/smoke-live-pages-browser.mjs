@@ -240,7 +240,7 @@ try {
     'candidate option must be enabled when the engine returns a candidate');
   assert.equal(initialUkrainian, 'Немає підтвердженого запису',
     'unconfirmed mode must not present a candidate as an accepted result');
-  assert.equal(outputLabel, 'Достовірний варіант недоступний',
+  assert.equal(outputLabel, 'Українська транскрипція недоступна',
     'the primary-result label must disclose that no accepted Ukrainian output exists');
   assert.equal(await page.locator('#ukrainian-copy-button').isVisible(), false,
     'the primary-result copy action must not copy a neutral status as Ukrainian output');
