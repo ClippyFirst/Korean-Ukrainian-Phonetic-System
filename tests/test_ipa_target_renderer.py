@@ -487,3 +487,55 @@ def test_every_provisional_override_is_candidate_only_by_default():
         assert result["reason"] == "provisional_mapping_requires_review", ipa
         assert result["candidate_status"] == "provisional", ipa
         assert result["candidate_orthography"], ipa
+
+def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults():
+    from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
+
+    narrow_profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    cases = {
+        "t͡ɕ": ("ць", "model-selected"),
+        "t͡ɕ͈": ("ць", "model-selected"),
+        "t͡ɕʰ": ("ць", "model-selected"),
+        "d͡ʑ": ("дзь", "model-selected"),
+        "ɕʰ": ("сь", "model-selected"),
+        "ɸʷ": ("ф", "model-selected"),
+        "β": ("в", "model-selected"),
+        "ɣ": ("г", "model-selected"),
+        "ʝ": ("й", "model-selected"),
+        "ø̞": ("е", "model-selected"),
+        "y": ("і", "model-selected"),
+        "ɰi": ("йі", "model-selected"),
+        "k͈": ("к", "model-selected"),
+        "kʰ": ("к", "model-selected"),
+    }
+    for ipa, (expected, status) in cases.items():
+        result = render_ipa_sequence_to_ukrainian(ipa, ipa_profile=narrow_profile)
+        assert result["ukrainian_orthography"] == expected, ipa
+        assert result["status"] == status, ipa
+        assert result["segments"][0]["mapping_source"] == "narrow_v36_ipa_target_overrides"
+
+    # The same IPA still follows the shared/default mapping for Native and
+    # unprofiled callers; Narrow-specific choices cannot leak into Native.
+    assert render_ipa_sequence_to_ukrainian("t͡ɕ")["ukrainian_orthography"] == "ч"
+    assert render_ipa_sequence_to_ukrainian("d͡ʑ")["ukrainian_orthography"] == "дж"
+    assert render_ipa_sequence_to_ukrainian("k͈")["ukrainian_orthography"] == "кк"
+
+
+def test_every_narrow_v36_override_has_a_reproducible_trace():
+    import csv
+
+    root = Path(__file__).resolve().parents[1]
+    path = root / "data" / "korean" / "narrow_v36_ipa_target_overrides.csv"
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+
+    profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    assert len(rows) == 42
+    assert len({row["source_ipa"] for row in rows}) == len(rows)
+    for row in rows:
+        result = render_ipa_sequence_to_ukrainian(
+            row["source_ipa"], allow_provisional=True, ipa_profile=profile
+        )
+        assert result["ukrainian_orthography"] == row["target_grapheme"], row["source_ipa"]
+        assert result["segments"][0]["mapping_id"] == row["mapping_id"], row["source_ipa"]
+        assert result["segments"][0]["mapping_source"] == "narrow_v36_ipa_target_overrides"
