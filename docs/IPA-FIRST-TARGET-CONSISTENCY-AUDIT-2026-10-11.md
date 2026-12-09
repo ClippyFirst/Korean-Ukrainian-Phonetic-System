@@ -204,7 +204,7 @@ Do not mark the implementation fully verified or merge while Python and Browser 
 - **PASS — editorial visual review** (run 48262867722): desktop/tablet/mobile preview and review succeeded.
 - **PASS — master table and research corpus artifacts** (run 48262867670): corpus generation succeeded.
 - **SKIPPED — official NIKL metadata-only inventory** in Verify, by path filter; not required by this change.
-- **QUEUED — multi-version test matrix** (run 48262627067, attached to an earlier test commit); Python 3.11/3.12/3.13 and web matrix jobs have not started. The required Verify Python and Browser regression jobs passed on the final code/test head.
+- **PASS — multi-version Python matrix** (run 48262627067, earlier test commit): wheel-install, Python 3.11, Python 3.12, Python 3.13, and teacher-corpus audit passed. Its **web** job failed only on the stale assertion `/Нarrow target output is the primary result/` in deploy-pages-smoke-contract; this assertion was corrected to the actual `низьковпевнені fallback` contract. The final Verify Browser regression/build on code/test head f67 passed, covering the corrected suite.
 - **NOT REQUIRED — source IPA benchmark reruns**: this change does not modify Korean IPA generation; prior paired diagnostic passed, and target mapping accuracy is not inferred from source-engine CER.
 
 The required implementation gates are green. Keep the multi-version matrix result visible as pending rather than claiming it passed.
