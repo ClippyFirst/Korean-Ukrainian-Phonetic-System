@@ -122,16 +122,16 @@ test('Ukrainian г ґ х phonetic values remain distinct in the IPA adapter', ()
   }
 });
 
-test('typed Narrow v36 Browser target adapter returns provisional mappings as candidates only', () => {
+test('typed Narrow v36 Browser target adapter returns optional provisional mappings as candidates only', () => {
   const result = ipaResearchTargetCandidateForProfile('', {
-    ipa: 'ç.ɸʷ',
+    ipa: 'ɥi.ɘ',
     ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
     ipa_profile_version: 36,
     ipa_profile_level: 'narrow',
     ipa_profile_status: 'partial-research-only',
   });
   assert.equal(result.status, 'research-candidate');
-  assert.equal(result.candidateText, 'хьф');
+  assert.equal(result.candidateText, 'юіи');
   assert.equal(result.candidateStatus, 'provisional');
   assert.equal(result.text, null);
   assert.equal(result.mappingTrace.length, 2);
