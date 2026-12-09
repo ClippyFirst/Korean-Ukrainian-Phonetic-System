@@ -33,6 +33,17 @@ try {
         await page.locator('#source-input').fill('시');
         await page.locator('#results:not([hidden])').waitFor({state:'visible'});
         await page.locator('#result-ukrainian').waitFor({state:'visible'});
+        const supportingDisclosure=page.locator('.supporting-results-disclosure');
+        await supportingDisclosure.locator('summary').click();
+        for(const id of ['panel-romanization','panel-hanja','panel-analysis']){
+          if(!await page.locator('#'+id).isVisible()) failures.push(`index.html at ${viewport.name}: supporting result ${id} must remain available when its disclosure is opened`);
+        }
+        await page.screenshot({path:`${outputDir}/index-${viewport.name}-supporting-details-open.png`,fullPage:true});
+        await supportingDisclosure.locator('summary').click();
+        const longTextDisclosure=page.locator('.long-text-example');
+        await longTextDisclosure.locator('summary').click();
+        if(!await page.locator('#nikl-stress-example').isVisible()) failures.push(`index.html at ${viewport.name}: long-text stress fixture must remain available on demand`);
+        await longTextDisclosure.locator('summary').click();
         const practicalStatus=(await page.locator('#phonology-status-value').innerText()).trim();
         const inspectStatus=async (selector,forcedText)=>{
           const note=page.locator(selector);
@@ -91,7 +102,7 @@ try {
         }
         for(const profile of [
           {value:'native',label:'ClippyFirst Native',engineHint:'Козак Кім'},
-          {value:'narrow-v36',label:'ClippyFirst Narrow v36',engineHint:'IPA-only'}
+          {value:'narrow-v36',label:'ClippyFirst Narrow v36',engineHint:'IPA → українська транскрипція'}
         ]){
           await setResearchEngine(profile.value);
           for(let level=0;level<expectedLevels.length;level++){
@@ -110,10 +121,11 @@ try {
               failures.push(`index.html at ${viewport.name}: result metadata does not identify the active research level and profile ${profile.label}: ${modeStatus}`);
             }
             if(profile.value==='narrow-v36'){
-              const targetNote=page.locator('#target-status-note');
-              const targetMessage=(await page.locator('#target-status-value').innerText()).trim();
-              if(!await targetNote.isVisible()||!targetMessage.includes('target_compatible=false')||!await page.locator('#extended-ipa-enabled').isDisabled()){
-                failures.push(`index.html at ${viewport.name}: Narrow v36 must remain IPA-only with an explicit unavailable Ukrainian adapter: ${JSON.stringify({targetVisible:await targetNote.isVisible(),targetMessage,extendedIpaDisabled:await page.locator('#extended-ipa-enabled').isDisabled()})}`);
+              const narrowOutput=(await page.locator('#result-ukrainian').innerText()).trim();
+              const copyDisabled=await page.locator('#ukrainian-copy-button').isDisabled();
+              const extendedIpaDisabled=await page.locator('#extended-ipa-enabled').isDisabled();
+              if(!narrowOutput||copyDisabled||!extendedIpaDisabled){
+                failures.push(`index.html at ${viewport.name}: Narrow v36 must expose its IPA-derived Ukrainian output, keep it copyable, and disable the Native-only extended IPA toggle: ${JSON.stringify({narrowOutput,copyDisabled,extendedIpaDisabled})}`);
               }
             }
             levelGuidance.push({profile:profile.value,label,ariaValue,guidance,modeStatus});
