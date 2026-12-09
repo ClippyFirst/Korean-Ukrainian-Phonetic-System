@@ -484,7 +484,7 @@ def test_narrow_allophone_candidate_preserves_original_ipa_and_mapping_trace():
 
 
 def test_every_provisional_override_is_candidate_only_by_default():
-    for ipa in ("kʰjʌ", "ɰi", "ø", "y", "ç", "ɸʷ"):
+    for ipa in ("kʰjʌ", "ɰi", "ø", "y", "ç", "ɸʷ", "ʃʰ"):
         result = render_ipa_sequence_to_ukrainian(ipa)
         assert result["status"] == "unavailable", ipa
         assert result["ukrainian_orthography"] is None, ipa
@@ -511,6 +511,7 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         "wi": ("ві", "provisional"),
         "kʰjʌ": ("к'йо", "provisional"),
         "ɕʰɥi": ("с'ьюі", "provisional"),
+        "ʃʰ": ("ш'", "provisional"),
         "ɕʰi": ("с'і", "model-selected"),
         "d͡ʑu": ("дзю", "model-selected"),
         "ʎi": ("лі", "model-selected"),
