@@ -6269,3 +6269,11 @@ Do not mark the implementation fully verified or merge while Python and Browser 
 - **NOT REQUIRED — source IPA benchmark reruns**: this change does not modify Korean IPA generation; prior paired diagnostic passed, and target mapping accuracy is not inferred from source-engine CER.
 
 The required implementation gates are green. Keep the multi-version matrix result visible as pending rather than claiming it passed.
+
+
+### User-confirmed Narrow v36 aspiration marker update — 2026-12-09
+
+- The user confirmed the project convention: mark aspiration with an apostrophe immediately after the Ukrainian target consonant (for example к', т', п', ч'; sequence ч'а).
+- Applied only to the Narrow v36 profile overlay, including selected [sʰ] and [ɕʰ] and the provisional [ʃʰ] candidate. The palatalized sibilant retains its soft-sign cue as с'ь; sequence mappings retain the apostrophe.
+- Native/default mapping data remains unchanged. Narrow registry: 104 rows (77 model-selected, 27 provisional). This is a project-specific aspiration marker, not normative Ukrainian apostrophe usage.
+- Exact-head Python/Browser/generated-data CI remains the acceptance gate. Local shell execution is unavailable in this connector-only session.
