@@ -91,7 +91,7 @@ try {
         }
         for(const profile of [
           {value:'native',label:'ClippyFirst Native',engineHint:'Козак Кім'},
-          {value:'narrow-v36',label:'ClippyFirst Narrow v36',engineHint:'IPA-only'}
+          {value:'narrow-v36',label:'ClippyFirst Narrow v36',engineHint:'IPA → українська транскрипція'}
         ]){
           await setResearchEngine(profile.value);
           for(let level=0;level<expectedLevels.length;level++){
@@ -110,10 +110,12 @@ try {
               failures.push(`index.html at ${viewport.name}: result metadata does not identify the active research level and profile ${profile.label}: ${modeStatus}`);
             }
             if(profile.value==='narrow-v36'){
-              const targetNote=page.locator('#target-status-note');
-              const targetMessage=(await page.locator('#target-status-value').innerText()).trim();
-              if(!await targetNote.isVisible()||!targetMessage.includes('target_compatible=false')||!await page.locator('#extended-ipa-enabled').isDisabled()){
-                failures.push(`index.html at ${viewport.name}: Narrow v36 must remain IPA-only with an explicit unavailable Ukrainian adapter: ${JSON.stringify({targetVisible:await targetNote.isVisible(),targetMessage,extendedIpaDisabled:await page.locator('#extended-ipa-enabled').isDisabled()})}`);
+              const targetVisible=await page.locator('#result-ukrainian').isVisible();
+              const targetText=(await page.locator('#result-ukrainian').innerText()).trim();
+              const targetLabel=(await page.locator('#ukrainian-output-label').innerText()).trim();
+              const copyVisible=await page.locator('#ukrainian-copy-button').isVisible();
+              if(!targetVisible||!targetText||targetLabel!=='Українська транскрипція'||!copyVisible||!await page.locator('#extended-ipa-enabled').isDisabled()){
+                failures.push(`index.html at ${viewport.name}: Narrow v36 must render its Ukrainian IPA-adapted output and keep unsupported extended-IPA control disabled: ${JSON.stringify({targetVisible,targetText,targetLabel,copyVisible,extendedIpaDisabled:await page.locator('#extended-ipa-enabled').isDisabled()})}`);
               }
             }
             levelGuidance.push({profile:profile.value,label,ariaValue,guidance,modeStatus});
