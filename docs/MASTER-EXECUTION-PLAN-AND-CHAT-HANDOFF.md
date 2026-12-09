@@ -6222,3 +6222,23 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - Local shell test execution was not performed in this session; exact-head GitHub Actions are the recorded verification. No local result is claimed.
 
 **Readiness:** software-verified partial research prototype; not release-ready. See [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Ukrainian target layer](ukrainian-target-layer.md), and [IPA-first target consistency audit](IPA-FIRST-TARGET-CONSISTENCY-AUDIT-2026-10-11.md).
+
+
+## 2026-12-09 — Final Narrow adapter verification addendum
+
+**Final implementation/CI commit:** `6fcde5102e1d9441ab6b02542a0ff673f125a917` on `main`.  
+**Prior documentation checkpoint:** `729c6b30cb7debb206754215c1be64103e6e3d7d`.
+
+- Added `npm run check:ipa-target-data` to the Verify workflow and to `check:release`; the final run reported **generated IPA target data is current**.
+- Extended the clean wheel-install gate to exercise the installed Narrow v36 overlay: shared/default `t͡ɕ → ч` remains unchanged; Narrow v36 `t͡ɕ → ць`; typed v36/narrow candidate path works; `kʰjʌ` and `ɕʰɥi` remain provisional and candidate-only unless explicitly opted in.
+- One initial wheel assertion failed because the new test incorrectly expected `kʰjʌ` to be model-selected. The source registry correctly marks it provisional; the assertion was corrected to require candidate-only behavior, and the final clean-wheel run passed. This was a test-expectation correction, not a product-code regression.
+- **Final-head Verify [48398738647](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48398738647): PASS.** Python 3.11/3.12/3.13 regressions, Browser regression/build, clean wheel install including Narrow overlay, source-rights audit, and generated-data check passed.
+- **Final-head Tests [48398738543](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48398738543): PASS.** Browser TAP summary: 1,836 tests, 1,836 passed, 0 failed.
+- **Final-head research artifacts [48398738529](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48398738529): PASS.** Source-register audit reported 388 rows and 0 structural errors; no redistributed-rights blockers.
+- **Final-head editorial visual review [48398738470](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48398738470): PASS.**
+- **Final-head Pages deployment [48398738502](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48398738502): PASS.** Live Playwright smoke passed at 390px/320px; 1,443 Korean input characters, 2,982 candidate characters and 3,714 IPA characters; live result announcement, clipboard-denial fallback and methodology navigation passed.
+- Narrow Exact/CER [48395469357](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469357), morphology consensus [48395469353](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469353), and multi-engine IPA diagnostic [48395469691](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469691) passed on implementation code commit `a05a120bc87287a7ee875b76392b2c1ea49b45d8`; the later 6fc commit changed only CI/release verification.
+- Official NIKL metadata-only inventory remained **SKIPPED by policy**, not passed. A duplicate multi-engine run on the documentation checkpoint was still in progress; the equivalent diagnostic on the implementation code commit had already passed.
+- Existing non-blocking warnings remain: Vite large-chunk warning and upstream Node deprecation notices. No build/test failure remained on the final implementation/CI head.
+
+**Final acceptance state:** selected Narrow v36 software coverage is DONE_VERIFIED; target accuracy remains PARTIAL/BLOCKED by the absence of a versioned Ukrainian target gold set and independent target-language review. Production adapter compatibility remains disabled.
