@@ -312,3 +312,8 @@ The 103-row Narrow registry intentionally contains **nearest practical spellings
 | `[i u]` | `і у` | Same close front unrounded and close back rounded vowel categories. |
 
 Other shared rows such as `[ŋ]→н`, `[ɲ]→нь`, `[ɾ]→р`, `[l]→л`, `[ʎ]→ль`, and unreleased stops `[k̚ t̚ p̚]→к т п` are nearest practical spellings, not exact matches. This distinction is documented in the mapping notes and the report; the Native/default table remains untouched.
+
+
+## Narrow v36 aspiration marker — 2026-12-09
+
+The Narrow v36 target adapter marks aspirated consonants with an apostrophe immediately after the Ukrainian target consonant: [kʰ] → к', [tʰ] → т', [pʰ] → п', [t͡ɕʰ] → ч', and [sʰ] → с'. The palatalized sibilant [ɕʰ] is rendered с'ь; optional [ʃʰ] remains provisional as ш'. Sequence mappings preserve the marker before the following vowel (for example [t͡ɕʰa̠] → ч'а and [ɕʰi] → с'і). This apostrophe is a project-specific aspiration marker, not a claim about standard Ukrainian orthographic apostrophe usage. Original IPA, including ʰ and palatalization, remains in the trace. The Narrow-only registry contains 104 unique rows (77 model-selected, 27 provisional); Native/default mappings are unchanged.
