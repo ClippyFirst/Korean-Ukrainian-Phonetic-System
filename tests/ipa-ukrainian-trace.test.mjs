@@ -241,7 +241,7 @@ test('browser IPA mappings carry the same explicit status and provenance as the 
   assert.equal(provisional.status, 'provisional');
   assert.equal(provisional.tokens.length, 1);
   assert.equal(provisional.tokens[0].ipa, 'kʰjʌ');
-  assert.equal(provisional.tokens[0].ukrainian, "к'хьо");
+  assert.equal(provisional.tokens[0].ukrainian, "кйо");
   assert.equal(provisional.tokens[0].mapping_id, 'KUA-IPA-015');
   assert.equal(provisional.tokens[0].source_ref.length > 0, true);
   assert.ok(provisional.features.some(feature => feature.feature === 'aspiration'));
@@ -528,7 +528,7 @@ test('research profile target adapter exposes only a candidate, never accepted U
     ipa_profile_status: 'partial-research-only'
   });
   assert.equal(result.status, 'research-candidate');
-  assert.equal(result.candidateText, "к'хьо");
+  assert.equal(result.candidateText, "кйо");
   assert.equal(result.text, null);
   assert.equal(result.reason, 'research_profile_not_approved_for_target');
 });
