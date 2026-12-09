@@ -134,6 +134,7 @@ a:hover{color:var(--signal-deep)}
 .editorial-site .research-advanced-disclosure[open]>summary{border-bottom:1px solid var(--palette-line)}
 .editorial-site .research-advanced-content{display:grid;gap:10px;padding:14px}
 .editorial-site .research-advanced-content>.soft-morphology-hint{margin:0}
+.editorial-site .research-advanced-note{margin:0;color:var(--palette-muted);font-size:.78rem;line-height:1.55}
 .editorial-site .soft-morphology-toggle{display:flex;align-items:flex-start;gap:10px;min-height:44px;color:var(--palette-ink);font-size:.84rem;line-height:1.5}
 .editorial-site .action-row{margin-top:22px}
 .editorial-site .action-cell{display:flex;flex-wrap:wrap;gap:10px}
