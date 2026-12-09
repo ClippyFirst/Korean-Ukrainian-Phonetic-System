@@ -41,10 +41,15 @@ test('Extended IPA disclosure summaries meet the minimum touch target',()=>{
   assert.match(css,/\.extended-ipa-panel details>summary\{[^}]*min-height:44px/u);
 });
 
-test('Narrow v36 Strict and Soft never derive a Ukrainian candidate from the IPA trace',()=>{
-  assert.ok(main.includes("const candidateText=narrowResearch?'':(r.candidate_ukrainian??r.candidate_orthography??'');"));
-  assert.ok(main.includes("const candidateDisplayText=narrowResearch?'':(morphologyMode==='soft'?renderSoftCandidate(r.trace,candidateText):candidateText);"));
-  assert.ok(main.includes("const hasCandidate=!narrowResearch&&Boolean(candidateText||r.target_status==='provisional');"));
+test('Narrow v36 Strict and Soft render the typed IPA through the ClippyFirst Ukrainian target adapter',()=>{
+  assert.ok(main.includes("import {traceIpaMappingDetailed,ipaResearchTargetCandidateForProfile} from './app/engine_ipa.js';"));
+  assert.ok(main.includes("const narrowTarget=narrowResearch?ipaResearchTargetCandidateForProfile(value,{ipa:narrowLayer?.ipa,ipa_profile:narrowLayer?.profile_id,ipa_profile_version:narrowLayer?.profile_version,ipa_profile_level:narrowLayer?.level,ipa_profile_status:narrowLayer?.status,ipa_is_diagnostic_only:narrowLayer?.status==='diagnostic-only-unresolved-source'}):null;"));
+  assert.ok(main.includes("const candidateText=narrowResearch?(narrowTarget?.candidateText??''):(r.candidate_ukrainian??r.candidate_orthography??'');"));
+  assert.ok(main.includes("currentCandidateStatus=narrowResearch?'narrow-target-adapter':r.candidate_status||'';"));
+  assert.ok(main.includes("if(uaOutputSwitch)uaOutputSwitch.hidden=narrowResearch;"));
+  assert.ok(main.includes("currentTargetMessage=narrowResearch&&!hasCandidate?'Українська транскрипція для цього фрагмента недоступна: IPA містить невирішену або непідтриману ділянку.':'';"));
+  assert.match(html,/Narrow v36 з вузьким IPA та українським адаптером ClippyFirst/u);
+  assert.doesNotMatch(html,/Narrow v36 показує лише вузький IPA/u);
 });
 
 test('IPA display formatter removes syllable dots and preserves every other character',()=>{
