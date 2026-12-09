@@ -140,3 +140,27 @@ The browser's public `ipaTargetForSource` adapter now uses `text: null` for unav
 The IPA-first target layer now renders aspirated onsets with an apostrophe and preserves fortis doubling in Ukrainian practical orthography. The explicit palatalized fortis-sibilant override `ɕ͈ → шш` follows the same no-collapse project convention. The `kʰjʌ → к'хьо` mapping remains **provisional**; strict mode must not promote it to accepted orthography.
 
 Verification on code head `08dd78de7efee0988b6fa1195b871425f988634f`: browser suite **1,305/1,305 passed**, Python 3.11–3.13 passed, wheel installation passed, and generated master-table/research artifacts plus system verification passed. The live Pages deployment was not yet verified at this head. These are implementation and regression results, not independent phonetic or Ukrainian-target adjudication. Source/rights review and independent target gold remain separate acceptance gates; repository-wide readiness remains a research-ready partial prototype, not release-ready.
+
+
+## Follow-up audit entry — 2026-12-09: Narrow v36 profile inventory vs target-map coverage
+
+The 2026-10-11 audit above verifies deterministic reproduction for the then-curated lexical pronunciation rows. It does **not** prove that every selected phone and quality-marked sequence in the later partial Narrow v36 profile has a Ukrainian target mapping.
+
+A repository-derived review is recorded in [Narrow v36 IPA → Ukrainian practical correspondence table](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md). It separates selected profile output from optional candidates and from the generic parser inventory. Selected gaps include [ʝ], [ɣ], [β], [ø̞], and several quality-marked glide-vowel sequences; provisional [ç], [ɸʷ], and [ɰi] remain default-blocked. Selected [ʎ] and [ɰi] also expose parser-inventory parity gaps.
+
+**Status: PARTIAL.** Existing lexical consistency results remain valid for their tested corpus snapshot. They must not be generalized to complete Narrow v36 target coverage. The correct runtime behavior for unresolved phones remains fail-closed. This is an authored Ukrainian adaptation; independent target gold labels are not required for publication, but quantitative accuracy claims would require an appropriate evaluation dataset.
+
+
+**2026-12-09 adjudication follow-up:** the previously open target-choice questions have now been resolved as authored defaults in §3.3 of [the Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), with worked Ukrainian examples and explicit feature-loss notes. This closes the research-decision TODO, not the runtime coverage gap. **Status remains PARTIAL** until those decisions are implemented in the Python/Browser adapters with preserved IPA metadata and parity tests. No runtime output is changed by the research PR.
+
+
+## 2026-12-09 Narrow v36 profile-isolated adapter follow-up
+
+**Implementation:** PR [#556](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/556), branch `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`. This supersedes the preceding Narrow v36 coverage note: the previous audit correctly identified missing rows before runtime integration; the profile-specific registry now supplies explicit target rows for selected phones and optional candidates.
+
+- **DONE_VERIFIED — selected Narrow v36 phone coverage authored:** all selected inventory items have either an existing shared/default mapping or an explicit Narrow-only override. The Narrow-specific registry has 97 keys: 76 model-selected rows (including 48 soft-consonant + vowel sequence spellings) and 21 provisional candidate rows.
+- **DONE_VERIFIED — profile boundary:** only profile id `clippyfirst-korean-narrow-contextual-allophones-v36` activates the Narrow override registry. Native and unprofiled mapping results remain on the existing tables; tests assert representative unchanged outputs.
+- **DONE_VERIFIED — feature provenance:** IPA source sequence, diacritics, tie bars, aspiration, fortisness, and source sequence trace are retained. Ukrainian spelling neutralizes distinctions only as described in each mapping note.
+- **TODO — exact-head verification:** CI on the final PR head must pass Python, Browser, generated projection, source registry/rights, clean wheel and build checks. Earlier run failures were stale assertions for old Narrow spellings and are updated; no subsequent result is assumed until the exact-head workflow completes.
+
+This is an authored practical Ukrainian adaptation, not a claim that every target is an exact Ukrainian phoneme. The status “model-selected” means the project has selected a documented nearest spelling; it is not an independent gold label. Optional IPA alternatives remain provisional and are not promoted to selected source phones.
