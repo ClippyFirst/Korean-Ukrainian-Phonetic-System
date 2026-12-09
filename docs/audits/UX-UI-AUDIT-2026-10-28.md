@@ -770,7 +770,7 @@ The capture service returned screenshot assets and live HTML/links for all four 
 The requested five frameworks improve the audit criteria and sharpen the existing checklist; they do not justify a broad visual rebrand. The existing identity and many sound accessibility patterns should be retained. The most important unfinished evidence remains real-browser feature-state coverage, long-text performance measurement, complete methodology fragment navigation, and manual keyboard/screen-reader/200%-zoom checks. The full-service audit remains **PARTIAL**.
 ## 2026-12-09 — live conversion guidance correction
 
-**Status: DONE_VERIFIED in source and contract test; live interactive acceptance remains PARTIAL.**
+**Status: PARTIAL — source and contract test updated; exact-head CI and live interactive acceptance are pending.**
 
 - **Finding:** the visible input guidance instructed users to type/pick an example and then press “Перетворити”, but src/main.js also invokes the complete render() path on every textarea input event. The button therefore repeats the conversion rather than initiating it. This mismatch could make users wait for a button that is not required and obscures the actual live-update behavior.
 - **Change:** corrected the guidance to say that the result updates while typing and that “Перетворити” reruns processing. The button and existing event behavior were preserved; no conversion timing, engine, phonological, IPA or Ukrainian-adaptation logic changed.
