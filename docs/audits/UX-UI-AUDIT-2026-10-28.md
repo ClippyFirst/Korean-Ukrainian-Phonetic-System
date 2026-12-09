@@ -783,3 +783,8 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 - Exact-head CI for commit ad2eb042c5828b9d70c68b329f588595fdf4f2d5 exposed a stale assertion in tests/korean-editorial-design-contract.test.mjs: it still required the old instruction to press “Перетворити”. This was a real test failure, not an application runtime failure; the new UI guidance correctly describes live conversion.
 - Updated that editorial contract to assert both the live-update explanation and the button's repeat-processing role. The focused web contract already checks the same user-facing copy and input/button event wiring.
 - At the time of this update, Python 3.11/3.12/3.13, wheel install, teacher corpus audit, editorial visual review and research artifact workflows passed; the web test, browser regression and browser G2P jobs failed solely because of the stale assertion. A new exact-head CI run is required before classifying the correction as verified.
+### Live deployment smoke assertion correction — 2026-12-09
+
+- Retrieved the complete failed deploy job log for run 48359893863. The failure occurred before the long-passage scenario: the smoke expected the obsolete label “Достовірний варіант недоступний”, while the current UI correctly renders “Українська транскрипція недоступна” for that unavailable state.
+- Updated scripts/smoke-live-pages-browser.mjs to assert the current explicit Ukrainian-transcription label. This changes only the test expectation; it does not weaken the state check or alter runtime behavior.
+- The long-passage section later in the same smoke script has therefore not yet been exercised by that failing run. Its result remains unknown, not failed or passed. A new deployed run against an audited commit is still required.
