@@ -14,6 +14,7 @@ test('research mode exposes ClippyFirst Native and Narrow v36 as selectable engi
   assert.match(html, /aria-describedby="research-engine-guidance"/);
   assert.match(html, /Narrow v36 з вузьким IPA та українським адаптером ClippyFirst/u);
   assert.match(main, /function currentResearchEngine\(\)/);
+  assert.match(main,/if\(uaOutputSwitch\)uaOutputSwitch\.hidden=narrowResearch\|\|!hasCandidate;/u);
 });
 
 test('Narrow v36 selection renders its own IPA and Ukrainian output from the same typed profile', () => {
