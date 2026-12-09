@@ -42,7 +42,8 @@ test('service modules pair the input and output objects with concise guidance',(
   assert.match(html,/class="output-module-title"/u);
   assert.match(html,/Український запис — головний результат/u);
   assert.match(html,/class="module-guidance module-guidance-dark"/u);
-  assert.match(html,/натисніть «Перетворити»/u);
+  assert.match(html,/результат оновлюється під час введення/u);
+  assert.match(html,/Кнопка «Перетворити» повторно запускає обробку/u);
   assert.match(html,/class="module-guidance module-guidance-light"/u);
 });
 
