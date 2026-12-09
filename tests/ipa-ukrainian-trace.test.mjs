@@ -529,7 +529,7 @@ test('research profile target adapter exposes only a candidate, never accepted U
     ipa_profile_status: 'partial-research-only'
   });
   assert.equal(result.status, 'research-candidate');
-  assert.equal(result.candidateText, "кйо");
+  assert.equal(result.candidateText, "к'йо");
   assert.equal(result.text, null);
   assert.equal(result.reason, 'research_profile_not_approved_for_target');
 });
