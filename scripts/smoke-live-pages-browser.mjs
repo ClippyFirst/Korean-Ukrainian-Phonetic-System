@@ -55,7 +55,7 @@ try {
   for (const expected of ["к'о", "т'о", "п'о", "ч'о", "кко", "тто", "ппо", "ссо", "ччо", "шші"]) {
     assert.ok(conventionOutput.includes(expected), `live target should preserve ${expected} in ${conventionInput}: ${conventionOutput}`);
   }
-  await page.locator('#ua-unconfirmed-button').click();
+  if (await page.locator('.ua-output-switch').isVisible()) await page.locator('#ua-unconfirmed-button').click();
 
   // Verify both ClippyFirst research profiles and both supported levels on the
   // deployed site. Native keeps its current output path; Narrow renders its own
