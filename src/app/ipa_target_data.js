@@ -1243,7 +1243,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "цьх",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional palatal stop plus palatal frication candidate; цьх is a transparent sequence approximation and not an exact Ukrainian cluster. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1256,7 +1256,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "дзь",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest voiced front affricate: Ukrainian дз with softening context approximates alveolo-palatal [d͡ʑ], preserving voicing and affrication better than postalveolar дж. Approximation only; source place remains explicit in IPA.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1269,7 +1269,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "я",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Source-conditioned [j] plus retracted [a̠] follows the existing Ukrainian я sequence; the retraction mark remains in IPA/trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1282,7 +1282,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "є",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Source-conditioned [j] plus lowered [e̞] follows the existing Ukrainian є sequence; the lowering mark remains in IPA/trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1295,7 +1295,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "є",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Source-conditioned [j] plus raised [ɛ̝] follows the existing Ukrainian є sequence; the raising mark remains in IPA/trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1308,7 +1308,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "йо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Source-conditioned rounded [ʌ̹] follows the existing practical йо sequence; rounding remains in IPA/trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1321,7 +1321,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "кх",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional aspirated velar stop plus frication candidate; кх is a transparent sequence approximation, not a single Ukrainian phoneme. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1334,7 +1334,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "кх",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional velar stop plus palatal frication candidate; кх is a broad practical approximation. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1347,7 +1347,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "к",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical spelling: Ukrainian к preserves velar voiceless plosive; aspiration is retained in IPA/trace because Ukrainian apostrophe is not an aspiration mark.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1360,7 +1360,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "к",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical spelling: Ukrainian к preserves velar place and voiceless plosive manner; fortisness is not represented by doubling because Ukrainian double к would suggest length/gemination. Retain ͈ in source IPA and trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1373,7 +1373,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ль",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional palatalized lateral candidate; ль is the closest Ukrainian spelling. Candidate only; retain the source modifier.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1386,7 +1386,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "п",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical spelling: Ukrainian п preserves bilabial voiceless plosive; aspiration is retained in IPA/trace and not marked with an apostrophe.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1399,7 +1399,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "п",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical spelling: Ukrainian п preserves bilabial voiceless plosive; fortisness remains in IPA metadata, not doubled пп.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1412,7 +1412,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "с",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical spelling: Ukrainian с preserves alveolar voiceless frication; no Ukrainian fortis counterpart, so do not write сс as if it were a geminate.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1425,7 +1425,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "т",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical spelling: Ukrainian т preserves alveolar voiceless plosive; aspiration is retained in IPA/trace and not marked with an apostrophe.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1438,7 +1438,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "т",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical spelling: Ukrainian т preserves alveolar voiceless plosive; fortisness remains in IPA metadata, not doubled тт.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1451,7 +1451,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ць",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical affricate: Ukrainian ц before a front/softening vowel is [t͡sʲ]; it retains voicelessness and affrication and is closer in fronted articulation than hard ч. This is an approximation, not identity; retain alveolo-palatal IPA.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1464,7 +1464,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ць",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Same nearest base affricate as [t͡ɕ]; aspiration is retained in IPA/trace because Ukrainian apostrophe does not denote aspiration.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1477,7 +1477,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ць",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Same nearest base affricate as [t͡ɕ]; fortisness is retained in IPA/trace rather than doubled as цьць.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1490,7 +1490,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ва",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Source-conditioned [w] plus retracted [a̠] follows the existing practical ва sequence; source quality remains in IPA/trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1503,7 +1503,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ве",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Source-conditioned [w] plus lowered [e̞] follows the existing practical ве sequence; lowering remains in IPA/trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1516,7 +1516,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ве",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Source-conditioned [w] plus raised [ɛ̝] follows the existing practical ве sequence; source quality remains in IPA/trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1529,7 +1529,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "во",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Source-conditioned [w] plus rounded [ʌ̹] follows the existing practical во sequence; rounding remains in IPA/trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1542,7 +1542,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "і",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest Ukrainian vowel by height and frontness is і [i]; rounding is lost. у preserves rounding but is back, giving a larger frontness/formant mismatch. No exact Ukrainian close front rounded vowel exists.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1555,7 +1555,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "х",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest Ukrainian base is х; before і/я/є/ю or another softening context Ukrainian х has a palatalized realization, so a fixed extra ь is not inserted. It is an approximation to the palatal fricative, not identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1568,7 +1568,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "е",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest Ukrainian vowel by frontness and approximate height is е [ɛ]; rounding is lost. о preserves rounding but is back and lower, giving a larger frontness/formant mismatch. No exact Ukrainian front rounded vowel exists.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1581,7 +1581,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "сь",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest Ukrainian sibilant is soft с [sʲ], as in сіль/сьогодні; it preserves voicelessness and fronted/palatalized articulation better than hard ш. Aspiration remains in IPA.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1594,7 +1594,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "сь",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional fortis alveolo-palatal sibilant; сь is the nearest soft voiceless sibilant and fortisness remains in IPA. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1607,7 +1607,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "и",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional central mid unrounded vowel candidate; и is the nearest available central unrounded Ukrainian vowel, but height and exact quality differ. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1620,7 +1620,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "г",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical target is г, the Ukrainian voiced non-plosive fricative letter; place differs because standard Ukrainian /г/ is commonly [ɦ], while source [ɣ] is velar. Do not map to ґ, which is a stop.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1633,7 +1633,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "юі",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional labio-palatal glide plus [i]; ю approximates the front rounded glide onset and і retains the following vowel. Candidate only; sequence may be speaker-dependent.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1646,7 +1646,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "л",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional retroflex lateral candidate; л is only a broad approximation and retroflexion is not represented. Candidate only because this is not the selected profile phone in all contexts.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1659,7 +1659,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "л",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional retroflex geminate-like lateral sequence; practical Ukrainian spelling neutralizes both retroflexion and length. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1672,7 +1672,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ль",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional mixed retroflex/palatal lateral sequence; ль is a compressed approximation. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1685,7 +1685,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "йі",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Practical sequence preserves glide-before-vowel order; й approximates the non-palatal velar approximant [ɰ] imperfectly, while і represents [i]. The old ий reversed the segment order.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1698,7 +1698,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ні",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional palatal nasal plus [i]; Ukrainian і already softens н, so ні is preferable to nonstandard ньі. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1711,7 +1711,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ф",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional unrounded bilabial fricative; ф is the nearest voiceless labial fricative. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1724,7 +1724,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ф",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest available Ukrainian voiceless fricative is ф; it preserves voiceless frication and labial character, while the bilabial place and secondary labialization are neutralized in spelling.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1737,7 +1737,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ш",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional aspirated postalveolar sibilant; ш is the nearest Ukrainian postalveolar fricative. Aspiration remains in IPA. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1750,7 +1750,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ш",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional fortis postalveolar sibilant; ш is the nearest base and fortisness remains in IPA. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1763,7 +1763,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "ль",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional repeated palatal lateral; ль is retained as a practical approximation. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1776,7 +1776,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "й",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest practical target is й: it preserves voiced palatal place and approximant-like resonance, while the source frication is lost. This is preferred over гь because the source is palatal rather than glottal.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
@@ -1789,7 +1789,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "target_grapheme": "в",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
-    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest Ukrainian target is в: Ukrainian /в/ has context-conditioned approximant realizations including labial [ʋ]/[β̞] and [w]; this is not an exact match to a fully fricative [β].",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   }
