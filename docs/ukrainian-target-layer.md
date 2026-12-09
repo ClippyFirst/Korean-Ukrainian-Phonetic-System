@@ -262,7 +262,8 @@ The new registry contains 97 exact IPA keys: 76 model-selected practical corresp
 |---|---|---|---|
 | `[k͈ t͈ p͈ s͈]` | `к т п с` | nearest base | Place and manner are preserved; fortisness stays in IPA, not misleading doubled Ukrainian letters. |
 | `[kʰ tʰ pʰ]` | `к т п` | nearest base | Aspiration stays in IPA; Ukrainian apostrophe is not an aspiration sign. |
-| `[t͡ɕ t͡ɕ͈ t͡ɕʰ]` | `ць` | nearest | Fronted voiceless affrication is approximated by soft ц; fortisness/aspiration stay in IPA. |
+| `[t͡ɕ t͡ɕ͈]` | `ць` | nearest | Voiceless fronted affrication is approximated by soft ц; fortisness stays in IPA. |
+| `[t͡ɕʰ]` | `ч` | nearest | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч; aspiration remains in IPA. |
 | `[d͡ʑ]` | `дзь` | nearest | Retains voicing and affrication with a softened front target; it is not identical to alveolo-palatal [d͡ʑ]. |
 | `[ɕʰ]` | `сь` | nearest | Ukrainian soft с is a closer fronted sibilant than hard ш; aspiration remains in IPA. |
 | `[ç]` | `х` | nearest | Use Ukrainian х and let the following softening vowel/context supply palatalization; do not insert fixed хь. |
@@ -284,4 +285,4 @@ The optional variants `[ɭ lʲ ɭɭ ɭʎ ʎʎ ɲi ɥi ɸ ɕ͈ ʃʰ ʃ͈ kx cç k
 
 ### Ukrainian soft-consonant spelling sequences
 
-A segment-by-segment concatenation can produce malformed spellings such as `цьа`, `цьі`, `сьі` or `льі`. Narrow-only longest-match sequence entries therefore cover the selected affricates `[t͡ɕ, t͡ɕ͈, t͡ɕʰ, d͡ʑ]`, soft sibilant `[ɕʰ]`, and palatal lateral `[ʎ]` before the selected vowel qualities. Examples include `[t͡ɕʰa̠]→ця`, `[d͡ʑu]→дзю`, `[ɕʰi]→сі`, and `[ʎi]→лі`. These sequences use Ukrainian softening spellings and prevent a redundant ь before і/я/є/ю; each full IPA sequence remains one inspectable mapping-trace token. Before [ɯ], the candidate forms `цьи/дзьи/сьи/льи` remain provisional because Ukrainian orthography has no equally clean way to encode both the soft consonant and this source vowel quality.
+A segment-by-segment concatenation can produce malformed spellings such as `цьа`, `цьі`, `сьі` or `льі`. Narrow-only longest-match sequence entries therefore cover the selected affricates `[t͡ɕ, t͡ɕ͈, t͡ɕʰ, d͡ʑ]`, soft sibilant `[ɕʰ]`, and palatal lateral `[ʎ]` before the selected vowel qualities. Examples include `[t͡ɕʰa̠]→ча`, `[d͡ʑu]→дзю`, `[ɕʰi]→сі`, and `[ʎi]→лі`. These sequences use Ukrainian softening spellings and prevent a redundant ь before і/я/є/ю; each full IPA sequence remains one inspectable mapping-trace token. Before [ɯ], the candidate forms `цьи/дзьи/сьи/льи` remain provisional because Ukrainian orthography has no equally clean way to encode both the soft consonant and this source vowel quality.
