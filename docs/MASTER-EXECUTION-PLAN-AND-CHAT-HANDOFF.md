@@ -16,6 +16,8 @@
 - **Policy clarification:** independent Ukrainian gold labels or external approval are **not** required to publish the project's authored practical adaptation. Such labels would be needed only for quantitative accuracy claims or external comparative validation.
 - **Verification:** GitHub Actions Verify [48253569343](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48253569343) passed on the preceding report/source-registry head: clean wheel installation, Browser regression tests and build, and Python regression/data integrity. The metadata-only official NIKL inventory job was skipped by its path filter. No runtime code or generated artifact changed, so this verifies repository integrity and documentation/source-registry compatibility, not phonetic mapping accuracy. Existing fail-closed behavior remains the safety boundary for unmapped IPA.
 
+**Final exact-head verification:** commit `467d35a9d582c8c10b5bde00ad984ed3146e76cf` passed GitHub Actions Verify [48253735154](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48253735154): clean wheel installation, Browser regression tests/build, and Python regression/data integrity all passed; the official NIKL metadata-only inventory was skipped by its path filter.
+
 ---
 
 # 2026-12-08 — research engine selector UX correction (DONE_VERIFIED)
