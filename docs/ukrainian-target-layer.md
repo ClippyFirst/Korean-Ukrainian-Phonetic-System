@@ -152,7 +152,7 @@ Artifact: [target-renderer-holdout-24-candidate-diagnostics, ID 16177821715](htt
 
 The uploaded 24-form diagnostic separates the 23 unavailable Narrow cases into two distinct causes:
 
-- **Historical pre-v36-map audit:** the earlier 18/24 unmapped-sequence finding applied before the Narrow-specific registry was introduced. The profile-isolated 103-row Narrow v36 map below now provides explicit selected-phone and candidate correspondences; the earlier list remains as audit history, not current coverage status.
+- **Historical pre-v36-map audit:** the earlier 18/24 unmapped-sequence finding applied before the Narrow-specific registry was introduced. The profile-isolated 104-row Narrow v36 map below now provides explicit selected-phone and candidate correspondences; the earlier list remains as audit history, not current coverage status.
 - **5/24 — unresolved Korean phonology:** `닭은`, `흙은`, `여덟은`, `긁개`, `끓이다` remain diagnostic-only because the upstream morphology/phonology stage did not resolve the pronunciation. The target adapter must not turn these into Ukrainian candidates.
 - **1/24 — candidate available:** `뚫는` produced the sole Narrow v36 research candidate (`ттуллин`); it remains candidate-only.
 
@@ -197,7 +197,7 @@ The 24-form candidate artifact showed 18 IPA-unmapped forms and five upstream un
 
 - Narrow profile-conditioned vowel variants: `a̠ → а`, `ʌ̹ → о`, `ɛ̝ → е`, `e̞ → е`, `o̞ → о`. The source profile's vowel conditioning is documented in `research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md`; these diacritics remain unchanged in the IPA string and per-segment trace.
 - Tie-bar serialization variants: `t͡ɕ → ч`, `t͡ɕ͈ → чч`, `t͡ɕʰ → ч'`, `d͡ʑ → дж`. The tie-bar remains in source IPA and trace; fortis and aspiration target distinctions remain explicit where the practical convention supports them.
-- Narrow sibilant and lateral targets: `ɕʰ → ш` (fine aspiration remains inspectable in IPA/trace) and `ʎ → ль`. The latter is a target approximation only; it does not select [ʎ] as a Korean pronunciation rule.
+- Narrow sibilant and lateral targets: `ɕʰ → с'ь` (fine aspiration is marked by the project apostrophe and remains inspectable in IPA/trace) and `ʎ → ль`. The latter is a target approximation only; it does not select [ʎ] as a Korean pronunciation rule.
 - Explicit nasal/glide/vowel sequences: `ɲja̠ → ня`, `ɲjʌ̹ → ньо`, aligned with existing project decisions for `ɲa` and `ɲʌ`.
 - Narrow velar fricative: `x → х`, a direct IPA [x] to Ukrainian [x] correspondence, distinct from the [h], [ç] and [ɸʷ] allophones.
 
@@ -263,9 +263,9 @@ The new registry contains 103 exact IPA keys: 76 model-selected practical corres
 | `[k͈ t͈ p͈ s͈]` | `к т п с` | nearest base | Place and manner are preserved; fortisness stays in IPA, not misleading doubled Ukrainian letters. |
 | `[kʰ tʰ pʰ]` | `к т п` | nearest base | Aspiration stays in IPA; Ukrainian apostrophe is not an aspiration sign. |
 | `[t͡ɕ t͡ɕ͈]` | `ць` | nearest | Voiceless fronted affrication is approximated by soft ц; fortisness stays in IPA. |
-| `[t͡ɕʰ]` | `ч` | nearest | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч; aspiration remains in IPA. |
+| `[t͡ɕʰ]` | `ч'` | nearest | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч; aspiration remains in IPA. |
 | `[d͡ʑ]` | `дзь` | nearest | Retains voicing and affrication with a softened front target; it is not identical to alveolo-palatal [d͡ʑ]. |
-| `[ɕʰ]` | `сь` | nearest | Ukrainian soft с is a closer fronted sibilant than hard ш; aspiration remains in IPA. |
+| `[ɕʰ]` | `с'ь` | nearest | Ukrainian soft с is a closer fronted sibilant than hard ш; aspiration remains in IPA. |
 | `[ç]` | `х` | nearest | Use Ukrainian х and let the following softening vowel/context supply palatalization; do not insert fixed хь. |
 | `[ɸʷ]` | `ф` | nearest | Preserves voiceless labial frication; exact bilabial place/labialization are lost. |
 | `[β]` | `в` | nearest | Ukrainian в has context-conditioned labial approximant realizations; fully fricative [β] is not identical. |
@@ -285,12 +285,12 @@ The optional variants `[ɭ lʲ ɭɭ ɭʎ ʎʎ ɲi ɥi ɸ ɕ͈ ʃʰ ʃ͈ kx cç k
 
 ### Ukrainian soft-consonant spelling sequences
 
-A segment-by-segment concatenation can produce malformed spellings such as `цьа`, `цьі`, `сьі` or `льі`. Narrow-only longest-match sequence entries therefore cover the selected affricates `[t͡ɕ, t͡ɕ͈, t͡ɕʰ, d͡ʑ]`, soft sibilant `[ɕʰ]`, and palatal lateral `[ʎ]` before the selected vowel qualities. Examples include `[t͡ɕʰa̠]→ча`, `[d͡ʑu]→дзю`, `[ɕʰi]→сі`, and `[ʎi]→лі`. These sequences use Ukrainian softening spellings and prevent a redundant ь before і/я/є/ю; each full IPA sequence remains one inspectable mapping-trace token. Before [ɯ], the candidate forms `цьи/дзьи/сьи/льи` remain provisional because Ukrainian orthography has no equally clean way to encode both the soft consonant and this source vowel quality.
+A segment-by-segment concatenation can produce malformed spellings such as `цьа`, `цьі`, `сьі` or `льі`. Narrow-only longest-match sequence entries therefore cover the selected affricates `[t͡ɕ, t͡ɕ͈, t͡ɕʰ, d͡ʑ]`, soft sibilant `[ɕʰ]`, and palatal lateral `[ʎ]` before the selected vowel qualities. Examples include `[t͡ɕʰa̠]→ч'а`, `[d͡ʑu]→дзю`, `[ɕʰi]→с'і`, and `[ʎi]→лі`. These sequences use Ukrainian softening spellings and prevent a redundant ь before і/я/є/ю; each full IPA sequence remains one inspectable mapping-trace token. Before [ɯ], the candidate forms `цьи/дзьи/сьи/льи` remain provisional because Ukrainian orthography has no equally clean way to encode both the soft consonant and this source vowel quality.
 
 
 ### Exact inherited correspondences versus nearest Narrow overrides
 
-The 103-row Narrow registry intentionally contains **nearest practical spellings** (76 selected decisions) and **provisional candidate spellings** (27). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
+The 104-row Narrow registry intentionally contains **nearest practical spellings** (77 selected decisions) and **provisional candidate spellings** (27). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
 
 | IPA | Ukrainian | Basis |
 |---|---|---|
