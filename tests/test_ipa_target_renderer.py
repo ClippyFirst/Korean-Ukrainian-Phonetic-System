@@ -466,14 +466,14 @@ def test_narrow_allophone_candidate_preserves_original_ipa_and_mapping_trace():
         "ipa_profile_status": "partial-research-only",
     })
     assert result["status"] == "research-candidate"
-    assert result["candidate_orthography"] == "цьасьіль"
+    assert result["candidate_orthography"] == "цясіль"
     assert result["ukrainian_orthography"] is None
     assert result["ipa"] == ipa
     assert [item["source_ipa"] for item in result["segments"]] == [
-        "t͡ɕʰ", "a̠", "ɕʰ", "i", "ʎ"
+        "t͡ɕʰa̠", "ɕʰi", "ʎ"
     ]
     assert [item["target_grapheme"] for item in result["segments"]] == [
-        "ць", "а", "сь", "і", "ль"
+        "ця", "сі", "ль"
     ]
     assert all(item["source_ref"].endswith("NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md")
                for item in result["segments"][:3])
@@ -501,6 +501,10 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         "d͡ʑ": ("дзь", "model-selected"),
         "ɕʰ": ("сь", "model-selected"),
         "ɸʷ": ("ф", "model-selected"),
+        "t͡ɕʰa̠": ("ця", "model-selected"),
+        "ɕʰi": ("сі", "model-selected"),
+        "d͡ʑu": ("дзю", "model-selected"),
+        "ʎi": ("лі", "model-selected"),
         "β": ("в", "model-selected"),
         "ɣ": ("г", "model-selected"),
         "ʝ": ("й", "model-selected"),
@@ -532,7 +536,7 @@ def test_every_narrow_v36_override_has_a_reproducible_trace():
         rows = list(csv.DictReader(handle))
 
     profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
-    assert len(rows) == 43
+    assert len(rows) == 97
     assert len({row["source_ipa"] for row in rows}) == len(rows)
     for row in rows:
         result = render_ipa_sequence_to_ukrainian(
