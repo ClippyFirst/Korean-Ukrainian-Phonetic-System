@@ -530,7 +530,7 @@ def test_every_narrow_v36_override_has_a_reproducible_trace():
         rows = list(csv.DictReader(handle))
 
     profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
-    assert len(rows) == 42
+    assert len(rows) == 43
     assert len({row["source_ipa"] for row in rows}) == len(rows)
     for row in rows:
         result = render_ipa_sequence_to_ukrainian(
