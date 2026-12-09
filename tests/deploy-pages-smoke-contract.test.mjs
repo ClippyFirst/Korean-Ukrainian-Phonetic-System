@@ -63,3 +63,11 @@ test('technical engine provenance is kept on the researcher-facing methodology p
   assert.match(system, /JavaScript-порту g2pK/u);
   assert.match(browserSmoke, /technical engine provenance must remain available on the researcher-facing methodology page/u);
 });
+
+
+test('live responsive smoke also checks the expanded trace at 320px', () => {
+  assert.match(browserSmoke, /width: 320, height: 740/u);
+  assert.match(browserSmoke, /320px layout must not introduce horizontal overflow/u);
+  assert.match(browserSmoke, /expanded trace must remain available at 320px/u);
+  assert.match(browserSmoke, /all visible trace fields must retain mobile labels at 320px/u);
+});
