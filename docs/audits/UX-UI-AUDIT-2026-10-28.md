@@ -583,3 +583,34 @@ The wider UX/UI audit remains PARTIAL for the unrelated manual screen-reader, ke
 - Editorial visual review passed 10 page/viewport combinations, including service and methodology pages at desktop, laptop, tablet, mobile (390 px), and narrow mobile (320 px). The main service checks confirm the target-status note is inside the Ukrainian result card and pronunciation provenance is inside the IPA card; result grid remains five result cards.
 - NIKL metadata-only inventory was skipped by repository policy; no claim is made that it ran.
 - **Current disposition:** implementation is verified and PR #492 is ready for review; not merged. Public Pages deployment has not been triggered by this PR.
+
+
+## 2026-12-09 — progressive disclosure for the expanded engine UI
+
+**Implementation checkpoint: PARTIAL — source, contract tests and visual-review assertions updated on `main`; exact-head CI and rendered browser review are pending.**
+
+Starting commit: `abe21a1dc8728e813b9eeb3adf10798be86bccbf`. Current implementation commit: `043be8a03d8e5715154523c092d4e23314679316`.
+
+- **DONE_VERIFIED — primary result hierarchy in source:** the primary result grid now contains only Ukrainian output and broad IPA. RR, Hanja and analysis remain available under a collapsed native disclosure labelled “Додаткові відомості”. Original element IDs and JS hooks were retained.
+- **DONE_VERIFIED — stress fixture hierarchy in source:** the 5,198-character fixture is no longer presented as a peer of ordinary phrase examples. It is available under “Перевірити великий текст”.
+- **DONE_VERIFIED — responsive styling authored:** supporting cards use the existing result-card visual language; a specific override prevents the first card inside the nested grid from inheriting the large primary-answer styling. On narrow screens the supporting cards stack.
+- **PARTIAL — regression coverage authored:** `tests/korean-editorial-design-contract.test.mjs` checks the two primary cards, three supporting cards, and the long-text disclosure. `scripts/capture-editorial-review.mjs` now checks the split and collapsed default state.
+- **BLOCKED — runtime evidence not yet available:** this connector-only session cannot run the repository's local Node/Playwright commands or inspect rendered screenshots. GitHub Actions on the exact head must provide the build, tests and screenshots before the visual change is considered verified.
+- **DEFERRED — remaining information architecture:** the expanded research panel still exposes Native/Narrow selection, Strict/Soft control, coverage context and Extended IPA together. Next pass should group explanatory/coverage text and optional diagnostic tools more clearly without removing capability or hiding essential state.
+
+### Commits
+
+- `e8a4444f70d06589f73bf4fcc332316a91e8c61a` — move supporting result cards and long test sample into disclosures.
+- `a1edd84794b3e1ce3365f2ac7f4013d78910fa8f` — style the disclosures.
+- `b938341f6214f315b5dcc7a1bda09e651534c963` — add source-contract regression.
+- `bffba7e67cbcd2ad03641b2f877dea701c52ad77` — extend rendered-review assertions.
+- `043be8a03d8e5715154523c092d4e23314679316` — preserve secondary-card hierarchy inside nested grid.
+
+### Acceptance gates
+
+1. Run exact-head `npm test` and `npm run build`.
+2. Run Editorial visual review at 1440, 1024, 768, 390 and 320 CSS px. Inspect both the collapsed and expanded supporting details; ensure the first secondary card does not resemble the primary answer.
+3. Run public Pages smoke for practical mode and both Native/Narrow research profiles; open the supporting disclosure and verify RR/Hanja/analysis remain present and copyable.
+4. Check keyboard focus and disclosure operation. Screen-reader announcement and manual keyboard/zoom evaluation remain separate human checks.
+
+No engine, phonology, IPA, Ukrainian adaptation, data, corpus, benchmark or source-rights behavior changed.
