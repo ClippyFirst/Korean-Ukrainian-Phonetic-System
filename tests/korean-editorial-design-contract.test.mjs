@@ -68,7 +68,7 @@ test('supporting result cards are progressively disclosed instead of competing w
   assert.match(primary,/id="panel-ipa"/u);
   assert.doesNotMatch(primary,/id="panel-romanization"|id="panel-hanja"|id="panel-analysis"/u);
   for(const id of ['panel-romanization','panel-hanja','panel-analysis']) assert.ok(supporting.includes('id="'+id+'"'));
-  assert.match(supporting,/<summary>[\\s\\S]*Додаткові відомості/u);
+  assert.match(supporting,/<summary>[\s\S]*Додаткові відомості/u);
   assert.match(html,/<details class="long-text-example">/u);
   assert.match(html,/id="nikl-stress-example"/u);
 });
@@ -379,7 +379,9 @@ test('rendered visual review captures practical mode and Strict/Soft for both re
   assert.match(review,/expectedLevels=\['Строгий','М’який'\]/u);
   assert.match(review,/value:'native',label:'ClippyFirst Native'/u);
   assert.match(review,/value:'narrow-v36',label:'ClippyFirst Narrow v36'/u);
-  assert.match(review,/target_compatible=false/u);
+  assert.match(review,/Narrow v36 must expose its IPA-derived Ukrainian output/u);
+  assert.match(review,/supporting-details-open\.png/u);
+  assert.doesNotMatch(review,/IPA-only|target_compatible=false/u);
 });
 
 
