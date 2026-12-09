@@ -575,3 +575,18 @@ def test_every_selected_narrow_v36_phone_and_sequence_has_a_model_selected_targe
         assert result["status"] == "model-selected", ipa
         assert result["ukrainian_orthography"], ipa
         assert all(item["status"] == "model-selected" for item in result["segments"]), ipa
+
+def test_exact_inherited_narrow_correspondences_remain_shared_and_unchanged():
+    from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
+
+    profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    exact = {
+        "k": "к", "t": "т", "p": "п", "b": "б", "d": "д", "ɡ": "ґ",
+        "m": "м", "n": "н", "x": "х", "ɦ": "г", "i": "і", "u": "у",
+    }
+    for ipa, expected in exact.items():
+        default = render_ipa_sequence_to_ukrainian(ipa)
+        narrow = render_ipa_sequence_to_ukrainian(ipa, ipa_profile=profile)
+        assert default["ukrainian_orthography"] == expected, ipa
+        assert narrow["ukrainian_orthography"] == expected, ipa
+        assert narrow["segments"][0]["mapping_source"] != "narrow_v36_ipa_target_overrides"
