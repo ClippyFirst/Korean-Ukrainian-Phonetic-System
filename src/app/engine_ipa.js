@@ -11,6 +11,7 @@ const NARROW_V36_IPA_PROFILE = 'clippyfirst-korean-narrow-contextual-allophones-
 const NARROW_V36_ORDERED_MAPPINGS = [...NARROW_V36_IPA_TARGET_MAPPINGS].sort(
   (a,b) => b.source_ipa.length-a.source_ipa.length || a.source_ipa.localeCompare(b.source_ipa)
 );
+const NARROW_V36_MAPPING_KEYS = new Set(NARROW_V36_IPA_TARGET_MAPPINGS.map(row=>row.source_ipa));
 
 const ORDERED_MAPPINGS = [...IPA_TARGET_MAPPINGS].sort(
   (a,b) => b.source_ipa.length-a.source_ipa.length || a.source_ipa.localeCompare(b.source_ipa)
@@ -38,7 +39,9 @@ export function traceIpaMappingDetailed(ipa,options={}){
   const orderedMappings=narrowProfile
     ? [...NARROW_V36_ORDERED_MAPPINGS,...ORDERED_MAPPINGS].sort((a,b)=>b.source_ipa.length-a.source_ipa.length || a.source_ipa.localeCompare(b.source_ipa))
     : ORDERED_MAPPINGS;
-  const mappingConflicts=narrowProfile ? {} : IPA_MAPPING_CONFLICTS;
+  const mappingConflicts=narrowProfile
+    ? Object.fromEntries(Object.entries(IPA_MAPPING_CONFLICTS).filter(([key])=>!NARROW_V36_MAPPING_KEYS.has(key)))
+    : IPA_MAPPING_CONFLICTS;
   const tokens=[];
   const features=[];
   for(let i=0;i<ipa.length;){
