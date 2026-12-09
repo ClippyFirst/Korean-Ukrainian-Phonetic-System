@@ -73,6 +73,28 @@ test('supporting result cards are progressively disclosed instead of competing w
   assert.match(html,/id="nikl-stress-example"/u);
 });
 
+test('research-only metrics and Extended IPA stay in a secondary disclosure',()=>{
+  const html=read('index.html');
+  const start=html.indexOf('<details class="research-advanced-disclosure">');
+  const end=html.indexOf('</details>',start);
+  const advanced=html.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.match(advanced,/<summary>[\\s\\S]*Розширені дані й інструменти/u);
+  assert.match(advanced,/23 608 складів/u);
+  assert.match(advanced,/id="extended-ipa-enabled"/u);
+  assert.doesNotMatch(html.slice(html.indexOf('id="research-engine-guidance"'),start),/23 608 складів/u);
+});
+
+test('methodology contents group all 24 destinations into four scannable topics',()=>{
+  const html=read('system.html');
+  const toc=html.match(/<nav class="methodology-toc"[\\s\\S]*?<\\/nav>/u)?.[0]||'';
+  assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,4);
+  assert.equal((toc.match(/<li>/gu)||[]).length,24);
+  for(const heading of ['Основи системи','Рушії та методи запису','Корейська вимова','Адаптація, перевірка й докази']) assert.ok(toc.includes(heading));
+  assert.match(toc,/href="#methodology-00a"/u);
+  assert.match(toc,/href="#methodology-16"/u);
+});
+
 test('the page uses no object-level heading or footer strips',()=>{
   for(const page of ['index.html','system.html']){
     const html=read(page);
