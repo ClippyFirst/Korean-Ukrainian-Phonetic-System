@@ -140,7 +140,7 @@ export function ipaSyllablesToUkrainian(ipaSyllables,options={}){
   if(!ipaSyllables.length){
     return {syllables:[],candidates:[],unknown:'',status:'unavailable',reason:'no_renderable_ipa_segments'};
   }
-  const mapped=ipaSyllables.map(ipa=>ipaSyllableToUkrainian(ipa,{allowProvisional}));
+  const mapped=ipaSyllables.map(ipa=>ipaSyllableToUkrainian(ipa,{...options,allowProvisional}));
   const unknown=mapped.find(item=>item.unknown)?.unknown||'';
   const hardUnavailable=mapped.find(item=>(item.status==='unavailable'&&!item.candidateStatus)||item.unknown);
   const provisional=mapped.some(item=>item.status==='provisional'||item.candidateStatus==='provisional');
