@@ -24,6 +24,8 @@ test('Narrow v36 uses its own Ukrainian correspondences without changing Native 
   });
   assert.equal(nativeDefault.text, "чч'джккш");
   assert.ok(nativeDefault.mappingTrace.every(row => row.mapping_source !== 'narrow_v36_ipa_target_overrides'));
+  assert.equal(ipaTargetForSource('', 'sʰ', {ipaProfile:NARROW_V36}).text, "с'");
+  assert.equal(ipaTargetForSource('', 'sʰ').text, 'с');
 });
 
 test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
