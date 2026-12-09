@@ -151,6 +151,10 @@ def render_ipa_sequence_to_ukrainian(
     mapping_conflicts = _IPA_MAPPING_CONFLICTS
     if ipa_profile == _NARROW_V36_IPA_PROFILE:
         mappings = {**_IPA_MAPPINGS, **_NARROW_V36_IPA_MAPPINGS}
+        mapping_conflicts = {
+            key: value for key, value in _IPA_MAPPING_CONFLICTS.items()
+            if key not in _NARROW_V36_IPA_MAPPINGS
+        }
     mapping_keys = tuple(sorted(mappings, key=lambda value: (-len(value), value)))
     source_ipa = unicodedata.normalize("NFC", ipa.strip())
     if not source_ipa:
