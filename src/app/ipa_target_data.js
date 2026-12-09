@@ -1599,6 +1599,19 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
+    "mapping_id": "N36-UKR-043",
+    "correspondence_ids": [
+      "N36-UKR-043"
+    ],
+    "source_ipa": "ɘ",
+    "target_grapheme": "и",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:narrow-v36-ukrainian-correspondence",
+    "notes": "Optional central mid unrounded vowel candidate; и is the nearest available central unrounded Ukrainian vowel, but height and exact quality differ. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
     "mapping_id": "N36-UKR-016",
     "correspondence_ids": [
       "N36-UKR-016"
