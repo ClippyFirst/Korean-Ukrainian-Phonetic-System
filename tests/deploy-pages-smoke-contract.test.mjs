@@ -16,6 +16,9 @@ function firstIndexSmokeAssertion(source) {
 test('Pages smoke assertion stays synchronized with the practical-mode UI contract', () => {
   const expected = firstIndexSmokeAssertion(workflow);
   assert.ok(index.includes(expected), 'workflow smoke phrase must occur in source index.html');
+  assert.match(workflow, /grep -Fq 'Введіть корейський текст або виберіть приклад — результат оновлюється під час введення\.' "\$index_file"/u,
+    'deployed Pages smoke must verify live-input guidance');
+  assert.match(index, /Введіть корейський текст або виберіть приклад — результат оновлюється під час введення\./u);
   assert.ok(!index.includes('Практичний режим точно відтворює вихід JavaScript-порту g2pK без словникових виправлень'), 'obsolete smoke phrase must not be reintroduced');
 });
 
@@ -40,7 +43,7 @@ test('live browser smoke verifies inline research candidate and neutral confirme
   assert.match(browserSmoke, /#candidate-value/u);
   assert.match(browserSmoke, /#candidate-note/u);
   assert.match(browserSmoke, /Немає підтвердженого запису/u);
-  assert.match(browserSmoke, /Достовірний варіант недоступний/u);
+  assert.match(browserSmoke, /Українська транскрипція недоступна/u);
   assert.match(browserSmoke, /Дослідницький результат/u);
   assert.match(browserSmoke, /#ukrainian-copy-button/u);
   assert.match(browserSmoke, /Показано попередній кандидат, не підтверджений результат/u);
@@ -59,4 +62,18 @@ test('technical engine provenance is kept on the researcher-facing methodology p
   assert.match(index, /href="\.\/system\.html">«Методологія»/u);
   assert.match(system, /JavaScript-порту g2pK/u);
   assert.match(browserSmoke, /technical engine provenance must remain available on the researcher-facing methodology page/u);
+});
+
+
+test('live responsive smoke also checks the expanded trace at 320px', () => {
+  assert.match(browserSmoke, /width: 320, height: 740/u);
+  assert.match(browserSmoke, /320px layout must not introduce horizontal overflow/u);
+  assert.match(browserSmoke, /expanded trace must remain available at 320px/u);
+  assert.match(browserSmoke, /all visible trace fields must retain mobile labels at 320px/u);
+});
+
+
+test('live long-passage smoke reports measured render duration', () => {
+  assert.match(browserSmoke, /const longPassageStartedAt = Date\.now\(\)/u);
+  assert.ok(browserSmoke.includes('long-passage render: ${passage.length'));
 });

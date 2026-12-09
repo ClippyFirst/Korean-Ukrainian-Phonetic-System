@@ -106,6 +106,10 @@ test('service UX keeps the hero, simplifies the workbench, and progressively dis
   const css=read('src/styles/main.css');
   assert.match(html,/id="input-guidance"/);
   assert.match(html,/aria-describedby="input-guidance"/);
+  assert.match(html,/результат оновлюється під час введення/);
+  assert.match(html,/Кнопка «Перетворити» повторно запускає обробку/);
+  assert.match(read('src/main.js'),/input\.addEventListener\('input',render\)/);
+  assert.match(read('src/main.js'),/document\.querySelector\('#example-button'\)\.addEventListener\('click',\(\)=>\{render\(\);/);
   assert.match(html,/<details class="trace-panel trace-disclosure">/);
   assert.match(html,/<summary class="trace-summary">/);
   assert.match(html,/id="result-romanization"/);

@@ -652,3 +652,187 @@ Starting main commit: `abe21a1dc8728e813b9eeb3adf10798be86bccbf`. UI implementat
 Applied the audit, information-hierarchy and responsive/accessibility guidance from UI/UX Pro Max, Impeccable, Vercel Web Design Guidelines, Addy Osmani's frontend UI engineering guidance and Emil Kowalski's interaction-design guidance. No third-party skill package, runtime dependency or visual asset was installed into the repository.
 
 Open PR **#556** (Narrow v36 Ukrainian target adapter) was left untouched; this UX pass does not alter or supersede its phonetic changes.
+
+
+## 2026-12-09 — scope correction: full-service functional and state audit
+
+The earlier December checkpoint is **not a complete service UX audit**. It primarily verified the landing/workbench hierarchy, responsive presentation, selected engine combinations and a subset of live interactions. It must not be read as approval of every feature or every reachable state. This section supersedes any implication that the home-page visual review alone closes the UX audit.
+
+### Service surface inventory
+
+The public service consists of two routes: the conversion workbench (`index.html`) and the methodology/documentation page (`system.html`). The workbench inventory below is derived from the shipped markup, event wiring and existing test contracts. Inventory is not equivalent to live acceptance.
+
+| Surface / feature | Required states and transitions | Existing evidence at audit start | Full audit status |
+|---|---|---|---|
+| Input editor | empty, typing, paste, Hangul/Jamo/mixed-script, whitespace/punctuation, long text, clear, repeated edits | DOM contract; engine tests; live smoke for long adversarial input | PARTIAL |
+| Quick examples | each chip loads the intended text; conversion; replace existing text | markup and public UI tests; live coverage is not exhaustive per chip | PARTIAL |
+| Long-text fixture | disclosure closed/open, load fixture, convert, wait/progress, result, recover/clear | markup; live long-passage path currently fails in deployment run 48359893863 | PARTIAL |
+| Processing mode | Practical ↔ Research; controls shown/hidden; values retained/reset consistently | source contracts and live smoke for selected transitions | PARTIAL |
+| Practical g2pK | ordinary output, candidate/unconfirmed output, unavailable output, IPA, status, warnings | engine tests and live smoke | PARTIAL |
+| Research engine | Native ↔ Narrow v36, selected profile label/status, profile-specific IPA and Ukrainian path | selector tests; live smoke exercises both profiles | PARTIAL |
+| Research level | Strict ↔ Soft for each profile; unresolved, fallback, confidence/status changes | source tests; live smoke exercises selected Strict/Soft cases | PARTIAL |
+| Ukrainian result state | accepted/primary, candidate selected, no candidate, provisional/unavailable; copy visibility and pressed state | result-tabs and live smoke contracts | PARTIAL |
+| IPA result | broad vs narrow label, empty/unresolved, normal, long, no Hangul leakage, copy | IPA/profile tests and live smoke | PARTIAL |
+| Extended IPA | toggle off/on, Native layer visibility, Narrow automatic layer, unavailable layer, explanatory content | extended-IPA UI/profile tests; selected live checks | PARTIAL |
+| Supporting results | secondary disclosure closed/open; RR, Hanja, analysis present; each copy action; missing/empty sub-result | markup and component tests; live checks are incomplete | PARTIAL |
+| Hanja conversion | lazy chunk loading, known terms, mixed Hangul/Hanja, unknown terms, punctuation, failure/loading state, copy | dictionary/UI tests; live known-term case | PARTIAL |
+| Syllable trace | disclosure closed/open, populated/empty trace, long trace, mobile labels, overflow, keyboard operation | trace and live mobile check at 390px | PARTIAL |
+| Alternative readings | panel hidden/visible, zero/one/many alternatives, selection and relation to main result | result-tabs source contract; no complete live state sweep | PARTIAL |
+| Spelling suggestions | hidden/visible, one/many suggestions, apply suggestion, preserve original input unless chosen, dismissal/update | dedicated spelling tests; live interaction sweep not established | PARTIAL |
+| Clipboard actions | each output type, candidate/clean candidate, success, denied permission, empty/disabled action, keyboard recovery | clipboard source contract; live denial tested for IPA only | PARTIAL |
+| Clear/reset | clear populated input, clear after candidate/fallback, reset result panels, status, suggestions and counters | source contract; complete live transition coverage not established | PARTIAL |
+| Feedback/status regions | processing, completion, warning, candidate/unavailable, copy success/failure; announcement frequency | source contract and selected live announcement | PARTIAL |
+| Navigation | service ↔ methodology, skip links, every TOC fragment, external references, back navigation | 24 methodology anchors validated; live representative fragment only | PARTIAL |
+| Methodology page | all sections, long tables/code/examples, anchor offset, mobile reading, external links and return path | source anchor check and representative live mobile check | PARTIAL |
+| Responsive/accessibility | 1440, 1024/768, 390, 320; zoom/reflow; keyboard order; focus; reduced motion; screen-reader names/statuses | editorial screenshots and selected 390px live check; no full manual AT pass | PARTIAL |
+| Runtime/network resilience | JS/chunk failure, slow processing, clipboard denial, offline/local-only boundary, browser errors | CSP and selected failure simulation; not a complete fault-injection suite | TODO |
+
+### Required cross-product state coverage
+
+The audit must exercise meaningful combinations, not every mathematically possible combination. At minimum:
+
+1. Practical mode × empty / ordinary / mixed-script / unresolved-or-provisional / long input.
+2. Research mode × Native and Narrow v36 × Strict and Soft, including a case with a normal result and a case with a fallback or unavailable target.
+3. Result state × primary/candidate selection × copy enabled/disabled × status/announcement.
+4. Extended IPA × off/on × Native/Narrow, confirming the documented profile-specific behavior.
+5. Supporting disclosures × collapsed/expanded × populated/empty, including RR, Hanja, analysis, alternatives and syllable trace.
+6. Clipboard × each exposed copy action × permission success/failure, including clean candidate copy and exact selected fallback text.
+7. Spelling suggestions × no suggestion / suggestions available / apply / subsequent edit.
+8. Layout × desktop, tablet, mobile and 320px × long content and expanded panels.
+9. Navigation × both routes × all in-page anchors, with keyboard and browser back/forward.
+10. Fault states × delayed/lazy Hanja chunk, clipboard denial, unresolved pronunciation and browser runtime errors.
+
+For each case record: precondition, action, visible result, accessible name/status, focus behavior, copy payload if applicable, viewport, browser errors, screenshot/evidence, and disposition (PASS / FAIL / BLOCKED / NOT RUN).
+
+### Current evidence and blockers
+
+- Existing test files cover many contracts (including public UI wiring, research selector, result tabs, Extended IPA, Hanja, spelling suggestions and deploy smoke), but source assertions do not prove that every interactive state works in a real browser.
+- The latest test run on `67c3b06` passed 1,822 tests; the Verify workflow and editorial visual-review workflow passed. These results are supporting evidence, not full feature-state acceptance.
+- Deployment run **48359893863** deployed the Pages artifact and passed HTTP smoke, but its final live Playwright step **failed** during the long adversarial passage scenario. Therefore the live end-to-end gate is not DONE_VERIFIED.
+- Manual keyboard-only, browser zoom/reflow and screen-reader review have not been completed and must remain explicit human checks.
+- No feature is marked DONE_VERIFIED in this full-service matrix solely because a unit test, source contract or screenshot exists. Existing implementation is preserved; the audit status is deliberately conservative.
+
+### Closure criteria
+
+Close this audit only after (a) every row above has a documented state sweep and evidence, (b) meaningful profile/mode/state combinations have passed in a real browser, (c) all detected defects are fixed and retested, (d) desktop/tablet/mobile/320px layouts are inspected with disclosures both closed and open, (e) keyboard and screen-reader/zoom checks are recorded, and (f) the final live deployment smoke passes against the exact audited commit. A successful build or a first-page screenshot alone cannot satisfy these criteria.
+
+
+## 2026-12-09 — review against the five requested design/engineering skill sets
+
+This pass used the requested repositories as review frameworks, not as packages to install. Their instructions were read from the upstream repositories; no external skill code, dependency, token set or design system was copied into the product.
+
+### Frameworks consulted and how they were applied
+
+| Reference | Review lens applied to this service |
+|---|---|
+| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Product-specific visual language, hierarchy, token consistency, component states/variants, responsive composition. Preserve the existing Jogakbo/Korean–Ukrainian identity instead of replacing it with a generic SaaS template. |
+| [Impeccable](https://github.com/pbakaus/impeccable) | Separate deterministic implementation checks from design judgment; inspect accessibility, performance, responsive behavior, theme/token integrity and product-specific implementation integrity. Findings must be reproducible and severity-ranked. |
+| [Emil Kowalski skills](https://github.com/emilkowalski/skills) | Motion must justify itself, respect interaction frequency, remain interruptible, use explicit properties and short durations, and preserve reduced-motion behavior. |
+| [Vercel Agent Skills — Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | Semantic controls, keyboard/focus states, labels, dynamic announcements, long-content handling, responsive reflow, explicit transitions and empty-state handling. |
+| [Addy Osmani Agent Skills](https://github.com/addyosmani/agent-skills) | WCAG 2.2 AA audit discipline, browser-based verification, keyboard and assistive-technology checks, performance and error recovery. |
+
+### Current source-level observations
+
+These are verified source observations, not claims of full browser or WCAG conformance.
+
+- **Product identity — preserved.** Both public pages declare the same Jogakbo editorial visual system. The current interface remains specific to Korean pronunciation and Ukrainian transcription; no generic dashboard redesign is recommended.
+- **Primary task entry — positive.** The workbench has a labelled Korean textarea, concise task guidance, a skip link, four short examples, a separately disclosed long stress fixture, and native radio controls for practical/research mode.
+- **Progressive disclosure — positive.** Engine/profile/level controls are conditional on research mode; long text and technical details are disclosed separately. Supporting results and trace have their own disclosure surfaces.
+- **Result trust — positive.** The markup and rendering code distinguish primary, candidate, provisional and unavailable Ukrainian output; IPA has a profile-dependent label; provenance/status metadata is kept with the relevant result rather than being presented as an unrelated global notice.
+- **Keyboard/focus — positive, source-level.** The styles include a global `:focus-visible` treatment and compound-control `:focus-within` treatments. The textarea suppresses its own outline only inside a parent shell that exposes a visible focus-within border/outline. This still requires keyboard verification in a browser.
+- **Reduced motion — positive, source-level.** Both base and editorial styles include `prefers-reduced-motion: reduce` handling. The reviewed editorial interactions use explicit transition properties rather than `transition: all`; hover lift is gated to fine pointers.
+- **Touch targets — mixed by design, verify rendered dimensions.** Base mini-buttons are smaller than 44 px, while coarse-pointer rules raise key controls (navigation, examples, actions, copy, output options and disclosure summaries) to at least 44 px. The 44 px treatment is an enhanced target, not a substitute for checking the WCAG 2.2 AA 24×24 px size-or-spacing requirement on every interactive element.
+- **Methodology navigation — prior finding superseded.** The earlier UX-03 finding claimed that no contents navigation existed. Current `system.html` has a four-group methodology TOC with 24 fragment links and a return-to-service link. The old finding is stale and should be treated as resolved at source level; all fragments still require live navigation checks at desktop and mobile widths.
+- **Performance — not yet measured.** `src/main.js` calls `render()` on every input event. That is a measurable performance question, especially for the 5,198-character fixture, but source inspection alone does not establish a user-visible regression. Keep the existing performance hypothesis open until browser timings are collected.
+- **Dynamic accessibility — partial.** Result announcements and clipboard recovery exist in the current code/tests, but a real screen-reader/browser pairing has not been exercised in this pass. Do not infer announcement quality from the presence of `aria-live` or `role=status` alone.
+
+### Fresh public-page capture
+
+The current public Pages routes were fetched with fresh cache bypass and full-page desktop/mobile capture requests:
+
+- Workbench: [public service](https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/)
+- Methodology: [methodology page](https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/system.html)
+- Capture targets: workbench at 1440 px and 390 px; methodology at 1440 px and 390 px.
+
+The capture service returned screenshot assets and live HTML/links for all four requests. However, this session could not complete the browser-interaction handoff needed to inspect the screenshot assets and exercise dynamic states: the isolated browser interaction path required user authorization and was refused. Therefore these are **capture attempts, not accepted visual evidence** under the Product Design audit standard. No visual pass, keyboard pass, screen-reader pass, contrast pass or live interaction pass is claimed from these captures.
+
+### Motion and component-state checklist to retain in the full audit
+
+- Buttons: rest / hover (fine pointer only) / focus-visible / active / disabled / copy-success.
+- Native controls: unchecked / checked / keyboard focus / pointer focus / disabled / selected value announced.
+- Disclosures: collapsed / expanded / keyboard toggle / long-content scroll / focus remains visible.
+- Result cards: empty / populated / candidate / provisional / unavailable / warning / copy success / copy failure.
+- Layout: desktop / tablet / 390 px / 320 px / 200% zoom, with both collapsed and expanded panels.
+- Motion: normal preference / reduced-motion preference / repeated rapid state changes; confirm no animation blocks reading, focus or repeated actions.
+
+### Revised disposition
+
+The requested five frameworks improve the audit criteria and sharpen the existing checklist; they do not justify a broad visual rebrand. The existing identity and many sound accessibility patterns should be retained. The most important unfinished evidence remains real-browser feature-state coverage, long-text performance measurement, complete methodology fragment navigation, and manual keyboard/screen-reader/200%-zoom checks. The full-service audit remains **PARTIAL**.
+## 2026-12-09 — live conversion guidance correction
+
+**Status: PARTIAL — source and contract test updated; exact-head CI and live interactive acceptance are pending.**
+
+- **Finding:** the visible input guidance instructed users to type/pick an example and then press “Перетворити”, but src/main.js also invokes the complete render() path on every textarea input event. The button therefore repeats the conversion rather than initiating it. This mismatch could make users wait for a button that is not required and obscures the actual live-update behavior.
+- **Change:** corrected the guidance to say that the result updates while typing and that “Перетворити” reruns processing. The button and existing event behavior were preserved; no conversion timing, engine, phonological, IPA or Ukrainian-adaptation logic changed.
+- **Regression guard:** extended tests/web-ui-contract.test.mjs to assert both the user-facing explanation and the input/button event wiring.
+- **Fresh public inspection:** the current Pages workbench and methodology routes returned fresh HTML and link inventories. The live workbench markup confirms the primary task, native practical/research choices, profile/level controls, result/copy controls, supporting disclosures and trace. This validates the shipped page structure only; it is not a dynamic interaction or visual acceptance pass.
+- **Automated verification:** PR-head workflows 48365342176 (tests), 48365342031 (Verify), 48365342123 (Editorial visual review) and 48365341868 (master table/research artifacts) passed before this small copy/test correction. The correction itself is on the PR branch and requires a fresh exact-head CI run.
+- **Disposition:** the copy mismatch is corrected. The full feature/state matrix remains PARTIAL. The live long-passage deployment smoke previously failed on main commit 67c3b06ee6642cf9371654386f991c55d90c57bf; the current documentation PR does not deploy the site. Manual keyboard, zoom and screen-reader checks remain outstanding.
+### CI regression found and corrected — 2026-12-09
+
+- Exact-head CI for commit ad2eb042c5828b9d70c68b329f588595fdf4f2d5 exposed a stale assertion in tests/korean-editorial-design-contract.test.mjs: it still required the old instruction to press “Перетворити”. This was a real test failure, not an application runtime failure; the new UI guidance correctly describes live conversion.
+- Updated that editorial contract to assert both the live-update explanation and the button's repeat-processing role. The focused web contract already checks the same user-facing copy and input/button event wiring.
+- At the time of this update, Python 3.11/3.12/3.13, wheel install, teacher corpus audit, editorial visual review and research artifact workflows passed; the web test, browser regression and browser G2P jobs failed solely because of the stale assertion. A new exact-head CI run is required before classifying the correction as verified.
+### Live deployment smoke assertion correction — 2026-12-09
+
+- Retrieved the complete failed deploy job log for run 48359893863. The failure occurred before the long-passage scenario: the smoke expected the obsolete label “Достовірний варіант недоступний”, while the current UI correctly renders “Українська транскрипція недоступна” for that unavailable state.
+- Updated scripts/smoke-live-pages-browser.mjs to assert the current explicit Ukrainian-transcription label. This changes only the test expectation; it does not weaken the state check or alter runtime behavior.
+- The long-passage section later in the same smoke script has therefore not yet been exercised by that failing run. Its result remains unknown, not failed or passed. A new deployed run against an audited commit is still required.
+### Second stale live-smoke contract found and corrected — 2026-12-09
+
+- The exact-head CI run for ba10a14e45f9d11ce81f1a7a705c5f79c82a9a6a showed 1,821/1,822 web tests passing. The remaining failure was tests/deploy-pages-smoke-contract.test.mjs, which still asserted the retired “Достовірний варіант недоступний” string against scripts/smoke-live-pages-browser.mjs. The Browser G2P integration workflow failed for the same contract assertion before its browser scenario could execute.
+- Updated the contract assertion to the current UI string “Українська транскрипція недоступна”. The live smoke's state assertion remains present and was not removed or weakened.
+- At this checkpoint, Python 3.11 and 3.13, clean wheel installation, teacher corpus audit, master table/research artifacts and editorial visual review passed on the previous head; Python 3.12 and exhaustive test-case extraction were still running. Exact-head CI for the correction commit is required.
+- This sequence demonstrates that the long adversarial browser scenario still has not run to completion: the failures were source-contract assertions executed before launch, not a failing conversion result. Keep live passage acceptance PARTIAL until a deployed smoke run reaches and completes its final assertions.
+### Exact-head CI verified — 2026-12-09
+
+**Status: DONE_VERIFIED for the committed source/test corrections; full-service UX audit remains PARTIAL.**
+
+- Verified exact head: `89dbde1faceb18e664137a168d30e1d392795f51` on `audit/full-service-ui-states-2026-12-09`.
+- Workflow `48372660024` (`tests`) passed all six jobs: web, wheel-install, Python 3.11, Python 3.12, Python 3.13 and teacher-corpus-audit.
+- Workflow `48372660138` (`Browser G2P integration`) passed `browser-g2p`.
+- Workflow `48372660172` (`Verify Korean–Ukrainian system`) passed Python regression/data integrity, browser regression/build and clean wheel installation. Official NIKL metadata-only inventory was skipped by workflow policy; it is not counted as passed.
+- Workflow `48372660216` (`Editorial visual review`) passed rendered desktop, tablet and mobile review and uploaded artifact `16316298550`.
+- Workflow `48372660042` (exhaustive test-case register extraction) and `48372660067` (master table/research corpus artifacts) passed.
+- The build still emits an existing Vite warning that several generated chunks exceed 500 kB (including Hanja dictionary chunks and the main bundle). Builds succeed; this remains a performance/bundle-size follow-up, not a release-blocking failure established by this audit.
+- These CI results verify the branch code, source contracts, browser G2P integration, builds, corpus artifacts and editorial render review. They do **not** run the separate deployed Pages live Playwright smoke against this unmerged branch, and they do not replace manual keyboard, screen-reader or 200% zoom testing.
+- The previous note that exact-head CI was pending is superseded by this verified result. The full feature/state matrix and live deployed acceptance remain PARTIAL until the closure criteria above are met.
+### Exact-head CI and fresh production inspection — 2026-12-09
+
+**Status: source/test branch DONE_VERIFIED; production deployment and full manual UX acceptance PARTIAL.**
+
+- Re-polled every workflow for exact branch head `2aa6e6f464275ba7a2ef12b536cc45b242ff546b`: `48373355542` tests, `48373355734` Browser G2P integration, `48373355957` Verify Korean–Ukrainian system, `48373356240` Editorial visual review, `48373356197` exhaustive test-case register extraction, and `48373355885` master table/research corpus artifacts all completed with conclusion `success`. Duplicate Verify run `48373342361` also succeeded. This supersedes the previous in-progress note.
+- Fetched the current public Pages workbench and methodology pages with a fresh request. The workbench still serves the old instruction to type/select an example and then press “Перетворити”; the branch source correctly says that output updates while typing and the button reruns processing. The live site is still based on `main` at `67c3b06ee6642cf9371654386f991c55d90c57bf`, while PR #557 remains open/Draft at `2aa6e6f...`. Thus the correction is verified in source but **not yet deployed**. This is a confirmed production copy mismatch, not merely a hypothetical issue.
+- Reviewed the 340-line live browser smoke. It exercises practical-mode Ukrainian aspiration/fortis target conventions, candidate/unconfirmed result states, Native and Narrow v36 × Strict/Soft, confidence disclosure, IPA output, Hanja lazy dictionary conversion, the long adversarial passage, clipboard-denial recovery, live-region content, 390px trace labels/no horizontal overflow, and methodology fragment navigation. Its long-passage scenario has not yet completed against a deployed build.
+- Tightened the deployment gate so the post-deploy HTTP smoke also asserts the corrected live-input guidance. Added a contract test tying that assertion to `index.html`. This prevents the old copy from silently reappearing after deployment.
+- The Pages workflow deploys only on pushes to `main` or manual dispatch; it is not run for this PR. No merge or production deployment was performed. After PR #557 is merged by the repository owner, the workflow should build, deploy and execute the full Playwright smoke including the long passage.
+- The earlier isolated live-browser interaction request was refused pending separate authorization. Fresh page scraping confirms served markup and navigation targets, but it is not equivalent to dynamic keyboard/screen-reader interaction. Do not claim manual keyboard, screen-reader, or 200% zoom acceptance.
+- **Current disposition:** full-service UX audit remains `PARTIAL`. Code contracts and CI are `DONE_VERIFIED`; live production correction and deployed Playwright acceptance are `BLOCKED` on the unmerged PR/deploy trigger; manual assistive-technology and 200%-zoom checks remain `BLOCKED` on an authorized interactive/manual session. The 5,198-character render-performance concern remains a measurement task, not a confirmed defect.
+
+### Additional narrow-mobile live smoke coverage — 2026-12-09
+
+- Extended `scripts/smoke-live-pages-browser.mjs` so the expanded syllable trace is checked at both 390px and 320px, including horizontal overflow, trace availability and visible field labels. The deploy smoke contract now guards the 320px assertions.
+- This is an automated browser check queued for the next exact-head CI run; it is not yet a passed deployed-browser result. It does not substitute for actual browser zoom at 200% or assistive-technology testing.
+
+- Extended the deployed long-passage browser smoke to record wall-clock time from filling the 5,198-character fixture until the expected rendered result state is ready. The smoke reports a measurement without imposing an unvalidated performance threshold; this will turn the render-performance concern into observable evidence when the branch is deployed.
+- Added a source-contract test for the timing report. The exact-head workflow run for the resulting commit is pending; no performance number is claimed before the live run executes.
+
+### Final exact-head verification — 2026-12-09
+
+**Verified source/test head:** `b8385b4691ebaf5aeb71452ddc74d022dbf17ecd`.
+
+- All six PR workflows completed successfully on this exact head: `48385536429` tests (web, wheel install, Python 3.11/3.12/3.13, teacher corpus audit); `48385536526` Browser G2P integration; `48385536528` Verify Korean–Ukrainian system (Python regression/data integrity, browser regression/build, clean wheel install; optional official NIKL metadata-only inventory skipped by policy); `48385536574` Editorial visual review (desktop/tablet/mobile); `48385536613` exhaustive test-case register extraction; `48385536500` master table/research corpus artifacts. Duplicate push Verify `48385522186` also succeeded.
+- The updated source contract now checks the corrected live-input guidance against `index.html`; deployed smoke checks both 390px and 320px expanded trace layouts and reports measured long-passage render time when run.
+- **Production remains on main `67c3b06ee6642cf9371654386f991c55d90c57bf`; PR #557 is still open and Draft.** A fresh public fetch confirmed the deployed workbench still shows the old misleading input instruction. The PR branch contains the correction and stricter deploy/browser checks, but they are not in production until merged and deployed.
+- Dynamic live browser interaction was attempted only through the previously authorized route; that route again explicitly refused execution because user authorization was declined. No further attempt will be made. Consequently live deployed Playwright, keyboard-only, screen-reader, 200% zoom/reflow, and the 5,198-character render timing remain **BLOCKED** on merge/deploy and an authorized/manual browser session. Do not infer these results from source contracts or screenshots.
+- **Final disposition:** code/test corrections and CI = `DONE_VERIFIED`; production guidance correction and deployed browser smoke = `BLOCKED` on merge/deploy; manual keyboard/screen-reader/200%-zoom acceptance = `BLOCKED` on interactive/manual access; performance measurement = `TODO` until the deployed smoke can execute. Full-service UX audit = `PARTIAL`, not release-approved.

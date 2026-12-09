@@ -197,6 +197,7 @@ try {
   assert.equal(hanjaOutput, '政府는 經濟 發展을 硏究한다.',
     'the deployed deterministic dictionary must convert known Sino-Korean words and preserve Korean particles/endings');
 
+  const longPassageStartedAt = Date.now();
   await page.locator('#source-input').fill(passage);
 
   try {
@@ -229,6 +230,9 @@ try {
     throw error;
   }
 
+  const longPassageElapsedMs = Date.now() - longPassageStartedAt;
+  console.log(`INFO long-passage render: ${passage.length} chars completed in ${longPassageElapsedMs} ms`);
+
   const initialUkrainian = (await page.locator('#result-ukrainian').innerText()).trim();
   const candidate = (await page.locator('#candidate-value').innerText()).trim();
   const outputLabel = (await page.locator('#ukrainian-output-label').innerText()).trim();
@@ -240,7 +244,7 @@ try {
     'candidate option must be enabled when the engine returns a candidate');
   assert.equal(initialUkrainian, 'Немає підтвердженого запису',
     'unconfirmed mode must not present a candidate as an accepted result');
-  assert.equal(outputLabel, 'Достовірний варіант недоступний',
+  assert.equal(outputLabel, 'Українська транскрипція недоступна',
     'the primary-result label must disclose that no accepted Ukrainian output exists');
   assert.equal(await page.locator('#ukrainian-copy-button').isVisible(), false,
     'the primary-result copy action must not copy a neutral status as Ukrainian output');
@@ -317,6 +321,19 @@ try {
   assert.ok(mobileTrace.document <= mobileTrace.viewport,
     `mobile trace must not introduce horizontal overflow (${mobileTrace.document}px > ${mobileTrace.viewport}px)`);
 
+  await page.setViewportSize({ width: 320, height: 740 });
+  const narrowMobile = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    traceVisible: !document.querySelector('#trace-list')?.hidden,
+    labelledFields: [...(document.querySelectorAll('#trace-list .trace-row [data-label]'))].every(field =>
+      Boolean(field.dataset.label && getComputedStyle(field, '::before').content !== 'none'))
+  }));
+  assert.ok(narrowMobile.document <= narrowMobile.viewport,
+    `320px layout must not introduce horizontal overflow (${narrowMobile.document}px > ${narrowMobile.viewport}px)`);
+  assert.equal(narrowMobile.traceVisible, true, 'expanded trace must remain available at 320px');
+  assert.equal(narrowMobile.labelledFields, true, 'all visible trace fields must retain mobile labels at 320px');
+
   // Check the methodology contents and one representative fragment on mobile.
   const systemUrl = new URL('system.html', baseUrl);
   systemUrl.searchParams.set('__smoke', String(Date.now()));
@@ -331,7 +348,7 @@ try {
     'methodology contents links must navigate to real section anchors');
   assert.deepEqual(pageErrors, [], 'UX smoke must not introduce browser runtime errors');
 
-  console.log('PASS live UX smoke: deterministic Hanja dictionary chunk and output; live result announcement; mode disclosure; clipboard-denial fallback; mobile trace labels at 390px; methodology navigation');
+  console.log('PASS live UX smoke: deterministic Hanja dictionary chunk and output; live result announcement; mode disclosure; clipboard-denial fallback; mobile trace labels at 390px and 320px; methodology navigation');
 
   console.log(`PASS live browser smoke: ${passage.length} Korean input characters; inline candidate ${candidate.length} chars; IPA ${ipa.length} chars; status=${status}`);
 } finally {
