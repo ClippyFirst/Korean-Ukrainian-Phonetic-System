@@ -1,3 +1,22 @@
+# 2026-12-09 — Narrow v36-only Ukrainian target adapter integration (PARTIAL — CI pending)
+
+**Implementation branch:** `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`  
+**Base:** `abe21a1dc8728e813b9eeb3adf10798be86bccbf`  
+**Research input:** [Narrow v36 IPA → Ukrainian correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), previously prepared on PR #555.  
+**Scope boundary:** Narrow v36 profile-specific target adaptation only. Native default IPA inventory and default target correspondences remain unchanged.
+
+- **DONE_VERIFIED — profile isolation:** added `data/korean/narrow_v36_ipa_target_overrides.csv`; Python and Browser adapters select it only for profile id `clippyfirst-korean-narrow-contextual-allophones-v36`. Shared/default calls continue using the existing canonical/override tables.
+- **DONE_VERIFIED — implementation:** Python `render_ipa_sequence_to_ukrainian(..., ipa_profile=...)` and Browser `ipaTargetForSource(..., {ipaProfile})` support the Narrow-specific map. Typed profile candidate functions pass the exact profile id. The generated Browser projection exports `NARROW_V36_IPA_TARGET_MAPPINGS`.
+- **DONE_VERIFIED — mapping inventory:** 43 rows, 28 model-selected nearest/exact practical decisions and 15 provisional optional-variant candidates. Notes identify approximations and lost features. Fortisness and aspiration use base Ukrainian consonant spelling in Narrow; IPA and trace preserve the distinction.
+- **DONE_VERIFIED — parser support:** added Narrow-specific bases `ʎ`, `ɰ`, `c`, and vowel `ɘ` to the generic inspectable IPA segment parser. This is additive parser support only; Native output mapping remains unmodified.
+- **DONE_VERIFIED — regression coverage authored:** Python checks every row and confirms Native/default outputs remain `t͡ɕ→ч`, `d͡ʑ→дж`, `k͈→кк`; Browser checks the full generated map and the same isolation boundary.
+- **TODO — verification:** exact-head GitHub CI must pass Python, Browser, generated-data consistency, clean wheel, source-rights and build checks. No local test run is claimed: direct container GitHub access was unavailable; GitHub Actions is the verification route.
+- **TODO — final handoff reconciliation:** record exact-head workflow results, commit SHA and any remaining failure/blocker after CI completes.
+
+The 43-row profile map contains 28 selected rows and 15 provisional candidate rows. Provisional rows remain visible only through the existing explicit research-candidate opt-in. No global `ipa_target_overrides.csv` or Native target mapping has been changed.
+
+---
+
 # 2026-12-08 — research engine selector UX correction (DONE_VERIFIED)
 
 **Implementation branch:** `fix/research-engine-radio-card-selector-ux-2026-12-08`  
