@@ -164,3 +164,13 @@ A repository-derived review is recorded in [Narrow v36 IPA → Ukrainian practic
 - **TODO — exact-head verification:** CI on the final PR head must pass Python, Browser, generated projection, source registry/rights, clean wheel and build checks. Earlier run failures were stale assertions for old Narrow spellings and are updated; no subsequent result is assumed until the exact-head workflow completes.
 
 This is an authored practical Ukrainian adaptation, not a claim that every target is an exact Ukrainian phoneme. The status “model-selected” means the project has selected a documented nearest spelling; it is not an independent gold label. Optional IPA alternatives remain provisional and are not promoted to selected source phones.
+
+
+### Static source/projection reconciliation (2026-12-09)
+
+- Narrow registry: 103 unique IPA keys; 76 `model-selected`, 27 `provisional`; no duplicate source keys.
+- Generated Browser projection: 103 rows and field-by-field match to the CSV for mapping id, source IPA, target, status, source reference and notes.
+- Shared/default target data: 93 `IPA_TARGET_MAPPINGS` and the conflict table are identical to the default-branch generated data; the Native/default mapping set was not rewritten.
+- Selected Narrow inventory: 57 selected IPA phones/sequences checked against the Narrow override plus shared/default map; no selected item was missing.
+- Source registry: S087–S094 are present and source IDs remain unique.
+- Runtime test workflows are still queued; these static reconciliations do not substitute for Python/Browser CI.
