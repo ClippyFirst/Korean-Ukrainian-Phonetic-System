@@ -11,18 +11,18 @@ import {
 const NARROW_V36 = 'clippyfirst-korean-narrow-contextual-allophones-v36';
 
 test('Narrow v36 uses its own Ukrainian correspondences without changing Native defaults', () => {
-  const narrow = ipaTargetForSource('', 't͡ɕ d͡ʑ k͈ ɕʰ', {
+  const narrow = ipaTargetForSource('', 't͡ɕ t͡ɕʰ d͡ʑ k͈ ɕʰ', {
     ipaProfile: NARROW_V36,
     allowProvisional: true
   });
-  assert.equal(narrow.text, 'цьдзьксь');
+  assert.equal(narrow.text, 'цьчдзьксь');
   assert.equal(narrow.status, 'model-selected');
   assert.ok(narrow.mappingTrace.every(row => row.mapping_source === 'narrow_v36_ipa_target_overrides'));
 
-  const nativeDefault = ipaTargetForSource('', 't͡ɕ d͡ʑ k͈ ɕʰ', {
+  const nativeDefault = ipaTargetForSource('', 't͡ɕ t͡ɕʰ d͡ʑ k͈ ɕʰ', {
     allowProvisional: true
   });
-  assert.equal(nativeDefault.text, 'чджккш');
+  assert.equal(nativeDefault.text, "чч'джккш");
   assert.ok(nativeDefault.mappingTrace.every(row => row.mapping_source !== 'narrow_v36_ipa_target_overrides'));
 });
 
