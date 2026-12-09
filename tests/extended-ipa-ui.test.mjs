@@ -9,6 +9,7 @@ const css = readFileSync(new URL('../src/styles/main.css', import.meta.url), 'ut
 
 test('Extended IPA is opt-in for Native and automatic for the Narrow v36 research engine', () => {
   assert.match(html, /id="extended-ipa-enabled"/);
+  assert.match(html,/У Narrow v36 вузький IPA відображається автоматично/u);
   assert.match(html, /id="panel-extended-ipa"[^>]*hidden/);
   assert.match(html, /id="extended-ipa-phonemic"/);
   assert.match(html, /id="extended-ipa-phonemic-status"/);
