@@ -16,6 +16,9 @@ function firstIndexSmokeAssertion(source) {
 test('Pages smoke assertion stays synchronized with the practical-mode UI contract', () => {
   const expected = firstIndexSmokeAssertion(workflow);
   assert.ok(index.includes(expected), 'workflow smoke phrase must occur in source index.html');
+  assert.match(workflow, /grep -Fq 'Введіть корейський текст або виберіть приклад — результат оновлюється під час введення\.' "\$index_file"/u,
+    'deployed Pages smoke must verify live-input guidance');
+  assert.match(index, /Введіть корейський текст або виберіть приклад — результат оновлюється під час введення\./u);
   assert.ok(!index.includes('Практичний режим точно відтворює вихід JavaScript-порту g2pK без словникових виправлень'), 'obsolete smoke phrase must not be reintroduced');
 });
 
