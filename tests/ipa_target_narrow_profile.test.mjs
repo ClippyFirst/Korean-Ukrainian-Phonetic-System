@@ -100,3 +100,20 @@ test('Narrow v36-only IPA bases are recognized by the inspectable segment parser
   assert.equal(parsed[2].features.place, 'palatal');
   assert.equal(parsed[3].features.major_class, 'vowel');
 });
+
+test('every selected Narrow v36 source phone/sequence resolves without provisional fallback', () => {
+  const selected = [
+    'k','t','p','ɡ','d','b','k͈','t͈','p͈','kʰ','tʰ','pʰ',
+    't͡ɕ','t͡ɕ͈','t͡ɕʰ','d͡ʑ','sʰ','ɕʰ','s͈',
+    'm','n','ŋ','ɲ','ɾ','l','ʎ','k̚','t̚','p̚',
+    'h','ç','x','ɸʷ','ʝ','ɣ','β','ɦ',
+    'a̠','ʌ̹','o̞','e̞','ɛ̝','ø̞','i','u','ɯ',
+    'ja̠','jɛ̝','jʌ̹','je̞','jo','ju','wa̠','wɛ̝','wʌ̹','we̞','ɰi'
+  ];
+  for (const ipa of selected) {
+    const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36});
+    assert.equal(result.status, 'model-selected', ipa);
+    assert.ok(result.text, ipa);
+    assert.ok(result.mappingTrace.every(row => row.status === 'model-selected'), ipa);
+  }
+});
