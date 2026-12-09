@@ -823,3 +823,6 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 
 - Extended `scripts/smoke-live-pages-browser.mjs` so the expanded syllable trace is checked at both 390px and 320px, including horizontal overflow, trace availability and visible field labels. The deploy smoke contract now guards the 320px assertions.
 - This is an automated browser check queued for the next exact-head CI run; it is not yet a passed deployed-browser result. It does not substitute for actual browser zoom at 200% or assistive-technology testing.
+
+- Extended the deployed long-passage browser smoke to record wall-clock time from filling the 5,198-character fixture until the expected rendered result state is ready. The smoke reports a measurement without imposing an unvalidated performance threshold; this will turn the render-performance concern into observable evidence when the branch is deployed.
+- Added a source-contract test for the timing report. The exact-head workflow run for the resulting commit is pending; no performance number is claimed before the live run executes.
