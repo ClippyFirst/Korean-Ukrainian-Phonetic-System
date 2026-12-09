@@ -18,6 +18,16 @@
 
 **Final exact-head verification:** commit `467d35a9d582c8c10b5bde00ad984ed3146e76cf` passed GitHub Actions Verify [48253735154](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48253735154): clean wheel installation, Browser regression tests/build, and Python regression/data integrity all passed; the official NIKL metadata-only inventory was skipped by its path filter.
 
+## 2026-12-09 — Ukrainian closest-target adjudication (DONE_VERIFIED research / runtime TODO)
+
+- **DONE_VERIFIED — comparative adjudication:** updated [Narrow v36 IPA → Ukrainian practical correspondence table](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), adding §3.3 with one default Ukrainian target for each disputed selected phone, explicit feature trade-offs, confidence limits, and worked Ukrainian examples. This is a reasoned project policy, not a claim that all targets are exact or experimentally validated.
+- **Key selected defaults:** [t͡ɕ]→ць; [d͡ʑ]→дзь; [t͡ɕ͈]→ць; [t͡ɕʰ]→ць; [ɕʰ]→сь; [h]→г (place-preserving approximation; х remains the voiceless/perceptual alternative); [ç]→х with contextual softening; [ɸʷ]→ф; [β]→в; [ɣ]→г (analysis-dependent); [ʝ]→й; [ø̞]→о; optional [y]→у; [ɰi]→йі, with word-initial ї where orthography permits.
+- **Orthographic contrast policy:** fortis [͈] and aspiration [ʰ] are not Ukrainian spelling contrasts. The target should use base letters (e.g. к/т/п), retain the exact modifiers in IPA/feature metadata, and not imply gemination by doubling or aspiration by a Ukrainian apostrophe. Likewise [s͈]→с, not сс.
+- **Evidence examples:** Ukrainian [t͡sʲ] in ці, [d͡zʲ] in дзьоб, [sʲ] in сіль/сьогодні; Vakulenko (2019) documents [β̞] in мавпи and [β] in Рівне, supporting [β]→в. Shim (2021) is used for broad Korean consonant correspondences but not blindly projected from Hangul categories onto distinct surface IPA phones. JIPA (2017), Vakulenko (2018/2019), Ishchenko (2019), and feature-distance work are cited with their limitations.
+- **Important limits:** [t͡ɕ]/[d͡ʑ]→ць/дзь is a place/fronting-priority IPA-level choice and differs from Shim's broad Hangul-level дж/ц/ч proposal; [h]→г remains contested; [ɣ]→г depends on a competing Ukrainian phonetic analysis; [ø̞]→о prioritizes rounding and feature-distance support over frontness. These caveats are explicit in the report.
+- **TODO — runtime integration:** no runtime mappings were changed in this research-only update. Implement the adjudicated target defaults, preserve lost features in trace/metadata, support contextual [ç] softening and position-sensitive [ɰi], add selected modified glide-vowel sequences, and add Python/Browser parity tests before changing the default renderer.
+- **Branch/PR:** same dedicated research branch research/narrow-v36-ipa-ukrainian-correspondence-2026-12-09; PR #555 remains open and unmerged. The update is documentation/source-evidence only; exact-head CI must be rerun after the latest commit.
+
 ---
 
 # 2026-12-08 — research engine selector UX correction (DONE_VERIFIED)
