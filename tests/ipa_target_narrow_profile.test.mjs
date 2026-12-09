@@ -39,7 +39,7 @@ test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
     const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
     assert.equal(result.text, target, ipa);
     assert.equal(result.mappingTrace[0].ipa, ipa);
-    assert.equal(result.mappingTrace[0].target_grapheme, target);
+    assert.equal(result.mappingTrace[0].ukrainian, target);
     assert.equal(result.mappingTrace[0].mapping_source, 'narrow_v36_ipa_target_overrides');
   }
 });
