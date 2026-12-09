@@ -614,3 +614,41 @@ Starting commit: `abe21a1dc8728e813b9eeb3adf10798be86bccbf`. Current implementat
 4. Check keyboard focus and disclosure operation. Screen-reader announcement and manual keyboard/zoom evaluation remain separate human checks.
 
 No engine, phonology, IPA, Ukrainian adaptation, data, corpus, benchmark or source-rights behavior changed.
+
+
+## 2026-12-09 — post-engine-expansion UX refinement (final checkpoint)
+
+**Status: DONE_VERIFIED for implementation, automated regression and rendered responsive review. PARTIAL for live long-passage browser smoke and manual assistive-technology review.**
+
+Starting main commit: `abe21a1dc8728e813b9eeb3adf10798be86bccbf`. UI implementation and regression-test checkpoint: `da9c89c4e5f27ce1e0736767b400ceb1cb8b7a4a`.
+
+### Accepted changes
+
+- **DONE_VERIFIED — primary result hierarchy:** Ukrainian output and the active IPA layer remain the two primary result cards. RR, Hanja and analysis are retained inside a collapsed “Додаткові відомості” disclosure. The first secondary card has an explicit style override so it cannot inherit the primary-answer typography.
+- **DONE_VERIFIED — long-text fixture:** the 5,198-character stress fixture is no longer visually presented as a peer of ordinary examples; it is available on demand in its own disclosure.
+- **DONE_VERIFIED — research controls:** coverage metrics and Extended IPA moved into a secondary disclosure. A note explains that Narrow v36 shows its narrow IPA automatically and that the toggle controls additional layers in Native.
+- **DONE_VERIFIED — methodology navigation:** all 24 section links remain, grouped into four topic areas. Source validation found no missing anchors.
+- **DONE_VERIFIED — candidate switch:** the Ukrainian result-state switch is hidden when there is no alternate candidate, instead of displaying a disabled option that looks like a broken feature.
+- **DONE_VERIFIED — accurate IPA label:** the visible result heading changes between “Широкий IPA” and “Вузький IPA” with the selected profile.
+- **DONE_VERIFIED — touch target:** the long-text disclosure summary has a 44px minimum height after the first visual review caught a 42px target.
+- **DONE_VERIFIED — no visual identity redesign:** Jogakbo motif, palette, typography direction, hero artwork and overall brand composition were retained. No engine, phonological, IPA mapping, Ukrainian adaptation, corpus or benchmark behavior was changed.
+
+### Verification evidence
+
+- `tests` run **48359189411**: 1,821 tests passed, 0 failed; Python 3.11, 3.12 and 3.13, web tests, wheel install and teacher-corpus audit all passed.
+- `Verify Korean–Ukrainian system` run **48359189578**: browser regression tests and build, Python regression/data integrity and clean wheel installation passed; official NIKL inventory was skipped by its metadata-only path filter.
+- `Editorial visual review` run **48359189625**: passed. Captured desktop, laptop, tablet, mobile and 320px narrow-mobile states, including expanded supporting results and advanced research details, both engine profiles and Strict/Soft states.
+- `Master table and research corpus artifacts` run **48359189340**: passed.
+- `Deploy Korean–Ukrainian service to GitHub Pages` run **48359189608**: Pages deployment and public-page smoke passed. At this checkpoint the final live long-passage browser smoke was still running through Playwright/Chromium setup; it is not marked as passed here.
+
+### Audit limitations and remaining work
+
+- **PARTIAL:** live browser smoke for the long adversarial passage must complete after Chromium installation. The first attempt exposed a stale smoke-script click on the now-correctly-hidden result switch; the script was updated to click only when the switch is visible. Final long-passage smoke was pending at this checkpoint.
+- **TODO — manual accessibility review:** screen-reader announcement quality, keyboard-only traversal and browser zoom need a human assistive-technology pass. Automated focus, reduced-motion, contrast and responsive checks are not a substitute.
+- **DEFERRED:** no changes to page identity, artwork, palette or core engine controls. Further content-level redesign should be based on the owner's specific remaining pain points after using this updated hierarchy.
+
+### Skills and design references applied
+
+Applied the audit, information-hierarchy and responsive/accessibility guidance from UI/UX Pro Max, Impeccable, Vercel Web Design Guidelines, Addy Osmani's frontend UI engineering guidance and Emil Kowalski's interaction-design guidance. No third-party skill package, runtime dependency or visual asset was installed into the repository.
+
+Open PR **#556** (Narrow v36 Ukrainian target adapter) was left untouched; this UX pass does not alter or supersede its phonetic changes.
