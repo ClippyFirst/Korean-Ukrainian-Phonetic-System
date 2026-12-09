@@ -71,9 +71,14 @@
         <button class="mini-button" data-example="값이" type="button">값이</button>
         <button class="mini-button" data-example="옷이" type="button">옷이</button>
         <button class="mini-button" data-example="시" type="button">시</button>
-        <button class="mini-button" id="nikl-stress-example" type="button">Довгий тестовий текст · 5 198 символів</button>
       </div>
-      <p class="input-hint">Довгий тестовий текст потрібен для перевірки роботи сервісу на великих уривках; обробка може тривати довше.</p>
+      <details class="long-text-example">
+        <summary>Перевірити великий текст</summary>
+        <div class="long-text-example-content">
+          <button class="mini-button" id="nikl-stress-example" type="button">Завантажити тестовий текст · 5 198 символів</button>
+          <p>Це навантажувальний приклад для перевірки великих уривків. Обробка може тривати довше, ніж для звичайного речення.</p>
+        </div>
+      </details>
       <fieldset class="mode-fieldset" id="transliteration-mode">
         <legend class="mode-legend">Спосіб обробки</legend>
         <label class="mode-option" for="mode-practical">
@@ -158,6 +163,10 @@
         <p id="phonology-status-note" class="results-note result-provenance phonology-provenance"><span class="status-meta-label">Режим / вимова</span><span id="phonology-status-value" class="status-meta-value"></span><span id="phonology-coverage-label" class="status-meta-label" hidden>Метрики</span><span id="phonology-coverage-value" class="status-meta-detail" hidden></span></p>
 <button class="copy-button" data-copy="ipa" type="button">Копіювати</button>
       </article>
+    </div>
+    <details class="supporting-results-disclosure">
+      <summary><span class="supporting-results-title">Додаткові відомості</span><span class="supporting-results-description">Романізація · ханча · аналіз</span></summary>
+      <div class="result-grid supporting-result-grid">
 <article id="panel-romanization" class="result-card romanization-card" data-result-panel="romanization">
         <h3 class="result-heading"><strong>Романізація (RR)</strong></h3>
         <p id="result-romanization" class="result-body romanization" lang="ko-Latn"></p>
@@ -176,7 +185,8 @@
         <p id="result-analysis" class="result-body analysis"></p>
 <button class="copy-button" data-copy="analysis" type="button">Копіювати</button>
       </article>
-    </div>
+      </div>
+    </details>
 
     <section id="panel-extended-ipa" class="extended-ipa-panel result-card" aria-labelledby="extended-ipa-heading" hidden>
       <h3 id="extended-ipa-heading">Розширений IPA · дослідницький перегляд</h3>
