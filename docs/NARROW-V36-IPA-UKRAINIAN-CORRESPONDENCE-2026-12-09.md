@@ -113,7 +113,7 @@ The JIPA description is based on one speaker and explicitly notes that Ukrainian
 | `[t͡ɕ]` | `ч` | `ць` (Ukrainian [t͡sʲ]) as the default closest practical target; `ч` only as a secondary, more postalveolar alternative | **Approximation; moderate/low confidence.** Ukrainian has alveolar [t͡sʲ] and postalveolar [t͡ʃ], neither identical to every Korean [tɕ]. Korean affricate place varies by context/speaker. Shim’s Hangul-level proposal assigns дж to ㅈ, but the Narrow phone [tɕ] is the voiceless realization; do not apply a Hangul-category mapping blindly [Shi21]. |
 | `[d͡ʑ]` | `дж` | `дзь` (Ukrainian [d͡zʲ]) as the default closest practical target; `дж` only as a secondary, more postalveolar alternative | **Approximation; unresolved.** Preserve the actual voiced phone. Shim’s ㅈ→дж is a useful practical precedent, but does not establish that all [dʑ] tokens are acoustically identical to Ukrainian [d͡ʒ] [Shi21]. |
 | `[t͡ɕ͈]` | `чч` | `ць`; collapse fortisness in ordinary spelling and retain it in IPA/metadata | **No exact fortis equivalent.** Shim’s ㅉ→ц/дз proposal differs from the current `чч`; neither a doubled consonant nor a single Ukrainian affricate preserves the source fortis cue [Shi21, Cho02]. |
-| `[t͡ɕʰ]` | `ч'` in shared/default map | `ч` in Narrow v36 | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The Narrow phone is still not identical to Ukrainian ч; aspiration and exact fronting remain in IPA/trace [Shi21]. |
+| `[t͡ɕʰ]` | `ч'` in shared/default map | `ч'` in Narrow v36 | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The Narrow phone is still not identical to Ukrainian ч; aspiration and exact fronting remain in IPA/trace [Shi21]. |
 | `[m n]` | `м н` | `м н` | **Close.** Shim reports acoustic similarity between Korean and Ukrainian nasals [Shi21]. |
 | `[ɲ]` | `нь` | `нь` before consonants/end; contextually `ні/ня/ню/нє` before vowels | **Approximation, relatively close.** Ukrainian has palatalized [nʲ], not necessarily a phonemic palatal nasal [ɲ]. Use Ukrainian spelling context, not a literal `ньі` sequence. |
 | `[ŋ]` | `н` | `н` as a readable fallback; preserve [ŋ] in IPA metadata | **Approximation.** Standard Ukrainian has no separate velar nasal phoneme/grapheme. `нг` would add a stop and should not be inserted automatically. |
@@ -122,7 +122,7 @@ The JIPA description is based on one speaker and explicitly notes that Ukrainian
 | `[ʎ]` | `ль` | `ль` or contextually softened `л` | **Approximation, relatively close.** Ukrainian [lʲ] is a useful target, though not identical to a palatal lateral. Note: [ʎ] is missing from the generic parser’s BASES list and needs parser coverage. |
 | `[ɭ]` (optional) | unmapped | `л` only as a lossy fallback | **No adequate equivalent.** Retroflex lateral is not a standard Ukrainian segment. It is a speaker-/position-conditioned Korean variant and should remain candidate-only. |
 | `[sʰ]` | `с` | `с` plus aspiration retained in metadata | **Approximation.** Ukrainian /s/ is a close place/manner target; aspiration is not encoded. |
-| `[ɕʰ]` | `ш` | `сь` (contextual Ukrainian [sʲ]) as the default closest practical target | **Approximation; review current mapping.** Ukrainian [sʲ] is closer in fronting/palatalization than postalveolar [ʃ]. A Japanese–Ukrainian feature-distance study also favours Ukrainian soft [sʲ] for [ɕ], but that is an analogy, not Korean-specific proof [Vak25]. Aspiration remains unrepresented. |
+| `[ɕʰ]` | `ш` | `с'ь` (contextual Ukrainian [sʲ] approximation plus aspiration marker) | **Approximation; review current mapping.** Ukrainian [sʲ] is closer in fronting/palatalization than postalveolar [ʃ]. A Japanese–Ukrainian feature-distance study also favours Ukrainian soft [sʲ] for [ɕ], but that is an analogy, not Korean-specific proof [Vak25]. Aspiration remains unrepresented. |
 | `[s͈]` | `сс` | `с` plus fortisness in metadata | **No exact equivalent.** Shim explicitly reports no Ukrainian counterpart for Korean tense ㅆ [Shi21]. Doubling `сс` risks implying a geminate, not fortisness. |
 | `[ɕ͈]` (optional) | `шш` | `сь` only as a lossy fronted-sibilant fallback | **No exact equivalent.** It combines palatalized place and fortisness, neither fully represented by ordinary Ukrainian spelling. |
 | `[ʃ ʒ]` | `ш ж` | `ш ж` | **Close** when these are truly postalveolar fricatives. Ukrainian has the corresponding fricatives. |
@@ -274,9 +274,9 @@ The new registry contains 103 exact IPA keys: 76 model-selected practical corres
 | `[k͈ t͈ p͈ s͈]` | `к т п с` | nearest base | Place and manner are preserved; fortisness stays in IPA, not misleading doubled Ukrainian letters. |
 | `[kʰ tʰ pʰ]` | `к т п` | nearest base | Aspiration stays in IPA; Ukrainian apostrophe is not an aspiration sign. |
 | `[t͡ɕ t͡ɕ͈]` | `ць` | nearest | Voiceless fronted affrication is approximated by soft ц; fortisness stays in IPA. |
-| `[t͡ɕʰ]` | `ч` | nearest | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч; aspiration remains in IPA. |
+| `[t͡ɕʰ]` | `ч'` | nearest | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч; aspiration remains in IPA. |
 | `[d͡ʑ]` | `дзь` | nearest | Retains voicing and affrication with a softened front target; it is not identical to alveolo-palatal [d͡ʑ]. |
-| `[ɕʰ]` | `сь` | nearest | Ukrainian soft с is a closer fronted sibilant than hard ш; aspiration remains in IPA. |
+| `[ɕʰ]` | `с'ь` | nearest | Ukrainian soft с is a closer fronted sibilant than hard ш; aspiration remains in IPA. |
 | `[ç]` | `х` | nearest | Use Ukrainian х and let the following softening vowel/context supply palatalization; do not insert fixed хь. |
 | `[ɸʷ]` | `ф` | nearest | Preserves voiceless labial frication; exact bilabial place/labialization are lost. |
 | `[β]` | `в` | nearest | Ukrainian в has context-conditioned labial approximant realizations; fully fricative [β] is not identical. |
@@ -291,17 +291,17 @@ The optional variants `[ɭ lʲ ɭɭ ɭʎ ʎʎ ɲi ɥi ɸ ɕ͈ ʃʰ ʃ͈ kx cç k
 
 **Evidence boundary:** Shim (2021) directly compares Korean and Ukrainian consonant categories, but its Hangul-category correspondences do not by themselves determine every Narrow surface phone. The JIPA Ukrainian description grounds the receiving-language consonant/vowel inventory; Vakulenko (2022) provides a feature-distance framework, not a token-specific measured distance for every pair. The vowel choices above are therefore transparent project decisions from articulatory/acoustic feature priorities, not claimed pairwise experimental results. The conflicting [h] literature remains unchanged: [h]→г is the existing documented project decision, with the [ɦ]/[x] disagreement disclosed in the research report. Sources S087–S094 record the principal references.
 
-**Isolation invariant:** the default target map must continue to produce `t͡ɕ→ч`, `t͡ɕʰ→ч'`, `d͡ʑ→дж`, and `k͈→кк`; the Narrow v36 profile must produce `t͡ɕ→ць`, `t͡ɕʰ→ч`, `d͡ʑ→дзь`, and `k͈→к`. Python and Browser tests assert both sides of this boundary. No Native IPA generator or Native target rule is changed.
+**Isolation invariant:** the default target map must continue to produce `t͡ɕ→ч`, `t͡ɕʰ→ч'`, `d͡ʑ→дж`, and `k͈→кк`; the Narrow v36 profile must produce `t͡ɕ→ць`, `t͡ɕʰ→ч'`, `d͡ʑ→дзь`, and `k͈→к`. Python and Browser tests assert both sides of this boundary. No Native IPA generator or Native target rule is changed.
 
 
 ### Ukrainian soft-consonant spelling sequences
 
-A segment-by-segment concatenation can produce malformed spellings such as `цьа`, `цьі`, `сьі` or `льі`. Narrow-only longest-match sequence entries therefore cover the selected affricates `[t͡ɕ, t͡ɕ͈, t͡ɕʰ, d͡ʑ]`, soft sibilant `[ɕʰ]`, and palatal lateral `[ʎ]` before the selected vowel qualities. Examples include `[t͡ɕʰa̠]→ча`, `[d͡ʑu]→дзю`, `[ɕʰi]→сі`, and `[ʎi]→лі`. These sequences use Ukrainian softening spellings and prevent a redundant ь before і/я/є/ю; each full IPA sequence remains one inspectable mapping-trace token. Before [ɯ], the candidate forms `цьи/дзьи/сьи/льи` remain provisional because Ukrainian orthography has no equally clean way to encode both the soft consonant and this source vowel quality.
+A segment-by-segment concatenation can produce malformed spellings such as `цьа`, `цьі`, `сьі` or `льі`. Narrow-only longest-match sequence entries therefore cover the selected affricates `[t͡ɕ, t͡ɕ͈, t͡ɕʰ, d͡ʑ]`, soft sibilant `[ɕʰ]`, and palatal lateral `[ʎ]` before the selected vowel qualities. Examples include `[t͡ɕʰa̠]→ч'а`, `[d͡ʑu]→дзю`, `[ɕʰi]→с'і`, and `[ʎi]→лі`. These sequences use Ukrainian softening spellings and prevent a redundant ь before і/я/є/ю; each full IPA sequence remains one inspectable mapping-trace token. Before [ɯ], the candidate forms `цьи/дзьи/сьи/льи` remain provisional because Ukrainian orthography has no equally clean way to encode both the soft consonant and this source vowel quality.
 
 
 ### Exact inherited correspondences versus nearest Narrow overrides
 
-The 103-row Narrow registry intentionally contains **nearest practical spellings** (76 selected decisions) and **provisional candidate spellings** (27). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
+The 104-row Narrow registry intentionally contains **nearest practical spellings** (77 selected decisions) and **provisional candidate spellings** (27). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
 
 | IPA | Ukrainian | Basis |
 |---|---|---|
