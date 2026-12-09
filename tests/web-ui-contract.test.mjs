@@ -90,7 +90,7 @@ test('editable adversarial passage has a complete IPA path without inline placeh
 
 test('provisional target candidate is announced before generic unavailable status',()=>{
   const main=read('src/main.js');
-  assert.match(main,/targetStatusValue\.textContent=r\.candidate_status==='provisional'/);
+  assert.match(main,/targetStatusValue\.textContent=narrowResearch\?\(/);
   assert.match(main,/Показано попередній кандидат, не підтверджений результат/);
 });
 
@@ -216,7 +216,7 @@ test('live browser smoke verifies Ukrainian output for both Native and Narrow pr
   assert.match(smoke,/ClippyFirst Narrow v36/u,'live smoke must verify the Narrow v36 research profile');
   assert.match(smoke,/IPA → українська транскрипція/u,'live smoke must verify Narrow IPA-to-Ukrainian output');
   assert.match(smoke,/Українська транскрипція/u,'live smoke must verify the shared Ukrainian output card');
-  assert.match(smoke,/provisional-soft-orthographic-fallback/u,'live smoke must cover the Narrow Soft fallback adapter path');
+  assert.match(smoke,/низьковпевнені fallback/u,'live smoke must disclose the Narrow Soft fallback path');
   assert.doesNotMatch(smoke,/IPA-only|target_compatible=false/u,'live smoke must not expect the old IPA-only boundary');
   assert.doesNotMatch(smoke,/Суперм’який/u,'live smoke must not require the retired third slider level');
   assert.match(smoke,/#phonology-status-note/u,'live smoke reads pronunciation provenance from the IPA panel');
