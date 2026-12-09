@@ -297,3 +297,18 @@ The optional variants `[ɭ lʲ ɭɭ ɭʎ ʎʎ ɲi ɥi ɸ ɕ͈ ʃʰ ʃ͈ kx cç k
 ### Ukrainian soft-consonant spelling sequences
 
 A segment-by-segment concatenation can produce malformed spellings such as `цьа`, `цьі`, `сьі` or `льі`. Narrow-only longest-match sequence entries therefore cover the selected affricates `[t͡ɕ, t͡ɕ͈, t͡ɕʰ, d͡ʑ]`, soft sibilant `[ɕʰ]`, and palatal lateral `[ʎ]` before the selected vowel qualities. Examples include `[t͡ɕʰa̠]→ча`, `[d͡ʑu]→дзю`, `[ɕʰi]→сі`, and `[ʎi]→лі`. These sequences use Ukrainian softening spellings and prevent a redundant ь before і/я/є/ю; each full IPA sequence remains one inspectable mapping-trace token. Before [ɯ], the candidate forms `цьи/дзьи/сьи/льи` remain provisional because Ukrainian orthography has no equally clean way to encode both the soft consonant and this source vowel quality.
+
+
+### Exact inherited correspondences versus nearest Narrow overrides
+
+The 103-row Narrow registry intentionally contains **nearest practical spellings** (76 selected decisions) and **provisional candidate spellings** (27). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
+
+| IPA | Ukrainian | Basis |
+|---|---|---|
+| `[k t p]` | `к т п` | Same voiceless plosive place/manner categories. |
+| `[b d ɡ]` | `б д ґ` | Same voiced plosive place/manner categories. |
+| `[m n]` | `м н` | Same bilabial/alveolar nasal categories. |
+| `[x ɦ]` | `х г` | Same voiceless velar and voiced glottal fricative categories in the receiving-language inventory. |
+| `[i u]` | `і у` | Same close front unrounded and close back rounded vowel categories. |
+
+Other shared rows such as `[ŋ]→н`, `[ɲ]→нь`, `[ɾ]→р`, `[l]→л`, `[ʎ]→ль`, and unreleased stops `[k̚ t̚ p̚]→к т п` are nearest practical spellings, not exact matches. This distinction is documented in the mapping notes and the report; the Native/default table remains untouched.
