@@ -75,5 +75,5 @@ test('live responsive smoke also checks the expanded trace at 320px', () => {
 
 test('live long-passage smoke reports measured render duration', () => {
   assert.match(browserSmoke, /const longPassageStartedAt = Date\.now\(\)/u);
-  assert.match(browserSmoke, /long-passage render: \\${passage\.length/u);
+  assert.ok(browserSmoke.includes('long-passage render: ${passage.length'));
 });
