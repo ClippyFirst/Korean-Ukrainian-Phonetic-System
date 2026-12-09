@@ -1233,7 +1233,6 @@ export const IPA_TARGET_MAPPINGS = [
   }
 ];
 export const IPA_MAPPING_CONFLICTS = {};
-
 export const NARROW_V36_IPA_TARGET_MAPPINGS = [
   {
     "mapping_id": "N36-UKR-041",
