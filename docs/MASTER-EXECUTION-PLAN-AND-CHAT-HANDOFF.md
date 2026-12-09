@@ -2,16 +2,17 @@
 
 **Implementation branch:** `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`  
 **Base:** `abe21a1dc8728e813b9eeb3adf10798be86bccbf`  
+**Current PR #556 head at this update:** `d7932803562d7d22aa5440ba11a6e31c0c0e758d`  
 **Research input:** [Narrow v36 IPA → Ukrainian correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), previously prepared on PR #555.  
-**Scope boundary:** Narrow v36 profile-specific target adaptation only. Native default IPA inventory and default target correspondences remain unchanged.
+**Scope boundary:** Narrow v36 profile-specific target adaptation only. Native default IPA inventory and default target correspondences remain unchanged. PR #554's post-deploy smoke-test changes and PR #555's research report/source additions were ported into this branch; both earlier PRs were closed as superseded (their source branches were left intact).
 
 - **DONE_VERIFIED — profile isolation:** added `data/korean/narrow_v36_ipa_target_overrides.csv`; Python and Browser adapters select it only for profile id `clippyfirst-korean-narrow-contextual-allophones-v36`. Shared/default calls continue using the existing canonical/override tables.
 - **DONE_VERIFIED — implementation:** Python `render_ipa_sequence_to_ukrainian(..., ipa_profile=...)` and Browser `ipaTargetForSource(..., {ipaProfile})` support the Narrow-specific map. Typed profile candidate functions pass the exact profile id. The generated Browser projection exports `NARROW_V36_IPA_TARGET_MAPPINGS`.
 - **DONE_VERIFIED — mapping inventory:** 103 rows, 76 model-selected practical decisions (including soft-consonant + vowel orthographic sequences) and 27 provisional optional-variant candidates. Notes identify approximations and lost features. Fortisness and aspiration use base Ukrainian consonant spelling in Narrow; IPA and trace preserve the distinction.
 - **DONE_VERIFIED — parser support:** added Narrow-specific bases `ʎ`, `ɰ`, `c`, and vowel `ɘ` to the generic inspectable IPA segment parser. This is additive parser support only; Native output mapping remains unmodified.
 - **DONE_VERIFIED — regression coverage authored:** Python checks every row and confirms Native/default outputs remain `t͡ɕ→ч`, `d͡ʑ→дж`, `k͈→кк`; Browser checks the full generated map and the same isolation boundary.
-- **TODO — verification:** exact-head GitHub CI must pass Python, Browser, generated-data consistency, clean wheel, source-rights and build checks. No local test run is claimed: direct container GitHub access was unavailable; GitHub Actions is the verification route.
-- **TODO — final handoff reconciliation:** record exact-head workflow results, commit SHA and any remaining failure/blocker after CI completes.
+- **TODO — verification:** exact-head GitHub CI is queued: Verify run `48260116532`, Tests run `48260116482`, Editorial run `48260116511`, Master table run `48260116434`. The metadata-only NIKL job is skipped by its path filter. No local test run is claimed: direct container GitHub access was unavailable; GitHub Actions is the verification route.
+- **TODO — final handoff reconciliation:** record exact-head workflow results, final commit SHA and any remaining failure/blocker after CI completes. The older 2026-12-08 handoff sections below are historical snapshots; this top section supersedes their pre-PR-553 statement that Narrow v36 was IPA-only.
 
 The 103-row profile map contains 76 selected rows and 27 provisional candidate rows. Provisional rows remain visible only through the existing explicit research-candidate opt-in. No global `ipa_target_overrides.csv` or Native target mapping has been changed.
 
