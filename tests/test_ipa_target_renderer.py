@@ -411,7 +411,7 @@ def test_research_profile_candidate_is_visible_but_never_accepted():
     }
     result = render_research_profile_candidate("켜", narrow)
     assert result["status"] == "research-candidate"
-    assert result["candidate_orthography"] == "кйо"
+    assert result["candidate_orthography"] == "к'йо"
     assert result["candidate_status"] == "provisional"
     assert result["ukrainian_orthography"] is None
     assert result["reason"] == "research_profile_not_approved_for_target"
@@ -466,14 +466,14 @@ def test_narrow_allophone_candidate_preserves_original_ipa_and_mapping_trace():
         "ipa_profile_status": "partial-research-only",
     })
     assert result["status"] == "research-candidate"
-    assert result["candidate_orthography"] == "часіль"
+    assert result["candidate_orthography"] == "ч'ас'іль"
     assert result["ukrainian_orthography"] is None
     assert result["ipa"] == ipa
     assert [item["source_ipa"] for item in result["segments"]] == [
         "t͡ɕʰa̠", "ɕʰi", "ʎ"
     ]
     assert [item["target_grapheme"] for item in result["segments"]] == [
-        "ча", "сі", "ль"
+        "ч'а", "с'і", "ль"
     ]
     assert all(item["source_ref"].endswith("NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md")
                for item in result["segments"][:2])
@@ -499,19 +499,19 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
     cases = {
         "t͡ɕ": ("ць", "model-selected"),
         "t͡ɕ͈": ("ць", "model-selected"),
-        "t͡ɕʰ": ("ч", "model-selected"),
+        "t͡ɕʰ": ("ч'", "model-selected"),
         "d͡ʑ": ("дзь", "model-selected"),
-        "ɕʰ": ("сь", "model-selected"),
+        "ɕʰ": ("с'ь", "model-selected"),
         "ɸʷ": ("ф", "model-selected"),
-        "t͡ɕʰa̠": ("ча", "model-selected"),
-        "t͡ɕʰi": ("чі", "model-selected"),
+        "t͡ɕʰa̠": ("ч'а", "model-selected"),
+        "t͡ɕʰi": ("ч'і", "model-selected"),
         "ø": ("е", "provisional"),
         "ɛ": ("е", "provisional"),
         "ɕ": ("сь", "provisional"),
         "wi": ("ві", "provisional"),
-        "kʰjʌ": ("кйо", "provisional"),
-        "ɕʰɥi": ("сьюі", "provisional"),
-        "ɕʰi": ("сі", "model-selected"),
+        "kʰjʌ": ("к'йо", "provisional"),
+        "ɕʰɥi": ("с'ьюі", "provisional"),
+        "ɕʰi": ("с'і", "model-selected"),
         "d͡ʑu": ("дзю", "model-selected"),
         "ʎi": ("лі", "model-selected"),
         "β": ("в", "model-selected"),
@@ -521,7 +521,8 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         "y": ("і", "model-selected"),
         "ɰi": ("йі", "model-selected"),
         "k͈": ("к", "model-selected"),
-        "kʰ": ("к", "model-selected"),
+        "sʰ": ("с'", "model-selected"),
+        "kʰ": ("к'", "model-selected"),
     }
     for ipa, (expected, status) in cases.items():
         result = render_ipa_sequence_to_ukrainian(ipa, allow_provisional=True, ipa_profile=narrow_profile)
@@ -547,7 +548,7 @@ def test_every_narrow_v36_override_has_a_reproducible_trace():
         rows = list(csv.DictReader(handle))
 
     profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
-    assert len(rows) == 103
+    assert len(rows) == 104
     assert len({row["source_ipa"] for row in rows}) == len(rows)
     for row in rows:
         result = render_ipa_sequence_to_ukrainian(
