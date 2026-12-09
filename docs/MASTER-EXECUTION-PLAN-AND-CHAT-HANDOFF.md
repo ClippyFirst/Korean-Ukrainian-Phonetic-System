@@ -7,13 +7,13 @@
 
 - **DONE_VERIFIED — profile isolation:** added `data/korean/narrow_v36_ipa_target_overrides.csv`; Python and Browser adapters select it only for profile id `clippyfirst-korean-narrow-contextual-allophones-v36`. Shared/default calls continue using the existing canonical/override tables.
 - **DONE_VERIFIED — implementation:** Python `render_ipa_sequence_to_ukrainian(..., ipa_profile=...)` and Browser `ipaTargetForSource(..., {ipaProfile})` support the Narrow-specific map. Typed profile candidate functions pass the exact profile id. The generated Browser projection exports `NARROW_V36_IPA_TARGET_MAPPINGS`.
-- **DONE_VERIFIED — mapping inventory:** 43 rows, 28 model-selected nearest/exact practical decisions and 15 provisional optional-variant candidates. Notes identify approximations and lost features. Fortisness and aspiration use base Ukrainian consonant spelling in Narrow; IPA and trace preserve the distinction.
+- **DONE_VERIFIED — mapping inventory:** 97 rows, 76 model-selected practical decisions (including soft-consonant + vowel orthographic sequences) and 21 provisional optional-variant candidates. Notes identify approximations and lost features. Fortisness and aspiration use base Ukrainian consonant spelling in Narrow; IPA and trace preserve the distinction.
 - **DONE_VERIFIED — parser support:** added Narrow-specific bases `ʎ`, `ɰ`, `c`, and vowel `ɘ` to the generic inspectable IPA segment parser. This is additive parser support only; Native output mapping remains unmodified.
 - **DONE_VERIFIED — regression coverage authored:** Python checks every row and confirms Native/default outputs remain `t͡ɕ→ч`, `d͡ʑ→дж`, `k͈→кк`; Browser checks the full generated map and the same isolation boundary.
 - **TODO — verification:** exact-head GitHub CI must pass Python, Browser, generated-data consistency, clean wheel, source-rights and build checks. No local test run is claimed: direct container GitHub access was unavailable; GitHub Actions is the verification route.
 - **TODO — final handoff reconciliation:** record exact-head workflow results, commit SHA and any remaining failure/blocker after CI completes.
 
-The 43-row profile map contains 28 selected rows and 15 provisional candidate rows. Provisional rows remain visible only through the existing explicit research-candidate opt-in. No global `ipa_target_overrides.csv` or Native target mapping has been changed.
+The 97-row profile map contains 76 selected rows and 21 provisional candidate rows. Provisional rows remain visible only through the existing explicit research-candidate opt-in. No global `ipa_target_overrides.csv` or Native target mapping has been changed.
 
 ---
 
@@ -3244,7 +3244,7 @@ Unselected candidate diagnostics:
 
 The native engine is close to g2pk on the two lexical/noisy tracks: on UGTPHON it has slightly lower CER but slightly lower exact match; on SIGMORPHON it is slightly ahead on both. These deltas are small and require paired confidence intervals before calling one engine superior. The low Seoul/K-SPAN exact scores are cross-layer comparisons, not evidence of poor Narrow IPA: Seoul is phonemic; K-SPAN is surface-phonetic and its annotation conventions differ substantially from the engine's broad output.
 
-K-SPAN integrity audit: 22,843 rows differ between the independent key field and WorldBet field (Modern 13,078; Conservative 9,765). Scoring uses the source-designated ModernPhon/ConservativePhon WorldBet fields; key fields are retained only as a warning/cross-check and never override source labels. This integrity warning must accompany any use of K-SPAN scores.
+K-SPAN integrity audit: 22,897 rows differ between the independent key field and WorldBet field (Modern 13,078; Conservative 9,765). Scoring uses the source-designated ModernPhon/ConservativePhon WorldBet fields; key fields are retained only as a warning/cross-check and never override source labels. This integrity warning must accompany any use of K-SPAN scores.
 
 ### Morphology ablation (same UGTPHON occurrences)
 
