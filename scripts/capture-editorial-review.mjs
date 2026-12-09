@@ -90,6 +90,14 @@ try {
         if(!await researchMode.isChecked() || await researchOptions.evaluate(element=>element.hidden)){
           failures.push(`index.html at ${viewport.name}: research mode selection must reveal its controls`);
         }
+        const advancedResearch=page.locator('.research-advanced-disclosure');
+        if(await advancedResearch.evaluate(element=>element.open)) failures.push(`index.html at ${viewport.name}: advanced research details should start collapsed`);
+        await advancedResearch.locator('summary').click();
+        if(!await page.locator('#extended-ipa-enabled').isVisible() || !await advancedResearch.locator('.soft-morphology-hint').isVisible()){
+          failures.push(`index.html at ${viewport.name}: coverage metrics and Extended IPA must remain available inside the advanced disclosure`);
+        }
+        await page.screenshot({path:`${outputDir}/index-${viewport.name}-research-advanced-open.png`,fullPage:true});
+        await advancedResearch.locator('summary').click();
         const slider=page.locator('#morphology-level');
         await slider.waitFor({state:'visible'});
         const expectedLevels=['Строгий','М’який'];
@@ -259,6 +267,8 @@ try {
             return {selector,exists:true,display:style.display,flexDirection:style.flexDirection,verticallyStacked,childCount:children.length};
           }),
           objectChromeCount:document.querySelectorAll('.specimen-top,.specimen-bottom,.method-line,.result-meta,.table-head,.doc-label,.status-chip,.trace-summary-index,.trace-summary-mark').length,
+          methodologyTocGroups:pageName==='system.html'?document.querySelectorAll('.methodology-toc-group').length:null,
+          methodologyTocLinks:pageName==='system.html'?document.querySelectorAll('.methodology-toc-group a').length:null,
           targetStatusInsidePrimary:pageName==='index.html'?Boolean(document.querySelector('#panel-ukrainian')?.contains(document.querySelector('#target-status-note'))):null,
           phonologyProvenanceInsideIpa:pageName==='index.html'?Boolean(document.querySelector('#panel-ipa')?.contains(document.querySelector('#phonology-status-note'))):null,
           primaryResultGridChildrenAreCards:pageName==='index.html'?[...(document.querySelector('.result-grid:not(.supporting-result-grid)')?.children??[])].every(el=>el.matches('.result-card')):null,
@@ -301,9 +311,9 @@ try {
         const list=document.querySelector('#trace-list');
         const style=list?getComputedStyle(list):null;
         const row=list?.querySelector('.trace-row');
-        return {researchVisible:!document.querySelector('#research-options')?.hidden,sliderVisible:Boolean(document.querySelector('#morphology-level')?.getBoundingClientRect().height),sliderHeight:Math.round(document.querySelector('#morphology-level')?.getBoundingClientRect().height??0),sliderValue:document.querySelector('#morphology-level')?.getAttribute('aria-valuetext')??null,gridDisplay:style?.display??null,gridColumns:style?.gridTemplateColumns?.split(' ').length??0,rowDisplay:row?getComputedStyle(row).display:null,rowCount:list?.querySelectorAll('.trace-row').length??0};
+        return {researchVisible:!document.querySelector('#research-options')?.hidden,advancedCollapsed:document.querySelector('.research-advanced-disclosure')?.open===false,sliderVisible:Boolean(document.querySelector('#morphology-level')?.getBoundingClientRect().height),sliderHeight:Math.round(document.querySelector('#morphology-level')?.getBoundingClientRect().height??0),sliderValue:document.querySelector('#morphology-level')?.getAttribute('aria-valuetext')??null,gridDisplay:style?.display??null,gridColumns:style?.gridTemplateColumns?.split(' ').length??0,rowDisplay:row?getComputedStyle(row).display:null,rowCount:list?.querySelectorAll('.trace-row').length??0};
       }):null;
-      if(pageName==='index.html'&&(!researchUi.researchVisible||!researchUi.sliderVisible||researchUi.sliderValue!=='М’який'||researchUi.gridDisplay!=='grid'||researchUi.gridColumns<1||researchUi.rowDisplay!=='grid'||(viewport.touch&&researchUi.sliderHeight<44))){
+      if(pageName==='index.html'&&(!researchUi.researchVisible||!researchUi.advancedCollapsed||!researchUi.sliderVisible||researchUi.sliderValue!=='М’який'||researchUi.gridDisplay!=='grid'||researchUi.gridColumns<1||researchUi.rowDisplay!=='grid'||(viewport.touch&&researchUi.sliderHeight<44))){
         failures.push(`${pageName} at ${viewport.name}: research slider or compact syllable trace is not rendered as an interactive responsive grid: ${JSON.stringify(researchUi)}`);
       }
       const file = `${outputDir}/${pageName.replace('.html','')}-${viewport.name}.png`;
@@ -345,6 +355,9 @@ try {
       }
       if (pageName === 'system.html' && !metrics.methodologyGuideVisible) {
         failures.push(prefix + ': methodology reading guide is not visible');
+      }
+      if (pageName === 'system.html' && (metrics.methodologyTocGroups !== 4 || metrics.methodologyTocLinks !== 24)) {
+        failures.push(prefix + ': methodology contents must show four topic groups and all 24 section links: ' + JSON.stringify({groups:metrics.methodologyTocGroups,links:metrics.methodologyTocLinks}));
       }
       if (pageName === 'index.html' && metrics.modeOptionContrast.some(item=>item.strong<4.5||item.detail<4.5)) {
         failures.push(prefix + ': mode option text must meet WCAG AA against its rendered surface: ' + JSON.stringify(metrics.modeOptionContrast));
