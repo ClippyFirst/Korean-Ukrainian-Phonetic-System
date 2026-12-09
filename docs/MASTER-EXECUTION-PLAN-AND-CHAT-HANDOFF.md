@@ -6286,3 +6286,15 @@ The required implementation gates are green. Keep the multi-version matrix resul
 - Exact-head Verify [48294242665](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242665) and Python multi-version tests [48294242801](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242801) were queued at last poll. Master/research corpus [48294242522](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242522) passed; editorial visual review [48294242664](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242664) was still running.
 - Static reconciliation: 104 unique Narrow rows (77 model-selected, 27 provisional), generated Browser projection matches all CSV fields; no Native/default mapping data changed. Exact-head runtime verification is still required.
 - Local shell tests were not run because the container's GitHub DNS lookup failed; do not infer a local pass.
+
+
+### Final verification update — Narrow v36 aspiration apostrophe
+
+- **Code/test head:** `c8e9d18afa1ab696df59b52d6481b91fbf545322`; branch `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`; PR #556 remains open and unmerged.
+- User-confirmed notation: aspiration is marked immediately after the Ukrainian target consonant (e.g. к', т', п', ч', с'); palatalized [ɕʰ] is represented as с'ь. This is a project-specific practical notation, not normative Ukrainian orthography.
+- **PASS Verify** [48304905343]: clean wheel, Python regression/data integrity, Browser regression/build. Official NIKL metadata-only inventory skipped by path filter.
+- **PASS multi-version tests** [48304905184]: Python 3.11/3.12/3.13, wheel install, teacher-corpus audit, web tests.
+- **PASS editorial visual review** [48304905191]; **PASS master table/research corpus** [48304905215]; **PASS paired Narrow IPA Exact/CER diagnostic** [48304905153]. The latter is a source-IPA diagnostic, not Ukrainian target accuracy.
+- Earlier exact-head failures were stale expectations, not runtime defects: the provisional [ʃʰ] row belongs to Narrow only (not shared/default), and the Browser candidate expectation needed `к'йо`. Both assertions were corrected and all exact-head checks passed.
+- Static registry/projection reconciliation: 104 unique rows, 77 model-selected and 27 provisional, zero field mismatches. Native/default map is unchanged.
+- Local shell tests were not run because the session's container could not resolve GitHub DNS. No independent Ukrainian target gold corpus or accuracy claim exists; the Narrow source profile remains partial/research-only, so the repository is not release-ready for production transcription.
