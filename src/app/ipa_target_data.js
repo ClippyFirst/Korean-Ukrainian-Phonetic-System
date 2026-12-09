@@ -1695,11 +1695,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-010"
     ],
     "source_ipa": "t͡ɕʰ",
-    "target_grapheme": "ць",
+    "target_grapheme": "ч",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Same nearest base affricate as [t͡ɕ]; aspiration is retained in IPA/trace because Ukrainian apostrophe does not denote aspiration.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Narrow v36 [t͡ɕʰ] is an alveolo-palatal aspirated affricate; ч is the closest practical Ukrainian affricate in the direct correspondence, while aspiration and exact fronting remain in IPA/trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1708,11 +1708,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-062"
     ],
     "source_ipa": "t͡ɕʰa̠",
-    "target_grapheme": "ця",
+    "target_grapheme": "ча",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + a̠ vowel: ця avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling ча handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1721,11 +1721,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-065"
     ],
     "source_ipa": "t͡ɕʰe̞",
-    "target_grapheme": "цє",
+    "target_grapheme": "че",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + e̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling че handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1734,11 +1734,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-068"
     ],
     "source_ipa": "t͡ɕʰi",
-    "target_grapheme": "ці",
+    "target_grapheme": "чі",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + i vowel: ці avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling чі handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1747,11 +1747,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-064"
     ],
     "source_ipa": "t͡ɕʰo̞",
-    "target_grapheme": "цьо",
+    "target_grapheme": "чо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + o̞ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling чо handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1760,11 +1760,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-069"
     ],
     "source_ipa": "t͡ɕʰu",
-    "target_grapheme": "цю",
+    "target_grapheme": "чу",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + u vowel: цю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling чу handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1773,11 +1773,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-067"
     ],
     "source_ipa": "t͡ɕʰø̞",
-    "target_grapheme": "цє",
+    "target_grapheme": "че",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + ø̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling че handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1786,11 +1786,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-066"
     ],
     "source_ipa": "t͡ɕʰɛ̝",
-    "target_grapheme": "цє",
+    "target_grapheme": "че",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + ɛ̝ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling че handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1799,11 +1799,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-070"
     ],
     "source_ipa": "t͡ɕʰɯ",
-    "target_grapheme": "цьи",
+    "target_grapheme": "чи",
     "status": "provisional",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Optional Narrow aspirated affricate + unrounded back [ɯ] candidate. цьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling чи handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1812,11 +1812,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-063"
     ],
     "source_ipa": "t͡ɕʰʌ̹",
-    "target_grapheme": "цьо",
+    "target_grapheme": "чо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + ʌ̹ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling чо handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
