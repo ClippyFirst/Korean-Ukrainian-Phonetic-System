@@ -652,3 +652,66 @@ Starting main commit: `abe21a1dc8728e813b9eeb3adf10798be86bccbf`. UI implementat
 Applied the audit, information-hierarchy and responsive/accessibility guidance from UI/UX Pro Max, Impeccable, Vercel Web Design Guidelines, Addy Osmani's frontend UI engineering guidance and Emil Kowalski's interaction-design guidance. No third-party skill package, runtime dependency or visual asset was installed into the repository.
 
 Open PR **#556** (Narrow v36 Ukrainian target adapter) was left untouched; this UX pass does not alter or supersede its phonetic changes.
+
+
+## 2026-12-09 — scope correction: full-service functional and state audit
+
+The earlier December checkpoint is **not a complete service UX audit**. It primarily verified the landing/workbench hierarchy, responsive presentation, selected engine combinations and a subset of live interactions. It must not be read as approval of every feature or every reachable state. This section supersedes any implication that the home-page visual review alone closes the UX audit.
+
+### Service surface inventory
+
+The public service consists of two routes: the conversion workbench (`index.html`) and the methodology/documentation page (`system.html`). The workbench inventory below is derived from the shipped markup, event wiring and existing test contracts. Inventory is not equivalent to live acceptance.
+
+| Surface / feature | Required states and transitions | Existing evidence at audit start | Full audit status |
+|---|---|---|---|
+| Input editor | empty, typing, paste, Hangul/Jamo/mixed-script, whitespace/punctuation, long text, clear, repeated edits | DOM contract; engine tests; live smoke for long adversarial input | PARTIAL |
+| Quick examples | each chip loads the intended text; conversion; replace existing text | markup and public UI tests; live coverage is not exhaustive per chip | PARTIAL |
+| Long-text fixture | disclosure closed/open, load fixture, convert, wait/progress, result, recover/clear | markup; live long-passage path currently fails in deployment run 48359893863 | PARTIAL |
+| Processing mode | Practical ↔ Research; controls shown/hidden; values retained/reset consistently | source contracts and live smoke for selected transitions | PARTIAL |
+| Practical g2pK | ordinary output, candidate/unconfirmed output, unavailable output, IPA, status, warnings | engine tests and live smoke | PARTIAL |
+| Research engine | Native ↔ Narrow v36, selected profile label/status, profile-specific IPA and Ukrainian path | selector tests; live smoke exercises both profiles | PARTIAL |
+| Research level | Strict ↔ Soft for each profile; unresolved, fallback, confidence/status changes | source tests; live smoke exercises selected Strict/Soft cases | PARTIAL |
+| Ukrainian result state | accepted/primary, candidate selected, no candidate, provisional/unavailable; copy visibility and pressed state | result-tabs and live smoke contracts | PARTIAL |
+| IPA result | broad vs narrow label, empty/unresolved, normal, long, no Hangul leakage, copy | IPA/profile tests and live smoke | PARTIAL |
+| Extended IPA | toggle off/on, Native layer visibility, Narrow automatic layer, unavailable layer, explanatory content | extended-IPA UI/profile tests; selected live checks | PARTIAL |
+| Supporting results | secondary disclosure closed/open; RR, Hanja, analysis present; each copy action; missing/empty sub-result | markup and component tests; live checks are incomplete | PARTIAL |
+| Hanja conversion | lazy chunk loading, known terms, mixed Hangul/Hanja, unknown terms, punctuation, failure/loading state, copy | dictionary/UI tests; live known-term case | PARTIAL |
+| Syllable trace | disclosure closed/open, populated/empty trace, long trace, mobile labels, overflow, keyboard operation | trace and live mobile check at 390px | PARTIAL |
+| Alternative readings | panel hidden/visible, zero/one/many alternatives, selection and relation to main result | result-tabs source contract; no complete live state sweep | PARTIAL |
+| Spelling suggestions | hidden/visible, one/many suggestions, apply suggestion, preserve original input unless chosen, dismissal/update | dedicated spelling tests; live interaction sweep not established | PARTIAL |
+| Clipboard actions | each output type, candidate/clean candidate, success, denied permission, empty/disabled action, keyboard recovery | clipboard source contract; live denial tested for IPA only | PARTIAL |
+| Clear/reset | clear populated input, clear after candidate/fallback, reset result panels, status, suggestions and counters | source contract; complete live transition coverage not established | PARTIAL |
+| Feedback/status regions | processing, completion, warning, candidate/unavailable, copy success/failure; announcement frequency | source contract and selected live announcement | PARTIAL |
+| Navigation | service ↔ methodology, skip links, every TOC fragment, external references, back navigation | 24 methodology anchors validated; live representative fragment only | PARTIAL |
+| Methodology page | all sections, long tables/code/examples, anchor offset, mobile reading, external links and return path | source anchor check and representative live mobile check | PARTIAL |
+| Responsive/accessibility | 1440, 1024/768, 390, 320; zoom/reflow; keyboard order; focus; reduced motion; screen-reader names/statuses | editorial screenshots and selected 390px live check; no full manual AT pass | PARTIAL |
+| Runtime/network resilience | JS/chunk failure, slow processing, clipboard denial, offline/local-only boundary, browser errors | CSP and selected failure simulation; not a complete fault-injection suite | TODO |
+
+### Required cross-product state coverage
+
+The audit must exercise meaningful combinations, not every mathematically possible combination. At minimum:
+
+1. Practical mode × empty / ordinary / mixed-script / unresolved-or-provisional / long input.
+2. Research mode × Native and Narrow v36 × Strict and Soft, including a case with a normal result and a case with a fallback or unavailable target.
+3. Result state × primary/candidate selection × copy enabled/disabled × status/announcement.
+4. Extended IPA × off/on × Native/Narrow, confirming the documented profile-specific behavior.
+5. Supporting disclosures × collapsed/expanded × populated/empty, including RR, Hanja, analysis, alternatives and syllable trace.
+6. Clipboard × each exposed copy action × permission success/failure, including clean candidate copy and exact selected fallback text.
+7. Spelling suggestions × no suggestion / suggestions available / apply / subsequent edit.
+8. Layout × desktop, tablet, mobile and 320px × long content and expanded panels.
+9. Navigation × both routes × all in-page anchors, with keyboard and browser back/forward.
+10. Fault states × delayed/lazy Hanja chunk, clipboard denial, unresolved pronunciation and browser runtime errors.
+
+For each case record: precondition, action, visible result, accessible name/status, focus behavior, copy payload if applicable, viewport, browser errors, screenshot/evidence, and disposition (PASS / FAIL / BLOCKED / NOT RUN).
+
+### Current evidence and blockers
+
+- Existing test files cover many contracts (including public UI wiring, research selector, result tabs, Extended IPA, Hanja, spelling suggestions and deploy smoke), but source assertions do not prove that every interactive state works in a real browser.
+- The latest test run on `67c3b06` passed 1,822 tests; the Verify workflow and editorial visual-review workflow passed. These results are supporting evidence, not full feature-state acceptance.
+- Deployment run **48359893863** deployed the Pages artifact and passed HTTP smoke, but its final live Playwright step **failed** during the long adversarial passage scenario. Therefore the live end-to-end gate is not DONE_VERIFIED.
+- Manual keyboard-only, browser zoom/reflow and screen-reader review have not been completed and must remain explicit human checks.
+- No feature is marked DONE_VERIFIED in this full-service matrix solely because a unit test, source contract or screenshot exists. Existing implementation is preserved; the audit status is deliberately conservative.
+
+### Closure criteria
+
+Close this audit only after (a) every row above has a documented state sweep and evidence, (b) meaningful profile/mode/state combinations have passed in a real browser, (c) all detected defects are fixed and retested, (d) desktop/tablet/mobile/320px layouts are inspected with disclosures both closed and open, (e) keyboard and screen-reader/zoom checks are recorded, and (f) the final live deployment smoke passes against the exact audited commit. A successful build or a first-page screenshot alone cannot satisfy these criteria.
