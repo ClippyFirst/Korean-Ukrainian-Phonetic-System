@@ -267,7 +267,7 @@ No independent external approval of the project's Ukrainian transcription is req
 
 The research comparison has now been implemented as a **profile-isolated Narrow v36 target map**. It is not a global rewrite of the shared Native/default correspondences. The runtime profile key is `clippyfirst-korean-narrow-contextual-allophones-v36`; only a typed result carrying that exact profile selects `data/korean/narrow_v36_ipa_target_overrides.csv`. Native and unprofiled callers continue to use `canonical_correspondence.csv` and `ipa_target_overrides.csv` unchanged.
 
-The new registry contains 43 exact IPA keys: 28 project-selected practical correspondences and 15 optional candidate-only correspondences. “Model-selected” means an explicit authored nearest-target decision, not an independently established Ukrainian gold label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
+The new registry contains 97 exact IPA keys: 76 model-selected practical correspondences and 21 provisional optional/candidate-only correspondences. “Model-selected” means an explicit authored nearest-target decision, not an independently established Ukrainian gold label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
 
 | Narrow v36 IPA | Ukrainian output | Decision | Rationale / loss |
 |---|---|---|---|
@@ -291,3 +291,8 @@ The optional variants `[ɭ lʲ ɭɭ ɭʎ ʎʎ ɲi ɥi ɸ ɕ͈ ʃʰ ʃ͈ kx cç k
 **Evidence boundary:** Shim (2021) directly compares Korean and Ukrainian consonant categories, but its Hangul-category correspondences do not by themselves determine every Narrow surface phone. The JIPA Ukrainian description grounds the receiving-language consonant/vowel inventory; Vakulenko (2022) provides a feature-distance framework, not a token-specific measured distance for every pair. The vowel choices above are therefore transparent project decisions from articulatory/acoustic feature priorities, not claimed pairwise experimental results. The conflicting [h] literature remains unchanged: [h]→г is the existing documented project decision, with the [ɦ]/[x] disagreement disclosed in the research report. Sources S087–S094 record the principal references.
 
 **Isolation invariant:** the default target map must continue to produce `t͡ɕ→ч`, `d͡ʑ→дж`, and `k͈→кк`; the Narrow v36 profile must produce `t͡ɕ→ць`, `d͡ʑ→дзь`, and `k͈→к`. Python and Browser tests assert both sides of this boundary. No Native IPA generator or Native target rule is changed.
+
+
+### Ukrainian soft-consonant spelling sequences
+
+A segment-by-segment concatenation can produce malformed spellings such as `цьа`, `цьі`, `сьі` or `льі`. Narrow-only longest-match sequence entries therefore cover the selected affricates `[t͡ɕ, t͡ɕ͈, t͡ɕʰ, d͡ʑ]`, soft sibilant `[ɕʰ]`, and palatal lateral `[ʎ]` before the selected vowel qualities. Examples include `[t͡ɕʰa̠]→ця`, `[d͡ʑu]→дзю`, `[ɕʰi]→сі`, and `[ʎi]→лі`. These sequences use Ukrainian softening spellings and prevent a redundant ь before і/я/є/ю; each full IPA sequence remains one inspectable mapping-trace token. Before [ɯ], the candidate forms `цьи/дзьи/сьи/льи` remain provisional because Ukrainian orthography has no equally clean way to encode both the soft consonant and this source vowel quality.
