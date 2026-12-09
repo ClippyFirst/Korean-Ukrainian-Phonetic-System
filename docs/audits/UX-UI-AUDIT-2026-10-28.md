@@ -818,3 +818,8 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 - The Pages workflow deploys only on pushes to `main` or manual dispatch; it is not run for this PR. No merge or production deployment was performed. After PR #557 is merged by the repository owner, the workflow should build, deploy and execute the full Playwright smoke including the long passage.
 - The earlier isolated live-browser interaction request was refused pending separate authorization. Fresh page scraping confirms served markup and navigation targets, but it is not equivalent to dynamic keyboard/screen-reader interaction. Do not claim manual keyboard, screen-reader, or 200% zoom acceptance.
 - **Current disposition:** full-service UX audit remains `PARTIAL`. Code contracts and CI are `DONE_VERIFIED`; live production correction and deployed Playwright acceptance are `BLOCKED` on the unmerged PR/deploy trigger; manual assistive-technology and 200%-zoom checks remain `BLOCKED` on an authorized interactive/manual session. The 5,198-character render-performance concern remains a measurement task, not a confirmed defect.
+
+### Additional narrow-mobile live smoke coverage — 2026-12-09
+
+- Extended `scripts/smoke-live-pages-browser.mjs` so the expanded syllable trace is checked at both 390px and 320px, including horizontal overflow, trace availability and visible field labels. The deploy smoke contract now guards the 320px assertions.
+- This is an automated browser check queued for the next exact-head CI run; it is not yet a passed deployed-browser result. It does not substitute for actual browser zoom at 200% or assistive-technology testing.
