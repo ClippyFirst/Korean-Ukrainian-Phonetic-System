@@ -503,6 +503,12 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         "ɸʷ": ("ф", "model-selected"),
         "t͡ɕʰa̠": ("ча", "model-selected"),
         "t͡ɕʰi": ("чі", "model-selected"),
+        "ø": ("е", "provisional"),
+        "ɛ": ("е", "provisional"),
+        "ɕ": ("сь", "provisional"),
+        "wi": ("ві", "provisional"),
+        "kʰjʌ": ("кйо", "provisional"),
+        "ɕʰɥi": ("сьюі", "provisional"),
         "ɕʰi": ("сі", "model-selected"),
         "d͡ʑu": ("дзю", "model-selected"),
         "ʎi": ("лі", "model-selected"),
@@ -516,7 +522,7 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         "kʰ": ("к", "model-selected"),
     }
     for ipa, (expected, status) in cases.items():
-        result = render_ipa_sequence_to_ukrainian(ipa, ipa_profile=narrow_profile)
+        result = render_ipa_sequence_to_ukrainian(ipa, allow_provisional=True, ipa_profile=narrow_profile)
         assert result["ukrainian_orthography"] == expected, ipa
         assert result["status"] == status, ipa
         assert result["segments"][0]["mapping_source"] == "narrow_v36_ipa_target_overrides"
@@ -538,7 +544,7 @@ def test_every_narrow_v36_override_has_a_reproducible_trace():
         rows = list(csv.DictReader(handle))
 
     profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
-    assert len(rows) == 97
+    assert len(rows) == 103
     assert len({row["source_ipa"] for row in rows}) == len(rows)
     for row in rows:
         result = render_ipa_sequence_to_ukrainian(
