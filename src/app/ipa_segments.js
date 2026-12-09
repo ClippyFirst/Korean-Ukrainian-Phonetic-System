@@ -1,17 +1,17 @@
 /** Unicode-aware segment IR for inspectable Korean Extended IPA. */
 const AFFRICATES = new Map([['t͡ɕ','tɕ'],['d͡ʑ','dʑ'],['t͡s','ts'],['d͡z','dz']]);
-const BASES = ['tɕ','dʑ','ts','dz','p','b','t','d','k','ɡ','m','n','ɲ','ŋ','l','ɾ','ɭ','s','z','ɕ','ʑ','ʃ','ʒ','h','ɦ','ç','x','ɸ','β','ɣ','ʝ','j','w','ɥ','i','y','ɨ','ɯ','u','e','ɛ','ø','ɤ','o','ʌ','ə','ɐ','a','ɑ','ɔ','æ','ɪ','ʊ','ʏ','œ'].sort((a,b)=>b.length-a.length);
+const BASES = ['tɕ','dʑ','ts','dz','p','b','t','d','k','ɡ','m','n','ɲ','ŋ','l','ɾ','ɭ','ʎ','ɰ','c','s','z','ɕ','ʑ','ʃ','ʒ','h','ɦ','ç','x','ɸ','β','ɣ','ʝ','j','w','ɥ','i','y','ɨ','ɯ','u','e','ɛ','ø','ɤ','o','ʌ','ə','ɐ','a','ɑ','ɔ','æ','ɪ','ʊ','ʏ','œ'].sort((a,b)=>b.length-a.length);
 const MODIFIERS = new Set([...('ʰʱʲʷːˑ͈͉̥̬̩̯̝̞̹̜̟̠̃̚͡')]);
 const CONSONANTS = {
  p:['bilabial','plosive','voiceless'],b:['bilabial','plosive','voiced'],t:['alveolar','plosive','voiceless'],d:['alveolar','plosive','voiced'],k:['velar','plosive','voiceless'],'ɡ':['velar','plosive','voiced'],
  tɕ:['alveolo-palatal','affricate','voiceless'],dʑ:['alveolo-palatal','affricate','voiced'],ts:['alveolar','affricate','voiceless'],dz:['alveolar','affricate','voiced'],
  s:['alveolar','fricative','voiceless'],z:['alveolar','fricative','voiced'],'ɕ':['alveolo-palatal','fricative','voiceless'],'ʑ':['alveolo-palatal','fricative','voiced'],'ʃ':['postalveolar','fricative','voiceless'],'ʒ':['postalveolar','fricative','voiced'],
- m:['bilabial','nasal','voiced'],n:['alveolar','nasal','voiced'],'ɲ':['palatal','nasal','voiced'],'ŋ':['velar','nasal','voiced'],
+ m:['bilabial','nasal','voiced'],n:['alveolar','nasal','voiced'],'ɲ':['palatal','nasal','voiced'],'ŋ':['velar','nasal','voiced'],'ʎ':['palatal','lateral-approximant','voiced'],'ɰ':['velar','approximant','voiced'],c:['palatal','plosive','voiceless'],
  l:['alveolar','lateral-approximant','voiced'],'ɭ':['retroflex','lateral-approximant','voiced'],'ɾ':['alveolar','tap','voiced'],
  h:['glottal','fricative','voiceless'],'ɦ':['glottal','fricative','voiced'],'ç':['palatal','fricative','voiceless'],x:['velar','fricative','voiceless'],'ɸ':['bilabial','fricative','voiceless'],'β':['bilabial','fricative','voiced'],'ɣ':['velar','fricative','voiced'],'ʝ':['palatal','fricative','voiced'],j:['palatal','approximant','voiced'],w:['labio-velar','approximant','voiced'],'ɥ':['labio-palatal','approximant','voiced']
 };
 const VOWELS = {
- i:['close','front','unrounded'],y:['close','front','rounded'],'ɨ':['close','central','unrounded'],'ɯ':['close','back','unrounded'],u:['close','back','rounded'],e:['close-mid','front','unrounded'],'ɛ':['open-mid','front','unrounded'],'ø':['close-mid','front','rounded'],'ɤ':['close-mid','back','unrounded'],o:['close-mid','back','rounded'],'ʌ':['open-mid','back','unrounded'],'ə':['mid','central','unrounded'],'ɐ':['near-open','central','unrounded'],a:['open','front','unrounded'],'ɑ':['open','back','unrounded'],'ɔ':['open-mid','back','rounded'],'æ':['near-open','front','unrounded'],'ɪ':['near-close','near-front','unrounded'],'ʊ':['near-close','near-back','rounded'],'ʏ':['near-close','near-front','rounded'],'œ':['open-mid','front','rounded']
+ i:['close','front','unrounded'],y:['close','front','rounded'],'ɨ':['close','central','unrounded'],'ɯ':['close','back','unrounded'],u:['close','back','rounded'],e:['close-mid','front','unrounded'],'ɛ':['open-mid','front','unrounded'],'ø':['close-mid','front','rounded'],'ɤ':['close-mid','back','unrounded'],o:['close-mid','back','rounded'],'ʌ':['open-mid','back','unrounded'],'ə':['mid','central','unrounded'],'ɐ':['near-open','central','unrounded'],'ɘ':['mid','central','unrounded'],a:['open','front','unrounded'],'ɑ':['open','back','unrounded'],'ɔ':['open-mid','back','rounded'],'æ':['near-open','front','unrounded'],'ɪ':['near-close','near-front','unrounded'],'ʊ':['near-close','near-back','rounded'],'ʏ':['near-close','near-front','rounded'],'œ':['open-mid','front','rounded']
 };
 function featuresFor(base, modifiers) {
  let f;
