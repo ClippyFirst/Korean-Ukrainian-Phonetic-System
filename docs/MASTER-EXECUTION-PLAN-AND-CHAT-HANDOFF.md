@@ -6235,3 +6235,15 @@ Other shared rows such as `[ŋ]→н`, `[ɲ]→нь`, `[ɾ]→р`, `[l]→л`, `
 - Selected Narrow inventory: 57 selected IPA phones/sequences checked against the Narrow override plus shared/default map; no selected item was missing.
 - Source registry: S087–S094 are present and source IDs remain unique.
 - Runtime test workflows are still queued; these static reconciliations do not substitute for Python/Browser CI.
+
+
+### Exact code-head CI outcomes — code/test head a04347387d6e0fcca789b847938c104ab454ccce
+
+- **PASS — clean wheel installation** (Verify run 48261164468): wheel built and the clean installation verified IPA target data plus the Narrow v36 profile.
+- **PASS — editorial browser visual review** (run 48261164227): production preview built, desktop/tablet/mobile capture and responsive review completed successfully.
+- **PASS — master table and research corpus artifacts** (run 48261164696): corpus generation completed successfully.
+- **PASS — paired UGTPHON/SIGMORPHON Narrow Exact/CER diagnostic** (run 48261164311). This is an upstream IPA-engine diagnostic, not a Ukrainian target-accuracy claim.
+- **QUEUED — Python regression and data integrity** (Verify run 48261164468), **Browser regression tests and build** (same run), and the multi-version **tests** workflow (run 48261164779). They have not yet reported a result.
+- **SKIPPED — official NIKL inventory** in Verify, due to the workflow path filter; no metadata-only inventory task was required by this change.
+
+Do not mark the implementation fully verified or merge while Python and Browser regression jobs remain queued. No local test pass is claimed.
