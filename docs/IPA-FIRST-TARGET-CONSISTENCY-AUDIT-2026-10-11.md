@@ -158,7 +158,7 @@ A repository-derived review is recorded in [Narrow v36 IPA → Ukrainian practic
 
 **Implementation:** PR [#556](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/556), branch `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`. This supersedes the preceding Narrow v36 coverage note: the previous audit correctly identified missing rows before runtime integration; the profile-specific registry now supplies explicit target rows for selected phones and optional candidates.
 
-- **DONE_VERIFIED — selected Narrow v36 phone coverage authored:** all selected inventory items have either an existing shared/default mapping or an explicit Narrow-only override. The Narrow-specific registry has 103 keys: 76 model-selected rows (including 48 soft-consonant + vowel sequence spellings) and 27 provisional candidate rows.
+- **DONE_VERIFIED — selected Narrow v36 phone coverage authored:** all selected inventory items have either an existing shared/default mapping or an explicit Narrow-only override. The Narrow-specific registry has 104 keys: 77 model-selected rows (including 48 soft-consonant + vowel sequence spellings) and 27 provisional candidate rows.
 - **DONE_VERIFIED — profile boundary:** only profile id `clippyfirst-korean-narrow-contextual-allophones-v36` activates the Narrow override registry. Native and unprofiled mapping results remain on the existing tables; tests assert representative unchanged outputs.
 - **DONE_VERIFIED — feature provenance:** IPA source sequence, diacritics, tie bars, aspiration, fortisness, and source sequence trace are retained. Ukrainian spelling neutralizes distinctions only as described in each mapping note.
 - **TODO — exact-head verification:** CI on the final PR head must pass Python, Browser, generated projection, source registry/rights, clean wheel and build checks. Earlier run failures were stale assertions for old Narrow spellings and are updated; no subsequent result is assumed until the exact-head workflow completes.
@@ -168,7 +168,7 @@ This is an authored practical Ukrainian adaptation, not a claim that every targe
 
 ### Static source/projection reconciliation (2026-12-09)
 
-- Narrow registry: 103 unique IPA keys; 76 `model-selected`, 27 `provisional`; no duplicate source keys.
+- Narrow registry: 104 unique IPA keys; 76 `model-selected`, 27 `provisional`; no duplicate source keys.
 - Generated Browser projection: 103 rows and field-by-field match to the CSV for mapping id, source IPA, target, status, source reference and notes.
 - Shared/default target data: 93 `IPA_TARGET_MAPPINGS` and the conflict table are identical to the default-branch generated data; the Native/default mapping set was not rewritten.
 - Selected Narrow inventory: 57 selected IPA phones/sequences checked against the Narrow override plus shared/default map; no selected item was missing.
