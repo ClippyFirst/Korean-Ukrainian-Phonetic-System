@@ -6225,3 +6225,13 @@ The 103-row Narrow registry intentionally contains **nearest practical spellings
 | `[i u]` | `і у` | Same close front unrounded and close back rounded vowel categories. |
 
 Other shared rows such as `[ŋ]→н`, `[ɲ]→нь`, `[ɾ]→р`, `[l]→л`, `[ʎ]→ль`, and unreleased stops `[k̚ t̚ p̚]→к т п` are nearest practical spellings, not exact matches. This distinction is documented in the mapping notes and the report; the Native/default table remains untouched.
+
+
+### Static source/projection reconciliation (2026-12-09)
+
+- Narrow registry: 103 unique IPA keys; 76 `model-selected`, 27 `provisional`; no duplicate source keys.
+- Generated Browser projection: 103 rows and field-by-field match to the CSV for mapping id, source IPA, target, status, source reference and notes.
+- Shared/default target data: 93 `IPA_TARGET_MAPPINGS` and the conflict table are identical to the default-branch generated data; the Native/default mapping set was not rewritten.
+- Selected Narrow inventory: 57 selected IPA phones/sequences checked against the Narrow override plus shared/default map; no selected item was missing.
+- Source registry: S087–S094 are present and source IDs remain unique.
+- Runtime test workflows are still queued; these static reconciliations do not substitute for Python/Browser CI.
