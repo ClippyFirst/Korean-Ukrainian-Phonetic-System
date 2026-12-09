@@ -1,3 +1,23 @@
+# 2026-12-09 — Narrow v36-only Ukrainian target adapter integration (PARTIAL — CI pending)
+
+**Implementation branch:** `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`  
+**Base:** `abe21a1dc8728e813b9eeb3adf10798be86bccbf`  
+**Code/test head:** `f67cbbcf4bb3ec63d0ad5e0f13c1f44385ade5d7`  
+**Research input:** [Narrow v36 IPA → Ukrainian correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), previously prepared on PR #555.  
+**Scope boundary:** Narrow v36 profile-specific target adaptation only. Native default IPA inventory and default target correspondences remain unchanged. PR #554's post-deploy smoke-test changes and PR #555's research report/source additions were ported into this branch; both earlier PRs were closed as superseded (their source branches were left intact).
+
+- **DONE_VERIFIED — profile isolation:** added `data/korean/narrow_v36_ipa_target_overrides.csv`; Python and Browser adapters select it only for profile id `clippyfirst-korean-narrow-contextual-allophones-v36`. Shared/default calls continue using the existing canonical/override tables.
+- **DONE_VERIFIED — implementation:** Python `render_ipa_sequence_to_ukrainian(..., ipa_profile=...)` and Browser `ipaTargetForSource(..., {ipaProfile})` support the Narrow-specific map. Typed profile candidate functions pass the exact profile id. The generated Browser projection exports `NARROW_V36_IPA_TARGET_MAPPINGS`.
+- **DONE_VERIFIED — mapping inventory:** 103 rows, 76 model-selected practical decisions (including soft-consonant + vowel orthographic sequences) and 27 provisional optional-variant candidates. Notes identify approximations and lost features. Fortisness and aspiration use base Ukrainian consonant spelling in Narrow; IPA and trace preserve the distinction.
+- **DONE_VERIFIED — parser support:** added Narrow-specific bases `ʎ`, `ɰ`, `c`, and vowel `ɘ` to the generic inspectable IPA segment parser. This is additive parser support only; Native output mapping remains unmodified.
+- **DONE_VERIFIED — regression coverage authored:** Python checks every row and confirms Native/default outputs remain `t͡ɕ→ч`, `d͡ʑ→дж`, `k͈→кк`; Browser checks the full generated map and the same isolation boundary.
+- **TODO — verification:** exact-head GitHub CI is queued: Verify run `48261164468`, Tests run `48261164779`, Editorial run `48261164227`, Master table run `48261164696`. The metadata-only NIKL job is skipped by its path filter. No local test run is claimed: direct container GitHub access was unavailable; GitHub Actions is the verification route.
+- **TODO — final handoff reconciliation:** record exact-head workflow results, final commit SHA and any remaining failure/blocker after CI completes. The older 2026-12-08 handoff sections below are historical snapshots; this top section supersedes their pre-PR-553 statement that Narrow v36 was IPA-only.
+
+The 103-row profile map contains 76 selected rows and 27 provisional candidate rows. Provisional rows remain visible only through the existing explicit research-candidate opt-in. No global `ipa_target_overrides.csv` or Native target mapping has been changed.
+
+---
+
 # 2026-12-08 — research engine selector UX correction (DONE_VERIFIED)
 
 **Implementation branch:** `fix/research-engine-radio-card-selector-ux-2026-12-08`  
@@ -3225,7 +3245,7 @@ Unselected candidate diagnostics:
 
 The native engine is close to g2pk on the two lexical/noisy tracks: on UGTPHON it has slightly lower CER but slightly lower exact match; on SIGMORPHON it is slightly ahead on both. These deltas are small and require paired confidence intervals before calling one engine superior. The low Seoul/K-SPAN exact scores are cross-layer comparisons, not evidence of poor Narrow IPA: Seoul is phonemic; K-SPAN is surface-phonetic and its annotation conventions differ substantially from the engine's broad output.
 
-K-SPAN integrity audit: 22,843 rows differ between the independent key field and WorldBet field (Modern 13,078; Conservative 9,765). Scoring uses the source-designated ModernPhon/ConservativePhon WorldBet fields; key fields are retained only as a warning/cross-check and never override source labels. This integrity warning must accompany any use of K-SPAN scores.
+K-SPAN integrity audit: 22,897 rows differ between the independent key field and WorldBet field (Modern 13,078; Conservative 9,765). Scoring uses the source-designated ModernPhon/ConservativePhon WorldBet fields; key fields are retained only as a warning/cross-check and never override source labels. This integrity warning must accompany any use of K-SPAN scores.
 
 ### Morphology ablation (same UGTPHON occurrences)
 
@@ -6190,3 +6210,91 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 
 
 **Execution environment blocker for the final 53-row head:** attempted a shallow clone to run the final tests locally; network DNS resolution failed (`Could not resolve host: github.com`). The repository is therefore still verified through GitHub Actions only. Final code/test head `4722c105b2228b4c03ddf114603a421e0ad99ae1` has exact-head runs [48170673334](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170673334), [48170673750](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170673750), [48170673399](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170673399), [48170674113](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170674113) still QUEUED at the latest poll. Do not claim final 53-row verification until these runs start and finish.
+
+
+### Exact inherited correspondences versus nearest Narrow overrides
+
+The 103-row Narrow registry intentionally contains **nearest practical spellings** (76 selected decisions) and **provisional candidate spellings** (27). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
+
+| IPA | Ukrainian | Basis |
+|---|---|---|
+| `[k t p]` | `к т п` | Same voiceless plosive place/manner categories. |
+| `[b d ɡ]` | `б д ґ` | Same voiced plosive place/manner categories. |
+| `[m n]` | `м н` | Same bilabial/alveolar nasal categories. |
+| `[x ɦ]` | `х г` | Same voiceless velar and voiced glottal fricative categories in the receiving-language inventory. |
+| `[i u]` | `і у` | Same close front unrounded and close back rounded vowel categories. |
+
+Other shared rows such as `[ŋ]→н`, `[ɲ]→нь`, `[ɾ]→р`, `[l]→л`, `[ʎ]→ль`, and unreleased stops `[k̚ t̚ p̚]→к т п` are nearest practical spellings, not exact matches. This distinction is documented in the mapping notes and the report; the Native/default table remains untouched.
+
+
+### Static source/projection reconciliation (2026-12-09)
+
+- Narrow registry: 103 unique IPA keys; 76 `model-selected`, 27 `provisional`; no duplicate source keys.
+- Generated Browser projection: 103 rows and field-by-field match to the CSV for mapping id, source IPA, target, status, source reference and notes.
+- Shared/default target data: 93 `IPA_TARGET_MAPPINGS` and the conflict table are identical to the default-branch generated data; the Native/default mapping set was not rewritten.
+- Selected Narrow inventory: 57 selected IPA phones/sequences checked against the Narrow override plus shared/default map; no selected item was missing.
+- Source registry: S087–S094 are present and source IDs remain unique.
+- Runtime test workflows are still queued; these static reconciliations do not substitute for Python/Browser CI.
+
+
+### Exact code-head CI outcomes — code/test head a04347387d6e0fcca789b847938c104ab454ccce
+
+- **PASS — clean wheel installation** (Verify run 48261164468): wheel built and the clean installation verified IPA target data plus the Narrow v36 profile.
+- **PASS — editorial browser visual review** (run 48261164227): production preview built, desktop/tablet/mobile capture and responsive review completed successfully.
+- **PASS — master table and research corpus artifacts** (run 48261164696): corpus generation completed successfully.
+- **PASS — paired UGTPHON/SIGMORPHON Narrow Exact/CER diagnostic** (run 48261164311). This is an upstream IPA-engine diagnostic, not a Ukrainian target-accuracy claim.
+- **QUEUED — Python regression and data integrity** (Verify run 48261164468), **Browser regression tests and build** (same run), and the multi-version **tests** workflow (run 48261164779). They have not yet reported a result.
+- **SKIPPED — official NIKL inventory** in Verify, due to the workflow path filter; no metadata-only inventory task was required by this change.
+
+Do not mark the implementation fully verified or merge while Python and Browser regression jobs remain queued. No local test pass is claimed.
+
+
+### CI retry after regression-test corrections — code/test head 9a80603e325152ee93869363476ddc1320d1337c
+
+- The prior Verify run 48261164468 **failed** Python regression on three test assertions: the expected Narrow candidate still said `к'хьо` instead of the new provisional `кйо`, and two assertions read `status` instead of the trace contract field `mapping_status`. Those assertions were corrected.
+- The prior Browser regression in the same run **failed** on stale contract assertions: the old “Достовірний варіант недоступний” and `target_compatible=false` expectations, plus the old `к'хьо` candidate. The smoke and design contract tests now assert the current Ukrainian target label, inline candidate state, and `кйо` result.
+- **QUEUED retry:** Verify 48262137206, multi-version tests 48262137207, Editorial visual review 48262137191. These have not reported outcomes yet.
+- Previous PASS results remain: clean wheel, editorial visual review on the prior test contract, master table generation, and paired upstream IPA diagnostic. They do not substitute for the pending retry.
+
+
+### Final required Verify and editorial checks — code/test head f67cbbcf4bb3ec63d0ad5e0f13c1f44385ade5d7
+
+- **PASS — clean wheel installation** (Verify run 48262867727): package built and installed; Narrow v36 IPA target data/profile available.
+- **PASS — Python regression and data integrity** (Verify run 48262867727): full Python regression and data integrity step succeeded, including all Narrow mapping rows, selected inventory coverage, provisional candidate statuses, exact inherited mappings, and default-profile isolation.
+- **PASS — Browser regression tests and build** (Verify run 48262867727): browser tests, source redistribution rights gate, public-page build and generated-page verification all succeeded.
+- **PASS — editorial visual review** (run 48262867722): desktop/tablet/mobile preview and review succeeded.
+- **PASS — master table and research corpus artifacts** (run 48262867670): corpus generation succeeded.
+- **SKIPPED — official NIKL metadata-only inventory** in Verify, by path filter; not required by this change.
+- **PASS — multi-version Python matrix** (run 48262627067, earlier test commit): wheel-install, Python 3.11, Python 3.12, Python 3.13, and teacher-corpus audit passed. Its **web** job failed only on the stale assertion `/Нarrow target output is the primary result/` in deploy-pages-smoke-contract; this assertion was corrected to the actual `низьковпевнені fallback` contract. The final Verify Browser regression/build on code/test head f67 passed, covering the corrected suite.
+- **NOT REQUIRED — source IPA benchmark reruns**: this change does not modify Korean IPA generation; prior paired diagnostic passed, and target mapping accuracy is not inferred from source-engine CER.
+
+The required implementation gates are green. Keep the multi-version matrix result visible as pending rather than claiming it passed.
+
+
+### User-confirmed Narrow v36 aspiration marker update — 2026-12-09
+
+- The user confirmed the project convention: mark aspiration with an apostrophe immediately after the Ukrainian target consonant (for example к', т', п', ч'; sequence ч'а).
+- Applied only to the Narrow v36 profile overlay, including selected [sʰ] and [ɕʰ] and the provisional [ʃʰ] candidate. The palatalized sibilant retains its soft-sign cue as с'ь; sequence mappings retain the apostrophe.
+- Native/default mapping data remains unchanged. Narrow registry: 104 rows (77 model-selected, 27 provisional). This is a project-specific aspiration marker, not normative Ukrainian apostrophe usage.
+- Exact-head Python/Browser/generated-data CI remains the acceptance gate. Local shell execution is unavailable in this connector-only session.
+
+
+
+### Narrow v36 aspiration marker — exact-head verification record
+
+- Code/test head: `dcf7d8fdbb400a92ee1313b143ba8864c09d509d`; branch `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`; PR #556 remains unmerged.
+- Exact-head Verify [48294242665](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242665) and Python multi-version tests [48294242801](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242801) were queued at last poll. Master/research corpus [48294242522](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242522) passed; editorial visual review [48294242664](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242664) was still running.
+- Static reconciliation: 104 unique Narrow rows (77 model-selected, 27 provisional), generated Browser projection matches all CSV fields; no Native/default mapping data changed. Exact-head runtime verification is still required.
+- Local shell tests were not run because the container's GitHub DNS lookup failed; do not infer a local pass.
+
+
+### Final verification update — Narrow v36 aspiration apostrophe
+
+- **Code/test head:** `c8e9d18afa1ab696df59b52d6481b91fbf545322`; branch `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`; PR #556 remains open and unmerged.
+- User-confirmed notation: aspiration is marked immediately after the Ukrainian target consonant (e.g. к', т', п', ч', с'); palatalized [ɕʰ] is represented as с'ь. This is a project-specific practical notation, not normative Ukrainian orthography.
+- **PASS Verify** [48304905343]: clean wheel, Python regression/data integrity, Browser regression/build. Official NIKL metadata-only inventory skipped by path filter.
+- **PASS multi-version tests** [48304905184]: Python 3.11/3.12/3.13, wheel install, teacher-corpus audit, web tests.
+- **PASS editorial visual review** [48304905191]; **PASS master table/research corpus** [48304905215]; **PASS paired Narrow IPA Exact/CER diagnostic** [48304905153]. The latter is a source-IPA diagnostic, not Ukrainian target accuracy.
+- Earlier exact-head failures were stale expectations, not runtime defects: the provisional [ʃʰ] row belongs to Narrow only (not shared/default), and the Browser candidate expectation needed `к'йо`. Both assertions were corrected and all exact-head checks passed.
+- Static registry/projection reconciliation: 104 unique rows, 77 model-selected and 27 provisional, zero field mismatches. Native/default map is unchanged.
+- Local shell tests were not run because the session's container could not resolve GitHub DNS. No independent Ukrainian target gold corpus or accuracy claim exists; the Narrow source profile remains partial/research-only, so the repository is not release-ready for production transcription.

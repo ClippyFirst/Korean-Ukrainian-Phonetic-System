@@ -1,4 +1,5 @@
 import test from 'node:test';
+// Shared/default trace expectations stay separate from Narrow v36 profile overrides.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createEngine, parseCsv } from '../src/app/engine.js';
@@ -122,16 +123,16 @@ test('Ukrainian г ґ х phonetic values remain distinct in the IPA adapter', ()
   }
 });
 
-test('typed Narrow v36 Browser target adapter returns provisional mappings as candidates only', () => {
+test('typed Narrow v36 Browser target adapter returns optional provisional mappings as candidates only', () => {
   const result = ipaResearchTargetCandidateForProfile('', {
-    ipa: 'ç.ɸʷ',
+    ipa: 'ɥi.ɘ',
     ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
     ipa_profile_version: 36,
     ipa_profile_level: 'narrow',
     ipa_profile_status: 'partial-research-only',
   });
   assert.equal(result.status, 'research-candidate');
-  assert.equal(result.candidateText, 'хьф');
+  assert.equal(result.candidateText, 'юіи');
   assert.equal(result.candidateStatus, 'provisional');
   assert.equal(result.text, null);
   assert.equal(result.mappingTrace.length, 2);
@@ -528,7 +529,7 @@ test('research profile target adapter exposes only a candidate, never accepted U
     ipa_profile_status: 'partial-research-only'
   });
   assert.equal(result.status, 'research-candidate');
-  assert.equal(result.candidateText, "к'хьо");
+  assert.equal(result.candidateText, "к'йо");
   assert.equal(result.text, null);
   assert.equal(result.reason, 'research_profile_not_approved_for_target');
 });

@@ -362,7 +362,10 @@ test('rendered visual review captures practical mode and Strict/Soft for both re
   assert.match(review,/expectedLevels=\['Строгий','М’який'\]/u);
   assert.match(review,/value:'native',label:'ClippyFirst Native'/u);
   assert.match(review,/value:'narrow-v36',label:'ClippyFirst Narrow v36'/u);
-  assert.match(review,/target_compatible=false/u);
+  assert.match(review,/targetVisible/u);
+  assert.match(review,/targetText/u);
+  assert.match(review,/targetLabel!=='Українська транскрипція'/u);
+  assert.match(review,/IPA → українська транскрипція/u);
 });
 
 
