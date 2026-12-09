@@ -768,3 +768,13 @@ The capture service returned screenshot assets and live HTML/links for all four 
 ### Revised disposition
 
 The requested five frameworks improve the audit criteria and sharpen the existing checklist; they do not justify a broad visual rebrand. The existing identity and many sound accessibility patterns should be retained. The most important unfinished evidence remains real-browser feature-state coverage, long-text performance measurement, complete methodology fragment navigation, and manual keyboard/screen-reader/200%-zoom checks. The full-service audit remains **PARTIAL**.
+## 2026-12-09 — live conversion guidance correction
+
+**Status: DONE_VERIFIED in source and contract test; live interactive acceptance remains PARTIAL.**
+
+- **Finding:** the visible input guidance instructed users to type/pick an example and then press “Перетворити”, but src/main.js also invokes the complete render() path on every textarea input event. The button therefore repeats the conversion rather than initiating it. This mismatch could make users wait for a button that is not required and obscures the actual live-update behavior.
+- **Change:** corrected the guidance to say that the result updates while typing and that “Перетворити” reruns processing. The button and existing event behavior were preserved; no conversion timing, engine, phonological, IPA or Ukrainian-adaptation logic changed.
+- **Regression guard:** extended tests/web-ui-contract.test.mjs to assert both the user-facing explanation and the input/button event wiring.
+- **Fresh public inspection:** the current Pages workbench and methodology routes returned fresh HTML and link inventories. The live workbench markup confirms the primary task, native practical/research choices, profile/level controls, result/copy controls, supporting disclosures and trace. This validates the shipped page structure only; it is not a dynamic interaction or visual acceptance pass.
+- **Automated verification:** PR-head workflows 48365342176 (tests), 48365342031 (Verify), 48365342123 (Editorial visual review) and 48365341868 (master table/research artifacts) passed before this small copy/test correction. The correction itself is on the PR branch and requires a fresh exact-head CI run.
+- **Disposition:** the copy mismatch is corrected. The full feature/state matrix remains PARTIAL. The live long-passage deployment smoke previously failed on main commit 67c3b06ee6642cf9371654386f991c55d90c57bf; the current documentation PR does not deploy the site. Manual keyboard, zoom and screen-reader checks remain outstanding.
