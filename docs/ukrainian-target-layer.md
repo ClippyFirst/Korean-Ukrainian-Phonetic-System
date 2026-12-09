@@ -152,7 +152,7 @@ Artifact: [target-renderer-holdout-24-candidate-diagnostics, ID 16177821715](htt
 
 The uploaded 24-form diagnostic separates the 23 unavailable Narrow cases into two distinct causes:
 
-- **18/24 — unmapped IPA sequence:** the IPA is available, but the target correspondence table has no exact match for at least one Narrow segment/diacritic sequence. Examples include `t͡ɕ͈`, `t͡ɕʰ`, `ʌ̹`, `a̠`, `ɲj`, `ʎ`, `ɸʷ` and `d͡ʑ` contexts. These require explicit, source-backed sequence handling; do not strip meaningful IPA marks globally.
+- **Historical pre-v36-map audit:** the earlier 18/24 unmapped-sequence finding applied before the Narrow-specific registry was introduced. The profile-isolated 97-row Narrow v36 map below now provides explicit selected-phone and candidate correspondences; the earlier list remains as audit history, not current coverage status.
 - **5/24 — unresolved Korean phonology:** `닭은`, `흙은`, `여덟은`, `긁개`, `끓이다` remain diagnostic-only because the upstream morphology/phonology stage did not resolve the pronunciation. The target adapter must not turn these into Ukrainian candidates.
 - **1/24 — candidate available:** `뚫는` produced the sole Narrow v36 research candidate (`ттуллин`); it remains candidate-only.
 
