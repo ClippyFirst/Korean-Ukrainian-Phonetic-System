@@ -230,6 +230,7 @@ def render_ipa_sequence_to_ukrainian(
 
         mapping = mappings[key]
         output.append(mapping["target_grapheme"])
+        # Segment-level mapping_status is distinct from the overall render status.
         trace.append({
             "source_ipa": key,
             "target_grapheme": mapping["target_grapheme"],
