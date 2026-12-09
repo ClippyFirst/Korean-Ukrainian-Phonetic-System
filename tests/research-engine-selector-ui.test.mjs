@@ -14,6 +14,8 @@ test('research mode exposes ClippyFirst Native and Narrow v36 as selectable engi
   assert.match(html, /aria-describedby="research-engine-guidance"/);
   assert.match(html, /Narrow v36 з вузьким IPA та українським адаптером ClippyFirst/u);
   assert.match(main, /function currentResearchEngine\(\)/);
+  assert.match(html,/id="ipa-output-label">Широкий IPA/u);
+  assert.match(main,/ipaOutputLabel\.textContent=narrowResearch\?'Вузький IPA':'Широкий IPA'/u);
   assert.match(main,/if\(uaOutputSwitch\)uaOutputSwitch\.hidden=narrowResearch\|\|!hasCandidate;/u);
 });
 
