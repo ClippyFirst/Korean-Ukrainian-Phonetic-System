@@ -194,3 +194,17 @@ Do not mark the implementation fully verified or merge while Python and Browser 
 - The prior Browser regression in the same run **failed** on stale contract assertions: the old “Достовірний варіант недоступний” and `target_compatible=false` expectations, plus the old `к'хьо` candidate. The smoke and design contract tests now assert the current Ukrainian target label, inline candidate state, and `кйо` result.
 - **QUEUED retry:** Verify 48262137206, multi-version tests 48262137207, Editorial visual review 48262137191. These have not reported outcomes yet.
 - Previous PASS results remain: clean wheel, editorial visual review on the prior test contract, master table generation, and paired upstream IPA diagnostic. They do not substitute for the pending retry.
+
+
+### Final required Verify and editorial checks — code/test head f67cbbcf4bb3ec63d0ad5e0f13c1f44385ade5d7
+
+- **PASS — clean wheel installation** (Verify run 48262867727): package built and installed; Narrow v36 IPA target data/profile available.
+- **PASS — Python regression and data integrity** (Verify run 48262867727): full Python regression and data integrity step succeeded, including all Narrow mapping rows, selected inventory coverage, provisional candidate statuses, exact inherited mappings, and default-profile isolation.
+- **PASS — Browser regression tests and build** (Verify run 48262867727): browser tests, source redistribution rights gate, public-page build and generated-page verification all succeeded.
+- **PASS — editorial visual review** (run 48262867722): desktop/tablet/mobile preview and review succeeded.
+- **PASS — master table and research corpus artifacts** (run 48262867670): corpus generation succeeded.
+- **SKIPPED — official NIKL metadata-only inventory** in Verify, by path filter; not required by this change.
+- **QUEUED — multi-version test matrix** (run 48262627067, attached to an earlier test commit); Python 3.11/3.12/3.13 and web matrix jobs have not started. The required Verify Python and Browser regression jobs passed on the final code/test head.
+- **NOT REQUIRED — source IPA benchmark reruns**: this change does not modify Korean IPA generation; prior paired diagnostic passed, and target mapping accuracy is not inferred from source-engine CER.
+
+The required implementation gates are green. Keep the multi-version matrix result visible as pending rather than claiming it passed.
