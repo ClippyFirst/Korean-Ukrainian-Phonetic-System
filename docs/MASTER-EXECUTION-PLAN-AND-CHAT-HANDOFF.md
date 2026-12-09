@@ -6210,3 +6210,18 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 
 
 **Execution environment blocker for the final 53-row head:** attempted a shallow clone to run the final tests locally; network DNS resolution failed (`Could not resolve host: github.com`). The repository is therefore still verified through GitHub Actions only. Final code/test head `4722c105b2228b4c03ddf114603a421e0ad99ae1` has exact-head runs [48170673334](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170673334), [48170673750](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170673750), [48170673399](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170673399), [48170674113](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170674113) still QUEUED at the latest poll. Do not claim final 53-row verification until these runs start and finish.
+
+
+### Exact inherited correspondences versus nearest Narrow overrides
+
+The 103-row Narrow registry intentionally contains **nearest practical spellings** (76 selected decisions) and **provisional candidate spellings** (27). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
+
+| IPA | Ukrainian | Basis |
+|---|---|---|
+| `[k t p]` | `к т п` | Same voiceless plosive place/manner categories. |
+| `[b d ɡ]` | `б д ґ` | Same voiced plosive place/manner categories. |
+| `[m n]` | `м н` | Same bilabial/alveolar nasal categories. |
+| `[x ɦ]` | `х г` | Same voiceless velar and voiced glottal fricative categories in the receiving-language inventory. |
+| `[i u]` | `і у` | Same close front unrounded and close back rounded vowel categories. |
+
+Other shared rows such as `[ŋ]→н`, `[ɲ]→нь`, `[ɾ]→р`, `[l]→л`, `[ʎ]→ль`, and unreleased stops `[k̚ t̚ p̚]→к т п` are nearest practical spellings, not exact matches. This distinction is documented in the mapping notes and the report; the Native/default table remains untouched.
