@@ -40,7 +40,7 @@ test('live browser smoke verifies inline research candidate and neutral confirme
   assert.match(browserSmoke, /#candidate-note/u);
   assert.match(browserSmoke, /Немає підтвердженого запису/u);
   assert.match(browserSmoke, /IPA → українська транскрипція/u);
-  assert.match(browserSmoke, /Нarrow target output is the primary result/u);
+  assert.match(browserSmoke, /низьковпевнені fallback/u);
   assert.match(browserSmoke, /Дослідницький результат/u);
   assert.match(browserSmoke, /#ukrainian-copy-button/u);
   assert.match(browserSmoke, /Показано попередній кандидат, не підтверджений результат/u);
