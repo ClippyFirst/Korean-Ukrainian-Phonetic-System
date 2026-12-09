@@ -6277,3 +6277,12 @@ The required implementation gates are green. Keep the multi-version matrix resul
 - Applied only to the Narrow v36 profile overlay, including selected [sʰ] and [ɕʰ] and the provisional [ʃʰ] candidate. The palatalized sibilant retains its soft-sign cue as с'ь; sequence mappings retain the apostrophe.
 - Native/default mapping data remains unchanged. Narrow registry: 104 rows (77 model-selected, 27 provisional). This is a project-specific aspiration marker, not normative Ukrainian apostrophe usage.
 - Exact-head Python/Browser/generated-data CI remains the acceptance gate. Local shell execution is unavailable in this connector-only session.
+
+
+
+### Narrow v36 aspiration marker — exact-head verification record
+
+- Code/test head: `dcf7d8fdbb400a92ee1313b143ba8864c09d509d`; branch `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`; PR #556 remains unmerged.
+- Exact-head Verify [48294242665](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242665) and Python multi-version tests [48294242801](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242801) were queued at last poll. Master/research corpus [48294242522](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242522) passed; editorial visual review [48294242664](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242664) was still running.
+- Static reconciliation: 104 unique Narrow rows (77 model-selected, 27 provisional), generated Browser projection matches all CSV fields; no Native/default mapping data changed. Exact-head runtime verification is still required.
+- Local shell tests were not run because the container's GitHub DNS lookup failed; do not infer a local pass.
