@@ -1,4 +1,5 @@
 import test from 'node:test';
+// Shared/default trace expectations stay separate from Narrow v36 profile overrides.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createEngine, parseCsv } from '../src/app/engine.js';
