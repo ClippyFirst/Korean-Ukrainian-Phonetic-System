@@ -536,6 +536,7 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
     # unprofiled callers; Narrow-specific choices cannot leak into Native.
     assert render_ipa_sequence_to_ukrainian("t͡ɕ")["ukrainian_orthography"] == "ч"
     assert render_ipa_sequence_to_ukrainian("t͡ɕʰ")["ukrainian_orthography"] == "ч'"
+    assert render_ipa_sequence_to_ukrainian("sʰ")["ukrainian_orthography"] == "с"
     assert render_ipa_sequence_to_ukrainian("d͡ʑ")["ukrainian_orthography"] == "дж"
     assert render_ipa_sequence_to_ukrainian("k͈")["ukrainian_orthography"] == "кк"
 
