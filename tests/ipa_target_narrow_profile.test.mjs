@@ -40,7 +40,13 @@ test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
     ['t͡ɕʰi', 'чі'],
     ['ɕʰi', 'сі'],
     ['d͡ʑu', 'дзю'],
-    ['ʎi', 'лі']
+    ['ʎi', 'лі'],
+    ['ø', 'е'],
+    ['ɛ', 'е'],
+    ['ɕ', 'сь'],
+    ['wi', 'ві'],
+    ['kʰjʌ', 'кйо'],
+    ['ɕʰɥi', 'сьюі']
   ];
   for (const [ipa, target] of cases) {
     const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
@@ -73,7 +79,7 @@ test('unprofiled detailed IPA trace remains on the shared Native/default mapping
 });
 
 test('every generated Narrow v36 mapping is reachable through the profile-scoped browser adapter', () => {
-  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.length, 97);
+  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.length, 103);
   for (const row of NARROW_V36_IPA_TARGET_MAPPINGS) {
     const result = ipaTargetForSource('', row.source_ipa, {
       ipaProfile: NARROW_V36,
