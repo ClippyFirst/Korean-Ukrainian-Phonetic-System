@@ -2939,3 +2939,17 @@ See [Narrow v35 six-corpus benchmark note](../docs/NARROW-V35-SIX-CORPUS-BENCHMA
 - **DONE_VERIFIED (exact-head code/test gates)** — PR #531 head 8fa6b9fbfdde5e676b5f44d7400f09c124a6e82c passed System Verify [47196736451](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47196736451) and the Narrow IPA primary Exact/CER workflow [47196736558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47196736558), including the Narrow scoring contract tests and paired UGTPHON/SIGMORPHON benchmark.
 - **DONE_VERIFIED (exact-head test gates)** — head `0d94b381c31027656bd56b0eab6bb67535759a8c`: System Verify passed; Browser regression **1,716/1,716 PASS, 0 FAIL**; Narrow IPA primary Exact/CER workflow passed; exhaustive test-case register extraction passed.
 - **PARTIAL (six-corpus reference-aware evidence)** — exact-head multi-engine workflow [47198989661](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47198989661) is still running at the multi-engine comparison stage. Seoul/K-SPAN reference-aware percentages and the schema-v4 artifact remain unverified.
+
+
+## 2026-12-09 — Narrow v36 IPA-to-Ukrainian adapter acceptance
+
+- **DONE_VERIFIED — implementation coverage:** 57/57 selected Narrow v36 phones/sequences resolve through 28 profile-specific override keys and 29 inherited shared mappings (12 direct/near-exact; 17 nearest/compositional).
+- **DONE_VERIFIED — registry/generation:** 104 unique Narrow rows, 77 model-selected and 27 provisional; Browser projection is generated from the CSV source of truth; parser accepts 59 base symbols and 21 modifiers.
+- **DONE_VERIFIED — runtime isolation:** typed Narrow candidates require exact profile ID, version 36 and level `narrow`; missing registry, mismatched metadata and unknown IPA fail closed. Native/default mappings are unchanged. All 27 provisional rows are candidate-only by default.
+- **DONE_VERIFIED — software checks on implementation head `a05a120bc87287a7ee875b76392b2c1ea49b45d8`:** System Verify [48395469289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469289), Tests [48395469643](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469643), Narrow Exact/CER [48395469357](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469357), artifact generation [48395469278](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469278), and editorial review [48395469439](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469439) passed. The official NIKL metadata-only job was skipped by policy.
+- **PARTIAL — target accuracy:** no versioned Ukrainian target gold set exists; model-selected mappings are authored nearest-target choices, not independently measured target accuracy.
+- **BLOCKED — release acceptance:** independent Korean Narrow IPA/audio gold and Ukrainian target review/reader evaluation remain required for accuracy certification and production release claims.
+- **DEFERRED:** arbitrary IPA strings and every theoretical modifier combination outside the actual v36 selected inventory and explicitly exposed optional variants.
+- **Production status:** the adapter-compatible IPA profile allowlist remains empty; Narrow v36 output remains a research candidate, not accepted production output.
+
+Overall readiness remains a software-verified research prototype, not release-ready or independently linguistically certified.

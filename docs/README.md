@@ -1,6 +1,12 @@
 # Documentation map
 
-## Current repository checkpoint — 2026-11-10
+## Current IPA target adapter checkpoint — 2026-12-09
+
+Narrow v36 now has a profile-isolated Ukrainian target overlay covering all 57 selected v36 phones/sequences (28 Narrow-specific and 29 inherited shared mappings), plus 27 provisional optional candidates. The overlay contains 104 unique rows (77 model-selected, 27 provisional); Native/default correspondences remain unchanged. Software coverage is verified, but target accuracy is not independently measured and the production profile allowlist remains empty.
+
+See [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Ukrainian target layer](ukrainian-target-layer.md), [IPA-first consistency audit](IPA-FIRST-TARGET-CONSISTENCY-AUDIT-2026-10-11.md), and [latest handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
+
+## Previous repository checkpoint — 2026-11-10 (superseded for the IPA target layer by the 2026-12-09 update)
 
 The benchmark integration is merged into `main` as `e8ebed5b9ccb67255209ccb20efa45ae0236bcbe` (PR #465). Exact PR-head tests, system verification, generated artifacts, exhaustive register, UGTPHON diagnostic and the full five-dataset matrix all passed. See [benchmark results](BENCHMARK-RESULTS-2026-11-08.md), [current audit](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md) and [latest handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 

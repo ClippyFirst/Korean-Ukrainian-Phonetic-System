@@ -638,3 +638,15 @@ Runtime guard follow-through: native and browser shared-Broad regressions now co
 **DEFERRED:** optional ByT5/CharsiuG2P inference. These jobs were skipped under the default-off policy and are not required for deterministic matrix completion.
 
 **Readiness:** research prototype with software-verified benchmark infrastructure; not release-ready or independently research-certified.
+
+
+## 2026-12-09 — Narrow v36 IPA-to-Ukrainian adapter coverage
+
+- **DONE_VERIFIED:** profile-isolated Narrow v36 target overlay added and generated from CSV; Native/default target maps remain unchanged.
+- **DONE_VERIFIED:** 57 selected phones/sequences covered (28 Narrow overrides +29 inherited shared correspondences); 104 overlay keys (77 model-selected, 27 provisional).
+- **DONE_VERIFIED:** all provisional rows remain candidate-only by default; profile ID/version/level are checked; missing registry and unknown IPA fail closed.
+- **DONE_VERIFIED:** Python/Browser parity, parser, clean wheel, build, generated-page, source-rights and Narrow Exact/CER workflows passed on implementation commit `a05a120bc87287a7ee875b76392b2c1ea49b45d8` (runs 48395469289, 48395469643, 48395469357, 48395469278, 48395469439). Official NIKL metadata-only inventory was skipped by policy.
+- **PARTIAL:** target accuracy remains unmeasured because no versioned Ukrainian target gold set exists; model-selected entries are project decisions, not gold.
+- **BLOCKED:** independent Korean Narrow IPA/audio gold and Ukrainian target review/reader evaluation are needed before accuracy certification or production release claims.
+- **DEFERRED:** unbounded IPA strings and theoretical modifier combinations outside the actual v36 inventory.
+- **Next genuine dependency:** obtain qualified target-language review and a versioned target gold/evaluation set; do not expand mappings merely to make every theoretical IPA combination appear covered.

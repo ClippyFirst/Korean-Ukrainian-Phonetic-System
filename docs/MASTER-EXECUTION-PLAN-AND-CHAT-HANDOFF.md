@@ -6190,3 +6190,35 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 
 
 **Execution environment blocker for the final 53-row head:** attempted a shallow clone to run the final tests locally; network DNS resolution failed (`Could not resolve host: github.com`). The repository is therefore still verified through GitHub Actions only. Final code/test head `4722c105b2228b4c03ddf114603a421e0ad99ae1` has exact-head runs [48170673334](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170673334), [48170673750](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170673750), [48170673399](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170673399), [48170674113](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48170674113) still QUEUED at the latest poll. Do not claim final 53-row verification until these runs start and finish.
+
+
+## 2026-12-09 — Narrow v36 Ukrainian adapter coverage completion
+
+**Starting main:** `3bd19453e48be43a80a846b95b21111c0e6d640d`.  
+**Implementation commit:** `a05a120bc87287a7ee875b76392b2c1ea49b45d8` (`main`).  
+**Reused work:** open PR [#556](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/556), head `b422f16e60573eeb53bfebe9cbbdb9b616441ce0`. Its adapter work was reviewed and ported; the branch had diverged from current main (34 commits behind) and was non-mergeable, so it was not merged blindly. Newer UX/UI changes on main were preserved. PR #556 remains an unmerged historical source branch pending owner disposition.
+
+### Implementation and task ledger
+
+- **DONE_VERIFIED:** separate `narrow_v36_ipa_target_overrides.csv` and generated Browser projection; shared Native/default correspondence tables remain unchanged.
+- **DONE_VERIFIED:** 104 unique Narrow overlay keys (77 `model-selected`, 27 `provisional`); all 57 selected v36 phones/sequences are covered, with 28 explicit Narrow overrides and 29 inherited shared mappings (12 direct/near-exact; 17 nearest/compositional).
+- **DONE_VERIFIED:** the 27 provisional optional mappings are withheld from default output and appear only in the opt-in research-candidate path. Unknown IPA remains fail-closed.
+- **DONE_VERIFIED:** Browser IPA parser expanded to 59 base symbols while retaining 21 modifiers; selected [ʎ] and [ɰi] are now tokenizable.
+- **DONE_VERIFIED:** typed Narrow candidate path checks exact profile ID, version 36 and level `narrow`; missing target registry and mismatched metadata fail closed.
+- **DONE_VERIFIED:** aspiration apostrophe is preserved in Narrow practical target spellings (for example `к'`, `т'`, `п'`, `ч'`, `с'`, `с'ь`). This is a project-specific notation, not standard Ukrainian apostrophe semantics; original IPA remains visible.
+- **DONE_VERIFIED:** source citations S087–S094 were added to the target-layer source CSV and registered in the master research source register as citation-only records. No source full text/audio was copied or redistributed.
+- **PARTIAL:** target quality/accuracy is not measured; there is no versioned Ukrainian target gold set. Model-selected mappings are authored nearest-target decisions, not independent target labels.
+- **BLOCKED:** independent Korean Narrow IPA/audio gold and Ukrainian target reviewer/reader evaluation remain acceptance gates for accuracy certification and release.
+- **DEFERRED:** mapping arbitrary IPA strings and all theoretical modifier combinations outside the selected v36 inventory and explicit optional variants.
+
+### Exact-head verification on implementation commit
+
+- System Verify [48395469289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469289): PASS — Python regression/data integrity, Browser regression/build, clean wheel install, generated pages and source-rights gate. Official NIKL metadata-only inventory **SKIPPED by policy**.
+- Tests [48395469643](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469643): PASS — Python 3.11, 3.12, 3.13, web tests, teacher-corpus audit and wheel installation.
+- Narrow Exact/CER [48395469357](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469357): PASS — pinned UGTPHON/SIGMORPHON scoring and token-error audit; this is Korean IPA benchmark evidence, not Ukrainian target accuracy.
+- Master/research artifacts [48395469278](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469278): PASS.
+- Editorial visual review [48395469439](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469439): PASS.
+- Multi-engine diagnostic [48395469691](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469691), morphology-consensus diagnostic [48395469353](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469353), and Pages deployment [48395469324](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469324) were still running at the time of this handoff update; they are not claimed as passed.
+- Local shell test execution was not performed in this session; exact-head GitHub Actions are the recorded verification. No local result is claimed.
+
+**Readiness:** software-verified partial research prototype; not release-ready. See [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Ukrainian target layer](ukrainian-target-layer.md), and [IPA-first target consistency audit](IPA-FIRST-TARGET-CONSISTENCY-AUDIT-2026-10-11.md).

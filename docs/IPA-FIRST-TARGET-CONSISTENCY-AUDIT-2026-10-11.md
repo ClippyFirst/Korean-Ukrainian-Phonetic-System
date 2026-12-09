@@ -140,3 +140,33 @@ The browser's public `ipaTargetForSource` adapter now uses `text: null` for unav
 The IPA-first target layer now renders aspirated onsets with an apostrophe and preserves fortis doubling in Ukrainian practical orthography. The explicit palatalized fortis-sibilant override `ɕ͈ → шш` follows the same no-collapse project convention. The `kʰjʌ → к'хьо` mapping remains **provisional**; strict mode must not promote it to accepted orthography.
 
 Verification on code head `08dd78de7efee0988b6fa1195b871425f988634f`: browser suite **1,305/1,305 passed**, Python 3.11–3.13 passed, wheel installation passed, and generated master-table/research artifacts plus system verification passed. The live Pages deployment was not yet verified at this head. These are implementation and regression results, not independent phonetic or Ukrainian-target adjudication. Source/rights review and independent target gold remain separate acceptance gates; repository-wide readiness remains a research-ready partial prototype, not release-ready.
+
+
+## Narrow v36 profile-isolated IPA target map — 2026-12-09
+
+Implementation code head `a05a120bc87287a7ee875b76392b2c1ea49b45d8` on `main`.
+
+- **DONE_VERIFIED:** 57/57 selected Narrow v36 phones/sequences covered; 28 use Narrow-specific mappings and 29 inherit shared/default mappings.
+- **DONE_VERIFIED:** 104 unique Narrow overlay rows (77 model-selected, 27 provisional); all 27 provisional entries are candidate-only by default.
+- **DONE_VERIFIED:** Browser parser now recognizes 59 base symbols plus 21 modifiers, including selected [ʎ] and [ɰi].
+- **DONE_VERIFIED:** typed profile guard requires exact profile ID, version 36 and level `narrow`; missing registry, mismatched metadata and unknown IPA fail closed. Native/default output is unchanged.
+- **DONE_VERIFIED:** System Verify [48395469289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469289), Tests [48395469643](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469643), Narrow Exact/CER [48395469357](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469357), generated artifacts [48395469278](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469278), editorial review [48395469439](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469439).
+- **PARTIAL:** no Ukrainian target gold set; model-selected correspondences are explicit project decisions, not measured accuracy.
+- **BLOCKED:** independent Korean Narrow IPA/audio gold and Ukrainian target review/reader evaluation for accuracy certification and production release.
+- **DEFERRED:** arbitrary IPA combinations outside the actual profile inventory.
+- **Production:** IPA adapter compatibility allowlist remains empty; this change does not promote Narrow v36 to accepted production output.
+
+
+## Narrow v36 profile-isolated IPA target map — 2026-12-09
+
+Implementation code head `a05a120bc87287a7ee875b76392b2c1ea49b45d8` on `main`.
+
+- **DONE_VERIFIED:** 57/57 selected Narrow v36 phones/sequences covered; 28 use Narrow-specific mappings and 29 inherit shared/default mappings.
+- **DONE_VERIFIED:** 104 unique Narrow overlay rows (77 model-selected, 27 provisional); all 27 provisional entries are candidate-only by default.
+- **DONE_VERIFIED:** Browser parser now recognizes 59 base symbols plus 21 modifiers, including selected [ʎ] and [ɰi].
+- **DONE_VERIFIED:** typed profile guard requires exact profile ID, version 36 and level `narrow`; missing registry, mismatched metadata and unknown IPA fail closed. Native/default output is unchanged.
+- **DONE_VERIFIED:** System Verify [48395469289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469289), Tests [48395469643](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469643), Narrow Exact/CER [48395469357](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469357), generated artifacts [48395469278](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469278), editorial review [48395469439](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469439).
+- **PARTIAL:** no Ukrainian target gold set; model-selected correspondences are explicit project decisions, not measured accuracy.
+- **BLOCKED:** independent Korean Narrow IPA/audio gold and Ukrainian target review/reader evaluation for accuracy certification and production release.
+- **DEFERRED:** arbitrary IPA combinations outside the actual profile inventory.
+- **Production:** IPA adapter compatibility allowlist remains empty; this change does not promote Narrow v36 to accepted production output.
