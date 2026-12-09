@@ -153,7 +153,7 @@ try {
     'Narrow Strict must render its own narrow IPA layer');
 
   await setResearchLevel(1);
-  await page.locator('#source-input').fill('흙은');
+  await page.locator('#source-input').fill('긁고');
   await page.waitForFunction(() => {
     const status = document.querySelector('#phonology-status-value')?.textContent || '';
     const ipa = document.querySelector('#result-ipa')?.textContent?.trim() || '';
