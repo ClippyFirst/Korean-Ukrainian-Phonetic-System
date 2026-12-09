@@ -14,7 +14,7 @@
 - **DONE_VERIFIED — source registry:** added the key cross-language and Ukrainian phonetics publications to `data/korean/sources.csv`.
 - **TODO — runtime integration:** decide the disputed practical conventions ([h], alveolo-palatal affricates, [ɕʰ], fortis-vs-geminate notation, [ø̞], [y], [ɰi]); add exact rows for selected modified vowel sequences; align parser coverage with selected profile outputs. Do not promote optional variants to primary output without their profile evidence gates.
 - **Policy clarification:** independent Ukrainian gold labels or external approval are **not** required to publish the project's authored practical adaptation. Such labels would be needed only for quantitative accuracy claims or external comparative validation.
-- **Verification:** documentation/source-registry changes only; no runtime code or generated artifact was changed, so no runtime test result is claimed in this research entry. Existing fail-closed behavior remains the safety boundary for unmapped IPA.
+- **Verification:** GitHub Actions Verify [48253569343](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48253569343) passed on the preceding report/source-registry head: clean wheel installation, Browser regression tests and build, and Python regression/data integrity. The metadata-only official NIKL inventory job was skipped by its path filter. No runtime code or generated artifact changed, so this verifies repository integrity and documentation/source-registry compatibility, not phonetic mapping accuracy. Existing fail-closed behavior remains the safety boundary for unmapped IPA.
 
 ---
 
