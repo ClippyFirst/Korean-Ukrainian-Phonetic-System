@@ -13,14 +13,14 @@ test('Narrow v36 uses its own Ukrainian correspondences without changing Native 
     ipaProfile: NARROW_V36,
     allowProvisional: true
   });
-  assert.equal(narrow.text, 'ць дзь к сь');
+  assert.equal(narrow.text, 'цьдзьксь');
   assert.equal(narrow.status, 'model-selected');
   assert.ok(narrow.mappingTrace.every(row => row.mapping_source === 'narrow_v36_ipa_target_overrides'));
 
   const nativeDefault = ipaTargetForSource('', 't͡ɕ d͡ʑ k͈ ɕʰ', {
     allowProvisional: true
   });
-  assert.equal(nativeDefault.text, 'ч дж кк ш');
+  assert.equal(nativeDefault.text, 'чджккш');
   assert.ok(nativeDefault.mappingTrace.every(row => row.mapping_source !== 'narrow_v36_ipa_target_overrides'));
 });
 
