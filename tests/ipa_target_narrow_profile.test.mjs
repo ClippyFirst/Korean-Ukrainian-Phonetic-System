@@ -117,3 +117,16 @@ test('every selected Narrow v36 source phone/sequence resolves without provision
     assert.ok(result.mappingTrace.every(row => row.status === 'model-selected'), ipa);
   }
 });
+
+test('exact inherited correspondences remain shared for Narrow and default callers', () => {
+  const exact = {
+    k:'к',t:'т',p:'п',b:'б',d:'д','ɡ':'ґ',m:'м',n:'н',x:'х','ɦ':'г',i:'і',u:'у'
+  };
+  for (const [ipa, expected] of Object.entries(exact)) {
+    const shared = ipaTargetForSource('', ipa);
+    const narrow = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36});
+    assert.equal(shared.text, expected, ipa);
+    assert.equal(narrow.text, expected, ipa);
+    assert.notEqual(narrow.mappingTrace[0].mapping_source, 'narrow_v36_ipa_target_overrides');
+  }
+});
