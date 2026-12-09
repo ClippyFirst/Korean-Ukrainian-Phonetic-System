@@ -1478,7 +1478,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "provisional",
     "scope": "narrow-v36-candidate",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Optional composed Narrow [kʰjʌ] candidate; the practical sequence avoids treating Ukrainian apostrophe as aspiration and preserves glide-before-vowel order. Candidate only.",
+    "notes": "Optional composed Narrow [kʰjʌ] candidate; к' explicitly marks aspiration immediately after к, and йо preserves the glide-before-vowel order. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1738,7 +1738,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling ча handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1751,7 +1751,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling че handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1764,7 +1764,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling чі handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1777,7 +1777,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling чо handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1790,7 +1790,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling чу handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1803,7 +1803,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling че handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1816,7 +1816,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling че handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1829,7 +1829,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "provisional",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling чи handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1842,7 +1842,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Ukrainian spelling чо handles the following vowel without an extra soft sign; aspiration and exact source vowel quality remain in IPA/trace. This is a nearest practical spelling, not phonetic identity.",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2128,7 +2128,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + a̠ vowel: ся avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2141,7 +2141,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + e̞ vowel: сє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2154,7 +2154,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + i vowel: сі avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2167,7 +2167,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + o̞ vowel: сьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2180,7 +2180,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + u vowel: сю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2193,7 +2193,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + ø̞ vowel: сє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2206,7 +2206,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + ɛ̝ vowel: сє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2219,7 +2219,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "provisional",
     "scope": "narrow-v36-candidate",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Optional combined ㅅ+ㅟ candidate [ɕʰɥi]; transparent practical sequence retains the soft sibilant and labio-palatal glide/vowel order. Candidate only.",
+    "notes": "Optional combined ㅅ+ㅟ candidate [ɕʰɥi]; с' marks aspiration immediately after с, while ьюі retains a practical approximation of the palatalized sibilant and labio-palatal glide/vowel sequence. Candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2232,7 +2232,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "provisional",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Optional Narrow palatal sibilant + unrounded back [ɯ] candidate. сьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2245,7 +2245,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + ʌ̹ vowel: сьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
