@@ -35,8 +35,9 @@ test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
     ['ø̞', 'е'],
     ['y', 'і'],
     ['ɰi', 'йі'],
-    ['t͡ɕʰ', 'ць'],
-    ['t͡ɕʰa̠', 'ця'],
+    ['t͡ɕʰ', 'ч'],
+    ['t͡ɕʰa̠', 'ча'],
+    ['t͡ɕʰi', 'чі'],
     ['ɕʰi', 'сі'],
     ['d͡ʑu', 'дзю'],
     ['ʎi', 'лі']
