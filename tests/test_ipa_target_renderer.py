@@ -476,9 +476,11 @@ def test_narrow_allophone_candidate_preserves_original_ipa_and_mapping_trace():
         "ча", "сі", "ль"
     ]
     assert all(item["source_ref"].endswith("NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md")
-               for item in result["segments"][:3])
+               for item in result["segments"][:2])
     assert all(item["mapping_source"] == "narrow_v36_ipa_target_overrides"
-               for item in result["segments"][:3])
+               for item in result["segments"][:2])
+    assert result["segments"][2]["target_grapheme"] == "ль"
+    assert result["segments"][2]["mapping_source"] != "narrow_v36_ipa_target_overrides"
 
 
 def test_every_provisional_override_is_candidate_only_by_default():
