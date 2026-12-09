@@ -528,7 +528,7 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         assert result["ukrainian_orthography"] == expected, ipa
         assert result["status"] == status, ipa
         assert result["segments"][0]["mapping_source"] == "narrow_v36_ipa_target_overrides"
-        assert result["segments"][0]["mapping_status"] == row["status"]
+        assert result["segments"][0]["mapping_status"] == status
 
     # The same IPA still follows the shared/default mapping for Native and
     # unprofiled callers; Narrow-specific choices cannot leak into Native.
@@ -556,6 +556,7 @@ def test_every_narrow_v36_override_has_a_reproducible_trace():
         assert result["ukrainian_orthography"] == row["target_grapheme"], row["source_ipa"]
         assert result["segments"][0]["mapping_id"] == row["mapping_id"], row["source_ipa"]
         assert result["segments"][0]["mapping_source"] == "narrow_v36_ipa_target_overrides"
+        assert result["segments"][0]["mapping_status"] == row["status"]
 
 def test_every_selected_narrow_v36_phone_and_sequence_has_a_model_selected_target():
     from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
