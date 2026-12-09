@@ -58,6 +58,7 @@ export function traceIpaMappingDetailed(ipa,options={}){
     if(Object.hasOwn(mappingConflicts,match.source_ipa)){
       return {tokens,features,unknown:match.source_ipa,reason:'ambiguous_ipa_mapping',status:'unavailable'};
     }
+    // Segment correspondence status is distinct from the overall target result status.
     tokens.push({
       ipa:match.source_ipa,
       ukrainian:match.target_grapheme,
