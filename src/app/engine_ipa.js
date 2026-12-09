@@ -321,7 +321,7 @@ export function ipaResearchTargetCandidateForProfile(source, ipaResult, options 
   if(profileStatus==='adjudicated-compatible'){
     return {...base,reason:'use_adjudicated_profile_renderer'};
   }
-  if(!['partial-research-only','unadjudicated-cross-runtime','rule-supported-broad','available-research-representation'].includes(profileStatus)){
+  if(!['partial-research-only','unadjudicated-cross-runtime','rule-supported-broad','available-research-representation','soft-maximum-coverage','provisional-soft-orthographic-fallback'].includes(profileStatus)){
     return {...base,reason:'ipa_profile_not_research_renderable'};
   }
   const rendered=ipaTargetForSource(source,ipa,{allowProvisional});
