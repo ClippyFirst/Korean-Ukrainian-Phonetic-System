@@ -389,7 +389,7 @@ def test_korean_aspiration_is_marked_with_apostrophe():
         result = render_ipa_sequence_to_ukrainian(ipa)
         assert result["ukrainian_orthography"] == expected, ipa
     sequence = render_ipa_sequence_to_ukrainian("kʰjʌ", allow_provisional=True)
-    assert sequence["ukrainian_orthography"] == "кйо"
+    assert sequence["ukrainian_orthography"] == "к'хьо"
     assert sequence["status"] == "provisional"
 
 
