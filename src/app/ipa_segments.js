@@ -1,6 +1,6 @@
 /** Unicode-aware segment IR for inspectable Korean Extended IPA. */
 const AFFRICATES = new Map([['t͡ɕ','tɕ'],['d͡ʑ','dʑ'],['t͡s','ts'],['d͡z','dz']]);
-const BASES = ['tɕ','dʑ','ts','dz','p','b','t','d','k','ɡ','m','n','ɲ','ŋ','l','ɾ','ɭ','ʎ','ɰ','c','s','z','ɕ','ʑ','ʃ','ʒ','h','ɦ','ç','x','ɸ','β','ɣ','ʝ','j','w','ɥ','i','y','ɨ','ɯ','u','e','ɛ','ø','ɤ','o','ʌ','ə','ɐ','a','ɑ','ɔ','æ','ɪ','ʊ','ʏ','œ'].sort((a,b)=>b.length-a.length);
+const BASES = ['tɕ','dʑ','ts','dz','p','b','t','d','k','ɡ','m','n','ɲ','ŋ','l','ɾ','ɭ','ʎ','ɰ','c','s','z','ɕ','ʑ','ʃ','ʒ','h','ɦ','ç','x','ɸ','β','ɣ','ʝ','j','w','ɥ','i','y','ɨ','ɯ','u','e','ɛ','ø','ɤ','o','ʌ','ə','ɐ','ɘ','a','ɑ','ɔ','æ','ɪ','ʊ','ʏ','œ'].sort((a,b)=>b.length-a.length);
 const MODIFIERS = new Set([...('ʰʱʲʷːˑ͈͉̥̬̩̯̝̞̹̜̟̠̃̚͡')]);
 const CONSONANTS = {
  p:['bilabial','plosive','voiceless'],b:['bilabial','plosive','voiced'],t:['alveolar','plosive','voiceless'],d:['alveolar','plosive','voiced'],k:['velar','plosive','voiceless'],'ɡ':['velar','plosive','voiced'],
