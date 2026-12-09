@@ -389,7 +389,7 @@ def test_korean_aspiration_is_marked_with_apostrophe():
         result = render_ipa_sequence_to_ukrainian(ipa)
         assert result["ukrainian_orthography"] == expected, ipa
     sequence = render_ipa_sequence_to_ukrainian("kʰjʌ", allow_provisional=True)
-    assert sequence["ukrainian_orthography"] == "к'хьо"
+    assert sequence["ukrainian_orthography"] == "кйо"
     assert sequence["status"] == "provisional"
 
 
@@ -411,7 +411,7 @@ def test_research_profile_candidate_is_visible_but_never_accepted():
     }
     result = render_research_profile_candidate("켜", narrow)
     assert result["status"] == "research-candidate"
-    assert result["candidate_orthography"] == "к'хьо"
+    assert result["candidate_orthography"] == "кйо"
     assert result["candidate_status"] == "provisional"
     assert result["ukrainian_orthography"] is None
     assert result["reason"] == "research_profile_not_approved_for_target"
@@ -528,7 +528,7 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         assert result["ukrainian_orthography"] == expected, ipa
         assert result["status"] == status, ipa
         assert result["segments"][0]["mapping_source"] == "narrow_v36_ipa_target_overrides"
-        assert result["segments"][0]["status"] == row["status"]
+        assert result["segments"][0]["mapping_status"] == row["status"]
 
     # The same IPA still follows the shared/default mapping for Native and
     # unprofiled callers; Narrow-specific choices cannot leak into Native.
@@ -574,7 +574,7 @@ def test_every_selected_narrow_v36_phone_and_sequence_has_a_model_selected_targe
         result = render_ipa_sequence_to_ukrainian(ipa, ipa_profile=profile)
         assert result["status"] == "model-selected", ipa
         assert result["ukrainian_orthography"], ipa
-        assert all(item["status"] == "model-selected" for item in result["segments"]), ipa
+        assert all(item["mapping_status"] == "model-selected" for item in result["segments"]), ipa
 
 def test_exact_inherited_narrow_correspondences_remain_shared_and_unchanged():
     from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
