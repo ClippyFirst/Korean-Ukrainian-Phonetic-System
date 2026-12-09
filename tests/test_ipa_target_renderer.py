@@ -466,16 +466,18 @@ def test_narrow_allophone_candidate_preserves_original_ipa_and_mapping_trace():
         "ipa_profile_status": "partial-research-only",
     })
     assert result["status"] == "research-candidate"
-    assert result["candidate_orthography"] == "ч'ашіль"
+    assert result["candidate_orthography"] == "цьасьіль"
     assert result["ukrainian_orthography"] is None
     assert result["ipa"] == ipa
     assert [item["source_ipa"] for item in result["segments"]] == [
         "t͡ɕʰ", "a̠", "ɕʰ", "i", "ʎ"
     ]
     assert [item["target_grapheme"] for item in result["segments"]] == [
-        "ч'", "а", "ш", "і", "ль"
+        "ць", "а", "сь", "і", "ль"
     ]
-    assert all(item["source_ref"].endswith("#narrow-v36-target-adaptation")
+    assert all(item["source_ref"].endswith("NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md")
+               for item in result["segments"][:3])
+    assert all(item["mapping_source"] == "narrow_v36_ipa_target_overrides"
                for item in result["segments"][:3])
 
 
