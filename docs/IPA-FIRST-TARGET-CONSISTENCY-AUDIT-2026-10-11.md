@@ -186,3 +186,11 @@ This is an authored practical Ukrainian adaptation, not a claim that every targe
 - **SKIPPED — official NIKL inventory** in Verify, due to the workflow path filter; no metadata-only inventory task was required by this change.
 
 Do not mark the implementation fully verified or merge while Python and Browser regression jobs remain queued. No local test pass is claimed.
+
+
+### CI retry after regression-test corrections — code/test head 9a80603e325152ee93869363476ddc1320d1337c
+
+- The prior Verify run 48261164468 **failed** Python regression on three test assertions: the expected Narrow candidate still said `к'хьо` instead of the new provisional `кйо`, and two assertions read `status` instead of the trace contract field `mapping_status`. Those assertions were corrected.
+- The prior Browser regression in the same run **failed** on stale contract assertions: the old “Достовірний варіант недоступний” and `target_compatible=false` expectations, plus the old `к'хьо` candidate. The smoke and design contract tests now assert the current Ukrainian target label, inline candidate state, and `кйо` result.
+- **QUEUED retry:** Verify 48262137206, multi-version tests 48262137207, Editorial visual review 48262137191. These have not reported outcomes yet.
+- Previous PASS results remain: clean wheel, editorial visual review on the prior test contract, master table generation, and paired upstream IPA diagnostic. They do not substitute for the pending retry.
