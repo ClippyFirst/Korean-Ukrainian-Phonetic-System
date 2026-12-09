@@ -152,7 +152,7 @@ Artifact: [target-renderer-holdout-24-candidate-diagnostics, ID 16177821715](htt
 
 The uploaded 24-form diagnostic separates the 23 unavailable Narrow cases into two distinct causes:
 
-- **Historical pre-v36-map audit:** the earlier 18/24 unmapped-sequence finding applied before the Narrow-specific registry was introduced. The profile-isolated 97-row Narrow v36 map below now provides explicit selected-phone and candidate correspondences; the earlier list remains as audit history, not current coverage status.
+- **Historical pre-v36-map audit:** the earlier 18/24 unmapped-sequence finding applied before the Narrow-specific registry was introduced. The profile-isolated 103-row Narrow v36 map below now provides explicit selected-phone and candidate correspondences; the earlier list remains as audit history, not current coverage status.
 - **5/24 — unresolved Korean phonology:** `닭은`, `흙은`, `여덟은`, `긁개`, `끓이다` remain diagnostic-only because the upstream morphology/phonology stage did not resolve the pronunciation. The target adapter must not turn these into Ukrainian candidates.
 - **1/24 — candidate available:** `뚫는` produced the sole Narrow v36 research candidate (`ттуллин`); it remains candidate-only.
 
@@ -256,7 +256,7 @@ Independent Ukrainian gold labels are not required to publish the project's auth
 
 The research comparison has now been implemented as a **profile-isolated Narrow v36 target map**. It is not a global rewrite of the shared Native/default correspondences. The runtime profile key is `clippyfirst-korean-narrow-contextual-allophones-v36`; only a typed result carrying that exact profile selects `data/korean/narrow_v36_ipa_target_overrides.csv`. Native and unprofiled callers continue to use `canonical_correspondence.csv` and `ipa_target_overrides.csv` unchanged.
 
-The new registry contains 97 exact IPA keys: 76 model-selected practical correspondences and 21 provisional optional/candidate-only correspondences. “Model-selected” means an explicit authored nearest-target decision, not an independently established Ukrainian gold label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
+The new registry contains 103 exact IPA keys: 76 model-selected practical correspondences and 27 provisional optional/candidate-only correspondences. “Model-selected” means an explicit authored nearest-target decision, not an independently established Ukrainian gold label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
 
 | Narrow v36 IPA | Ukrainian output | Decision | Rationale / loss |
 |---|---|---|---|
@@ -276,7 +276,7 @@ The new registry contains 97 exact IPA keys: 76 model-selected practical corresp
 | `[ɰi]` | `йі` | nearest | Keeps glide-before-vowel order; й is only an approximation to the velar glide [ɰ]. The old ий reversed order. |
 | `[ja̠ jɛ̝ jʌ̹ je̞ wa̠ wɛ̝ wʌ̹ we̞]` | `я є йо є ва ве во ве` | profile sequences | Reuses the existing practical sequences while preserving source vowel-quality marks in IPA/trace. |
 
-The optional variants `[ɭ lʲ ɭɭ ɭʎ ʎʎ ɲi ɥi ɸ ɕ͈ ʃʰ ʃ͈ kx cç kç ɘ]` receive provisional, traceable candidates only. They do not become selected Korean phones, and the upstream profile still controls whether a variant is emitted. The existing `[ʎ]→ль`, `[ɲ]→нь`, `[ɡ]→ґ`, `[ɦ]→г`, `[x]→х`, `[ŋ]→н`, `[ɾ]→р`, and `[l]→л` mappings remain available as shared/default correspondences; they are not rewritten by this Narrow-only change.
+The optional variants `[ɭ lʲ ɭɭ ɭʎ ʎʎ ɲi ɥi ɸ ɕ͈ ʃʰ ʃ͈ kx cç kç ɘ ø ɛ ɕ wi kʰjʌ ɕʰɥi]` receive provisional, traceable candidates only. They do not become selected Korean phones, and the upstream profile still controls whether a variant is emitted. The existing `[ʎ]→ль`, `[ɲ]→нь`, `[ɡ]→ґ`, `[ɦ]→г`, `[x]→х`, `[ŋ]→н`, `[ɾ]→р`, and `[l]→л` mappings remain available as shared/default correspondences; they are not rewritten by this Narrow-only change.
 
 **Evidence boundary:** Shim (2021) directly compares Korean and Ukrainian consonant categories, but its Hangul-category correspondences do not by themselves determine every Narrow surface phone. The JIPA Ukrainian description grounds the receiving-language consonant/vowel inventory; Vakulenko (2022) provides a feature-distance framework, not a token-specific measured distance for every pair. The vowel choices above are therefore transparent project decisions from articulatory/acoustic feature priorities, not claimed pairwise experimental results. The conflicting [h] literature remains unchanged: [h]→г is the existing documented project decision, with the [ɦ]/[x] disagreement disclosed in the research report. Sources S087–S094 record the principal references.
 
