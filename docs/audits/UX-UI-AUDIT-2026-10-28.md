@@ -715,3 +715,56 @@ For each case record: precondition, action, visible result, accessible name/stat
 ### Closure criteria
 
 Close this audit only after (a) every row above has a documented state sweep and evidence, (b) meaningful profile/mode/state combinations have passed in a real browser, (c) all detected defects are fixed and retested, (d) desktop/tablet/mobile/320px layouts are inspected with disclosures both closed and open, (e) keyboard and screen-reader/zoom checks are recorded, and (f) the final live deployment smoke passes against the exact audited commit. A successful build or a first-page screenshot alone cannot satisfy these criteria.
+
+
+## 2026-12-09 — review against the five requested design/engineering skill sets
+
+This pass used the requested repositories as review frameworks, not as packages to install. Their instructions were read from the upstream repositories; no external skill code, dependency, token set or design system was copied into the product.
+
+### Frameworks consulted and how they were applied
+
+| Reference | Review lens applied to this service |
+|---|---|
+| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Product-specific visual language, hierarchy, token consistency, component states/variants, responsive composition. Preserve the existing Jogakbo/Korean–Ukrainian identity instead of replacing it with a generic SaaS template. |
+| [Impeccable](https://github.com/pbakaus/impeccable) | Separate deterministic implementation checks from design judgment; inspect accessibility, performance, responsive behavior, theme/token integrity and product-specific implementation integrity. Findings must be reproducible and severity-ranked. |
+| [Emil Kowalski skills](https://github.com/emilkowalski/skills) | Motion must justify itself, respect interaction frequency, remain interruptible, use explicit properties and short durations, and preserve reduced-motion behavior. |
+| [Vercel Agent Skills — Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | Semantic controls, keyboard/focus states, labels, dynamic announcements, long-content handling, responsive reflow, explicit transitions and empty-state handling. |
+| [Addy Osmani Agent Skills](https://github.com/addyosmani/agent-skills) | WCAG 2.2 AA audit discipline, browser-based verification, keyboard and assistive-technology checks, performance and error recovery. |
+
+### Current source-level observations
+
+These are verified source observations, not claims of full browser or WCAG conformance.
+
+- **Product identity — preserved.** Both public pages declare the same Jogakbo editorial visual system. The current interface remains specific to Korean pronunciation and Ukrainian transcription; no generic dashboard redesign is recommended.
+- **Primary task entry — positive.** The workbench has a labelled Korean textarea, concise task guidance, a skip link, four short examples, a separately disclosed long stress fixture, and native radio controls for practical/research mode.
+- **Progressive disclosure — positive.** Engine/profile/level controls are conditional on research mode; long text and technical details are disclosed separately. Supporting results and trace have their own disclosure surfaces.
+- **Result trust — positive.** The markup and rendering code distinguish primary, candidate, provisional and unavailable Ukrainian output; IPA has a profile-dependent label; provenance/status metadata is kept with the relevant result rather than being presented as an unrelated global notice.
+- **Keyboard/focus — positive, source-level.** The styles include a global `:focus-visible` treatment and compound-control `:focus-within` treatments. The textarea suppresses its own outline only inside a parent shell that exposes a visible focus-within border/outline. This still requires keyboard verification in a browser.
+- **Reduced motion — positive, source-level.** Both base and editorial styles include `prefers-reduced-motion: reduce` handling. The reviewed editorial interactions use explicit transition properties rather than `transition: all`; hover lift is gated to fine pointers.
+- **Touch targets — mixed by design, verify rendered dimensions.** Base mini-buttons are smaller than 44 px, while coarse-pointer rules raise key controls (navigation, examples, actions, copy, output options and disclosure summaries) to at least 44 px. The 44 px treatment is an enhanced target, not a substitute for checking the WCAG 2.2 AA 24×24 px size-or-spacing requirement on every interactive element.
+- **Methodology navigation — prior finding superseded.** The earlier UX-03 finding claimed that no contents navigation existed. Current `system.html` has a four-group methodology TOC with 24 fragment links and a return-to-service link. The old finding is stale and should be treated as resolved at source level; all fragments still require live navigation checks at desktop and mobile widths.
+- **Performance — not yet measured.** `src/main.js` calls `render()` on every input event. That is a measurable performance question, especially for the 5,198-character fixture, but source inspection alone does not establish a user-visible regression. Keep the existing performance hypothesis open until browser timings are collected.
+- **Dynamic accessibility — partial.** Result announcements and clipboard recovery exist in the current code/tests, but a real screen-reader/browser pairing has not been exercised in this pass. Do not infer announcement quality from the presence of `aria-live` or `role=status` alone.
+
+### Fresh public-page capture
+
+The current public Pages routes were fetched with fresh cache bypass and full-page desktop/mobile capture requests:
+
+- Workbench: [public service](https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/)
+- Methodology: [methodology page](https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/system.html)
+- Capture targets: workbench at 1440 px and 390 px; methodology at 1440 px and 390 px.
+
+The capture service returned screenshot assets and live HTML/links for all four requests. However, this session could not complete the browser-interaction handoff needed to inspect the screenshot assets and exercise dynamic states: the isolated browser interaction path required user authorization and was refused. Therefore these are **capture attempts, not accepted visual evidence** under the Product Design audit standard. No visual pass, keyboard pass, screen-reader pass, contrast pass or live interaction pass is claimed from these captures.
+
+### Motion and component-state checklist to retain in the full audit
+
+- Buttons: rest / hover (fine pointer only) / focus-visible / active / disabled / copy-success.
+- Native controls: unchecked / checked / keyboard focus / pointer focus / disabled / selected value announced.
+- Disclosures: collapsed / expanded / keyboard toggle / long-content scroll / focus remains visible.
+- Result cards: empty / populated / candidate / provisional / unavailable / warning / copy success / copy failure.
+- Layout: desktop / tablet / 390 px / 320 px / 200% zoom, with both collapsed and expanded panels.
+- Motion: normal preference / reduced-motion preference / repeated rapid state changes; confirm no animation blocks reading, focus or repeated actions.
+
+### Revised disposition
+
+The requested five frameworks improve the audit criteria and sharpen the existing checklist; they do not justify a broad visual rebrand. The existing identity and many sound accessibility patterns should be retained. The most important unfinished evidence remains real-browser feature-state coverage, long-text performance measurement, complete methodology fragment navigation, and manual keyboard/screen-reader/200%-zoom checks. The full-service audit remains **PARTIAL**.
