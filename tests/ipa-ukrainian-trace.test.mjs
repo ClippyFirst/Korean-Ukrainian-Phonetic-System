@@ -607,3 +607,21 @@ test('Narrow v36 target candidate fails closed for diagnostic-only or unknown IP
   assert.equal(unknown.candidateText, null);
   assert.equal(unknown.status, 'unavailable');
 });
+
+
+test('Narrow v36 research target adapter preserves Ukrainian affricate and dorsal distinctions in both modes', () => {
+  const base = {
+    ipa: 't͡sd͡zt͡ʃd͡ʒɦɡx',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+  };
+  for (const ipa_profile_status of ['partial-research-only', 'soft-maximum-coverage', 'provisional-soft-orthographic-fallback']) {
+    const result = ipaResearchTargetCandidateForProfile('source', {
+      ...base,
+      ipa_profile_status,
+    });
+    assert.equal(result.status, 'research-candidate', ipa_profile_status);
+    assert.equal(result.candidateText, 'цдзчджгґх', ipa_profile_status);
+  }
+});
