@@ -168,6 +168,10 @@ try {
   assert.match(narrowSoftStatus, /ClippyFirst Narrow v36/u);
   assert.match(narrowSoftStatus, /низьковпевнені fallback/u,
     'Narrow Soft must disclose its source-phonology fallback status');
+  assert.equal(await page.locator('#target-status-note').isVisible(), true,
+    'Narrow Soft must disclose fallback status beside the Ukrainian transcription');
+  assert.match(await page.locator('#target-status-value').innerText(), /нижчою впевненістю/u,
+    'Narrow Soft target note must identify low-confidence fallback fragments');
   assert.ok((await page.locator('#result-ukrainian').innerText()).trim().length > 0,
     'Narrow Soft must display the Ukrainian adaptation of its Narrow IPA');
   assert.equal((await page.locator('#ukrainian-output-label').innerText()).trim(), 'Українська транскрипція');
