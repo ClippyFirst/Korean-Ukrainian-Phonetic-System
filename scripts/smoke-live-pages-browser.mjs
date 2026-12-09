@@ -193,7 +193,7 @@ try {
     const output = document.querySelector('#result-hanja')?.textContent?.trim() || '';
     return status.startsWith('Локальний словник:') && output.includes('政府') && output.includes('經濟');
   }, null, { timeout: 45000 });
-  const hanjaOutput = (await page.locator('#result-hanja').innerText()).trim();
+  const hanjaOutput = (await page.locator('#result-hanja').textContent()).trim();
   assert.equal(hanjaOutput, '政府는 經濟 發展을 硏究한다.',
     'the deployed deterministic dictionary must convert known Sino-Korean words and preserve Korean particles/endings');
 
