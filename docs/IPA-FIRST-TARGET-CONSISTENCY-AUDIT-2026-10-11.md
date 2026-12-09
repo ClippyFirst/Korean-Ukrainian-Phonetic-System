@@ -208,3 +208,10 @@ Do not mark the implementation fully verified or merge while Python and Browser 
 - **NOT REQUIRED — source IPA benchmark reruns**: this change does not modify Korean IPA generation; prior paired diagnostic passed, and target mapping accuracy is not inferred from source-engine CER.
 
 The required implementation gates are green. Keep the multi-version matrix result visible as pending rather than claiming it passed.
+
+
+### Narrow v36 aspiration notation follow-up — 2026-12-09
+
+- **Implementation:** Narrow-only IPA target overrides mark aspirated selected phones with a post-consonant apostrophe: kʰ→к', tʰ→т', pʰ→п', t͡ɕʰ→ч', sʰ→с'; ɕʰ→с'ь preserves the palatalized target approximation. Optional ʃʰ remains provisional as ш'. Aspirated sequence outputs include ч'а and с'і. Registry: 104 rows (77 model-selected, 27 provisional).
+- **Scope:** Native/default mappings are unchanged; shared canonical aspiration conventions remain intact. IPA/trace retains source modifiers.
+- **Acceptance:** generated projection must match the CSV; Python and Browser tests must verify selected and provisional aspirated forms, and exact-head Verify must pass. No target accuracy claim is added.
