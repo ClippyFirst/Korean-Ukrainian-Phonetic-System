@@ -138,7 +138,19 @@ a:hover{color:var(--signal-deep)}
 @media (hover:hover) and (pointer:fine){.editorial-site .button:hover,.editorial-site .mini-button:hover{transform:translateY(-1px)}}
 .editorial-site .button:active,.editorial-site .mini-button:active,.editorial-site .copy-button:active{transform:scale(.98)}
 
-/* One unmistakable Ukrainian answer, followed by a grouped supporting grid. */
+/* One unmistakable Ukrainian answer, followed by supporting details on demand. */
+.editorial-site .supporting-results-disclosure{margin-top:12px;border:1px solid var(--palette-line);border-radius:var(--radius-small);background:var(--palette-surface-bright);color:var(--palette-ink)}
+.editorial-site .supporting-results-disclosure>summary{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 16px;min-height:58px;padding:16px 18px;color:var(--palette-ink);cursor:pointer;list-style-position:inside}
+.editorial-site .supporting-results-title{font-size:.9rem;font-weight:800}
+.editorial-site .supporting-results-description{color:var(--palette-muted);font-size:.78rem}
+.editorial-site .supporting-results-disclosure[open]>summary{border-bottom:1px solid var(--palette-line)}
+.editorial-site .supporting-result-grid{padding:14px}
+.editorial-site .supporting-result-grid .result-card{grid-column:span 6}
+.editorial-site .long-text-example{margin:10px 0 0;border-top:1px solid var(--palette-line);color:var(--palette-ink)}
+.editorial-site .long-text-example>summary{min-height:42px;padding:10px 0;color:var(--palette-muted);font-size:.8rem;font-weight:700;cursor:pointer}
+.editorial-site .long-text-example-content{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:0 0 10px}
+.editorial-site .long-text-example-content p{margin:0;color:var(--palette-muted);font-size:.76rem;line-height:1.5}
+@media(max-width:720px){.editorial-site .supporting-result-grid .result-card{grid-column:1/-1}.editorial-site .supporting-results-disclosure>summary{align-items:flex-start;flex-direction:column;gap:3px}}
 .editorial-site .empty-state{display:block;min-height:190px;padding:clamp(22px,3vw,36px);border:1px dashed var(--line-strong);border-radius:var(--radius-small);background:var(--palette-surface-soft);color:var(--muted)}
 .editorial-site .empty-state p{max-width:54ch;margin:0;font-size:1.02rem;line-height:1.7}
 .editorial-site .results{padding:0;border:0;background:transparent;box-shadow:none}
