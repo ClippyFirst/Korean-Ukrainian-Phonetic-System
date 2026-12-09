@@ -44,6 +44,8 @@ try {
         await longTextDisclosure.locator('summary').click();
         if(!await page.locator('#nikl-stress-example').isVisible()) failures.push(`index.html at ${viewport.name}: long-text stress fixture must remain available on demand`);
         await longTextDisclosure.locator('summary').click();
+        const practicalSwitchVisible=await page.locator('.ua-output-switch').isVisible();
+        if(practicalSwitchVisible) failures.push(`index.html at ${viewport.name}: candidate switch should be hidden when no alternative Ukrainian candidate exists`);
         const practicalStatus=(await page.locator('#phonology-status-value').innerText()).trim();
         const inspectStatus=async (selector,forcedText)=>{
           const note=page.locator(selector);
