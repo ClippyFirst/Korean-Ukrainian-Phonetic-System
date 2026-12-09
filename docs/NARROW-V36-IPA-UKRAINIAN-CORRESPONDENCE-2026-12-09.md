@@ -1,0 +1,293 @@
+# Narrow v36 IPA → Ukrainian practical correspondence table
+
+**Date:** 2026-12-09  
+**Status:** research specification with profile-isolated Narrow v36 runtime mapping implementation on branch `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`; Native defaults are unchanged.  
+**Scope:** ClippyFirst Korean Narrow v36 surface IPA and its explicitly exposed optional variants. This is an authored practical Ukrainian adaptation, not a claim that every source phone has an identical Ukrainian phoneme.
+
+## Executive finding
+
+The repository does not have one flat “list of IPA characters”. It has three distinct inventories:
+
+1. **Narrow v36 selected output and optional variants** in `src/korean_ukrainian/ipa.py`.
+2. **Generic IPA segment parser inventory** in `src/app/ipa_segments.js`: 55 base symbols and 21 modifiers. This is broader than Narrow v36 and is not the profile's exact output manifest.
+3. **IPA → Ukrainian target map** generated in `src/app/ipa_target_data.js`: 93 mappings in the current browser projection (68 canonical correspondences plus 53 override rows before deduplication). The override CSV has 47 `model-selected` and 6 `provisional` entries.
+
+The Narrow profile itself declares `partial-narrow-research-profile`, not a complete narrow transcription. It emits context-conditioned phones and separately exposes candidates that must not be treated as selected output.
+
+**Main practical conclusion:** the current target adapter covers many common phones, but it does not cover every selected Narrow v36 phone or every selected narrow vowel sequence. Several cases therefore correctly fail closed instead of producing Ukrainian text. The tables below identify the gaps; §3.3 adjudicates one default practical spelling per selected phone, with evidence, examples, and the features necessarily lost.
+
+## 1. Repository-derived Narrow v36 inventory
+
+Source of truth: [`src/korean_ukrainian/ipa.py`](../src/korean_ukrainian/ipa.py), especially `onset_ipa`, `nucleus_ipa`, `coda_ipa`, the narrow quality profile, and the `transcription_profile` declaration near the end of the file.
+
+### 1.1 Selected consonant phones
+
+| Group | Selected Narrow v36 IPA phones | Conditioning / interpretation |
+|---|---|---|
+| Stops, voiceless | `[k t p]` | Korean lenis stops when not surface-voiced in the modeled context. |
+| Stops, surface voiced | `[ɡ d b]` | Context-conditioned surface voicing of ㄱ/ㄷ/ㅂ after a vowel or sonorant. These are actual phones, not a claim that Korean lenis stops are always voiced. |
+| Fortis stops | `[k͈ t͈ p͈]` | Tense/fortis series. |
+| Aspirated stops | `[kʰ tʰ pʰ]` | Aspirated series. |
+| Affricates | `[t͡ɕ t͡ɕ͈ t͡ɕʰ d͡ʑ]` | ㅈ can surface as [dʑ] in the specified voiced context; otherwise [tɕ]. |
+| Sibilants | `[sʰ ɕʰ s͈]` | Narrow lenis ㅅ is [sʰ], with [ɕʰ] in selected high-front contexts; tense ㅆ remains [s͈]. |
+| Nasals | `[m n ŋ ɲ]` | [ɲ] is selected before the profile's restricted /j/-initial nuclei and in same-word coda ㄴ before ㅈ/ㅉ/ㅊ. |
+| Liquids | `[ɾ l ʎ]` | [ɾ] is the default liquid onset; [l] follows a realized liquid coda; [ʎ] is selected for the second member of a same-word ㄹㄹ geminate before /i,j/. |
+| Coda stops | `[k̚ t̚ p̚]` | Conventional unreleased coda phones. Released [k t p] exist only as unselected alternatives. |
+| ㅎ allophones | `[h ç x ɸʷ ʝ ɣ β ɦ]` | [ç]/[x]/[ɸʷ] in word-initial vowel-conditioned contexts; [ʝ]/[ɣ]/[β]/[ɦ] in modeled word-medial contexts. These are distinct source phones and must not be collapsed into a generic “h”. |
+
+### 1.2 Selected vowel phones and sequences
+
+The source-nucleus-conditioned Narrow quality profile selects the following phones:
+
+| Hangul nucleus class | Selected Narrow IPA | Notes |
+|---|---|---|
+| ㅏ/ㅑ/ㅘ | `[a̠]` | Retracted [a]. |
+| ㅓ/ㅕ/ㅝ | `[ʌ̹]` | Rounded [ʌ]. |
+| ㅗ | `[o̞]` | Lowered [o]. ㅛ remains [jo]. |
+| ㅔ/ㅖ/ㅞ | `[e̞]` | Lowered [e]. |
+| ㅐ/ㅒ/ㅙ | `[ɛ̝]` | Raised [ɛ]. |
+| ㅚ | `[ø̞]` | Lowered front rounded vowel. |
+| Other retained nuclei | `[i u ɯ]` and glide-bearing sequences | Includes [i] for some ㅢ contexts and [ɰi] for the exact genitive-particle exception. |
+
+The profile therefore emits whole sequences such as `ja̠`, `jɛ̝`, `jʌ̹`, `je̞`, `jo`, `ju`, `wa̠`, `wɛ̝`, `wʌ̹`, `we̞`, and `ɰi` in the relevant environments. A mapping for the unmodified base (for example `ja`) does **not** automatically cover the modified sequence `ja̠`.
+
+### 1.3 Optional, unselected variants
+
+The profile explicitly exposes, but does not select without additional evidence, variants including:
+
+- Liquids: `[ɭ]`, `[lʲ]`, `[ɭɭ]`, `[ɭʎ]`, `[ʎʎ]`.
+- ㅎ interactions: `[ɾɦ]`, `[ɾʝ]`, `[ɭɦ]`, `[ɭʝ]`, and an /h/-deletion path.
+- Sibilants: `[ɕ͈]`, `[ʃʰ]`, `[ʃ͈]`.
+- Labialization/glides: `[ɸ]`, `[wi]`, `[ɥi]`, `[ɕʰɥi]`.
+- Nasalization/monophthongization interaction: `[ɲi]` in the restricted non-word-initial 늬 context.
+- Vowel reference alternatives: `[ɘː]` for lexically licensed long /ʌː/, and cross-corpus alternatives such as [ɛ] or [e̞].
+- Velar/palatal release candidates: `[kx]`, `[cç]`, and `[kç]`.
+
+These are not all equivalent in evidential strength. The profile itself labels some as source-scoped candidates and others as compositional hypotheses. They must remain unselected unless their own conditioning and evidence gates are met.
+
+### 1.4 Generic parser inventory is not the Narrow inventory
+
+`src/app/ipa_segments.js` currently accepts 55 base symbols:
+
+`tɕ dʑ ts dz p b t d k ɡ m n ɲ ŋ l ɾ ɭ s z ɕ ʑ ʃ ʒ h ɦ ç x ɸ β ɣ ʝ j w ɥ i y ɨ ɯ u e ɛ ø ɤ o ʌ ə ɐ a ɑ ɔ æ ɪ ʊ ʏ œ`
+
+and 21 modifiers:
+
+`ʰ ʱ ʲ ʷ ː ˑ ͈ ͉ ̚ ̃ ̥ ̬ ̩ ̯ ̝ ̞ ̹ ̜ ̟ ̠ ͡`
+
+This is a generic segment parser, not proof that every listed base or modifier is emitted by Narrow v36. Conversely, some profile variants are absent from this parser: `ɰ`, `ɘ`, `ʎ`, and `c`. That means selected [ʎ] and [ɰi], and optional [ɘː]/[cç], need explicit parser-contract review even if another adapter path handles some of them.
+
+## 2. Ukrainian target reference inventory
+
+The principal reference is Pompino-Marschall, Steriopolo & Żygis (2017), *Ukrainian*, Journal of the International Phonetic Association 47(3), 349–357, DOI: [10.1017/S0025100316000372](https://doi.org/10.1017/S0025100316000372).
+
+For this practical table, the key distinctions are:
+
+- `г` corresponds to the voiced glottal fricative `[ɦ]`.
+- `х` corresponds to the voiceless velar fricative `[x]`.
+- `ґ` corresponds to the voiced velar plosive `[ɡ]`.
+- Ukrainian has affricates `[t͡s d͡z t͡ʃ d͡ʒ]`, plus palatalized `[t͡sʲ d͡zʲ]`.
+- Ukrainian has plain and palatalized anterior coronals, plus context-dependent “half-palatalized” variants of other consonants. The ordinary orthography encodes softness contextually; it does not append a universal IPA-style [ʲ] marker.
+- The standard six-vowel reference inventory is `/i ɪ ɛ a ɔ u/`. Ukrainian vowel length is not contrastive.
+- Ukrainian /и/ has a disputed/variable phonetic description: [ɪ], a retracted/centralized high vowel, or nearby notations occur in the literature. Do not equate it mechanically with Korean [ɯ] or [ɨ].
+
+The JIPA description is based on one speaker and explicitly notes that Ukrainian experimental phonetics is sparse and some analyses are contested. Use it as a reference description, not a complete population model.
+
+## 3. Evidence-based IPA → Ukrainian correspondence table
+
+**Reading the status column**
+
+- **Close:** the Ukrainian target shares the salient place/manner/voicing properties, or is an established Ukrainian counterpart.
+- **Approximation:** a useful practical target, but one or more salient phonetic features differ.
+- **No equivalent:** the source feature or contrast has no ordinary Ukrainian graphemic equivalent. A project convention may still choose a readable approximation.
+- Confidence concerns the evidence for the correspondence, not confidence that a token is emitted by the profile.
+
+### 3.1 Stops, affricates, fricatives, nasals and liquids
+
+| Narrow IPA phone | Current ClippyFirst mapping | Recommended Ukrainian practical target | Status / evidence / caveat |
+|---|---|---|---|
+| `[p t k]` | `п т к` | `п т к` | **Close for the actual voiceless unaspirated phones.** Do not relabel them as voiced merely because the underlying Korean category is “lenis”. Korean stop contrasts use VOT, F0, voice quality and position, not a simple voiced/voiceless ladder [Cho02]. |
+| `[b d ɡ]` | `б д ґ` | `б д ґ` | **Close.** Use `ґ` for [ɡ], not `г`. This is also broadly consistent with Shim’s direct Korean–Ukrainian consonant comparison [Shi21]. |
+| `[p͈ t͈ k͈]` | `пп тт кк` | `п т к` in ordinary Ukrainian spelling; retain fortisness in IPA/metadata | **No exact equivalent.** Shim associates Korean fortis letters with Ukrainian voiceless stops, while the Korean acoustic literature shows fortisness is not simply consonant length [Shi21, Cho02]. Doubling letters can be read as gemination, which is a separate and disputed Ukrainian quantity issue. Current doubling is a ClippyFirst notation choice, not a phonetic equivalence. |
+| `[pʰ tʰ kʰ]` | `п' т' к'` | `п т к` plus an explicit sidecar/IPA aspiration feature | **No Ukrainian aspiration contrast.** Shim reports no corresponding Ukrainian consonants for the Korean aspirated series [Shi21]. The apostrophe is a project convention, not a standard Ukrainian aspiration diacritic. |
+| `[t͡ɕ]` | `ч` | `ць` (Ukrainian [t͡sʲ]) as the default closest practical target; `ч` only as a secondary, more postalveolar alternative | **Approximation; moderate/low confidence.** Ukrainian has alveolar [t͡sʲ] and postalveolar [t͡ʃ], neither identical to every Korean [tɕ]. Korean affricate place varies by context/speaker. Shim’s Hangul-level proposal assigns дж to ㅈ, but the Narrow phone [tɕ] is the voiceless realization; do not apply a Hangul-category mapping blindly [Shi21]. |
+| `[d͡ʑ]` | `дж` | `дзь` (Ukrainian [d͡zʲ]) as the default closest practical target; `дж` only as a secondary, more postalveolar alternative | **Approximation; unresolved.** Preserve the actual voiced phone. Shim’s ㅈ→дж is a useful practical precedent, but does not establish that all [dʑ] tokens are acoustically identical to Ukrainian [d͡ʒ] [Shi21]. |
+| `[t͡ɕ͈]` | `чч` | `ць`; collapse fortisness in ordinary spelling and retain it in IPA/metadata | **No exact fortis equivalent.** Shim’s ㅉ→ц/дз proposal differs from the current `чч`; neither a doubled consonant nor a single Ukrainian affricate preserves the source fortis cue [Shi21, Cho02]. |
+| `[t͡ɕʰ]` | `ч'` | `ць`; collapse aspiration in ordinary spelling and retain it in IPA/metadata | **No aspiration equivalent.** Shim’s ㅊ→ч is a direct practical precedent. The apostrophe is project notation only [Shi21]. |
+| `[m n]` | `м н` | `м н` | **Close.** Shim reports acoustic similarity between Korean and Ukrainian nasals [Shi21]. |
+| `[ɲ]` | `нь` | `нь` before consonants/end; contextually `ні/ня/ню/нє` before vowels | **Approximation, relatively close.** Ukrainian has palatalized [nʲ], not necessarily a phonemic palatal nasal [ɲ]. Use Ukrainian spelling context, not a literal `ньі` sequence. |
+| `[ŋ]` | `н` | `н` as a readable fallback; preserve [ŋ] in IPA metadata | **Approximation.** Standard Ukrainian has no separate velar nasal phoneme/grapheme. `нг` would add a stop and should not be inserted automatically. |
+| `[ɾ]` | `р` | `р` | **Close in intervocalic contexts, approximate elsewhere.** Ukrainian /r/ is generally described as a trill but often has tap realizations; Shim’s broader ㄹ→Р/Л reflects context sensitivity [Shi21]. |
+| `[l]` | `л` | `л` | **Close with a quality mismatch.** Ukrainian /l/ is often velarized [ɫ], whereas the Korean token may be a clearer lateral [l]. |
+| `[ʎ]` | `ль` | `ль` or contextually softened `л` | **Approximation, relatively close.** Ukrainian [lʲ] is a useful target, though not identical to a palatal lateral. Note: [ʎ] is missing from the generic parser’s BASES list and needs parser coverage. |
+| `[ɭ]` (optional) | unmapped | `л` only as a lossy fallback | **No adequate equivalent.** Retroflex lateral is not a standard Ukrainian segment. It is a speaker-/position-conditioned Korean variant and should remain candidate-only. |
+| `[sʰ]` | `с` | `с` plus aspiration retained in metadata | **Approximation.** Ukrainian /s/ is a close place/manner target; aspiration is not encoded. |
+| `[ɕʰ]` | `ш` | `сь` (contextual Ukrainian [sʲ]) as the default closest practical target | **Approximation; review current mapping.** Ukrainian [sʲ] is closer in fronting/palatalization than postalveolar [ʃ]. A Japanese–Ukrainian feature-distance study also favours Ukrainian soft [sʲ] for [ɕ], but that is an analogy, not Korean-specific proof [Vak25]. Aspiration remains unrepresented. |
+| `[s͈]` | `сс` | `с` plus fortisness in metadata | **No exact equivalent.** Shim explicitly reports no Ukrainian counterpart for Korean tense ㅆ [Shi21]. Doubling `сс` risks implying a geminate, not fortisness. |
+| `[ɕ͈]` (optional) | `шш` | `сь` only as a lossy fronted-sibilant fallback | **No exact equivalent.** It combines palatalized place and fortisness, neither fully represented by ordinary Ukrainian spelling. |
+| `[ʃ ʒ]` | `ш ж` | `ш ж` | **Close** when these are truly postalveolar fricatives. Ukrainian has the corresponding fricatives. |
+| `[h]` | `г` | `г` as the project default; `х` is the voiceless/perceptual alternative | **Contested approximation.** Ukrainian [ɦ] matches glottal place/manner but differs in voicing; [x] matches voiceless frication but differs in place. Ishchenko’s English-[h] study found [ɦ] closer in spectral correlation but [x] closer to 23 listeners; its acoustic sample used one speaker and one stimulus per phone. Vakulenko’s earlier work favours [x]. Neither study is specifically about Korean [h] [On19, Vak11]. |
+| `[ɦ]` | `г` | `г` | **Close.** This is the standard Ukrainian voiced glottal fricative reference. |
+| `[x]` | `х` | `х` | **Close.** Ukrainian has the voiceless velar fricative [x]. |
+| `[ç]` | provisional `хь` | `х` with Ukrainian contextual softening (`хі`, `хьо` etc.); do not emit standalone `хь` when the following vowel already encodes softness | **Approximation.** Ukrainian descriptions include half-palatalized [xʲ], but no independent ordinary grapheme for a standalone palatal fricative. Keep provisional until the project's spelling convention is explicit. |
+| `[ɸʷ]` | provisional `ф` | `ф` | **Approximation.** [ɸʷ] is bilabial and labialized; Ukrainian [f] is labiodental. The closest practical fricative is `ф`, but the place/labialization mismatch remains. |
+| `[ɸ]` (optional) | unmapped | `ф` as a lossy fallback | **Approximation.** Same bilabial-vs-labiodental caveat; candidate-only. |
+| `[β]` | unmapped | `в` | **Approximation, plausible.** Ukrainian /в/ has context-dependent approximant realizations including bilabial [β̞], which is close in place and voicing but less constricted than a true [β] fricative [Pho19]. |
+| `[ɣ]` | unmapped | `г` as a project fallback, with a dialect/analysis caveat | **Approximation; contested.** Some Ukrainian descriptions treat [ɣ] as a realization associated with `г`; the JIPA reference uses [ɦ] as the standard target and notes variability. Do not map [ɣ] to `ґ`, which is a plosive. |
+| `[ʝ]` | unmapped | `й` as the default practical approximation; `гь` only if preserving frication is explicitly prioritized | **No exact equivalent.** Ukrainian [j] preserves palatal place and voicing but changes fricative manner to approximant; `гь` preserves frication but shifts place and is less natural as ordinary spelling. |
+
+### 3.2 Vowels, glides and modifiers
+
+| Narrow IPA phone / sequence | Current ClippyFirst mapping | Recommended Ukrainian practical target | Status / caveat |
+|---|---|---|---|
+| `[a̠]` | `а` | `а` | **Close/approximation.** Retraction is not encoded in Ukrainian spelling. |
+| `[ɛ̝]` | `е` | `е` | **Close/approximation.** Raising is not encoded. Ukrainian /ɛ/ is the nearest ordinary vowel. |
+| `[e̞]` | `е` | `е` | **Approximation.** Lowered [e] approaches Ukrainian /ɛ/; exact formant match is not established for this Korean profile. |
+| `[ʌ̹]` | `о` | `о` | **Approximation.** Rounding/backness are useful matches, but height and tongue configuration differ from Ukrainian /ɔ/. |
+| `[o̞]` | `о` | `о` | **Close/approximation.** Ukrainian /ɔ/ is the nearest target; lowering remains unencoded. |
+| `[ø̞]` | unmapped | `о` as the project default (preserves rounding and is supported by the cited feature-distance analysis); `е` is a documented alternative if frontness is prioritized | **No Ukrainian equivalent.** There is no standard front rounded vowel. Vakulenko’s feature-distance model ranks Ukrainian /o/ among the nearest options for [ø], but this is a model-based distance, not a Korean–Ukrainian acoustic experiment [Vak22b]. The current adapter has `ø→ве`, not an exact `ø̞` mapping; `ве` adds a consonant and is not a monophthong match. |
+| `[ɯ]` | `и` | `и` | **Approximation, moderate confidence.** This preserves unroundedness better than `у`; Ukrainian /и/ is itself centrally/retracted and variable. Do not confuse this token with [ɨ], which is parser-supported but not the selected Narrow v36 phone [Vak18, Cav25]. |
+| `[y]` | provisional `ві` | `у` as the project default; `і` is the frontness-preserving alternative | **No Ukrainian equivalent.** [y] is a front rounded high vowel. The current `ві` introduces a consonant and should not be described as a direct vowel match. Feature-distance work favours /u/ as a practical nearest candidate, but this is model-derived [Vak22b]. |
+| `[ɘː]` (optional) | unmapped | No default Ukrainian spelling; keep as IPA/metadata | **No secure equivalent.** Neither central vowel quality nor contrastive vowel length has a direct standard-Ukrainian graphemic counterpart. Do not silently map it to `е` or `и`. |
+| `[i u]` | `і у` | `і у` | **Close.** |
+| `[ja̠]` | base `ja→я`; no exact modified-sequence row | `я` | **Close as a practical sequence.** Add an exact alias if the runtime is intended to accept [ja̠]; do not strip the diacritic before provenance capture. |
+| `[jɛ̝]` | base `jɛ→є`; no exact modified-sequence row | `є` | **Close as a practical sequence.** Exact narrow sequence is currently not covered by the target table. |
+| `[jʌ̹]` | `йо` | `йо` | **Approximation.** The source is an approximant + rounded vowel; target sequence is readable but not a segment identity. |
+| `[je̞]` | base `je→є`; no exact modified-sequence row | `є` | **Close as a practical sequence.** Exact narrow sequence is currently not covered by the target table. |
+| `[jo ju]` | `йо ю` | `йо ю` | **Close as practical sequences.** |
+| `[wa̠]` | base `wa→ва`; no exact modified-sequence row | `ва` | **Approximation.** Ukrainian `в` can have approximant [w]-like realizations in particular contexts, but is not universally [w]. |
+| `[wɛ̝]` | base `wɛ→ве`; no exact modified-sequence row | `ве` | **Approximation.** |
+| `[wʌ̹]` | base `wʌ→во`; no exact modified-sequence row | `во` | **Approximation.** |
+| `[we̞]` | base `we→ве`; no exact modified-sequence row | `ве` | **Approximation.** |
+| `[ɰi]` | provisional `ий` | `йі` as the order-preserving sequence; use orthographic `ї` at word start where Ukrainian spelling permits it | **Low-confidence approximation.** [ɰ] is a velar approximant; Ukrainian [j] is palatal. Current `ий` reverses the source sequence order (vowel + glide), so it should not be treated as a close phonetic rendering. Generic parser currently lacks base [ɰ]. |
+| `[wi]` (optional) | `ві` | `ві` | **Approximation.** Preserve as an optional source-context candidate only. |
+| `[ɥi]` (optional) | unmapped | no default; `ві` only as a broad fallback | **No close equivalent.** Ukrainian has no labio-palatal approximant phoneme. |
+| `[ɲi]` (optional) | no exact mapping | `ні` | **Approximation.** Ukrainian `н` before `і` already gives a softened consonant; avoid `ньі`. |
+| `[ɲja̠]` | `ня` | `ня` | **Approximation, readable.** |
+| `[ɲjʌ̹]` | `ньо` | `ньо` | **Approximation, readable.** |
+| `[ɲju]` | `нью` | `нью` | **Approximation, readable.** |
+| `[ː]` | removed from Ukrainian output; retained in IPA feature trace | no extra letter | **No ordinary Ukrainian vowel-length mark.** The profile's [ɘː] alternative must remain explicit rather than silently losing its entire vowel token. |
+| `[ʰ]` | selected mappings use project apostrophe or base target | no standard Ukrainian mark; retain aspiration in metadata | **No equivalent.** Apostrophe in Ukrainian orthography does not mean aspiration. |
+| `[͈]` | current double-letter convention for some phones | base target + fortisness metadata | **No equivalent.** Do not equate fortisness with a geminate. |
+| `[̚]` | stripped to base `к/т/п` | base target; preserve release status in metadata | **No ordinary spelling equivalent.** |
+| `[ʲ]` | context-specific sequences / candidate variants | use Ukrainian soft-consonant spelling contextually (`нь`, `ль`, `сь`, `ці`, etc.) | **Approximation.** Ukrainian softness is not encoded by a universal post-segment mark. |
+| `[ʷ]` | current [ɸʷ]→`ф` provisional | `ф` with labialization feature retained in metadata | **No orthographic labialization marker.** |
+| Tie bar `͡` | removed from target spelling; affricates have explicit tie-bar rows | no target character; map as one affricate | **Structural.** Do not split a tied affricate into unrelated segments. |
+| Syllable dot `.` | removed from visible/copyable IPA and target spelling | preserve boundaries internally | **Structural.** Keep alignment data; omit only in presentation. |
+
+
+## 3.3 Adjudicated default choices after phonetic comparison
+
+This subsection resolves the alternatives above into one default practical target per selected Narrow v36 phone. “Default” means the closest usable Ukrainian spelling under the project's IPA-first policy; it does not claim identity. The original IPA, modifiers, and mapping trace remain available so that contrasts lost in Ukrainian spelling are not erased from the record.
+
+| Source IPA | Default Ukrainian target | Why this target wins | What is lost / alternative |
+|---|---|---|---|
+| `[t͡ɕ]` | `ць` | It remains a voiceless affricate and uses Ukrainian's palatalized alveolar affricate [t͡sʲ], closer in fronting/palatalization than postalveolar `ч`. The word `ці` illustrates the target-side [t͡sʲ] sequence. | Exact alveolo-palatal place is not available. `ч` is the more postalveolar alternative. Shim (2021) gives ㅈ→дж at the Hangul-category level, but that does not preserve the voiceless surface phone [t͡ɕ]; this adapter prioritizes the actual IPA phone. |
+| `[d͡ʑ]` | `дзь` | It preserves voicing and affrication while using the fronted/palatalized Ukrainian affricate [d͡zʲ]; compare Ukrainian `дзьоб`. | The Korean release is alveolo-palatal, not alveolar. `дж` is the more postalveolar alternative and is supported as a broad phonological-category mapping by Shim (2021), but it shifts place. |
+| `[t͡ɕ͈]` | `ць` | Same closest place/voicing/manner target as [t͡ɕ]. | Fortisness has no Ukrainian phonemic marker. Do **not** double it as `чч` or imply a geminate; preserve `͈` in IPA/metadata. |
+| `[t͡ɕʰ]` | `ць` | Same voiceless fronted affricate target; this retains the main segment identity. | Aspiration has no Ukrainian contrast marker. Shim's ㅊ→ч is a practical category-level precedent, but `ч` is farther back in place. Preserve `ʰ` in IPA/metadata. |
+| `[ɕʰ]` | `сь` | Ukrainian [sʲ] is a fronted/palatalized voiceless sibilant; `сіль` and `сьогодні` illustrate ordinary Ukrainian soft-`с` spelling. This is closer in fronting than `ш` [ʃ]. | [ɕ] is alveolo-palatal and has a different frication spectrum; aspiration is not written. Japanese–Ukrainian [ɕ] evidence is analogy only, not direct Korean validation. |
+| `[h]` | `г` | Keeps the glottal place and fricative manner by using Ukrainian /г/ [ɦ]. | Voicing differs: Korean [h] is voiceless. `х` preserves voiceless frication but shifts to velar place. Ishchenko (2019) found listener preference for [x] with English [h], but its acoustic and perceptual results conflict and are not Korean-specific. The existing `г` choice remains a project convention, not an exact match. |
+| `[ç]` | `х` with contextual softness | Ukrainian has a softened [xʲ] realization; use the spelling context to encode it (e.g. `хі`, or `хьо` before a non-front vowel) rather than inserting a free-standing `ь` mechanically. | [ç] is palatal, while Ukrainian [xʲ] is a softened velar. Keep the exact [ç] in IPA. This replaces the provisional blanket `хь` recommendation with a context-sensitive target rule. |
+| `[ɸʷ]` | `ф` | It is the closest Ukrainian voiceless fricative at the labial edge; compare [f] in `факт`. | Korean [ɸʷ] is bilabial and rounded; Ukrainian [f] is labiodental. Retain labialization in IPA/metadata. |
+| `[β]` | `в` | Strong target-side evidence: Vakulenko (2019) documents Ukrainian /в/ realizations [β̞] and even constrictional [β] in specific environments; examples include `Рівне` and `мавпи`. This is a much stronger match than a generic `б` or `у`. | Korean [β] may be more constricted than Ukrainian approximant [β̞]; use `в`, not a claim of exact identity. |
+| `[ɣ]` | `г` | A Ukrainian voiced velar/related fricative realization is documented in the competing Vakulenko (2019) analysis; it is closer than `ґ`, which is a stop. | The mainstream JIPA description centers Ukrainian /г/ on [ɦ] and does not make [ɣ] its unqualified default. Therefore mark the correspondence approximate/analysis-dependent, not exact. |
+| `[ʝ]` | `й` | Keeps palatal place and voicing; it is preferable as the practical default to a glottal `г` plus a nonstandard `ь`. | It changes fricative manner to approximant. `гь` preserves frication more strongly but shifts place and is less natural as ordinary Ukrainian spelling. |
+| `[ø̞]` | `о` | No Ukrainian front-rounded vowel exists. The project prioritizes rounding and a mid/open-mid target; Vakulenko's feature-distance work ranks Ukrainian /o/ among the nearest candidates. | Frontness is lost. `е` preserves frontness and height more closely but loses rounding; retain this as a documented alternative, not a second default. |
+| `[y]` (optional) | `у` | Preserves high vowel height and rounding; the cited feature-distance analysis favours /u/ as a practical candidate. | Frontness is lost. `і` preserves frontness but loses rounding. Do not use `ві`: it adds a consonant to a monophthong. |
+| `[ɰi]` | `йі` | Preserves the source order glide → vowel, unlike the existing `ий` which reverses it. At word start, Ukrainian `ї` can encode [ji] if the orthographic context allows it. | Ukrainian [j] is palatal, not velar [ɰ]. This is a sequence-level readability compromise; retain [ɰi] in IPA. |
+| `[k͈ t͈ p͈]` | `к т п` | Shim (2021) directly proposes Ukrainian voiceless `к т п` for Korean fortis ㄲ ㄸ ㅃ. | Fortisness collapses in Ukrainian spelling. Existing doubling `кк тт пп` risks falsely indicating a geminate; remove doubling from the default output and keep `͈` in IPA/metadata. |
+| `[kʰ tʰ pʰ]` | `к т п` | Shim (2021) reports no Ukrainian consonant counterpart for the aspirated Korean series; plain base letters are the least misleading practical spelling. | Aspiration is lost in Ukrainian orthography; retain `ʰ` in IPA/metadata. Do not use apostrophe, which in Ukrainian orthography signals a different boundary/softness condition, not aspiration. |
+| `[s͈]` | `с` | The closest Ukrainian base sibilant is `с`; Shim (2021) reports no exact Ukrainian counterpart for tense ㅆ. | Fortisness collapses. Existing `сс` suggests gemination and is not an exact fortis marker; preserve `͈` in IPA/metadata. |
+
+### Worked comparison examples
+
+- **Affricate place:** Ukrainian `ці` contains [t͡sʲ], and `дзьоб` contains [d͡zʲ]; `час` and `джміль` illustrate the more postalveolar [t͡ʃ]/[d͡ʒ] targets. For Korean [t͡ɕ d͡ʑ], the palatalized `ць/дзь` pair is the more fronted option. This is a feature-based choice; Shim (2021)'s Hangul-level `дж / ц(дз) / ч` proposal is retained as a competing practical convention, not misrepresented as token-level IPA evidence.
+- **Soft sibilant:** Ukrainian `сіль` / `сьогодні` show that `сь` is an ordinary orthographic way to produce [sʲ]. It is a closer fronted target for [ɕ] than `ш` [ʃ], though it does not reproduce the full alveolo-palatal spectrum or aspiration.
+- **Bilabial approximant/fricative:** Vakulenko (2019) reports Ukrainian [β̞] in `мавпи` and [β] in `Рівне` in specific positions. That gives [β]→`в` a concrete Ukrainian phonetic basis, with a constriction-strength caveat.
+- **[h] is not settled by a single paper:** Ishchenko (2019) found acoustic [ɦ] similarity but listener preference for [x] for English [h]. Because Korean [h] is not the same experimental stimulus, the project keeps `г` as a place-preserving default and documents `х` as the voiceless/perceptual alternative.
+- **[ø̞] and [y]:** the Ukrainian vowel inventory has no front-rounded counterparts. `о` and `у` are the chosen rounding-preserving practical targets; `е` and `і` are the frontness-preserving alternatives. These are project choices informed by feature comparison, not experimentally measured Korean→Ukrainian confusion scores.
+
+### Decision rule applied
+
+When no exact Ukrainian counterpart exists, rank candidates in this order: (1) preserve manner and voicing where doing so does not cause a major place mismatch; (2) preserve place/fronting and secondary articulation; (3) preserve vowel height/backness/rounding according to the most salient contrast in the source; (4) prefer an ordinary Ukrainian spelling over an invented grapheme sequence. Any feature that cannot be represented is retained in the IPA/metadata trace. Direct Korean–Ukrainian studies are treated as strong evidence for broad category correspondences, but a selected surface IPA phone takes precedence over an underlying Hangul category when the two conflict.
+
+## 4. Evidence summary and conflicts
+
+### Direct Korean–Ukrainian evidence
+
+1. **Hyunju Shim (2021), “A Study on the Correspondence between Korean and Ukrainian consonants through Comparison of Acoustic Features”, Journal of the International Network for Korean Language and Culture 18(2), 147–174.** DOI: [10.15652/ink.2021.18.2.147](https://doi.org/10.15652/ink.2021.18.2.147). The abstract reports acoustic comparison of Ukrainian utterance data and practical correspondences: Korean ㄴ/ㅁ/ㄹ with Ukrainian н/м/р or л; ㄱ/ㄷ/ㅂ with ґ/д/б; ㄲ/ㄸ/ㅃ with к/т/п; no Ukrainian match for aspirated ㅋ/ㅌ/ㅍ or tense ㅆ; and ㅈ/ㅉ/ㅊ with дж/ц-or-дз/ч. This is the strongest direct cross-language starting point, but it is a Hangul-category/learner-oriented proposal, not a token-by-token IPA crosswalk for this Narrow profile.
+2. **Hyunju Shim (2022), “An Analysis of Perceptual Correspondence between Korean Obstruents and that of Ukrainian”, Humanities Studies East and West.** DOI: [10.37498/hsew.2022.02.62.67](https://doi.org/10.37498/hsew.2022.02.62.67). The perceptual experiment reports that Ukrainian learners often collapse Korean three-way obstruent contrasts, especially lenis vs fortis, and do not reliably use VOT/F0 cues. This supports explicitly documenting contrast loss in Ukrainian spelling; it does not show that the source phones themselves are indistinguishable.
+3. **Cho, Jun & Ladefoged (2002), “Acoustic and aerodynamic correlates of Korean stops and fricatives”, Journal of Phonetics 30, 193–228.** DOI: [10.1006/jpho.2001.0153](https://doi.org/10.1006/jpho.2001.0153). Korean stop categories use multiple acoustic/aerodynamic cues; mapping must use the actual surface IPA phone and not infer voicing from the phonological label “lenis”.
+
+### Ukrainian target-side evidence
+
+4. **Pompino-Marschall, Steriopolo & Żygis (2017), “Ukrainian”, Journal of the International Phonetic Association 47(3), 349–357.** DOI: [10.1017/S0025100316000372](https://doi.org/10.1017/S0025100316000372). Provides the reference consonant/vowel inventories, affricates, palatalized and half-palatalized allophones, /ɦ/ vs [x] contextual behavior, and the six-vowel system. The authors note limited and sometimes conflicting instrumental phonetics and that the illustration is based on one speaker.
+5. **Vakulenko (2018), “Ukrainian vowel phones in the IPA context”, Govor 35(2), 189–214.** DOI: [10.22210/govor.2018.35.11](https://doi.org/10.22210/govor.2018.35.11). Provides acoustic/articulatory analysis and a more detailed Ukrainian vowel phone inventory; useful for vowel quality but does not directly compare Korean Narrow tokens.
+6. **Ćavar, Rudman, Nagaraj & Peters (2025), “High Central Vowels in Polish, Ukrainian and Russian”, Journal of the International Phonetic Association.** DOI: [10.1017/S0025100325000040](https://doi.org/10.1017/S0025100325000040). Ultrasound results show substantial variation in Ukrainian high central(ized) vowel articulation; do not assume Ukrainian /и/ is a fixed [ɨ] or a direct equivalent of Korean [ɯ].
+7. **Vakulenko (2019), “Ukrainian Consonant Phones in the IPA Context with Special Reference to /v/ and /gh/”, Linguistica Online 22.** Stable locator: [PDF](https://www.phil.muni.cz/linguistica/art/vakulenko/vak-001.pdf). Useful for the context-dependent approximant-like realizations of Ukrainian /в/ and competing descriptions of /г/. Some claims differ from the JIPA reference, so use it as a competing analysis rather than the sole standard.
+
+### Contested [h] correspondence
+
+8. **Ishchenko (2019), “On transliteration of words contained ‘h’ from English to Ukrainian (experimental phonetic study)”, Writings in Romance-Germanic Philology 1(42), 31–41.** DOI: [10.18524/2307-4604.2019.1(42).155165](https://doi.org/10.18524/2307-4604.2019.1(42).155165). The acoustic comparison used one IPA-database speaker and one sample per phone; it found higher spectral correlation for [h]–[ɦ]. The listening experiment used 23 listeners and favoured [h]–[x]. This is a genuine conflict between acoustic and perceptual criteria, not a basis for calling either mapping exact.
+9. **Vakulenko (2011), “Акустичні параметри українських звуків [х], [г] і англійського [h]”.** Stable locator: [Semantic Scholar record](https://www.semanticscholar.org/paper/630f956d33d61db11c1fa6d3c3429891ed0d6495). The study argues for [x] as the English [h] counterpart. This conflicts with the spectral result in Ishchenko (2019); neither is a direct Korean [h] experiment.
+
+### Feature-distance analogy (not direct Korean evidence)
+
+10. **Vakulenko (2022), “Unified Parametrization of Phonetic Features and Numerical Calculation of Phonetic Distances between Speech Sounds”, Journal of Quantitative Linguistics.** DOI: [10.1080/09296174.2022.2095751](https://doi.org/10.1080/09296174.2022.2095751). Provides a feature-distance model that can rank candidate targets, but the distances are model-derived rather than measured Korean–Ukrainian perceptual confusions.
+11. **Vakulenko (2025), “A quantitative approach to practical transcription of Japanese names into Ukrainian”, Russian Linguistics.** DOI: [10.1007/s11185-025-09321-x](https://doi.org/10.1007/s11185-025-09321-x). Its analysis favours Ukrainian soft alveolars for Japanese [ɕ, ʑ, t͡ɕ, d͡ʑ]. This is a useful articulatory analogy for Korean alveolo-palatal phones, but Japanese-specific findings must not be presented as Korean experimental validation.
+
+## 5. Concrete current adapter gaps
+
+The current generated browser target map has 93 rows. Comparing it with the repository-derived Narrow v36 outputs shows:
+
+- **Selected Narrow consonants with no current direct target row:** [ʝ], [ɣ], [β]. The choices are now adjudicated in §3.3 (`й`, `г`, `в` respectively); runtime rows and parser parity are still missing.
+- **Selected Narrow vowel phone with no direct target row:** [ø̞]. The project default is `о` (rounding priority); `е` remains the frontness-priority alternative, not a claimed equivalent.
+- **Selected narrow modified sequences not explicitly covered:** [ja̠], [jɛ̝], [je̞], [wa̠], [wɛ̝], [wʌ̹], [we̞]. Existing mappings for unmodified bases do not cover these because the IPA adapter is exact-token/sequence based.
+- **Provisional mappings that default rendering blocks:** [ç]→хь, [ɸʷ]→ф, [y]→ві, [ø]→ве, [ɰi]→ий, and one composed [kʰjʌ] sequence. Provisional means candidate-only, not a confirmed default output.
+- **Selected IPA forms the generic parser cannot tokenize:** [ʎ] and [ɰi] (because base [ʎ] and [ɰ] are absent from its BASES). Optional [ɘː] and [cç] also need parser support if they are ever promoted.
+- **Optional candidates without complete target coverage:** [ɭ], [ɸ], [ʃʰ], [ʃ͈], [ɥi], [ɲi], [ɘː], [cç], and several composed liquid-/h/ sequences.
+
+This means “the adapter has a table” is not the same as “every Narrow v36 output has a usable Ukrainian result”. The correct current behavior for unresolved phones is fail-closed.
+
+## 6. Recommended next implementation order
+
+1. Add an explicit profile manifest test that enumerates selected Narrow v36 outputs separately from optional candidates.
+2. Add exact target rows for selected modified vowel sequences [ja̠], [jɛ̝], [je̞], [wa̠], [wɛ̝], [wʌ̹], [we̞] after choosing the project’s spelling policy; never strip quality diacritics silently.
+3. Apply the adjudicated defaults in §3.3: [t͡ɕ]→ць, [d͡ʑ]→дзь, [ɕʰ]→сь, [β]→в, [ɣ]→г (analysis-dependent), [ʝ]→й, [ø̞]→о, [y]→у, and [ɰi]→йі (position-sensitive orthographic ї at word start).
+4. Replace misleading fortis doubling and aspiration apostrophes with base Ukrainian letters plus preserved IPA/feature metadata; add explicit regression tests for the loss of these distinctions in practical spelling.
+5. Implement context-sensitive [ç]→х softening and add exact selected quality-marked glide-vowel sequence rows. Keep [h]→г as the project default, with [х] documented as the perceptual/voiceless alternative.
+6. Bring the parser's accepted IPA inventory into parity with the profile only for phones the runtime actually needs (at minimum [ʎ] and [ɰ]); keep optional candidate-only symbols separate.
+7. Add regression tests for NFC/NFD, tie-bar forms, combining diacritics, and the distinction between selected outputs and candidate-only variants.
+
+No independent external approval of the project's Ukrainian transcription is required. The project can publish its authored convention; the evidence labels above simply prevent an approximation from being described as an acoustic identity.
+
+
+## Runtime implementation decisions — 2026-12-09
+
+The research comparison has now been implemented as a **profile-isolated Narrow v36 target map**. It is not a global rewrite of the shared Native/default correspondences. The runtime profile key is `clippyfirst-korean-narrow-contextual-allophones-v36`; only a typed result carrying that exact profile selects `data/korean/narrow_v36_ipa_target_overrides.csv`. Native and unprofiled callers continue to use `canonical_correspondence.csv` and `ipa_target_overrides.csv` unchanged.
+
+The new registry contains 43 exact IPA keys: 29 project-selected practical correspondences and 14 optional candidate-only correspondences. “Model-selected” means an explicit authored nearest-target decision, not an independently established Ukrainian gold label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
+
+| Narrow v36 IPA | Ukrainian output | Decision | Rationale / loss |
+|---|---|---|---|
+| `[k͈ t͈ p͈ s͈]` | `к т п с` | nearest base | Place and manner are preserved; fortisness stays in IPA, not misleading doubled Ukrainian letters. |
+| `[kʰ tʰ pʰ]` | `к т п` | nearest base | Aspiration stays in IPA; Ukrainian apostrophe is not an aspiration sign. |
+| `[t͡ɕ t͡ɕ͈ t͡ɕʰ]` | `ць` | nearest | Fronted voiceless affrication is approximated by soft ц; fortisness/aspiration stay in IPA. |
+| `[d͡ʑ]` | `дзь` | nearest | Retains voicing and affrication with a softened front target; it is not identical to alveolo-palatal [d͡ʑ]. |
+| `[ɕʰ]` | `сь` | nearest | Ukrainian soft с is a closer fronted sibilant than hard ш; aspiration remains in IPA. |
+| `[ç]` | `х` | nearest | Use Ukrainian х and let the following softening vowel/context supply palatalization; do not insert fixed хь. |
+| `[ɸʷ]` | `ф` | nearest | Preserves voiceless labial frication; exact bilabial place/labialization are lost. |
+| `[β]` | `в` | nearest | Ukrainian в has context-conditioned labial approximant realizations; fully fricative [β] is not identical. |
+| `[ɣ]` | `г` | nearest | Keeps voiced frication and Ukrainian г convention; standard /г/ is typically glottal [ɦ], so place differs. Never use ґ, which is a stop. |
+| `[ʝ]` | `й` | nearest | Preserves voiced palatal place and approximant resonance; loses source frication. |
+| `[ø̞]` | `е` | nearest | Frontness and approximate height take priority; rounding is lost. о preserves rounding but is substantially backer/lower. |
+| `[y]` | `і` | nearest | Height and frontness take priority; rounding is lost. у preserves rounding but is back. |
+| `[ɰi]` | `йі` | nearest | Keeps glide-before-vowel order; й is only an approximation to the velar glide [ɰ]. The old ий reversed order. |
+| `[ja̠ jɛ̝ jʌ̹ je̞ wa̠ wɛ̝ wʌ̹ we̞]` | `я є йо є ва ве во ве` | profile sequences | Reuses the existing practical sequences while preserving source vowel-quality marks in IPA/trace. |
+
+The optional variants `[ɭ lʲ ɭɭ ɭʎ ʎʎ ɲi ɥi ɸ ɕ͈ ʃʰ ʃ͈ kx cç kç ɘ]` receive provisional, traceable candidates only. They do not become selected Korean phones, and the upstream profile still controls whether a variant is emitted. The existing `[ʎ]→ль`, `[ɲ]→нь`, `[ɡ]→ґ`, `[ɦ]→г`, `[x]→х`, `[ŋ]→н`, `[ɾ]→р`, and `[l]→л` mappings remain available as shared/default correspondences; they are not rewritten by this Narrow-only change.
+
+**Evidence boundary:** Shim (2021) directly compares Korean and Ukrainian consonant categories, but its Hangul-category correspondences do not by themselves determine every Narrow surface phone. The JIPA Ukrainian description grounds the receiving-language consonant/vowel inventory; Vakulenko (2022) provides a feature-distance framework, not a token-specific measured distance for every pair. The vowel choices above are therefore transparent project decisions from articulatory/acoustic feature priorities, not claimed pairwise experimental results. The conflicting [h] literature remains unchanged: [h]→г is the existing documented project decision, with the [ɦ]/[x] disagreement disclosed in the research report. Sources S087–S094 record the principal references.
+
+**Isolation invariant:** the default target map must continue to produce `t͡ɕ→ч`, `d͡ʑ→дж`, and `k͈→кк`; the Narrow v36 profile must produce `t͡ɕ→ць`, `d͡ʑ→дзь`, and `k͈→к`. Python and Browser tests assert both sides of this boundary. No Native IPA generator or Native target rule is changed.
