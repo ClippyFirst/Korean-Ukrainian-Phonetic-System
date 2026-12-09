@@ -256,7 +256,7 @@ Independent Ukrainian gold labels are not required to publish the project's auth
 
 The research comparison has now been implemented as a **profile-isolated Narrow v36 target map**. It is not a global rewrite of the shared Native/default correspondences. The runtime profile key is `clippyfirst-korean-narrow-contextual-allophones-v36`; only a typed result carrying that exact profile selects `data/korean/narrow_v36_ipa_target_overrides.csv`. Native and unprofiled callers continue to use `canonical_correspondence.csv` and `ipa_target_overrides.csv` unchanged.
 
-The new registry contains 43 exact IPA keys: 29 project-selected practical correspondences and 14 optional candidate-only correspondences. “Model-selected” means an explicit authored nearest-target decision, not an independently established Ukrainian gold label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
+The new registry contains 43 exact IPA keys: 28 project-selected practical correspondences and 15 optional candidate-only correspondences. “Model-selected” means an explicit authored nearest-target decision, not an independently established Ukrainian gold label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
 
 | Narrow v36 IPA | Ukrainian output | Decision | Rationale / loss |
 |---|---|---|---|
