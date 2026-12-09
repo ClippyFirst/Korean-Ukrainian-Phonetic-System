@@ -2,7 +2,9 @@
 
 **Research branch:** `research/narrow-v36-ipa-ukrainian-correspondence-2026-12-09`  
 **Base:** `abe21a1dc8728e813b9eeb3adf10798be86bccbf`  
-**Research artifact commit:** `78df0633b29acf6e2e36f121d7d94547b71b8d5c`  
+**Initial report commit:** `78df0633b29acf6e2e36f121d7d94547b71b8d5c`  
+**PR:** [#555](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/555) — open, docs/research only; not merged.  
+**Report/registry head before this handoff sync:** `f64ee6c531f8a94f52d2e69ca676b9da1d8b3958`  
 **Primary report:** [Narrow v36 IPA → Ukrainian practical correspondence table](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md)
 
 - **DONE_VERIFIED — repository inventory:** inspected the actual Narrow v36 source profile in `src/korean_ukrainian/ipa.py`, generic parser in `src/app/ipa_segments.js`, and generated target table. Separated selected phones from optional candidate variants and from the parser's broader 55-base/21-modifier inventory.
