@@ -1261,6 +1261,123 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
+    "mapping_id": "N36-UKR-071",
+    "correspondence_ids": [
+      "N36-UKR-071"
+    ],
+    "source_ipa": "d͡ʑa̠",
+    "target_grapheme": "дзя",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + a̠ vowel: дзя avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-074",
+    "correspondence_ids": [
+      "N36-UKR-074"
+    ],
+    "source_ipa": "d͡ʑe̞",
+    "target_grapheme": "дзє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + e̞ vowel: дзє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-077",
+    "correspondence_ids": [
+      "N36-UKR-077"
+    ],
+    "source_ipa": "d͡ʑi",
+    "target_grapheme": "дзі",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + i vowel: дзі avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-073",
+    "correspondence_ids": [
+      "N36-UKR-073"
+    ],
+    "source_ipa": "d͡ʑo̞",
+    "target_grapheme": "дзьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + o̞ vowel: дзьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-078",
+    "correspondence_ids": [
+      "N36-UKR-078"
+    ],
+    "source_ipa": "d͡ʑu",
+    "target_grapheme": "дзю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + u vowel: дзю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-076",
+    "correspondence_ids": [
+      "N36-UKR-076"
+    ],
+    "source_ipa": "d͡ʑø̞",
+    "target_grapheme": "дзє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + ø̞ vowel: дзє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-075",
+    "correspondence_ids": [
+      "N36-UKR-075"
+    ],
+    "source_ipa": "d͡ʑɛ̝",
+    "target_grapheme": "дзє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + ɛ̝ vowel: дзє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-079",
+    "correspondence_ids": [
+      "N36-UKR-079"
+    ],
+    "source_ipa": "d͡ʑɯ",
+    "target_grapheme": "дзьи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional Narrow voiced affricate + unrounded back [ɯ] candidate. дзьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-072",
+    "correspondence_ids": [
+      "N36-UKR-072"
+    ],
+    "source_ipa": "d͡ʑʌ̹",
+    "target_grapheme": "дзьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + ʌ̹ vowel: дзьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
     "mapping_id": "N36-UKR-021",
     "correspondence_ids": [
       "N36-UKR-021"
@@ -1456,6 +1573,123 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
+    "mapping_id": "N36-UKR-044",
+    "correspondence_ids": [
+      "N36-UKR-044"
+    ],
+    "source_ipa": "t͡ɕa̠",
+    "target_grapheme": "ця",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + a̠ vowel: ця avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-047",
+    "correspondence_ids": [
+      "N36-UKR-047"
+    ],
+    "source_ipa": "t͡ɕe̞",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + e̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-050",
+    "correspondence_ids": [
+      "N36-UKR-050"
+    ],
+    "source_ipa": "t͡ɕi",
+    "target_grapheme": "ці",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + i vowel: ці avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-046",
+    "correspondence_ids": [
+      "N36-UKR-046"
+    ],
+    "source_ipa": "t͡ɕo̞",
+    "target_grapheme": "цьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + o̞ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-051",
+    "correspondence_ids": [
+      "N36-UKR-051"
+    ],
+    "source_ipa": "t͡ɕu",
+    "target_grapheme": "цю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + u vowel: цю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-049",
+    "correspondence_ids": [
+      "N36-UKR-049"
+    ],
+    "source_ipa": "t͡ɕø̞",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + ø̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-048",
+    "correspondence_ids": [
+      "N36-UKR-048"
+    ],
+    "source_ipa": "t͡ɕɛ̝",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + ɛ̝ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-052",
+    "correspondence_ids": [
+      "N36-UKR-052"
+    ],
+    "source_ipa": "t͡ɕɯ",
+    "target_grapheme": "цьи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional Narrow affricate + unrounded back [ɯ] candidate. цьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-045",
+    "correspondence_ids": [
+      "N36-UKR-045"
+    ],
+    "source_ipa": "t͡ɕʌ̹",
+    "target_grapheme": "цьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + ʌ̹ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
     "mapping_id": "N36-UKR-010",
     "correspondence_ids": [
       "N36-UKR-010"
@@ -1469,6 +1703,123 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
+    "mapping_id": "N36-UKR-062",
+    "correspondence_ids": [
+      "N36-UKR-062"
+    ],
+    "source_ipa": "t͡ɕʰa̠",
+    "target_grapheme": "ця",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + a̠ vowel: ця avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-065",
+    "correspondence_ids": [
+      "N36-UKR-065"
+    ],
+    "source_ipa": "t͡ɕʰe̞",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + e̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-068",
+    "correspondence_ids": [
+      "N36-UKR-068"
+    ],
+    "source_ipa": "t͡ɕʰi",
+    "target_grapheme": "ці",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + i vowel: ці avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-064",
+    "correspondence_ids": [
+      "N36-UKR-064"
+    ],
+    "source_ipa": "t͡ɕʰo̞",
+    "target_grapheme": "цьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + o̞ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-069",
+    "correspondence_ids": [
+      "N36-UKR-069"
+    ],
+    "source_ipa": "t͡ɕʰu",
+    "target_grapheme": "цю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + u vowel: цю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-067",
+    "correspondence_ids": [
+      "N36-UKR-067"
+    ],
+    "source_ipa": "t͡ɕʰø̞",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + ø̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-066",
+    "correspondence_ids": [
+      "N36-UKR-066"
+    ],
+    "source_ipa": "t͡ɕʰɛ̝",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + ɛ̝ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-070",
+    "correspondence_ids": [
+      "N36-UKR-070"
+    ],
+    "source_ipa": "t͡ɕʰɯ",
+    "target_grapheme": "цьи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional Narrow aspirated affricate + unrounded back [ɯ] candidate. цьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-063",
+    "correspondence_ids": [
+      "N36-UKR-063"
+    ],
+    "source_ipa": "t͡ɕʰʌ̹",
+    "target_grapheme": "цьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow aspirated affricate + ʌ̹ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
     "mapping_id": "N36-UKR-009",
     "correspondence_ids": [
       "N36-UKR-009"
@@ -1479,6 +1830,123 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Same nearest base affricate as [t͡ɕ]; fortisness is retained in IPA/trace rather than doubled as цьць.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-053",
+    "correspondence_ids": [
+      "N36-UKR-053"
+    ],
+    "source_ipa": "t͡ɕ͈a̠",
+    "target_grapheme": "ця",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + a̠ vowel: ця avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-056",
+    "correspondence_ids": [
+      "N36-UKR-056"
+    ],
+    "source_ipa": "t͡ɕ͈e̞",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + e̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-059",
+    "correspondence_ids": [
+      "N36-UKR-059"
+    ],
+    "source_ipa": "t͡ɕ͈i",
+    "target_grapheme": "ці",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + i vowel: ці avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-055",
+    "correspondence_ids": [
+      "N36-UKR-055"
+    ],
+    "source_ipa": "t͡ɕ͈o̞",
+    "target_grapheme": "цьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + o̞ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-060",
+    "correspondence_ids": [
+      "N36-UKR-060"
+    ],
+    "source_ipa": "t͡ɕ͈u",
+    "target_grapheme": "цю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + u vowel: цю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-058",
+    "correspondence_ids": [
+      "N36-UKR-058"
+    ],
+    "source_ipa": "t͡ɕ͈ø̞",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + ø̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-057",
+    "correspondence_ids": [
+      "N36-UKR-057"
+    ],
+    "source_ipa": "t͡ɕ͈ɛ̝",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + ɛ̝ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-061",
+    "correspondence_ids": [
+      "N36-UKR-061"
+    ],
+    "source_ipa": "t͡ɕ͈ɯ",
+    "target_grapheme": "цьи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional Narrow fortis affricate + unrounded back [ɯ] candidate. цьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-054",
+    "correspondence_ids": [
+      "N36-UKR-054"
+    ],
+    "source_ipa": "t͡ɕ͈ʌ̹",
+    "target_grapheme": "цьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + ʌ̹ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1583,6 +2051,123 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Nearest Ukrainian sibilant is soft с [sʲ], as in сіль/сьогодні; it preserves voicelessness and fronted/palatalized articulation better than hard ш. Aspiration remains in IPA.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-080",
+    "correspondence_ids": [
+      "N36-UKR-080"
+    ],
+    "source_ipa": "ɕʰa̠",
+    "target_grapheme": "ся",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + a̠ vowel: ся avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-083",
+    "correspondence_ids": [
+      "N36-UKR-083"
+    ],
+    "source_ipa": "ɕʰe̞",
+    "target_grapheme": "сє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + e̞ vowel: сє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-086",
+    "correspondence_ids": [
+      "N36-UKR-086"
+    ],
+    "source_ipa": "ɕʰi",
+    "target_grapheme": "сі",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + i vowel: сі avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-082",
+    "correspondence_ids": [
+      "N36-UKR-082"
+    ],
+    "source_ipa": "ɕʰo̞",
+    "target_grapheme": "сьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + o̞ vowel: сьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-087",
+    "correspondence_ids": [
+      "N36-UKR-087"
+    ],
+    "source_ipa": "ɕʰu",
+    "target_grapheme": "сю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + u vowel: сю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-085",
+    "correspondence_ids": [
+      "N36-UKR-085"
+    ],
+    "source_ipa": "ɕʰø̞",
+    "target_grapheme": "сє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + ø̞ vowel: сє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-084",
+    "correspondence_ids": [
+      "N36-UKR-084"
+    ],
+    "source_ipa": "ɕʰɛ̝",
+    "target_grapheme": "сє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + ɛ̝ vowel: сє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-088",
+    "correspondence_ids": [
+      "N36-UKR-088"
+    ],
+    "source_ipa": "ɕʰɯ",
+    "target_grapheme": "сьи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional Narrow palatal sibilant + unrounded back [ɯ] candidate. сьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-081",
+    "correspondence_ids": [
+      "N36-UKR-081"
+    ],
+    "source_ipa": "ɕʰʌ̹",
+    "target_grapheme": "сьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal sibilant + ʌ̹ vowel: сьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1752,6 +2337,123 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "scope": "narrow-v36-candidate",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional fortis postalveolar sibilant; ш is the nearest base and fortisness remains in IPA. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-089",
+    "correspondence_ids": [
+      "N36-UKR-089"
+    ],
+    "source_ipa": "ʎa̠",
+    "target_grapheme": "ля",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + a̠ vowel: ля avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-092",
+    "correspondence_ids": [
+      "N36-UKR-092"
+    ],
+    "source_ipa": "ʎe̞",
+    "target_grapheme": "лє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + e̞ vowel: лє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-095",
+    "correspondence_ids": [
+      "N36-UKR-095"
+    ],
+    "source_ipa": "ʎi",
+    "target_grapheme": "лі",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + i vowel: лі avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-091",
+    "correspondence_ids": [
+      "N36-UKR-091"
+    ],
+    "source_ipa": "ʎo̞",
+    "target_grapheme": "льо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + o̞ vowel: льо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-096",
+    "correspondence_ids": [
+      "N36-UKR-096"
+    ],
+    "source_ipa": "ʎu",
+    "target_grapheme": "лю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + u vowel: лю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-094",
+    "correspondence_ids": [
+      "N36-UKR-094"
+    ],
+    "source_ipa": "ʎø̞",
+    "target_grapheme": "лє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + ø̞ vowel: лє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-093",
+    "correspondence_ids": [
+      "N36-UKR-093"
+    ],
+    "source_ipa": "ʎɛ̝",
+    "target_grapheme": "лє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + ɛ̝ vowel: лє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-097",
+    "correspondence_ids": [
+      "N36-UKR-097"
+    ],
+    "source_ipa": "ʎɯ",
+    "target_grapheme": "льи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional Narrow palatal lateral + unrounded back [ɯ] candidate. льи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-090",
+    "correspondence_ids": [
+      "N36-UKR-090"
+    ],
+    "source_ipa": "ʎʌ̹",
+    "target_grapheme": "льо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + ʌ̹ vowel: льо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
