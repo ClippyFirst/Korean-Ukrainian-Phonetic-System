@@ -249,8 +249,11 @@ try {
           objectChromeCount:document.querySelectorAll('.specimen-top,.specimen-bottom,.method-line,.result-meta,.table-head,.doc-label,.status-chip,.trace-summary-index,.trace-summary-mark').length,
           targetStatusInsidePrimary:pageName==='index.html'?Boolean(document.querySelector('#panel-ukrainian')?.contains(document.querySelector('#target-status-note'))):null,
           phonologyProvenanceInsideIpa:pageName==='index.html'?Boolean(document.querySelector('#panel-ipa')?.contains(document.querySelector('#phonology-status-note'))):null,
-          resultGridChildrenAreCards:pageName==='index.html'?[...(document.querySelector('.result-grid')?.children??[])].every(el=>el.matches('.result-card')):null,
-          resultGridCardCount:pageName==='index.html'?document.querySelectorAll('.result-grid > .result-card').length:null,
+          primaryResultGridChildrenAreCards:pageName==='index.html'?[...(document.querySelector('.result-grid:not(.supporting-result-grid)')?.children??[])].every(el=>el.matches('.result-card')):null,
+          primaryResultGridCardCount:pageName==='index.html'?document.querySelectorAll('.result-grid:not(.supporting-result-grid) > .result-card').length:null,
+          supportingResultGridChildrenAreCards:pageName==='index.html'?[...(document.querySelector('.supporting-result-grid')?.children??[])].every(el=>el.matches('.result-card')):null,
+          supportingResultGridCardCount:pageName==='index.html'?document.querySelectorAll('.supporting-result-grid > .result-card').length:null,
+          supportingResultsCollapsed:pageName==='index.html'?document.querySelector('.supporting-results-disclosure')?.open===false:null,
           taskOrder:pageName==='index.html'?['#source-input','#input-module-guidance','#transliteration-mode','#example-button','#output-module-guidance','#panel-ukrainian','#panel-ipa','#panel-romanization'].map(selector=>{
             const el=document.querySelector(selector);
             return el?{selector,top:Math.round(el.getBoundingClientRect().top)}:{selector,top:null};
@@ -354,8 +357,11 @@ try {
         if (!workspace?.exists || !workspace.verticallyStacked || workspace.childCount !== 2) {
           failures.push(`${prefix}: input and answer windows are not stacked in source order: ${JSON.stringify(workspace)}`);
         }
-        if (!metrics.targetStatusInsidePrimary || !metrics.phonologyProvenanceInsideIpa || !metrics.resultGridChildrenAreCards || metrics.resultGridCardCount !== 5) {
-          failures.push(`${prefix}: pronunciation provenance must stay inside IPA, target status inside Ukrainian result, and supporting grid contain five result cards only: ${JSON.stringify({targetStatusInsidePrimary:metrics.targetStatusInsidePrimary,phonologyProvenanceInsideIpa:metrics.phonologyProvenanceInsideIpa,childrenAreCards:metrics.resultGridChildrenAreCards,cardCount:metrics.resultGridCardCount})}`);
+        if (!metrics.targetStatusInsidePrimary || !metrics.phonologyProvenanceInsideIpa ||
+            !metrics.primaryResultGridChildrenAreCards || metrics.primaryResultGridCardCount !== 2 ||
+            !metrics.supportingResultGridChildrenAreCards || metrics.supportingResultGridCardCount !== 3 ||
+            !metrics.supportingResultsCollapsed) {
+          failures.push(`${prefix}: primary result grid must contain Ukrainian + IPA only; RR/Hanja/analysis must remain in a collapsed disclosure: ${JSON.stringify({targetStatusInsidePrimary:metrics.targetStatusInsidePrimary,phonologyProvenanceInsideIpa:metrics.phonologyProvenanceInsideIpa,primaryCards:metrics.primaryResultGridCardCount,supportingCards:metrics.supportingResultGridCardCount,supportingResultsCollapsed:metrics.supportingResultsCollapsed})}`);
         }
       }
       if (viewport.width >= 980) {
