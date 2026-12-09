@@ -47,7 +47,8 @@ test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
     ['ɕ', 'сь'],
     ['wi', 'ві'],
     ['kʰjʌ', 'к\'йо'], 
-    ['ɕʰɥi', 'с\'ьюі']
+    ['ɕʰɥi', 'с\'ьюі'],
+    ['ʃʰ', 'ш\'']
   ];
   for (const [ipa, target] of cases) {
     const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
