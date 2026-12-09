@@ -30,7 +30,7 @@ try {
       await page.goto(new URL(pageName,baseUrl).href,{waitUntil:'networkidle'});
       await page.evaluate(()=>document.fonts.ready);
       if (pageName === 'index.html') {
-        await page.locator('#source-input').fill('시');
+        await page.locator('#source-input').fill('가');
         await page.locator('#results:not([hidden])').waitFor({state:'visible'});
         await page.locator('#result-ukrainian').waitFor({state:'visible'});
         const supportingDisclosure=page.locator('.supporting-results-disclosure');
@@ -124,7 +124,7 @@ try {
               const narrowOutput=(await page.locator('#result-ukrainian').innerText()).trim();
               const copyDisabled=await page.locator('#ukrainian-copy-button').isDisabled();
               const extendedIpaDisabled=await page.locator('#extended-ipa-enabled').isDisabled();
-              if(!narrowOutput||copyDisabled||!extendedIpaDisabled){
+              if(narrowOutput!=='ка'||copyDisabled||!extendedIpaDisabled){
                 failures.push(`index.html at ${viewport.name}: Narrow v36 must expose its IPA-derived Ukrainian output, keep it copyable, and disable the Native-only extended IPA toggle: ${JSON.stringify({narrowOutput,copyDisabled,extendedIpaDisabled})}`);
               }
             }
