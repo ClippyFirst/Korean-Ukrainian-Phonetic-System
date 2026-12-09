@@ -197,6 +197,7 @@ try {
   assert.equal(hanjaOutput, '政府는 經濟 發展을 硏究한다.',
     'the deployed deterministic dictionary must convert known Sino-Korean words and preserve Korean particles/endings');
 
+  const longPassageStartedAt = Date.now();
   await page.locator('#source-input').fill(passage);
 
   try {
@@ -228,6 +229,9 @@ try {
     console.error(JSON.stringify({ smokeFailure: error.message, pageErrors, diagnostics }, null, 2));
     throw error;
   }
+
+  const longPassageElapsedMs = Date.now() - longPassageStartedAt;
+  console.log(`INFO long-passage render: ${passage.length} chars completed in ${longPassageElapsedMs} ms`);
 
   const initialUkrainian = (await page.locator('#result-ukrainian').innerText()).trim();
   const candidate = (await page.locator('#candidate-value').innerText()).trim();
