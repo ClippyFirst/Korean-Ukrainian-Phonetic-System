@@ -4,11 +4,11 @@
  */
 import { parseCsv, decompose, createMap } from './engine_shared.js';
 import { convertText } from './engine_convert.js';
-import { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource, ipaTargetForProfile } from './engine_ipa.js';
+import { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource, ipaTargetForProfile, ipaResearchTargetCandidateForProfile } from './engine_ipa.js';
 import { attachSourceAdjudications } from './engine_adjudications.js';
 
 export { decompose, parseCsv } from './engine_shared.js';
-export { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource };
+export { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, ipaTargetForSource, ipaResearchTargetCandidateForProfile };
 
 
 // Coverage accounting for the active Soft fallback path. The retired third-mode
@@ -113,6 +113,29 @@ function attachCoverage(source,result){
 function applyProfileGate(source,result,options){
   if(options.requireAdjudicatedIpaProfile!==undefined && typeof options.requireAdjudicatedIpaProfile!=='boolean'){
     throw new TypeError('requireAdjudicatedIpaProfile must be a boolean');
+  }
+  if(options.includeResearchTargetCandidate!==undefined && typeof options.includeResearchTargetCandidate!=='boolean'){
+    throw new TypeError('includeResearchTargetCandidate must be a boolean');
+  }
+  if(options.requireAdjudicatedIpaProfile===true&&options.includeResearchTargetCandidate===true){
+    throw new TypeError('choose either accepted-profile gating or research target candidates, not both');
+  }
+  if(options.includeResearchTargetCandidate===true){
+    const research=ipaResearchTargetCandidateForProfile(source,{
+      ipa:result.ipa,ipa_profile:result.ipa_profile,ipa_profile_version:result.ipa_profile_version,
+      ipa_profile_level:result.ipa_profile_level,ipa_profile_status:result.ipa_profile_status,
+      ipa_is_diagnostic_only:result.pronunciation_status==='unresolved'||result.pronunciation_status==='partial'
+    });
+    const upstreamBlocked=result.pronunciation_status==='unresolved'||result.pronunciation_status==='partial';
+    return {
+      ...result,ukrainian:'',candidate_ukrainian:upstreamBlocked?null:(research.candidateText??null),
+      candidate_status:upstreamBlocked?null:research.candidateStatus??null,
+      trace:(result.trace||[]).map(item=>({...item,output:'',candidateOutput:null,candidateStatus:null,targetMappings:[],targetFeatures:[]})),
+      variants:(result.variants||[]).map(item=>({...item,ukrainian:''})),
+      target_status:upstreamBlocked?'unavailable':research.status,
+      target_reason:upstreamBlocked?'unresolved_korean_phonology':research.reason||null,
+      target_adapter:'research-candidate'
+    };
   }
   if(options.requireAdjudicatedIpaProfile!==true)return result;
   const gated=ipaTargetForProfile(source,{

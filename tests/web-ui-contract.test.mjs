@@ -90,14 +90,15 @@ test('editable adversarial passage has a complete IPA path without inline placeh
 
 test('provisional target candidate is announced before generic unavailable status',()=>{
   const main=read('src/main.js');
-  assert.match(main,/targetStatusValue\.textContent=r\.candidate_status==='provisional'/);
+  assert.match(main,/targetStatusValue\.textContent=narrowResearch\?\(/);
   assert.match(main,/Показано попередній кандидат, не підтверджений результат/);
 });
 
 
-test('model-selected target output is not presented as independently validated',()=>{
+test('model-selected target output is presented as the project-owned Ukrainian mapping',()=>{
   const main=read('src/main.js');
-  assert.match(main,/r\.target_status==='model-selected'\?'Український запис за проєктними відповідностями; незалежно не валідований'/);
+  assert.match(main,/r\.target_status==='model-selected'\?'Український запис за проєктними відповідностями'/);
+  assert.doesNotMatch(main,/незалежно не валідований/u);
 });
 
 test('service UX keeps the hero, simplifies the workbench, and progressively discloses trace details',()=>{
@@ -207,20 +208,19 @@ test('mobile trace values carry explicit labels and methodology has in-page navi
 });
 
 
-test('live browser smoke follows the inline Ukrainian result contract',()=>{
+test('live browser smoke verifies Ukrainian output for both Native and Narrow profiles',()=>{
   const smoke=read('scripts/smoke-live-pages-browser.mjs');
   assert.match(smoke,/page\.locator\('#ua-candidate-button'\)\.click\(\)/);
   assert.match(smoke,/candidateOutput, candidate, 'research option must show the candidate in the main Ukrainian field'/);
-  assert.match(smoke,/page\.locator\('#candidate-note'\)\.isVisible\(\)/);
-  assert.match(smoke,/page\.locator\('#candidate-panel'\)\.count\(\)/);
-  assert.match(smoke,/Дослідницький результат/u);
-  assert.match(smoke,/Дослідницький режим · М’який рівень/u,'live smoke must expect the current Soft level label');
   assert.match(smoke,/ClippyFirst Native/u,'live smoke must verify the Native research profile');
   assert.match(smoke,/ClippyFirst Narrow v36/u,'live smoke must verify the Narrow v36 research profile');
-  assert.match(smoke,/target_compatible=false/u,'live smoke must preserve the Narrow IPA-only boundary');
+  assert.match(smoke,/IPA → українська транскрипція/u,'live smoke must verify Narrow IPA-to-Ukrainian output');
+  assert.match(smoke,/Українська транскрипція/u,'live smoke must verify the shared Ukrainian output card');
+  assert.match(smoke,/низьковпевнені fallback/u,'live smoke must disclose the Narrow Soft fallback path');
+  assert.doesNotMatch(smoke,/IPA-only|target_compatible=false/u,'live smoke must not expect the old IPA-only boundary');
   assert.doesNotMatch(smoke,/Суперм’який/u,'live smoke must not require the retired third slider level');
   assert.match(smoke,/#phonology-status-note/u,'live smoke reads pronunciation provenance from the IPA panel');
-  assert.match(smoke,/#target-status-note/u,'live smoke reads Ukrainian candidate status from the Ukrainian panel');
+  assert.match(smoke,/#target-status-note/u,'live smoke reads Ukrainian target status from the Ukrainian panel');
   assert.doesNotMatch(smoke,/#status-note/u,'live smoke must not use the removed legacy status selector');
   assert.doesNotMatch(smoke,/candidate-copy-button|Показано попередній кандидат.*окрем/u);
 });

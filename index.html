@@ -87,7 +87,7 @@
           <span><strong>Режим докладного аналізу</strong>
           <em>Для перевірки правил, невизначеностей і альтернативних вимов.</em></span>
         </label>
-        <details class="mode-disclosure"><summary>Чим відрізняється докладний аналіз</summary><p>На відміну від звичайного режиму на g2pK, режим докладного аналізу використовує власний детермінований рушій Козака Кіма та пропонує два профілі ClippyFirst: Native з широким IPA й українським дослідницьким результатом і Narrow v36 з вузьким IPA. Для обох доступні лише два рівні — Strict і Soft. Narrow v36 поки не має схваленого українського адаптера, тому показує IPA без українського результату. Soft забезпечує ширше покриття кандидатним виводом, але низьковпевнені fallback-фрагменти не є доказом точності. Це не обіцянка вищої точності для кожного слова. <a href="./system.html#methodology-02c-kozak-kim">Порівняння рушіїв і методологія ClippyFirst</a>.</p></details>
+        <details class="mode-disclosure"><summary>Чим відрізняється докладний аналіз</summary><p>На відміну від звичайного режиму на g2pK, режим докладного аналізу використовує власний детермінований рушій Козака Кіма та пропонує два профілі ClippyFirst: Native з широким IPA та українською транскрипцією і Narrow v36 з вузьким IPA та українським адаптером ClippyFirst. Для обох доступні два рівні — Strict і Soft. У Soft для невирішених ділянок можуть з’являтися резервні варіанти з нижчою впевненістю. Обидва профілі використовують власні правила української адаптації ClippyFirst. <a href="./system.html#methodology-02c-kozak-kim">Порівняння рушіїв і методологія ClippyFirst</a>.</p></details>
       </fieldset>
       <div id="research-options" class="research-options" hidden>
         <fieldset class="research-engine-control" aria-describedby="research-engine-guidance">
@@ -99,11 +99,11 @@
             </label>
             <label class="research-engine-option" for="research-engine-narrow-v36">
               <input type="radio" name="research-engine" id="research-engine-narrow-v36" value="narrow-v36">
-              <span><strong>ClippyFirst Narrow v36</strong><small>Вузький IPA · український адаптер ще не схвалено</small></span>
+              <span><strong>ClippyFirst Narrow v36</strong><small>Вузький IPA · українська транскрипція ClippyFirst</small></span>
             </label>
           </div>
-          <p id="research-engine-guidance" class="soft-morphology-hint">Native формує дослідницький український кандидат. Narrow v36 показує лише вузький IPA: український адаптер не схвалено (target_compatible=false), тому український результат для цього рушія не генерується.</p>
-          <p class="soft-morphology-hint">У Soft обидва рушії мають 100% наявності кандидатного IPA на шести корпусах (23 608 складів; 111 низьковпевнених fallback, з них 71 у Seoul). Це доступність виводу, а не точність вимови; незалежна фонетична та українська цільова перевірка ще не завершена.</p>
+          <p id="research-engine-guidance" class="soft-morphology-hint">Native і Narrow v36 формують українську транскрипцію через власний IPA → український адаптер ClippyFirst. Якщо IPA містить невирішену або непідтриману ділянку, відповідний результат не вигадується й може бути недоступним.</p>
+          <p class="soft-morphology-hint">У Soft обидва рушії мають 100% наявності кандидатного IPA на шести корпусах (23 608 складів; 111 низьковпевнених fallback, з них 71 у Seoul). Це показник доступності IPA-виводу, а не вимірювання акустичної точності вимови.</p>
         </fieldset>
         <div class="morphology-control">
           <div class="morphology-control-heading">

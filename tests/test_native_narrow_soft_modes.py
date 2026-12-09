@@ -73,6 +73,34 @@ def test_narrow_soft_never_promotes_research_ipa_to_accepted_ukrainian_output():
     assert result["target_status"] == "provisional"
 
 
+
+def test_narrow_soft_holdout_unresolved_forms_expose_candidates_without_accepting_them():
+    forms = ("닭은", "흙은", "여덟은", "긁개", "끓이다")
+    for form in forms:
+        strict = transliterate_korean(
+            form,
+            ipa_level="narrow",
+            morphology_mode="strict",
+            include_research_target_candidate=True,
+        )
+        soft = transliterate_korean(
+            form,
+            ipa_level="narrow",
+            morphology_mode="soft",
+            include_research_target_candidate=True,
+        )
+
+        assert strict["target_status"] == "unresolved", form
+        assert strict["ukrainian_orthography"] is None, form
+        assert soft["candidate_orthography"], form
+        assert soft["candidate_status"] in {
+            "soft-low-confidence", "research-only", "provisional"
+        }, form
+        assert soft["ukrainian_orthography"] is None, form
+        for fallback in soft["fallback_contexts"]:
+            assert fallback["source_resolved"] is False, form
+
+
 def test_cli_exposes_narrow_soft_without_changing_default_native_mode():
     from korean_ukrainian.cli import _result, build_parser
 

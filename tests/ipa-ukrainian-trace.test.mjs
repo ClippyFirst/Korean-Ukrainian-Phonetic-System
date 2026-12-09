@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createEngine, parseCsv } from '../src/app/engine.js';
-import { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, traceIpaMapping, traceIpaMappingDetailed, ipaTargetForSource, ipaTargetForProfile, adapterCompatibleIpaProfiles } from '../src/app/engine_ipa.js';
+import { ipaSyllableToUkrainian, ipaSyllablesToUkrainian, traceIpaMapping, traceIpaMappingDetailed, ipaTargetForSource, ipaTargetForProfile, ipaResearchTargetCandidateForProfile, adapterCompatibleIpaProfiles } from '../src/app/engine_ipa.js';
 
 const canonicalCsv = readFileSync(new URL('../data/korean/canonical_correspondence.csv', import.meta.url), 'utf8');
 const jamoCsv = readFileSync(new URL('../data/korean/jamo.csv', import.meta.url), 'utf8');
@@ -39,6 +39,103 @@ test('IPA target output is composed from the same tokens displayed in the trace'
   }
 });
 
+
+
+test('Narrow v36 target override rows have matching Browser IPA-to-Ukrainian mappings', () => {
+  const cases = [
+    ['a̠', 'а', 'model-selected'],
+    ['ʌ̹', 'о', 'model-selected'],
+    ['ɛ̝', 'е', 'model-selected'],
+    ['e̞', 'е', 'model-selected'],
+    ['o̞', 'о', 'model-selected'],
+    ['t͡ɕ', 'ч', 'model-selected'],
+    ['t͡ɕ͈', 'чч', 'model-selected'],
+    ['t͡ɕʰ', "ч'", 'model-selected'],
+    ['d͡ʑ', 'дж', 'model-selected'],
+    ['ɕʰ', 'ш', 'model-selected'],
+    ['ʎ', 'ль', 'model-selected'],
+    ['ɲja̠', 'ня', 'model-selected'],
+    ['ɲjʌ̹', 'ньо', 'model-selected'],
+    ['jʌ̹', 'йо', 'model-selected'],
+    ['sʰ', 'с', 'model-selected'],
+    ['ç', 'хь', 'provisional'],
+    ['ɸʷ', 'ф', 'provisional'],
+    ['x', 'х', 'model-selected'],
+  ];
+
+  for (const [ipa, expected, status] of cases) {
+    const traced = traceIpaMappingDetailed(ipa);
+    assert.equal(traced.unknown, '', ipa);
+    assert.equal(traced.status, status, ipa);
+    assert.equal(traced.tokens.map(token => token.ukrainian).join(''), expected, ipa);
+    assert.equal(traced.tokens[0].source_ref.endsWith('#narrow-v36-target-adaptation'), true, ipa);
+    const rendered = ipaSyllableToUkrainian(ipa);
+    if (status === 'provisional') {
+      assert.equal(rendered.text, null, ipa);
+      assert.equal(rendered.candidateText, expected, ipa);
+      assert.equal(rendered.candidateStatus, 'provisional', ipa);
+    } else {
+      assert.equal(rendered.text, expected, ipa);
+    }
+  }
+});
+
+test('Ukrainian affricate inventory maps tied IPA units to atomic native graphemes', () => {
+  const cases = [
+    ['t͡s', 'ц'],
+    ['d͡z', 'дз'],
+    ['t͡ʃ', 'ч'],
+    ['d͡ʒ', 'дж'],
+    ['ʃ', 'ш'],
+    ['ʒ', 'ж'],
+  ];
+  for (const [ipa, target] of cases) {
+    const traced = traceIpaMappingDetailed(ipa);
+    assert.equal(traced.unknown, '', ipa);
+    assert.equal(traced.status, 'model-selected', ipa);
+    assert.equal(traced.tokens.length, 1, ipa);
+    assert.equal(traced.tokens[0].ipa, ipa);
+    assert.equal(traced.tokens[0].ukrainian, target);
+    assert.equal(ipaSyllableToUkrainian(ipa).text, target);
+  }
+});
+
+test('untied stop-plus-fricative is not silently treated as an affricate', () => {
+  const traced = traceIpaMappingDetailed('d.z');
+  assert.notEqual(traced.status, 'model-selected');
+  assert.notEqual(ipaSyllableToUkrainian('d.z').text, 'дз');
+});
+
+test('Ukrainian г ґ х phonetic values remain distinct in the IPA adapter', () => {
+  const cases = [
+    ['ɦ', 'г'], // voiced glottal fricative
+    ['h', 'г'], // Korean voiceless glottal fricative; project approximation
+    ['ɡ', 'ґ'], // voiced velar stop
+    ['x', 'х'], // voiceless velar fricative
+  ];
+  for (const [ipa, target] of cases) {
+    const traced = traceIpaMappingDetailed(ipa);
+    assert.equal(traced.unknown, '', ipa);
+    assert.equal(traced.tokens.length, 1, ipa);
+    assert.equal(traced.tokens[0].ipa, ipa);
+    assert.equal(traced.tokens[0].ukrainian, target);
+  }
+});
+
+test('typed Narrow v36 Browser target adapter returns provisional mappings as candidates only', () => {
+  const result = ipaResearchTargetCandidateForProfile('', {
+    ipa: 'ç.ɸʷ',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only',
+  });
+  assert.equal(result.status, 'research-candidate');
+  assert.equal(result.candidateText, 'хьф');
+  assert.equal(result.candidateStatus, 'provisional');
+  assert.equal(result.text, null);
+  assert.equal(result.mappingTrace.length, 2);
+});
 
 test('ASCII Latin g is not accepted as the IPA symbol ɡ', () => {
   assert.deepEqual(traceIpaMapping('ɡ'), {
@@ -167,9 +264,11 @@ test('IPA feature losses are inspectable without erasing the source IPA contrast
   ));
 });
 
-test('dot-separated IPA syllables align to Hangul source and preserve punctuation', () => {
-  const result = ipaTargetForSource('서울역!', 'sʌ.ul.ljʌk̚');
-  assert.ok(result.text.endsWith('!'), 'source punctuation must be preserved');
+test('dot-separated IPA syllables align while target output omits periods only', () => {
+  const result = ipaTargetForSource('서울.역!', 'sʌ.ul.ljʌk̚');
+  const withoutDot = ipaTargetForSource('서울역!', 'sʌ.ul.ljʌk̚');
+  assert.equal(result.text, withoutDot.text, 'source periods must not leak into Ukrainian practical orthography');
+  assert.ok(result.text.endsWith('!'), 'non-period source punctuation must be preserved');
   assert.ok(result.text.length > 1, 'all IPA syllables should render');
   assert.equal(result.status, 'model-selected');
   assert.equal(result.mappingTrace.length > 0, true);
@@ -416,4 +515,113 @@ test('engine profile-gate option rejects non-boolean values', () => {
     () => engine.convertSurface('가', {requireAdjudicatedIpaProfile:1}),
     {name:'TypeError', message:'requireAdjudicatedIpaProfile must be a boolean'}
   );
+});
+
+
+test('research profile target adapter exposes only a candidate, never accepted Ukrainian text', async () => {
+  const { ipaResearchTargetCandidateForProfile } = await import('../src/app/engine_ipa.js');
+  const result = ipaResearchTargetCandidateForProfile('켜', {
+    ipa: 'kʰjʌ',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only'
+  });
+  assert.equal(result.status, 'research-candidate');
+  assert.equal(result.candidateText, "к'хьо");
+  assert.equal(result.text, null);
+  assert.equal(result.reason, 'research_profile_not_approved_for_target');
+});
+
+test('research profile target adapter rejects diagnostic IPA and unknown segments', async () => {
+  const { ipaResearchTargetCandidateForProfile } = await import('../src/app/engine_ipa.js');
+  const profile = {
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only'
+  };
+  assert.equal(ipaResearchTargetCandidateForProfile('가', {...profile,ipa:'ka',ipa_is_diagnostic_only:true}).reason,'diagnostic_ipa_not_accepted');
+  assert.equal(ipaResearchTargetCandidateForProfile('가', {...profile,ipa:'💥'}).reason,'unmapped_ipa_sequence');
+});
+
+
+test('browser engine exposes research Ukrainian candidate only when explicitly requested', () => {
+  const engine = createEngine(canonicalCsv, lexicalCsv);
+  const result = engine.convert('가', {includeResearchTargetCandidate:true});
+  assert.equal(result.ukrainian, '');
+  assert.equal(result.target_adapter, 'research-candidate');
+  assert.equal(result.target_status, 'research-candidate');
+  assert.ok(result.candidate_ukrainian);
+  assert.ok(result.candidate_status);
+  assert.ok((result.trace||[]).every(item=>item.output===''&&item.candidateOutput===null));
+  assert.ok((result.variants||[]).every(item=>item.ukrainian===''));
+});
+
+test('browser engine research target option is validated and cannot override unresolved pronunciation', () => {
+  const engine = createEngine(canonicalCsv, lexicalCsv);
+  assert.throws(
+    () => engine.convert('가', {includeResearchTargetCandidate:'yes'}),
+    {name:'TypeError',message:'includeResearchTargetCandidate must be a boolean'}
+  );
+  assert.throws(
+    () => engine.convert('가', {includeResearchTargetCandidate:true,requireAdjudicatedIpaProfile:true}),
+    {name:'TypeError',message:'choose either accepted-profile gating or research target candidates, not both'}
+  );
+});
+
+
+test('Narrow v36 Strict and Soft profile statuses can use the typed Ukrainian target adapter', () => {
+  const base = {
+    ipa: 'd͡zɡɦx',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+  };
+  for (const ipa_profile_status of ['partial-research-only', 'soft-maximum-coverage', 'provisional-soft-orthographic-fallback']) {
+    const result = ipaResearchTargetCandidateForProfile('source', {
+      ...base,
+      ipa_profile_status,
+    });
+    assert.equal(result.status, 'research-candidate', ipa_profile_status);
+    assert.equal(result.candidateText, 'дзґгх', ipa_profile_status);
+  }
+});
+
+test('Narrow v36 target candidate fails closed for diagnostic-only or unknown IPA', () => {
+  const base = {
+    ipa: 'd͡zɡɦx',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only',
+  };
+  assert.equal(ipaResearchTargetCandidateForProfile('source', {
+    ...base,
+    ipa_is_diagnostic_only: true,
+  }).candidateText, null);
+  const unknown = ipaResearchTargetCandidateForProfile('source', {
+    ...base,
+    ipa: 'd͡z☃',
+  });
+  assert.equal(unknown.candidateText, null);
+  assert.equal(unknown.status, 'unavailable');
+});
+
+
+test('Narrow v36 research target adapter preserves Ukrainian affricate and dorsal distinctions in both modes', () => {
+  const base = {
+    ipa: 't͡sd͡zt͡ʃd͡ʒɦɡx',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+  };
+  for (const ipa_profile_status of ['partial-research-only', 'soft-maximum-coverage', 'provisional-soft-orthographic-fallback']) {
+    const result = ipaResearchTargetCandidateForProfile('source', {
+      ...base,
+      ipa_profile_status,
+    });
+    assert.equal(result.status, 'research-candidate', ipa_profile_status);
+    assert.equal(result.candidateText, 'цдзчджгґх', ipa_profile_status);
+  }
 });

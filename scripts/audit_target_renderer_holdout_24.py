@@ -23,8 +23,19 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "data" / "korean" / "benchmarks" / "target-renderer-holdout-24.csv"
 
 
-def _native_record(form: str, fixture_row: dict[str, str]) -> dict[str, Any]:
-    result = transliterate_korean(form)
+def _native_record(
+    form: str,
+    fixture_row: dict[str, str],
+    *,
+    ipa_level: str = "broad",
+    morphology_mode: str = "strict",
+) -> dict[str, Any]:
+    result = transliterate_korean(
+        form,
+        ipa_level=ipa_level,
+        morphology_mode=morphology_mode,
+        include_research_target_candidate=True,
+    )
     phonetics = result.get("phonetics") or {}
     ipa = result.get("ipa") or {}
     target = result.get("target_analysis") or {}
@@ -48,6 +59,12 @@ def _native_record(form: str, fixture_row: dict[str, str]) -> dict[str, Any]:
             "mapping_trace": rendered_variant.get("segments", []),
         })
     return {
+        "ipa_level": ipa_level,
+        "morphology_mode": morphology_mode,
+        "ipa_profile": ipa.get("ipa_profile"),
+        "ipa_profile_version": ipa.get("ipa_profile_version"),
+        "ipa_profile_level": ipa.get("ipa_profile_level"),
+        "ipa_profile_status": ipa.get("ipa_profile_status"),
         "pronunciation_status": phonetics.get("pronunciation_status"),
         "ipa_status": result.get("ipa_status"),
         "ipa_is_diagnostic_only": result.get("ipa_is_diagnostic_only"),
@@ -62,6 +79,8 @@ def _native_record(form: str, fixture_row: dict[str, str]) -> dict[str, Any]:
         "ukrainian_orthography": result.get("ukrainian_orthography"),
         "candidate_orthography": result.get("candidate_orthography"),
         "candidate_status": result.get("candidate_status"),
+        "fallback_contexts": result.get("fallback_contexts", []),
+        "candidate_output": result.get("candidate_output", {}),
         "target_mapping_ids": [item.get("mapping_id") for item in trace if item.get("mapping_id")],
         "target_mapping_trace": trace,
         "target_inventory_status": result.get("target_inventory_status"),
@@ -161,7 +180,10 @@ def main() -> None:
             "form": form,
             "source_manifest_status": row["source_manifest_status"],
             "provenance_note": row["provenance_note"],
-            "native": _native_record(form, row),
+            "native": _native_record(form, row, ipa_level="broad"),
+            "narrow_v36": _native_record(form, row, ipa_level="narrow"),
+            "native_soft": _native_record(form, row, ipa_level="broad", morphology_mode="soft"),
+            "narrow_v36_soft": _native_record(form, row, ipa_level="narrow", morphology_mode="soft"),
             "g2pk": _g2pk_record(form, row),
         })
 
@@ -178,6 +200,14 @@ def main() -> None:
         "ukrainian_gold_labels_available": False,
         "accepted_native_outputs": sum(row["native"]["ukrainian_orthography"] is not None for row in report_rows),
         "native_candidate_outputs": sum(row["native"].get("candidate_orthography") is not None for row in report_rows),
+        "narrow_v36_accepted_outputs": sum(row["narrow_v36"].get("ukrainian_orthography") is not None for row in report_rows),
+        "narrow_v36_candidate_outputs": sum(row["narrow_v36"].get("candidate_orthography") is not None for row in report_rows),
+        "native_soft_accepted_outputs": sum(row["native_soft"].get("ukrainian_orthography") is not None for row in report_rows),
+        "native_soft_candidate_outputs": sum(row["native_soft"].get("candidate_orthography") is not None for row in report_rows),
+        "native_soft_fallback_forms": sum(bool(row["native_soft"].get("fallback_contexts")) for row in report_rows),
+        "narrow_v36_soft_accepted_outputs": sum(row["narrow_v36_soft"].get("ukrainian_orthography") is not None for row in report_rows),
+        "narrow_v36_soft_candidate_outputs": sum(row["narrow_v36_soft"].get("candidate_orthography") is not None for row in report_rows),
+        "narrow_v36_soft_fallback_forms": sum(bool(row["narrow_v36_soft"].get("fallback_contexts")) for row in report_rows),
         "accepted_g2pk_outputs": sum(row["g2pk"].get("ukrainian_orthography") is not None for row in report_rows),
         "g2pk_candidate_outputs": sum(row["g2pk"].get("candidate_orthography") is not None for row in report_rows),
         "interpretation": (
@@ -194,6 +224,12 @@ def main() -> None:
             f"wrote {args.output}: {len(report_rows)} forms; "
             f"accepted native outputs={report['accepted_native_outputs']}; "
             f"native candidates={report['native_candidate_outputs']}; "
+            f"Narrow v36 accepted outputs={report['narrow_v36_accepted_outputs']}; "
+            f"Narrow v36 candidates={report['narrow_v36_candidate_outputs']}; "
+            f"Native Soft candidates={report['native_soft_candidate_outputs']} "
+            f"(fallback forms={report['native_soft_fallback_forms']}); "
+            f"Narrow v36 Soft candidates={report['narrow_v36_soft_candidate_outputs']} "
+            f"(fallback forms={report['narrow_v36_soft_fallback_forms']}); "
             f"accepted g2pK outputs={report['accepted_g2pk_outputs']}; "
             f"g2pK candidates={report['g2pk_candidate_outputs']}; gold labels=0"
         )

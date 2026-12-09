@@ -23,7 +23,7 @@ test('Ukrainian option buttons expose pressed state and candidate is unavailable
   assert.match(script, /uaUnconfirmedButton\.addEventListener\('click'/);
   assert.match(script, /uaCandidateButton\.addEventListener\('click'/);
   assert.match(script, /uaCandidateButton\.disabled=!hasCandidate/);
-  assert.match(script, /candidateNote\.hidden=!candidateSelected\|\|!candidateValue\?\.textContent/);
+  assert.match(script, /candidateNote\.hidden=currentCandidateStatus==='narrow-target-adapter'\|\|!candidateSelected\|\|!candidateValue\?\.textContent/);
 });
 
 test('Ukrainian selector is keyboard-focusable and responsive without hiding other result cards', () => {
@@ -42,8 +42,8 @@ test('candidate is rendered in the visible Ukrainian result field and state is s
   assert.match(script, /output\.hidden=false/);
   assert.doesNotMatch(script, /if\(output\)output\.hidden=candidateSelected/);
   assert.match(script, /output\.textContent=candidateSelected\?\(candidateValue\?\.textContent/);
-  assert.match(script, /candidateNote\.hidden=!candidateSelected\|\|!candidateValue\?\.textContent/);
-  assert.match(script, /ukrainianOutputLabel\)ukrainianOutputLabel\.textContent=candidateSelected\?'Дослідницький результат'/);
+  assert.match(script, /candidateNote\.hidden=currentCandidateStatus==='narrow-target-adapter'\|\|!candidateSelected\|\|!candidateValue\?\.textContent/);
+  assert.match(script, /ukrainianOutputLabel\)ukrainianOutputLabel\.textContent=candidateSelected\?\(currentCandidateStatus==='narrow-target-adapter'\?'Українська транскрипція':'Дослідницький результат'\)/);
   assert.match(script, /selectUaView\(selectedUaView\)/);
   assert.match(script, /ukrainianCopyButton\.hidden=currentTargetUnconfirmed&&!candidateSelected/);
 });

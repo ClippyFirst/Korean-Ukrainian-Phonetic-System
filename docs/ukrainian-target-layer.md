@@ -10,6 +10,10 @@ Terminology boundary: this target renderer is not the Korean surface-to-IPA modu
 
 The production target renderer is `src/korean_ukrainian/ipa_target_renderer.py`. It accepts IPA only; it does not accept Hangul or Jamo as mapping inputs. It reads `data/korean/canonical_correspondence.csv` plus explicit sequence overrides in `data/korean/ipa_target_overrides.csv`, applies longest-match tokenization, and returns a per-segment trace with mapping ID, status, provenance, word/syllable indices and length-marker handling.
 
+**Syllable-dot normalization:** literal IPA syllable separators (`.`) are consumed as alignment metadata and are never emitted in Ukrainian practical orthography. The browser source adapter also omits literal periods copied from the source text while retaining whitespace and other punctuation (for example `!` and `,`). The original IPA string and its syllable boundaries remain intact in the IPA result/trace; this normalization affects only target display text. It does not alter segment mappings, stress, length, tone, aspiration, tie bars or other IPA features.
+
+**Website IPA display:** the public UI applies a separate presentation-only formatter to the primary IPA card, Native phonemic/broad layers, Narrow v36 layer, IPA variants, and per-syllable IPA trace. It removes `.` from displayed/copied IPA strings in both Native and Narrow views. The underlying engine results, extended-IPA object, source IPA, syllable alignment, feature traces and mapping inputs are not mutated. This website formatting rule is not applied to arbitrary prose or to stored/corpus IPA.
+
 ## Runtime ownership and optional dependency
 
 The ClippyFirst engine owns the Korean-specific IPA→Ukrainian practical mapping. The separate `ClippyFirst/Ukrainian-Phonetic-Inventory` package (UPI 0.8.0) is optional and is used only for target phoneme/feature metadata and candidate-analysis diagnostics. UPI's feature similarity and heuristic ranking never select the production practical output. Missing UPI therefore makes its diagnostics unavailable, not the IPA-derived target output.
@@ -38,21 +42,33 @@ The regression suite checks:
 - retention of source IPA length markers without inventing a Ukrainian length sign;
 - fail-closed behavior for unknown or ambiguous IPA;
 - reproducibility of the 643 declared lexical rows and 45 declared alternate readings;
-- provisional status for `ɰi → ий`, `ø → ве`, `y → ві`, and `kʰjʌ → к'хьо` where those mappings are used.
+- provisional status for `ɰi → ий`, `ø → ве`, `y → ві`, and `kʰjʌ → к'хьо`, including default fail-closed behavior for all four.
 
-The lexical reproduction checks are internal consistency tests: they prove that declared project data reproduces itself, not that the declared Ukrainian forms are independently correct.
+The lexical reproduction checks are internal consistency tests: they prove that declared project data reproduces itself, not that the declared Ukrainian forms are independently correct. The current fixture contains 740 canonical lexical rows and 58 alternate readings; these are project-reference reproduction counts, not accuracy scores.
 
-The original frozen 24-form holdout has **not** been recovered from a verifiable source in the reviewed mainline history. This PR intentionally does not add the unverified candidate reconstruction or treat it as gold. Acceptance of the original holdout requires a source artifact/run input or historical revision establishing exact membership and order, plus a separate evidence record.
+The original frozen 24-form input manifest has now been recovered by its immutable Git blob SHA and its membership/order are checked by `tests/test_target_renderer_holdout_24.py`. This recovery does **not** provide IPA gold or Ukrainian gold: all 24 rows explicitly retain `ipa_gold_status=not_available` and `ukrainian_gold_status=not_available`. NIKL surface-Hangul examples are evidence for Korean readings, not IPA or Ukrainian target labels. The 24 forms can therefore support reproducible candidate-output diagnostics only; they cannot score Ukrainian adaptation accuracy.
+
+## Current evidence classification — 2026-12-08
+
+| Evidence item | Current result | What it establishes | What it does not establish |
+|---|---|---|---|
+| Canonical lexical reproduction | 740/740 declared rows; 58/58 alternate readings reproduced by the internal test | Deterministic consistency between stored IPA, project mappings and stored target strings | Independent correctness or Ukrainian-reader preference |
+| Override registry | 41 unique rows: 37 `model-selected`, 4 `provisional`; local source paths are checked by tests | IDs, statuses and declared provenance paths are structurally traceable | That a model-selected mapping is normatively or phonetically optimal |
+| Frozen 24-form input set | Original ordered membership recovered and hash-checked | Reproducible input membership for future diagnostics | IPA gold and Ukrainian gold; both remain absent for all 24 cases |
+| Python/Browser parity | Existing shared-fixture parity tests | The two implementations apply the same declared project mapping to the same IPA | Linguistic validity of that mapping |
+| External Ukrainian review | Not a project acceptance prerequisite | No dependency on external review is asserted | It is not a software or internal release blocker |
+
+The repository's acceptance path is internal: source provenance, explicit mapping status, reproducible project corpus/tests, fail-closed behavior, Python/Browser parity and exact-head CI. Independent review is not a required gate. A gold-labelled target set is needed only for measured target-accuracy claims, not for continued implementation.
 
 ## Remaining gates
 
-1. Recover and verify the original 24-form fixture; preserve its membership and order and record an immutable source locator/hash.
-2. Reconcile the historical 7 phonology / 17 target blocker report against the exact same input list and blocker taxonomy.
-3. Obtain independent Korean phonology/IPA adjudication for unresolved cases. NIKL surface Hangul evidence is not automatically IPA gold.
-4. Review Ukrainian practical mappings independently on a frozen IPA input set; keep source pronunciation and target adaptation as separate decisions.
-5. Continue auditing rule exceptions, morphology licensing, variants and Python/browser parity. Passing CI does not establish exhaustive normative coverage.
+1. **DONE_VERIFIED** — recover and verify the original 24-form fixture; preserve exact membership/order and immutable source hash. Gold labels remain absent.
+2. **PARTIAL** — reconcile the historical 7 phonology / 17 target blocker report against the recovered exact input list and blocker taxonomy; do not treat a candidate output as gold.
+3. **DEFERRED** — independent Korean phonology/IPA adjudication for unresolved cases; NIKL surface Hangul evidence is not automatically IPA gold.
+4. **DEFERRED** — independent Ukrainian practical-mapping review on a frozen IPA set. Acceptance criterion: qualified receiving-language reviewers produce documented, independently collected IPA→Ukrainian judgments and disagreements are adjudicated. No such resource/process is currently available.
+5. **PARTIAL** — continue rule-exception, morphology, variant and Python/Browser parity audits. Passing CI establishes software consistency, not exhaustive normative coverage.
 
-**Release classification:** research preview / partial prototype, not release-ready.
+**Release classification:** internally checked research preview / partial prototype; not independently validated or release-ready.
 
 
 ## Production acceptance gate for provisional target correspondences
@@ -101,3 +117,125 @@ The table is the repository's **project practical correspondence table**, not a 
 A relevant scholarly background source is O. M. Shchehel, “Практична транскрипція корейських імен українською мовою: порівняння, проблеми і пропозиції”, *Мовознавство* 1 (2009), pp. 76–87: https://movoznavstvo.org.ua/vsi-nomera-zhurnalu/statti/2009-1-sichen-lyutij/shchegel-o-m-praktichna-transkriptsiya-korejskikh-imen-ukrajinskoyu-movoyu-porivnyannya-problemi-i-propozitsiji. The article proposes practical transcription decisions for Korean names; it does not establish a current state-approved Ukrainian standard or supply a complete authoritative IPA-to-Ukrainian grapheme table. Accordingly, the repository labels its own table as a project convention rather than misattributing official normativity to that article.
 
 The Python native/G2P API currently keeps its strict/soft unresolved gate and does not yet expose this Browser Super-soft fallback as a cross-runtime mode. This is intentional until a Python implementation can preserve identical provenance, trace statuses and candidate-only semantics with parity tests.
+
+
+## Explicit research candidate path for Native and Narrow v36
+
+The adapter has two deliberately separate entry points:
+
+- The accepted-output gate, render_profiled_ipa_to_ukrainian() / ipaTargetForProfile(), retains an empty profile allowlist. No IPA profile is newly certified.
+- The research preview, render_research_profile_candidate() / ipaResearchTargetCandidateForProfile(), accepts typed, non-diagnostic research IPA and returns candidate_orthography / candidateText while ukrainian_orthography / text remains null. It retains profile identity and mapping trace and fails closed on unknown IPA or diagnostic-only pronunciation.
+
+Python transliterate_korean(..., include_research_target_candidate=True) and Browser createEngine().convert()/convertSurface() with { includeResearchTargetCandidate: true } expose this path as an opt-in for the selected IPA profile, including Narrow v36. It cannot be combined with require_adjudicated_ipa_profile=True. The default remains unchanged. A research candidate is not an accepted Ukrainian transcription, and this change does not close the separate Ukrainian target-review gate.
+
+
+### Reproducible input-only candidate diagnostics
+
+The recovered 24-form holdout workflow now runs `scripts/audit_target_renderer_holdout_24.py` for both Native Broad and Narrow v36 with the explicit research-candidate opt-in. Its JSON artifact records the selected IPA, profile identity/status, candidate or fail-closed reason, and mapping trace for each profile. It also retains the optional g2pK diagnostic. The report hard-codes neither target gold nor accuracy claims: it explicitly records zero IPA/Ukrainian gold labels and reports candidate availability only. Unmapped Narrow IPA remains unavailable rather than receiving a guessed Ukrainian string.
+
+
+## Current internal implementation status — 2026-12-08
+
+The exact-head PR #553 CI now verifies the Python and Browser research-candidate adapters, fail-closed behavior, clean wheel installation, public-page build, source-rights gate, and regression suites. The recovered 24-form diagnostic completed on PR code head `b4903bf930d3575bfcf7ef4a16b938c56511fa84`:
+
+- Native Broad: 19/24 research candidates.
+- Narrow v36: 1/24 research candidates.
+- Accepted target outputs in this opt-in diagnostic: 0 for both profiles.
+- IPA gold labels: 0; Ukrainian gold labels: 0.
+
+Artifact: [target-renderer-holdout-24-candidate-diagnostics, ID 16177821715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48081766020/artifacts/16177821715). These counts measure candidate availability only. The Narrow v36 gap is an implementation coverage task: add only correspondences supported by the repository's source registry and add paired Python/Browser fixtures. Unknown IPA must continue to fail closed.
+
+**Project acceptance policy:** independent expert review is not a prerequisite or blocker. Internal acceptance is based on source provenance, reproducible corpus and regression tests, mapping status, fail-closed behavior, cross-runtime parity, repeatable benchmarks and exact-head CI. Gold-labelled target references are needed only when making a target-accuracy claim; their absence does not prevent further internal engineering.
+
+
+### Narrow v36 holdout gap classification
+
+The uploaded 24-form diagnostic separates the 23 unavailable Narrow cases into two distinct causes:
+
+- **18/24 — unmapped IPA sequence:** the IPA is available, but the target correspondence table has no exact match for at least one Narrow segment/diacritic sequence. Examples include `t͡ɕ͈`, `t͡ɕʰ`, `ʌ̹`, `a̠`, `ɲj`, `ʎ`, `ɸʷ` and `d͡ʑ` contexts. These require explicit, source-backed sequence handling; do not strip meaningful IPA marks globally.
+- **5/24 — unresolved Korean phonology:** `닭은`, `흙은`, `여덟은`, `긁개`, `끓이다` remain diagnostic-only because the upstream morphology/phonology stage did not resolve the pronunciation. The target adapter must not turn these into Ukrainian candidates.
+- **1/24 — candidate available:** `뚫는` produced the sole Narrow v36 research candidate (`ттуллин`); it remains candidate-only.
+
+This breakdown narrows the next implementation task: extend exact IPA matching only for evidence-supported allophonic forms while preserving the original IPA and trace; upstream unresolved cases remain outside target rendering until their pronunciation stage resolves them.
+
+
+## Ukrainian phonetic inventory and target distinctions
+
+The target layer uses Ukrainian phoneme values, not merely visually similar Latin transliteration. These distinctions are explicit in the IPA-to-Ukrainian adapter:
+
+| IPA source unit | Ukrainian target | Phonetic interpretation |
+|---|---|---|
+| /t͡s/ | **ц** | voiceless alveolar affricate |
+| /d͡z/ | **дз** | voiced alveolar affricate; **дз** is one affricate when the source IPA has a tie-bar |
+| /t͡ʃ/ | **ч** | voiceless postalveolar affricate |
+| /ʃ/ | **ш** | voiceless postalveolar fricative |
+| /ʒ/ | **ж** | voiced postalveolar fricative; distinct from the affricate /d͡ʒ/ |
+| /d͡ʒ/ | **дж** | voiced postalveolar affricate; **дж** is one affricate when the source IPA has a tie-bar |
+| /ɦ/ | **г** | voiced glottal fricative, the Ukrainian phoneme represented by г |
+| /ɡ/ | **ґ** | voiced velar stop |
+| /x/ | **х** | voiceless velar fricative |
+
+
+
+The Ukrainian sibilant inventory is also kept explicit: /ʃ/ maps to **ш**, /ʒ/ maps to **ж**, and source /ɕ/ (the Korean narrow alveolo-palatal fricative) remains a distinct IPA token even where the practical Ukrainian approximation is also **ш**. Likewise /ʒ/ **ж** is not conflated with /d͡ʒ/ **дж**. This prevents target spelling convergence from erasing the source-side phonetic distinction in the IPA trace.
+
+The adapter therefore does not collapse **г / ґ / х**: their IPA values are distinct and each has its own target mapping. The Ukrainian digraphs **дз** and **дж** are emitted as single target-adapter tokens for the corresponding tied IPA affricates; each token is spelled with the appropriate two-letter Ukrainian digraph rather than split into separate consonant mappings. An untied sequence such as /d.z/ is not silently promoted to /d͡z/.
+
+Two source-side cases need explicit qualification:
+
+- Korean [h] is currently mapped to Ukrainian **г** by an existing project decision that prioritizes glottal place. This is an approximation, not phonetic identity: Korean [h] is voiceless, while Ukrainian /ɦ/ is voiced. It must not be confused with source [x], which maps to **х**.
+- Korean narrow [d͡ʑ] currently maps to **дж** as a practical target approximation. It is alveolo-palatal and is not identical to Ukrainian/postalveolar [d͡ʒ]. Both source IPA forms remain distinct in the trace even where the practical Ukrainian spelling converges.
+
+The explicit IPA registry now contains 53 overrides (47 model-selected, 6 provisional). The nine IPA correspondences in this inventory are target-inventory correspondences; they do not assert that every one occurs in the Korean source corpus. Runtime use still requires the source IPA sequence to be present and recognized. Provisional [ç] and [ɸʷ] remain candidate-only.
+
+
+## Narrow v36 IPA target coverage expansion — 2026-12-08
+
+### Narrow v36 target adaptation
+
+The 24-form candidate artifact showed 18 IPA-unmapped forms and five upstream unresolved-pronunciation forms. The renderer has now been extended with 13 explicit, traceable Narrow target correspondences:
+
+- Narrow profile-conditioned vowel variants: `a̠ → а`, `ʌ̹ → о`, `ɛ̝ → е`, `e̞ → е`, `o̞ → о`. The source profile's vowel conditioning is documented in `research/NARROW-VOWEL-QUALITY-CONTEXT-ANALYSIS-2026-12-01.md`; these diacritics remain unchanged in the IPA string and per-segment trace.
+- Tie-bar serialization variants: `t͡ɕ → ч`, `t͡ɕ͈ → чч`, `t͡ɕʰ → ч'`, `d͡ʑ → дж`. The tie-bar remains in source IPA and trace; fortis and aspiration target distinctions remain explicit where the practical convention supports them.
+- Narrow sibilant and lateral targets: `ɕʰ → ш` (fine aspiration remains inspectable in IPA/trace) and `ʎ → ль`. The latter is a target approximation only; it does not select [ʎ] as a Korean pronunciation rule.
+- Explicit nasal/glide/vowel sequences: `ɲja̠ → ня`, `ɲjʌ̹ → ньо`, aligned with existing project decisions for `ɲa` and `ɲʌ`.
+- Narrow velar fricative: `x → х`, a direct IPA [x] to Ukrainian [x] correspondence, distinct from the [h], [ç] and [ɸʷ] allophones.
+
+The registry now contains 46 unique overrides (40 `model-selected`, 6 `provisional`). Each new row has a stable ID, a project-decision source reference, an explanatory note, and Python/Browser parity fixtures. The adapter retains the full original IPA and trace even where Ukrainian practical spelling neutralizes a fine allophonic cue; it does not rewrite the engine's IPA.
+
+`ç → хь` and `ɸʷ → ф` are now explicit **provisional** research correspondences, so they can appear only in the opt-in research-candidate path and remain withheld from default accepted output. These choices are approximations, not phonetic identities. The five diagnostic-only upstream pronunciation cases remain ineligible for target rendering. Any other unknown sequence continues to fail closed.
+
+
+### Follow-up Narrow v36 candidate coverage — 2026-12-08
+
+After the first 13-map expansion, the recovered 24-form workflow reported **15/24 Narrow v36 research candidates** (run [48140791741](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48140791741), artifact [16204830903](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48140791741/artifacts/16204830903)). The four remaining IPA-unmapped forms at that tested code head were `협력` (`ç`), `석류` (`sʰ`), `훗일` (`ɸʷ`), and `영영` (`jʌ̹`). The five unresolved-phonology forms remained correctly blocked.
+
+The subsequent 4-map batch adds `jʌ̹ → йо` and `sʰ → с` as profile-based correspondences, plus provisional candidate-only approximations `ç → хь` and `ɸʷ → ф`. A fifth direct correspondence `x → х` was added for the Narrow [x] segment, bringing the registry to 46 rows (40 model-selected, 6 provisional). The 46-row Strict diagnostic [48143198040](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48143198040), artifact [16206048292](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48143198040/artifacts/16206048292), also verifies **19/24 Narrow v36 Strict research candidates**. All four previously IPA-unmapped forms now produce candidates; `협력` and `훗일` carry provisional mapping status. The five unresolved-phonology forms remain blocked upstream. This remains candidate availability, not target accuracy.
+
+
+### Strict/Soft holdout coverage extension
+
+The recovered holdout diagnostic now runs both Strict and Soft policies for Native Broad and Narrow v36. The latest exact-code-head 46-row artifact [16208925538](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48146350635/artifacts/16208925538) verifies Native Soft **24/24** candidates and Narrow v36 Soft **24/24** candidates, with one fallback form in each profile. Of the five Strict-unresolved cases, four receive Soft candidates through the existing closed-set R002/R003 formal-ending licenses; `긁개` uses the R008 low-confidence orthographic fallback. Strict remains at 19/24 and keeps all five unresolved. Soft candidates never become accepted Ukrainian output: accepted count remains zero, and the fallback records `source_resolved=false`, preserves spans/reasons, and uses typed low-confidence IPA. Soft availability is not Strict coverage or accuracy.
+
+
+### Ukrainian phonetic inventory — 2026-12-09
+
+The IPA-first target adapter now has explicit coverage for the core Ukrainian consonant contrasts most likely to be confused by a generic Cyrillic approximation. These are target-side correspondences; their presence in this inventory does not assert that every segment occurs in a given Korean input or engine profile.
+
+| IPA unit | Ukrainian practical spelling | Target interpretation |
+|---|---|---|
+| /t͡s/ | ц | voiceless alveolar affricate |
+| /d͡z/ | дз | voiced alveolar affricate; one target unit |
+| /t͡ʃ/ | ч | voiceless postalveolar affricate |
+| /d͡ʒ/ | дж | voiced postalveolar affricate; one target unit |
+| /ʃ/ | ш | voiceless postalveolar fricative |
+| /ʒ/ | ж | voiced postalveolar fricative |
+| /ɦ/ | г | voiced glottal fricative; Ukrainian phoneme identity |
+| /ɡ/ | ґ | voiced velar stop |
+| /x/ | х | voiceless velar fricative |
+
+The renderer preserves the exact source IPA and mapping trace. Tie-bar affricates are consumed as single IPA units; target digraphs `дз` and `дж` are emitted as single correspondence outputs. The negative regression for untied `d.z` ensures that an arbitrary stop-plus-fricative sequence is not silently reinterpreted as /d͡z/. Fricative /ʒ/ is kept distinct from affricate /d͡ʒ/; /ʃ/ is kept distinct from Korean narrow /ɕ/, even where practical spellings coincide.
+
+Two source-profile approximations are intentionally not described as phonetic identities: Korean [h] → г is a project choice that preserves glottal place but differs in voicing from Ukrainian [ɦ], and Narrow [d͡ʑ] → дж is distinct in IPA from Ukrainian /d͡ʒ/. Their source IPA and provenance remain visible. The six provisional registry entries, including [ç] → хь and [ɸʷ] → ф, remain candidate-only and fail closed in the default renderer.
+
+**Current override registry:** 53 unique rows (47 model-selected, 6 provisional); generated Browser projection: 93 mappings. Exact-head Python and Browser regressions, generator consistency, clean wheel installation and source-rights gate passed on implementation head `33ed9ca77c3534c79c95a9c300583ffdf695ecaa` (System Verify [48171047376](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48171047376); Python/browser matrix [48171047104](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48171047104); Browser G2P [48171047214](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48171047214)). A versioned Ukrainian target gold set does not yet exist, so these checks establish implementation coverage and deterministic behavior, not measured adaptation accuracy.

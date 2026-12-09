@@ -5,27 +5,28 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 
-test('research mode exposes ClippyFirst Native and Narrow v36 as selectable engines', () => {
+test('research mode exposes ClippyFirst Native and Narrow v36 as selectable engines with Ukrainian output', () => {
   assert.match(html, /<fieldset class="research-engine-control"/);
   assert.match(html, /type="radio" name="research-engine" id="research-engine-native" value="native" checked/);
   assert.match(html, /type="radio" name="research-engine" id="research-engine-narrow-v36" value="narrow-v36"/);
   assert.match(html, /class="research-engine-choices"/);
   assert.doesNotMatch(html, /<select id="research-engine"/);
   assert.match(html, /aria-describedby="research-engine-guidance"/);
-  assert.match(html, /target_compatible=false/);
+  assert.match(html, /Narrow v36 з вузьким IPA та українським адаптером ClippyFirst/u);
   assert.match(main, /function currentResearchEngine\(\)/);
 });
 
-test('Narrow v36 selection renders its own IPA and never presents Native Ukrainian output as Narrow output', () => {
+test('Narrow v36 selection renders its own IPA and Ukrainian output from the same typed profile', () => {
   assert.match(main, /selectedResearchEngine==='narrow-v36'/);
   assert.match(main, /extendedView\?\.layers\?\.narrow\?\.ipa/);
   assert.match(main, /extendedIpaToggle\.disabled=narrowResearch/);
-  assert.match(main, /currentTargetMessage/);
-  assert.match(main, /candidateDisplayText=narrowResearch\?''/);
-  assert.match(main, /hasCandidate=!narrowResearch&&Boolean\(candidateText\|\|r\.target_status==='provisional'\)/);
-  assert.match(main, /ukrainianCopyButton\.disabled=narrowResearch/);
-  assert.match(main, /ukrainianCleanCopyButton\.disabled=narrowResearch/);
-  assert.match(main, /target_compatible=false/);
+  assert.match(main, /ipaResearchTargetCandidateForProfile\(value/);
+  assert.ok(main.includes("const candidateText=narrowResearch?(narrowTarget?.candidateText??''):(r.candidate_ukrainian??r.candidate_orthography??'');"));
+  assert.match(main, /currentCandidateStatus=narrowResearch\?'narrow-target-adapter'/);
+  assert.match(main, /ukrainianCopyButton\.disabled=narrowResearch&&!hasCandidate/);
+  assert.match(main, /ukrainianCleanCopyButton\.disabled=narrowResearch&&!hasCandidate/);
+  assert.match(main, /IPA → українська транскрипція/u);
+  assert.doesNotMatch(html, /Narrow v36 показує лише вузький IPA/u);
 });
 
 test('Native research mode retains the existing Ukrainian candidate path and Strict/Soft controls', () => {

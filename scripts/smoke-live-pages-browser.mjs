@@ -58,8 +58,8 @@ try {
   await page.locator('#ua-unconfirmed-button').click();
 
   // Verify both ClippyFirst research profiles and both supported levels on the
-  // deployed site: Native keeps a provisional Ukrainian candidate in Soft,
-  // while Narrow remains IPA-only in both Strict and Soft.
+  // deployed site. Native keeps its current output path; Narrow renders its own
+  // typed v36 IPA through the project's Ukrainian target adapter in Strict/Soft.
   await page.locator('#mode-research').check();
   const morphologyLevel = page.locator('#morphology-level');
   const setResearchEngine = async (value) => {
@@ -128,41 +128,56 @@ try {
 
   await setResearchEngine('narrow-v36');
   await setResearchLevel(0);
+  await page.locator('#source-input').fill('가');
   await page.waitForFunction(() => {
     const status = document.querySelector('#phonology-status-value')?.textContent || '';
     const ipa = document.querySelector('#result-ipa')?.textContent?.trim() || '';
-    return status.includes('ClippyFirst Narrow v36') && status.includes('IPA-only') &&
-      status.includes('target_compatible=false') && ipa.length > 0;
+    const output = document.querySelector('#result-ukrainian')?.textContent?.trim() || '';
+    const label = document.querySelector('#ukrainian-output-label')?.textContent?.trim() || '';
+    return status.includes('ClippyFirst Narrow v36') &&
+      status.includes('IPA → українська транскрипція') &&
+      ipa.length > 0 && output.length > 0 && label === 'Українська транскрипція';
   }, null, { timeout: 20000 });
   const narrowStrictStatus = (await page.locator('#phonology-status-value').innerText()).trim();
   assert.match(narrowStrictStatus, /Дослідницький режим · Строгий рівень/u);
   assert.match(narrowStrictStatus, /ClippyFirst Narrow v36/u);
-  assert.match(narrowStrictStatus, /IPA-only · target_compatible=false/u);
-  assert.equal(await page.locator('#target-status-note').isVisible(), true,
-    'Narrow Strict must disclose that the Ukrainian adapter is unavailable');
-  assert.match(await page.locator('#target-status-value').innerText(), /target_compatible=false/u);
-  assert.equal(await page.locator('#ua-candidate-button').isDisabled(), true,
-    'Narrow Strict must not expose a Ukrainian candidate');
+  assert.match(narrowStrictStatus, /IPA → українська транскрипція/u);
+  assert.equal((await page.locator('#result-ukrainian').innerText()).trim(), 'ка',
+    'Narrow Strict must display the Ukrainian rendering of its own Narrow IPA');
+  assert.equal((await page.locator('#ukrainian-output-label').innerText()).trim(), 'Українська транскрипція');
+  assert.equal(await page.locator('.ua-output-switch').isVisible(), false,
+    'Narrow target output is the primary result, not a separate hidden candidate option');
+  assert.equal(await page.locator('#ukrainian-copy-button').isVisible(), true,
+    'Narrow Strict Ukrainian output must be copyable');
   assert.ok((await page.locator('#extended-ipa-narrow').innerText()).trim().length > 0,
     'Narrow Strict must render its own narrow IPA layer');
 
   await setResearchLevel(1);
+  await page.locator('#source-input').fill('긁고');
   await page.waitForFunction(() => {
     const status = document.querySelector('#phonology-status-value')?.textContent || '';
     const ipa = document.querySelector('#result-ipa')?.textContent?.trim() || '';
-    return status.includes('Дослідницький режим · М’який рівень') &&
-      status.includes('ClippyFirst Narrow v36') &&
-      status.includes('кандидатне покриття з низьковпевненими fallback') &&
-      ipa.length > 0;
+    const output = document.querySelector('#result-ukrainian')?.textContent?.trim() || '';
+    return status.includes('ClippyFirst Narrow v36') &&
+      status.includes('IPA → українська транскрипція') &&
+      status.includes('низьковпевнені fallback') &&
+      ipa.length > 0 && output.length > 0;
   }, null, { timeout: 20000 });
   const narrowSoftStatus = (await page.locator('#phonology-status-value').innerText()).trim();
+  assert.match(narrowSoftStatus, /Дослідницький режим · М’який рівень/u);
   assert.match(narrowSoftStatus, /ClippyFirst Narrow v36/u);
-  assert.match(narrowSoftStatus, /IPA-only · target_compatible=false/u);
+  assert.match(narrowSoftStatus, /низьковпевнені fallback/u,
+    'Narrow Soft must disclose its source-phonology fallback status');
   assert.equal(await page.locator('#target-status-note').isVisible(), true,
-    'Narrow Soft must keep the Ukrainian adapter unavailable');
-  assert.match(await page.locator('#target-status-value').innerText(), /target_compatible=false/u);
-  assert.equal(await page.locator('#ua-candidate-button').isDisabled(), true,
-    'Narrow Soft must not expose a Ukrainian candidate');
+    'Narrow Soft must disclose fallback status beside the Ukrainian transcription');
+  assert.match(await page.locator('#target-status-value').innerText(), /нижчою впевненістю/u,
+    'Narrow Soft target note must identify low-confidence fallback fragments');
+  assert.ok((await page.locator('#result-ukrainian').innerText()).trim().length > 0,
+    'Narrow Soft must display the Ukrainian adaptation of its Narrow IPA');
+  assert.equal((await page.locator('#ukrainian-output-label').innerText()).trim(), 'Українська транскрипція');
+  assert.equal(await page.locator('#ukrainian-copy-button').isVisible(), true,
+    'Narrow Soft Ukrainian output must be copyable');
+  assert.equal(await page.locator('.ua-output-switch').isVisible(), false);
   assert.ok((await page.locator('#extended-ipa-narrow').innerText()).trim().length > 0,
     'Narrow Soft must render its own narrow IPA candidate set');
   const narrowSoftIpa = (await page.locator('#result-ipa').innerText()).trim();
