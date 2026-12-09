@@ -317,6 +317,19 @@ try {
   assert.ok(mobileTrace.document <= mobileTrace.viewport,
     `mobile trace must not introduce horizontal overflow (${mobileTrace.document}px > ${mobileTrace.viewport}px)`);
 
+  await page.setViewportSize({ width: 320, height: 740 });
+  const narrowMobile = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    traceVisible: !document.querySelector('#trace-list')?.hidden,
+    labelledFields: [...(document.querySelectorAll('#trace-list .trace-row [data-label]'))].every(field =>
+      Boolean(field.dataset.label && getComputedStyle(field, '::before').content !== 'none'))
+  }));
+  assert.ok(narrowMobile.document <= narrowMobile.viewport,
+    `320px layout must not introduce horizontal overflow (${narrowMobile.document}px > ${narrowMobile.viewport}px)`);
+  assert.equal(narrowMobile.traceVisible, true, 'expanded trace must remain available at 320px');
+  assert.equal(narrowMobile.labelledFields, true, 'all visible trace fields must retain mobile labels at 320px');
+
   // Check the methodology contents and one representative fragment on mobile.
   const systemUrl = new URL('system.html', baseUrl);
   systemUrl.searchParams.set('__smoke', String(Date.now()));
@@ -331,7 +344,7 @@ try {
     'methodology contents links must navigate to real section anchors');
   assert.deepEqual(pageErrors, [], 'UX smoke must not introduce browser runtime errors');
 
-  console.log('PASS live UX smoke: deterministic Hanja dictionary chunk and output; live result announcement; mode disclosure; clipboard-denial fallback; mobile trace labels at 390px; methodology navigation');
+  console.log('PASS live UX smoke: deterministic Hanja dictionary chunk and output; live result announcement; mode disclosure; clipboard-denial fallback; mobile trace labels at 390px and 320px; methodology navigation');
 
   console.log(`PASS live browser smoke: ${passage.length} Korean input characters; inline candidate ${candidate.length} chars; IPA ${ipa.length} chars; status=${status}`);
 } finally {
