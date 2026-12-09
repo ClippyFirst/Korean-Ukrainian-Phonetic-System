@@ -239,3 +239,14 @@ The renderer preserves the exact source IPA and mapping trace. Tie-bar affricate
 Two source-profile approximations are intentionally not described as phonetic identities: Korean [h] → г is a project choice that preserves glottal place but differs in voicing from Ukrainian [ɦ], and Narrow [d͡ʑ] → дж is distinct in IPA from Ukrainian /d͡ʒ/. Their source IPA and provenance remain visible. The six provisional registry entries, including [ç] → хь and [ɸʷ] → ф, remain candidate-only and fail closed in the default renderer.
 
 **Current override registry:** 53 unique rows (47 model-selected, 6 provisional); generated Browser projection: 93 mappings. Exact-head Python and Browser regressions, generator consistency, clean wheel installation and source-rights gate passed on implementation head `33ed9ca77c3534c79c95a9c300583ffdf695ecaa` (System Verify [48171047376](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48171047376); Python/browser matrix [48171047104](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48171047104); Browser G2P [48171047214](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48171047214)). A versioned Ukrainian target gold set does not yet exist, so these checks establish implementation coverage and deterministic behavior, not measured adaptation accuracy.
+
+
+## 2026-12-09 — Narrow v36 correspondence evidence and coverage
+
+The repository-derived selected-phone inventory, optional candidates, literature review, and IPA → Ukrainian correspondence table are documented in [Narrow v36 IPA → Ukrainian practical correspondence table](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md).
+
+Important distinction: the generic browser IPA segment parser accepts 55 base symbols and 21 modifiers; that is not the same as the Narrow v36 output inventory. The Narrow profile is explicitly partial and includes context-conditioned selected phones plus separately unselected candidates.
+
+The research pass found selected-phone gaps in the target map ([ʝ], [ɣ], [β], [ø̞], and several modified glide-vowel sequences), provisional default-blocked correspondences ([ç], [ɸʷ], [ɰi]), and parser omissions for selected [ʎ] and [ɰi]. Unknown/unmapped IPA must continue to fail closed. No runtime mappings were changed in this research update.
+
+Independent Ukrainian gold labels are not required to publish the project's authored adaptation. They would be required only for quantitative accuracy claims or external comparative validation.
