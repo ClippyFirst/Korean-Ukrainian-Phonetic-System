@@ -108,7 +108,6 @@
             </label>
           </div>
           <p id="research-engine-guidance" class="soft-morphology-hint">Native і Narrow v36 формують українську транскрипцію через власний IPA → український адаптер ClippyFirst. Якщо IPA містить невирішену або непідтриману ділянку, відповідний результат не вигадується й може бути недоступним.</p>
-          <p class="soft-morphology-hint">У Soft обидва рушії мають 100% наявності кандидатного IPA на шести корпусах (23 608 складів; 111 низьковпевнених fallback, з них 71 у Seoul). Це показник доступності IPA-виводу, а не вимірювання акустичної точності вимови.</p>
         </fieldset>
         <div class="morphology-control">
           <div class="morphology-control-heading">
@@ -124,10 +123,16 @@
           <input type="checkbox" id="soft-morphology" hidden>
         </div>
         <p class="soft-morphology-hint">Детальні правила й межі впевненості — <a href="./system.html#methodology-02c-kozak-kim">у методології</a>.</p>
-        <label class="extended-ipa-toggle" for="extended-ipa-enabled">
-          <input id="extended-ipa-enabled" type="checkbox">
-          <span><strong>Розширений IPA</strong><small>Окремі фонемний, широкий і частковий вузький рівні з поясненнями та джерельними позначками. Не змінює український результат.</small></span>
-        </label>
+        <details class="research-advanced-disclosure">
+          <summary><span>Розширені дані й інструменти</span><small>Метрики покриття · додаткові рівні IPA</small></summary>
+          <div class="research-advanced-content">
+            <p class="soft-morphology-hint">У Soft обидва рушії мають 100% наявності кандидатного IPA на шести корпусах (23 608 складів; 111 низьковпевнених fallback, з них 71 у Seoul). Це показник доступності IPA-виводу, а не вимірювання акустичної точності вимови.</p>
+            <label class="extended-ipa-toggle" for="extended-ipa-enabled">
+              <input id="extended-ipa-enabled" type="checkbox">
+              <span><strong>Розширений IPA</strong><small>Окремі фонемний, широкий і частковий вузький рівні з поясненнями та джерельними позначками. Не змінює український результат.</small></span>
+            </label>
+          </div>
+        </details>
       </div>
     <div class="action-row">
 <div class="action-cell">
