@@ -99,9 +99,38 @@ def _load_mappings() -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
 
 _IPA_MAPPINGS, _IPA_MAPPING_CONFLICTS = _load_mappings()
 _IPA_KEYS = tuple(sorted(_IPA_MAPPINGS, key=lambda value: (-len(value), value)))
+_NARROW_V36_IPA_PROFILE = "clippyfirst-korean-narrow-contextual-allophones-v36"
 
 
-def render_ipa_sequence_to_ukrainian(ipa: str, *, allow_provisional: bool = False) -> dict[str, Any]:
+def _load_narrow_v36_mappings() -> dict[str, dict[str, Any]]:
+    """Load correspondences exclusive to the Narrow v36 IPA inventory."""
+    result: dict[str, dict[str, Any]] = {}
+    for row in _read_csv("narrow_v36_ipa_target_overrides.csv"):
+        ipa = unicodedata.normalize("NFC", (row.get("source_ipa") or "").strip())
+        target = (row.get("target_grapheme") or "").strip()
+        mapping_id = (row.get("mapping_id") or "").strip()
+        status = (row.get("status") or "").strip()
+        if not ipa or not target or not mapping_id or status not in {"model-selected", "provisional"}:
+            continue
+        if ipa in result:
+            raise ValueError(f"duplicate Narrow v36 IPA target mapping: {ipa}")
+        result[ipa] = {
+            "mapping_id": mapping_id, "correspondence_ids": [mapping_id],
+            "source_ipa": ipa, "target_grapheme": target, "status": status,
+            "scope": (row.get("scope") or "narrow-v36-segment").strip(),
+            "source_ref": (row.get("source_ref") or "").strip(),
+            "notes": (row.get("notes") or "").strip(),
+            "mapping_source": "narrow_v36_ipa_target_overrides",
+        }
+    return result
+
+
+_NARROW_V36_IPA_MAPPINGS = _load_narrow_v36_mappings()
+
+
+def render_ipa_sequence_to_ukrainian(
+    ipa: str, *, allow_provisional: bool = False, ipa_profile: str | None = None
+) -> dict[str, Any]:
     """Render a source IPA sequence through the project's licensed target policy.
 
     Runtime input is IPA only. Hangul/Jamo are retained as provenance upstream,
@@ -116,6 +145,17 @@ def render_ipa_sequence_to_ukrainian(ipa: str, *, allow_provisional: bool = Fals
         raise TypeError("IPA input must be a string")
     if not isinstance(allow_provisional, bool):
         raise TypeError("allow_provisional must be a bool")
+    if ipa_profile is not None and not isinstance(ipa_profile, str):
+        raise TypeError("ipa_profile must be a string or None")
+    mappings = _IPA_MAPPINGS
+    mapping_conflicts = _IPA_MAPPING_CONFLICTS
+    if ipa_profile == _NARROW_V36_IPA_PROFILE:
+        mappings = {**_IPA_MAPPINGS, **_NARROW_V36_IPA_MAPPINGS}
+        mapping_conflicts = {
+            key: value for key, value in _IPA_MAPPING_CONFLICTS.items()
+            if key not in _NARROW_V36_IPA_MAPPINGS
+        }
+    mapping_keys = tuple(sorted(mappings, key=lambda value: (-len(value), value)))
     source_ipa = unicodedata.normalize("NFC", ipa.strip())
     if not source_ipa:
         return {
@@ -126,7 +166,14 @@ def render_ipa_sequence_to_ukrainian(ipa: str, *, allow_provisional: bool = Fals
             "segments": [],
             "ignored_source_markers": [],
         }
-    if not _IPA_MAPPINGS:
+    if ipa_profile == _NARROW_V36_IPA_PROFILE and not _NARROW_V36_IPA_MAPPINGS:
+        return {
+            "ipa": source_ipa, "status": "unavailable",
+            "reason": "narrow_profile_target_registry_unavailable",
+            "ukrainian_orthography": None, "segments": [],
+            "ignored_source_markers": [],
+        }
+    if not mappings:
         return {
             "ipa": source_ipa,
             "status": "unavailable",
@@ -158,7 +205,7 @@ def render_ipa_sequence_to_ukrainian(ipa: str, *, allow_provisional: bool = Fals
             i += 1
             continue
 
-        key = next((candidate for candidate in _IPA_KEYS if lookup_ipa.startswith(candidate, i)), None)
+        key = next((candidate for candidate in mapping_keys if lookup_ipa.startswith(candidate, i)), None)
         if key is None:
             return {
                 "ipa": source_ipa,
@@ -175,7 +222,7 @@ def render_ipa_sequence_to_ukrainian(ipa: str, *, allow_provisional: bool = Fals
                 ),
             }
 
-        if key in _IPA_MAPPING_CONFLICTS:
+        if key in mapping_conflicts:
             return {
                 "ipa": source_ipa,
                 "status": "unavailable",
@@ -185,11 +232,13 @@ def render_ipa_sequence_to_ukrainian(ipa: str, *, allow_provisional: bool = Fals
                 "unmapped_fragment": key,
                 "unmapped_offset": i,
                 "ignored_source_markers": ignored_markers,
-                "mapping_conflict": _IPA_MAPPING_CONFLICTS[key],
+                "mapping_conflict": mapping_conflicts[key],
             }
 
-        mapping = _IPA_MAPPINGS[key]
+        mapping = mappings[key]
         output.append(mapping["target_grapheme"])
+        # Segment-level mapping_status is distinct from the overall render status.
+        # In profile mode only the Narrow registry is layered over shared mappings.
         trace.append({
             "source_ipa": key,
             "target_grapheme": mapping["target_grapheme"],
@@ -327,7 +376,7 @@ def render_profiled_ipa_to_ukrainian(
     if profile_key not in _ADAPTER_COMPATIBLE_IPA_PROFILES:
         return {**base, "reason": "ipa_profile_not_allowlisted_for_target_adapter"}
     adapted = render_ipa_sequence_to_ukrainian(
-        ipa, allow_provisional=allow_provisional
+        ipa, allow_provisional=allow_provisional, ipa_profile=profile
     )
     return {
         **adapted,
@@ -387,6 +436,12 @@ def render_research_profile_candidate(
         or not isinstance(profile_status, str) or not profile_status
     ):
         return {**base, "reason": "ipa_profile_metadata_incomplete"}
+    if profile == _NARROW_V36_IPA_PROFILE and version != 36:
+        return {**base, "reason": "ipa_profile_version_mismatch"}
+    if profile == _NARROW_V36_IPA_PROFILE and level != "narrow":
+        return {**base, "reason": "ipa_profile_level_mismatch"}
+    if profile == _NARROW_V36_IPA_PROFILE and not _NARROW_V36_IPA_MAPPINGS:
+        return {**base, "reason": "narrow_profile_target_registry_unavailable"}
     if ipa_result.get("ipa_is_diagnostic_only") or ipa_result.get("diagnostic_only"):
         return {**base, "reason": "diagnostic_ipa_not_accepted"}
     if profile_status == "adjudicated-compatible":
@@ -394,7 +449,7 @@ def render_research_profile_candidate(
     if profile_status not in RESEARCH_ONLY_IPA_PROFILE_STATUSES:
         return {**base, "reason": "ipa_profile_not_research_renderable"}
     rendered = render_ipa_sequence_to_ukrainian(
-        ipa, allow_provisional=allow_provisional
+        ipa, allow_provisional=allow_provisional, ipa_profile=profile
     )
     candidate = rendered.get("ukrainian_orthography") or rendered.get("candidate_orthography")
     if candidate is None:

@@ -1233,3 +1233,1357 @@ export const IPA_TARGET_MAPPINGS = [
   }
 ];
 export const IPA_MAPPING_CONFLICTS = {};
+export const NARROW_V36_IPA_TARGET_MAPPINGS = [
+  {
+    "mapping_id": "N36-UKR-041",
+    "correspondence_ids": [
+      "N36-UKR-041"
+    ],
+    "source_ipa": "cç",
+    "target_grapheme": "цьх",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional palatal stop plus palatal frication candidate; цьх is a transparent sequence approximation and not an exact Ukrainian cluster. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-011",
+    "correspondence_ids": [
+      "N36-UKR-011"
+    ],
+    "source_ipa": "d͡ʑ",
+    "target_grapheme": "дзь",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest voiced front affricate: Ukrainian дз with softening context approximates alveolo-palatal [d͡ʑ], preserving voicing and affrication better than postalveolar дж. Approximation only; source place remains explicit in IPA.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-071",
+    "correspondence_ids": [
+      "N36-UKR-071"
+    ],
+    "source_ipa": "d͡ʑa̠",
+    "target_grapheme": "дзя",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + a̠ vowel: дзя avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-074",
+    "correspondence_ids": [
+      "N36-UKR-074"
+    ],
+    "source_ipa": "d͡ʑe̞",
+    "target_grapheme": "дзє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + e̞ vowel: дзє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-077",
+    "correspondence_ids": [
+      "N36-UKR-077"
+    ],
+    "source_ipa": "d͡ʑi",
+    "target_grapheme": "дзі",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + i vowel: дзі avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-073",
+    "correspondence_ids": [
+      "N36-UKR-073"
+    ],
+    "source_ipa": "d͡ʑo̞",
+    "target_grapheme": "дзьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + o̞ vowel: дзьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-078",
+    "correspondence_ids": [
+      "N36-UKR-078"
+    ],
+    "source_ipa": "d͡ʑu",
+    "target_grapheme": "дзю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + u vowel: дзю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-076",
+    "correspondence_ids": [
+      "N36-UKR-076"
+    ],
+    "source_ipa": "d͡ʑø̞",
+    "target_grapheme": "дзє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + ø̞ vowel: дзє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-075",
+    "correspondence_ids": [
+      "N36-UKR-075"
+    ],
+    "source_ipa": "d͡ʑɛ̝",
+    "target_grapheme": "дзє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + ɛ̝ vowel: дзє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-079",
+    "correspondence_ids": [
+      "N36-UKR-079"
+    ],
+    "source_ipa": "d͡ʑɯ",
+    "target_grapheme": "дзьи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional Narrow voiced affricate + unrounded back [ɯ] candidate. дзьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-072",
+    "correspondence_ids": [
+      "N36-UKR-072"
+    ],
+    "source_ipa": "d͡ʑʌ̹",
+    "target_grapheme": "дзьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow voiced affricate + ʌ̹ vowel: дзьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-021",
+    "correspondence_ids": [
+      "N36-UKR-021"
+    ],
+    "source_ipa": "ja̠",
+    "target_grapheme": "я",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Source-conditioned [j] plus retracted [a̠] follows the existing Ukrainian я sequence; the retraction mark remains in IPA/trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-024",
+    "correspondence_ids": [
+      "N36-UKR-024"
+    ],
+    "source_ipa": "je̞",
+    "target_grapheme": "є",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Source-conditioned [j] plus lowered [e̞] follows the existing Ukrainian є sequence; the lowering mark remains in IPA/trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-022",
+    "correspondence_ids": [
+      "N36-UKR-022"
+    ],
+    "source_ipa": "jɛ̝",
+    "target_grapheme": "є",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Source-conditioned [j] plus raised [ɛ̝] follows the existing Ukrainian є sequence; the raising mark remains in IPA/trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-023",
+    "correspondence_ids": [
+      "N36-UKR-023"
+    ],
+    "source_ipa": "jʌ̹",
+    "target_grapheme": "йо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Source-conditioned rounded [ʌ̹] follows the existing practical йо sequence; rounding remains in IPA/trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-040",
+    "correspondence_ids": [
+      "N36-UKR-040"
+    ],
+    "source_ipa": "kx",
+    "target_grapheme": "кх",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional aspirated velar stop plus frication candidate; кх is a transparent sequence approximation, not a single Ukrainian phoneme. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-042",
+    "correspondence_ids": [
+      "N36-UKR-042"
+    ],
+    "source_ipa": "kç",
+    "target_grapheme": "кх",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional velar stop plus palatal frication candidate; кх is a broad practical approximation. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-005",
+    "correspondence_ids": [
+      "N36-UKR-005"
+    ],
+    "source_ipa": "kʰ",
+    "target_grapheme": "к'",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest practical spelling: Ukrainian к preserves velar voiceless plosive place and manner; the project marks Korean aspiration with an apostrophe immediately after the consonant (к'). Source aspiration remains explicit in IPA and trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-102",
+    "correspondence_ids": [
+      "N36-UKR-102"
+    ],
+    "source_ipa": "kʰjʌ",
+    "target_grapheme": "к'йо",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional composed Narrow [kʰjʌ] candidate; к' explicitly marks aspiration immediately after к, and йо preserves the glide-before-vowel order. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-001",
+    "correspondence_ids": [
+      "N36-UKR-001"
+    ],
+    "source_ipa": "k͈",
+    "target_grapheme": "к",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest practical spelling: Ukrainian к preserves velar place and voiceless plosive manner; fortisness is not represented by doubling because Ukrainian double к would suggest length/gemination. Retain ͈ in source IPA and trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-030",
+    "correspondence_ids": [
+      "N36-UKR-030"
+    ],
+    "source_ipa": "lʲ",
+    "target_grapheme": "ль",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional palatalized lateral candidate; ль is the closest Ukrainian spelling. Candidate only; retain the source modifier.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-007",
+    "correspondence_ids": [
+      "N36-UKR-007"
+    ],
+    "source_ipa": "pʰ",
+    "target_grapheme": "п'",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest practical spelling: Ukrainian п preserves bilabial voiceless plosive place and manner; the project marks Korean aspiration with an apostrophe immediately after the consonant (п'). Source aspiration remains explicit in IPA and trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-003",
+    "correspondence_ids": [
+      "N36-UKR-003"
+    ],
+    "source_ipa": "p͈",
+    "target_grapheme": "п",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest practical spelling: Ukrainian п preserves bilabial voiceless plosive; fortisness remains in IPA metadata, not doubled пп.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-104",
+    "correspondence_ids": [
+      "N36-UKR-104"
+    ],
+    "source_ipa": "sʰ",
+    "target_grapheme": "с'",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Aspiration is marked by an apostrophe immediately after the Ukrainian consonant; source IPA remains explicit in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-004",
+    "correspondence_ids": [
+      "N36-UKR-004"
+    ],
+    "source_ipa": "s͈",
+    "target_grapheme": "с",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest practical spelling: Ukrainian с preserves alveolar voiceless frication; no Ukrainian fortis counterpart, so do not write сс as if it were a geminate.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-006",
+    "correspondence_ids": [
+      "N36-UKR-006"
+    ],
+    "source_ipa": "tʰ",
+    "target_grapheme": "т'",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest practical spelling: Ukrainian т preserves alveolar voiceless plosive place and manner; the project marks Korean aspiration with an apostrophe immediately after the consonant (т'). Source aspiration remains explicit in IPA and trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-002",
+    "correspondence_ids": [
+      "N36-UKR-002"
+    ],
+    "source_ipa": "t͈",
+    "target_grapheme": "т",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest practical spelling: Ukrainian т preserves alveolar voiceless plosive; fortisness remains in IPA metadata, not doubled тт.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-008",
+    "correspondence_ids": [
+      "N36-UKR-008"
+    ],
+    "source_ipa": "t͡ɕ",
+    "target_grapheme": "ць",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest practical affricate: Ukrainian ц before a front/softening vowel is [t͡sʲ]; it retains voicelessness and affrication and is closer in fronted articulation than hard ч. This is an approximation, not identity; retain alveolo-palatal IPA.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-044",
+    "correspondence_ids": [
+      "N36-UKR-044"
+    ],
+    "source_ipa": "t͡ɕa̠",
+    "target_grapheme": "ця",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + a̠ vowel: ця avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-047",
+    "correspondence_ids": [
+      "N36-UKR-047"
+    ],
+    "source_ipa": "t͡ɕe̞",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + e̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-050",
+    "correspondence_ids": [
+      "N36-UKR-050"
+    ],
+    "source_ipa": "t͡ɕi",
+    "target_grapheme": "ці",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + i vowel: ці avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-046",
+    "correspondence_ids": [
+      "N36-UKR-046"
+    ],
+    "source_ipa": "t͡ɕo̞",
+    "target_grapheme": "цьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + o̞ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-051",
+    "correspondence_ids": [
+      "N36-UKR-051"
+    ],
+    "source_ipa": "t͡ɕu",
+    "target_grapheme": "цю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + u vowel: цю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-049",
+    "correspondence_ids": [
+      "N36-UKR-049"
+    ],
+    "source_ipa": "t͡ɕø̞",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + ø̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-048",
+    "correspondence_ids": [
+      "N36-UKR-048"
+    ],
+    "source_ipa": "t͡ɕɛ̝",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + ɛ̝ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-052",
+    "correspondence_ids": [
+      "N36-UKR-052"
+    ],
+    "source_ipa": "t͡ɕɯ",
+    "target_grapheme": "цьи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional Narrow affricate + unrounded back [ɯ] candidate. цьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-045",
+    "correspondence_ids": [
+      "N36-UKR-045"
+    ],
+    "source_ipa": "t͡ɕʌ̹",
+    "target_grapheme": "цьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow affricate + ʌ̹ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-010",
+    "correspondence_ids": [
+      "N36-UKR-010"
+    ],
+    "source_ipa": "t͡ɕʰ",
+    "target_grapheme": "ч'",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. Narrow v36 [t͡ɕʰ] is an alveolo-palatal aspirated affricate; ч' is the project practical spelling, with the apostrophe marking aspiration and IPA retaining exact fronting and phonetic detail.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-062",
+    "correspondence_ids": [
+      "N36-UKR-062"
+    ],
+    "source_ipa": "t͡ɕʰa̠",
+    "target_grapheme": "ч'а",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-065",
+    "correspondence_ids": [
+      "N36-UKR-065"
+    ],
+    "source_ipa": "t͡ɕʰe̞",
+    "target_grapheme": "ч'е",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-068",
+    "correspondence_ids": [
+      "N36-UKR-068"
+    ],
+    "source_ipa": "t͡ɕʰi",
+    "target_grapheme": "ч'і",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-064",
+    "correspondence_ids": [
+      "N36-UKR-064"
+    ],
+    "source_ipa": "t͡ɕʰo̞",
+    "target_grapheme": "ч'о",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-069",
+    "correspondence_ids": [
+      "N36-UKR-069"
+    ],
+    "source_ipa": "t͡ɕʰu",
+    "target_grapheme": "ч'у",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-067",
+    "correspondence_ids": [
+      "N36-UKR-067"
+    ],
+    "source_ipa": "t͡ɕʰø̞",
+    "target_grapheme": "ч'е",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-066",
+    "correspondence_ids": [
+      "N36-UKR-066"
+    ],
+    "source_ipa": "t͡ɕʰɛ̝",
+    "target_grapheme": "ч'е",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-070",
+    "correspondence_ids": [
+      "N36-UKR-070"
+    ],
+    "source_ipa": "t͡ɕʰɯ",
+    "target_grapheme": "ч'и",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-063",
+    "correspondence_ids": [
+      "N36-UKR-063"
+    ],
+    "source_ipa": "t͡ɕʰʌ̹",
+    "target_grapheme": "ч'о",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч. The target sequence places the project aspiration marker immediately after ч (for example ч'а); the apostrophe marks aspiration, while the vowel correspondence remains approximate and the source IPA stays in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-009",
+    "correspondence_ids": [
+      "N36-UKR-009"
+    ],
+    "source_ipa": "t͡ɕ͈",
+    "target_grapheme": "ць",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Same nearest base affricate as [t͡ɕ]; fortisness is retained in IPA/trace rather than doubled as цьць.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-053",
+    "correspondence_ids": [
+      "N36-UKR-053"
+    ],
+    "source_ipa": "t͡ɕ͈a̠",
+    "target_grapheme": "ця",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + a̠ vowel: ця avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-056",
+    "correspondence_ids": [
+      "N36-UKR-056"
+    ],
+    "source_ipa": "t͡ɕ͈e̞",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + e̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-059",
+    "correspondence_ids": [
+      "N36-UKR-059"
+    ],
+    "source_ipa": "t͡ɕ͈i",
+    "target_grapheme": "ці",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + i vowel: ці avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-055",
+    "correspondence_ids": [
+      "N36-UKR-055"
+    ],
+    "source_ipa": "t͡ɕ͈o̞",
+    "target_grapheme": "цьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + o̞ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-060",
+    "correspondence_ids": [
+      "N36-UKR-060"
+    ],
+    "source_ipa": "t͡ɕ͈u",
+    "target_grapheme": "цю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + u vowel: цю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-058",
+    "correspondence_ids": [
+      "N36-UKR-058"
+    ],
+    "source_ipa": "t͡ɕ͈ø̞",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + ø̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-057",
+    "correspondence_ids": [
+      "N36-UKR-057"
+    ],
+    "source_ipa": "t͡ɕ͈ɛ̝",
+    "target_grapheme": "цє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + ɛ̝ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-061",
+    "correspondence_ids": [
+      "N36-UKR-061"
+    ],
+    "source_ipa": "t͡ɕ͈ɯ",
+    "target_grapheme": "цьи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional Narrow fortis affricate + unrounded back [ɯ] candidate. цьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-054",
+    "correspondence_ids": [
+      "N36-UKR-054"
+    ],
+    "source_ipa": "t͡ɕ͈ʌ̹",
+    "target_grapheme": "цьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow fortis affricate + ʌ̹ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-025",
+    "correspondence_ids": [
+      "N36-UKR-025"
+    ],
+    "source_ipa": "wa̠",
+    "target_grapheme": "ва",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Source-conditioned [w] plus retracted [a̠] follows the existing practical ва sequence; source quality remains in IPA/trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-028",
+    "correspondence_ids": [
+      "N36-UKR-028"
+    ],
+    "source_ipa": "we̞",
+    "target_grapheme": "ве",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Source-conditioned [w] plus lowered [e̞] follows the existing practical ве sequence; lowering remains in IPA/trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-101",
+    "correspondence_ids": [
+      "N36-UKR-101"
+    ],
+    "source_ipa": "wi",
+    "target_grapheme": "ві",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional ㅟ [wi] reading; ві is retained as the practical sequence but the variant remains candidate-only because position/speaker conditions select [wi] versus [y]/[ɥi].",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-026",
+    "correspondence_ids": [
+      "N36-UKR-026"
+    ],
+    "source_ipa": "wɛ̝",
+    "target_grapheme": "ве",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Source-conditioned [w] plus raised [ɛ̝] follows the existing practical ве sequence; source quality remains in IPA/trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-027",
+    "correspondence_ids": [
+      "N36-UKR-027"
+    ],
+    "source_ipa": "wʌ̹",
+    "target_grapheme": "во",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Source-conditioned [w] plus rounded [ʌ̹] follows the existing practical во sequence; rounding remains in IPA/trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-019",
+    "correspondence_ids": [
+      "N36-UKR-019"
+    ],
+    "source_ipa": "y",
+    "target_grapheme": "і",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest Ukrainian vowel by height and frontness is і [i]; rounding is lost. у preserves rounding but is back, giving a larger frontness/formant mismatch. No exact Ukrainian close front rounded vowel exists.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-013",
+    "correspondence_ids": [
+      "N36-UKR-013"
+    ],
+    "source_ipa": "ç",
+    "target_grapheme": "х",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest Ukrainian base is х; before і/я/є/ю or another softening context Ukrainian х has a palatalized realization, so a fixed extra ь is not inserted. It is an approximation to the palatal fricative, not identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-098",
+    "correspondence_ids": [
+      "N36-UKR-098"
+    ],
+    "source_ipa": "ø",
+    "target_grapheme": "е",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional monophthong alternative to primary [y]/[ɥi]; е is the nearest front vowel without inserting an unrelated consonant. Candidate only; rounding is lost.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-018",
+    "correspondence_ids": [
+      "N36-UKR-018"
+    ],
+    "source_ipa": "ø̞",
+    "target_grapheme": "е",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest Ukrainian vowel by frontness and approximate height is е [ɛ]; rounding is lost. о preserves rounding but is back and lower, giving a larger frontness/formant mismatch. No exact Ukrainian front rounded vowel exists.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-100",
+    "correspondence_ids": [
+      "N36-UKR-100"
+    ],
+    "source_ipa": "ɕ",
+    "target_grapheme": "сь",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional lenis Korean /s/ palatalization candidate before selected high-front/glide contexts; soft с is the nearest Ukrainian fronted sibilant. Candidate only, not a categorical Korean rule.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-012",
+    "correspondence_ids": [
+      "N36-UKR-012"
+    ],
+    "source_ipa": "ɕʰ",
+    "target_grapheme": "с'ь",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest Ukrainian sibilant is soft с [sʲ]. The project adds an apostrophe immediately after the consonant to mark aspiration; the soft-sign cue retains the fronted/palatalized target approximation. Source IPA remains in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-080",
+    "correspondence_ids": [
+      "N36-UKR-080"
+    ],
+    "source_ipa": "ɕʰa̠",
+    "target_grapheme": "с'я",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-083",
+    "correspondence_ids": [
+      "N36-UKR-083"
+    ],
+    "source_ipa": "ɕʰe̞",
+    "target_grapheme": "с'є",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-086",
+    "correspondence_ids": [
+      "N36-UKR-086"
+    ],
+    "source_ipa": "ɕʰi",
+    "target_grapheme": "с'і",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-082",
+    "correspondence_ids": [
+      "N36-UKR-082"
+    ],
+    "source_ipa": "ɕʰo̞",
+    "target_grapheme": "с'ьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-087",
+    "correspondence_ids": [
+      "N36-UKR-087"
+    ],
+    "source_ipa": "ɕʰu",
+    "target_grapheme": "с'ю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-085",
+    "correspondence_ids": [
+      "N36-UKR-085"
+    ],
+    "source_ipa": "ɕʰø̞",
+    "target_grapheme": "с'є",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-084",
+    "correspondence_ids": [
+      "N36-UKR-084"
+    ],
+    "source_ipa": "ɕʰɛ̝",
+    "target_grapheme": "с'є",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-103",
+    "correspondence_ids": [
+      "N36-UKR-103"
+    ],
+    "source_ipa": "ɕʰɥi",
+    "target_grapheme": "с'ьюі",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional combined ㅅ+ㅟ candidate [ɕʰɥi]; с' marks aspiration immediately after с, while ьюі retains a practical approximation of the palatalized sibilant and labio-palatal glide/vowel sequence. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-088",
+    "correspondence_ids": [
+      "N36-UKR-088"
+    ],
+    "source_ipa": "ɕʰɯ",
+    "target_grapheme": "с'и",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-081",
+    "correspondence_ids": [
+      "N36-UKR-081"
+    ],
+    "source_ipa": "ɕʰʌ̹",
+    "target_grapheme": "с'ьо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Narrow palatalized aspirated sibilant sequence. The target sequence places the project aspiration marker immediately after с (for example с'і); the following spelling preserves the practical vowel/softness approximation, while original IPA remains in the trace.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-037",
+    "correspondence_ids": [
+      "N36-UKR-037"
+    ],
+    "source_ipa": "ɕ͈",
+    "target_grapheme": "сь",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional fortis alveolo-palatal sibilant; сь is the nearest soft voiceless sibilant and fortisness remains in IPA. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-043",
+    "correspondence_ids": [
+      "N36-UKR-043"
+    ],
+    "source_ipa": "ɘ",
+    "target_grapheme": "и",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional central mid unrounded vowel candidate; и is the nearest available central unrounded Ukrainian vowel, but height and exact quality differ. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-099",
+    "correspondence_ids": [
+      "N36-UKR-099"
+    ],
+    "source_ipa": "ɛ",
+    "target_grapheme": "е",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional corpus-notation alternative for the selected raised/lowered front vowel quality; е is the nearest Ukrainian front-mid target. Candidate only; source notation lineage is not independent acoustic validation.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-016",
+    "correspondence_ids": [
+      "N36-UKR-016"
+    ],
+    "source_ipa": "ɣ",
+    "target_grapheme": "г",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest practical target is г, the Ukrainian voiced non-plosive fricative letter; place differs because standard Ukrainian /г/ is commonly [ɦ], while source [ɣ] is velar. Do not map to ґ, which is a stop.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-035",
+    "correspondence_ids": [
+      "N36-UKR-035"
+    ],
+    "source_ipa": "ɥi",
+    "target_grapheme": "юі",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional labio-palatal glide plus [i]; ю approximates the front rounded glide onset and і retains the following vowel. Candidate only; sequence may be speaker-dependent.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-029",
+    "correspondence_ids": [
+      "N36-UKR-029"
+    ],
+    "source_ipa": "ɭ",
+    "target_grapheme": "л",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional retroflex lateral candidate; л is only a broad approximation and retroflexion is not represented. Candidate only because this is not the selected profile phone in all contexts.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-031",
+    "correspondence_ids": [
+      "N36-UKR-031"
+    ],
+    "source_ipa": "ɭɭ",
+    "target_grapheme": "л",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional retroflex geminate-like lateral sequence; practical Ukrainian spelling neutralizes both retroflexion and length. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-032",
+    "correspondence_ids": [
+      "N36-UKR-032"
+    ],
+    "source_ipa": "ɭʎ",
+    "target_grapheme": "ль",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional mixed retroflex/palatal lateral sequence; ль is a compressed approximation. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-020",
+    "correspondence_ids": [
+      "N36-UKR-020"
+    ],
+    "source_ipa": "ɰi",
+    "target_grapheme": "йі",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Practical sequence preserves glide-before-vowel order; й approximates the non-palatal velar approximant [ɰ] imperfectly, while і represents [i]. The old ий reversed the segment order.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-034",
+    "correspondence_ids": [
+      "N36-UKR-034"
+    ],
+    "source_ipa": "ɲi",
+    "target_grapheme": "ні",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional palatal nasal plus [i]; Ukrainian і already softens н, so ні is preferable to nonstandard ньі. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-036",
+    "correspondence_ids": [
+      "N36-UKR-036"
+    ],
+    "source_ipa": "ɸ",
+    "target_grapheme": "ф",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional unrounded bilabial fricative; ф is the nearest voiceless labial fricative. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-014",
+    "correspondence_ids": [
+      "N36-UKR-014"
+    ],
+    "source_ipa": "ɸʷ",
+    "target_grapheme": "ф",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest available Ukrainian voiceless fricative is ф; it preserves voiceless frication and labial character, while the bilabial place and secondary labialization are neutralized in spelling.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-038",
+    "correspondence_ids": [
+      "N36-UKR-038"
+    ],
+    "source_ipa": "ʃʰ",
+    "target_grapheme": "ш'",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional aspirated postalveolar sibilant candidate; ш' uses the project apostrophe convention to mark aspiration after the consonant. Candidate only; source IPA remains explicit.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-039",
+    "correspondence_ids": [
+      "N36-UKR-039"
+    ],
+    "source_ipa": "ʃ͈",
+    "target_grapheme": "ш",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional fortis postalveolar sibilant; ш is the nearest base and fortisness remains in IPA. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-089",
+    "correspondence_ids": [
+      "N36-UKR-089"
+    ],
+    "source_ipa": "ʎa̠",
+    "target_grapheme": "ля",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + a̠ vowel: ля avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-092",
+    "correspondence_ids": [
+      "N36-UKR-092"
+    ],
+    "source_ipa": "ʎe̞",
+    "target_grapheme": "лє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + e̞ vowel: лє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-095",
+    "correspondence_ids": [
+      "N36-UKR-095"
+    ],
+    "source_ipa": "ʎi",
+    "target_grapheme": "лі",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + i vowel: лі avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-091",
+    "correspondence_ids": [
+      "N36-UKR-091"
+    ],
+    "source_ipa": "ʎo̞",
+    "target_grapheme": "льо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + o̞ vowel: льо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-096",
+    "correspondence_ids": [
+      "N36-UKR-096"
+    ],
+    "source_ipa": "ʎu",
+    "target_grapheme": "лю",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + u vowel: лю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-094",
+    "correspondence_ids": [
+      "N36-UKR-094"
+    ],
+    "source_ipa": "ʎø̞",
+    "target_grapheme": "лє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + ø̞ vowel: лє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-093",
+    "correspondence_ids": [
+      "N36-UKR-093"
+    ],
+    "source_ipa": "ʎɛ̝",
+    "target_grapheme": "лє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + ɛ̝ vowel: лє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-097",
+    "correspondence_ids": [
+      "N36-UKR-097"
+    ],
+    "source_ipa": "ʎɯ",
+    "target_grapheme": "льи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional Narrow palatal lateral + unrounded back [ɯ] candidate. льи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-090",
+    "correspondence_ids": [
+      "N36-UKR-090"
+    ],
+    "source_ipa": "ʎʌ̹",
+    "target_grapheme": "льо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Ukrainian orthographic sequence for Narrow palatal lateral + ʌ̹ vowel: льо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-033",
+    "correspondence_ids": [
+      "N36-UKR-033"
+    ],
+    "source_ipa": "ʎʎ",
+    "target_grapheme": "ль",
+    "status": "provisional",
+    "scope": "narrow-v36-candidate",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Optional repeated palatal lateral; ль is retained as a practical approximation. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-017",
+    "correspondence_ids": [
+      "N36-UKR-017"
+    ],
+    "source_ipa": "ʝ",
+    "target_grapheme": "й",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest practical target is й: it preserves voiced palatal place and approximant-like resonance, while the source frication is lost. This is preferred over гь because the source is palatal rather than glottal.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-015",
+    "correspondence_ids": [
+      "N36-UKR-015"
+    ],
+    "source_ipa": "β",
+    "target_grapheme": "в",
+    "status": "model-selected",
+    "scope": "narrow-v36-segment",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
+    "notes": "Nearest Ukrainian target is в: Ukrainian /в/ has context-conditioned approximant realizations including labial [ʋ]/[β̞] and [w]; this is not an exact match to a fully fricative [β].",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  }
+];

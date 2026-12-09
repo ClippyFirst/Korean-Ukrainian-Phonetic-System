@@ -411,7 +411,7 @@ def test_research_profile_candidate_is_visible_but_never_accepted():
     }
     result = render_research_profile_candidate("켜", narrow)
     assert result["status"] == "research-candidate"
-    assert result["candidate_orthography"] == "к'хьо"
+    assert result["candidate_orthography"] == "к'йо"
     assert result["candidate_status"] == "provisional"
     assert result["ukrainian_orthography"] is None
     assert result["reason"] == "research_profile_not_approved_for_target"
@@ -466,17 +466,21 @@ def test_narrow_allophone_candidate_preserves_original_ipa_and_mapping_trace():
         "ipa_profile_status": "partial-research-only",
     })
     assert result["status"] == "research-candidate"
-    assert result["candidate_orthography"] == "ч'ашіль"
+    assert result["candidate_orthography"] == "ч'ас'іль"
     assert result["ukrainian_orthography"] is None
     assert result["ipa"] == ipa
     assert [item["source_ipa"] for item in result["segments"]] == [
-        "t͡ɕʰ", "a̠", "ɕʰ", "i", "ʎ"
+        "t͡ɕʰa̠", "ɕʰi", "ʎ"
     ]
     assert [item["target_grapheme"] for item in result["segments"]] == [
-        "ч'", "а", "ш", "і", "ль"
+        "ч'а", "с'і", "ль"
     ]
-    assert all(item["source_ref"].endswith("#narrow-v36-target-adaptation")
-               for item in result["segments"][:3])
+    assert all(item["source_ref"].endswith("NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md")
+               for item in result["segments"][:2])
+    assert all(item["mapping_source"] == "narrow_v36_ipa_target_overrides"
+               for item in result["segments"][:2])
+    assert result["segments"][2]["target_grapheme"] == "ль"
+    assert result["segments"][2]["mapping_source"] != "narrow_v36_ipa_target_overrides"
 
 
 def test_every_provisional_override_is_candidate_only_by_default():
@@ -487,3 +491,217 @@ def test_every_provisional_override_is_candidate_only_by_default():
         assert result["reason"] == "provisional_mapping_requires_review", ipa
         assert result["candidate_status"] == "provisional", ipa
         assert result["candidate_orthography"], ipa
+
+    narrow = render_ipa_sequence_to_ukrainian(
+        "ʃʰ", ipa_profile="clippyfirst-korean-narrow-contextual-allophones-v36"
+    )
+    assert narrow["status"] == "unavailable"
+    assert narrow["reason"] == "provisional_mapping_requires_review"
+    assert narrow["candidate_orthography"] == "ш'"
+
+def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults():
+    from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
+
+    narrow_profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    cases = {
+        "t͡ɕ": ("ць", "model-selected"),
+        "t͡ɕ͈": ("ць", "model-selected"),
+        "t͡ɕʰ": ("ч'", "model-selected"),
+        "d͡ʑ": ("дзь", "model-selected"),
+        "ɕʰ": ("с'ь", "model-selected"),
+        "ɸʷ": ("ф", "model-selected"),
+        "t͡ɕʰa̠": ("ч'а", "model-selected"),
+        "t͡ɕʰi": ("ч'і", "model-selected"),
+        "ø": ("е", "provisional"),
+        "ɛ": ("е", "provisional"),
+        "ɕ": ("сь", "provisional"),
+        "wi": ("ві", "provisional"),
+        "kʰjʌ": ("к'йо", "provisional"),
+        "ɕʰɥi": ("с'ьюі", "provisional"),
+        "ʃʰ": ("ш'", "provisional"),
+        "ɕʰi": ("с'і", "model-selected"),
+        "d͡ʑu": ("дзю", "model-selected"),
+        "ʎi": ("лі", "model-selected"),
+        "β": ("в", "model-selected"),
+        "ɣ": ("г", "model-selected"),
+        "ʝ": ("й", "model-selected"),
+        "ø̞": ("е", "model-selected"),
+        "y": ("і", "model-selected"),
+        "ɰi": ("йі", "model-selected"),
+        "k͈": ("к", "model-selected"),
+        "sʰ": ("с'", "model-selected"),
+        "kʰ": ("к'", "model-selected"),
+    }
+    for ipa, (expected, status) in cases.items():
+        result = render_ipa_sequence_to_ukrainian(ipa, allow_provisional=True, ipa_profile=narrow_profile)
+        assert result["ukrainian_orthography"] == expected, ipa
+        assert result["status"] == status, ipa
+        assert result["segments"][0]["mapping_source"] == "narrow_v36_ipa_target_overrides"
+        assert result["segments"][0]["mapping_status"] == status
+
+    # The same IPA still follows the shared/default mapping for Native and
+    # unprofiled callers; Narrow-specific choices cannot leak into Native.
+    assert render_ipa_sequence_to_ukrainian("t͡ɕ")["ukrainian_orthography"] == "ч"
+    assert render_ipa_sequence_to_ukrainian("t͡ɕʰ")["ukrainian_orthography"] == "ч'"
+    assert render_ipa_sequence_to_ukrainian("sʰ")["ukrainian_orthography"] == "с"
+    assert render_ipa_sequence_to_ukrainian("d͡ʑ")["ukrainian_orthography"] == "дж"
+    assert render_ipa_sequence_to_ukrainian("k͈")["ukrainian_orthography"] == "кк"
+
+
+def test_every_narrow_v36_override_has_a_reproducible_trace():
+    import csv
+
+    root = Path(__file__).resolve().parents[1]
+    path = root / "data" / "korean" / "narrow_v36_ipa_target_overrides.csv"
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+
+    profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    assert len(rows) == 104
+    assert len({row["source_ipa"] for row in rows}) == len(rows)
+    for row in rows:
+        result = render_ipa_sequence_to_ukrainian(
+            row["source_ipa"], allow_provisional=True, ipa_profile=profile
+        )
+        assert result["ukrainian_orthography"] == row["target_grapheme"], row["source_ipa"]
+        assert result["segments"][0]["mapping_id"] == row["mapping_id"], row["source_ipa"]
+        assert result["segments"][0]["mapping_source"] == "narrow_v36_ipa_target_overrides"
+        assert result["segments"][0]["mapping_status"] == row["status"]
+
+def test_every_selected_narrow_v36_phone_and_sequence_has_a_model_selected_target():
+    from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
+
+    profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    selected = [
+        "k", "t", "p", "ɡ", "d", "b", "k͈", "t͈", "p͈", "kʰ", "tʰ", "pʰ",
+        "t͡ɕ", "t͡ɕ͈", "t͡ɕʰ", "d͡ʑ", "sʰ", "ɕʰ", "s͈",
+        "m", "n", "ŋ", "ɲ", "ɾ", "l", "ʎ", "k̚", "t̚", "p̚",
+        "h", "ç", "x", "ɸʷ", "ʝ", "ɣ", "β", "ɦ",
+        "a̠", "ʌ̹", "o̞", "e̞", "ɛ̝", "ø̞", "i", "u", "ɯ",
+        "ja̠", "jɛ̝", "jʌ̹", "je̞", "jo", "ju",
+        "wa̠", "wɛ̝", "wʌ̹", "we̞", "ɰi",
+    ]
+    for ipa in selected:
+        result = render_ipa_sequence_to_ukrainian(ipa, ipa_profile=profile)
+        assert result["status"] == "model-selected", ipa
+        assert result["ukrainian_orthography"], ipa
+        assert all(item["mapping_status"] == "model-selected" for item in result["segments"]), ipa
+
+def test_exact_inherited_narrow_correspondences_remain_shared_and_unchanged():
+    from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
+
+    profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    exact = {
+        "k": "к", "t": "т", "p": "п", "b": "б", "d": "д", "ɡ": "ґ",
+        "m": "м", "n": "н", "x": "х", "ɦ": "г", "i": "і", "u": "у",
+    }
+    for ipa, expected in exact.items():
+        default = render_ipa_sequence_to_ukrainian(ipa)
+        narrow = render_ipa_sequence_to_ukrainian(ipa, ipa_profile=profile)
+        assert default["ukrainian_orthography"] == expected, ipa
+        assert narrow["ukrainian_orthography"] == expected, ipa
+        assert narrow["segments"][0]["mapping_source"] != "narrow_v36_ipa_target_overrides"
+
+
+def test_narrow_v36_all_rows_obey_default_and_provisional_statuses():
+    import csv
+    from pathlib import Path
+    from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
+
+    root = Path(__file__).resolve().parents[1]
+    path = root / "data" / "korean" / "narrow_v36_ipa_target_overrides.csv"
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    assert len(rows) == 104
+    assert sum(row["status"] == "model-selected" for row in rows) == 77
+    assert sum(row["status"] == "provisional" for row in rows) == 27
+    assert len({row["mapping_id"] for row in rows}) == 104
+    for row in rows:
+        result = render_ipa_sequence_to_ukrainian(row["source_ipa"], ipa_profile=profile)
+        if row["status"] == "model-selected":
+            assert result["status"] == "model-selected", row["source_ipa"]
+            assert result["ukrainian_orthography"] == row["target_grapheme"], row["source_ipa"]
+        else:
+            assert result["status"] == "unavailable", row["source_ipa"]
+            assert result["reason"] == "provisional_mapping_requires_review", row["source_ipa"]
+            assert result["ukrainian_orthography"] is None, row["source_ipa"]
+            assert result["candidate_orthography"] == row["target_grapheme"], row["source_ipa"]
+
+
+def test_narrow_v36_selected_override_and_inherited_keys_are_separately_auditable():
+    from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
+
+    profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    narrow_keys = {
+        "k͈","t͈","p͈","kʰ","tʰ","pʰ","t͡ɕ","t͡ɕ͈","t͡ɕʰ","d͡ʑ",
+        "sʰ","ɕʰ","s͈","ç","ɸʷ","ʝ","ɣ","β","ø̞",
+        "ja̠","jɛ̝","jʌ̹","je̞","wa̠","wɛ̝","wʌ̹","we̞","ɰi"
+    }
+    inherited = {
+        "k","t","p","ɡ","d","b","m","n","ŋ","ɲ","ɾ","l","ʎ",
+        "k̚","t̚","p̚","h","x","ɦ","a̠","ʌ̹","o̞","e̞","ɛ̝",
+        "i","u","ɯ","jo","ju"
+    }
+    assert len(narrow_keys) == 28
+    assert len(inherited) == 29
+    for ipa in narrow_keys:
+        result = render_ipa_sequence_to_ukrainian(ipa, ipa_profile=profile)
+        assert result["status"] == "model-selected", ipa
+        assert result["segments"][0]["mapping_source"] == "narrow_v36_ipa_target_overrides", ipa
+    for ipa in inherited:
+        result = render_ipa_sequence_to_ukrainian(ipa, ipa_profile=profile)
+        assert result["status"] == "model-selected", ipa
+        assert result["segments"], ipa
+        assert all(item["mapping_source"] != "narrow_v36_ipa_target_overrides" for item in result["segments"]), ipa
+
+
+def test_narrow_v36_typed_candidate_rejects_wrong_version_or_level():
+    from korean_ukrainian.ipa_target_renderer import render_research_profile_candidate
+
+    base = {
+        "ipa": "t͡ɕ",
+        "ipa_profile": "clippyfirst-korean-narrow-contextual-allophones-v36",
+        "ipa_profile_version": 36,
+        "ipa_profile_level": "narrow",
+        "ipa_profile_status": "partial-research-only",
+    }
+    wrong_version = render_research_profile_candidate("값", {**base, "ipa_profile_version": 35})
+    assert wrong_version["status"] == "unavailable"
+    assert wrong_version["reason"] == "ipa_profile_version_mismatch"
+    wrong_level = render_research_profile_candidate("값", {**base, "ipa_profile_level": "broad"})
+    assert wrong_level["status"] == "unavailable"
+    assert wrong_level["reason"] == "ipa_profile_level_mismatch"
+
+
+def test_narrow_v36_missing_registry_fails_closed(monkeypatch):
+    import korean_ukrainian.ipa_target_renderer as renderer
+
+    monkeypatch.setattr(renderer, "_NARROW_V36_IPA_MAPPINGS", {})
+    result = renderer.render_research_profile_candidate("값", {
+        "ipa": "t͡ɕ",
+        "ipa_profile": "clippyfirst-korean-narrow-contextual-allophones-v36",
+        "ipa_profile_version": 36,
+        "ipa_profile_level": "narrow",
+        "ipa_profile_status": "partial-research-only",
+    })
+    assert result["status"] == "unavailable"
+    assert result["reason"] == "narrow_profile_target_registry_unavailable"
+
+
+def test_narrow_v36_post_sonorant_h_interaction_variants_are_compositional():
+    from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
+
+    profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    cases = [
+        ("ɾɦ", "рг", "model-selected"),
+        ("ɾʝ", "рй", "model-selected"),
+        ("ɭɦ", "лг", "provisional"),
+        ("ɭʝ", "лй", "provisional"),
+    ]
+    for ipa, expected, status in cases:
+        result = render_ipa_sequence_to_ukrainian(
+            ipa, ipa_profile=profile, allow_provisional=True
+        )
+        assert result["ukrainian_orthography"] == expected, ipa
+        assert result["status"] == status, ipa
