@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NARROW_V36_IPA_TARGET_MAPPINGS } from '../src/app/ipa_target_data.js';
+import { parseIpaSegments } from '../src/app/ipa_segments.js';
 import {
   ipaTargetForSource,
   ipaResearchTargetCandidateForProfile,
@@ -81,4 +82,14 @@ test('every generated Narrow v36 mapping is reachable through the profile-scoped
     assert.equal(result.mappingTrace[0].mapping_id, row.mapping_id, row.source_ipa);
     assert.equal(result.mappingTrace[0].status, row.status, row.source_ipa);
   }
+});
+
+test('Narrow v36-only IPA bases are recognized by the inspectable segment parser', () => {
+  const parsed = parseIpaSegments('ʎɰcɘ');
+  assert.deepEqual(parsed.filter(item => item.kind === 'segment').map(item => item.base), ['ʎ','ɰ','c','ɘ']);
+  assert.deepEqual(parsed.filter(item => item.kind === 'unknown'), []);
+  assert.equal(parsed[0].features.place, 'palatal');
+  assert.equal(parsed[1].features.place, 'velar');
+  assert.equal(parsed[2].features.place, 'palatal');
+  assert.equal(parsed[3].features.major_class, 'vowel');
 });
