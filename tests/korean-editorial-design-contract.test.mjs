@@ -79,7 +79,7 @@ test('research-only metrics and Extended IPA stay in a secondary disclosure',()=
   const end=html.indexOf('</details>',start);
   const advanced=html.slice(start,end);
   assert.ok(start>=0&&end>start);
-  assert.match(advanced,/<summary>[\\s\\S]*Розширені дані й інструменти/u);
+  assert.ok(advanced.includes('<summary>')&&advanced.includes('Розширені дані й інструменти'));
   assert.match(advanced,/23 608 складів/u);
   assert.match(advanced,/id="extended-ipa-enabled"/u);
   assert.doesNotMatch(html.slice(html.indexOf('id="research-engine-guidance"'),start),/23 608 складів/u);
@@ -87,7 +87,9 @@ test('research-only metrics and Extended IPA stay in a secondary disclosure',()=
 
 test('methodology contents group all 24 destinations into four scannable topics',()=>{
   const html=read('system.html');
-  const toc=html.match(/<nav class="methodology-toc"[\\s\\S]*?<\\/nav>/u)?.[0]||'';
+  const tocStart=html.indexOf('<nav class="methodology-toc"');
+  const tocEnd=html.indexOf('</nav>',tocStart);
+  const toc=html.slice(tocStart,tocEnd);
   assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,4);
   assert.equal((toc.match(/<li>/gu)||[]).length,24);
   for(const heading of ['Основи системи','Рушії та методи запису','Корейська вимова','Адаптація, перевірка й докази']) assert.ok(toc.includes(heading));
