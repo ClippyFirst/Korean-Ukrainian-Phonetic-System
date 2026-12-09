@@ -219,3 +219,16 @@ The required implementation gates are green. Keep the multi-version matrix resul
 - **Code/test head:** `dcf7d8fdbb400a92ee1313b143ba8864c09d509d` on `feat/narrow-v36-ukrainian-target-adapter-2026-12-09` (PR #556).
 - **Exact-head CI:** Verify run [48294242665](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242665) and multi-version tests run [48294242801](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242801) were queued at the latest poll; do not mark the change DONE_VERIFIED until Python, Browser and clean-wheel jobs finish. Master/research corpus artifact run [48294242522](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242522) passed. Editorial visual review [48294242664](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48294242664) was in progress.
 - **Local execution:** not run; the prior container could not resolve `github.com`. Static CSV/generated-projection reconciliation was performed through repository contents: 104/104 rows, 77 selected, 27 provisional, zero field mismatches.
+
+
+### Superseding exact-head verification — Narrow aspiration marker
+
+- **Verified code/test head:** `c8e9d18afa1ab696df59b52d6481b91fbf545322` (PR #556; branch `feat/narrow-v36-ukrainian-target-adapter-2026-12-09`).
+- **PASS — Verify:** [run 48304905343](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48304905343): clean wheel installation, Python regression/data integrity, Browser regression/build. Official NIKL metadata-only inventory was skipped by path filter.
+- **PASS — multi-version tests:** [run 48304905184](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48304905184): Python 3.11, 3.12, 3.13, wheel installation, teacher-corpus audit, and web tests.
+- **PASS — editorial visual review:** [run 48304905191](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48304905191), desktop/tablet/mobile.
+- **PASS — master table/research corpus generation:** [run 48304905215](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48304905215).
+- **PASS — paired Narrow IPA Exact/CER diagnostic:** [run 48304905153](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48304905153). This evaluates source IPA, not Ukrainian target accuracy.
+- **Resolved failures from prior head:** the earlier Verify and multi-version runs failed on a stale test that treated Narrow-only provisional [ʃʰ] as a shared/default mapping; Browser also expected the old candidate `кйо` instead of the now-required `к'йо`. Tests were corrected to scope [ʃʰ] to Narrow and to assert the apostrophe. All corresponding exact-head checks above pass.
+- **Static reconciliation:** 104 unique Narrow rows (77 model-selected, 27 provisional); generated Browser projection matches all CSV fields. Native/default correspondence tables remain unchanged.
+- **Local execution:** not run; GitHub-hosted CI is the execution evidence for this connector-only session. No Ukrainian target accuracy claim is made.
