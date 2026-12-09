@@ -794,3 +794,16 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 - Updated the contract assertion to the current UI string “Українська транскрипція недоступна”. The live smoke's state assertion remains present and was not removed or weakened.
 - At this checkpoint, Python 3.11 and 3.13, clean wheel installation, teacher corpus audit, master table/research artifacts and editorial visual review passed on the previous head; Python 3.12 and exhaustive test-case extraction were still running. Exact-head CI for the correction commit is required.
 - This sequence demonstrates that the long adversarial browser scenario still has not run to completion: the failures were source-contract assertions executed before launch, not a failing conversion result. Keep live passage acceptance PARTIAL until a deployed smoke run reaches and completes its final assertions.
+### Exact-head CI verified — 2026-12-09
+
+**Status: DONE_VERIFIED for the committed source/test corrections; full-service UX audit remains PARTIAL.**
+
+- Verified exact head: `89dbde1faceb18e664137a168d30e1d392795f51` on `audit/full-service-ui-states-2026-12-09`.
+- Workflow `48372660024` (`tests`) passed all six jobs: web, wheel-install, Python 3.11, Python 3.12, Python 3.13 and teacher-corpus-audit.
+- Workflow `48372660138` (`Browser G2P integration`) passed `browser-g2p`.
+- Workflow `48372660172` (`Verify Korean–Ukrainian system`) passed Python regression/data integrity, browser regression/build and clean wheel installation. Official NIKL metadata-only inventory was skipped by workflow policy; it is not counted as passed.
+- Workflow `48372660216` (`Editorial visual review`) passed rendered desktop, tablet and mobile review and uploaded artifact `16316298550`.
+- Workflow `48372660042` (exhaustive test-case register extraction) and `48372660067` (master table/research corpus artifacts) passed.
+- The build still emits an existing Vite warning that several generated chunks exceed 500 kB (including Hanja dictionary chunks and the main bundle). Builds succeed; this remains a performance/bundle-size follow-up, not a release-blocking failure established by this audit.
+- These CI results verify the branch code, source contracts, browser G2P integration, builds, corpus artifacts and editorial render review. They do **not** run the separate deployed Pages live Playwright smoke against this unmerged branch, and they do not replace manual keyboard, screen-reader or 200% zoom testing.
+- The previous note that exact-head CI was pending is superseded by this verified result. The full feature/state matrix and live deployed acceptance remain PARTIAL until the closure criteria above are met.
