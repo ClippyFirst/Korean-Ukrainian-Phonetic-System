@@ -484,13 +484,20 @@ def test_narrow_allophone_candidate_preserves_original_ipa_and_mapping_trace():
 
 
 def test_every_provisional_override_is_candidate_only_by_default():
-    for ipa in ("kʰjʌ", "ɰi", "ø", "y", "ç", "ɸʷ", "ʃʰ"):
+    for ipa in ("kʰjʌ", "ɰi", "ø", "y", "ç", "ɸʷ"):
         result = render_ipa_sequence_to_ukrainian(ipa)
         assert result["status"] == "unavailable", ipa
         assert result["ukrainian_orthography"] is None, ipa
         assert result["reason"] == "provisional_mapping_requires_review", ipa
         assert result["candidate_status"] == "provisional", ipa
         assert result["candidate_orthography"], ipa
+
+    narrow = render_ipa_sequence_to_ukrainian(
+        "ʃʰ", ipa_profile="clippyfirst-korean-narrow-contextual-allophones-v36"
+    )
+    assert narrow["status"] == "unavailable"
+    assert narrow["reason"] == "provisional_mapping_requires_review"
+    assert narrow["candidate_orthography"] == "ш'"
 
 def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults():
     from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
