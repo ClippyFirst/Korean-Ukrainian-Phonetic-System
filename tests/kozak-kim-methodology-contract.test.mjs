@@ -11,6 +11,7 @@ const nativeTable = read('docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md');
 const narrowTable = read('docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md');
 const archive = read('docs/methodology.md');
 const evidenceRegister = read('docs/METHODOLOGY-CLAIMS-AND-EVIDENCE-REGISTER-2026-10-30.md');
+const sourceRegister = read('research/SOURCE-REGISTER.csv');
 const debateReview = read('docs/METHODOLOGY-DEBATE-REVIEW-2026-10-30.md');
 const gates = read('research/ACCEPTANCE-GATES.md');
 const main = read('src/main.js');
@@ -179,4 +180,7 @@ test('methodology gives conditional examples and separates evidence from project
   assert.match(system, /умови застосування/u);
   assert.match(system, /не переноситься автоматично/u);
   assert.match(system, /проєктна конвенція/u);
+
+  assert.ok(sourceRegister.includes('10.1006/jpho.2001.0153'), 'Korean stop contrast source must be registered');
+  assert.ok(sourceRegister.includes('10.25022/RSKLE.2021.14.133'), 'Korean-Ukrainian vowel study must be registered');
 });
