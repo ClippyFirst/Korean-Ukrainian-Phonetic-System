@@ -93,7 +93,7 @@ test('methodology contents are short and grouped by user task',()=>{
   assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,4);
   assert.equal((toc.match(/<li>/gu)||[]).length,6);
   for(const heading of ['Призначення й режими','Корейська вимова','Українська передача','Статуси, межі й джерела']) assert.ok(toc.includes(heading));
-  for(const id of ['methodology-01','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16']) assert.ok(toc.includes('href="#'+id+'"'));
+  for(const id of ['methodology-00a','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16']) assert.ok(toc.includes('href="#'+id+'"'));
 });
 
 test('the page uses no object-level heading or footer strips',()=>{
@@ -159,8 +159,8 @@ test('user-facing terminology stays Ukrainian and the input remains placeholder-
   assert.doesNotMatch(service,/Revised Romanization/u);
   assert.match(methodology,/Переглянута романізація \(RR\)/u);
   assert.doesNotMatch(methodology,/Revised Romanization/u);
-  assert.match(methodology,/Далі — джерела, правила, приклади та межі впевненості/u);
-  assert.match(methodology,/<h2>Про систему<\/h2>/u);
+  assert.match(methodology,/Головне за хвилину/u);
+  assert.match(methodology,/детальні дослідницькі матеріали винесені окремо/u);
   assert.doesNotMatch(methodology,/джогакбо/u);
   const start=service.indexOf('<textarea id="source-input"');
   const end=service.indexOf('>',start);
