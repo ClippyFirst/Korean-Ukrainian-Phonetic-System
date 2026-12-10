@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NARROW_V36_IPA_TARGET_MAPPINGS } from '../src/app/ipa_target_data.js';
+import { IPA_TARGET_MAPPINGS, IPA_MAPPING_CONFLICTS, NARROW_V36_IPA_TARGET_MAPPINGS } from '../src/app/ipa_target_data.js';
 import { parseIpaSegments } from '../src/app/ipa_segments.js';
 import {
   ipaTargetForSource,
@@ -83,7 +83,7 @@ test('unprofiled detailed IPA trace remains on the shared Native/default mapping
 });
 
 test('every generated Narrow v36 mapping is reachable through the profile-scoped browser adapter', () => {
-  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.length, 104);
+  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.length, 111);
   for (const row of NARROW_V36_IPA_TARGET_MAPPINGS) {
     const result = ipaTargetForSource('', row.source_ipa, {
       ipaProfile: NARROW_V36,
@@ -136,9 +136,9 @@ test('exact inherited correspondences remain shared for Narrow and default calle
 });
 
 
-test('all 77 model-selected Narrow rows render by default and all 27 provisional rows stay candidate-only', () => {
-  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.length, 104);
-  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.filter(row => row.status === 'model-selected').length, 77);
+test('all 83 model-selected Narrow rows render by default and all 27 provisional rows stay candidate-only', () => {
+  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.length, 111);
+  assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.filter(row => row.status === 'model-selected').length, 83);
   assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.filter(row => row.status === 'provisional').length, 27);
   assert.equal(new Set(NARROW_V36_IPA_TARGET_MAPPINGS.map(row => row.mapping_id)).size, 104);
   for (const row of NARROW_V36_IPA_TARGET_MAPPINGS) {
@@ -207,5 +207,178 @@ test('unselected post-sonorant h interaction candidates remain compositional and
     const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
     assert.equal(result.text, expected, ipa);
     assert.equal(result.status, status, ipa);
+  }
+});
+
+
+const NARROW_V36_CONSONANTS = [
+  'k','t','p','ɡ','d','b','k͈','t͈','p͈','kʰ','tʰ','pʰ',
+  't͡ɕ','t͡ɕ͈','t͡ɕʰ','d͡ʑ','sʰ','ɕʰ','s͈',
+  'm','n','ŋ','ɲ','ɾ','l','ʎ','k̚','t̚','p̚',
+  'h','ç','x','ɸʷ','ʝ','ɣ','β','ɦ'
+];
+const NARROW_V36_VOWELS = ['a̠','ʌ̹','o̞','e̞','ɛ̝','ø̞','i','u','ɯ'];
+const ALL_TARGET_KEYS = new Set([
+  ...IPA_TARGET_MAPPINGS.map(row => row.source_ipa),
+  ...NARROW_V36_IPA_TARGET_MAPPINGS.map(row => row.source_ipa)
+]);
+const NARROW_KEYS = new Set(NARROW_V36_IPA_TARGET_MAPPINGS.map(row => row.source_ipa));
+const ACTIVE_CONFLICTS = new Set(
+  Object.keys(IPA_MAPPING_CONFLICTS).filter(key => !NARROW_KEYS.has(key))
+);
+const IPA_MODIFIERS = ['ʰ','ʱ','ʲ','ʷ','ː','ˑ','͈','͉','̚','̃','̥','̬','̩','̯','̝','̞','̹','̜','̟','̠'];
+const IPA_VOWEL_BASES = new Set(['i','y','ɨ','ɯ','u','e','ɛ','ø','ɤ','o','ʌ','ə','ɐ','ɘ','a','ɑ','ɔ','æ','ɪ','ʊ','ʏ','œ']);
+function endsInVowel(ipa) {
+  const lastBase = [...ipa].reverse().find(char => !/\\p{M}/u.test(char));
+  return IPA_VOWEL_BASES.has(lastBase);
+}
+function isExplicitlyMapped(ipa) {
+  return ALL_TARGET_KEYS.has(ipa) && !ACTIVE_CONFLICTS.has(ipa);
+}
+
+test('Narrow v36 palatal-nasal plus all selected vowel qualities has explicit orthographic handling', () => {
+  const expected = [
+    ['ɲa̠','ня','model-selected'],
+    ['ɲʌ̹','ньо','model-selected'],
+    ['ɲo̞','ньо','model-selected'],
+    ['ɲe̞','нє','model-selected'],
+    ['ɲɛ̝','нє','model-selected'],
+    ['ɲø̞','нє','model-selected'],
+    ['ɲi','ні','provisional'],
+    ['ɲu','ню','model-selected'],
+    ['ɲɯ','ньи','provisional']
+  ];
+  for (const [ipa, target, status] of expected) {
+    const candidate = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
+    assert.equal(candidate.text, target, ipa);
+    assert.equal(candidate.status, status, ipa);
+    const normal = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36});
+    if (status === 'provisional') {
+      assert.equal(normal.text, null, ipa);
+      assert.equal(normal.candidateText, target, ipa);
+      assert.equal(normal.candidateStatus, 'provisional', ipa);
+    } else {
+      assert.equal(normal.text, target, ipa);
+    }
+  }
+});
+
+test('Narrow v36 exhaustively renders every consonant–vowel–consonant combination in its finite phone inventory', () => {
+  let checked = 0, provisional = 0;
+  for (const onset of NARROW_V36_CONSONANTS) {
+    for (const nucleus of NARROW_V36_VOWELS) {
+      for (const coda of NARROW_V36_CONSONANTS) {
+        const ipa = onset + nucleus + coda;
+        const candidate = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
+        assert.ok(candidate.status === 'model-selected' || candidate.status === 'provisional', ipa);
+        assert.ok(candidate.text, ipa);
+        assert.equal(candidate.mappingTrace.map(row => row.ipa).join(''), ipa, ipa);
+        const normal = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36});
+        if (candidate.status === 'provisional') {
+          provisional++;
+          assert.equal(normal.status, 'unavailable', ipa);
+          assert.equal(normal.reason, 'provisional_mapping_requires_review', ipa);
+          assert.equal(normal.text, null, ipa);
+          assert.equal(normal.candidateText, candidate.text, ipa);
+        } else {
+          assert.equal(normal.status, 'model-selected', ipa);
+          assert.equal(normal.text, candidate.text, ipa);
+        }
+        checked++;
+      }
+    }
+  }
+  assert.equal(checked, 37 * 9 * 37);
+  assert.equal(checked, 12321);
+  assert.equal(provisional, 296);
+});
+
+test('every supported and unsupported single/pair diacritic combination is explicit or fails closed', () => {
+  const segments = [...NARROW_V36_CONSONANTS, ...NARROW_V36_VOWELS];
+  let singleChecks = 0, pairChecks = 0;
+  for (const segment of segments) {
+    for (const mark of IPA_MODIFIERS) {
+      const ipa = segment + mark;
+      const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
+      const lengthAllowed = mark === 'ː' && endsInVowel(segment);
+      if (isExplicitlyMapped(ipa) || lengthAllowed) {
+        assert.notEqual(result.status, 'unavailable', ipa);
+        if (lengthAllowed) {
+          assert.ok(result.features.some(feature => feature.feature === 'vowel-length'), ipa);
+          assert.ok(result.mappingTrace.length, ipa);
+        }
+      } else {
+        assert.equal(result.status, 'unavailable', ipa);
+        assert.equal(result.text, null, ipa);
+      }
+      singleChecks++;
+    }
+    for (const first of IPA_MODIFIERS) {
+      for (const second of IPA_MODIFIERS) {
+        const ipa = segment + first + second;
+        const preceding = segment + first;
+        const lengthAllowed = second === 'ː' && isExplicitlyMapped(preceding) && endsInVowel(preceding);
+        const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
+        if (isExplicitlyMapped(ipa) || lengthAllowed) {
+          assert.notEqual(result.status, 'unavailable', ipa);
+          if (lengthAllowed) assert.ok(result.features.some(feature => feature.feature === 'vowel-length'), ipa);
+        } else {
+          assert.equal(result.status, 'unavailable', ipa);
+          assert.equal(result.text, null, ipa);
+        }
+        pairChecks++;
+      }
+    }
+  }
+  assert.equal(singleChecks, 46 * 20);
+  assert.equal(pairChecks, 46 * 20 * 20);
+});
+
+test('vowel length is accepted after vowels and rejected after consonants or misplaced marks', () => {
+  for (const ipa of ['aː','a̠ː','ʌ̹ː','ø̞ː','ɰiː','kʰjʌː']) {
+    const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
+    assert.ok(result.status === 'model-selected' || result.status === 'provisional', ipa);
+    assert.ok(result.features.some(feature => feature.feature === 'vowel-length'), ipa);
+  }
+  for (const ipa of ['kː','t͡ɕː','kʰː','aːː','ːa','a.ː']) {
+    const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
+    assert.equal(result.status, 'unavailable', ipa);
+    assert.equal(result.text, null, ipa);
+    assert.equal(result.reason, 'invalid_vowel_length_marker_position', ipa);
+  }
+});
+
+test('IPA tie-bar affricates are only recognized when the complete tied sequence is registered', () => {
+  const bases = ['p','b','t','d','k','ɡ','s','z','ɕ','ʑ','ʃ','ʒ','x','ç'];
+  const expected = new Map([
+    ['t͡s','ц'],['d͡z','дз'],['t͡ɕ','ць'],['d͡ʑ','дзь'],['t͡ʃ','ч'],['d͡ʒ','дж']
+  ]);
+  for (const left of bases) for (const right of bases) {
+    const ipa = left + '͡' + right;
+    const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
+    if (expected.has(ipa)) {
+      assert.equal(result.text, expected.get(ipa), ipa);
+    } else {
+      assert.equal(result.status, 'unavailable', ipa);
+      assert.equal(result.text, null, ipa);
+    }
+  }
+});
+
+test('segment parser treats six tied affricates as atomic and unsupported tie bars as unknown', () => {
+  const parsed = parseIpaSegments('t͡s d͡z t͡ɕ d͡ʑ t͡ʃ d͡ʒ t͜s d͜z t͜ɕ d͜ʑ t͜ʃ d͜ʒ');
+  const segments = parsed.filter(item => item.kind === 'segment');
+  assert.deepEqual(segments.map(item => item.base), ['ts','dz','tɕ','dʑ','tʃ','dʒ','ts','dz','tɕ','dʑ','tʃ','dʒ']);
+  assert.equal(parsed.filter(item => item.kind === 'unknown').length, 0);
+  const unsupported = parseIpaSegments('k͡x');
+  assert.ok(unsupported.some(item => item.kind === 'unknown' && item.ipa === '͡'));
+});
+
+test('segment parser recognizes every declared non-tie IPA modifier without dropping it', () => {
+  for (const mark of IPA_MODIFIERS) {
+    const parsed = parseIpaSegments('k' + mark);
+    assert.equal(parsed[0].kind, 'segment', mark);
+    assert.ok(parsed[0].modifiers.includes(mark), mark);
+    assert.ok(parsed[0].ipa.includes(mark), mark);
   }
 });
