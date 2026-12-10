@@ -1,3 +1,17 @@
+# Current continuation — public methodology and target adapter (2026-12-10)
+
+- **DONE_VERIFIED — public methodology rewrite:** `system.html` is now a concise user-facing guide. Technical benchmark history and detailed evidence remain in research documents.
+- **DONE_VERIFIED — current user guide:** g2pK, Native broad v2, Narrow v36, Strict/Soft and target-status explanations are aligned with the browser UI.
+- **DONE_VERIFIED — Narrow v36 target software closure:** 111 overlay rows (83 model-selected, 28 provisional); 57 selected phones/sequences covered by 28 Narrow overrides and 29 inherited shared mappings. Finite CV/CVC, modifier, length and affricate tests are recorded in the latest handoff.
+- **DONE_VERIFIED — cross-runtime parity:** Python and Browser were compared over 36,811 unique IPA inputs, including target output, status, failure reason and trace fields.
+- **PARTIAL — linguistic validity:** finite renderer closure does not establish Korean phonotactic legality or optimal Ukrainian spelling.
+- **BLOCKED — accuracy/release evidence:** independent Korean Narrow IPA/audio gold and a versioned Ukrainian target gold/reviewer evaluation are absent. Narrow remains `target_compatible=false` and the production allowlist is empty.
+- **DEFERRED:** optional neural inference and arbitrary IPA strings outside the declared Narrow inventory.
+
+**Readiness:** software-verified research prototype; not release-ready or independently linguistically certified. The latest [acceptance gates](ACCEPTANCE-GATES.md), [Ukrainian target contract](../docs/ukrainian-target-layer.md) and [master handoff](../docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) are authoritative for continuation.
+
+---
+
 # Current continuation — benchmark integration and research gates (2026-11-10)
 
 **Main:** `920b6365539058b658348855c5daddc066558b15`. **Active PR #465:** `benchmark/five-dataset-matrix-reconciled-2026-11-09`.
