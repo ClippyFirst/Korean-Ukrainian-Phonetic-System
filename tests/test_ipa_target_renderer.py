@@ -778,6 +778,10 @@ def test_narrow_v36_single_and_pair_diacritic_inventory_is_explicit_or_fails_clo
         "h", "ç", "x", "ɸʷ", "ʝ", "ɣ", "β", "ɦ",
     ]
     vowels = ["a̠", "ʌ̹", "o̞", "e̞", "ɛ̝", "ø̞", "i", "u", "ɯ"]
+    glide_sequences = [
+        "ja̠", "jɛ̝", "jʌ̹", "je̞", "jo", "ju",
+        "wa̠", "wɛ̝", "wʌ̹", "we̞", "ɰi",
+    ]
     modifiers = [
         "ʰ", "ʱ", "ʲ", "ʷ", "ː", "ˑ", "͈", "͉", "̚", "̃",
         "̥", "̬", "̩", "̯", "̝", "̞", "̹", "̜", "̟", "̠",
@@ -799,7 +803,7 @@ def test_narrow_v36_single_and_pair_diacritic_inventory_is_explicit_or_fails_clo
         return base in vowel_bases
 
     single_checks = pair_checks = 0
-    for segment in [*consonants, *vowels]:
+    for segment in [*consonants, *vowels, *glide_sequences]:
         for mark in modifiers:
             ipa = segment + mark
             result = render_ipa_sequence_to_ukrainian(
@@ -836,8 +840,8 @@ def test_narrow_v36_single_and_pair_diacritic_inventory_is_explicit_or_fails_clo
                     assert result["ukrainian_orthography"] is None, ipa
                 pair_checks += 1
 
-    assert single_checks == 46 * 20
-    assert pair_checks == 46 * 20 * 20
+    assert single_checks == 57 * 20
+    assert pair_checks == 57 * 20 * 20
 
 
 def test_narrow_v36_palatal_nasal_has_explicit_targets_for_all_nine_selected_vowels():
