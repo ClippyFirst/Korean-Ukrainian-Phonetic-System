@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import {
   IPA_TARGET_MAPPINGS,
   NARROW_V36_IPA_TARGET_MAPPINGS
@@ -89,7 +90,8 @@ json.dump(out, sys.stdout, ensure_ascii=False)
     cwd: process.cwd(),
     input: JSON.stringify(cases),
     encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024
+    maxBuffer: 64 * 1024 * 1024,
+    env: { ...process.env, PYTHONPATH: [resolve('src'), process.env.PYTHONPATH].filter(Boolean).join(':') }
   });
   assert.equal(python.status, 0, python.stderr || python.error?.message || 'Python parity subprocess failed');
   const pythonResults = JSON.parse(python.stdout);
@@ -128,7 +130,8 @@ json.dump(out, sys.stdout, ensure_ascii=False)
     cwd: process.cwd(),
     input: JSON.stringify(cases),
     encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024
+    maxBuffer: 32 * 1024 * 1024,
+    env: { ...process.env, PYTHONPATH: [resolve('src'), process.env.PYTHONPATH].filter(Boolean).join(':') }
   });
   assert.equal(python.status, 0, python.stderr || 'Python mapping-row parity subprocess failed');
   const pythonRows = JSON.parse(python.stdout);
