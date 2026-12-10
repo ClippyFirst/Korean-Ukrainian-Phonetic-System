@@ -4,8 +4,10 @@
 - **DONE_VERIFIED — current user guide:** g2pK, Native broad v2, Narrow v36, Strict/Soft and target-status explanations are aligned with the browser UI.
 - **DONE_VERIFIED — Narrow v36 target software closure:** 111 overlay rows (83 model-selected, 28 provisional); 57 selected phones/sequences covered by 28 Narrow overrides and 29 inherited shared mappings. Finite CV/CVC, modifier, length and affricate tests are recorded in the latest handoff.
 - **DONE_VERIFIED — cross-runtime parity:** Python and Browser were compared over 36,811 unique IPA inputs, including target output, status, failure reason and trace fields.
-- **PARTIAL — linguistic validity:** finite renderer closure does not establish Korean phonotactic legality or optimal Ukrainian spelling.
-- **BLOCKED — accuracy/release evidence:** independent Korean Narrow IPA/audio gold and a versioned Ukrainian target gold/reviewer evaluation are absent. Narrow remains `target_compatible=false` and the production allowlist is empty.
+- **DONE_VERIFIED — complete user-readable correspondence tables:** Native and Narrow v36 now each document all 19 onsets, 21 vowels and 27 non-empty codas, context-conditioned IPA values, Ukrainian target choices and feature losses.
+- **DONE_VERIFIED — methodology navigation:** both tables are linked from `system.html`, the user guide, docs index and root README.
+- **Runtime boundary retained:** Narrow remains `target_compatible=false` and the production allowlist is empty; this is an existing runtime policy, not a blocker to the authored correspondence tables.
+- **Acceptance approach:** internal completion uses source registries, explicit mapping decisions/statuses, provenance, fail-closed behavior, regression coverage and Python/Browser parity. External review is not a prerequisite for this project task; no measured target-accuracy claim is made.
 - **DEFERRED:** optional neural inference and arbitrary IPA strings outside the declared Narrow inventory.
 
 **Readiness:** software-verified research prototype; not release-ready or independently linguistically certified. The latest [acceptance gates](ACCEPTANCE-GATES.md), [Ukrainian target contract](../docs/ukrainian-target-layer.md) and [master handoff](../docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) are authoritative for continuation.
