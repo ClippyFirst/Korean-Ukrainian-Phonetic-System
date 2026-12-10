@@ -1,10 +1,13 @@
 /** Unicode-aware segment IR for inspectable Korean Extended IPA. */
-const AFFRICATES = new Map([['t͡ɕ','tɕ'],['d͡ʑ','dʑ'],['t͡s','ts'],['d͡z','dz']]);
-const BASES = ['tɕ','dʑ','ts','dz','p','b','t','d','k','ɡ','m','n','ɲ','ŋ','l','ɾ','ɭ','ʎ','ɰ','c','s','z','ɕ','ʑ','ʃ','ʒ','h','ɦ','ç','x','ɸ','β','ɣ','ʝ','j','w','ɥ','i','y','ɨ','ɯ','u','e','ɛ','ø','ɤ','o','ʌ','ə','ɐ','ɘ','a','ɑ','ɔ','æ','ɪ','ʊ','ʏ','œ'].sort((a,b)=>b.length-a.length);
-const MODIFIERS = new Set([...('ʰʱʲʷːˑ͈͉̥̬̩̯̝̞̹̜̟̠̃̚͡')]);
+const AFFRICATES = new Map([
+ ['t͡ɕ','tɕ'],['d͡ʑ','dʑ'],['t͡s','ts'],['d͡z','dz'],['t͡ʃ','tʃ'],['d͡ʒ','dʒ'],
+ ['t͜ɕ','tɕ'],['d͜ʑ','dʑ'],['t͜s','ts'],['d͜z','dz'],['t͜ʃ','tʃ'],['d͜ʒ','dʒ']
+]);
+const BASES = ['tɕ','dʑ','ts','dz','tʃ','dʒ','p','b','t','d','k','ɡ','m','n','ɲ','ŋ','l','ɾ','ɭ','ʎ','ɰ','c','s','z','ɕ','ʑ','ʃ','ʒ','h','ɦ','ç','x','ɸ','β','ɣ','ʝ','j','w','ɥ','i','y','ɨ','ɯ','u','e','ɛ','ø','ɤ','o','ʌ','ə','ɐ','ɘ','a','ɑ','ɔ','æ','ɪ','ʊ','ʏ','œ'].sort((a,b)=>b.length-a.length);
+const MODIFIERS = new Set([...('ʰʱʲʷːˑ͈͉̥̬̩̯̝̞̹̜̟̠̃̚')]);
 const CONSONANTS = {
  p:['bilabial','plosive','voiceless'],b:['bilabial','plosive','voiced'],t:['alveolar','plosive','voiceless'],d:['alveolar','plosive','voiced'],k:['velar','plosive','voiceless'],'ɡ':['velar','plosive','voiced'],
- tɕ:['alveolo-palatal','affricate','voiceless'],dʑ:['alveolo-palatal','affricate','voiced'],ts:['alveolar','affricate','voiceless'],dz:['alveolar','affricate','voiced'],
+ tɕ:['alveolo-palatal','affricate','voiceless'],dʑ:['alveolo-palatal','affricate','voiced'],ts:['alveolar','affricate','voiceless'],dz:['alveolar','affricate','voiced'],tʃ:['postalveolar','affricate','voiceless'],dʒ:['postalveolar','affricate','voiced'],
  s:['alveolar','fricative','voiceless'],z:['alveolar','fricative','voiced'],'ɕ':['alveolo-palatal','fricative','voiceless'],'ʑ':['alveolo-palatal','fricative','voiced'],'ʃ':['postalveolar','fricative','voiceless'],'ʒ':['postalveolar','fricative','voiced'],
  m:['bilabial','nasal','voiced'],n:['alveolar','nasal','voiced'],'ɲ':['palatal','nasal','voiced'],'ŋ':['velar','nasal','voiced'],'ʎ':['palatal','lateral-approximant','voiced'],'ɰ':['velar','approximant','voiced'],c:['palatal','plosive','voiceless'],
  l:['alveolar','lateral-approximant','voiced'],'ɭ':['retroflex','lateral-approximant','voiced'],'ɾ':['alveolar','tap','voiced'],
