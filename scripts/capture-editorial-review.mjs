@@ -94,12 +94,12 @@ try {
         const technicalDetails=page.locator('#panel-extended-ipa .extended-ipa-details');
         await technicalDetails.waitFor({state:'visible'});
         if(await technicalDetails.evaluate(element=>element.open)) failures.push(`index.html at ${viewport.name}: technical IPA details should start collapsed`);
-        await technicalDetails.locator('summary').click();
+        await technicalDetails.locator('summary').first().click();
         if(!await page.locator('#extended-ipa-broad').isVisible() || !await page.locator('#extended-ipa-narrow').isVisible()){
           failures.push(`index.html at ${viewport.name}: technical IPA layers must remain available in the detail panel`);
         }
         await page.screenshot({path:`${outputDir}/index-${viewport.name}-research-technical-details-open.png`,fullPage:true});
-        await technicalDetails.locator('summary').click();
+        await technicalDetails.locator('summary').first().click();
         const levelChoices=page.locator('input[name="morphology-level"]');
         await levelChoices.first().waitFor({state:'visible'});
         const expectedLevels=['Строгий','М’який'];
