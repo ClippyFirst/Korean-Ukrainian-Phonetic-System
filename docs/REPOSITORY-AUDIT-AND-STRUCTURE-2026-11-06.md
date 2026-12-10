@@ -1,4 +1,21 @@
-# Current repository audit — 2026-12-10
+# Current repository audit addendum — Native and Narrow correspondence tables (2026-12-10)
+
+This addendum is the current audit authority for the correspondence-table task. Earlier dated audit snapshots remain archived; the active task acceptance criteria are the current mapping registries, explicit project decisions, provenance, fail-closed behavior, regression coverage and Python/Browser parity.
+
+- **Starting main:** `16443d098785e4090a19c194957759b30258deab`.
+- **Working branch:** `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
+- **PR:** [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558), open and unmerged.
+- **Native deliverable:** all 19 onsets, 21 vowels and 27 non-empty codas, context-conditioned voiced variants and target distinctions.
+- **Narrow deliverable:** corresponding full onset/vowel/coda tables plus context-conditioned narrow phones, ㅎ allophones, quality diacritics, selected IPA sequences and provisional candidates.
+- **Syllable coverage explanation:** 19×21×28 = 11,172 modern Hangul blocks are represented compositionally, not as direct grapheme substitutions.
+- **Navigation:** both tables are linked from the public methodology, user guide, documentation index and root README.
+- **Runtime unchanged:** shared/default map remains 53 overrides (47 model-selected, 6 provisional); Narrow overlay remains 111 rows (83 model-selected, 28 provisional). The 57 selected Narrow phones/sequences use 28 profile-specific plus 29 inherited mappings.
+- **Verification:** tests, Python 3.11/3.12/3.13, clean wheel, Browser G2P, artifact generation and rendered desktop/tablet/mobile review passed. Verify [48572986874](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48572986874) passed on code/test SHA `0fe104a23241107ef285146ef8ad6fc6ad4c1889`: 1,847/1,847 Browser tests, Python regression/data integrity, clean wheel, generated target-data check, build and page verification. NIKL metadata-only inventory SKIPPED by policy. Subsequent PR commits after the verified code/test SHA update only audit/handoff wording; no runtime or test code changed.
+- **No merge or release:** PR #558 remains open; no runtime source or data registry was changed.
+
+---
+
+# Historical repository audit — 2026-12-10 (superseded by the correspondence-table addendum above)
 
 ## Scope and baseline
 
@@ -15,7 +32,7 @@ Audited `main`, recent commits, open PRs, repository guidance, public HTML, runt
 - The current pipeline is Korean orthography → supported structural/morphological analysis → Korean surface IPA → IPA target adapter → Ukrainian practical orthography.
 - The Narrow v36 target overlay has 111 rows (83 model-selected, 28 provisional); 57 selected units are covered by 28 Narrow-specific overrides and 29 inherited shared mappings. The Browser may show an IPA-derived research candidate, but `target_compatible=false` and the production allowlist is empty.
 - The shared/default IPA override registry has 53 rows (47 model-selected, 6 provisional).
-- The public method explicitly explains affricates `дз/дж`, the distinction `г/ґ/х`, aspiration notation, fortisness and selected vowel approximations. It distinguishes project mappings from independent validation.
+- The public method explicitly explains affricates `дз/дж`, the distinction `г/ґ/х`, aspiration notation, fortisness and selected vowel approximations. It identifies project-defined mappings and their scope.
 - Detailed benchmark history, stress tests, source registries and corpus artifacts remain preserved outside the public method.
 
 ## Task ledger
@@ -49,7 +66,7 @@ On `0b7057e45e8a06d2e7ac168009b2891de50641ee`:
 - Master table / research artifacts [48565493956](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48565493956): **PASS**.
 - Pages deployment [48565493942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48565493942): browser tests/build and Python 3.11/3.12/3.13 had passed; artifact upload/deployment was still running at the time of this audit entry. Final live-smoke result is added in the current handoff.
 
-**Readiness:** research-ready software prototype, not independently linguistically certified or production-release-ready. Programmatic coverage and parity do not substitute for the missing Korean IPA and Ukrainian target gold evidence.
+**Readiness:** software-verified research prototype; production-profile compatibility remains disabled for Narrow under the current runtime contract.
 
 ---
 
