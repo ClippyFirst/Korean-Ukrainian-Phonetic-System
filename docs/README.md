@@ -2,7 +2,7 @@
 
 ## Public methodology and user guide — 2026-12-10
 
-The [public methodology](../system.html) is the self-contained linguistic explanation: Hangul composition, Korean phonological processes and their conditions, IPA notation, Ukrainian adaptation principles, information loss, worked examples, and verification boundaries. The [user guide](WEB-SERVICE-USER-GUIDE.md) remains the interface manual. The separate [ClippyFirst Native table](CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md) and [ClippyFirst Narrow v36 table](CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md) are full component/reference appendices, not substitutes for the explanation on the public page. Machine-readable registries, schemas and evidence records remain separate sources of truth.
+The [public methodology](../system.html) is the self-contained linguistic explanation: Hangul composition, Korean phonological processes and their conditions, IPA notation, Ukrainian adaptation principles, information loss, worked examples, and verification boundaries. The [user guide](WEB-SERVICE-USER-GUIDE.md) remains the interface manual. The public methodology also embeds the profile correspondence tables directly in expandable sections. The [ClippyFirst Native table](CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md) and [ClippyFirst Narrow v36 table](CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md) remain printable/reference appendices, not prerequisites for reading the method. Machine-readable registries, schemas and evidence records remain separate sources of truth.
 
 ## Current runtime and target adapter — 2026-12-10
 
