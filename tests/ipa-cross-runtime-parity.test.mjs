@@ -44,11 +44,15 @@ function buildCases() {
   return [...cases];
 }
 
-function compactBrowserResult(ipa) {
-  const result = ipaTargetForSource('', ipa, {
-    ipaProfile: PROFILE,
+function compactBrowserResult(ipa, ipaProfile) {
+  const options = {
+    ...(ipaProfile ? { ipaProfile } : {}),
     allowProvisional: true
-  });
+  };
+  const result = ipaTargetForSource('', ipa, options);
+  const strict = result.status === 'provisional'
+    ? ipaTargetForSource('', ipa, { ...options, allowProvisional: false })
+    : null;
   return {
     status: result.status,
     text: result.text ?? null,
@@ -57,53 +61,85 @@ function compactBrowserResult(ipa) {
       ipa: item.ipa,
       target: item.ukrainian,
       status: item.status,
-      id: item.mapping_id
-    }))
+      id: item.mapping_id,
+      scope: item.scope,
+      source_ref: item.source_ref,
+      notes: item.notes,
+      mapping_source: item.mapping_source
+    })),
+    strict: strict ? {
+      text: strict.text ?? null,
+      candidateText: strict.candidateText ?? null,
+      status: strict.status,
+      reason: strict.reason ?? null
+    } : null
   };
 }
 
-test('Narrow v36 Python and Browser renderers have exhaustive parity over the declared finite test space', () => {
+test('Native and Narrow v36 Python/Browser renderers have exhaustive parity over the declared finite test space', () => {
   const cases = buildCases();
+  const profiles = [null, PROFILE];
   const python = spawnSync(process.env.PYTHON || 'python', ['-c', String.raw`
 import json, sys
 from korean_ukrainian.ipa_target_renderer import render_ipa_sequence_to_ukrainian
-profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+profiles = [None, "clippyfirst-korean-narrow-contextual-allophones-v36"]
 items = json.load(sys.stdin)
 out = []
-for ipa in items:
-    result = render_ipa_sequence_to_ukrainian(
-        ipa, ipa_profile=profile, allow_provisional=True
-    )
-    out.append({
-        "status": result.get("status"),
-        "text": result.get("ukrainian_orthography"),
-        "reason": result.get("reason"),
-        "trace": [{
-            "ipa": item.get("source_ipa"),
-            "target": item.get("target_grapheme"),
-            "status": item.get("mapping_status"),
-            "id": item.get("mapping_id"),
-        } for item in result.get("segments", [])],
-    })
+for profile in profiles:
+    profile_rows = []
+    for ipa in items:
+        result = render_ipa_sequence_to_ukrainian(
+            ipa, ipa_profile=profile, allow_provisional=True
+        )
+        strict = None
+        if result.get("status") == "provisional":
+            withheld = render_ipa_sequence_to_ukrainian(
+                ipa, ipa_profile=profile, allow_provisional=False
+            )
+            strict = {
+                "text": withheld.get("ukrainian_orthography"),
+                "candidateText": withheld.get("candidate_orthography"),
+                "status": withheld.get("status"),
+                "reason": withheld.get("reason"),
+            }
+        profile_rows.append({
+            "status": result.get("status"),
+            "text": result.get("ukrainian_orthography"),
+            "reason": result.get("reason"),
+            "trace": [{
+                "ipa": item.get("source_ipa"),
+                "target": item.get("target_grapheme"),
+                "status": item.get("mapping_status"),
+                "id": item.get("mapping_id"),
+                "scope": item.get("scope"),
+                "source_ref": item.get("source_ref"),
+                "notes": item.get("notes"),
+                "mapping_source": item.get("mapping_source"),
+            } for item in result.get("segments", [])],
+            "strict": strict,
+        })
+    out.append(profile_rows)
 json.dump(out, sys.stdout, ensure_ascii=False)
 `], {
     cwd: process.cwd(),
     input: JSON.stringify(cases),
     encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: 128 * 1024 * 1024,
     env: { ...process.env, PYTHONPATH: [resolve('src'), process.env.PYTHONPATH].filter(Boolean).join(':') }
   });
   assert.equal(python.status, 0, python.stderr || python.error?.message || 'Python parity subprocess failed');
-  const pythonResults = JSON.parse(python.stdout);
-  assert.equal(pythonResults.length, cases.length);
-
-  for (let index = 0; index < cases.length; index++) {
-    const ipa = cases[index];
-    assert.deepEqual(
-      compactBrowserResult(ipa),
-      pythonResults[index],
-      `Python/Browser parity mismatch for IPA ${JSON.stringify(ipa)}`
-    );
+  const pythonProfiles = JSON.parse(python.stdout);
+  assert.equal(pythonProfiles.length, profiles.length);
+  for (let profileIndex = 0; profileIndex < profiles.length; profileIndex++) {
+    assert.equal(pythonProfiles[profileIndex].length, cases.length);
+    for (let index = 0; index < cases.length; index++) {
+      const ipa = cases[index];
+      assert.deepEqual(
+        compactBrowserResult(ipa, profiles[profileIndex]),
+        pythonProfiles[profileIndex][index],
+        `Python/Browser parity mismatch for profile ${profiles[profileIndex] || 'Native'} and IPA ${JSON.stringify(ipa)}`
+      );
+    }
   }
   assert.equal(cases.length, 36811, 'the exhaustive parity input set must remain complete and deduplicated');
 });
@@ -136,7 +172,7 @@ json.dump(out, sys.stdout, ensure_ascii=False)
   assert.equal(python.status, 0, python.stderr || 'Python mapping-row parity subprocess failed');
   const pythonRows = JSON.parse(python.stdout);
   for (let i = 0; i < cases.length; i++) {
-    const browser = compactBrowserResult(cases[i]);
+    const browser = compactBrowserResult(cases[i], PROFILE);
     const expected = [browser.status, browser.text, browser.trace.map(x => [x.ipa, x.target, x.status, x.id])];
     assert.deepEqual(expected, pythonRows[i], cases[i]);
   }
