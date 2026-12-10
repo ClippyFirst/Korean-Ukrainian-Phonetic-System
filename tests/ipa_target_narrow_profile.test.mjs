@@ -136,11 +136,11 @@ test('exact inherited correspondences remain shared for Narrow and default calle
 });
 
 
-test('all 83 model-selected Narrow rows render by default and all 27 provisional rows stay candidate-only', () => {
+test('all 83 model-selected Narrow rows render by default and all 28 provisional rows stay candidate-only', () => {
   assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.length, 111);
   assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.filter(row => row.status === 'model-selected').length, 83);
   assert.equal(NARROW_V36_IPA_TARGET_MAPPINGS.filter(row => row.status === 'provisional').length, 28);
-  assert.equal(new Set(NARROW_V36_IPA_TARGET_MAPPINGS.map(row => row.mapping_id)).size, 104);
+  assert.equal(new Set(NARROW_V36_IPA_TARGET_MAPPINGS.map(row => row.mapping_id)).size, 111);
   for (const row of NARROW_V36_IPA_TARGET_MAPPINGS) {
     const result = ipaTargetForSource('', row.source_ipa, {ipaProfile:NARROW_V36});
     if (row.status === 'model-selected') {
