@@ -160,7 +160,8 @@ test('user-facing terminology stays Ukrainian and the input remains placeholder-
   assert.match(methodology,/Переглянута романізація \(RR\)/u);
   assert.doesNotMatch(methodology,/Revised Romanization/u);
   assert.match(methodology,/Головне за хвилину/u);
-  assert.match(methodology,/Ця сторінка містить повний опис робочої методики/u);\n  assert.doesNotMatch(methodology,/Детальні дослідницькі матеріали винесені окремо/u);
+  assert.match(methodology,/Ця сторінка містить повний опис робочої методики/u);
+  assert.doesNotMatch(methodology,/Детальні дослідницькі матеріали винесені окремо/u);
   assert.doesNotMatch(methodology,/джогакбо/u);
   const start=service.indexOf('<textarea id="source-input"');
   const end=service.indexOf('>',start);
