@@ -1,3 +1,5 @@
+> **How to use this file:** this is a generated research reference for isolated modern Hangul syllable blocks, not the public methodology or a complete connected-speech transcription guide. For users, start with the [concise methodology](../system.html) and [service guide](WEB-SERVICE-USER-GUIDE.md). The 11,172-row inventory is exhaustive for the Unicode syllable-block space only; it does not claim every block is a lexical word or that isolated readings determine contextual pronunciation.
+
 # Exhaustive Korean → Ukrainian master table
 
 ## Purpose
