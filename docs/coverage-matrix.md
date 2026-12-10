@@ -4,7 +4,7 @@ The canonical IPA→Ukrainian renderer parity suite now checks the same **36,811
 
 Exact-head CI: Push Verify [48625242505](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625242505) and PR checks [Tests 48625254942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254942), [Verify 48625254962](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254962), [exhaustive register 48625254983](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254983), [artifacts 48625254999](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254999), [g2pK integration 48625254922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254922), and [visual review 48625254925](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254925) passed. NIKL metadata-only inventory was skipped by policy.
 
-This is implementation parity only, not phonetic gold or Ukrainian target validation. No runtime mapping or source registry changed. Work is in [PR #559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/559), open and unmerged.
+This is implementation parity only, not phonetic gold or Ukrainian target validation. No runtime mapping or source registry changed. Parity work was merged from [PR #559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/559) as `727ba6571e6f92f267e09949da0d95280192479f`.
 
 
 ---
