@@ -1,82 +1,60 @@
 # Ukrainian target layer
 
-## Contract
+## Current contract — 2026-12-10
 
-The intended pipeline is:
+The target pipeline is:
 
-`Korean orthography → structural and morphophonological analysis → Korean surface IPA → ClippyFirst IPA correspondence → Ukrainian practical orthography`.
+`Korean orthography → structural and supported morphological analysis → Korean surface IPA → ClippyFirst IPA correspondence → Ukrainian practical orthography`.
 
-Terminology boundary: this target renderer is not the Korean surface-to-IPA module in src/korean_ukrainian/ipa.py. That upstream module's realize_syllables() function derives broad IPA from an already determined Korean surface Hangul form. The g2pK comparison adapter uses it to convert g2pK's Hangul pronunciation spelling to IPA; the Native path shares the same IPA realization layer. Neither that adapter nor the IPA-to-Ukrainian target renderer should be described as the other.
+**The Ukrainian renderer accepts IPA, not Hangul or Jamo.** It uses longest-match tokenization, canonical correspondences and explicit sequence overrides, and returns a per-segment trace with mapping ID, status, provenance, and word/syllable alignment. A parallel Hangul→Ukrainian shortcut is not permitted.
 
-The production target renderer is `src/korean_ukrainian/ipa_target_renderer.py`. It accepts IPA only; it does not accept Hangul or Jamo as mapping inputs. It reads `data/korean/canonical_correspondence.csv` plus explicit sequence overrides in `data/korean/ipa_target_overrides.csv`, applies longest-match tokenization, and returns a per-segment trace with mapping ID, status, provenance, word/syllable indices and length-marker handling.
+### Current runtime ownership
 
-**Syllable-dot normalization:** literal IPA syllable separators (`.`) are consumed as alignment metadata and are never emitted in Ukrainian practical orthography. The browser source adapter also omits literal periods copied from the source text while retaining whitespace and other punctuation (for example `!` and `,`). The original IPA string and its syllable boundaries remain intact in the IPA result/trace; this normalization affects only target display text. It does not alter segment mappings, stress, length, tone, aspiration, tie bars or other IPA features.
+- The production Python renderer is `src/korean_ukrainian/ipa_target_renderer.py`.
+- Browser data is generated into `src/app/ipa_target_data.js` from the canonical CSV registries by `scripts/generate_ipa_target_data.py`; `npm run check:ipa-target-data` detects drift.
+- Native/default output uses the shared correspondence data. The optional Ukrainian Phonetic Inventory package supplies diagnostic metadata/candidates only; it does not select the practical output.
+- Narrow v36 uses a separate profile-isolated overlay. It never rewrites Native/default mappings.
 
-**Website IPA display:** the public UI applies a separate presentation-only formatter to the primary IPA card, Native phonemic/broad layers, Narrow v36 layer, IPA variants, and per-syllable IPA trace. It removes `.` from displayed/copied IPA strings in both Native and Narrow views. The underlying engine results, extended-IPA object, source IPA, syllable alignment, feature traces and mapping inputs are not mutated. This website formatting rule is not applied to arbitrary prose or to stored/corpus IPA.
+### Current mapping inventory
 
-## Runtime ownership and optional dependency
+| Registry | Current rows | Status split | Meaning |
+|---|---:|---:|---|
+| Shared/default IPA overrides | 53 | 47 model-selected, 6 provisional | Used by the Native/default target path alongside the canonical correspondence table. |
+| Narrow v36 overlay | 111 | 83 model-selected, 28 provisional | Profile-specific research correspondences; selected inventory coverage is 57 phones/sequences, including inherited shared mappings. |
 
-The ClippyFirst engine owns the Korean-specific IPA→Ukrainian practical mapping. The separate `ClippyFirst/Ukrainian-Phonetic-Inventory` package (UPI 0.8.0) is optional and is used only for target phoneme/feature metadata and candidate-analysis diagnostics. UPI's feature similarity and heuristic ranking never select the production practical output. Missing UPI therefore makes its diagnostics unavailable, not the IPA-derived target output.
+The Narrow v36 overlay was expanded on 2026-12-10. These counts supersede older snapshots in this file that report 41 or 104 rows, and older Narrow splits of 77/27. The selected Narrow inventory has 37 consonant units, 9 nuclei and 11 glide–vowel sequences. The 28 Narrow-specific overrides complement 29 inherited shared correspondences.
 
-The Python native and G2P adapters share the same target renderer. The unresolved-Korean-phonology gate remains upstream: IPA marked `diagnostic_only_unresolved_pronunciation` is inspectable for research but must not be promoted to accepted Ukrainian orthography. Unknown IPA, conflicting mappings, empty IPA and unmapped sequences fail closed. One explicit exception is the opt-in Browser Super-soft research mode described below: it may construct a typed, low-confidence IPA candidate from the repository's grapheme correspondence table, then pass that IPA through the same IPA→Ukrainian renderer. It is never a silent or accepted pronunciation.
+### Output status and production boundary
 
-The browser's `src/app/ipa_target_data.js` is a generated projection of these same CSVs, produced by `scripts/generate_ipa_target_data.py`; the Python suite runs the generator with `--check` to detect drift. Browser and Python target traces should agree on target text, mapping IDs and status for the same IPA.
+- **model-selected:** an explicit project mapping decision exists. This is not an official Ukrainian standard or an independently adjudicated gold label.
+- **provisional:** a traceable research candidate exists, but the default renderer withholds it. The interactive research UI may expose it with an explicit provisional status.
+- **unavailable:** the upstream pronunciation is unresolved/diagnostic-only, IPA is empty or invalid, or a sequence is unknown, unmapped or conflicting. The renderer fails closed rather than inventing a mapping.
 
-The contract is recorded in `data/correspondence/target_contract.csv`:
-- `ukrainian_inventory`: optional external UPI metadata/candidate diagnostics.
-- `korean_ipa_to_ukrainian`: local ClippyFirst practical output from canonical correspondences and explicit overrides.
+The Browser Narrow v36 interface can display an IPA-derived Ukrainian *research candidate* when the adapter can render it. This does not make Narrow v36 a production-compatible profile: `target_compatible=false`, and the production-profile allowlist remains empty. Python's accepted `ukrainian_orthography` remains withheld for Narrow; candidate text and trace are separate.
 
-## Mapping status and project decisions
+A provisional correspondence is never promoted merely because it has a row, a generated Browser projection, or a passing test. A model-selected correspondence is an authored project convention, not proof of independent target-language correctness.
 
-- `model-selected`: the repository contains an explicit mapping decision. It is not a normative Ukrainian standard and is not independently adjudicated gold.
-- `provisional`: at least one mapping in the output remains a research hypothesis/review item.
-- `unavailable`: input is empty/invalid, an IPA sequence is unmapped, mappings conflict, or the upstream pronunciation is diagnostic-only.
+### IPA and display handling
 
-The score type for practical output is `explicit_correspondence_not_probability`. The optional UPI score type is `heuristic_cost`; it is diagnostic and must never be reported as a probability or used as the output authority.
+Literal IPA syllable separators (`.`) are alignment metadata, not sounds and not Ukrainian output. The target renderer consumes them without changing the underlying IPA or its trace. The website may also omit them in displayed/copied IPA strings; that presentation formatter does not mutate engine results, syllable alignment, feature traces, stress, length, tone, aspiration or tie bars.
 
-## Verification and scientific limits
+Length (`ː`), aspiration (`ʰ`), fortisness (`͈`), tone and other IPA features remain in the source IPA/trace even where practical Ukrainian spelling cannot represent them directly. Unknown marks or unsupported combinations fail closed.
 
-The regression suite checks:
-- longest-match tokenization and trace/output consistency;
-- explicit sequence overrides and mapping provenance;
-- retention of source IPA length markers without inventing a Ukrainian length sign;
-- fail-closed behavior for unknown or ambiguous IPA;
-- reproducibility of the 643 declared lexical rows and 45 declared alternate readings;
-- provisional status for `ɰi → ий`, `ø → ве`, `y → ві`, and `kʰjʌ → к'хьо`, including default fail-closed behavior for all four.
+### Verification and evidence limits
 
-The lexical reproduction checks are internal consistency tests: they prove that declared project data reproduces itself, not that the declared Ukrainian forms are independently correct. The current fixture contains 740 canonical lexical rows and 58 alternate readings; these are project-reference reproduction counts, not accuracy scores.
+- The 2026-12-10 finite Narrow closure checks all 333 declared C–V pairs and 12,321 C–V–C renderer combinations. This proves trace/rendering closure for the declared inventory, not that every CVC combination is a legal Korean syllable or that every Ukrainian spelling is optimal.
+- The diacritic audit covers 1,140 single-mark and 22,800 ordered-pair cases over the selected Narrow units. Unsupported stacks fail closed.
+- The 2026-12-10 cross-runtime parity test compares 36,811 IPA inputs across Python and Browser for status, output, failure reason and trace fields. This proves implementation parity on that finite test set, not linguistic validity.
+- The recovered 24-form fixture is an input manifest only. Its IPA-gold and Ukrainian-gold labels remain unavailable; it cannot score Ukrainian target accuracy.
+- There is no versioned, independently adjudicated Ukrainian target gold set. Accuracy, naturalness and production certification claims therefore remain unsupported. Independent Korean Narrow IPA/audio adjudication and Ukrainian target-language review remain open acceptance gates.
 
-The original frozen 24-form input manifest has now been recovered by its immutable Git blob SHA and its membership/order are checked by `tests/test_target_renderer_holdout_24.py`. This recovery does **not** provide IPA gold or Ukrainian gold: all 24 rows explicitly retain `ipa_gold_status=not_available` and `ukrainian_gold_status=not_available`. NIKL surface-Hangul examples are evidence for Korean readings, not IPA or Ukrainian target labels. The 24 forms can therefore support reproducible candidate-output diagnostics only; they cannot score Ukrainian adaptation accuracy.
+The source-of-truth data are `data/korean/canonical_correspondence.csv`, `data/korean/ipa_target_overrides.csv` and `data/korean/narrow_v36_ipa_target_overrides.csv`. Research rationale and the finite closure evidence are in [the Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md) and the [master execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 
-## Current evidence classification — 2026-12-08
+---
 
-| Evidence item | Current result | What it establishes | What it does not establish |
-|---|---|---|---|
-| Canonical lexical reproduction | 740/740 declared rows; 58/58 alternate readings reproduced by the internal test | Deterministic consistency between stored IPA, project mappings and stored target strings | Independent correctness or Ukrainian-reader preference |
-| Override registry | 41 unique rows: 37 `model-selected`, 4 `provisional`; local source paths are checked by tests | IDs, statuses and declared provenance paths are structurally traceable | That a model-selected mapping is normatively or phonetically optimal |
-| Frozen 24-form input set | Original ordered membership recovered and hash-checked | Reproducible input membership for future diagnostics | IPA gold and Ukrainian gold; both remain absent for all 24 cases |
-| Python/Browser parity | Existing shared-fixture parity tests | The two implementations apply the same declared project mapping to the same IPA | Linguistic validity of that mapping |
-| External Ukrainian review | Not a project acceptance prerequisite | No dependency on external review is asserted | It is not a software or internal release blocker |
+## Historical implementation notes
 
-The repository's acceptance path is internal: source provenance, explicit mapping status, reproducible project corpus/tests, fail-closed behavior, Python/Browser parity and exact-head CI. Independent review is not a required gate. A gold-labelled target set is needed only for measured target-accuracy claims, not for continued implementation.
-
-## Remaining gates
-
-1. **DONE_VERIFIED** — recover and verify the original 24-form fixture; preserve exact membership/order and immutable source hash. Gold labels remain absent.
-2. **PARTIAL** — reconcile the historical 7 phonology / 17 target blocker report against the recovered exact input list and blocker taxonomy; do not treat a candidate output as gold.
-3. **DEFERRED** — independent Korean phonology/IPA adjudication for unresolved cases; NIKL surface Hangul evidence is not automatically IPA gold.
-4. **DEFERRED** — independent Ukrainian practical-mapping review on a frozen IPA set. Acceptance criterion: qualified receiving-language reviewers produce documented, independently collected IPA→Ukrainian judgments and disagreements are adjudicated. No such resource/process is currently available.
-5. **PARTIAL** — continue rule-exception, morphology, variant and Python/Browser parity audits. Passing CI establishes software consistency, not exhaustive normative coverage.
-
-**Release classification:** internally checked research preview / partial prototype; not independently validated or release-ready.
-
-
-## Production acceptance gate for provisional target correspondences
-
-The strict Python API `render_ipa_sequence_to_ukrainian(ipa)` and browser source adapter `ipaTargetForSource(source, ipa)` withhold final Ukrainian orthography whenever any matched IPA→Ukrainian correspondence is `provisional`. They return an unavailable result, an explicit `provisional_mapping_requires_review` reason, and a separate `candidate_orthography`/`candidateText` for inspection. Research-only candidate rendering is explicit: Python `allow_provisional=True`; browser `{ allowProvisional: true }`. The interactive research pipeline opts in to display a candidate, but preserves `provisional` status and trace metadata in its result. This is a research-preview usability choice, not a claim of adjudicated correctness.
-
-This gate is deliberately conservative: a candidate such as `ɰi → ий`, `ø → ве`, `y → ві`, or `kʰjʌ → кхьо` is not asserted to be correct merely because a project row exists. Existing model-selected mappings remain explicit project decisions rather than independently adjudicated gold. To promote any provisional row, add independent linguistic/target review evidence and regression cases first.
-
+The dated sections below preserve implementation decisions and earlier audit snapshots. Where their counts or readiness statements conflict with the **Current contract — 2026-12-10** above, the current contract takes precedence. Historical sections are retained as evidence, not as a second current specification.
 
 ## Unavailable browser IPA results are not empty-string successes
 
