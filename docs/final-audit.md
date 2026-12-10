@@ -40,7 +40,7 @@
 
 ---
 
-# Current audit update — public methodology and evidence reconciliation (2026-12-10)
+# Historical audit snapshot — public methodology and evidence reconciliation (2026-12-10; superseded by the correspondence-table audit above)
 
 ## Task ledger
 
