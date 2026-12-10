@@ -1,3 +1,20 @@
+# Current repository audit addendum — Native and Narrow correspondence tables (2026-12-10)
+
+This addendum supersedes the earlier current-status rows below where they classify external Ukrainian target review as a project blocker. Historical dated research records remain archived; the active task acceptance criteria are the current mapping registries, explicit project decisions, provenance, fail-closed behavior, regression coverage and Python/Browser parity.
+
+- **Starting main:** `16443d098785e4090a19c194957759b30258deab`.
+- **Working branch:** `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
+- **PR:** [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558), open and unmerged.
+- **Native deliverable:** all 19 onsets, 21 vowels and 27 non-empty codas, context-conditioned voiced variants and target distinctions.
+- **Narrow deliverable:** corresponding full onset/vowel/coda tables plus context-conditioned narrow phones, ㅎ allophones, quality diacritics, selected IPA sequences and provisional candidates.
+- **Syllable coverage explanation:** 19×21×28 = 11,172 modern Hangul blocks are represented compositionally, not as direct grapheme substitutions.
+- **Navigation:** both tables are linked from the public methodology, user guide, documentation index and root README.
+- **Runtime unchanged:** shared/default map remains 53 overrides (47 model-selected, 6 provisional); Narrow overlay remains 111 rows (83 model-selected, 28 provisional). The 57 selected Narrow phones/sequences use 28 profile-specific plus 29 inherited mappings.
+- **Verification:** tests, Python matrix, Browser G2P, artifact generation and rendered visual review passed on the earlier exact documentation checkpoint. A later test run found two stale text assertions; the tests were updated and latest exact-head Verify is tracked in the master handoff. Do not report the latest Verify as passed until its run completes.
+- **No merge or release:** PR #558 remains open; no runtime source or data registry was changed.
+
+---
+
 # Current repository audit — 2026-12-10
 
 ## Scope and baseline
