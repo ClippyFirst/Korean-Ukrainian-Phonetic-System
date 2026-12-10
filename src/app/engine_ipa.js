@@ -55,6 +55,10 @@ export function traceIpaMappingDetailed(ipa,options={}){
     : IPA_MAPPING_CONFLICTS;
   const tokens=[];
   const features=[];
+  const hasRenderableSegment=[...ipa].some(char=>!(/\s/u.test(char)||char==='.'||char==='#'||char==='ː'));
+  if(!hasRenderableSegment){
+    return {tokens:[],features:[],unknown:'',reason:'no_renderable_ipa_segments',status:'unavailable'};
+  }
   for(let i=0;i<ipa.length;){
     if(/\s/u.test(ipa[i]) || ipa[i]==='.' || ipa[i]==='#'){i++;continue;}
     if(ipa[i]==='ː'){
