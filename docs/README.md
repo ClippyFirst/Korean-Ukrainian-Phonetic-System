@@ -1,14 +1,25 @@
 # Documentation map
 
-## Public service guide — 2026-12-10
+## Public methodology and user guide — 2026-12-10
 
-The [Ukrainian web-service user guide](WEB-SERVICE-USER-GUIDE.md) is aligned with the current UI: practical g2pK mode, Native/Narrow v36 research profiles, and the two Strict/Soft caution levels. The [methodology page](../system.html) opens with a concise user guide before the detailed research documentation.
+The [public methodology](../system.html) is now a concise explanation of the service, current modes, IPA-first pipeline, Ukrainian target conventions and limitations. The [user guide](WEB-SERVICE-USER-GUIDE.md) documents the current interface. These are the starting points for users; detailed research records are not part of the public methodology.
 
-## Current IPA target adapter checkpoint — 2026-12-09
+## Current runtime and target adapter — 2026-12-10
 
-Narrow v36 now has a profile-isolated Ukrainian target overlay covering all 57 selected v36 phones/sequences (28 Narrow-specific and 29 inherited shared mappings), plus 27 provisional optional candidates. The overlay contains 104 unique rows (77 model-selected, 27 provisional); Native/default correspondences remain unchanged. Software coverage is verified, but target accuracy is not independently measured and the production profile allowlist remains empty.
+- **Practical path:** browser g2pK mode.
+- **Detailed research path:** ClippyFirst Native broad v2 or Narrow v36.
+- **Morphology policies:** Strict and Soft only. Soft adds typed, low-confidence fallback to unresolved spans; it does not certify those candidates as correct.
+- **Ukrainian target:** shared/default IPA mappings remain separate from the profile-isolated Narrow v36 overlay. The Narrow overlay has **111 rows: 83 model-selected and 28 provisional**; 57 selected phones/sequences are covered by 28 Narrow-specific overrides plus 29 inherited shared mappings.
+- **Narrow status:** the Browser UI may display an IPA-derived Ukrainian research candidate, but Narrow remains `target_compatible=false` and the production profile allowlist is empty. This is not accepted production orthography.
+- **Evidence boundary:** finite combination closure and Python/Browser parity establish deterministic software behavior, not Korean phonetic gold or Ukrainian target accuracy. There is no versioned independently adjudicated Ukrainian target gold set.
 
-See [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Ukrainian target layer](ukrainian-target-layer.md), [IPA-first consistency audit](IPA-FIRST-TARGET-CONSISTENCY-AUDIT-2026-10-11.md), and [latest handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
+See [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Strict/Soft contract](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md), [acceptance gates](../research/ACCEPTANCE-GATES.md) and the [latest execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
+
+## How to read the remainder of this index
+
+The dated checkpoints below are retained as historical integration and research evidence. Their branch counts, PR states, row counts, benchmark scores and readiness statements describe the date in each heading; do not treat them as current unless repeated in the current contract above or the latest handoff.
+
+---
 
 ## Previous repository checkpoint — 2026-11-10 (superseded for the IPA target layer by the 2026-12-09 update)
 
