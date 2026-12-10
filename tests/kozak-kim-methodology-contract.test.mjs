@@ -7,6 +7,8 @@ const index = read('index.html');
 const system = read('system.html');
 const guide = read('docs/WEB-SERVICE-USER-GUIDE.md');
 const target = read('docs/ukrainian-target-layer.md');
+const nativeTable = read('docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md');
+const narrowTable = read('docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md');
 const archive = read('docs/methodology.md');
 const evidenceRegister = read('docs/METHODOLOGY-CLAIMS-AND-EVIDENCE-REGISTER-2026-10-30.md');
 const debateReview = read('docs/METHODOLOGY-DEBATE-REVIEW-2026-10-30.md');
@@ -58,15 +60,44 @@ test('the Ukrainian target method preserves IPA-first mapping distinctions and a
   assert.match(target, /\| 111 \| 83 model-selected, 28 provisional \|/u);
   assert.match(target, /target_compatible=false/u);
   assert.match(target, /36,811 IPA inputs/u);
-  assert.match(target, /There is no versioned, independently adjudicated Ukrainian target gold set/u);
+  assert.match(target, /Current completion is assessed against the declared mapping registries/u);
+  assert.match(target, /Current completion is assessed against the declared mapping registries/u);
 });
 
 test('the browser Narrow output is a research candidate, not accepted production orthography', () => {
   assert.match(system, /дослідницький кандидат/u);
   assert.match(target, /Browser Narrow v36 interface can display an IPA-derived Ukrainian \*research candidate\*/u);
   assert.match(target, /production-profile allowlist remains empty/u);
-  assert.match(target, /model-selected.*not an official Ukrainian standard/u);
+  assert.match(target, /model-selected.*explicit project mapping decision exists/u);
+  assert.match(target, /not an official Ukrainian state standard/u);
   assert.match(target, /provisional/u);
+});
+
+
+test('Native and Narrow have separate complete Hangul component tables', () => {
+  const onsets = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  const vowels = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+  const codas = ['ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  for (const jamo of onsets) {
+    assert.ok(nativeTable.includes(`| ${jamo} |`), 'Native onset table must include ' + jamo);
+    assert.ok(narrowTable.includes(jamo), 'Narrow onset table must include ' + jamo);
+  }
+  for (const jamo of vowels) {
+    assert.ok(nativeTable.includes(`| ${jamo} |`), 'Native vowel table must include ' + jamo);
+    assert.ok(narrowTable.includes(jamo), 'Narrow vowel table must include ' + jamo);
+  }
+  for (const jamo of codas) {
+    assert.ok(nativeTable.includes(`| ${jamo} |`), 'Native coda table must include ' + jamo);
+    assert.ok(narrowTable.includes(`| ${jamo} |`), 'Narrow coda table must include ' + jamo);
+  }
+  assert.match(system, /CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE\.md/u);
+  assert.match(system, /CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE\.md/u);
+  assert.match(guide, /CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE\.md/u);
+  assert.match(guide, /CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE\.md/u);
+  assert.match(narrowTable, /\[ɰi\].*йі/u);
+  assert.match(narrowTable, /\[ɡ\].*ґ/u);
+  assert.match(narrowTable, /\[ɦ\].*г/u);
+  assert.match(narrowTable, /\[x\].*х/u);
 });
 
 test('RR and Hanja remain parallel reference layers, not inputs to Ukrainian adaptation', () => {
