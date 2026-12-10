@@ -615,7 +615,7 @@ def test_narrow_v36_all_rows_obey_default_and_provisional_statuses():
     profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
     assert len(rows) == 111
     assert sum(row["status"] == "model-selected" for row in rows) == 83
-    assert sum(row["status"] == "provisional" for row in rows) == 27
+    assert sum(row["status"] == "provisional" for row in rows) == 28
     assert len({row["mapping_id"] for row in rows}) == 111
     for row in rows:
         result = render_ipa_sequence_to_ukrainian(row["source_ipa"], ipa_profile=profile)
