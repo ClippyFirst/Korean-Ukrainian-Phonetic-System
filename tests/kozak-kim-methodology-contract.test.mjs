@@ -199,9 +199,13 @@ test('complete Native and Narrow correspondence tables are embedded in the publi
   }
   assert.match(system, /ClippyFirst Native — повна базова таблиця/u);
   assert.match(system, /ClippyFirst Narrow v36 — повна таблиця вибраних вузьких відповідників/u);
-  const nativeDetails = system.match(/<details class="methodology-reference" data-reference-profile="native">([\\s\\S]*?)<\\/details>/u)?.[1] || '';
-  const narrowDetails = system.match(/<details class="methodology-reference" data-reference-profile="narrow-v36">([\\s\\S]*?)<\\/details>/u)?.[1] || '';
-  const countBodyRows = (markup) => [...markup.matchAll(/<tbody>([\\s\\S]*?)<\\/tbody>/gu)]
+  const nativeStart = system.indexOf('data-reference-profile="native"');
+  const nativeEnd = system.indexOf('</details>', nativeStart);
+  const narrowStart = system.indexOf('data-reference-profile="narrow-v36"');
+  const narrowEnd = system.indexOf('</details>', narrowStart);
+  const nativeDetails = system.slice(nativeStart, nativeEnd);
+  const narrowDetails = system.slice(narrowStart, narrowEnd);
+  const countBodyRows = (markup) => [...markup.matchAll(/<tbody>([\s\S]*?)<\/tbody>/gu)]
     .reduce((total, match) => total + (match[1].match(/<tr>/gu) || []).length, 0);
   assert.equal(countBodyRows(nativeDetails), 80, 'all Native onset, vowel, coda and Ukrainian phone reference rows are present');
   assert.equal(countBodyRows(narrowDetails), 136, 'all selected Narrow onset, vowel, coda, phone and candidate reference rows are present');
