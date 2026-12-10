@@ -414,3 +414,10 @@ test('research mode keeps its choice concise and shows level-specific guidance o
   assert.match(html,/Детальні правила й межі впевненості/u);
   assert.doesNotMatch(html,/Що м’якший режим, то ширше покриття/u);
 });
+
+
+test('inline methodology reference disclosures have accessible touch targets', () => {
+  const css = read('src/styles/editorial.css');
+  assert.match(css, /\.editorial-site\.system-page \.methodology-reference>summary\{[^}]*min-height:44px/su);
+  assert.match(css, /\.editorial-site\.system-page \.methodology-reference>summary\{[^}]*cursor:pointer/su);
+});
