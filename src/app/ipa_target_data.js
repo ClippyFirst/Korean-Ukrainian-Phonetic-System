@@ -2366,6 +2366,32 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
+    "mapping_id": "N36-UKR-105",
+    "correspondence_ids": [
+      "N36-UKR-105"
+    ],
+    "source_ipa": "ɲa̠",
+    "target_grapheme": "ня",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md#palatal-nasal-vowel-sequences",
+    "notes": "Explicit Narrow v36 longest-match counterpart of the existing shared ɲa → ня sequence. The retracted [a̠] quality remains in source IPA and trace; target spelling follows the already selected Ukrainian sequence. This is a project adaptation decision, not an independently adjudicated target label.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-108",
+    "correspondence_ids": [
+      "N36-UKR-108"
+    ],
+    "source_ipa": "ɲe̞",
+    "target_grapheme": "нє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md#palatal-nasal-vowel-sequences",
+    "notes": "Explicit palatal nasal plus lowered front-mid vowel sequence. Ukrainian нє encodes the soft nasal and front vowel without the malformed concatenation нье; source lowering remains in IPA and trace. Project adaptation decision, not independent target gold.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
     "mapping_id": "N36-UKR-034",
     "correspondence_ids": [
       "N36-UKR-034"
@@ -2376,6 +2402,71 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "scope": "narrow-v36-candidate",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
     "notes": "Optional palatal nasal plus [i]; Ukrainian і already softens н, so ні is preferable to nonstandard ньі. Candidate only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-107",
+    "correspondence_ids": [
+      "N36-UKR-107"
+    ],
+    "source_ipa": "ɲo̞",
+    "target_grapheme": "ньо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md#palatal-nasal-vowel-sequences",
+    "notes": "Explicit Narrow v36 longest-match counterpart of the existing shared ɲo → ньо sequence. The lowered [o̞] quality remains in source IPA and trace; target spelling follows the already selected Ukrainian sequence. This is a project adaptation decision, not an independently adjudicated target label.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-110",
+    "correspondence_ids": [
+      "N36-UKR-110"
+    ],
+    "source_ipa": "ɲø̞",
+    "target_grapheme": "нє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md#palatal-nasal-vowel-sequences",
+    "notes": "Explicit palatal nasal plus lowered front-rounded vowel sequence. Ukrainian нє prioritizes frontness and soft-nasal spelling; rounding loss remains inspectable in source IPA and trace. Project adaptation decision, not independent target gold.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-109",
+    "correspondence_ids": [
+      "N36-UKR-109"
+    ],
+    "source_ipa": "ɲɛ̝",
+    "target_grapheme": "нє",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md#palatal-nasal-vowel-sequences",
+    "notes": "Explicit palatal nasal plus raised front-mid vowel sequence. Ukrainian нє encodes the soft nasal and front vowel without the malformed concatenation нье; source raising remains in IPA and trace. Project adaptation decision, not independent target gold.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-111",
+    "correspondence_ids": [
+      "N36-UKR-111"
+    ],
+    "source_ipa": "ɲɯ",
+    "target_grapheme": "ньи",
+    "status": "provisional",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md#palatal-nasal-vowel-sequences",
+    "notes": "Candidate-only palatal nasal plus unrounded back [ɯ]. The spelling ньи transparently preserves the soft nasal and approximates [ɯ] with и, but the cluster is nonstandard in Ukrainian practical orthography; provisional only.",
+    "mapping_source": "narrow_v36_ipa_target_overrides"
+  },
+  {
+    "mapping_id": "N36-UKR-106",
+    "correspondence_ids": [
+      "N36-UKR-106"
+    ],
+    "source_ipa": "ɲʌ̹",
+    "target_grapheme": "ньо",
+    "status": "model-selected",
+    "scope": "narrow-v36-sequence",
+    "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md#palatal-nasal-vowel-sequences",
+    "notes": "Explicit Narrow v36 longest-match counterpart of the existing shared ɲʌ → ньо sequence. The rounded [ʌ̹] quality remains in source IPA and trace; target spelling follows the already selected Ukrainian sequence. This is a project adaptation decision, not an independently adjudicated target label.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
