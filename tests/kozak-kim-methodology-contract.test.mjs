@@ -186,7 +186,8 @@ test('methodology gives conditional examples and separates evidence from project
   assert.match(system, /проєктна конвенція/u);
 
   assert.ok(sourceRegister.includes('10.1006/jpho.2001.0153'), 'Korean stop contrast source must be registered');
-  assert.ok(sourceRegister.includes('10.25022/RSKLE.2021.14.133'), 'Korean-Ukrainian vowel study must be registered');
+  assert.ok(sourceRegister.includes('10.25022/RSKLE.2021.14.113'), 'Korean-Ukrainian vowel study must be registered');
+  assert.ok(!sourceRegister.includes('10.25022/RSKLE.2021.14.133'), 'incorrect DOI variant must not remain in the source register');
 });
 
 
