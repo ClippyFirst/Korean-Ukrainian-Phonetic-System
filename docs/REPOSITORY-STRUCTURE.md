@@ -1,5 +1,20 @@
 # Repository structure and ownership guide
 
+## Current repository state — 2026-12-10
+
+- `main` is the sole integration branch. Continue ordinary owner-approved work there; preserve historical branches and do not merge or delete them merely because they remain open.
+- `system.html` is the concise public methodology. `docs/WEB-SERVICE-USER-GUIDE.md` is the current interface guide. `docs/methodology.md` is a technical research/benchmark archive, not the user-facing methodology.
+- Current browser paths are practical g2pK and detailed ClippyFirst Native broad v2 / Narrow v36. Strict and Soft are the only active morphology policies.
+- The Narrow v36 target overlay has 111 rows (83 model-selected, 28 provisional). Its Browser output is a research candidate; `target_compatible=false` and the production profile allowlist is empty.
+- Finite software closure and 36,811-input Python/Browser parity are verified. Independent Korean Narrow IPA/audio gold and Ukrainian target gold/reviewer evaluation remain open; the project is not release-ready.
+- Open PR #556 was reviewed and its useful adapter work was ported to main in the 2026-12-09 continuation; the divergent branch was left intact rather than merged blindly. See the latest handoff for exact disposition and current PR state.
+
+See [documentation map](README.md), [acceptance gates](../research/ACCEPTANCE-GATES.md), [roadmap](../research/ROADMAP.md), [agent workflow guide](AGENT-WORKFLOWS.md) and [latest handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
+
+---
+
+# Repository structure and ownership guide
+
 ## Current repository state — 2026-11-10
 
 - `main` is the sole active integration branch. Five-dataset benchmark integration PR #465 merged as `e8ebed5b9ccb67255209ccb20efa45ae0236bcbe`.
