@@ -1,3 +1,58 @@
+# Current repository audit — 2026-12-10
+
+## Scope and baseline
+
+Audited `main`, recent commits, open PRs, repository guidance, public HTML, runtime mode selectors, IPA→Ukrainian renderer, target registries, user guide, methodology archive, acceptance gates, test contracts and relevant CI workflows.
+
+- **Baseline at start:** `4e694573f93e2e8e7c935375b1ab3cbc62e20b70`.
+- **Implementation/documentation checkpoint:** `0b7057e45e8a06d2e7ac168009b2891de50641ee` on `main`.
+- **Mainline policy:** `main` remains the sole integration branch; no force-push, branch deletion or blind PR merge.
+
+## Findings and completed reconciliation
+
+- The former `system.html` contained approximately 86,000 characters / 608 lines and mixed the user guide with old benchmark, CI, PR and research history. It has been replaced by six concise user-oriented modules and four navigation groups.
+- Current modes are practical browser g2pK and detailed Native broad v2 / Narrow v36. Strict and Soft are the only active morphology policies; legacy Super-soft and practical values are not current.
+- The current pipeline is Korean orthography → supported structural/morphological analysis → Korean surface IPA → IPA target adapter → Ukrainian practical orthography.
+- The Narrow v36 target overlay has 111 rows (83 model-selected, 28 provisional); 57 selected units are covered by 28 Narrow-specific overrides and 29 inherited shared mappings. The Browser may show an IPA-derived research candidate, but `target_compatible=false` and the production allowlist is empty.
+- The shared/default IPA override registry has 53 rows (47 model-selected, 6 provisional).
+- The public method explicitly explains affricates `дз/дж`, the distinction `г/ґ/х`, aspiration notation, fortisness and selected vowel approximations. It distinguishes project mappings from independent validation.
+- Detailed benchmark history, stress tests, source registries and corpus artifacts remain preserved outside the public method.
+
+## Task ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| New concise public methodology | DONE_VERIFIED | `system.html`, six sections / four TOC groups |
+| Current user guide and documentation navigation | DONE_VERIFIED | `docs/WEB-SERVICE-USER-GUIDE.md`, `docs/README.md`, root README |
+| Target adapter status and historical-snapshot reconciliation | DONE_VERIFIED | `docs/ukrainian-target-layer.md`, dated Native/Narrow contract update |
+| Master benchmark matrix and audit register update | DONE_VERIFIED | `docs/coverage-matrix.md`, `docs/final-audit.md`, this audit |
+| Research roadmap / acceptance status | DONE_VERIFIED | `research/ROADMAP.md`, `research/ACCEPTANCE-GATES.md`, `research/MASTER-DIRECTIVE.md` |
+| Browser/Node, Python, wheel, build and rendered visual verification | DONE_VERIFIED | Runs below |
+| Independent Korean Narrow IPA/audio gold | BLOCKED | No independently adjudicated, speaker-/dialect-/style-matched gold set |
+| Independent Ukrainian target gold / blind native-reader evaluation | BLOCKED | No versioned target gold set or independent target-language adjudication |
+| Narrow production certification | BLOCKED | Production allowlist remains empty; `target_compatible=false` |
+
+## Open PR disposition
+
+- **#556** remains open and unmerged. Its branch contains an older 105-row Narrow overlay; main has the expanded 111-row registry and later renderer/tests. The useful adapter work is present on main; merging the stale branch would risk regression. Branch left intact.
+- **#532** remains a draft evidence audit for gold-side IPA alternatives; not part of this user-methodology change.
+- **#522** remains a draft surface-phonemic transducer research branch; not part of this user-methodology change.
+- No branch was deleted or force-pushed.
+
+## Exact verification checkpoint
+
+On `0b7057e45e8a06d2e7ac168009b2891de50641ee`:
+
+- Tests workflow [48565493728](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48565493728): **PASS** — Node test suite 1,846/1,846; Python 3.11, 3.12 and 3.13; clean wheel; teacher-corpus audit.
+- Verify workflow [48565494110](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48565494110): **PASS** — Browser regression/build, Python regression/data integrity and clean wheel. Official NIKL metadata-only inventory was **SKIPPED by policy**, not passed.
+- Rendered editorial review [48565493877](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48565493877): **PASS** — desktop, tablet and mobile.
+- Master table / research artifacts [48565493956](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48565493956): **PASS**.
+- Pages deployment [48565493942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48565493942): browser tests/build and Python 3.11/3.12/3.13 had passed; artifact upload/deployment was still running at the time of this audit entry. Final live-smoke result is added in the current handoff.
+
+**Readiness:** research-ready software prototype, not independently linguistically certified or production-release-ready. Programmatic coverage and parity do not substitute for the missing Korean IPA and Ukrainian target gold evidence.
+
+---
+
 ## 2026-12-08 — five-stage symmetric all-engine normalization diagnostic (PARTIAL)
 
 PR [#544](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/544) adds a diagnostic replay of the five cumulative symmetric normalization stages across the six source-IPA benchmark tracks and all eleven engine identities. The generator validates each engine's occurrence ledger against a shared track identity, checks the Narrow v36 primary output ledger against the same cohort (including row ID when supplied), counts abstentions against the eligible denominator, and asserts monotonic Exact counts between stages. The artifact is aggregate-only.
