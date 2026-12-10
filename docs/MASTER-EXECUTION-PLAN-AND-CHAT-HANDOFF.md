@@ -56,7 +56,7 @@
 
 1. Replaced the 86k-character / 608-line research-heavy `system.html` with a concise public methodology of approximately 18k characters: six user-oriented sections and four short navigation groups. The page keeps the existing design language and URL.
 2. Rewrote `docs/WEB-SERVICE-USER-GUIDE.md` to describe the current g2pK, Native broad v2, Narrow v36, Strict and Soft behavior.
-3. Reconciled the target adapter's current status in `docs/ukrainian-target-layer.md`: 53 shared/default overrides (47 model-selected, 6 provisional); 111 Narrow v36 rows (83 model-selected, 28 provisional); Browser Narrow research candidate versus withheld production-compatible Python output; no independent Ukrainian target gold.
+3. Reconciled the target adapter's current status in `docs/ukrainian-target-layer.md`: 53 shared/default overrides (47 model-selected, 6 provisional); 111 Narrow v36 rows (83 model-selected, 28 provisional); Browser Narrow research candidate versus withheld production-compatible Python output.
 4. Added a superseding 2026-12-10 note to the pre-adapter Native/Narrow contract; labelled `docs/methodology.md` as a research/benchmark archive rather than the public method.
 5. Updated the root README entry points, documentation index, repository structure, agent workflow guide, master syllable-table note, benchmark coverage matrix, final audit, repository audit register, research roadmap, acceptance gates and master directive. Historical benchmark/source/PR records were retained and explicitly labelled as historical where needed.
 6. Updated documentation, editorial, deployment-smoke and live-browser-smoke contracts to validate the concise page, current wording, visible anchors and six-link navigation.
