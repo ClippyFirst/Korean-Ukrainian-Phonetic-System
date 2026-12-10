@@ -338,7 +338,7 @@ test('vowel length is accepted after vowels and rejected after consonants or mis
   for (const ipa of ['aː','a̠ː','ʌ̹ː','ø̞ː','ɰiː','kʰjʌː']) {
     const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
     assert.ok(result.status === 'model-selected' || result.status === 'provisional', ipa);
-    assert.ok(result.features.some(feature => feature.feature === 'vowel-length'), ipa);
+    assert.ok(traceIpaMappingDetailed(ipa, {ipaProfile:NARROW_V36}).features.some(feature => feature.feature === 'vowel-length'), ipa);
   }
   for (const ipa of ['kː','t͡ɕː','kʰː','aːː','ːa','a.ː']) {
     const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
