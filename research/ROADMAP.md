@@ -10,7 +10,7 @@
 - **Acceptance approach:** internal completion uses source registries, explicit mapping decisions/statuses, provenance, fail-closed behavior, regression coverage and Python/Browser parity. No measured target-accuracy claim is made.
 - **DEFERRED:** optional neural inference and arbitrary IPA strings outside the declared Narrow inventory.
 
-**Readiness:** software-verified research prototype; not release-ready or independently linguistically certified. The latest [acceptance gates](ACCEPTANCE-GATES.md), [Ukrainian target contract](../docs/ukrainian-target-layer.md) and [master handoff](../docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) are authoritative for continuation.
+**Readiness:** software-verified research prototype; not production-release-ready while the Narrow production allowlist remains empty. The latest [acceptance gates](ACCEPTANCE-GATES.md), [Ukrainian target contract](../docs/ukrainian-target-layer.md) and [master handoff](../docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) are authoritative for continuation.
 
 ---
 
