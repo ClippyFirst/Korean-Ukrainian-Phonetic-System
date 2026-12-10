@@ -19,7 +19,7 @@ test('Pages smoke assertion stays synchronized with the practical-mode UI contra
   assert.match(workflow, /grep -Fq 'Введіть корейський текст або виберіть приклад — результат оновлюється під час введення\.' "\$index_file"/u,
     'deployed Pages smoke must verify live-input guidance');
   assert.match(index, /Введіть корейський текст або виберіть приклад — результат оновлюється під час введення\./u);
-  assert.ok(!index.includes('Практичний режим точно відтворює вихід JavaScript-порту g2pK без словникових виправлень'), 'obsolete smoke phrase must not be reintroduced');
+  assert.ok(!index.includes('Практичний режим точно відтворює вихід JavaScript-порт(?:у)? g2pK без словникових виправлень'), 'obsolete smoke phrase must not be reintroduced');
 });
 
 test('Pages smoke contracts cover the mode selector and system-page title', () => {
@@ -67,7 +67,7 @@ test('live Hanja smoke reads the hidden supporting card without treating it as v
 });
 
 test('technical engine provenance is kept on the researcher-facing methodology page', () => {
-  assert.doesNotMatch(index, /JavaScript-порту g2pK/u);
+  assert.doesNotMatch(index, /JavaScript-порт(?:у)? g2pK/u);
   assert.match(index, /href="\.\/system\.html">«Методологія»/u);
   assert.match(system, /JavaScript-порт g2pK/u);
   assert.match(browserSmoke, /technical engine provenance must remain available on the researcher-facing methodology page/u);
