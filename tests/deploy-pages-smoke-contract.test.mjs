@@ -25,7 +25,7 @@ test('Pages smoke assertion stays synchronized with the practical-mode UI contra
 test('Pages smoke contracts cover the mode selector and system-page title', () => {
   assert.match(workflow, /grep -Fq 'id="mode-practical"' "\$index_file"/u);
   assert.ok(index.includes('id="mode-practical"'), 'practical mode selector must exist in index.html');
-  assert.match(workflow, /grep -Fq '<title>Система \/ 한국어 → УКРАЇНСЬКА<\/title>' "\$system_file"/u);
+  assert.ok(workflow.includes("grep -Fq '<title>Методологія / 한국어 → УКРАЇНСЬКА</title>'"), 'Pages smoke must verify the current methodology title');
   assert.ok(system.includes('<title>Методологія / 한국어 → УКРАЇНСЬКА</title>'), 'system-page title must match smoke assertion');
 });
 
