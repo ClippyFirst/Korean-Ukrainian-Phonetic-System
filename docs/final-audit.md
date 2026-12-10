@@ -27,7 +27,7 @@
 - Browser G2P [48571547906](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547906): PASS.
 - Master table / research artifacts [48571547812](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547812): PASS.
 - Editorial desktop/tablet/mobile review [48571548651](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571548651): PASS.
-- Verify run [48571918852](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571918852) exposed two obsolete wording assertions in `tests/kozak-kim-methodology-contract.test.mjs`; they were updated to assert the current policy and complete table links. Latest rerun is tracked in the master handoff and must pass before final CI status is marked green.
+- Verify run [48571918852](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571918852) exposed two obsolete wording assertions in `tests/kozak-kim-methodology-contract.test.mjs`; they were updated to assert the current policy and complete table links. Exact PR-head rerun on `11ffdad` passed in Verify [48573746192](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573746192); see the task ledger above for all six successful workflows.
 
 ## Branch and PR
 
