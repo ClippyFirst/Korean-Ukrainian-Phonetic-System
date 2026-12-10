@@ -3,7 +3,7 @@
 ## Start here
 
 - **Using the service:** [public web app](https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/) · [short user guide](docs/WEB-SERVICE-USER-GUIDE.md)
-- **Understanding the method:** [concise public methodology](system.html)
+- **Understanding the method:** [concise public methodology](system.html) · [complete Native correspondence table](docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md) · [complete Narrow v36 correspondence table](docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md)
 - **Technical implementation and evidence:** [documentation index](docs/README.md) · [IPA→Ukrainian target contract](docs/ukrainian-target-layer.md) · [research acceptance gates](research/ACCEPTANCE-GATES.md)
 
 This README retains detailed engineering notes, dated benchmark snapshots and historical research checkpoints. For the current user-facing explanation, start with `system.html`; do not treat old dated sections below as current runtime documentation.
