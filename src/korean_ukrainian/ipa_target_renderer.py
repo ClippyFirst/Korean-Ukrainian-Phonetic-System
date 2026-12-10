@@ -197,10 +197,14 @@ def render_ipa_sequence_to_ukrainian(
             "ignored_source_markers": [],
         }
 
+    has_renderable_segment = any(
+        not char.isspace() and char not in ".#ː" for char in source_ipa
+    )
     invalid_length_offset = next(
         (
             index for index, char in enumerate(source_ipa)
-            if char == "ː" and not _is_vowel_length_marker_position(source_ipa, index)
+            if has_renderable_segment and char == "ː"
+            and not _is_vowel_length_marker_position(source_ipa, index)
         ),
         None,
     )
