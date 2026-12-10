@@ -40,10 +40,7 @@ try {
         }
         await page.screenshot({path:`${outputDir}/index-${viewport.name}-supporting-details-open.png`,fullPage:true});
         await supportingDisclosure.locator('summary').click();
-        const longTextDisclosure=page.locator('.long-text-example');
-        await longTextDisclosure.locator('summary').click();
-        if(!await page.locator('#nikl-stress-example').isVisible()) failures.push(`index.html at ${viewport.name}: long-text stress fixture must remain available on demand`);
-        await longTextDisclosure.locator('summary').click();
+        if(await page.locator('.long-text-example,#nikl-stress-example').count()) failures.push(`index.html at ${viewport.name}: long-corpus stress controls must stay out of the public workbench`);
         const practicalSwitchVisible=await page.locator('.ua-output-switch').isVisible();
         if(practicalSwitchVisible) failures.push(`index.html at ${viewport.name}: candidate switch should be hidden when no alternative Ukrainian candidate exists`);
         const practicalIpaLabel=(await page.locator('#ipa-output-label').innerText()).trim();
@@ -94,16 +91,17 @@ try {
         if(!await researchMode.isChecked() || await researchOptions.evaluate(element=>element.hidden)){
           failures.push(`index.html at ${viewport.name}: research mode selection must reveal its controls`);
         }
-        const advancedResearch=page.locator('.research-advanced-disclosure');
-        if(await advancedResearch.evaluate(element=>element.open)) failures.push(`index.html at ${viewport.name}: advanced research details should start collapsed`);
-        await advancedResearch.locator('summary').click();
-        if(!await page.locator('#extended-ipa-enabled').isVisible() || !await advancedResearch.locator('.soft-morphology-hint').isVisible()){
-          failures.push(`index.html at ${viewport.name}: coverage metrics and Extended IPA must remain available inside the advanced disclosure`);
+        const technicalDetails=page.locator('#panel-extended-ipa .extended-ipa-details');
+        await technicalDetails.waitFor({state:'visible'});
+        if(await technicalDetails.evaluate(element=>element.open)) failures.push(`index.html at ${viewport.name}: technical IPA details should start collapsed`);
+        await technicalDetails.locator('summary').click();
+        if(!await page.locator('#extended-ipa-broad').isVisible() || !await page.locator('#extended-ipa-narrow').isVisible()){
+          failures.push(`index.html at ${viewport.name}: technical IPA layers must remain available in the detail panel`);
         }
-        await page.screenshot({path:`${outputDir}/index-${viewport.name}-research-advanced-open.png`,fullPage:true});
-        await advancedResearch.locator('summary').click();
-        const slider=page.locator('#morphology-level');
-        await slider.waitFor({state:'visible'});
+        await page.screenshot({path:`${outputDir}/index-${viewport.name}-research-technical-details-open.png`,fullPage:true});
+        await technicalDetails.locator('summary').click();
+        const levelChoices=page.locator('input[name="morphology-level"]');
+        await levelChoices.first().waitFor({state:'visible'});
         const expectedLevels=['Строгий','М’який'];
         const levelGuidance=[];
         const setResearchEngine=async value=>page.locator(`input[name="research-engine"][value="${value}"]`).check();
@@ -121,16 +119,14 @@ try {
           const activeIpaLabel=(await page.locator('#ipa-output-label').innerText()).trim();
           if(activeIpaLabel!==expectedIpaLabel) failures.push(`index.html at ${viewport.name}: ${profile.label} must label its IPA layer as ${expectedIpaLabel}, got ${activeIpaLabel}`);
           for(let level=0;level<expectedLevels.length;level++){
-            await slider.evaluate((element,value)=>{
-              element.value=String(value);
-              element.dispatchEvent(new Event('input',{bubbles:true}));
-            },level);
-            const label=(await page.locator('#morphology-level-value').innerText()).trim();
+            const control=page.locator(level===0?'#morphology-strict':'#morphology-soft');
+            await control.check();
+            const label=(await page.locator('#morphology-level-value').textContent()).trim();
             const guidance=(await page.locator('#morphology-level-guidance').innerText()).trim();
-            const ariaValue=await slider.getAttribute('aria-valuetext');
+            const selected=await control.isChecked();
             const modeStatus=(await page.locator('#phonology-status-value').innerText()).trim();
-            if(label!==expectedLevels[level]||ariaValue!==expectedLevels[level]||!guidance){
-              failures.push(`index.html at ${viewport.name}: research slider level ${level} is not synchronized with its visible and accessible description: ${JSON.stringify({label,ariaValue,guidance})}`);
+            if(label!==expectedLevels[level]||!selected||!guidance){
+              failures.push(`index.html at ${viewport.name}: Strict/Soft radio choice ${level} is not synchronized with its accessible description: ${JSON.stringify({label,selected,guidance})}`);
             }
             if(!modeStatus.includes(`Дослідницький режим · ${expectedLevels[level]} рівень`)||!modeStatus.includes(profile.label)||!modeStatus.includes(profile.engineHint)){
               failures.push(`index.html at ${viewport.name}: result metadata does not identify the active research level and profile ${profile.label}: ${modeStatus}`);
@@ -138,9 +134,9 @@ try {
             if(profile.value==='narrow-v36'){
               const narrowOutput=(await page.locator('#result-ukrainian').innerText()).trim();
               const copyDisabled=await page.locator('#ukrainian-copy-button').isDisabled();
-              const extendedIpaDisabled=await page.locator('#extended-ipa-enabled').isDisabled();
-              if(narrowOutput!=='ка'||copyDisabled||!extendedIpaDisabled){
-                failures.push(`index.html at ${viewport.name}: Narrow v36 must expose its IPA-derived Ukrainian output, keep it copyable, and disable the Native-only extended IPA toggle: ${JSON.stringify({narrowOutput,copyDisabled,extendedIpaDisabled})}`);
+              const technicalDetailsVisible=await page.locator('#panel-extended-ipa .extended-ipa-details').isVisible();
+              if(narrowOutput!=='ка'||copyDisabled||!technicalDetailsVisible){
+                failures.push(`index.html at ${viewport.name}: Narrow v36 must expose its IPA-derived Ukrainian output, keep it copyable, and retain collapsed technical IPA details: ${JSON.stringify({narrowOutput,copyDisabled,technicalDetailsVisible})}`);
               }
             }
             levelGuidance.push({profile:profile.value,label,ariaValue,guidance,modeStatus});
@@ -148,10 +144,7 @@ try {
           }
         }
         await setResearchEngine('native');
-        await slider.evaluate(element=>{
-          element.value='1';
-          element.dispatchEvent(new Event('input',{bubbles:true}));
-        });
+        await page.locator('#morphology-soft').check();
         await page.locator('.trace-disclosure').last().locator('summary').click();
       }
 
@@ -215,7 +208,7 @@ try {
             const style=getComputedStyle(el);
             return rect.width>0 && rect.height>0 && style.visibility!=='hidden' && style.display!=='none';
           });
-        const touchControls = visible('button, summary, .site-nav a');
+        const touchControls = visible('button, summary, .site-nav a, .morphology-choice');
         return {
           requestedWidth:expectedWidth,
           viewportWidth:innerWidth,
@@ -283,7 +276,7 @@ try {
           supportingResultGridChildrenAreCards:pageName==='index.html'?[...(document.querySelector('.supporting-result-grid')?.children??[])].every(el=>el.matches('.result-card')):null,
           supportingResultGridCardCount:pageName==='index.html'?document.querySelectorAll('.supporting-result-grid > .result-card').length:null,
           supportingResultsCollapsed:pageName==='index.html'?document.querySelector('.supporting-results-disclosure')?.open===false:null,
-          taskOrder:pageName==='index.html'?['#source-input','#input-module-guidance','#transliteration-mode','#example-button','#output-module-guidance','#panel-ukrainian','#panel-ipa','#panel-romanization'].map(selector=>{
+          taskOrder:pageName==='index.html'?['#source-input','#input-module-guidance','#transliteration-mode','#output-module-guidance','#panel-ukrainian','#panel-ipa','#panel-romanization'].map(selector=>{
             const el=document.querySelector(selector);
             return el?{selector,top:Math.round(el.getBoundingClientRect().top)}:{selector,top:null};
           }):['.hero-copy','.specimen-flow','.system-intro','.methodology-reading-guide','.methodology-toc','.doc-section'].map(selector=>{
@@ -318,10 +311,13 @@ try {
         const list=document.querySelector('#trace-list');
         const style=list?getComputedStyle(list):null;
         const row=list?.querySelector('.trace-row');
-        return {researchVisible:!document.querySelector('#research-options')?.hidden,advancedCollapsed:document.querySelector('.research-advanced-disclosure')?.open===false,sliderVisible:Boolean(document.querySelector('#morphology-level')?.getBoundingClientRect().height),sliderHeight:Math.round(document.querySelector('#morphology-level')?.getBoundingClientRect().height??0),sliderValue:document.querySelector('#morphology-level')?.getAttribute('aria-valuetext')??null,gridDisplay:style?.display??null,gridColumns:style?.gridTemplateColumns?.split(' ').length??0,rowDisplay:row?getComputedStyle(row).display:null,rowCount:list?.querySelectorAll('.trace-row').length??0};
+        const choices=[...document.querySelectorAll('input[name="morphology-level"]')];
+        const selected=choices.find(control=>control.checked);
+        const technicalDetails=document.querySelector('#panel-extended-ipa .extended-ipa-details');
+        return {researchVisible:!document.querySelector('#research-options')?.hidden,technicalDetailsCollapsed:technicalDetails?.open===false,radioChoiceCount:choices.length,selectedLevel:selected?.value??null,selectedLabel:document.querySelector('#morphology-level-value')?.textContent?.trim()??null,gridDisplay:style?.display??null,gridColumns:style?.gridTemplateColumns?.split(' ').length??0,rowDisplay:row?getComputedStyle(row).display:null,rowCount:list?.querySelectorAll('.trace-row').length??0};
       }):null;
-      if(pageName==='index.html'&&(!researchUi.researchVisible||!researchUi.advancedCollapsed||!researchUi.sliderVisible||researchUi.sliderValue!=='М’який'||researchUi.gridDisplay!=='grid'||researchUi.gridColumns<1||researchUi.rowDisplay!=='grid'||(viewport.touch&&researchUi.sliderHeight<44))){
-        failures.push(`${pageName} at ${viewport.name}: research slider or compact syllable trace is not rendered as an interactive responsive grid: ${JSON.stringify(researchUi)}`);
+      if(pageName==='index.html'&&(!researchUi.researchVisible||!researchUi.technicalDetailsCollapsed||researchUi.radioChoiceCount!==2||researchUi.selectedLevel!=='1'||researchUi.selectedLabel!=='М’який'||researchUi.gridDisplay!=='grid'||researchUi.gridColumns<1||researchUi.rowDisplay!=='grid')){
+        failures.push(`${pageName} at ${viewport.name}: Strict/Soft radio controls or compact syllable trace are not rendered as a responsive research UI: ${JSON.stringify(researchUi)}`);
       }
       const file = `${outputDir}/${pageName.replace('.html','')}-${viewport.name}.png`;
       await page.screenshot({path:file,fullPage:true,animations:'disabled'});
@@ -363,8 +359,8 @@ try {
       if (pageName === 'system.html' && !metrics.methodologyGuideVisible) {
         failures.push(prefix + ': methodology reading guide is not visible');
       }
-      if (pageName === 'system.html' && (metrics.methodologyTocGroups !== 4 || metrics.methodologyTocLinks !== 24)) {
-        failures.push(prefix + ': methodology contents must show four topic groups and all 24 section links: ' + JSON.stringify({groups:metrics.methodologyTocGroups,links:metrics.methodologyTocLinks}));
+      if (pageName === 'system.html' && (metrics.methodologyTocGroups !== 4 || metrics.methodologyTocLinks !== 25)) {
+        failures.push(prefix + ': methodology contents must show four topic groups and all 25 section links: ' + JSON.stringify({groups:metrics.methodologyTocGroups,links:metrics.methodologyTocLinks}));
       }
       if (pageName === 'index.html' && metrics.modeOptionContrast.some(item=>item.strong<4.5||item.detail<4.5)) {
         failures.push(prefix + ': mode option text must meet WCAG AA against its rendered surface: ' + JSON.stringify(metrics.modeOptionContrast));
@@ -419,4 +415,4 @@ try {
 }
 
 assert.deepEqual(failures,[],failures.join('\n'));
-console.log('Editorial browser review passed: 10 page/viewport combinations plus practical and all three research-level screenshots at five widths.');
+console.log('Editorial browser review passed: 10 page/viewport combinations plus practical, both research profiles and both Strict/Soft choices at five widths.');
