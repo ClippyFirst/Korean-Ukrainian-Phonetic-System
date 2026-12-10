@@ -1,3 +1,48 @@
+# 2026-12-10 — complete Native and Narrow Korean→Ukrainian correspondence tables (IN PROGRESS: final exact-head Verify rerun)
+
+## Baseline and implementation
+
+- **Starting `main`:** `16443d098785e4090a19c194957759b30258deab`.
+- **Working branch:** `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
+- **PR:** [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558), open and unmerged.
+- **Latest implementation checkpoint before this handoff edit:** `5d124cc46521c8c206ca4d9b27295a8945c2160f`.
+- Runtime code and CSV registries were not changed by this documentation task.
+
+## Deliverables
+
+- `docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md`: Native broad tables for all 19 onsets, 21 vowels, 27 non-empty codas; context-conditioned lenis voicing; compound codas; IPA-to-Ukrainian affricates, fricatives, `г/ґ/х`, aspiration and fortis notation.
+- `docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md`: separate Narrow v36 tables for all onsets, vowels and codas; selected narrow phones; contextual ㅎ allophones; quality-marked vowels; longest-match sequences; and provisional candidate-only mappings.
+- `system.html`, `docs/WEB-SERVICE-USER-GUIDE.md`, `docs/README.md` and root `README.md` link to both tables.
+- `docs/ukrainian-target-layer.md`, `research/ACCEPTANCE-GATES.md`, `research/ROADMAP.md`, `docs/coverage-matrix.md`, this handoff, `docs/final-audit.md`, and the current repository audit were reconciled with the new project-facing acceptance policy.
+
+## Methodological decisions
+
+- Do not create a flat Hangul→Ukrainian substitution table. The documented route remains Hangul structure and supported context → Korean surface IPA → profile-specific IPA→Ukrainian adaptation.
+- The modern Hangul grid is 19 × 21 × 28 = 11,172 syllable blocks. It is represented compositionally by onset, nucleus and coda tables, not by 11,172 unrelated manual rules.
+- Native uses the shared/default target map; Narrow v36 uses its profile-isolated overlay. Current counts remain 53 shared/default overrides (47 model-selected, 6 provisional) and 111 Narrow rows (83 model-selected, 28 provisional; 57 selected phones/sequences covered by 28 Narrow-specific plus 29 inherited mappings).
+- `model-selected` means an explicit project mapping decision; `provisional` remains a candidate-only status. The tables explain feature loss and avoid presenting approximations as sound identity.
+- External review is not a prerequisite for this documentation or internal engineering task. No measured Ukrainian target-accuracy claim is made.
+
+## Verification ledger
+
+| Check | Evidence | Status |
+|---|---|---|
+| Tests, Python 3.11/3.12/3.13, clean wheel, teacher-corpus audit | [run 48571547768](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547768) on earlier docs checkpoint | PASS |
+| System Verify, Python regression/data integrity, Browser regression/build, clean wheel | [run 48571548016](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571548016) on earlier docs checkpoint | PASS; NIKL metadata-only inventory SKIPPED by policy |
+| Browser G2P integration | [run 48571547906](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547906) | PASS |
+| Master table / research artifact generation | [run 48571547812](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547812) | PASS |
+| Rendered desktop/tablet/mobile review | [run 48571548651](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571548651) | PASS |
+| Latest Verify after target-contract wording change | [run 48571918852](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571918852) | FAIL: two stale assertions in `tests/kozak-kim-methodology-contract.test.mjs` still required superseded wording; 1,844/1,846 passed. Runtime and Python jobs passed. |
+| Test-contract correction | commit `5d124cc46521c8c206ca4d9b27295a8945c2160f` | Updated assertions to test the current acceptance wording and added explicit Native/Narrow component-table/link coverage. |
+| Exact-head Verify after test correction | [run 48572581559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48572581559) | IN PROGRESS at handoff update; do not mark passed until completed. |
+
+## Remaining task
+
+- **PARTIAL:** wait for the exact-head Verify on the latest PR head, repair any genuine failures and rerun. The documentation/registry alignment is complete; no runtime behavior change is in scope.
+- PR #558 remains open and unmerged. Do not merge it automatically; integration remains an owner decision.
+
+---
+
 # 2026-12-10 — concise public methodology and repository reconciliation (DONE_VERIFIED)
 
 ## Baseline and final source state
