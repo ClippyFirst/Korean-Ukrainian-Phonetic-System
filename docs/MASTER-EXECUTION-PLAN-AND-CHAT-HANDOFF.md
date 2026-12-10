@@ -6242,3 +6242,15 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - Existing non-blocking warnings remain: Vite large-chunk warning and upstream Node deprecation notices. No build/test failure remained on the final implementation/CI head.
 
 **Final acceptance state:** selected Narrow v36 software coverage is DONE_VERIFIED; target accuracy remains PARTIAL/BLOCKED by the absence of a versioned Ukrainian target gold set and independent target-language review. Production adapter compatibility remains disabled.
+
+
+## 2026-12-10 — Narrow v36 exhaustive combination audit and gap repair
+
+- **DONE_VERIFIED (implementation):** added seven longest-match palatal-nasal/vowel correspondences (ɲa̠, ɲʌ̹, ɲo̞, ɲe̞, ɲɛ̝, ɲø̞, ɲɯ). Six are model-selected project spelling decisions; ɲɯ→ньи is provisional and candidate-only. This repairs the discovered ɲ + vowel gaps and prevents malformed "нье" composition.
+- **DONE_VERIFIED (finite combinatorial closure):** Browser and Python tests enumerate 333 C–V pairs and all **12,321** C–V–C combinations from 37 selected consonant units and 9 selected nuclei. Every combination is fully consumed in the IPA trace; 296 combinations are provisional and remain unavailable by default; zero combinations are unmapped.
+- **DONE_VERIFIED (diacritic fail-closed audit):** all 20 non-tie modifier marks are exercised singly and in every ordered pair across the 46 selected segment units. Only explicit mapping entries and vowel-final ː are accepted; unsupported stacks fail closed.
+- **DONE_VERIFIED (length semantics):** ː is accepted only after a vowel base and remains visible in IPA/feature trace. Misplaced, duplicate and consonant-final length markers fail closed rather than being stripped.
+- **DONE_VERIFIED (affricate parser):** above/below tie-bar variants of t͡s, d͡z, t͡ɕ, d͡ʑ, t͡ʃ, and d͡ʒ parse atomically; unsupported tie-bar sequences produce an unknown token.
+- **PARTIAL (linguistic validity):** C–V–C closure is a rendering invariant, not proof that every enumerated CVC is a legal Korean syllable or that its Ukrainian spelling is optimal. Independent Korean phonotactic review and Ukrainian target gold/reviewer evaluation remain required.
+- **Updated Narrow overlay:** 111 rows (83 model-selected, 28 provisional); the original 57-phone inventory coverage remains unchanged.
+
