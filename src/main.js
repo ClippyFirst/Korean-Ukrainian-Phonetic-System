@@ -262,7 +262,7 @@ function renderExtendedIpa(source,useG2p,morphologyMode='strict'){
   if(extendedIpaNarrow)extendedIpaNarrow.textContent=view.layers.narrow.ipa
     ? formatIpaForDisplay(view.layers.narrow.ipa)+' · '+narrowSetLabel+': '+narrowOutputSet.length+' сумісних форм у множині'+narrowSoftNote
     : 'Невизначено: IPA не формується для цього фрагмента';
-  if(extendedIpaStatus)extendedIpaStatus.textContent='Режим: '+(morphologyMode==='soft'?'Soft · резервні фрагменти з нижчою впевненістю':'Strict')+'. Широкий шар: '+view.layers.broad.profile_id+'. Вузький профіль: '+view.layers.narrow.profile_id+' · v'+view.layers.narrow.profile_version+' · '+view.layers.narrow.status+'. У Strict режимі Narrow Exact містить primary та джерельно позначені сумісні варіанти; у Soft цей набір є діагностичним набором кандидатів. Український запис формується окремим IPA → українським адаптером; невідомі сегменти не вгадуються.';
+  if(extendedIpaStatus)extendedIpaStatus.textContent='Режим: '+(morphologyMode==='soft'?'Soft · резервні фрагменти з нижчою впевненістю':'Strict')+'. Широкий шар: '+view.layers.broad.profile_id+'. Вузький профіль: '+view.layers.narrow.profile_id+' · v'+view.layers.narrow.profile_version+' · '+view.layers.narrow.status+'. У Strict режимі Narrow Exact оцінює повну множину primary та всіх джерельно позначених сумісних варіантів; у Soft цей набір є діагностичним набором кандидатів. Український запис формується окремим IPA → українським адаптером; невідомі сегменти не вгадуються.';
   if(extendedIpaVariants){
     extendedIpaVariants.textContent='';
     const narrowVariants=[...new Map(view.layers.narrow.variants.map(variant=>[variant.ipa,variant])).values()];

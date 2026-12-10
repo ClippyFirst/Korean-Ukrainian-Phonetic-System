@@ -43,16 +43,16 @@ test('service modules pair the input and output objects with concise guidance',(
   assert.match(html,/Український запис — головний результат/u);
   assert.match(html,/class="module-guidance module-guidance-dark"/u);
   assert.match(html,/результат оновлюється під час введення/u);
-  assert.match(html,/Кнопка «Перетворити» повторно запускає обробку/u);
+  assert.doesNotMatch(html,/Кнопка «Перетворити»|id="example-button"/u);
   assert.match(html,/class="module-guidance module-guidance-light"/u);
 });
 
 test('service follows one task path from input through the selected mode to results',()=>{
   const html=read('index.html');
-  const order=['id="source-input"','id="transliteration-mode"','id="example-button"','id="results"','id="panel-ukrainian"','id="panel-ipa"','id="panel-romanization"','id="variant-panel"','id="trace-list"'].map(x=>html.indexOf(x));
+  const order=['id="source-input"','id="transliteration-mode"','id="results"','id="panel-ukrainian"','id="panel-ipa"','id="panel-romanization"','id="variant-panel"','id="trace-list"'].map(x=>html.indexOf(x));
   assert.ok(order.every(x=>x>=0),'all task stages exist');
-  assert.ok(order.every((x,i)=>i===0||x>order[i-1]),'input → mode → action → Ukrainian → IPA → romanization → variants → trace');
-  assert.match(html,/Перетворити/u);
+  assert.ok(order.every((x,i)=>i===0||x>order[i-1]),'input → mode → Ukrainian → IPA → romanization → variants → trace');
+  assert.doesNotMatch(html,/Перетворити|id="example-button"/u);
   assert.doesNotMatch(html,/Вставити приклад/u);
   assert.doesNotMatch(html,/placeholder=/u);
 });
@@ -70,20 +70,19 @@ test('supporting result cards are progressively disclosed instead of competing w
   assert.doesNotMatch(primary,/id="panel-romanization"|id="panel-hanja"|id="panel-analysis"/u);
   for(const id of ['panel-romanization','panel-hanja','panel-analysis']) assert.ok(supporting.includes('id="'+id+'"'));
   assert.match(supporting,/<summary>[\s\S]*Додаткові відомості/u);
-  assert.match(html,/<details class="long-text-example">/u);
-  assert.match(html,/id="nikl-stress-example"/u);
+  assert.doesNotMatch(html,/<details class="long-text-example">|id="nikl-stress-example"/u);
 });
 
-test('research-only metrics and Extended IPA stay in a secondary disclosure',()=>{
+test('technical IPA layers are collapsed and follow the single research-engine choice',()=>{
   const html=read('index.html');
-  const start=html.indexOf('<details class="research-advanced-disclosure">');
-  const end=html.indexOf('</details>',start);
-  const advanced=html.slice(start,end);
-  assert.ok(start>=0&&end>start);
-  assert.ok(advanced.includes('<summary>')&&advanced.includes('Розширені дані й інструменти'));
-  assert.match(advanced,/23 608 складів/u);
-  assert.match(advanced,/id="extended-ipa-enabled"/u);
-  assert.doesNotMatch(html.slice(html.indexOf('id="research-engine-guidance"'),start),/23 608 складів/u);
+  const start=html.indexOf('<section id="panel-extended-ipa"');
+  const disclosure=html.indexOf('<details class="extended-ipa-details">',start);
+  assert.ok(start>=0&&disclosure>start);
+  assert.match(html,/Технічні деталі IPA/u);
+  assert.match(html,/id="extended-ipa-broad"/u);
+  assert.match(html,/id="extended-ipa-narrow"/u);
+  assert.doesNotMatch(html,/research-advanced-disclosure|extended-ipa-enabled|Розширені дані й інструменти/u);
+  assert.doesNotMatch(html,/Акустичні вимірювання|контекст мовця/u);
 });
 
 test('methodology contents group all 24 destinations into four scannable topics',()=>{
@@ -92,7 +91,7 @@ test('methodology contents group all 24 destinations into four scannable topics'
   const tocEnd=html.indexOf('</nav>',tocStart);
   const toc=html.slice(tocStart,tocEnd);
   assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,4);
-  assert.equal((toc.match(/<li>/gu)||[]).length,24);
+  assert.equal((toc.match(/<li>/gu)||[]).length,25);
   for(const heading of ['Основи системи','Рушії та методи запису','Корейська вимова','Адаптація, перевірка й докази']) assert.ok(toc.includes(heading));
   assert.match(toc,/href="#methodology-00a"/u);
   assert.match(toc,/href="#methodology-16"/u);
@@ -126,11 +125,11 @@ test('methodology reading guide and sections remain a vertical sequence with rea
   assert.match(html,/<h2 id="methodology-00a">/u);
   assert.match(html,/<h2 id="methodology-01">/u);
   assert.match(html,/<h2 id="methodology-02c-kozak-kim"><span class="heading-index">02C<\/span>/u);
-  assert.equal((html.match(/class="doc-section"/gu)||[]).length,24);
+  assert.equal((html.match(/class="doc-section"/gu)||[]).length,25);
   const firstSection=html.match(/<section class="doc-section">([\s\S]*?)<\/section>/u)?.[1]||'';
   assert.match(firstSection,/class="callout/u,'the normative-base module includes a visible interpretive object');
   const moduleStarts=[...html.matchAll(/<section[^>]*class="[^"]*doc-section[^"]*"[^>]*>/gu)].map(match=>match.index);
-  assert.equal(moduleStarts.length,25,'all 25 methodology modules remain in source order');
+  assert.equal(moduleStarts.length,27,'all 27 methodology modules remain in source order');
   moduleStarts.forEach((moduleStart,index)=>{
     const moduleEnd=moduleStarts[index+1]??html.indexOf('</main>',moduleStart);
     const module=html.slice(moduleStart,moduleEnd);
@@ -207,18 +206,17 @@ test('pronunciation provenance belongs to IPA and target status belongs to Ukrai
 });
 
 
-test('research analysis uses one accessible two-mode slider, not visible checkboxes',()=>{
+test('research analysis uses two accessible Strict/Soft radio choices',()=>{
   const html=read('index.html');
   const js=read('src/main.js');
-  assert.match(html,/<input[^>]*id="morphology-level"[^>]*type="range"/u);
-  assert.match(html,/Строгий/u);
-  assert.match(html,/М’який/u);
+  assert.match(html,/type="radio" name="morphology-level" id="morphology-strict" value="0" checked/u);
+  assert.match(html,/type="radio" name="morphology-level" id="morphology-soft" value="1"/u);
+  assert.match(html,/Рівень обережності/u);
   assert.match(html,/aria-describedby="morphology-level-guidance"/u);
   assert.match(html,/id="morphology-level-guidance"/u);
-  assert.match(js,/morphologyLevel\?\.value/u);
-  assert.match(js,/addEventListener\('input'/u);
-  assert.match(html,/id="soft-morphology"[^>]*hidden/u);
-  assert.doesNotMatch(html,/Суперм’який|super-soft-morphology/u);
+  assert.match(js,/input\[name="morphology-level"\]:checked/u);
+  assert.match(js,/morphologyLevelInputs\.forEach\(control=>control\.addEventListener\('change'/u);
+  assert.doesNotMatch(html,/id="soft-morphology"|type="range"[^>]*morphology|Суперм’який|super-soft-morphology/u);
 });
 
 test('the hero specimen is a stitched patchwork composition and the palette is shared',()=>{

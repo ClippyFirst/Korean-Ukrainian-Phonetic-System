@@ -22,7 +22,7 @@ test('Technical IPA details are automatically available only in detailed-analysi
   assert.match(main, /renderExtendedIpa\(value,useG2p,morphologyMode\)/);
   assert.match(main, /engine\.convert\(source,\{morphologyMode,ipaProfile:'clippyfirst-korean-broad-v1'\}\)/);
   assert.match(main, /buildExtendedIpaResult\(source,broadResult,phonemicResult,\{morphologyMode\}\)/);
-  assert.match(main, /Soft fallback забезпечує наявність кандидата/);
+  assert.match(main, /невідомі сегменти не вгадуються/);
 });
 
 test('Technical IPA responsive layout stacks layers on narrow screens', () => {

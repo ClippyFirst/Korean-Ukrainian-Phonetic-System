@@ -204,12 +204,13 @@ test('Soft is opt-in and leaves the strict default unchanged',()=>{
 test('service exposes only the two active research modes and labels Soft fallback coverage',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(html,/id="soft-morphology"/u);
-  assert.match(html,/id="morphology-level"[^>]*max="1"/u);
+  assert.match(html,/id="morphology-strict"[^>]*value="0"/u);
+  assert.match(html,/id="morphology-soft"[^>]*value="1"/u);
   assert.match(main,/mode:'strict'/u);
   assert.match(main,/mode:'soft'/u);
   assert.match(main,/100% наявності IPA-виходу, а не 100% точність/u);
-  assert.match(main,/morphologyDescriptions\[Number\(morphologyLevel\?\.value\)\|\|0\]\?\.mode/u);
+  assert.match(main,/morphologyDescriptions\[level\]\?\.mode/u);
+  assert.match(main,/input\[name="morphology-level"\]:checked/u);
   assert.match(main,/soft-low-confidence/u);
   assert.match(html,/id="morphology-level-guidance"/u);
   assert.match(main,/Strict rule coverage/u);
@@ -282,8 +283,8 @@ test('Soft preserves the strict engine output for exact source-backed passage co
 test('the active research UI exposes exactly Strict and Soft; Super-soft is not selectable',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(html,/id="morphology-level"[^>]*max="1"/u);
-  assert.match(html,/<datalist id="morphology-levels"><option value="0" label="Строгий"><\/option><option value="1" label="М’який"><\/option><\/datalist>/u);
+  assert.match(html,/type="radio" name="morphology-level" id="morphology-strict" value="0" checked/u);
+  assert.match(html,/type="radio" name="morphology-level" id="morphology-soft" value="1"/u);
   assert.doesNotMatch(html,/Суперм’який|super-soft-morphology/u);
   assert.match(main,/mode:'strict'/u);
   assert.match(main,/mode:'soft'/u);

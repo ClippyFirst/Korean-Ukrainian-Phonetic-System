@@ -250,7 +250,7 @@ test('two research modes expose Soft fallback while retiring Super-soft',()=>{
 
   assert.ok(main.includes("mode:'strict'")&&main.includes("mode:'soft'"));
   assert.doesNotMatch(main,/mode:'super-soft'/u);
-  assert.match(main,/morphologyLevel\?\.value/u);
+  assert.match(main,/input\[name="morphology-level"\]:checked/u);
   assert.match(main,/Soft output coverage/u);
   assert.match(main,/точних фонетичних і морфологічних умов/u);
   assert.match(main,/частку складів, визначених саме правилами Strict/u);
