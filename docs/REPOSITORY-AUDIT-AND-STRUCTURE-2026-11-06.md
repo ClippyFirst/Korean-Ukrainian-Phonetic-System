@@ -15,7 +15,7 @@ This addendum is the current audit authority for the correspondence-table task. 
 
 ---
 
-# Current repository audit — 2026-12-10
+# Historical repository audit — 2026-12-10 (superseded by the correspondence-table addendum above)
 
 ## Scope and baseline
 
