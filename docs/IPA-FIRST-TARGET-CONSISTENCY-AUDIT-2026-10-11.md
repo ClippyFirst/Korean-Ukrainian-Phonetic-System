@@ -147,7 +147,7 @@ Verification on code head `08dd78de7efee0988b6fa1195b871425f988634f`: browser su
 Implementation code head `a05a120bc87287a7ee875b76392b2c1ea49b45d8` on `main`.
 
 - **DONE_VERIFIED:** 57/57 selected Narrow v36 phones/sequences covered; 28 use Narrow-specific mappings and 29 inherit shared/default mappings.
-- **DONE_VERIFIED:** 111 unique Narrow overlay rows (83 model-selected, 28 provisional); all 27 provisional entries are candidate-only by default.
+- **DONE_VERIFIED:** 111 unique Narrow overlay rows (83 model-selected, 28 provisional); all 28 provisional entries are candidate-only by default.
 - **DONE_VERIFIED:** Browser parser now recognizes 61 base symbols plus 20 modifiers, including selected [ʎ] and [ɰi].
 - **DONE_VERIFIED:** typed profile guard requires exact profile ID, version 36 and level `narrow`; missing registry, mismatched metadata and unknown IPA fail closed. Native/default output is unchanged.
 - **DONE_VERIFIED:** System Verify [48395469289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469289), Tests [48395469643](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469643), Narrow Exact/CER [48395469357](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469357), generated artifacts [48395469278](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469278), editorial review [48395469439](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469439).
