@@ -1,3 +1,5 @@
+> **Superseding update — 2026-12-10:** the Browser Narrow v36 path now has a profile-isolated IPA→Ukrainian target adapter. The UI can display its IPA-derived Ukrainian research candidate with explicit status; it does not display the Native result as if it came from Narrow. This candidate is not accepted production orthography: Narrow remains `target_compatible=false`, the production-profile allowlist is empty, and Python's accepted `ukrainian_orthography` remains withheld for Narrow. The earlier “IPA-only / target adapter not yet validated” statements below describe the 2026-12-08 pre-adapter snapshot and are historical.
+
 # Native and Narrow v36 Soft modes — 2026-12-08
 
 ## Purpose
