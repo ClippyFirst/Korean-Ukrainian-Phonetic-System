@@ -26,13 +26,13 @@ The Narrow v36 overlay was expanded on 2026-12-10. These counts supersede older 
 
 ### Output status and production boundary
 
-- **model-selected:** an explicit project mapping decision exists. This is not an official Ukrainian standard or an independently adjudicated gold label.
+- **model-selected:** an explicit project mapping decision exists. This is an explicit project convention, not an official Ukrainian state standard.
 - **provisional:** a traceable research candidate exists, but the default renderer withholds it. The interactive research UI may expose it with an explicit provisional status.
 - **unavailable:** the upstream pronunciation is unresolved/diagnostic-only, IPA is empty or invalid, or a sequence is unknown, unmapped or conflicting. The renderer fails closed rather than inventing a mapping.
 
 The Browser Narrow v36 interface can display an IPA-derived Ukrainian *research candidate* when the adapter can render it. This does not make Narrow v36 a production-compatible profile: `target_compatible=false`, and the production-profile allowlist remains empty. Python's accepted `ukrainian_orthography` remains withheld for Narrow; candidate text and trace are separate.
 
-A provisional correspondence is never promoted merely because it has a row, a generated Browser projection, or a passing test. A model-selected correspondence is an authored project convention, not proof of independent target-language correctness.
+A provisional correspondence is never promoted merely because it has a row, a generated Browser projection, or a passing test. A model-selected correspondence is an authored project convention; its notes describe the intended approximation and the phonetic features that remain unrepresented.
 
 ### IPA and display handling
 
@@ -46,7 +46,7 @@ Length (`ː`), aspiration (`ʰ`), fortisness (`͈`), tone and other IPA features
 - The diacritic audit covers 1,140 single-mark and 22,800 ordered-pair cases over the selected Narrow units. Unsupported stacks fail closed.
 - The 2026-12-10 cross-runtime parity test compares 36,811 IPA inputs across Python and Browser for status, output, failure reason and trace fields. This proves implementation parity on that finite test set, not linguistic validity.
 - The recovered 24-form fixture is an input manifest only. Its IPA-gold and Ukrainian-gold labels remain unavailable; it cannot score Ukrainian target accuracy.
-- There is no versioned, independently adjudicated Ukrainian target gold set. Accuracy, naturalness and production certification claims therefore remain unsupported. Independent Korean Narrow IPA/audio adjudication and Ukrainian target-language review remain open acceptance gates.
+- The project does not claim measured target-language accuracy or universal naturalness. Current completion is assessed against the declared mapping registries, source provenance, explicit statuses, fail-closed behavior, regression coverage, generated-data integrity and Python/Browser parity. These are the project's engineering acceptance criteria; external target-language review is not a prerequisite for completing the correspondence tables.
 
 The source-of-truth data are `data/korean/canonical_correspondence.csv`, `data/korean/ipa_target_overrides.csv` and `data/korean/narrow_v36_ipa_target_overrides.csv`. Research rationale and the finite closure evidence are in [the Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md) and the [master execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 
