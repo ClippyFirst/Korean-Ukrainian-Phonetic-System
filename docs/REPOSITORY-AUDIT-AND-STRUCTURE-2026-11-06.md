@@ -1,3 +1,18 @@
+# Public methodology expansion — 2026-12-10 (IN PROGRESS)
+
+- **Starting default branch:** `main` at `a3bc1d8726c44efcbb28623a1ff6a2c5c6f3403b` (PR #561 handoff commit).
+- **Working branch:** `docs/self-contained-korean-ukrainian-methodology-2026-12-10`.
+- **PR:** [#562](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/562), Draft/Open; no merge or deployment.
+- **Scope:** documentation and methodology-contract tests only. No runtime pronunciation rules, IPA profiles, target mapping rows, source data, or production allowlists changed.
+- **Public page:** `system.html` now includes Hangul composition (19×21×28 = 11,172 blocks), the Korean segmental categories, context-conditioned phonological processes, IPA notation, Ukrainian adaptation principles and loss matrix, processing steps, worked examples, and explicit verification boundaries. Core explanations are in-page; the full Native/Narrow component tables remain linked appendices, while registries and schemas remain machine-readable sources of truth.
+- **Evidence basis:** existing Undermind literature review and repository source register were consulted. Citations on the page distinguish Korean acoustic/perceptual evidence from project-authored Ukrainian adaptation conventions. No unsupported acoustic equivalence is claimed.
+- **Task ledger:** page expansion — PARTIAL pending exact-head test/build; methodology regression assertions — PARTIAL pending Node suite; documentation index — DONE_VERIFIED by content inspection; runtime behavior — DEFERRED (out of scope).
+- **Test-first record:** new assertions were added before page expansion. A content-level comparison against the original `main` page showed the expected missing-section failures; the current branch page satisfies the required content checks. This is not a substitute for running the repository's Node test suite.
+- **Environment blocker:** local `git clone` could not resolve `github.com` (DNS/network unavailable), so local Node/build execution is unavailable in this session. GitHub Actions status must be inspected before completion; no unrun suite is marked PASS.
+- **PR reconciliation:** #556 (older 103-row Narrow target overlay) remains open and untouched; current main documents the later 111-row overlay. #532, #522, #520, #515, #507, #506 and #505 remain separate research/benchmark branches and are not required for this documentation change. No branch was deleted or force-updated.
+
+---
+
 # Current repository audit addendum — Native and Narrow correspondence tables (2026-12-10)
 
 This addendum is the current audit authority for the correspondence-table task. Earlier dated audit snapshots remain archived; the active task acceptance criteria are the current mapping registries, explicit project decisions, provenance, fail-closed behavior, regression coverage and Python/Browser parity.
