@@ -55,7 +55,7 @@ test('the Ukrainian target method preserves IPA-first mapping distinctions and a
   ]) assert.ok(system.includes(term), 'public methodology must explain ' + term);
   assert.match(system, /апострофне правило/u);
   assert.match(system, /г, ґ і х — не взаємозамінні/u);
-  assert.match(target, /111 rows|111.*83 model-selected.*28 provisional/u);
+  assert.match(target, /\| 111 \| 83 model-selected, 28 provisional \|/u);
   assert.match(target, /target_compatible=false/u);
   assert.match(target, /36,811 IPA inputs/u);
   assert.match(target, /There is no versioned, independently adjudicated Ukrainian target gold set/u);
