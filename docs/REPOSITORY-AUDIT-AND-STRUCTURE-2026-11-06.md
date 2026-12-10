@@ -1,3 +1,29 @@
+# Self-contained methodology expansion — 2026-12-10 (DONE_VERIFIED)
+
+- **Starting default branch:** `main` at `a3bc1d8726c44efcbb28623a1ff6a2c5c6f3403b`.
+- **Working branch / tested head:** `docs/self-contained-korean-ukrainian-methodology-2026-12-10` at `47a6645d94f22ea1ea9732a6e1dfeef99bfc176b` (exact head for the completed CI runs listed below).
+- **PR:** [#562](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/562), documentation-only integration; no runtime IPA or mapping changes.
+- **Public methodology:** `system.html` now has 14 ordered content sections and five TOC groups / 14 in-page links. It explains the distinction between transcription and transliteration; Hangul's 19×21×28 = 11,172 compositional blocks; Korean segment categories; coda neutralization, liaison, nasalization, liquidization, palatalization, fortition, aspiration, ㅎ interactions and ㄴ insertion; IPA notation; Ukrainian correspondences and feature losses; profile/status policy; worked examples; prosodic and morphology scope; and what software tests do and do not establish.
+- **Evidence:** added DOI-linked references for the Korean stop acoustic study (Cho, Jun & Ladefoged, 2002) and Korean/Ukrainian learner-vowel study (Lee & Park, 2021) to `research/SOURCE-REGISTER.csv`. Both entries are citation-only, have all 12 CSV fields, and state their limits. Existing Shim, Kang/Kong, Vakulenko and Ishchenko entries are reused. The official NIKL `표준 발음법` is linked for normative rule checking.
+- **Task ledger:** public method — DONE_VERIFIED; source-register entries and CSV integrity — DONE_VERIFIED; regression assertions — DONE_VERIFIED; rendered responsive review — DONE_VERIFIED; runtime mapping changes — DEFERRED (not needed for this documentation task).
+- **Exact-head CI on `47a6645d94f22ea1ea9732a6e1dfeef99bfc176b`:**
+  - Push Verify [48658303246](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48658303246) — PASS (Python regression, browser regression/build, clean wheel); NIKL metadata-only inventory — SKIPPED by policy.
+  - PR Verify [48658313741](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48658313741) — PASS (same gates); NIKL metadata-only inventory — SKIPPED by policy.
+  - Tests matrix [48658313592](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48658313592) — PASS: Python 3.11/3.12/3.13, Browser tests 1,849/1,849, teacher-corpus audit, clean wheel.
+  - Browser G2P integration [48658313799](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48658313799) — PASS.
+  - Editorial visual review [48658313559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48658313559) — PASS across desktop, laptop, tablet, mobile 390px and narrow mobile 320px.
+  - Master/research artifact generation [48658313761](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48658313761) — PASS.
+  - Exhaustive test-case register extraction [48658314019](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48658314019) — PASS.
+  - Multi-engine diagnostic benchmark [48658313801](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48658313801) — pending/not an acceptance gate for this documentation-only change; no runtime behavior was changed.
+- **Additional review:** Academic Writing Toolkit paragraph-logic review reported no issues. GitHub repository checkout was unavailable locally because DNS could not resolve `github.com`; all relevant suites were instead executed by GitHub Actions on the exact branch head.
+- **PR/branch reconciliation:** #556 remains untouched because its older 103-row Narrow overlay is superseded by the current 111-row mainline registry; #532, #522, #520, #515, #507, #506 and #505 remain separate research/benchmark work and were not needed or merged.
+- **Deployment boundary:** this branch has passed verification, but GitHub Pages publishes from `main`; the live site is not updated until PR #562 is merged. No deployment settings or release configuration were changed.
+- **Readiness:** the documentation change is software-verified. The project remains a research prototype, not production-certified: Narrow v36 remains `target_compatible=false`, the production allowlist remains empty, and no measured Ukrainian target-accuracy claim is made.
+
+---
+
+---
+
 # Current repository audit addendum — Native and Narrow correspondence tables (2026-12-10)
 
 This addendum is the current audit authority for the correspondence-table task. Earlier dated audit snapshots remain archived; the active task acceptance criteria are the current mapping registries, explicit project decisions, provenance, fail-closed behavior, regression coverage and Python/Browser parity.

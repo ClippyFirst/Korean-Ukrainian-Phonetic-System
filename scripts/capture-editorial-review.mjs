@@ -359,8 +359,8 @@ try {
       if (pageName === 'system.html' && !metrics.methodologyGuideVisible) {
         failures.push(prefix + ': methodology reading guide is not visible');
       }
-      if (pageName === 'system.html' && (metrics.methodologyTocGroups !== 4 || metrics.methodologyTocLinks !== 6)) {
-        failures.push(prefix + ': methodology contents must show four topic groups and all 6 section links: ' + JSON.stringify({groups:metrics.methodologyTocGroups,links:metrics.methodologyTocLinks}));
+      if (pageName === 'system.html' && (metrics.methodologyTocGroups !== 5 || metrics.methodologyTocLinks !== 14)) {
+        failures.push(prefix + ': methodology contents must show five topic groups and all 14 section links: ' + JSON.stringify({groups:metrics.methodologyTocGroups,links:metrics.methodologyTocLinks}));
       }
       if (pageName === 'index.html' && metrics.modeOptionContrast.some(item=>item.strong<4.5||item.detail<4.5)) {
         failures.push(prefix + ': mode option text must meet WCAG AA against its rendered surface: ' + JSON.stringify(metrics.modeOptionContrast));
