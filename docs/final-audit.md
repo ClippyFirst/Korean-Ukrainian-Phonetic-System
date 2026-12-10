@@ -1,3 +1,45 @@
+# Current audit update — Native and Narrow correspondence tables (2026-12-10)
+
+## Task ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| Inspect current Native/Narrow runtime and target registries | DONE_VERIFIED | Read current `phonology.py`, `ipa.py`, canonical correspondence CSV, shared IPA overrides, and Narrow v36 overlay. |
+| Publish complete Native table | DONE_VERIFIED | `docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md`: 19 onsets, 21 vowels, 27 non-empty codas, context voicing and IPA target distinctions. |
+| Publish complete Narrow v36 table | DONE_VERIFIED | `docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md`: all Hangul components, narrow phones, ㅎ allophones, sequence mappings and candidate-only variants. |
+| Explain syllable composition | DONE_VERIFIED | Documents 19×21×28 = 11,172 modern Hangul blocks as a compositional system, not 11,172 unrelated substitutions. |
+| Link user-facing methodology and indexes | DONE_VERIFIED | `system.html`, user guide, docs index and root README link both profile tables. |
+| Reconcile current project acceptance policy | DONE_VERIFIED | Acceptance gates, roadmap and target-layer contract no longer make external review a prerequisite for this task. |
+| Exact-head final CI | PARTIAL | Earlier full checks passed; latest exact-head Verify is running after the test-contract correction. See current master handoff. |
+
+## Source alignment
+
+- Shared/default target map: 53 IPA overrides (47 model-selected, 6 provisional).
+- Narrow v36 overlay: 111 rows (83 model-selected, 28 provisional).
+- Selected Narrow inventory: 57 phones/sequences, covered by 28 Narrow-specific overrides plus 29 inherited shared correspondences.
+- The Native and Narrow mappings remain separate. Narrow-specific choices do not rewrite Native.
+- `model-selected` is an authored project mapping decision; `provisional` remains candidate-only. The tables state the approximated feature and the information that Ukrainian practical spelling loses.
+
+## Verification
+
+- Tests workflow [48571547768](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547768): PASS — 1,846 Node tests, Python 3.11/3.12/3.13, clean wheel and teacher-corpus audit.
+- System Verify [48571548016](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571548016): PASS — Python regression/data integrity, Browser regression/build and clean wheel. NIKL metadata-only inventory SKIPPED by policy.
+- Browser G2P [48571547906](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547906): PASS.
+- Master table / research artifacts [48571547812](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547812): PASS.
+- Editorial desktop/tablet/mobile review [48571548651](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571548651): PASS.
+- Verify run [48571918852](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571918852) exposed two obsolete wording assertions in `tests/kozak-kim-methodology-contract.test.mjs`; they were updated to assert the current policy and complete table links. Latest rerun is tracked in the master handoff and must pass before final CI status is marked green.
+
+## Branch and PR
+
+- Base: `main` at `16443d098785e4090a19c194957759b30258deab`.
+- Branch: `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
+- PR [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558) remains open and unmerged.
+- Runtime code and source CSV registries were not modified.
+
+**Current status:** the two correspondence systems and public navigation are documented. Final exact-head CI remains the only open implementation check for this documentation task.
+
+---
+
 # Current audit update — public methodology and evidence reconciliation (2026-12-10)
 
 ## Task ledger
