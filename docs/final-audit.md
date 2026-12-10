@@ -1,4 +1,4 @@
-# Current audit update — Native and Narrow correspondence tables (2026-12-10)
+# Current audit update — Native and Narrow correspondence tables (2026-12-10; exact PR-head CI verified)
 
 ## Task ledger
 
@@ -10,7 +10,7 @@
 | Explain syllable composition | DONE_VERIFIED | Documents 19×21×28 = 11,172 modern Hangul blocks as a compositional system, not 11,172 unrelated substitutions. |
 | Link user-facing methodology and indexes | DONE_VERIFIED | `system.html`, user guide, docs index and root README link both profile tables. |
 | Reconcile current project acceptance policy | DONE_VERIFIED | Acceptance gates, roadmap and target-layer contract no longer make external review a prerequisite for this task. |
-| Exact-head final CI | DONE_VERIFIED | Verify [48572986874](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48572986874): 1,847/1,847 Browser tests; Python regression/data integrity; clean wheel; source-rights gate; generated target data; public-page build and verification all PASS. NIKL metadata-only inventory SKIPPED by policy. Later commits only revise audit/handoff text. |
+| Exact-head final CI | DONE_VERIFIED | On PR head `11ffdad64c7c7c96b82beb36067d738622352607`, Verify [48573746192](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573746192) and five companion workflows [48573745862](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745862), [48573745990](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745990), [48573745982](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745982), [48573746059](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573746059), [48573745998](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745998) all completed successfully. Verify Python regression/data integrity, clean wheel, and Browser regression/build jobs PASS; NIKL metadata-only inventory SKIPPED by policy. |
 
 ## Source alignment
 
