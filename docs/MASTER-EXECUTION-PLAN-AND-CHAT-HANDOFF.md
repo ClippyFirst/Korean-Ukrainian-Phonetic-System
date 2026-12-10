@@ -1,27 +1,45 @@
-# 2026-12-10 — public UX cleanup and methodology split (IMPLEMENTED; CI PENDING)
+# 2026-12-10 — public UX cleanup and methodology split (DONE_VERIFIED)
 
-**Starting main:** `52e11cc0673435b07ae861a2bcde0521756bfcfa`  
-**Scope:** public workbench, research-mode controls, IPA detail disclosure, methodology navigation and user guide. No phonological rules, IPA mappings, research corpora, acoustic annotation schemas or speaker-context research structures are changed.
+**Starting `main`:** `52e11cc0673435b07ae861a2bcde0521756bfcfa`  
+**Verified implementation head:** `5e756735fd21cbeaebd220b05f30e9e35a493da7`  
+**Scope:** public workbench, research-mode controls, IPA detail disclosure, methodology navigation and user guide. The phonological engine, IPA mappings, corpora and research schemas were not modified.
 
 ### Task ledger
 
-- **DONE_VERIFIED — user-facing redundancy removal (implementation):** removed the redundant “Розширені дані й інструменти” block and its independent IPA toggle; Native/Narrow engine choice remains the single profile selector. Technical IPA details are automatically available as a collapsed disclosure in detailed-analysis mode.
-- **DONE_VERIFIED — acoustic/speaker UI removal (implementation):** removed the user-facing acoustic-measurement/speaker-context panel and all associated text rendering. Internal research schemas and evidence structures are preserved.
-- **DONE_VERIFIED — Strict/Soft control (implementation):** replaced the two-stop slider and hidden compatibility checkbox with two native, keyboard-operable radio choices labelled Strict and Soft. Soft is described as a low-confidence fallback for Strict-unresolved spans, not an accuracy guarantee.
-- **DONE_VERIFIED — input flow (implementation):** removed the redundant manual “Перетворити” action because results already update on input; removed the long-corpus stress fixture from the public workbench. The fixture and test infrastructure remain in the repository.
-- **DONE_VERIFIED — methodology content (implementation):** added a concise user guide and a clearly separated research-documentation introduction; corrected the user-guide contract to the current two-mode/two-profile system and corrected TOC order.
-- **TODO — exact-head verification:** run Node test suite, static build, source-rights gate, generated IPA-target data check and repository CI on the resulting commit.
-- **BLOCKED — visual review in this session:** no browser screenshot/viewport tool is available in this execution context. The existing CI visual-review workflow can supply responsive screenshots after push.
+- **DONE_VERIFIED — redundant research controls removed:** removed the separate “Розширені дані й інструменти” disclosure and independent IPA toggle. Native / Narrow v36 remains the single engine-profile selector. Technical IPA layers are available in a collapsed “Технічні деталі IPA” disclosure in detailed-analysis mode.
+- **DONE_VERIFIED — acoustic / speaker fields removed from public UI:** removed the acoustic-measurement and speaker-context panel, its runtime text, and the corresponding user-facing explanations. Internal research annotation schemas and source/evidence structures remain intact.
+- **DONE_VERIFIED — Strict / Soft selector:** replaced the two-stop range slider and hidden compatibility checkbox with two native, keyboard-operable radio choices. Soft is explicitly described as a lower-confidence fallback for unresolved spans, not a guarantee of accuracy.
+- **DONE_VERIFIED — input flow simplified:** removed the redundant “Перетворити” button because results update while typing; removed the long-corpus performance/stress control from the public workbench. The underlying test fixture remains in the repository.
+- **DONE_VERIFIED — methodology made useful to both audiences:** added a short practical user guide, a separate research-documentation introduction, clearer mode/profile descriptions, corrected user-guide content and TOC order. The standalone user guide and docs index now match the current UI.
+- **DONE_VERIFIED — verification automation aligned:** updated UI contracts, responsive review and deployed live-browser smoke to test the new radios and collapsed IPA details instead of removed controls.
+- **DONE_VERIFIED — deployed:** GitHub Pages deployment and live Playwright smoke succeeded on the verified implementation head.
 
-### Preservation and exclusions
+### Verification evidence
 
-The Korean phonology engine, Native and Narrow v36 IPA profiles, IPA → Ukrainian target adapters, target mapping data, uncertainty handling, speaker/acoustic research schemas, and all research corpora are untouched. The Narrow v36 target-adapter PR #556 remains open and unmodified; it is not a UX dependency and is not merged as part of this change.
+All evidence below is from GitHub Actions on `5e756735fd21cbeaebd220b05f30e9e35a493da7`:
 
-### Verification
+- **Tests workflow `48554077289`:** all jobs passed — Node test suite, Python 3.11 / 3.12 / 3.13, clean wheel install, and teacher-corpus audit.
+- **Verify workflow `48554077435`:** all applicable jobs passed — Python regression/data integrity, clean wheel installation, browser regression tests, `npm test`, `npm run audit:source-rights`, `npm run check:ipa-target-data`, and `npm run build`. The NIKL metadata-only source inventory was skipped by its workflow condition; no NIKL source files were changed.
+- **Rendered review `48554077573`:** passed desktop, tablet and mobile checks for both public pages, including the detailed-analysis controls and touch-target checks.
+- **Corpus artifact workflow `48554077313`:** generation job passed.
+- **Deploy workflow `48554077425`:** GitHub Pages deploy, public-page HTTP smoke and live Chromium / Playwright smoke against the adversarial Korean passage all passed.
 
-Implementation is prepared against the exact starting head above. CI status and final commit SHA are to be appended after the exact-head workflow results are available.
+### PRs and branches reconciled
+
+- **PR #556** (`feat/narrow-v36-ukrainian-target-adapter-2026-12-09`) was inspected and left open / untouched. Its branch is heavily diverged from `main` (122 commits ahead, 81 behind). The current main branch already contains the newer target registry and renderer: 111 Narrow v36 rows (83 model-selected, 28 provisional), plus later validation for vowel-length marker placement and unavailable/invalid IPA cases. The PR branch has the older 104-row registry and shorter tests; merging it would risk regressing main.
+- **`audit/full-service-ui-states-2026-12-09`** and **`fix/research-engine-radio-card-selector-ux-2026-12-08`** were compared and left untouched. Their snapshots still contain the retired slider, extra disclosure and long-text fixture.
+- **`feat/research-engine-selector-native-narrow-v36-2026-12-08`** is behind main and was left untouched.
+- **`docs/handoff-engine-selector-ux-live-2026-12-08`** is a stale, divergent documentation branch and was left untouched.
+- Per repository instructions, `main` remains the sole integration branch; no branch was force-pushed, merged or deleted.
+
+### Remaining genuine research blocker / release classification
+
+The UX work is complete and deployed. The repository as a whole is **research-ready / still a partial prototype, not production-release-ready**: Ukrainian target adaptation still lacks an independently adjudicated gold set and independent target review; 28 Narrow v36 mappings remain provisional. This is a pre-existing linguistic-evidence limitation, not a UI or CI failure. No new phonological claims or mappings were invented in this UX task.
+
+Automated rendered review passed, but a separate human design critique of the captured screenshots was not performed in this session.
 
 ---
+
 
 # 2026-12-08 — research engine selector UX correction (DONE_VERIFIED)
 
