@@ -137,6 +137,9 @@ try {
       ipa.length > 0 && output.length > 0 && label === 'Українська транскрипція';
   }, null, { timeout: 20000 });
   const narrowStrictStatus = (await page.locator('#phonology-status-value').innerText()).trim();
+  const technicalIpaDetails = page.locator('#panel-extended-ipa .extended-ipa-details').first();
+  await technicalIpaDetails.locator('summary').first().click();
+  await page.locator('#extended-ipa-narrow').waitFor({state:'visible'});
   assert.match(narrowStrictStatus, /Дослідницький режим · Строгий рівень/u);
   assert.match(narrowStrictStatus, /ClippyFirst Narrow v36/u);
   assert.match(narrowStrictStatus, /IPA → українська транскрипція/u);

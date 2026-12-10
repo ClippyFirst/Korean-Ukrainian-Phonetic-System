@@ -40,6 +40,8 @@ test('live browser smoke uses the Strict/Soft radio controls, not the retired sl
   assert.match(browserSmoke, /#morphology-soft/u);
   assert.match(browserSmoke, /setResearchLevel = async \(value\)/u);
   assert.doesNotMatch(browserSmoke, /page\.locator\('#morphology-level'\)|document\.querySelector\('#morphology-level'\)|morphologyLevel/u);
+  assert.match(browserSmoke, /#panel-extended-ipa \.extended-ipa-details/u);
+  assert.match(browserSmoke, /technicalIpaDetails\.locator\('summary'\)\.first\(\)\.click\(\)/u);
 });
 
 test('live browser smoke verifies inline research candidate and neutral confirmed-result option', () => {
