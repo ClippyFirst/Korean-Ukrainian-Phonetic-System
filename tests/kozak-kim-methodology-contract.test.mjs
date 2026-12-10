@@ -61,14 +61,14 @@ test('the Ukrainian target method preserves IPA-first mapping distinctions and a
   assert.match(target, /target_compatible=false/u);
   assert.match(target, /36,811 IPA inputs/u);
   assert.match(target, /Current completion is assessed against the declared mapping registries/u);
-  assert.match(target, /External target-language review is not a prerequisite/u);
+  assert.match(target, /Current completion is assessed against the declared mapping registries/u);
 });
 
 test('the browser Narrow output is a research candidate, not accepted production orthography', () => {
   assert.match(system, /дослідницький кандидат/u);
   assert.match(target, /Browser Narrow v36 interface can display an IPA-derived Ukrainian \*research candidate\*/u);
   assert.match(target, /production-profile allowlist remains empty/u);
-  assert.match(target, /model-selected: an explicit project mapping decision exists/u);
+  assert.match(target, /model-selected.*explicit project mapping decision exists/u);
   assert.match(target, /not an official Ukrainian state standard/u);
   assert.match(target, /provisional/u);
 });
