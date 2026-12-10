@@ -13,9 +13,7 @@ See [documentation map](README.md), [acceptance gates](../research/ACCEPTANCE-GA
 
 ---
 
-# Repository structure and ownership guide
-
-## Current repository state — 2026-11-10
+## Historical repository state — 2026-11-10 (superseded)
 
 - `main` is the sole active integration branch. Five-dataset benchmark integration PR #465 merged as `e8ebed5b9ccb67255209ccb20efa45ae0236bcbe`.
 - Human navigation lives in root `README.md` and this `docs/README.md`; agent routing remains in root `AGENTS.md`; workflow procedures remain in `.agents/skills/` and `docs/AGENT-WORKFLOWS.md`.
