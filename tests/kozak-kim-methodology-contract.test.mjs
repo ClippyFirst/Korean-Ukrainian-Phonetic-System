@@ -134,3 +134,49 @@ test('long-term gated corpus portfolio and executable benchmark matrix remain di
   assert.match(readme, /Long-term five-corpus acquisition portfolio/u);
   assert.match(readme, /five datasets and seven reference tracks/u);
 });
+
+test('public methodology is a self-contained linguistic method, not a link directory', () => {
+  for (const term of [
+    'Структура хангиля та складовий блок',
+    'Нейтралізація кінцевих приголосних',
+    'Зв’язування (연음)',
+    'Носова асиміляція (비음화)',
+    'Уподібнення плавних (유음화)',
+    'Палаталізація (구개음화)',
+    'Напруження приголосних (경음화)',
+    'Придихова взаємодія (격음화)',
+    'Взаємодія з ㅎ',
+    'Вставка ㄴ',
+    'Правила читання IPA',
+    'Матриця втрат української адаптації',
+    'Кроки обробки одного слова',
+    'Що саме доводять тести'
+  ]) assert.ok(system.includes(term), 'public methodology must explain ' + term);
+  assert.match(system, /19\s*[×x]\s*21\s*[×x]\s*28/u);
+  assert.match(system, /11\s*172/u);
+  assert.match(system, /36,811/u);
+  assert.match(system, /73,622/u);
+  assert.match(system, /не є доказом фонетичної правильності/u);
+  assert.doesNotMatch(system, /детальні дослідницькі матеріали винесені окремо/u);
+});
+
+test('methodology gives conditional examples and separates evidence from project conventions', () => {
+  for (const term of [
+    '국물',
+    '신라',
+    '같이',
+    '좋다',
+    '학교',
+    '꽃이',
+    'ㄱ, ㄷ, ㅂ',
+    'ㄲ, ㄸ, ㅃ',
+    'дзвінкість',
+    'фортиція',
+    'придих',
+    'model-selected',
+    'provisional'
+  ]) assert.ok(system.includes(term), 'methodology must include ' + term);
+  assert.match(system, /умови застосування/u);
+  assert.match(system, /не переноситься автоматично/u);
+  assert.match(system, /проєктна конвенція/u);
+});
