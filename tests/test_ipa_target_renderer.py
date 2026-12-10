@@ -966,7 +966,7 @@ def test_exhaustive_python_browser_ipa_target_parity_for_native_and_narrow_v36()
         + [segment + first + second
            for segment in segments for first in modifiers for second in modifiers]
     ))
-    assert len(cases) == 333 + 12321 + 57 * 20 + 57 * 20 * 20
+    assert len(cases) == 36374  # unique inputs after overlap removal
 
     script = """
 import { readFileSync } from 'node:fs';
