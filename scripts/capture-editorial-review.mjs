@@ -139,7 +139,7 @@ try {
                 failures.push(`index.html at ${viewport.name}: Narrow v36 must expose its IPA-derived Ukrainian output, keep it copyable, and retain collapsed technical IPA details: ${JSON.stringify({narrowOutput,copyDisabled,technicalDetailsVisible})}`);
               }
             }
-            levelGuidance.push({profile:profile.value,label,ariaValue,guidance,modeStatus});
+            levelGuidance.push({profile:profile.value,label,selected,guidance,modeStatus});
             await page.screenshot({path:`${outputDir}/index-${viewport.name}-research-${profile.value}-${level}.png`,fullPage:true});
           }
         }
