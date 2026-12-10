@@ -32,7 +32,7 @@ Open research PRs were not merged as part of a documentation task: #556 contains
 
 ---
 
-# v34 continuation — primary nucleus-conditioned vowel-quality rules (2026-12-02)
+## Historical v34 continuation — primary nucleus-conditioned vowel-quality rules (2026-12-02)
 
 ## Current status correction — 2026-12-02
 
