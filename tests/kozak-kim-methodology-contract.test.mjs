@@ -152,6 +152,7 @@ test('public methodology is a self-contained linguistic method, not a link direc
     'Матриця втрат української адаптації',
     'Кроки обробки одного слова',
     'Що саме доводять тести'
+    'універсальний морфологічний аналізатор'
   ]) assert.ok(system.includes(term), 'public methodology must explain ' + term);
   assert.match(system, /19\s*[×x]\s*21\s*[×x]\s*28/u);
   assert.match(system, /11\s*172/u);
