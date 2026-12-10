@@ -26,7 +26,7 @@ test('Pages smoke contracts cover the mode selector and system-page title', () =
   assert.match(workflow, /grep -Fq 'id="mode-practical"' "\$index_file"/u);
   assert.ok(index.includes('id="mode-practical"'), 'practical mode selector must exist in index.html');
   assert.match(workflow, /grep -Fq '<title>Система \/ 한국어 → УКРАЇНСЬКА<\/title>' "\$system_file"/u);
-  assert.ok(system.includes('<title>Система / 한국어 → УКРАЇНСЬКА</title>'), 'system-page title must match smoke assertion');
+  assert.ok(system.includes('<title>Методологія / 한국어 → УКРАЇНСЬКА</title>'), 'system-page title must match smoke assertion');
 });
 
 test('live browser smoke selects the ordinary-mode disclosure without ambiguous matches', () => {
