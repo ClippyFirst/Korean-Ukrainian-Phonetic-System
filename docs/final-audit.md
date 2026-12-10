@@ -1,3 +1,25 @@
+# Current audit update — exhaustive IPA target parity (2026-12-10)
+
+## Task ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| Reuse existing exhaustive IPA input inventory | DONE_VERIFIED | Extended canonical `tests/ipa-cross-runtime-parity.test.mjs` inventory of 36,811 unique inputs; no duplicate harness retained. |
+| Native/shared Python↔Browser parity | DONE_VERIFIED | Same 36,811 cases compared against Python shared/default renderer. |
+| Narrow v36 Python↔Browser parity | DONE_VERIFIED | Same 36,811 cases compared against Python profile overlay renderer. |
+| Mapping trace/provenance parity | DONE_VERIFIED | Text, status, reason, tokenization, mapping ID/status, scope, source reference, notes and mapping source compared per input. |
+| Strict provisional withholding | DONE_VERIFIED | Every provisional candidate is rechecked without opt-in; both runtimes must withhold accepted text and retain matching candidate/reason. |
+| Full exact-head CI | DONE_VERIFIED | Push Verify [48625242505](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625242505), Tests [48625254942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254942), PR Verify [48625254962](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254962), extraction [48625254983](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254983), artifacts [48625254999](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254999), optional g2pK [48625254922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254922), visual review [48625254925](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254925) all PASS. Browser 1,846/1,846; Python 3.11/3.12/3.13 PASS. NIKL metadata-only inventory SKIPPED by policy. |
+
+## Scope boundary
+
+This is deterministic software parity over the repository's declared finite IPA test inventory. It does not prove that the source IPA is correct, that Ukrainian practical spellings are linguistically optimal, or that Narrow v36 is production-compatible. No runtime mappings or target registries were changed.
+
+**Branch / PR:** `test/exhaustive-python-browser-ipa-target-parity-2026-12-10`, [#559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/559), exact code/test head `67e7d1299d351cc078074a99dddcbde7884a06de`. PR was merged into `main` as `727ba6571e6f92f267e09949da0d95280192479f`.
+
+
+---
+
 # Current audit update — Native and Narrow correspondence tables (2026-12-10; exact PR-head CI verified)
 
 ## Task ledger
@@ -33,12 +55,14 @@
 
 - Base: `main` at `16443d098785e4090a19c194957759b30258deab`.
 - Branch: `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
-- PR [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558) remains open and unmerged.
+- PR [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558) is being integrated after #559.
 - Runtime code and source CSV registries were not modified.
 
-**Current status:** the two correspondence systems and public navigation are documented; exact PR-head CI passed on `11ffdad`. The current branch head `e4f2bdbfaf0a9390df4ede14d33d335d06a2ca0c` adds only handoff/audit record corrections and has not been represented as a fresh code/test run. PR #558 remains open and unmerged; Pages publication awaits integration.
+**Current status:** the two correspondence systems and public navigation are documented; exact PR-head CI passed on `11ffdad`. The current branch head `e4f2bdbfaf0a9390df4ede14d33d335d06a2ca0c` adds only handoff/audit record corrections and has not been represented as a fresh code/test run. PR #558 correspondence-table changes are being integrated; Pages publication awaits the merge and deployment.
+
 
 ---
+
 
 # Historical audit snapshot — public methodology and evidence reconciliation (2026-12-10; superseded by the correspondence-table audit above)
 
