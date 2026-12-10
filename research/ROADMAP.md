@@ -12,7 +12,7 @@
 
 ---
 
-# Current continuation — benchmark integration and research gates (2026-11-10)
+# Historical continuation — benchmark integration and research gates (2026-11-10) (superseded)
 
 **Main:** `920b6365539058b658348855c5daddc066558b15`. **Active PR #465:** `benchmark/five-dataset-matrix-reconciled-2026-11-09`.
 
