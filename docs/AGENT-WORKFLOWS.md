@@ -8,7 +8,7 @@
 
 | Need | Start here | Authoritative detail |
 |---|---|---|
-| Understand the product and public interfaces | [README](../README.md) | [User guide](WEB-SERVICE-USER-GUIDE.md), [CLI/API guide](cli-and-api.md) |
+| Understand the product and public interfaces | [Public methodology](../system.html) | [User guide](WEB-SERVICE-USER-GUIDE.md), [service](../index.html), [CLI/API guide](cli-and-api.md) |
 | Understand runtime architecture | [Architecture](architecture.md) | [Repository structure](REPOSITORY-STRUCTURE.md), [IPA target contract](ukrainian-target-layer.md) |
 | Understand Korean pronunciation evidence | [Research index](../research/README.md) | [Master directive](../research/MASTER-DIRECTIVE.md), [source register](../research/SOURCE-REGISTER.csv), [rule coverage](../research/RULE-COVERAGE.csv) |
 | Check current research/release readiness | [Acceptance gates](../research/ACCEPTANCE-GATES.md) | [Decision log](../research/DECISION-LOG.md), [roadmap](../research/ROADMAP.md) |
