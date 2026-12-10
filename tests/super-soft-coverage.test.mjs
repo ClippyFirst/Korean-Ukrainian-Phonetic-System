@@ -220,8 +220,8 @@ test('service exposes only the two active research modes and labels Soft fallbac
   assert.doesNotMatch(html,/super-soft-morphology|Суперм’який/u);
   const methodology=readFileSync(new URL('../system.html',import.meta.url),'utf8');
   assert.match(methodology,/methodology-02a-soft/u);
-  assert.match(methodology,/11&nbsp;172 сучасні склади хангиля/u);
-  assert.match(methodology,/не 100% фонетичної правильності/u);
+  assert.match(methodology,/Soft не є точнішим за Strict/u);
+  assert.doesNotMatch(methodology,/11&nbsp;172 сучасні склади хангиля|Super-soft/u);
 });
 
 test('Soft reports candidate coverage, low-confidence share, and target certainty as separate metrics',()=>{
