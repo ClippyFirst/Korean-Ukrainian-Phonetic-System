@@ -926,5 +926,3 @@ def test_browser_and_python_narrow_v36_combinatorial_samples_match():
         if browser["status"] == "unavailable":
             assert browser["reason"] == python["reason"], ipa
 
-
-
