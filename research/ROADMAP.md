@@ -7,7 +7,7 @@
 - **DONE_VERIFIED — complete user-readable correspondence tables:** Native and Narrow v36 now each document all 19 onsets, 21 vowels and 27 non-empty codas, context-conditioned IPA values, Ukrainian target choices and feature losses.
 - **DONE_VERIFIED — methodology navigation:** both tables are linked from `system.html`, the user guide, docs index and root README.
 - **Runtime boundary retained:** Narrow remains `target_compatible=false` and the production allowlist is empty; this is an existing runtime policy, not a blocker to the authored correspondence tables.
-- **Acceptance approach:** internal completion uses source registries, explicit mapping decisions/statuses, provenance, fail-closed behavior, regression coverage and Python/Browser parity. External review is not a prerequisite for this project task; no measured target-accuracy claim is made.
+- **Acceptance approach:** internal completion uses source registries, explicit mapping decisions/statuses, provenance, fail-closed behavior, regression coverage and Python/Browser parity. No measured target-accuracy claim is made.
 - **DEFERRED:** optional neural inference and arbitrary IPA strings outside the declared Narrow inventory.
 
 **Readiness:** software-verified research prototype; not release-ready or independently linguistically certified. The latest [acceptance gates](ACCEPTANCE-GATES.md), [Ukrainian target contract](../docs/ukrainian-target-layer.md) and [master handoff](../docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) are authoritative for continuation.
