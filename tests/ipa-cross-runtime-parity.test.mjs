@@ -172,7 +172,7 @@ json.dump(out, sys.stdout, ensure_ascii=False)
   assert.equal(python.status, 0, python.stderr || 'Python mapping-row parity subprocess failed');
   const pythonRows = JSON.parse(python.stdout);
   for (let i = 0; i < cases.length; i++) {
-    const browser = compactBrowserResult(cases[i]);
+    const browser = compactBrowserResult(cases[i], PROFILE);
     const expected = [browser.status, browser.text, browser.trace.map(x => [x.ipa, x.target, x.status, x.id])];
     assert.deepEqual(expected, pythonRows[i], cases[i]);
   }
