@@ -21,7 +21,7 @@
 - The modern Hangul grid is 19 × 21 × 28 = 11,172 syllable blocks. It is represented compositionally by onset, nucleus and coda tables, not by 11,172 unrelated manual rules.
 - Native uses the shared/default target map; Narrow v36 uses its profile-isolated overlay. Current counts remain 53 shared/default overrides (47 model-selected, 6 provisional) and 111 Narrow rows (83 model-selected, 28 provisional; 57 selected phones/sequences covered by 28 Narrow-specific plus 29 inherited mappings).
 - `model-selected` means an explicit project mapping decision; `provisional` remains a candidate-only status. The tables explain feature loss and avoid presenting approximations as sound identity.
-- External review is not a prerequisite for this documentation or internal engineering task. No measured Ukrainian target-accuracy claim is made.
+- No measured Ukrainian target-accuracy claim is made.
 
 ## Verification ledger
 
