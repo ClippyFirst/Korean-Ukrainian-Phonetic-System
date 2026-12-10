@@ -1,3 +1,15 @@
+## Current status note — 2026-12-10
+
+The public explanation of the system is now [the concise methodology](../system.html); this file remains a technical benchmark matrix. The methodology rewrite does not change corpus inputs, gold references, denominators, engine outputs, normalization or benchmark scores.
+
+- Runtime profiles: practical browser g2pK; detailed ClippyFirst Native broad v2 and Narrow v36.
+- Active morphology policies: Strict and Soft only. Soft fallback coverage is not a phonetic-accuracy metric.
+- Narrow v36 IPA→Ukrainian adapter: 111 profile-isolated rows (83 model-selected, 28 provisional); Browser output may be a research candidate. Narrow remains `target_compatible=false` and production allowlist empty.
+- Software verification and cross-runtime parity do not establish Ukrainian target correctness. No independently adjudicated Ukrainian target gold set exists.
+- This matrix's dated benchmark sections remain authoritative only for their explicitly named scoring contract, corpus versions and exact run IDs. Do not copy historical v34/v35 results into a current user-facing accuracy claim.
+
+---
+
 ## Mandatory benchmark acceptance gate — 2026-12-06
 
 **PARTIAL — implementation committed; exact-head acceptance pending.** The requested matrix is **11 engine/mode outputs × six benchmark tracks**:
