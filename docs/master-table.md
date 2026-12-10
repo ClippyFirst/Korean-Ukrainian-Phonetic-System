@@ -4,7 +4,7 @@
 
 ## Purpose
 
-This release adds the user-facing exhaustive table requested for the system:
+This document describes the generated exhaustive isolated-syllable reference table:
 
 | Korean | IPA | Ukrainian |
 |---|---|---|
