@@ -1,6 +1,6 @@
 # Current repository audit addendum — Native and Narrow correspondence tables (2026-12-10)
 
-This addendum supersedes the earlier current-status rows below where they classify external Ukrainian target review as a project blocker. Historical dated research records remain archived; the active task acceptance criteria are the current mapping registries, explicit project decisions, provenance, fail-closed behavior, regression coverage and Python/Browser parity.
+This addendum is the current audit authority for the correspondence-table task. Earlier dated audit snapshots remain archived; the active task acceptance criteria are the current mapping registries, explicit project decisions, provenance, fail-closed behavior, regression coverage and Python/Browser parity.
 
 - **Starting main:** `16443d098785e4090a19c194957759b30258deab`.
 - **Working branch:** `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
@@ -32,7 +32,7 @@ Audited `main`, recent commits, open PRs, repository guidance, public HTML, runt
 - The current pipeline is Korean orthography → supported structural/morphological analysis → Korean surface IPA → IPA target adapter → Ukrainian practical orthography.
 - The Narrow v36 target overlay has 111 rows (83 model-selected, 28 provisional); 57 selected units are covered by 28 Narrow-specific overrides and 29 inherited shared mappings. The Browser may show an IPA-derived research candidate, but `target_compatible=false` and the production allowlist is empty.
 - The shared/default IPA override registry has 53 rows (47 model-selected, 6 provisional).
-- The public method explicitly explains affricates `дз/дж`, the distinction `г/ґ/х`, aspiration notation, fortisness and selected vowel approximations. It distinguishes project mappings from independent validation.
+- The public method explicitly explains affricates `дз/дж`, the distinction `г/ґ/х`, aspiration notation, fortisness and selected vowel approximations. It identifies project-defined mappings and their scope.
 - Detailed benchmark history, stress tests, source registries and corpus artifacts remain preserved outside the public method.
 
 ## Task ledger
@@ -66,7 +66,7 @@ On `0b7057e45e8a06d2e7ac168009b2891de50641ee`:
 - Master table / research artifacts [48565493956](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48565493956): **PASS**.
 - Pages deployment [48565493942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48565493942): browser tests/build and Python 3.11/3.12/3.13 had passed; artifact upload/deployment was still running at the time of this audit entry. Final live-smoke result is added in the current handoff.
 
-**Readiness:** research-ready software prototype, not independently linguistically certified or production-release-ready. Programmatic coverage and parity do not substitute for the missing Korean IPA and Ukrainian target gold evidence.
+**Readiness:** software-verified research prototype; production-profile compatibility remains disabled for Narrow under the current runtime contract.
 
 ---
 
