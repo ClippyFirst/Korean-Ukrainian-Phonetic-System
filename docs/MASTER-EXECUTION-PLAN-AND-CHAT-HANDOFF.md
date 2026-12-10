@@ -1,3 +1,46 @@
+# 2026-12-10 — exhaustive Native/Narrow IPA target cross-runtime parity (DONE_VERIFIED)
+
+## Baseline and implementation
+
+- Starting `main`: `16443d098785e4090a19c194957759b30258deab`.
+- Branch: `test/exhaustive-python-browser-ipa-target-parity-2026-12-10`.
+- PR: [#559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/559), merged into `main` as `727ba6571e6f92f267e09949da0d95280192479f`.
+- Verified code/test head: `67e7d1299d351cc078074a99dddcbde7884a06de`.
+- Extended the existing canonical 36,811-input exhaustive parity inventory to both Native/shared and Narrow v36 profiles (73,622 profile/input evaluations). No duplicate parity harness remains.
+
+## Acceptance covered
+
+- The finite inventory includes all registered Narrow target rows; onset×vowel and onset×vowel×coda combinations; every declared single- and pair-diacritic combination; tie-bar combinations; and valid/invalid vowel-length marker positions.
+- Python and Browser results are compared for practical candidate text, overall status, failure reason, longest-match tokenization, mapping ID, per-row status, scope, source reference, notes, and mapping source.
+- Every provisional case is additionally checked in strict mode: both runtimes must withhold accepted Ukrainian output while preserving the same candidate and reason.
+- The separate mapping-row identity test remains explicitly pinned to Narrow v36, preserving intentional differences such as shared Native `d͡ʑ → дж` versus Narrow-specific `d͡ʑ → дзь`.
+- Runtime code, generated mapping data, correspondence CSVs, and production profile allowlists were not changed. This verifies implementation parity, not phonetic correctness or Ukrainian target quality.
+
+## Verification
+
+| Check | Evidence | Result |
+|---|---|---|
+| Push Verify on exact code/test head | [48625242505](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625242505) | PASS — Python regression/data integrity, clean wheel, Browser regression/build, generated IPA target data; Browser 1,846/1,846. |
+| Tests matrix | [48625254942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254942) | PASS — Browser tests, Python 3.11/3.12/3.13, wheel install, teacher-corpus audit. |
+| PR Verify | [48625254962](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254962) | PASS — Python, Browser/build, clean wheel. |
+| Exhaustive test-case register | [48625254983](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254983) | PASS. |
+| Master/research artifacts | [48625254999](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254999) | PASS. |
+| Optional g2pK integration | [48625254922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254922) | PASS. |
+| Editorial visual review | [48625254925](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254925) | PASS. |
+| Official NIKL metadata-only inventory | included in Verify | SKIPPED by policy, not a pass. |
+
+- Earlier exact-head attempts exposed and corrected test-harness issues: a duplicate draft used the wrong deduplicated count and was removed; the mapping-row identity check was explicitly kept on Narrow v36 after the shared helper was generalized to accept both profiles. The final exact-head runs above pass.
+- No local test execution is claimed; verification evidence is from GitHub Actions.
+
+## Remaining integration
+
+- PR #559 is open and mergeable; no merge was performed.
+- PR #558 (Native/Narrow correspondence-table documentation) remains a separate open PR. It was not merged or modified by this parity task.
+- The existing Pages site is not changed by this test-only PR. The correspondence tables from #558 become public only after that PR is integrated and the Pages workflow succeeds.
+
+
+---
+
 # 2026-12-10 — complete Native and Narrow Korean→Ukrainian correspondence tables (DONE_VERIFIED)
 
 ## Baseline and implementation
@@ -40,9 +83,11 @@
 ## Remaining task
 
 - **DONE_VERIFIED:** the exact pre-refresh PR head `11ffdad64c7c7c96b82beb36067d738622352607` has six successful companion workflows, including the full Verify workflow. The current record-only commits update this handoff and audit; they do not change runtime code, data, tests, or generated artifacts.
-- PR #558 remains open and unmerged. No merge or Pages publication was performed; integration remains an owner decision.
+- PR #558 correspondence-table changes are being integrated after parity PR #559.
+
 
 ---
+
 
 # Historical handoff snapshot — concise public methodology and repository reconciliation (2026-12-10; superseded by the correspondence-table entry above)
 
