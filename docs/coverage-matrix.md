@@ -1,3 +1,13 @@
+## Current software-parity update — 2026-12-10
+
+The canonical IPA→Ukrainian renderer parity suite now checks the same **36,811 unique IPA inputs** under both Native/shared and Narrow v36 profiles (**73,622 profile/input evaluations**). It compares target output, status, failure reason, longest-match segmentation, mapping IDs, row status, scope, source reference, notes and mapping source. Every provisional result is also checked for strict-mode withholding.
+
+Exact-head CI: Push Verify [48625242505](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625242505) and PR checks [Tests 48625254942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254942), [Verify 48625254962](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254962), [exhaustive register 48625254983](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254983), [artifacts 48625254999](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254999), [g2pK integration 48625254922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254922), and [visual review 48625254925](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254925) passed. NIKL metadata-only inventory was skipped by policy.
+
+This is implementation parity only, not phonetic gold or Ukrainian target validation. No runtime mapping or source registry changed. Work is in [PR #559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/559), open and unmerged.
+
+---
+
 ## Current status note — 2026-12-10
 
 The public explanation of the system is now [the concise methodology](../system.html); this file remains a technical benchmark matrix. The methodology rewrite does not change corpus inputs, gold references, denominators, engine outputs, normalization or benchmark scores.
