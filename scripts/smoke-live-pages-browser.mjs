@@ -61,21 +61,18 @@ try {
   // deployed site. Native keeps its current output path; Narrow renders its own
   // typed v36 IPA through the project's Ukrainian target adapter in Strict/Soft.
   await page.locator('#mode-research').check();
-  const morphologyLevel = page.locator('#morphology-level');
   const setResearchEngine = async (value) => {
     await page.locator(`input[name="research-engine"][value="${value}"]`).check();
   };
   const setResearchLevel = async (value) => {
-    await morphologyLevel.evaluate((input, nextValue) => {
-      input.value = String(nextValue);
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    }, value);
+    await page.locator(value === 0 ? '#morphology-strict' : '#morphology-soft').check();
   };
 
   await setResearchEngine('native');
   await setResearchLevel(0);
   await page.waitForFunction(() =>
-    document.querySelector('#morphology-level')?.getAttribute('aria-valuetext') === 'Строгий' &&
+    document.querySelector('#morphology-strict')?.checked &&
+    document.querySelector('#morphology-level-value')?.textContent?.trim() === 'Строгий' &&
     (document.querySelector('#phonology-status-value')?.textContent || '').includes('ClippyFirst Native')
   );
   const nativeStrictStatus = (await page.locator('#phonology-status-value').innerText()).trim();
@@ -86,10 +83,11 @@ try {
 
   await setResearchLevel(1);
   await page.waitForFunction(() =>
-    document.querySelector('#morphology-level')?.getAttribute('aria-valuetext') === 'М’який'
+    document.querySelector('#morphology-soft')?.checked &&
+    document.querySelector('#morphology-level-value')?.textContent?.trim() === 'М’який'
   );
-  assert.equal(await morphologyLevel.inputValue(), '1',
-    'Soft must be selected through the public two-position Strict/Soft control');
+  assert.equal(await page.locator('#morphology-soft').isChecked(), true,
+    'Soft must be selected through the public Strict/Soft radio choices');
   const softInput = '짧은소리의 베갯잇 ㄱ 123 🙂';
   await page.locator('#source-input').fill(softInput);
   await page.waitForFunction(() => {

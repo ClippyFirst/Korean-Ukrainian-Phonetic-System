@@ -35,6 +35,13 @@ test('live browser smoke selects the ordinary-mode disclosure without ambiguous 
   assert.doesNotMatch(browserSmoke, /page\.locator\('\.mode-disclosure'\);/u);
 });
 
+test('live browser smoke uses the Strict/Soft radio controls, not the retired slider', () => {
+  assert.match(browserSmoke, /#morphology-strict/u);
+  assert.match(browserSmoke, /#morphology-soft/u);
+  assert.match(browserSmoke, /setResearchLevel = async \(value\)/u);
+  assert.doesNotMatch(browserSmoke, /page\.locator\('#morphology-level'\)|document\.querySelector\('#morphology-level'\)|morphologyLevel/u);
+});
+
 test('live browser smoke verifies inline research candidate and neutral confirmed-result option', () => {
   assert.match(browserSmoke, /#ua-unconfirmed-button/u);
   assert.match(browserSmoke,/if \(await page\.locator\('\.ua-output-switch'\)\.isVisible\(\)\) await page\.locator\('#ua-unconfirmed-button'\)\.click\(\)/u);
