@@ -36,7 +36,7 @@
 - PR [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558) remains open and unmerged.
 - Runtime code and source CSV registries were not modified.
 
-**Current status:** the two correspondence systems and public navigation are documented. Final exact-head CI remains the only open implementation check for this documentation task.
+**Current status:** the two correspondence systems and public navigation are documented; exact PR-head CI passed on `11ffdad`. The current branch head `e4f2bdbfaf0a9390df4ede14d33d335d06a2ca0c` adds only handoff/audit record corrections and has not been represented as a fresh code/test run. PR #558 remains open and unmerged; Pages publication awaits integration.
 
 ---
 
