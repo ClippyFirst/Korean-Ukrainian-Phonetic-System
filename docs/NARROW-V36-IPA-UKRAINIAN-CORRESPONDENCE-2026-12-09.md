@@ -339,10 +339,28 @@ Seven explicit rows were added: six model-selected project spelling decisions (�
 **Updated registry:** 111 unique Narrow keys: 83 model-selected and 28 provisional. The original selected profile inventory remains 57/57 covered (28 profile-specific mappings plus 29 inherited mappings); the seven added rows expand compositional closure rather than changing the selected-phone manifest.
 
 **Finite exhaustive test domain:**
-- 37 selected consonant phone units × 9 selected vowel nuclei = 333 onset–nucleus pairs.
+- 37 selected consonant phone units × 9 selected vowel nuclei = 333 onset–nucleus pairs. Browser and Python suites now enumerate all 333 CV pairs directly, in addition to the longer CVC cases.
 - 37 × 9 × 37 = **12,321 C–V–C render sequences**. Browser and Python suites enumerate all of them, assert complete IPA trace consumption and identical default/candidate gating, and check that every provisional combination remains candidate-only. The expected provisional CVC count is 296; no CVC combination is left unmapped.
-- All 20 non-tie IPA modifier symbols are tested singly and in every ordered pair on the 46 selected consonant/vowel units. A combination resolves only when an explicit mapping exists or a vowel-length mark follows a vowel; unsupported combinations fail closed.
+- All 20 non-tie IPA modifier symbols are tested singly and in every ordered pair on all 57 selected v36 units (37 consonants, 9 vowel nuclei, 11 glide–vowel sequences): 1,140 single-mark cases and 22,800 ordered two-mark cases (23,940 total). Browser and Python assert explicit mapping or fail-closed behavior.
 - The six common tied affricates (t͡s, d͡z, t͡ɕ, d͡ʑ, t͡ʃ, d͡ʒ) are parsed as atomic units. An unsupported tie-bar sequence is not treated as an ordinary modifier.
 - ː is now accepted only after a vowel base (including a vowel with quality diacritics or a glide–vowel sequence). Misplaced/duplicate length markers and consonant length are rejected rather than silently stripped. ˑ remains unsupported and fail-closed.
 
 **Evidence boundary:** these tests prove finite renderer closure and deterministic gating, not that all 12,321 CVC sequences are phonotactically legal Korean syllables, nor that the Ukrainian target choices are independently optimal. Phonotactic legality and Ukrainian target accuracy remain separate linguistic-review gates.
+
+
+### Follow-up runtime and lexical-length corrections — 2026-12-10
+
+The expanded CI pass caught and repaired three implementation/test issues:
+
+- A browser registry test still expected the earlier 104-row / 77-selected / 27-provisional registry after seven [ɲ]+vowel rows had been added. It now asserts 111 unique mapping IDs, 83 model-selected rows and 28 provisional rows.
+- A length-only IPA input (ː, or separators plus ː) is now reported as having no renderable IPA segments, not as a successful empty target. Misplaced length markers such as [a.ː] are validated against the complete IPA string before syllable splitting, so Browser and Python reject them consistently.
+- The NIKL-derived Hangul alternative [한ː게] had been serialized incorrectly as [hanː|ɡe], placing the length mark after the coda. The project-derived IPA is corrected to [haːn|ɡe]. Tests accept [haːn] and reject [hanː]; the dictionary still attests Hangul pronunciation, not IPA or Ukrainian spelling.
+
+**Verification on implementation head** [ef832bbc097929dffd330e882de6dc82198e4b26](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/commit/ef832bbc097929dffd330e882de6dc82198e4b26):
+- Browser tests: **1,843 passed, 0 failed**.
+- Python regression suites: PASS on Python 3.11, 3.12 and 3.13.
+- System Verify, clean wheel installation, generated IPA target-data check, source-rights gate, Narrow Exact/CER, master/research artifacts, editorial review and Pages deployment: PASS.
+- Official NIKL metadata-only inventory: SKIPPED by policy, not passed.
+- Multi-engine diagnostic run [48512537934](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48512537934) was still pending with no jobs assigned at the time of this note.
+
+The combinatorial tests establish deterministic rendering and fail-closed behavior within the stated finite domain. They do not establish that every enumerated CVC is a legal Korean syllable or that Ukrainian approximations are independently optimal.
