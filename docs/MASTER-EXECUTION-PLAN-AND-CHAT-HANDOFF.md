@@ -34,9 +34,9 @@
 
 ## Remaining integration
 
-- PR #559 is open and mergeable; no merge was performed.
-- PR #558 (Native/Narrow correspondence-table documentation) remains a separate open PR. It was not merged or modified by this parity task.
-- The existing Pages site is not changed by this test-only PR. The correspondence tables from #558 become public only after that PR is integrated and the Pages workflow succeeds.
+- PR #559 was merged into `main` as `727ba6571e6f92f267e09949da0d95280192479f`.
+- The Native/Narrow correspondence-table work was carried forward into follow-on PR #560, based on the post-#559 `main`.
+- The correspondence tables become public after follow-on PR #560 is merged and the Pages workflow succeeds.
 
 
 ---
@@ -47,7 +47,7 @@
 
 - **Starting `main`:** `16443d098785e4090a19c194957759b30258deab`.
 - **Working branch:** `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
-- **PR:** [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558), open and unmerged.
+- **Original PR:** [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558), superseded after its base diverged; the changes are carried by [#560](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/560).
 - **Exact-head code/test verification SHA:** `11ffdad64c7c7c96b82beb36067d738622352607` (the PR head immediately before this handoff/audit-only refresh). GitHub Actions run set `48573745862`–`48573746192` on this head completed successfully for Browser G2P integration, master/research artifact generation, exhaustive test-case register extraction, tests, Verify, and editorial visual review. The Verify run's Python regression/data integrity, clean wheel, and Browser regression/build jobs passed; the NIKL metadata-only inventory was skipped by policy. The documentation-only commit that updates this record is not represented as a code/test rerun.
 - Runtime code and CSV registries were not changed by this documentation task.
 
@@ -83,7 +83,7 @@
 ## Remaining task
 
 - **DONE_VERIFIED:** the exact pre-refresh PR head `11ffdad64c7c7c96b82beb36067d738622352607` has six successful companion workflows, including the full Verify workflow. The current record-only commits update this handoff and audit; they do not change runtime code, data, tests, or generated artifacts.
-- PR #558 correspondence-table changes are being integrated after parity PR #559.
+- PR #560 carries the correspondence-table changes on top of merged parity PR #559.
 
 
 ---
