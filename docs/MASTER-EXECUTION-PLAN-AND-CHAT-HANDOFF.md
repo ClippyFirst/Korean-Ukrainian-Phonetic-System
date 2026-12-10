@@ -5,7 +5,7 @@
 - **Starting `main`:** `16443d098785e4090a19c194957759b30258deab`.
 - **Working branch:** `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
 - **PR:** [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558), open and unmerged.
-- **Latest implementation checkpoint before this handoff edit:** `5d124cc46521c8c206ca4d9b27295a8945c2160f`.
+- **Final PR branch head:** `50dc72f25d15fa6295ec0a87f283196cd0c8a470`. **Latest code/test verification SHA:** `0fe104a23241107ef285146ef8ad6fc6ad4c1889`; commits after that SHA only update handoff/audit text.
 - Runtime code and CSV registries were not changed by this documentation task.
 
 ## Deliverables
@@ -34,11 +34,11 @@
 | Rendered desktop/tablet/mobile review | [run 48571548651](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571548651) | PASS |
 | Latest Verify after target-contract wording change | [run 48571918852](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571918852) | FAIL: two stale assertions in `tests/kozak-kim-methodology-contract.test.mjs` still required superseded wording; 1,844/1,846 passed. Runtime and Python jobs passed. |
 | Test-contract correction | commit `5d124cc46521c8c206ca4d9b27295a8945c2160f` | Updated assertions to test the current acceptance wording and added explicit Native/Narrow component-table/link coverage. |
-| Exact-head Verify after test correction | [run 48572581559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48572581559) | IN PROGRESS at handoff update; do not mark passed until completed. |
+| Verify after the test-contract correction | [run 48572986874](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48572986874) on `0fe104a` | PASS — 1,847/1,847 Browser tests; Python regression/data integrity; clean wheel; build and generated-page checks. NIKL metadata-only inventory SKIPPED by policy. |
 
 ## Remaining task
 
-- **PARTIAL:** wait for the exact-head Verify on the latest PR head, repair any genuine failures and rerun. The documentation/registry alignment is complete; no runtime behavior change is in scope.
+- **DONE_VERIFIED:** final code/test verification passed on `0fe104a`; the later `50dc72f` commits only update audit/handoff headings and status wording. The final PR head is `50dc72f25d15fa6295ec0a87f283196cd0c8a470`.
 - PR #558 remains open and unmerged. Do not merge it automatically; integration remains an owner decision.
 
 ---
