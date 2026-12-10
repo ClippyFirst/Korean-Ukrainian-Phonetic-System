@@ -1,3 +1,63 @@
+# 2026-12-10 — concise public methodology and repository reconciliation (DONE_VERIFIED)
+
+## Baseline and final source state
+
+- **Starting `main` commit:** `4e694573f93e2e8e7c935375b1ab3cbc62e20b70`.
+- **Methodology content deployed:** `8862c4134772aba1d717cb4decb436995fee1bf7`.
+- **Latest source before this handoff update:** `ebfcac3529c0514ffe7da28267e9ce0ff1e4181b`, branch `main`.
+- The repository's documented policy keeps `main` as the sole integration branch; no feature branch was created, force-pushed, deleted or blindly merged.
+
+## What changed
+
+1. Replaced the 86k-character / 608-line research-heavy `system.html` with a concise public methodology of approximately 18k characters: six user-oriented sections and four short navigation groups. The page keeps the existing design language and URL.
+2. Rewrote `docs/WEB-SERVICE-USER-GUIDE.md` to describe the current g2pK, Native broad v2, Narrow v36, Strict and Soft behavior.
+3. Reconciled the target adapter's current status in `docs/ukrainian-target-layer.md`: 53 shared/default overrides (47 model-selected, 6 provisional); 111 Narrow v36 rows (83 model-selected, 28 provisional); Browser Narrow research candidate versus withheld production-compatible Python output; no independent Ukrainian target gold.
+4. Added a superseding 2026-12-10 note to the pre-adapter Native/Narrow contract; labelled `docs/methodology.md` as a research/benchmark archive rather than the public method.
+5. Updated the root README entry points, documentation index, repository structure, agent workflow guide, master syllable-table note, benchmark coverage matrix, final audit, repository audit register, research roadmap, acceptance gates and master directive. Historical benchmark/source/PR records were retained and explicitly labelled as historical where needed.
+6. Updated documentation, editorial, deployment-smoke and live-browser-smoke contracts to validate the concise page, current wording, visible anchors and six-link navigation.
+
+## Current method contract recorded for users
+
+- Practical browser mode: local JavaScript port of g2pK.
+- Detailed profiles: ClippyFirst Native broad v2 and ClippyFirst Narrow v36.
+- Active morphology policies: Strict and Soft only. Soft preserves Strict-resolved IPA and adds typed low-confidence fallback only for unresolved spans; brackets mark those spans.
+- Required pipeline: Korean orthography → supported structural/morphological analysis → Korean surface IPA → IPA→Ukrainian target adapter → Ukrainian practical orthography.
+- Public examples explain `дз/дж`, `г/ґ/х`, aspiration notation `к'/т'/п'`, fortisness, and selected vowel approximations.
+- RR and Hanja are explicitly described as supplementary reference layers, not inputs to Ukrainian adaptation.
+- Narrow v36 may display an IPA-derived Ukrainian research candidate, but remains `target_compatible=false`; production profile allowlist is empty.
+
+## Task ledger
+
+| Work item | Status | Evidence / remaining criterion |
+|---|---|---|
+| Public methodology rewrite | DONE_VERIFIED | `system.html`, six sections, four TOC groups; deployed to Pages. |
+| User guide and documentation navigation | DONE_VERIFIED | Current runtime labels and candidate/uncertainty semantics aligned. |
+| Target-layer state reconciliation | DONE_VERIFIED | Current registries and status split recorded; older counts marked historical. |
+| Master matrix, audit register and roadmap update | DONE_VERIFIED | `docs/coverage-matrix.md`, `docs/final-audit.md`, `docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md`, `research/ROADMAP.md`. |
+| Node/browser regression and build | DONE_VERIFIED | Run 48567403719: 1,846 tests, 1,846 passed, 0 failed; `npm run build` passed. |
+| Python regression and data integrity | DONE_VERIFIED | Run 48567403565: Python 3.11, 3.12, 3.13 and clean-wheel checks passed. |
+| Rendered desktop/tablet/mobile review | DONE_VERIFIED | Run 48567403715 passed. |
+| Master table / research artifact generation | DONE_VERIFIED | Run 48567403571 passed. |
+| Pages deployment and HTTP smoke | DONE_VERIFIED | Run 48566798563: deploy step and public-page smoke passed. |
+| Live browser smoke after final wording adjustment | PARTIAL / rerun pending | Run 48566798563's live browser step failed only because its text assertion required the genitive `JavaScript-порту` while the page correctly used nominative `JavaScript-порт`. Updated the smoke regex and deploy contract to accept both forms. Exact rerun on `ebfcac3` was queued/in progress when this handoff was written; do not mark that rerun passed until the workflow reports success. |
+| Official NIKL metadata-only inventory | SKIPPED | Skipped by repository policy; not a pass and not used as evidence. |
+| Independent Korean Narrow IPA/audio adjudication | BLOCKED | No independent speaker-/dialect-/style-matched IPA/audio gold set. |
+| Independent Ukrainian target evaluation | BLOCKED | No versioned Ukrainian target gold set or blind native-reader adjudication. |
+| Narrow production certification | BLOCKED / DEFERRED | Keep `target_compatible=false` and production allowlist empty until both linguistic acceptance gates are satisfied. |
+
+## PR and branch reconciliation
+
+- **PR #556:** left open and unmerged. Its branch contains an older 105-row Narrow overlay; current main has the expanded 111-row registry and later renderer/tests. The useful adapter implementation is already represented on main; do not merge the stale branch blindly.
+- **PR #532:** left open as a separate draft gold-side IPA alternatives audit.
+- **PR #522:** left open as separate surface-phonemic transducer research.
+- No open PR was closed and no user branch was deleted.
+
+## Readiness and next genuine blockers
+
+The repository now has a clear public methodology and a software-verified IPA-first adapter path. It is **research-ready as a software prototype, not release-ready**. The next genuine acceptance work is independently adjudicated Korean Narrow IPA/audio evidence and a versioned Ukrainian target gold set with blind native-reader evaluation. Passing finite renderer closure, cross-runtime parity or browser tests cannot replace those evaluations.
+
+---
+
 # 2026-12-10 — public UX cleanup and methodology split (DONE_VERIFIED)
 
 **Starting `main`:** `52e11cc0673435b07ae861a2bcde0521756bfcfa`  
