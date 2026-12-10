@@ -716,10 +716,28 @@ def test_narrow_v36_exhaustively_renders_every_consonant_vowel_consonant_combina
         "h", "ç", "x", "ɸʷ", "ʝ", "ɣ", "β", "ɦ",
     ]
     vowels = ["a̠", "ʌ̹", "o̞", "e̞", "ɛ̝", "ø̞", "i", "u", "ɯ"]
+    cv_checked = 0
     checked = 0
     provisional = 0
     for onset in consonants:
         for nucleus in vowels:
+            cv = onset + nucleus
+            cv_candidate = render_ipa_sequence_to_ukrainian(
+                cv, allow_provisional=True, ipa_profile=profile
+            )
+            assert cv_candidate["status"] in {"model-selected", "provisional"}, cv
+            assert cv_candidate["ukrainian_orthography"], cv
+            assert "".join(item["source_ipa"] for item in cv_candidate["segments"]) == cv, cv
+            cv_normal = render_ipa_sequence_to_ukrainian(cv, ipa_profile=profile)
+            if cv_candidate["status"] == "provisional":
+                assert cv_normal["status"] == "unavailable", cv
+                assert cv_normal["reason"] == "provisional_mapping_requires_review", cv
+                assert cv_normal["ukrainian_orthography"] is None, cv
+                assert cv_normal["candidate_orthography"] == cv_candidate["ukrainian_orthography"], cv
+            else:
+                assert cv_normal["status"] == "model-selected", cv
+                assert cv_normal["ukrainian_orthography"] == cv_candidate["ukrainian_orthography"], cv
+            cv_checked += 1
             for coda in consonants:
                 ipa = onset + nucleus + coda
                 candidate = render_ipa_sequence_to_ukrainian(
@@ -739,6 +757,7 @@ def test_narrow_v36_exhaustively_renders_every_consonant_vowel_consonant_combina
                     assert normal["status"] == "model-selected", ipa
                     assert normal["ukrainian_orthography"] == candidate["ukrainian_orthography"], ipa
                 checked += 1
+    assert cv_checked == 37 * 9 == 333
     assert checked == 37 * 9 * 37 == 12321
     assert provisional == 296
 
@@ -850,7 +869,7 @@ def test_narrow_v36_palatal_nasal_has_explicit_targets_for_all_nine_selected_vow
 
 def test_vowel_length_marker_is_only_ignored_after_a_vowel():
     profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
-    for ipa in ("aː", "a̠ː", "ʌ̹ː", "ø̞ː", "ɰiː", "kʰjʌː"):
+    for ipa in ("aː", "a̠ː", "ʌ̹ː", "ø̞ː", "ɰiː", "kʰjʌː", "haːn"):
         result = render_ipa_sequence_to_ukrainian(
             ipa, allow_provisional=True, ipa_profile=profile
         )
@@ -858,7 +877,7 @@ def test_vowel_length_marker_is_only_ignored_after_a_vowel():
         assert result["ignored_source_markers"] == ["ː"], ipa
         assert result["length_adaptation_status"] == "preserved-in-IPA-not-rendered-in-practical-orthography", ipa
 
-    for ipa in ("kː", "t͡ɕː", "kʰː", "aːː", "ːa", "a.ː"):
+    for ipa in ("kː", "t͡ɕː", "kʰː", "aːː", "ːa", "a.ː", "hanː"):
         result = render_ipa_sequence_to_ukrainian(
             ipa, allow_provisional=True, ipa_profile=profile
         )
