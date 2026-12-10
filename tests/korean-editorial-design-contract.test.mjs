@@ -85,16 +85,15 @@ test('technical IPA layers are collapsed and follow the single research-engine c
   assert.doesNotMatch(html,/Акустичні вимірювання|контекст мовця/u);
 });
 
-test('methodology contents group all 24 destinations into four scannable topics',()=>{
+test('methodology contents are short and grouped by user task',()=>{
   const html=read('system.html');
   const tocStart=html.indexOf('<nav class="methodology-toc"');
   const tocEnd=html.indexOf('</nav>',tocStart);
   const toc=html.slice(tocStart,tocEnd);
   assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,4);
-  assert.equal((toc.match(/<li>/gu)||[]).length,25);
-  for(const heading of ['Основи системи','Рушії та методи запису','Корейська вимова','Адаптація, перевірка й докази']) assert.ok(toc.includes(heading));
-  assert.match(toc,/href="#methodology-00a"/u);
-  assert.match(toc,/href="#methodology-16"/u);
+  assert.equal((toc.match(/<li>/gu)||[]).length,6);
+  for(const heading of ['Призначення й режими','Корейська вимова','Українська передача','Статуси, межі й джерела']) assert.ok(toc.includes(heading));
+  for(const id of ['methodology-01','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16']) assert.ok(toc.includes('href="#'+id+'"'));
 });
 
 test('the page uses no object-level heading or footer strips',()=>{
@@ -116,24 +115,20 @@ test('only the input and answer workbench windows are stacked',()=>{
   assert.doesNotMatch(css,/\.editorial-site \.hero,\s*\.editorial-site \.workspace-layout/su);
 });
 
-test('methodology reading guide and sections remain a vertical sequence with real objects',()=>{
+test('concise methodology keeps a vertical reading sequence and inspectable examples',()=>{
   const html=read('system.html');
   const css=read('src/styles/editorial.css');
-  assert.match(html,/id="methodology-reading-guide"/u);
-  assert.match(html,/class="methodology-reading-steps"/u);
+  assert.match(html,/id="methodology-user-guide"/u);
+  assert.match(html,/class="methodology-toc"/u);
   assert.match(html,/class="research-reference-list"/u);
-  assert.match(html,/<h2 id="methodology-00a">/u);
-  assert.match(html,/<h2 id="methodology-01">/u);
-  assert.match(html,/<h2 id="methodology-02c-kozak-kim"><span class="heading-index">02C<\/span>/u);
-  assert.equal((html.match(/class="doc-section"/gu)||[]).length,25);
-  const firstSection=html.match(/<section class="doc-section">([\s\S]*?)<\/section>/u)?.[1]||'';
-  assert.match(firstSection,/class="callout/u,'the normative-base module includes a visible interpretive object');
+  for(const id of ['methodology-01','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16']) assert.match(html,new RegExp('<h2 id="'+id+'">','u'));
+  assert.equal((html.match(/class="doc-section"/gu)||[]).length,6);
   const moduleStarts=[...html.matchAll(/<section[^>]*class="[^"]*doc-section[^"]*"[^>]*>/gu)].map(match=>match.index);
-  assert.equal(moduleStarts.length,27,'all 27 methodology modules remain in source order');
+  assert.equal(moduleStarts.length,6,'the public method has six compact content modules');
   moduleStarts.forEach((moduleStart,index)=>{
     const moduleEnd=moduleStarts[index+1]??html.indexOf('</main>',moduleStart);
     const module=html.slice(moduleStart,moduleEnd);
-    assert.match(module,/<table\b|<ul\b|<ol\b|<pre\b|class="[^"]*(?:layers|rule-grid|limits|compare-strip|callout|decision-table|vowel-grid|evidence-list|repo-links)[^"]*"/u,`methodology module ${index+1} contains a real content object`);
+    assert.match(module,/<table\b|<ul\b|<ol\b|class="[^"]*(?:layers|rule-grid|limits|callout|decision-table|research-reference-list)[^"]*"/u,`methodology module ${index+1} contains a real content object`);
   });
   assert.match(css,/\.editorial-site\.system-page \.doc-section\s*\{[^}]*display:block/su);
   assert.match(css,/\.editorial-site \.system-intro\{[^}]*border:0/su);
