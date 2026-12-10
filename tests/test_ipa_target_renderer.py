@@ -743,6 +743,84 @@ def test_narrow_v36_exhaustively_renders_every_consonant_vowel_consonant_combina
     assert provisional == 296
 
 
+def test_narrow_v36_single_and_pair_diacritic_inventory_is_explicit_or_fails_closed():
+    import unicodedata
+    from korean_ukrainian.ipa_target_renderer import (
+        _IPA_MAPPINGS,
+        _IPA_MAPPING_CONFLICTS,
+        _NARROW_V36_IPA_MAPPINGS,
+    )
+
+    profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
+    consonants = [
+        "k", "t", "p", "ɡ", "d", "b", "k͈", "t͈", "p͈", "kʰ", "tʰ", "pʰ",
+        "t͡ɕ", "t͡ɕ͈", "t͡ɕʰ", "d͡ʑ", "sʰ", "ɕʰ", "s͈",
+        "m", "n", "ŋ", "ɲ", "ɾ", "l", "ʎ", "k̚", "t̚", "p̚",
+        "h", "ç", "x", "ɸʷ", "ʝ", "ɣ", "β", "ɦ",
+    ]
+    vowels = ["a̠", "ʌ̹", "o̞", "e̞", "ɛ̝", "ø̞", "i", "u", "ɯ"]
+    modifiers = [
+        "ʰ", "ʱ", "ʲ", "ʷ", "ː", "ˑ", "͈", "͉", "̚", "̃",
+        "̥", "̬", "̩", "̯", "̝", "̞", "̹", "̜", "̟", "̠",
+    ]
+    vowel_bases = set("iyɨɯueɛøɤoʌəɐɘaɑɔæɪʊʏœ")
+    mappings = {**_IPA_MAPPINGS, **_NARROW_V36_IPA_MAPPINGS}
+    active_conflicts = set(_IPA_MAPPING_CONFLICTS) - set(_NARROW_V36_IPA_MAPPINGS)
+
+    def is_explicitly_mapped(value):
+        key = unicodedata.normalize("NFC", value)
+        return key in mappings and key not in active_conflicts
+
+    def ends_in_vowel(value):
+        base = next(
+            (char for char in reversed(unicodedata.normalize("NFC", value))
+             if not unicodedata.category(char).startswith("M")),
+            None,
+        )
+        return base in vowel_bases
+
+    single_checks = pair_checks = 0
+    for segment in [*consonants, *vowels]:
+        for mark in modifiers:
+            ipa = segment + mark
+            result = render_ipa_sequence_to_ukrainian(
+                ipa, allow_provisional=True, ipa_profile=profile
+            )
+            length_allowed = mark == "ː" and ends_in_vowel(segment)
+            if is_explicitly_mapped(ipa) or length_allowed:
+                assert result["status"] in {"model-selected", "provisional"}, ipa
+                if length_allowed:
+                    assert result["ignored_source_markers"] == ["ː"], ipa
+            else:
+                assert result["status"] == "unavailable", ipa
+                assert result["ukrainian_orthography"] is None, ipa
+            single_checks += 1
+
+        for first in modifiers:
+            for second in modifiers:
+                ipa = segment + first + second
+                preceding = segment + first
+                length_allowed = (
+                    second == "ː"
+                    and is_explicitly_mapped(preceding)
+                    and ends_in_vowel(preceding)
+                )
+                result = render_ipa_sequence_to_ukrainian(
+                    ipa, allow_provisional=True, ipa_profile=profile
+                )
+                if is_explicitly_mapped(ipa) or length_allowed:
+                    assert result["status"] in {"model-selected", "provisional"}, ipa
+                    if length_allowed:
+                        assert result["ignored_source_markers"] == ["ː"], ipa
+                else:
+                    assert result["status"] == "unavailable", ipa
+                    assert result["ukrainian_orthography"] is None, ipa
+                pair_checks += 1
+
+    assert single_checks == 46 * 20
+    assert pair_checks == 46 * 20 * 20
+
+
 def test_narrow_v36_palatal_nasal_has_explicit_targets_for_all_nine_selected_vowels():
     profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
     cases = [
