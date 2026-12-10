@@ -1,3 +1,17 @@
+# Final integration and publication — 2026-12-10 (DONE_VERIFIED)
+
+- Starting default-branch commit: `16443d098785e4090a19c194957759b30258deab`.
+- Exhaustive Python/Browser IPA target parity merged from PR #559: `727ba6571e6f92f267e09949da0d95280192479f`.
+- Native and Narrow v36 correspondence tables, public navigation and acceptance-policy updates merged from PR #560: `222c2e366b48d980e2c39e89c8cc976d38c5d053`.
+- Original PR #558 was closed as superseded; its changes were carried forward without force-pushing or merging its diverged branch.
+- GitHub Pages deployment and public-page smoke: [run 48628649381](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48628649381) — PASS. Live browser smoke on the deployed site also passed: 1,443 Korean input characters, 2,982-character inline candidate and 3,714-character IPA result; responsive trace labels at 390px and 320px, live result announcement, methodology navigation and clipboard-denial fallback passed.
+- Exact post-merge checks: [Verify 48628649059](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48628649059) — PASS; [Tests matrix 48628649394](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48628649394) — PASS; [Master/research artifacts 48628649201](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48628649201) — PASS; [editorial desktop/tablet/mobile review 48628649249](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48628649249) — PASS.
+- Verify covered Browser regression/build, Python regression/data integrity, clean wheel. Tests matrix covered Python 3.11/3.12/3.13, Browser tests, teacher-corpus audit and clean wheel. The metadata-only NIKL inventory was SKIPPED by repository policy, not passed.
+- The site is available at https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/ . Both complete correspondence tables are now linked from the public methodology and navigation.
+- **Readiness:** the requested parity and documentation work is integrated and the public research service is deployed. This remains a software-verified research prototype, not a production-certified system: Narrow v36 remains `target_compatible=false` and the production profile allowlist remains empty. No measured Ukrainian target-accuracy claim is made.
+
+---
+
 # 2026-12-10 — exhaustive Native/Narrow IPA target cross-runtime parity (DONE_VERIFIED)
 
 ## Baseline and implementation
