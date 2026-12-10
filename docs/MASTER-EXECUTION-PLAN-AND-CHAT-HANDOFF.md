@@ -5,7 +5,7 @@
 - **Starting `main`:** `16443d098785e4090a19c194957759b30258deab`.
 - **Working branch:** `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
 - **PR:** [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558), open and unmerged.
-- **Final PR branch head:** `50dc72f25d15fa6295ec0a87f283196cd0c8a470`. **Latest code/test verification SHA:** `0fe104a23241107ef285146ef8ad6fc6ad4c1889`; commits after that SHA only update handoff/audit text.
+- **Latest code/test verification SHA:** `0fe104a23241107ef285146ef8ad6fc6ad4c1889`; all subsequent PR commits update documentation, audit and handoff text only.
 - Runtime code and CSV registries were not changed by this documentation task.
 
 ## Deliverables
