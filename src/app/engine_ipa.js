@@ -27,7 +27,7 @@ const IPA_VOWEL_BASES = new Set(['i','y','ɨ','ɯ','u','e','ɛ','ø','ɤ','o','�
 
 function isVowelLengthMarkerPosition(ipa, offset){
   let previous = offset - 1;
-  while(previous >= 0 && /\\p{M}/u.test(ipa[previous])) previous--;
+  while(previous >= 0 && /\p{M}/u.test(ipa[previous])) previous--;
   return previous >= 0 && IPA_VOWEL_BASES.has(ipa[previous]);
 }
 
