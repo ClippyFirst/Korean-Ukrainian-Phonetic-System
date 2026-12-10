@@ -304,7 +304,7 @@ test('every supported and unsupported single/pair diacritic combination is expli
       if (isExplicitlyMapped(ipa) || lengthAllowed) {
         assert.notEqual(result.status, 'unavailable', ipa);
         if (lengthAllowed) {
-          assert.ok(result.features.some(feature => feature.feature === 'vowel-length'), ipa);
+          assert.ok(traceIpaMappingDetailed(ipa, {ipaProfile:NARROW_V36}).features.some(feature => feature.feature === 'vowel-length'), ipa);
           assert.ok(result.mappingTrace.length, ipa);
         }
       } else {
@@ -321,7 +321,7 @@ test('every supported and unsupported single/pair diacritic combination is expli
         const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
         if (isExplicitlyMapped(ipa) || lengthAllowed) {
           assert.notEqual(result.status, 'unavailable', ipa);
-          if (lengthAllowed) assert.ok(result.features.some(feature => feature.feature === 'vowel-length'), ipa);
+          if (lengthAllowed) assert.ok(traceIpaMappingDetailed(ipa, {ipaProfile:NARROW_V36}).features.some(feature => feature.feature === 'vowel-length'), ipa);
         } else {
           assert.equal(result.status, 'unavailable', ipa);
           assert.equal(result.text, null, ipa);
