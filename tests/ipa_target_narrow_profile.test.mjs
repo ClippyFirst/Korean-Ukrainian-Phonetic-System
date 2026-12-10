@@ -263,10 +263,26 @@ test('Narrow v36 palatal-nasal plus all selected vowel qualities has explicit or
   }
 });
 
-test('Narrow v36 exhaustively renders every consonant–vowel–consonant combination in its finite phone inventory', () => {
-  let checked = 0, provisional = 0;
+test('Narrow v36 exhaustively renders all onset–vowel pairs and consonant–vowel–consonant combinations', () => {
+  let cvChecked = 0, checked = 0, provisional = 0;
   for (const onset of NARROW_V36_CONSONANTS) {
     for (const nucleus of NARROW_V36_VOWELS) {
+      const cv = onset + nucleus;
+      const cvCandidate = ipaTargetForSource('', cv, {ipaProfile:NARROW_V36,allowProvisional:true});
+      assert.ok(cvCandidate.status === 'model-selected' || cvCandidate.status === 'provisional', cv);
+      assert.ok(cvCandidate.text, cv);
+      assert.equal(cvCandidate.mappingTrace.map(row => row.ipa).join(''), cv, cv);
+      const cvNormal = ipaTargetForSource('', cv, {ipaProfile:NARROW_V36});
+      if (cvCandidate.status === 'provisional') {
+        assert.equal(cvNormal.status, 'unavailable', cv);
+        assert.equal(cvNormal.reason, 'provisional_mapping_requires_review', cv);
+        assert.equal(cvNormal.text, null, cv);
+        assert.equal(cvNormal.candidateText, cvCandidate.text, cv);
+      } else {
+        assert.equal(cvNormal.status, 'model-selected', cv);
+        assert.equal(cvNormal.text, cvCandidate.text, cv);
+      }
+      cvChecked++;
       for (const coda of NARROW_V36_CONSONANTS) {
         const ipa = onset + nucleus + coda;
         const candidate = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
@@ -288,6 +304,7 @@ test('Narrow v36 exhaustively renders every consonant–vowel–consonant combin
       }
     }
   }
+  assert.equal(cvChecked, 37 * 9);
   assert.equal(checked, 37 * 9 * 37);
   assert.equal(checked, 12321);
   assert.equal(provisional, 296);
@@ -335,12 +352,12 @@ test('every supported and unsupported single/pair diacritic combination is expli
 });
 
 test('vowel length is accepted after vowels and rejected after consonants or misplaced marks', () => {
-  for (const ipa of ['aː','a̠ː','ʌ̹ː','ø̞ː','ɰiː','kʰjʌː']) {
+  for (const ipa of ['aː','a̠ː','ʌ̹ː','ø̞ː','ɰiː','kʰjʌː','haːn']) {
     const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
     assert.ok(result.status === 'model-selected' || result.status === 'provisional', ipa);
     assert.ok(traceIpaMappingDetailed(ipa, {ipaProfile:NARROW_V36}).features.some(feature => feature.feature === 'vowel-length'), ipa);
   }
-  for (const ipa of ['kː','t͡ɕː','kʰː','aːː','ːa','a.ː']) {
+  for (const ipa of ['kː','t͡ɕː','kʰː','aːː','ːa','a.ː','hanː']) {
     const result = ipaTargetForSource('', ipa, {ipaProfile:NARROW_V36,allowProvisional:true});
     assert.equal(result.status, 'unavailable', ipa);
     assert.equal(result.text, null, ipa);
