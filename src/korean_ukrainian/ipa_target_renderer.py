@@ -127,6 +127,20 @@ def _load_narrow_v36_mappings() -> dict[str, dict[str, Any]]:
 
 _NARROW_V36_IPA_MAPPINGS = _load_narrow_v36_mappings()
 
+_IPA_VOWEL_BASES = frozenset({
+    "i", "y", "ɨ", "ɯ", "u", "e", "ɛ", "ø", "ɤ", "o", "ʌ", "ə",
+    "ɐ", "ɘ", "a", "ɑ", "ɔ", "æ", "ɪ", "ʊ", "ʏ", "œ",
+})
+
+
+def _is_vowel_length_marker_position(ipa: str, offset: int) -> bool:
+    """Accept ː only after a vowel base, allowing intervening vowel diacritics."""
+    previous = offset - 1
+    while previous >= 0 and unicodedata.category(ipa[previous]).startswith("M"):
+        previous -= 1
+    return previous >= 0 and ipa[previous] in _IPA_VOWEL_BASES
+
+
 
 def render_ipa_sequence_to_ukrainian(
     ipa: str, *, allow_provisional: bool = False, ipa_profile: str | None = None
@@ -181,6 +195,28 @@ def render_ipa_sequence_to_ukrainian(
             "ukrainian_orthography": None,
             "segments": [],
             "ignored_source_markers": [],
+        }
+
+    invalid_length_offset = next(
+        (
+            index for index, char in enumerate(source_ipa)
+            if char == "ː" and not _is_vowel_length_marker_position(source_ipa, index)
+        ),
+        None,
+    )
+    if invalid_length_offset is not None:
+        return {
+            "ipa": source_ipa,
+            "status": "unavailable",
+            "reason": "invalid_vowel_length_marker_position",
+            "ukrainian_orthography": None,
+            "segments": [],
+            "unmapped_fragment": "ː",
+            "unmapped_offset": invalid_length_offset,
+            "ignored_source_markers": [],
+            "length_adaptation_status": "not-marked",
+            "renderer": "korean_ipa_correspondence",
+            "score_type": "explicit_correspondence_not_probability",
         }
 
     ignored_markers = sorted(set("ː" for char in source_ipa if char == "ː"))
