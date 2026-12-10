@@ -249,6 +249,12 @@ a:hover{color:var(--signal-deep)}
 .editorial-site .doc-content code{padding:.12em .32em;border-radius:3px;background:var(--palette-surface-soft);color:var(--palette-ink);font-size:.9em}
 .editorial-site .doc-content pre{overflow-x:auto;padding:18px;border:1px solid var(--line);border-radius:var(--radius-small);background:var(--palette-surface-soft);color:var(--ink)}
 .editorial-site .doc-content table,.editorial-site .decision-table{width:100%;margin:22px 0 30px;border-collapse:collapse;font-size:.86rem;line-height:1.58}
+.editorial-site.system-page .methodology-reference{margin:24px 0 32px;border:1px solid var(--line);border-radius:var(--radius-small);background:var(--palette-surface)}
+.editorial-site.system-page .methodology-reference>summary{box-sizing:border-box;min-height:44px;padding:10px 16px;cursor:pointer;color:var(--ink);font-size:.95rem;line-height:1.5;overflow-wrap:anywhere}
+.editorial-site.system-page .methodology-reference>summary:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.editorial-site.system-page .methodology-reference[open]>summary{border-bottom:1px solid var(--line)}
+.editorial-site.system-page .methodology-reference>p,.editorial-site.system-page .methodology-reference>h4{margin-left:18px;margin-right:18px}
+.editorial-site.system-page .methodology-reference>.decision-table{width:calc(100% - 36px);margin-left:18px;margin-right:18px}
 .editorial-site .doc-content th,.editorial-site .doc-content td,.editorial-site .decision-table th,.editorial-site .decision-table td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .editorial-site .doc-content th,.editorial-site .decision-table th{background:var(--palette-surface-soft);color:var(--ink);font-weight:800}
 .editorial-site .doc-content tr:nth-child(even) td{background:var(--palette-tint-blue)}
