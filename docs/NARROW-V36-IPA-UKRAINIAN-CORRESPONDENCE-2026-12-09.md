@@ -332,6 +332,8 @@ The previous 57-item inventory check established individual phone/sequence cover
 - The front-vowel combinations [ɲe̞], [ɲɛ̝], [ɲø̞] could fall through to malformed "нье" concatenations.
 - [ɲɯ] could fall through to "ньи" as if it were selected, although this nonstandard Ukrainian spelling must remain a research candidate.
 
+### Palatal nasal vowel sequences
+
 Seven explicit rows were added: six model-selected project spelling decisions (ɲa̠→ня, ɲʌ̹→ньо, ɲo̞→ньо, ɲe̞→нє, ɲɛ̝→нє, ɲø̞→нє) and one provisional candidate (ɲɯ→ньи). The source IPA and vowel diacritics remain intact in the trace. The front-vowel "нє" spellings encode the soft nasal without the invalid "нье" sequence; the ɲɯ candidate stays withheld by default.
 
 **Updated registry:** 111 unique Narrow keys: 83 model-selected and 28 provisional. The original selected profile inventory remains 57/57 covered (28 profile-specific mappings plus 29 inherited mappings); the seven added rows expand compositional closure rather than changing the selected-phone manifest.
