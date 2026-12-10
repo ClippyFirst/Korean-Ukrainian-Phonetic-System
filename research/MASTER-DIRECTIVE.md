@@ -4,7 +4,7 @@ Programme: Complete and validate the Korean–Ukrainian Phonetic System
 Repository: https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System  
 Version: 1.0  
 Established: 2026-10-15  
-Status: Operational framework; repository baseline still to be audited.
+Status: Operational framework; repository baseline audited. Current implementation and research acceptance status are tracked in ACCEPTANCE-GATES.md and the 2026-12-10 roadmap/handoff.
 
 ## 1. Mission
 Develop the repository into a scientifically grounded, reproducible, maintainable, and technically reliable system for rendering Korean pronunciation in Ukrainian. The goal is not to maximize rule count or documentation volume. The goal is to maximize justified correctness under explicitly stated input, linguistic, and runtime conditions, and to make uncertainty and limitations visible.
