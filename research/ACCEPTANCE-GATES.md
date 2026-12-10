@@ -2958,10 +2958,22 @@ Overall readiness remains a software-verified research prototype, not release-re
 ## 2026-12-10 — Narrow v36 finite combination and diacritic acceptance
 
 - **DONE_VERIFIED:** seven palatal-nasal/vowel mappings added to close all nine selected vowel combinations after [ɲ]; six are model-selected project conventions and [ɲɯ]→ньи remains provisional.
-- **DONE_VERIFIED:** exhaustive CVC closure over 37 consonant phone units × 9 nuclei × 37 consonant phone units: 12,321/12,321 complete traces in both Browser and Python; 296 outputs contain provisional components and are withheld by default.
-- **DONE_VERIFIED:** all 20 non-tie IPA modifiers tested singly and in every ordered pair over 46 selected phone units; unsupported stacks fail closed.
+- **DONE_VERIFIED:** all 333 CV pairs and exhaustive CVC closure over 37 consonant phone units × 9 nuclei × 37 consonant phone units: 12,321/12,321 complete traces in both Browser and Python; 296 outputs contain provisional components and are withheld by default.
+- **DONE_VERIFIED:** all 20 non-tie IPA modifiers tested singly and in every ordered pair over all 57 selected v36 units (37 consonants, 9 nuclei, 11 glide–vowel sequences): 1,140 single-mark and 22,800 ordered-pair cases; unsupported stacks fail closed.
 - **DONE_VERIFIED:** vowel length marker validation; ː is allowed only after a vowel, while consonant-final/misplaced/duplicate markers are rejected.
 - **DONE_VERIFIED:** six above/below tie-bar affricate forms parse atomically; unsupported tie-bar sequences remain unknown.
 - **PARTIAL:** this proves renderer closure, not Korean phonotactic legality or independent Ukrainian target accuracy.
 - **Current overlay count:** 111 rows (83 model-selected, 28 provisional).
 
+
+
+### Final exact-head software verification — 2026-12-10
+
+- Tests [48512537898](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48512537898): PASS — Browser 1,843/1,843; Python 3.11/3.12/3.13; clean wheel install.
+- System Verify [48512538068](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48512538068): PASS — Browser, Python, clean wheel, generated IPA target data and source-rights checks.
+- Narrow Exact/CER [48512537793](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48512537793), master/research artifacts [48512537746](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48512537746), editorial review [48512537838](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48512537838) and Pages deployment [48512537836](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48512537836): PASS.
+- Multi-engine diagnostic [48512537934](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48512537934): pending/no jobs assigned at the time of verification.
+- NIKL metadata-only inventory: SKIPPED by policy.
+- Runtime corrections: length-only input is unavailable, length markers are validated before syllable splitting, and dictionary-derived [한ː게] IPA is corrected to [haːn|ɡe].
+
+Software closure does not prove phonotactic legality or independent target accuracy; the gold/reviewer gate remains open.
