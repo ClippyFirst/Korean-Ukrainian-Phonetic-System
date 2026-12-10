@@ -9,12 +9,12 @@
 The repository does not have one flat “list of IPA characters”. It has three distinct inventories:
 
 1. **Narrow v36 selected output and optional variants** in `src/korean_ukrainian/ipa.py`.
-2. **Generic IPA segment parser inventory** in `src/app/ipa_segments.js`: 59 base symbols and 21 modifiers. This is broader than Narrow v36 and is not the profile's exact output manifest.
-3. **Shared/default IPA → Ukrainian target map** generated in `src/app/ipa_target_data.js`: 93 mappings in the Browser projection (68 canonical correspondences plus 53 shared override rows before deduplication; 47 `model-selected`, 6 `provisional`). A separate Narrow v36 overlay contains 104 unique keys (77 `model-selected`, 27 `provisional`).
+2. **Generic IPA segment parser inventory** in `src/app/ipa_segments.js`: 61 base symbols and 20 modifiers. This is broader than Narrow v36 and is not the profile's exact output manifest.
+3. **Shared/default IPA → Ukrainian target map** generated in `src/app/ipa_target_data.js`: 93 mappings in the Browser projection (68 canonical correspondences plus 53 shared override rows before deduplication; 47 `model-selected`, 6 `provisional`). A separate Narrow v36 overlay contains 111 unique keys (83 `model-selected`, 28 `provisional`).
 
 The Narrow profile itself declares `partial-narrow-research-profile`, not a complete narrow transcription. It emits context-conditioned phones and separately exposes candidates that must not be treated as selected output.
 
-**Main practical conclusion:** the current adapter covers all 57 selected Narrow v36 phones/sequences: 28 use an explicit Narrow override and 29 inherit shared/default mappings (12 direct/near-exact and 17 nearest/compositional). The 104-row Narrow overlay additionally records 27 optional variants as provisional candidate-only mappings. This is coverage of the actual v36 inventory, not every mathematically possible IPA string; unknown sequences still fail closed. The project remains a partial research profile, not an approved production IPA profile.
+**Main practical conclusion:** the current adapter covers all 57 selected Narrow v36 phones/sequences: 28 use an explicit Narrow override and 29 inherit shared/default mappings (12 direct/near-exact and 17 nearest/compositional). The 111-row Narrow overlay additionally records 28 optional variants as provisional candidate-only mappings. This is coverage of the actual v36 inventory, not every mathematically possible IPA string; unknown sequences still fail closed. The project remains a partial research profile, not an approved production IPA profile.
 
 ## 1. Repository-derived Narrow v36 inventory
 
@@ -271,7 +271,7 @@ An independent Ukrainian gold set is not required to publish the authored conven
 
 The research comparison has now been implemented as a **profile-isolated Narrow v36 target map**. Earlier gap tables and candidate recommendations in this report record the pre-implementation state; the runtime decision table in this section supersedes their target choices for Narrow v36. It is not a global rewrite of the shared Native/default correspondences. The runtime profile key is `clippyfirst-korean-narrow-contextual-allophones-v36`; only a typed result carrying that exact profile selects `data/korean/narrow_v36_ipa_target_overrides.csv`. Native and unprofiled callers continue to use `canonical_correspondence.csv` and `ipa_target_overrides.csv` unchanged.
 
-The Narrow v36 registry contains 104 unique IPA keys: 77 model-selected practical correspondences and 27 provisional optional/candidate-only correspondences. The selected profile inventory has 57 items: 28 are profile-specific overrides and 29 inherit shared/default correspondences. “Model-selected” means an explicit authored nearest-target decision, not an independently established Ukrainian gold label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
+The Narrow v36 registry contains 111 unique IPA keys: 83 model-selected practical correspondences and 28 provisional optional/candidate-only correspondences. The selected profile inventory has 57 items: 28 are profile-specific overrides and 29 inherit shared/default correspondences. “Model-selected” means an explicit authored nearest-target decision, not an independently established Ukrainian gold label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
 
 | Narrow v36 IPA | Ukrainian output | Decision | Rationale / loss |
 |---|---|---|---|
@@ -305,7 +305,7 @@ A segment-by-segment concatenation can produce malformed spellings such as `ць
 
 ### Exact inherited correspondences versus nearest Narrow overrides
 
-The 104-row Narrow registry intentionally contains **nearest practical spellings** (77 selected decisions) and **provisional candidate spellings** (27). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
+The 111-row Narrow registry intentionally contains **nearest practical spellings** (83 selected decisions) and **provisional candidate spellings** (28). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
 
 | IPA | Ukrainian | Basis |
 |---|---|---|
@@ -320,4 +320,27 @@ Other shared rows such as `[ŋ]→н`, `[ɲ]→нь`, `[ɾ]→р`, `[l]→л`, `
 
 ## Narrow v36 aspiration marker — 2026-12-09
 
-The Narrow v36 target adapter marks aspirated consonants with an apostrophe immediately after the Ukrainian target consonant: [kʰ] → к', [tʰ] → т', [pʰ] → п', [t͡ɕʰ] → ч', and [sʰ] → с'. The palatalized sibilant [ɕʰ] is rendered с'ь; optional [ʃʰ] remains provisional as ш'. Sequence mappings preserve the marker before the following vowel (for example [t͡ɕʰa̠] → ч'а and [ɕʰi] → с'і). This apostrophe is a project-specific aspiration marker, not a claim about standard Ukrainian orthographic apostrophe usage. Original IPA, including ʰ and palatalization, remains in the trace. The Narrow-only registry contains 104 unique rows (77 model-selected, 27 provisional); Native/default mappings are unchanged.
+The Narrow v36 target adapter marks aspirated consonants with an apostrophe immediately after the Ukrainian target consonant: [kʰ] → к', [tʰ] → т', [pʰ] → п', [t͡ɕʰ] → ч', and [sʰ] → с'. The palatalized sibilant [ɕʰ] is rendered с'ь; optional [ʃʰ] remains provisional as ш'. Sequence mappings preserve the marker before the following vowel (for example [t͡ɕʰa̠] → ч'а and [ɕʰi] → с'і). This apostrophe is a project-specific aspiration marker, not a claim about standard Ukrainian orthographic apostrophe usage. Original IPA, including ʰ and palatalization, remains in the trace. The Narrow-only registry contains 111 unique rows (83 model-selected, 28 provisional); Native/default mappings are unchanged.
+
+
+## 2026-12-10 — Exhaustive finite Narrow v36 combination audit
+
+The previous 57-item inventory check established individual phone/sequence coverage but did not establish closure under consonant–vowel composition. A finite combinatorial pass found missing palatal-nasal sequences that were not exposed by the single-item tests:
+
+- [ɲa̠] had been decomposed through the unmarked [ɲa] prefix and left the combining retraction mark unmapped.
+- [ɲʌ̹] and [ɲo̞] likewise lacked complete longest-match entries.
+- The front-vowel combinations [ɲe̞], [ɲɛ̝], [ɲø̞] could fall through to malformed "нье" concatenations.
+- [ɲɯ] could fall through to "ньи" as if it were selected, although this nonstandard Ukrainian spelling must remain a research candidate.
+
+Seven explicit rows were added: six model-selected project spelling decisions (ɲa̠→ня, ɲʌ̹→ньо, ɲo̞→ньо, ɲe̞→нє, ɲɛ̝→нє, ɲø̞→нє) and one provisional candidate (ɲɯ→ньи). The source IPA and vowel diacritics remain intact in the trace. The front-vowel "нє" spellings encode the soft nasal without the invalid "нье" sequence; the ɲɯ candidate stays withheld by default.
+
+**Updated registry:** 111 unique Narrow keys: 83 model-selected and 28 provisional. The original selected profile inventory remains 57/57 covered (28 profile-specific mappings plus 29 inherited mappings); the seven added rows expand compositional closure rather than changing the selected-phone manifest.
+
+**Finite exhaustive test domain:**
+- 37 selected consonant phone units × 9 selected vowel nuclei = 333 onset–nucleus pairs.
+- 37 × 9 × 37 = **12,321 C–V–C render sequences**. Browser and Python suites enumerate all of them, assert complete IPA trace consumption and identical default/candidate gating, and check that every provisional combination remains candidate-only. The expected provisional CVC count is 296; no CVC combination is left unmapped.
+- All 20 non-tie IPA modifier symbols are tested singly and in every ordered pair on the 46 selected consonant/vowel units. A combination resolves only when an explicit mapping exists or a vowel-length mark follows a vowel; unsupported combinations fail closed.
+- The six common tied affricates (t͡s, d͡z, t͡ɕ, d͡ʑ, t͡ʃ, d͡ʒ) are parsed as atomic units. An unsupported tie-bar sequence is not treated as an ordinary modifier.
+- ː is now accepted only after a vowel base (including a vowel with quality diacritics or a glide–vowel sequence). Misplaced/duplicate length markers and consonant length are rejected rather than silently stripped. ˑ remains unsupported and fail-closed.
+
+**Evidence boundary:** these tests prove finite renderer closure and deterministic gating, not that all 12,321 CVC sequences are phonotactically legal Korean syllables, nor that the Ukrainian target choices are independently optimal. Phonotactic legality and Ukrainian target accuracy remain separate linguistic-review gates.
