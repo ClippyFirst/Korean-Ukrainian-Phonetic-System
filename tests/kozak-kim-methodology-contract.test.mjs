@@ -139,6 +139,9 @@ test('long-term gated corpus portfolio and executable benchmark matrix remain di
 test('public methodology is a self-contained linguistic method, not a link directory', () => {
   for (const term of [
     'Структура хангиля та складовий блок',
+    'транскрипція вимови',
+    'інтонаційний контур',
+    '[k̚], [t̚], [p̚]',
     'Нейтралізація кінцевих приголосних',
     'Зв’язування (연음)',
     'Носова асиміляція (비음화)',
