@@ -6271,3 +6271,19 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - Local shell execution was not performed; exact-head GitHub Actions are the verification evidence.
 
 **Final acceptance:** finite software closure is DONE_VERIFIED. Phonotactic legality, independent Korean Narrow IPA/audio adjudication and Ukrainian target gold/reviewer evaluation remain PARTIAL/BLOCKED. The production-compatible profile allowlist remains empty; this is still a software-verified research prototype, not a linguistically certified production release.
+
+
+---
+
+## 2026-12-10 — exhaustive Python/Browser IPA target parity (DONE_VERIFIED)
+
+**Implementation commits:** `e858d5b47e766e39df94c347b3d37a487f782a66`, `9caf4137466ae012a4ee9931e9dc2c0e5c6f7a09`, `a65c972b8d0be6cce5ea485fd61e60ee787cc651`, `52295cd7ebc49916eb3bdac81bd570380f0f3893`.
+
+- Added `tests/ipa-cross-runtime-parity.test.mjs`. Node runs the browser adapter and invokes the Python renderer as a subprocess against the same IPA inputs; Python imports the repository package through `PYTHONPATH=src`.
+- The deduplicated parity input set contains **36,811 unique IPA strings**. It includes all Narrow v36 target-overlay keys, all 37×9 onset–vowel pairs, all 37×9×37 onset–vowel–coda combinations, each of 20 modifiers alone and every ordered pair of those modifiers on all 57 declared Narrow segments, both tie-bar encodings over the 14×14 consonant-pair grid, and explicit length-marker edge cases.
+- Every input is compared across runtimes for overall status, Ukrainian output, failure reason, and each trace token's IPA key, Ukrainian grapheme, mapping status, and mapping ID. Provisional mappings are explicitly enabled for parity comparison so the comparison tests the same candidate output while preserving the provisional status.
+- The test also checks every unique shared/default and Narrow target registry key. The profile remains research-only; parity does not promote it to an adapter-compatible production profile or certify linguistic correctness.
+- **DONE_VERIFIED — runtime parity:** Verify run [48535926936](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48535926936) passed the Python regression, clean wheel, browser tests, generated-data gate, and static build. The parity test itself passed in run [48535927031](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48535927031); browser TAP summary: 1,845 passed, 0 failed. The exact generated set size was subsequently pinned at 36,811 in the test.
+- **Count-guard correction:** an intermediate assertion used 36,773; the generated set correctly contained 36,811 because 38 additional overlay keys were outside the generated CV/CVC/diacritic/tie-bar sets. The assertion was corrected to 36,811; this was a test-fixture count correction, not a Python/Browser output mismatch.
+- The final exact-count-guard commit and its Pages deployment are being verified in the corresponding GitHub Actions runs; update this handoff with those run IDs before treating the current deployment as final.
+
