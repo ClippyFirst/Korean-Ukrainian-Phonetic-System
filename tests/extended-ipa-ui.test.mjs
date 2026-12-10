@@ -7,25 +7,25 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/styles/main.css', import.meta.url), 'utf8');
 
-test('Extended IPA is opt-in for Native and automatic for the Narrow v36 research engine', () => {
-  assert.match(html, /id="extended-ipa-enabled"/);
-  assert.match(html,/У Narrow v36 вузький IPA відображається автоматично/u);
+test('Technical IPA details are automatically available only in detailed-analysis mode', () => {
+  assert.doesNotMatch(html, /extended-ipa-enabled|research-advanced-disclosure|Розширені дані й інструменти/u);
   assert.match(html, /id="panel-extended-ipa"[^>]*hidden/);
+  assert.match(html, /<details class="extended-ipa-details">/);
+  assert.match(html, /Технічні деталі IPA/u);
   assert.match(html, /id="extended-ipa-phonemic"/);
   assert.match(html, /id="extended-ipa-phonemic-status"/);
   assert.match(html, /id="extended-ipa-broad"/);
   assert.match(html, /id="extended-ipa-narrow"/);
-  assert.match(html, /id="extended-ipa-context"/);
-  assert.match(main, /extendedIpaToggle\.addEventListener\('change',render\)/);
-  assert.ok(main.includes("extendedIpaToggle?.checked||currentResearchEngine()==='narrow-v36'"));
-  assert.match(main, /ipaProfile:'clippyfirst-korean-broad-v1'/);
+  assert.doesNotMatch(html, /extended-ipa-context|Акустичні вимірювання|контекст мовця/u);
+  assert.doesNotMatch(main, /extendedIpaToggle|extendedIpaContext|Акустичні вимірювання|контекст мовця/u);
+  assert.match(main, /const enabled=Boolean\(!useG2p\)/);
   assert.match(main, /renderExtendedIpa\(value,useG2p,morphologyMode\)/);
   assert.match(main, /engine\.convert\(source,\{morphologyMode,ipaProfile:'clippyfirst-korean-broad-v1'\}\)/);
   assert.match(main, /buildExtendedIpaResult\(source,broadResult,phonemicResult,\{morphologyMode\}\)/);
   assert.match(main, /Soft fallback забезпечує наявність кандидата/);
 });
 
-test('Extended IPA responsive layout stacks layers on narrow screens', () => {
+test('Technical IPA responsive layout stacks layers on narrow screens', () => {
   assert.match(css, /\.extended-ipa-layers\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /@media\(max-width:760px\)\{\.extended-ipa-layers\{grid-template-columns:1fr\}\}/);
 });

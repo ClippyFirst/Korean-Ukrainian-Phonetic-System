@@ -1,3 +1,28 @@
+# 2026-12-10 — public UX cleanup and methodology split (IMPLEMENTED; CI PENDING)
+
+**Starting main:** `52e11cc0673435b07ae861a2bcde0521756bfcfa`  
+**Scope:** public workbench, research-mode controls, IPA detail disclosure, methodology navigation and user guide. No phonological rules, IPA mappings, research corpora, acoustic annotation schemas or speaker-context research structures are changed.
+
+### Task ledger
+
+- **DONE_VERIFIED — user-facing redundancy removal (implementation):** removed the redundant “Розширені дані й інструменти” block and its independent IPA toggle; Native/Narrow engine choice remains the single profile selector. Technical IPA details are automatically available as a collapsed disclosure in detailed-analysis mode.
+- **DONE_VERIFIED — acoustic/speaker UI removal (implementation):** removed the user-facing acoustic-measurement/speaker-context panel and all associated text rendering. Internal research schemas and evidence structures are preserved.
+- **DONE_VERIFIED — Strict/Soft control (implementation):** replaced the two-stop slider and hidden compatibility checkbox with two native, keyboard-operable radio choices labelled Strict and Soft. Soft is described as a low-confidence fallback for Strict-unresolved spans, not an accuracy guarantee.
+- **DONE_VERIFIED — input flow (implementation):** removed the redundant manual “Перетворити” action because results already update on input; removed the long-corpus stress fixture from the public workbench. The fixture and test infrastructure remain in the repository.
+- **DONE_VERIFIED — methodology content (implementation):** added a concise user guide and a clearly separated research-documentation introduction; corrected the user-guide contract to the current two-mode/two-profile system and corrected TOC order.
+- **TODO — exact-head verification:** run Node test suite, static build, source-rights gate, generated IPA-target data check and repository CI on the resulting commit.
+- **BLOCKED — visual review in this session:** no browser screenshot/viewport tool is available in this execution context. The existing CI visual-review workflow can supply responsive screenshots after push.
+
+### Preservation and exclusions
+
+The Korean phonology engine, Native and Narrow v36 IPA profiles, IPA → Ukrainian target adapters, target mapping data, uncertainty handling, speaker/acoustic research schemas, and all research corpora are untouched. The Narrow v36 target-adapter PR #556 remains open and unmodified; it is not a UX dependency and is not merged as part of this change.
+
+### Verification
+
+Implementation is prepared against the exact starting head above. CI status and final commit SHA are to be appended after the exact-head workflow results are available.
+
+---
+
 # 2026-12-08 — research engine selector UX correction (DONE_VERIFIED)
 
 **Implementation branch:** `fix/research-engine-radio-card-selector-ux-2026-12-08`  

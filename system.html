@@ -65,6 +65,7 @@
       <section class="methodology-toc-group" aria-labelledby="toc-foundations">
         <h3 id="toc-foundations">Основи системи</h3>
         <ol>
+          <li><a href="#methodology-user-guide">Короткий посібник користувача</a></li>
           <li><a href="#methodology-00a">Нормативна база</a></li>
           <li><a href="#methodology-01">Що це</a></li>
           <li><a href="#methodology-02">Архітектура</a></li>
@@ -76,8 +77,8 @@
           <li><a href="#methodology-02a">Звичайний режим · g2pK</a></li>
           <li><a href="#methodology-02c-kozak-kim">Рушій Козака Кіма · Strict / Soft</a></li>
           <li><a href="#methodology-19">Тести й порівняння рушіїв</a></li>
-          <li><a href="#methodology-20">Романізація та ханча</a></li>
           <li><a href="#methodology-02b">Романізація</a></li>
+          <li><a href="#methodology-20">Романізація та ханча</a></li>
         </ol>
       </section>
       <section class="methodology-toc-group" aria-labelledby="toc-korean-phonology">
@@ -101,13 +102,36 @@
           <li><a href="#methodology-13">Модель</a></li>
           <li><a href="#methodology-14">Поточний стан</a></li>
           <li><a href="#methodology-15">Стрес-тести</a></li>
+          <li><a href="#methodology-16">Джерела</a></li>
           <li><a href="#methodology-17">Послідовність через IPA</a></li>
           <li><a href="#methodology-18">Відкриті питання</a></li>
-          <li><a href="#methodology-16">Джерела</a></li>
         </ol>
       </section>
     </div>
   </nav>
+  <section class="doc-section methodology-user-guide" id="methodology-user-guide">
+    <div class="doc-content">
+      <h2><span class="heading-index">ПОСІБНИК</span> — Як користуватися сервісом</h2>
+      <p>Сервіс передає <strong>корейську вимову українським письмом</strong>, а не перекладає значення тексту. Введіть корейське речення або виберіть приклад: український запис та IPA оновлюються автоматично.</p>
+      <div class="layers">
+        <article><b>01</b><strong>Введіть текст</strong><span>Вставте корейський текст або натисніть короткий приклад на сторінці сервісу.</span></article>
+        <article><b>02</b><strong>Перевірте український запис</strong><span>Це головний результат для читання; статус поруч пояснює, наскільки відповідник визначений.</span></article>
+        <article><b>03</b><strong>Подивіться IPA</strong><span>IPA показує вимову до її адаптації українськими літерами.</span></article>
+        <article><b>04</b><strong>Відкрийте розбір</strong><span>Поскладовий розбір показує шлях від корейського написання через IPA до українського запису.</span></article>
+      </div>
+      <h3>Звичайний режим і докладний аналіз</h3>
+      <p><strong>Звичайний режим</strong> підходить для швидкого читання. <strong>Режим докладного аналізу</strong> дає змогу вибрати Native (широкий IPA) або Narrow v36 (вузький IPA), а також рівень обережності:</p>
+      <ul>
+        <li><strong>Strict · Строгий</strong> — застосовує правила за наявності потрібного джерельного й фонетичного обґрунтування; невирішені випадки не вгадуються.</li>
+        <li><strong>Soft · М’який</strong> — зберігає результати Strict і додає резервні варіанти з нижчою впевненістю лише для невирішених фрагментів. Більше покриття не означає більшої точності.</li>
+      </ul>
+      <div class="callout blue"><strong>Межі текстового аналізу</strong><span>Сервіс працює з написанням, а не з аудіо. Він не вимірює акустичні характеристики й не визначає особисті параметри мовця. Українські відповідники є проєктними рішеннями, а не офіційним стандартом.</span></div>
+      <p><a href="./index.html">← Повернутися до сервісу</a></p>
+    </div>
+  </section>
+  <section class="doc-section" id="methodology-research-reference">
+    <div class="doc-content"><h2><span class="heading-index">ДОСЛІДЖЕННЯ</span> — Технічна й доказова документація</h2><p>Наступні розділи призначені для читачів, які хочуть перевірити правила, джерела, реалізацію та межі доказовості. Спеціальні терміни пояснюються в контексті; статус кожного твердження слід читати окремо від статусу програмної реалізації.</p></div>
+  </section>
 
   <section class="doc-section">
     <div class="doc-content"><h2 id="methodology-00a"><span class="heading-index">00A</span> — Корейська вимова й українська адаптація — два окремі об’єкти перевірки</h2><p>Основним джерелом для правил корейської вимови є <a href="https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002" rel="noreferrer">Національний інститут корейської мови — 표준 발음법</a>. Для форм із перевіреною словниковою вимовою сервіс показує окремий рядок «Нормативна корейська вимова». Це не надає офіційного статусу українському запису: попередні українські відповідники потребують окремої фонетичної та редакторської оцінки. Якщо морфологічні умови правила не можна підтвердити, система має показати невизначеність, а не вгадувати.</p>

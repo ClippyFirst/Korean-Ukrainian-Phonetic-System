@@ -875,3 +875,22 @@ a:hover{color:var(--signal-deep)}
   .editorial-site .result-provenance,.editorial-site .target-status-note{flex-direction:column;align-items:flex-start;gap:2px;margin-top:10px}
   .editorial-site .status-meta-label{font-size:.66rem}
 }
+
+
+/* 2026-12-10: Strict / Soft are two explicit choices, not a pseudo-continuous slider. */
+.editorial-site .morphology-control{min-width:0;margin:0;padding:0;border:0}
+.editorial-site .morphology-control>legend{margin-bottom:9px;color:var(--surface);font-size:.86rem;font-weight:700}
+.editorial-site .morphology-choice-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.editorial-site .morphology-choice{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px;min-width:0;padding:12px;border:1px solid var(--palette-panel-line);border-radius:var(--radius-small);background:var(--palette-panel-raised);color:var(--surface);cursor:pointer}
+.editorial-site .morphology-choice input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--palette-ochre)}
+.editorial-site .morphology-choice span{display:grid;gap:5px}
+.editorial-site .morphology-choice strong{font-size:.84rem}
+.editorial-site .morphology-choice small{color:var(--muted-inverse);font-size:.74rem;line-height:1.55}
+.editorial-site .morphology-choice:has(input:checked){border-color:var(--palette-ochre);box-shadow:inset 0 0 0 1px var(--palette-ochre)}
+.editorial-site .morphology-choice:focus-within{outline:2px solid var(--palette-ochre);outline-offset:3px}
+.editorial-site .extended-ipa-details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.editorial-site .extended-ipa-content{padding-top:12px}
+.editorial-site .methodology-user-guide{border-top:3px solid var(--palette-jade)}
+.editorial-site .methodology-user-guide .layers{grid-template-columns:repeat(2,minmax(0,1fr))}
+.editorial-site .methodology-user-guide .layers article{min-height:0}
+@media(max-width:560px){.editorial-site .morphology-choice-group,.editorial-site .methodology-user-guide .layers{grid-template-columns:minmax(0,1fr)}}

@@ -107,9 +107,8 @@ test('service UX keeps the hero, simplifies the workbench, and progressively dis
   assert.match(html,/id="input-guidance"/);
   assert.match(html,/aria-describedby="input-guidance"/);
   assert.match(html,/результат оновлюється під час введення/);
-  assert.match(html,/Кнопка «Перетворити» повторно запускає обробку/);
   assert.match(read('src/main.js'),/input\.addEventListener\('input',render\)/);
-  assert.match(read('src/main.js'),/document\.querySelector\('#example-button'\)\.addEventListener\('click',\(\)=>\{render\(\);/);
+  assert.doesNotMatch(html,/id="example-button"|Перетворити/u);
   assert.match(html,/<details class="trace-panel trace-disclosure">/);
   assert.match(html,/<summary class="trace-summary">/);
   assert.match(html,/id="result-romanization"/);
@@ -240,11 +239,12 @@ test('two research modes expose Soft fallback while retiring Super-soft',()=>{
   const html=read('index.html');
   const engine=read('src/app/engine_convert.js');
   const main=read('src/main.js');
-  assert.match(html,/id="morphology-level" type="range"/u);
+  assert.match(html,/type="radio" name="morphology-level" id="morphology-strict" value="0" checked/u);
+  assert.match(html,/type="radio" name="morphology-level" id="morphology-soft" value="1"/u);
   assert.match(html,/Строгий/u);
   assert.match(html,/М’який/u);
   assert.doesNotMatch(html,/Суперм’який|super-soft-morphology/u);
-  assert.ok(html.indexOf('id="morphology-level"')<html.indexOf('id="soft-morphology"'),'the visible slider precedes hidden compatibility inputs');
+  assert.doesNotMatch(html,/id="soft-morphology"|type="range"[^>]*morphology/u);
   assert.ok(engine.includes("requestedMorphologyMode==='soft'?'soft-fallback'"));
   assert.match(engine,/super-soft mode has been retired; use soft/u);
 

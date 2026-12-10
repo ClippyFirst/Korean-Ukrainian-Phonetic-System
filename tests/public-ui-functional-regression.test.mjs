@@ -15,12 +15,12 @@ test('every DOM id queried during app startup exists in the shipped HTML', () =>
 });
 
 test('public app has the conversion input, output cards, and working action controls', () => {
-  for (const id of ['source-input', 'result-ukrainian', 'result-ipa', 'result-analysis', 'clear-button', 'example-button', 'live-region']) {
+  for (const id of ['source-input', 'result-ukrainian', 'result-ipa', 'result-analysis', 'clear-button', 'live-region']) {
     assert.ok(html.includes(`id="${id}"`), 'missing required app element: ' + id);
   }
   assert.match(main, /input\.addEventListener\('input',render\)/u);
   assert.match(main, /document\.querySelector\('#clear-button'\)\.addEventListener/u);
-  assert.match(main, /document\.querySelector\('#example-button'\)\.addEventListener/u);
+  assert.doesNotMatch(main,/example-button|nikl-stress-example/u);
 });
 
 test('quick examples and clipboard actions have matching public controls', () => {

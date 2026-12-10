@@ -1,5 +1,9 @@
 # Documentation map
 
+## Public service guide — 2026-12-10
+
+The [Ukrainian web-service user guide](WEB-SERVICE-USER-GUIDE.md) is aligned with the current UI: practical g2pK mode, Native/Narrow v36 research profiles, and the two Strict/Soft caution levels. The [methodology page](../system.html) opens with a concise user guide before the detailed research documentation.
+
 ## Current IPA target adapter checkpoint — 2026-12-09
 
 Narrow v36 now has a profile-isolated Ukrainian target overlay covering all 57 selected v36 phones/sequences (28 Narrow-specific and 29 inherited shared mappings), plus 27 provisional optional candidates. The overlay contains 104 unique rows (77 model-selected, 27 provisional); Native/default correspondences remain unchanged. Software coverage is verified, but target accuracy is not independently measured and the production profile allowlist remains empty.

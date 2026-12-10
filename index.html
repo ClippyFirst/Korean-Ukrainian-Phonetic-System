@@ -65,20 +65,13 @@
         <div id="spelling-suggestions-list" class="spelling-suggestions-list"></div>
       </section>
     </div>
-    <div id="input-module-guidance" class="module-guidance module-guidance-dark"><p class="input-guidance" id="input-guidance">Введіть корейський текст або виберіть приклад — результат оновлюється під час введення. Кнопка «Перетворити» повторно запускає обробку. Поскладовий розбір покаже, як сформовано запис.</p></div>
+    <div id="input-module-guidance" class="module-guidance module-guidance-dark"><p class="input-guidance" id="input-guidance">Введіть корейський текст або виберіть приклад. Український запис та IPA оновлюються автоматично під час введення; поскладовий розбір пояснює шлях до результату.</p></div>
       <div class="chip-row" role="group" aria-label="Швидкі приклади">
         <button class="mini-button" data-example="현대 한국어의 표준 발음" type="button">현대 한국어의 표준 발음</button>
         <button class="mini-button" data-example="값이" type="button">값이</button>
         <button class="mini-button" data-example="옷이" type="button">옷이</button>
         <button class="mini-button" data-example="시" type="button">시</button>
       </div>
-      <details class="long-text-example">
-        <summary>Перевірити великий текст</summary>
-        <div class="long-text-example-content">
-          <button class="mini-button" id="nikl-stress-example" type="button">Завантажити тестовий текст · 5 198 символів</button>
-          <p>Це навантажувальний приклад для перевірки великих уривків. Обробка може тривати довше, ніж для звичайного речення.</p>
-        </div>
-      </details>
       <fieldset class="mode-fieldset" id="transliteration-mode">
         <legend class="mode-legend">Спосіб обробки</legend>
         <label class="mode-option" for="mode-practical">
@@ -96,48 +89,38 @@
       </fieldset>
       <div id="research-options" class="research-options" hidden>
         <fieldset class="research-engine-control" aria-describedby="research-engine-guidance">
-          <legend>Дослідницький рушій</legend>
+          <legend>Рушій вимови</legend>
           <div class="research-engine-choices">
             <label class="research-engine-option" for="research-engine-native">
               <input type="radio" name="research-engine" id="research-engine-native" value="native" checked>
-              <span><strong>ClippyFirst Native</strong><small>Широкий IPA · український дослідницький результат</small></span>
+              <span><strong>Native · широкий IPA</strong><small>Український запис за широкою транскрипцією</small></span>
             </label>
             <label class="research-engine-option" for="research-engine-narrow-v36">
               <input type="radio" name="research-engine" id="research-engine-narrow-v36" value="narrow-v36">
-              <span><strong>ClippyFirst Narrow v36</strong><small>Вузький IPA · українська транскрипція ClippyFirst</small></span>
+              <span><strong>Narrow v36 · вузький IPA</strong><small>Детальніша транскрипція та окремий український адаптер</small></span>
             </label>
           </div>
           <p id="research-engine-guidance" class="soft-morphology-hint">Native і Narrow v36 формують українську транскрипцію через власний IPA → український адаптер ClippyFirst. Якщо IPA містить невирішену або непідтриману ділянку, відповідний результат не вигадується й може бути недоступним.</p>
         </fieldset>
-        <div class="morphology-control">
-          <div class="morphology-control-heading">
-            <label for="morphology-level">Рівень припущень</label>
-            <output id="morphology-level-value" for="morphology-level">Строгий</output>
-          </div>
-          <input id="morphology-level" type="range" min="0" max="1" step="1" value="0" list="morphology-levels" aria-valuetext="Строгий" aria-describedby="morphology-level-guidance">
-          <datalist id="morphology-levels"><option value="0" label="Строгий"></option><option value="1" label="М’який"></option></datalist>
-          <div class="morphology-level-labels" aria-hidden="true"><span>Строгий</span><span>М’який</span></div>
-          <p id="morphology-level-guidance" class="soft-morphology-hint" aria-live="polite">Лише правила з належним джерельним обґрунтуванням. Найвища обережність; невирішені випадки залишаються невизначеними.</p>
-        </div>
-        <div hidden aria-hidden="true">
-          <input type="checkbox" id="soft-morphology" hidden>
-        </div>
-        <p class="soft-morphology-hint">Детальні правила й межі впевненості — <a href="./system.html#methodology-02c-kozak-kim">у методології</a>.</p>
-        <details class="research-advanced-disclosure">
-          <summary><span>Розширені дані й інструменти</span><small>Метрики покриття · додаткові рівні IPA</small></summary>
-          <div class="research-advanced-content">
-            <p class="research-advanced-note">У Narrow v36 вузький IPA відображається автоматично; перемикач нижче керує додатковими шарами лише в Native.</p>
-            <p class="soft-morphology-hint">У Soft обидва рушії мають 100% наявності кандидатного IPA на шести корпусах (23 608 складів; 111 низьковпевнених fallback, з них 71 у Seoul). Це показник доступності IPA-виводу, а не вимірювання акустичної точності вимови.</p>
-            <label class="extended-ipa-toggle" for="extended-ipa-enabled">
-              <input id="extended-ipa-enabled" type="checkbox">
-              <span><strong>Розширений IPA</strong><small>Окремі фонемний, широкий і частковий вузький рівні з поясненнями та джерельними позначками. Не змінює український результат.</small></span>
+        <fieldset class="morphology-control" aria-describedby="morphology-level-guidance">
+          <legend>Рівень обережності</legend>
+          <div class="morphology-choice-group">
+            <label class="morphology-choice" for="morphology-strict">
+              <input type="radio" name="morphology-level" id="morphology-strict" value="0" checked>
+              <span><strong>Strict · Строгий</strong><small>Лише правила з належним джерельним обґрунтуванням. Невирішені випадки залишаються невизначеними.</small></span>
+            </label>
+            <label class="morphology-choice" for="morphology-soft">
+              <input type="radio" name="morphology-level" id="morphology-soft" value="1">
+              <span><strong>Soft · М’який</strong><small>Додає резервні варіанти з нижчою впевненістю лише там, де Strict не визначив вимову. Це збільшує покриття, а не гарантує точність.</small></span>
             </label>
           </div>
-        </details>
+          <output id="morphology-level-value" class="sr-only">Strict · Строгий</output>
+          <p id="morphology-level-guidance" class="soft-morphology-hint" aria-live="polite">Лише правила з належним джерельним обґрунтуванням. Невирішені випадки залишаються невизначеними.</p>
+        </fieldset>
+        <p class="soft-morphology-hint">Детальні правила й межі впевненості — <a href="./system.html#methodology-02c-kozak-kim">у методології</a>.</p>
       </div>
     <div class="action-row">
 <div class="action-cell">
-        <button id="example-button" class="button button-primary" type="button">Перетворити</button>
         <button id="clear-button" class="button button-secondary" type="button">Очистити</button>
       </div>
     </div>
@@ -195,17 +178,20 @@
     </details>
 
     <section id="panel-extended-ipa" class="extended-ipa-panel result-card" aria-labelledby="extended-ipa-heading" hidden>
-      <h3 id="extended-ipa-heading">Розширений IPA · дослідницький перегляд</h3>
-      <p class="extended-ipa-caveat">Рівні не є взаємозамінними. Вузька транскрипція поки часткова й не пройшла незалежну фонетичну перевірку; вона не є автоматично точнішою.</p>
-      <div class="extended-ipa-layers">
-        <article><h4>Фонемний рівень · underlying inventory</h4><p id="extended-ipa-phonemic" class="result-body ipa"></p><p id="extended-ipa-phonemic-status" class="results-note"></p></article>
-        <article><h4>Широкий IPA</h4><p id="extended-ipa-broad" class="result-body ipa"></p></article>
-        <article><h4>Вузький IPA · множина реалізацій</h4><p id="extended-ipa-narrow" class="result-body ipa"></p></article>
-      </div>
-      <p id="extended-ipa-status" class="results-note"></p>
-      <details><summary>Варіанти</summary><div id="extended-ipa-variants"></div></details>
-      <details><summary>Правила, контексти й джерела</summary><div id="extended-ipa-trace"></div></details>
-      <details><summary>Акустичні вимірювання й контекст мовця</summary><p id="extended-ipa-context"></p></details>
+      <details class="extended-ipa-details">
+        <summary id="extended-ipa-heading">Технічні деталі IPA</summary>
+        <div class="extended-ipa-content">
+          <p class="extended-ipa-caveat">Цей розділ призначений для докладної перевірки. Фонемний, широкий і вузький рівні описують різні аспекти вимови; вузький запис не є автоматично точнішим.</p>
+          <div class="extended-ipa-layers">
+            <article><h4>Фонемний рівень</h4><p id="extended-ipa-phonemic" class="result-body ipa"></p><p id="extended-ipa-phonemic-status" class="results-note"></p></article>
+            <article><h4>Широкий IPA</h4><p id="extended-ipa-broad" class="result-body ipa"></p></article>
+            <article><h4>Вузький IPA · варіанти</h4><p id="extended-ipa-narrow" class="result-body ipa"></p></article>
+          </div>
+          <p id="extended-ipa-status" class="results-note"></p>
+          <details><summary>Варіанти вимови</summary><div id="extended-ipa-variants"></div></details>
+          <details><summary>Правила й джерельні позначки</summary><div id="extended-ipa-trace"></div></details>
+        </div>
+      </details>
     </section>
     <p id="copy-feedback" class="copy-feedback" role="status" hidden></p>
     <div id="issue-state" class="issue-state" hidden><p id="issue-text"></p></div>

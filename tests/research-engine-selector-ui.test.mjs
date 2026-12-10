@@ -22,7 +22,7 @@ test('research mode exposes ClippyFirst Native and Narrow v36 as selectable engi
 test('Narrow v36 selection renders its own IPA and Ukrainian output from the same typed profile', () => {
   assert.match(main, /selectedResearchEngine==='narrow-v36'/);
   assert.match(main, /extendedView\?\.layers\?\.narrow\?\.ipa/);
-  assert.match(main, /extendedIpaToggle\.disabled=narrowResearch/);
+  assert.match(main, /const enabled=Boolean\(!useG2p\)/);
   assert.match(main, /ipaResearchTargetCandidateForProfile\(value/);
   assert.ok(main.includes("const candidateText=narrowResearch?(narrowTarget?.candidateText??''):(r.candidate_ukrainian??r.candidate_orthography??'');"));
   assert.match(main, /currentCandidateStatus=narrowResearch\?'narrow-target-adapter'/);
@@ -33,7 +33,9 @@ test('Narrow v36 selection renders its own IPA and Ukrainian output from the sam
 });
 
 test('Native research mode retains the existing Ukrainian candidate path and Strict/Soft controls', () => {
-  assert.match(html, /id="morphology-level"[^>]*min="0" max="1"/);
+  assert.match(html, /type="radio" name="morphology-level" id="morphology-strict" value="0" checked/);
+  assert.match(html, /type="radio" name="morphology-level" id="morphology-soft" value="1"/);
+  assert.match(html, /Рівень обережності/u);
   assert.match(main, /engine\.convert\(value,\{morphologyMode\}\)/);
   assert.match(main, /candidate_ukrainian\?\?r\.candidate_orthography/);
   assert.match(main, /currentResearchEngine\(\)[\s\S]*?'native'/);
