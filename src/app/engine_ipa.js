@@ -208,6 +208,15 @@ export function ipaTargetForSource(source,ipa,options={}){
       mappingTrace:[]
     };
   }
+  const hasRenderableSegment=[...sourceIpa].some(char=>!(/\s/u.test(char)||char==='.'||char==='#'||char==='ː'));
+  if(!hasRenderableSegment){
+    return {text:null,syllables:[],unknown:'',status:'unavailable',reason:'no_renderable_ipa_segments',mappingTrace:[]};
+  }
+  for(let offset=0;offset<sourceIpa.length;offset++){
+    if(sourceIpa[offset]==='ː'&&!isVowelLengthMarkerPosition(sourceIpa,offset)){
+      return {text:null,syllables:[],unknown:'',status:'unavailable',reason:'invalid_vowel_length_marker_position',mappingTrace:[]};
+    }
+  }
   const detailed=ipaUnits.map(unit=>traceIpaMappingDetailed(unit,options));
   const syllables=detailed.map(item=>item.unknown?'':item.tokens.map(token=>token.ukrainian).join(''));
   const unknown=detailed.find(item=>item.unknown)?.unknown||'';
