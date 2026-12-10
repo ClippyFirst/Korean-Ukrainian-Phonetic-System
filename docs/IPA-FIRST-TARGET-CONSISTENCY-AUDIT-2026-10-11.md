@@ -175,9 +175,9 @@ Implementation code head `a05a120bc87287a7ee875b76392b2c1ea49b45d8` on `main`.
 ## 2026-12-10 — Exhaustive Narrow v36 combination audit
 
 - **DONE_VERIFIED:** seven [ɲ] + selected-vowel sequences added; six model-selected and [ɲɯ] provisional.
-- **DONE_VERIFIED:** 12,321/12,321 finite C–V–C combinations render with complete trace in Browser and Python; 296 are candidate-only because they contain provisional correspondences.
-- **DONE_VERIFIED:** 20 non-tie modifier symbols tested singly and in every ordered pair across the 46 selected phone units; unsupported combinations fail closed.
-- **DONE_VERIFIED:** ː now requires a preceding vowel base; consonant, misplaced and duplicate length markers are rejected.
+- **DONE_VERIFIED:** all 333 finite C–V pairs and 12,321/12,321 C–V–C combinations render with complete trace in Browser and Python; 296 CVC outputs are candidate-only because they contain provisional correspondences.
+- **DONE_VERIFIED:** 20 non-tie modifier symbols tested singly and in every ordered pair across all 57 selected v36 units (37 consonants, 9 nuclei, 11 glide–vowel sequences): 1,140 single-mark and 22,800 ordered-pair cases; unsupported combinations fail closed.
+- **DONE_VERIFIED:** ː now requires a preceding vowel base; consonant, misplaced and duplicate length markers are rejected. Browser validates markers before syllable splitting, matching Python; [haːn|ɡe] replaces the malformed [hanː|ɡe] lexical alternate.
 - **DONE_VERIFIED:** six tied affricates parse atomically; unsupported tie-bar sequences are unknown.
 - **PARTIAL:** exhaustive renderer closure does not prove phonotactic legality or independent target accuracy. The Ukrainian target gold/reviewer gate remains open.
 - Updated counts: 111 Narrow overlay rows (83 model-selected, 28 provisional); generic IPA parser 61 base symbols and 20 non-tie modifiers.
