@@ -311,7 +311,10 @@ test('Narrow v36 exhaustively renders all onset–vowel pairs and consonant–vo
 });
 
 test('every supported and unsupported single/pair diacritic combination is explicit or fails closed', () => {
-  const segments = [...NARROW_V36_CONSONANTS, ...NARROW_V36_VOWELS];
+  const NARROW_V36_GLIDE_SEQUENCES = [
+  'ja̠','jɛ̝','jʌ̹','je̞','jo','ju','wa̠','wɛ̝','wʌ̹','we̞','ɰi'
+];
+const segments = [...NARROW_V36_CONSONANTS, ...NARROW_V36_VOWELS, ...NARROW_V36_GLIDE_SEQUENCES];
   let singleChecks = 0, pairChecks = 0;
   for (const segment of segments) {
     for (const mark of IPA_MODIFIERS) {
@@ -347,8 +350,8 @@ test('every supported and unsupported single/pair diacritic combination is expli
       }
     }
   }
-  assert.equal(singleChecks, 46 * 20);
-  assert.equal(pairChecks, 46 * 20 * 20);
+  assert.equal(singleChecks, 57 * 20);
+  assert.equal(pairChecks, 57 * 20 * 20);
 });
 
 test('vowel length is accepted after vowels and rejected after consonants or misplaced marks', () => {
