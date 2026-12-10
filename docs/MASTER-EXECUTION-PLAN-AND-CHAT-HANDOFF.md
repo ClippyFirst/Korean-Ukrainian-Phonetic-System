@@ -43,7 +43,7 @@
 
 ---
 
-# 2026-12-10 — concise public methodology and repository reconciliation (DONE_VERIFIED)
+# Historical handoff snapshot — concise public methodology and repository reconciliation (2026-12-10; superseded by the correspondence-table entry above)
 
 ## Baseline and final source state
 
