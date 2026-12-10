@@ -1,11 +1,11 @@
-# 2026-12-10 — complete Native and Narrow Korean→Ukrainian correspondence tables (IN PROGRESS: final exact-head Verify rerun)
+# 2026-12-10 — complete Native and Narrow Korean→Ukrainian correspondence tables (DONE_VERIFIED)
 
 ## Baseline and implementation
 
 - **Starting `main`:** `16443d098785e4090a19c194957759b30258deab`.
 - **Working branch:** `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
 - **PR:** [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558), open and unmerged.
-- **Latest code/test verification SHA:** `0fe104a23241107ef285146ef8ad6fc6ad4c1889`; all subsequent PR commits update documentation, audit and handoff text only.
+- **Exact-head code/test verification SHA:** `11ffdad64c7c7c96b82beb36067d738622352607` (the PR head immediately before this handoff/audit-only refresh). GitHub Actions run set `48573745862`–`48573746192` on this head completed successfully for Browser G2P integration, master/research artifact generation, exhaustive test-case register extraction, tests, Verify, and editorial visual review. The Verify run's Python regression/data integrity, clean wheel, and Browser regression/build jobs passed; the NIKL metadata-only inventory was skipped by policy. The documentation-only commit that updates this record is not represented as a code/test rerun.
 - Runtime code and CSV registries were not changed by this documentation task.
 
 ## Deliverables
@@ -34,7 +34,7 @@
 | Rendered desktop/tablet/mobile review | [run 48571548651](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571548651) | PASS |
 | Latest Verify after target-contract wording change | [run 48571918852](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571918852) | FAIL: two stale assertions in `tests/kozak-kim-methodology-contract.test.mjs` still required superseded wording; 1,844/1,846 passed. Runtime and Python jobs passed. |
 | Test-contract correction | commit `5d124cc46521c8c206ca4d9b27295a8945c2160f` | Updated assertions to test the current acceptance wording and added explicit Native/Narrow component-table/link coverage. |
-| Verify after the test-contract correction | [run 48572986874](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48572986874) on `0fe104a` | PASS — 1,847/1,847 Browser tests; Python regression/data integrity; clean wheel; build and generated-page checks. NIKL metadata-only inventory SKIPPED by policy. |
+| Verify after the test-contract correction | [run 48572986874](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48572986874) on `0fe104a` | PASS — 1,847/1,847 Browser tests; Python regression/data integrity; clean wheel; build and generated-page checks. NIKL metadata-only inventory SKIPPED by policy. |\n| Exact current PR-head Verify and companion workflows | [Verify run 48573746192](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573746192), plus [Browser G2P](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745862), [artifact generation](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745990), [exhaustive register](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745982), [tests](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573746059), and [visual review](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745998) on `11ffdad` | PASS for all six workflows; Verify Python regression/data integrity, clean wheel, and Browser regression/build jobs PASS. NIKL metadata-only inventory SKIPPED by policy. |
 
 ## Remaining task
 
