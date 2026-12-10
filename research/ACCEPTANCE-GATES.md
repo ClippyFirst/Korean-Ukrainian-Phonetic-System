@@ -2953,3 +2953,15 @@ See [Narrow v35 six-corpus benchmark note](../docs/NARROW-V35-SIX-CORPUS-BENCHMA
 - **Production status:** the adapter-compatible IPA profile allowlist remains empty; Narrow v36 output remains a research candidate, not accepted production output.
 
 Overall readiness remains a software-verified research prototype, not release-ready or independently linguistically certified.
+
+
+## 2026-12-10 — Narrow v36 finite combination and diacritic acceptance
+
+- **DONE_VERIFIED:** seven palatal-nasal/vowel mappings added to close all nine selected vowel combinations after [ɲ]; six are model-selected project conventions and [ɲɯ]→ньи remains provisional.
+- **DONE_VERIFIED:** exhaustive CVC closure over 37 consonant phone units × 9 nuclei × 37 consonant phone units: 12,321/12,321 complete traces in both Browser and Python; 296 outputs contain provisional components and are withheld by default.
+- **DONE_VERIFIED:** all 20 non-tie IPA modifiers tested singly and in every ordered pair over 46 selected phone units; unsupported stacks fail closed.
+- **DONE_VERIFIED:** vowel length marker validation; ː is allowed only after a vowel, while consonant-final/misplaced/duplicate markers are rejected.
+- **DONE_VERIFIED:** six above/below tie-bar affricate forms parse atomically; unsupported tie-bar sequences remain unknown.
+- **PARTIAL:** this proves renderer closure, not Korean phonotactic legality or independent Ukrainian target accuracy.
+- **Current overlay count:** 111 rows (83 model-selected, 28 provisional).
+
