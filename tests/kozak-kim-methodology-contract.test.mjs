@@ -15,7 +15,7 @@ const debateReview = read('docs/METHODOLOGY-DEBATE-REVIEW-2026-10-30.md');
 const gates = read('research/ACCEPTANCE-GATES.md');
 const main = read('src/main.js');
 
-test('public methodology is concise, current and distinct from the research archive', () => {
+test('public methodology is current, self-contained and distinct from the research archive', () => {
   for (const term of [
     'Що робить сервіс',
     'ClippyFirst Native',
