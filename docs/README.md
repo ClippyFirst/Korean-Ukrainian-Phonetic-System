@@ -2,7 +2,7 @@
 
 ## Public methodology and user guide — 2026-12-10
 
-The [public methodology](../system.html) is now a concise explanation of the service, current modes, IPA-first pipeline, Ukrainian target conventions and limitations. The [user guide](WEB-SERVICE-USER-GUIDE.md) documents the current interface. These are the starting points for users; detailed research records are not part of the public methodology.
+The [public methodology](../system.html) is now a concise explanation of the service, current modes, IPA-first pipeline, Ukrainian target conventions and limitations. The [user guide](WEB-SERVICE-USER-GUIDE.md) documents the current interface. For complete practical correspondences, use the separate [ClippyFirst Native table](CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md) and [ClippyFirst Narrow v36 table](CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md). These are the starting points for users; technical registries and research records remain separate.
 
 ## Current runtime and target adapter — 2026-12-10
 
