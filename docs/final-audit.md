@@ -1,3 +1,37 @@
+# Current audit update — public methodology and evidence reconciliation (2026-12-10)
+
+## Task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Replace research-heavy public methodology | DONE_VERIFIED | `system.html` now has six user-oriented sections, four compact navigation groups and a clear IPA-first example. |
+| Align user guide with the current UI | DONE_VERIFIED | g2pK, Native broad v2, Narrow v36, Strict/Soft, fallback markers and research-candidate status are documented. |
+| Reconcile Ukrainian target status | DONE_VERIFIED | `docs/ukrainian-target-layer.md` records 53 shared/default overrides (47 model-selected, 6 provisional) and 111 Narrow rows (83 model-selected, 28 provisional), with explicit production and evidence boundaries. |
+| Preserve technical evidence outside the user page | DONE_VERIFIED | `docs/methodology.md` is labelled a research archive; benchmark, source, rule and corpus records remain intact and linked. |
+| Update canonical documentation navigation and status | DONE_VERIFIED | README, docs index, repository structure, roadmap, master directive, acceptance gates and user guide now point to the current method and target contract. |
+| Update executable documentation/UX contracts | DONE_VERIFIED | Node/browser test contracts and rendered-review script now expect the six-section methodology rather than the retired 25-link research page. |
+| Independent Korean Narrow IPA/audio adjudication | BLOCKED | No independently adjudicated Narrow IPA/audio gold set; acceptance criterion remains speaker-/dialect-/style-matched reviewed evidence. |
+| Independent Ukrainian target evaluation | BLOCKED | No versioned Ukrainian target gold set or blind native-reader adjudication; cannot claim accuracy/naturalness certification. |
+| Production certification of Narrow v36 | DEFERRED / BLOCKED | `target_compatible=false`; production profile allowlist empty until linguistic acceptance gates are satisfied. |
+
+## Current technical truth
+
+- Browser paths: practical g2pK and detailed ClippyFirst Native broad v2 / Narrow v36.
+- Active morphology modes: Strict and Soft. Super-soft and practical legacy values are not current modes.
+- Pipeline: Korean orthography → supported structural/morphological analysis → Korean surface IPA → IPA target adapter → Ukrainian practical orthography.
+- The Narrow v36 Browser interface may expose an IPA-derived Ukrainian research candidate. Python accepted `ukrainian_orthography` remains withheld for Narrow; candidate output and production-compatible output are not interchangeable.
+- Finite renderer closure and 36,811-input Python/Browser parity are software evidence only, not phonetic gold or Ukrainian target validation.
+
+## Verification checkpoint
+
+The exact-head CI checkpoint on `9e37bfaaf6dd52ea0e946a459743c158aafe7cef` passed: Node tests 1,846/1,846; Python regression/data-integrity and clean-wheel jobs; Python 3.11, 3.12 and 3.13 test jobs; Browser regression/build; rendered desktop/tablet/mobile review; and master-table/research-artifact generation. The metadata-only NIKL inventory job was skipped by policy, not passed. The Pages deployment for this exact head was still running at the time this checkpoint was written; final live-smoke evidence is recorded in the latest handoff when available.
+
+Open research PRs were not merged as part of a documentation task: #556 contains an older 105-row Narrow adapter snapshot while main has the expanded 111-row adapter; #532 and #522 remain separate draft research work. No branch was force-pushed, deleted or merged blindly.
+
+**Readiness:** the public methodology and software implementation are research-ready; the repository remains a software-verified research prototype, not independently linguistically certified or production-release-ready.
+
+---
+
 # v34 continuation — primary nucleus-conditioned vowel-quality rules (2026-12-02)
 
 ## Current status correction — 2026-12-02
