@@ -23,6 +23,14 @@ export const IPA_TO_UKRAINIAN = ORDERED_MAPPINGS.map(
   row => [row.source_ipa,row.target_grapheme]
 );
 
+const IPA_VOWEL_BASES = new Set(['i','y','ɨ','ɯ','u','e','ɛ','ø','ɤ','o','ʌ','ə','ɐ','ɘ','a','ɑ','ɔ','æ','ɪ','ʊ','ʏ','œ']);
+
+function isVowelLengthMarkerPosition(ipa, offset){
+  let previous = offset - 1;
+  while(previous >= 0 && /\\p{M}/u.test(ipa[previous])) previous--;
+  return previous >= 0 && IPA_VOWEL_BASES.has(ipa[previous]);
+}
+
 function addFeature(features, ipa, offset, feature, note){
   features.push({
     ipa,
@@ -50,6 +58,9 @@ export function traceIpaMappingDetailed(ipa,options={}){
   for(let i=0;i<ipa.length;){
     if(/\s/u.test(ipa[i]) || ipa[i]==='.' || ipa[i]==='#'){i++;continue;}
     if(ipa[i]==='ː'){
+      if(!isVowelLengthMarkerPosition(ipa,i)){
+        return {tokens,features,unknown:'ː',reason:'invalid_vowel_length_marker_position',status:'unavailable'};
+      }
       addFeature(features,'ː',i,'vowel-length','Довгота збережена в IPA; окремого знака довготи в практичному українському записі немає.');
       i++;
       continue;
