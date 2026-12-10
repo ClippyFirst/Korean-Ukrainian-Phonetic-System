@@ -105,7 +105,7 @@ json.dump(out, sys.stdout, ensure_ascii=False)
       `Python/Browser parity mismatch for IPA ${JSON.stringify(ipa)}`
     );
   }
-  assert.equal(cases.length, 36773, 'the exhaustive parity input set must remain complete and deduplicated');
+  assert.equal(cases.length, 36811, 'the exhaustive parity input set must remain complete and deduplicated');
 });
 
 test('every canonical and Narrow target mapping row has identical runtime metadata', () => {
