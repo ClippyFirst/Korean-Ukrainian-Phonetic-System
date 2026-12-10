@@ -85,14 +85,14 @@ test('technical IPA layers are collapsed and follow the single research-engine c
   assert.doesNotMatch(html,/Акустичні вимірювання|контекст мовця/u);
 });
 
-test('methodology contents are short and grouped by user task',()=>{
+test('expanded methodology contents are grouped by user task and linguistic layer',()=>{
   const html=read('system.html');
   const tocStart=html.indexOf('<nav class="methodology-toc"');
   const tocEnd=html.indexOf('</nav>',tocStart);
   const toc=html.slice(tocStart,tocEnd);
-  assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,4);
-  assert.equal((toc.match(/<li>/gu)||[]).length,6);
-  for(const heading of ['Призначення й режими','Корейська вимова','Українська передача','Статуси, межі й джерела']) assert.ok(toc.includes(heading));
+  assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,5);
+  assert.equal((toc.match(/<li>/gu)||[]).length,14);
+  for(const heading of ['Призначення й режими','Корейська вимова','Українська передача','Повна методика','Статуси, межі й джерела']) assert.ok(toc.includes(heading));
   for(const id of ['methodology-00a','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16']) assert.ok(toc.includes('href="#'+id+'"'));
 });
 
@@ -115,16 +115,16 @@ test('only the input and answer workbench windows are stacked',()=>{
   assert.doesNotMatch(css,/\.editorial-site \.hero,\s*\.editorial-site \.workspace-layout/su);
 });
 
-test('concise methodology keeps a vertical reading sequence and inspectable examples',()=>{
+test('expanded methodology keeps a vertical reading sequence and inspectable examples',()=>{
   const html=read('system.html');
   const css=read('src/styles/editorial.css');
   assert.match(html,/id="methodology-user-guide"/u);
   assert.match(html,/class="methodology-toc"/u);
   assert.match(html,/class="research-reference-list"/u);
   for(const id of ['methodology-01','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16']) assert.match(html,new RegExp('<h2 id="'+id+'">','u'));
-  assert.equal((html.match(/class="doc-section"/gu)||[]).length,6);
+  assert.equal((html.match(/class="doc-section"/gu)||[]).length,14);
   const moduleStarts=[...html.matchAll(/<section[^>]*class="[^"]*doc-section[^"]*"[^>]*>/gu)].map(match=>match.index);
-  assert.equal(moduleStarts.length,6,'the public method has six compact content modules');
+  assert.equal(moduleStarts.length,14,'the public method has fourteen ordered content modules');
   moduleStarts.forEach((moduleStart,index)=>{
     const moduleEnd=moduleStarts[index+1]??html.indexOf('</main>',moduleStart);
     const module=html.slice(moduleStart,moduleEnd);
@@ -160,7 +160,7 @@ test('user-facing terminology stays Ukrainian and the input remains placeholder-
   assert.match(methodology,/Переглянута романізація \(RR\)/u);
   assert.doesNotMatch(methodology,/Revised Romanization/u);
   assert.match(methodology,/Головне за хвилину/u);
-  assert.match(methodology,/Детальні дослідницькі матеріали винесені окремо/u);
+  assert.match(methodology,/Ця сторінка містить повний опис робочої методики/u);\n  assert.doesNotMatch(methodology,/Детальні дослідницькі матеріали винесені окремо/u);
   assert.doesNotMatch(methodology,/джогакбо/u);
   const start=service.indexOf('<textarea id="source-input"');
   const end=service.indexOf('>',start);
