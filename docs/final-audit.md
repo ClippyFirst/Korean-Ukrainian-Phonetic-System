@@ -15,11 +15,56 @@
 
 This is deterministic software parity over the repository's declared finite IPA test inventory. It does not prove that the source IPA is correct, that Ukrainian practical spellings are linguistically optimal, or that Narrow v36 is production-compatible. No runtime mappings or target registries were changed.
 
-**Branch / PR:** `test/exhaustive-python-browser-ipa-target-parity-2026-12-10`, [#559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/559), exact code/test head `67e7d1299d351cc078074a99dddcbde7884a06de`. PR remains open and unmerged.
+**Branch / PR:** `test/exhaustive-python-browser-ipa-target-parity-2026-12-10`, [#559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/559), exact code/test head `67e7d1299d351cc078074a99dddcbde7884a06de`. PR was merged into `main` as `727ba6571e6f92f267e09949da0d95280192479f`.
+
 
 ---
 
-# Current audit update — public methodology and evidence reconciliation (2026-12-10)
+# Current audit update — Native and Narrow correspondence tables (2026-12-10; exact PR-head CI verified)
+
+## Task ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| Inspect current Native/Narrow runtime and target registries | DONE_VERIFIED | Read current `phonology.py`, `ipa.py`, canonical correspondence CSV, shared IPA overrides, and Narrow v36 overlay. |
+| Publish complete Native table | DONE_VERIFIED | `docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md`: 19 onsets, 21 vowels, 27 non-empty codas, context voicing and IPA target distinctions. |
+| Publish complete Narrow v36 table | DONE_VERIFIED | `docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md`: all Hangul components, narrow phones, ㅎ allophones, sequence mappings and candidate-only variants. |
+| Explain syllable composition | DONE_VERIFIED | Documents 19×21×28 = 11,172 modern Hangul blocks as a compositional system, not 11,172 unrelated substitutions. |
+| Link user-facing methodology and indexes | DONE_VERIFIED | `system.html`, user guide, docs index and root README link both profile tables. |
+| Reconcile current project acceptance policy | DONE_VERIFIED | Acceptance gates, roadmap and target-layer contract no longer make external review a prerequisite for this task. |
+| Exact-head final CI | DONE_VERIFIED | On PR head `11ffdad64c7c7c96b82beb36067d738622352607`, Verify [48573746192](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573746192) and five companion workflows [48573745862](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745862), [48573745990](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745990), [48573745982](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745982), [48573746059](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573746059), [48573745998](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573745998) all completed successfully. Verify Python regression/data integrity, clean wheel, and Browser regression/build jobs PASS; NIKL metadata-only inventory SKIPPED by policy. |
+
+## Source alignment
+
+- Shared/default target map: 53 IPA overrides (47 model-selected, 6 provisional).
+- Narrow v36 overlay: 111 rows (83 model-selected, 28 provisional).
+- Selected Narrow inventory: 57 phones/sequences, covered by 28 Narrow-specific overrides plus 29 inherited shared correspondences.
+- The Native and Narrow mappings remain separate. Narrow-specific choices do not rewrite Native.
+- `model-selected` is an authored project mapping decision; `provisional` remains candidate-only. The tables state the approximated feature and the information that Ukrainian practical spelling loses.
+
+## Verification
+
+- Tests workflow [48571547768](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547768): PASS — 1,846 Node tests, Python 3.11/3.12/3.13, clean wheel and teacher-corpus audit.
+- System Verify [48571548016](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571548016): PASS — Python regression/data integrity, Browser regression/build and clean wheel. NIKL metadata-only inventory SKIPPED by policy.
+- Browser G2P [48571547906](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547906): PASS.
+- Master table / research artifacts [48571547812](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571547812): PASS.
+- Editorial desktop/tablet/mobile review [48571548651](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571548651): PASS.
+- Verify run [48571918852](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48571918852) exposed two obsolete wording assertions in `tests/kozak-kim-methodology-contract.test.mjs`; they were updated to assert the current policy and complete table links. Exact PR-head rerun on `11ffdad` passed in Verify [48573746192](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48573746192); see the task ledger above for all six successful workflows.
+
+## Branch and PR
+
+- Base: `main` at `16443d098785e4090a19c194957759b30258deab`.
+- Branch: `docs/native-narrow-complete-correspondence-tables-2026-12-10`.
+- PR [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558) is being integrated after #559.
+- Runtime code and source CSV registries were not modified.
+
+**Current status:** the two correspondence systems and public navigation are documented; exact PR-head CI passed on `11ffdad`. The current branch head `e4f2bdbfaf0a9390df4ede14d33d335d06a2ca0c` adds only handoff/audit record corrections and has not been represented as a fresh code/test run. PR #560 carries the correspondence-table changes on top of merged parity PR #559; Pages publication awaits #560 merge and deployment.
+
+
+---
+
+
+# Historical audit snapshot — public methodology and evidence reconciliation (2026-12-10; superseded by the correspondence-table audit above)
 
 ## Task ledger
 

@@ -2,7 +2,7 @@
 
 ## Public methodology and user guide — 2026-12-10
 
-The [public methodology](../system.html) is now a concise explanation of the service, current modes, IPA-first pipeline, Ukrainian target conventions and limitations. The [user guide](WEB-SERVICE-USER-GUIDE.md) documents the current interface. These are the starting points for users; detailed research records are not part of the public methodology.
+The [public methodology](../system.html) is now a concise explanation of the service, current modes, IPA-first pipeline, Ukrainian target conventions and limitations. The [user guide](WEB-SERVICE-USER-GUIDE.md) documents the current interface. For complete practical correspondences, use the separate [ClippyFirst Native table](CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md) and [ClippyFirst Narrow v36 table](CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md). These are the starting points for users; technical registries and research records remain separate.
 
 ## Current runtime and target adapter — 2026-12-10
 
@@ -11,7 +11,7 @@ The [public methodology](../system.html) is now a concise explanation of the ser
 - **Morphology policies:** Strict and Soft only. Soft adds typed, low-confidence fallback to unresolved spans; it does not certify those candidates as correct.
 - **Ukrainian target:** shared/default IPA mappings remain separate from the profile-isolated Narrow v36 overlay. The Narrow overlay has **111 rows: 83 model-selected and 28 provisional**; 57 selected phones/sequences are covered by 28 Narrow-specific overrides plus 29 inherited shared mappings.
 - **Narrow status:** the Browser UI may display an IPA-derived Ukrainian research candidate, but Narrow remains `target_compatible=false` and the production profile allowlist is empty. This is not accepted production orthography.
-- **Evidence boundary:** finite combination closure and Python/Browser parity establish deterministic software behavior, not Korean phonetic gold or Ukrainian target accuracy. There is no versioned independently adjudicated Ukrainian target gold set.
+- **Evidence boundary:** finite combination closure and Python/Browser parity establish deterministic software behavior. The project publishes explicit mapping conventions and does not claim measured target-language accuracy.
 
 See [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Strict/Soft contract](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md), [acceptance gates](../research/ACCEPTANCE-GATES.md) and the [latest execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 

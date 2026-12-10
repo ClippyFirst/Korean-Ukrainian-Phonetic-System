@@ -4,7 +4,8 @@ The canonical IPA→Ukrainian renderer parity suite now checks the same **36,811
 
 Exact-head CI: Push Verify [48625242505](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625242505) and PR checks [Tests 48625254942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254942), [Verify 48625254962](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254962), [exhaustive register 48625254983](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254983), [artifacts 48625254999](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254999), [g2pK integration 48625254922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254922), and [visual review 48625254925](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48625254925) passed. NIKL metadata-only inventory was skipped by policy.
 
-This is implementation parity only, not phonetic gold or Ukrainian target validation. No runtime mapping or source registry changed. Work is in [PR #559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/559), open and unmerged.
+This is implementation parity only, not phonetic gold or Ukrainian target validation. No runtime mapping or source registry changed. Parity work was merged from [PR #559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/559) as `727ba6571e6f92f267e09949da0d95280192479f`.
+
 
 ---
 
@@ -15,7 +16,7 @@ The public explanation of the system is now [the concise methodology](../system.
 - Runtime profiles: practical browser g2pK; detailed ClippyFirst Native broad v2 and Narrow v36.
 - Active morphology policies: Strict and Soft only. Soft fallback coverage is not a phonetic-accuracy metric.
 - Narrow v36 IPA→Ukrainian adapter: 111 profile-isolated rows (83 model-selected, 28 provisional); Browser output may be a research candidate. Narrow remains `target_compatible=false` and production allowlist empty.
-- Software verification and cross-runtime parity do not establish Ukrainian target correctness. No independently adjudicated Ukrainian target gold set exists.
+- The matrix is a technical benchmark record, not an evaluation of the authored Ukrainian spelling conventions. The current project task does not require external target review and makes no measured target-accuracy claim.
 - This matrix's dated benchmark sections remain authoritative only for their explicitly named scoring contract, corpus versions and exact run IDs. Do not copy historical v34/v35 results into a current user-facing accuracy claim.
 
 ---
