@@ -70,7 +70,7 @@ test('the browser Narrow output is a research candidate, not accepted production
 });
 
 test('RR and Hanja remain parallel reference layers, not inputs to Ukrainian adaptation', () => {
-  assert.match(system, /RR \(Revised Romanization\)/u);
+  assert.ok(system.includes('Переглянута романізація (RR)'));
   assert.match(system, /ханча/u);
   assert.match(system, /не є джерелом українського результату/u);
 });
