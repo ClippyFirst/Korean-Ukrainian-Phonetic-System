@@ -58,7 +58,7 @@ This is deterministic software parity over the repository's declared finite IPA 
 - PR [#558](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/558) is being integrated after #559.
 - Runtime code and source CSV registries were not modified.
 
-**Current status:** the two correspondence systems and public navigation are documented; exact PR-head CI passed on `11ffdad`. The current branch head `e4f2bdbfaf0a9390df4ede14d33d335d06a2ca0c` adds only handoff/audit record corrections and has not been represented as a fresh code/test run. PR #558 correspondence-table changes are being integrated; Pages publication awaits the merge and deployment.
+**Current status:** the two correspondence systems and public navigation are documented; exact PR-head CI passed on `11ffdad`. The current branch head `e4f2bdbfaf0a9390df4ede14d33d335d06a2ca0c` adds only handoff/audit record corrections and has not been represented as a fresh code/test run. PR #560 carries the correspondence-table changes on top of merged parity PR #559; Pages publication awaits #560 merge and deployment.
 
 
 ---
