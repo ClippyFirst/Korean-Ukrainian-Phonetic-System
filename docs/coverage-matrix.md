@@ -6,6 +6,7 @@ Exact-head CI: Push Verify [48625242505](https://github.com/ClippyFirst/Korean-U
 
 This is implementation parity only, not phonetic gold or Ukrainian target validation. No runtime mapping or source registry changed. Work is in [PR #559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/559), open and unmerged.
 
+
 ---
 
 ## Current status note — 2026-12-10
@@ -15,7 +16,7 @@ The public explanation of the system is now [the concise methodology](../system.
 - Runtime profiles: practical browser g2pK; detailed ClippyFirst Native broad v2 and Narrow v36.
 - Active morphology policies: Strict and Soft only. Soft fallback coverage is not a phonetic-accuracy metric.
 - Narrow v36 IPA→Ukrainian adapter: 111 profile-isolated rows (83 model-selected, 28 provisional); Browser output may be a research candidate. Narrow remains `target_compatible=false` and production allowlist empty.
-- Software verification and cross-runtime parity do not establish Ukrainian target correctness. No independently adjudicated Ukrainian target gold set exists.
+- The matrix is a technical benchmark record, not an evaluation of the authored Ukrainian spelling conventions. The current project task does not require external target review and makes no measured target-accuracy claim.
 - This matrix's dated benchmark sections remain authoritative only for their explicitly named scoring contract, corpus versions and exact run IDs. Do not copy historical v34/v35 results into a current user-facing accuracy claim.
 
 ---
