@@ -11,6 +11,10 @@ try{
   assert.match(await frame.locator('h1').first().innerText(),/Корейська вимова/u);
   await page.getByRole('button',{name:/Mobile/}).click();
   assert.equal(await page.locator('#site-preview').evaluate(el=>el.width),390);
+  assert.equal(await frame.locator('body').evaluate(()=>window.innerWidth),390);
+  await page.getByRole('button',{name:/Tablet/}).click();
+  assert.equal(await frame.locator('body').evaluate(()=>window.innerWidth),768);
+  await page.getByRole('button',{name:/Mobile/}).click();
   await page.getByLabel('Ширина й відступи').selectOption('compact');
   await page.getByLabel('Масштаб тексту').selectOption('large');
   await page.getByLabel('Контраст').selectOption('contrast');
