@@ -242,7 +242,7 @@ try {
             content:(()=>{
               const element=document.querySelector('.doc-content');
               const rect=element.getBoundingClientRect();
-              return {left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),paragraphMaxWidth:getComputedStyle(element.querySelector(':scope > p')).maxWidth};
+              return {left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),paragraphMaxWidthPx:parseFloat(getComputedStyle(element.querySelector(':scope > p')).maxWidth)};
             })(),
             tables:visible('.doc-content .decision-table').map(element=>{
               const rect=element.getBoundingClientRect();
@@ -371,7 +371,7 @@ try {
       }
       if(pageName==='system.html'){
         const sizing=metrics.methodologySizing;
-        if(sizing.content.left<0||sizing.content.right>viewport.width+1||sizing.content.width<viewport.width*.7||sizing.content.paragraphMaxWidth!=='74ch'){
+        if(sizing.content.left<0||sizing.content.right>viewport.width+1||sizing.content.width<viewport.width*.7||(sizing.content.paragraphMaxWidthPx<500||sizing.content.paragraphMaxWidthPx>750)){
           failures.push(prefix+': methodology reading column or prose measure is incorrectly sized: '+JSON.stringify(sizing.content));
         }
         if(!sizing.tables.length||sizing.tables.some(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1)){
