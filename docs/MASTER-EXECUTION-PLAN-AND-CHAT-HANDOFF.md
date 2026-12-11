@@ -1,3 +1,18 @@
+# Methodology-linked document publication — 2026-12-11 (PARTIAL; exact-head CI pending)
+
+- **Starting default branch:** `main` at `815ce3914c6325a1882ce82c61ca1ae4c3d1b0e8`.
+- **Working branch:** `fix/publish-all-methodology-references-2026-12-11`.
+- **PR:** [#566](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/566).
+- **Problem verified:** `system.html` directly links to nine local artifacts. The previous Pages copy script published only the two correspondence tables, so the other seven direct links were not part of the Pages build.
+- **Implementation:** the existing copy script now discovers direct `docs/` and `research/` hrefs from `system.html`, preserves their relative paths in `dist/`, and verifies non-empty outputs. Added regression tests for the nine-link inventory and URL/anchor filtering. The Pages workflow checks every discovered artifact and its live deployment smoke test requests all nine URLs.
+- **Scope boundary:** this change guarantees the nine direct documents linked by the public methodology. It does not recursively publish every repository document linked from within the large research register, acceptance-gates archive, or master handoff.
+- **Task ledger:** direct-reference discovery/copy implementation — PARTIAL pending exact-head CI; nine source documents — confirmed present in `main`; live Pages publication — BLOCKED pending merge and deployment smoke test.
+- **Exact-head verification:** workflow run [48775462290](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48775462290) is running. Python regression/data integrity and clean-wheel installation have passed; browser regression tests, source-rights gate, and generated IPA data check have passed; static build/artifact verification is pending.
+- **Previous Pages deploy:** commit `815ce3914c6325a1882ce82c61ca1ae4c3d1b0e8` completed the existing deployment workflow successfully, but that workflow version smoke-tested only the two tables. It did not prove availability of the other seven linked files.
+- **Readiness:** repository remains a research prototype, not production-certified. No runtime pronunciation or IPA-target mappings changed.
+
+---
+
 # Inline Native/Narrow tables — 2026-12-11 (DONE_VERIFIED; published)
 
 - **Published base before this change:** `main` at `ccc8567c58c826ac91bf4b9da1a13a21edcbf53f` (PR #562).
