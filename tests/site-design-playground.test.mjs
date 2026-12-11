@@ -14,6 +14,8 @@ test('the design playground is a production build entry and is linked from both 
   assert.match(playground,/value="index\.html"/u);
   assert.match(playground,/value="system\.html"/u);
   assert.match(home,/href="\.\/playground\.html"/u);
+  assert.match(home,/frame-ancestors 'self'/u);
+  assert.match(methodology,/frame-ancestors 'self'/u);
   assert.match(methodology,/href="\.\/playground\.html"/u);
 });
 
