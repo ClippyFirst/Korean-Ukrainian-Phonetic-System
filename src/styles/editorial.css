@@ -997,3 +997,10 @@ a:hover{color:var(--signal-deep)}
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+/* Keep nested reference tables inside their padded disclosure panel. */
+.editorial-site.system-page .doc-content .methodology-reference>.decision-table{
+  width:calc(100% - 36px);
+  margin-left:18px;
+  margin-right:18px;
+}

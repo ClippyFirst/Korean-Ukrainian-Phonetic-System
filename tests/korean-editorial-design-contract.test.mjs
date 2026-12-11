@@ -431,6 +431,7 @@ test('methodology content uses a readable measure and scrollable full-width comp
   assert.match(css,/\.editorial-site\.system-page \.doc-content \.decision-table>table\{[^}]*min-width:42rem/su);
   assert.match(css,/\.decision-table:has\(>table thead th:nth-child\(3\)\)>table\{[^}]*min-width:54rem/su);
   assert.match(css,/\.decision-table:has\(>table thead th:nth-child\(4\)\)>table\{[^}]*min-width:68rem/su);
+  assert.match(css,/\.methodology-reference>\.decision-table\{[^}]*width:calc\(100% - 36px\)[^}]*margin-left:18px[^}]*margin-right:18px/su);
   assert.match(css,/@media\(max-width:980px\)/u);
   assert.match(css,/@media\(max-width:560px\)/u);
   assert.match(css,/\.editorial-site\.system-page \.doc-content \.layers\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/u);
