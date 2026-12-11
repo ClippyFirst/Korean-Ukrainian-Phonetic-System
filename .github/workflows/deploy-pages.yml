@@ -54,12 +54,21 @@ jobs:
         run: npm test
       - name: Build both public pages
         run: npm run build
-      - name: Verify both public pages and full correspondence tables are in the artifact
+      - name: Verify public pages and every directly linked methodology document are in the artifact
         run: |
           test -f dist/index.html
           test -f dist/system.html
-          test -s dist/docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md
-          test -s dist/docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md
+          node --input-type=module <<'NODE'
+          import {readFile, stat} from 'node:fs/promises';
+          import {collectMethodologyReferences} from './scripts/copy-public-tables.mjs';
+          const refs = collectMethodologyReferences(await readFile('system.html', 'utf8'));
+          if (refs.length !== 9) throw new Error(`Expected 9 direct methodology references, found ${refs.length}: ${refs.join(', ')}`);
+          for (const path of refs) {
+            const {size} = await stat(`dist/${path}`);
+            if (size === 0) throw new Error(`Missing or empty Pages artifact: dist/${path}`);
+            console.log(`Verified dist/${path} (${size} bytes)`);
+          }
+          NODE
       - name: Configure GitHub Pages metadata
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
