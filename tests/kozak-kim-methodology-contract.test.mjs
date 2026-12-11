@@ -186,5 +186,30 @@ test('methodology gives conditional examples and separates evidence from project
   assert.match(system, /проєктна конвенція/u);
 
   assert.ok(sourceRegister.includes('10.1006/jpho.2001.0153'), 'Korean stop contrast source must be registered');
-  assert.ok(sourceRegister.includes('10.25022/RSKLE.2021.14.133'), 'Korean-Ukrainian vowel study must be registered');
+  assert.ok(sourceRegister.includes('10.25022/RSKLE.2021.14.113'), 'Korean-Ukrainian vowel study must be registered');
+  assert.ok(!sourceRegister.includes('10.25022/RSKLE.2021.14.133'), 'incorrect DOI variant must not remain in the source register');
+  assert.ok(system.includes('10.25022/RSKLE.2021.14.113'), 'public methodology must link the publisher-verified DOI');
+  assert.ok(!system.includes('10.25022/RSKLE.2021.14.133'), 'public methodology must not retain the incorrect DOI variant');
+});
+
+
+test('complete Native and Narrow correspondence tables are embedded in the public methodology', () => {
+  assert.match(system, /id="methodology-14-reference-tables"/u);
+  assert.match(system, /data-reference-profile="native"/u);
+  assert.match(system, /data-reference-profile="narrow-v36"/u);
+  for (const term of ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ','ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ','ㄳ','ㄵ','ㄶ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅄ','[k̚]','[t̚]','[p̚]','[ŋ]','[ɲ]','[ɸʷ]','[ɰi]','provisional']) {
+    assert.ok(system.includes(term), 'embedded correspondence tables must include ' + term);
+  }
+  assert.match(system, /ClippyFirst Native — повна базова таблиця/u);
+  assert.match(system, /ClippyFirst Narrow v36 — повна таблиця вибраних вузьких відповідників/u);
+  const nativeStart = system.indexOf('data-reference-profile="native"');
+  const nativeEnd = system.indexOf('</details>', nativeStart);
+  const narrowStart = system.indexOf('data-reference-profile="narrow-v36"');
+  const narrowEnd = system.indexOf('</details>', narrowStart);
+  const nativeDetails = system.slice(nativeStart, nativeEnd);
+  const narrowDetails = system.slice(narrowStart, narrowEnd);
+  const countBodyRows = (markup) => [...markup.matchAll(/<tbody>([\s\S]*?)<\/tbody>/gu)]
+    .reduce((total, match) => total + (match[1].match(/<tr>/gu) || []).length, 0);
+  assert.equal(countBodyRows(nativeDetails), 80, 'all Native onset, vowel, coda and Ukrainian phone reference rows are present');
+  assert.equal(countBodyRows(narrowDetails), 136, 'all selected Narrow onset, vowel, coda, phone and candidate reference rows are present');
 });

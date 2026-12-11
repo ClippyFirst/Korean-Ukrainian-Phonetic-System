@@ -91,7 +91,7 @@ test('expanded methodology contents are grouped by user task and linguistic laye
   const tocEnd=html.indexOf('</nav>',tocStart);
   const toc=html.slice(tocStart,tocEnd);
   assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,5);
-  assert.equal((toc.match(/<li>/gu)||[]).length,14);
+  assert.equal((toc.match(/<li>/gu)||[]).length,15);
   for(const heading of ['Призначення й режими','Корейська вимова','Українська передача','Повна методика','Статуси, межі й джерела']) assert.ok(toc.includes(heading));
   for(const id of ['methodology-00a','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16']) assert.ok(toc.includes('href="#'+id+'"'));
 });
@@ -121,10 +121,10 @@ test('expanded methodology keeps a vertical reading sequence and inspectable exa
   assert.match(html,/id="methodology-user-guide"/u);
   assert.match(html,/class="methodology-toc"/u);
   assert.match(html,/class="research-reference-list"/u);
-  for(const id of ['methodology-01','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16']) assert.match(html,new RegExp('<h2 id="'+id+'">','u'));
-  assert.equal((html.match(/class="doc-section"/gu)||[]).length,14);
+  for(const id of ['methodology-01','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16','methodology-14-reference-tables']) assert.match(html,new RegExp('<h2 id="'+id+'">','u'));
+  assert.equal((html.match(/class="doc-section"/gu)||[]).length,15);
   const moduleStarts=[...html.matchAll(/<section[^>]*class="[^"]*doc-section[^"]*"[^>]*>/gu)].map(match=>match.index);
-  assert.equal(moduleStarts.length,14,'the public method has fourteen ordered content modules');
+  assert.equal(moduleStarts.length,15,'the public method has fifteen ordered content modules');
   moduleStarts.forEach((moduleStart,index)=>{
     const moduleEnd=moduleStarts[index+1]??html.indexOf('</main>',moduleStart);
     const module=html.slice(moduleStart,moduleEnd);
@@ -413,4 +413,11 @@ test('research mode keeps its choice concise and shows level-specific guidance o
   assert.match(html,/id="morphology-level-guidance" class="soft-morphology-hint" aria-live="polite"/u);
   assert.match(html,/Детальні правила й межі впевненості/u);
   assert.doesNotMatch(html,/Що м’якший режим, то ширше покриття/u);
+});
+
+
+test('inline methodology reference disclosures have accessible touch targets', () => {
+  const css = read('src/styles/editorial.css');
+  assert.match(css, /\.editorial-site\.system-page \.methodology-reference>summary\{[^}]*min-height:44px/su);
+  assert.match(css, /\.editorial-site\.system-page \.methodology-reference>summary\{[^}]*cursor:pointer/su);
 });
