@@ -9,5 +9,6 @@ export default defineConfig({
   input: {
     index: resolve(root,'index.html'),
     system: resolve(root,'system.html'),
+    playground: resolve(root,'playground.html'),
   },
 });

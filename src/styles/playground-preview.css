@@ -1,0 +1,6 @@
+/* Loaded only inside the Playground iframe; the published pages remain unchanged. */
+html.pg-density-compact .page-shell.editorial-site{width:min(100%,1200px);padding-inline:clamp(12px,2.5vw,34px);padding-bottom:36px}
+html.pg-density-roomy .page-shell.editorial-site{width:min(100%,1600px);padding-inline:clamp(28px,6vw,88px);padding-bottom:84px}
+html.pg-type-small{font-size:14px}
+html.pg-type-large{font-size:18px}
+html.pg-theme-contrast{--palette-paper:#fff;--palette-surface:#fff;--palette-surface-soft:#f1f1f1;--palette-surface-bright:#fff;--palette-ink:#090909;--palette-ink-raised:#111;--palette-muted:#303030;--palette-muted-inverse:#303030;--palette-ink-soft:#202020;--palette-line:#777;--palette-line-strong:#333;--palette-signal:#713018;--palette-clay-deep:#713018;--palette-indigo:#003d78;--palette-panel:#fff;--palette-panel-raised:#fff;--palette-panel-muted:#eee;--palette-tint-jade:#e8f0e8;--palette-tint-blue:#e9f0f8;--palette-tint-ochre:#f5eddd;--palette-tint-clay:#f5e9e4}

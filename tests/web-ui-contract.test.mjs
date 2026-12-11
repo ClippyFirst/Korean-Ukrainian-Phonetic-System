@@ -8,11 +8,10 @@ import {createEngine} from '../src/app/engine.js';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read=(p)=>fs.readFileSync(path.join(root,p),'utf8');
 
-test('public web contract stays exactly two pages',()=>{
-  assert.equal(fs.existsSync(path.join(root,'index.html')),true);
-  assert.equal(fs.existsSync(path.join(root,'system.html')),true);
+test('public web contract includes the service, methodology and design playground',()=>{
+  for(const page of ['index.html','system.html','playground.html'])assert.equal(fs.existsSync(path.join(root,page)),true);
   const rootFiles=fs.readdirSync(root).filter(name=>name.endsWith('.html'));
-  assert.deepEqual(rootFiles.sort(),['index.html','system.html']);
+  assert.deepEqual(rootFiles.sort(),['index.html','playground.html','system.html']);
 });
 
 test('Korean visual identity and no-gradient rule are encoded in source',()=>{

@@ -5,6 +5,7 @@ import { test } from 'node:test';
 const workflow = readFileSync(new URL('../.github/workflows/deploy-pages.yml', import.meta.url), 'utf8');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const system = readFileSync(new URL('../system.html', import.meta.url), 'utf8');
+const playground = readFileSync(new URL('../playground.html', import.meta.url), 'utf8');
 const browserSmoke = readFileSync(new URL('../scripts/smoke-live-pages-browser.mjs', import.meta.url), 'utf8');
 
 function firstIndexSmokeAssertion(source) {
@@ -85,4 +86,11 @@ test('live responsive smoke also checks the expanded trace at 320px', () => {
 test('live long-passage smoke reports measured render duration', () => {
   assert.match(browserSmoke, /const longPassageStartedAt = Date\.now\(\)/u);
   assert.ok(browserSmoke.includes('long-passage render: ${passage.length'));
+});
+
+test('Pages deployment publishes and smoke-tests the design playground',()=>{
+  assert.ok(workflow.includes('test -f dist/playground.html'));
+  assert.ok(workflow.includes('${base_url}playground.html'));
+  assert.ok(workflow.includes('id="site-preview"'));
+  assert.ok(playground.includes('<title>Design Playground · 한국어 / УКРАЇНСЬКА</title>'));
 });
