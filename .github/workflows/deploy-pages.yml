@@ -103,6 +103,21 @@ jobs:
           grep -Fq 'id="mode-practical"' "$index_file"
           curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "${base_url}system.html" -o "$system_file"
           grep -Fq '<title>Методологія / 한국어 → УКРАЇНСЬКА</title>' "$system_file"
+          for path in \
+            docs/WEB-SERVICE-USER-GUIDE.md \
+            docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md \
+            docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md \
+            docs/ukrainian-target-layer.md \
+            docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md \
+            docs/NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md \
+            research/ACCEPTANCE-GATES.md \
+            research/SOURCE-REGISTER.csv \
+            docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md; do
+            linked_file="$(mktemp)"
+            curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "${base_url}${path}" -o "$linked_file"
+            test -s "$linked_file"
+            echo "HTTP 200 and non-empty: ${path}"
+          done
           curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "${base_url}docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md" -o "$native_table_file"
           grep -Fq '# ClippyFirst Native:' "$native_table_file"
           grep -Fq 'Контекстне озвучення lenis-приголосних' "$native_table_file"
