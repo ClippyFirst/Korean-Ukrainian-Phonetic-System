@@ -1,3 +1,28 @@
+# Inline Native/Narrow tables — 2026-12-10 (DONE_VERIFIED; awaiting PR merge)
+
+- **Published base:** `main` at `ccc8567c58c826ac91bf4b9da1a13a21edcbf53f` (PR #562 merged).
+- **Continuation branch:** `docs/methodology-inline-tables-tdd-2026-12-10`.
+- **Current implementation head before this handoff update:** `c17197493388fbf474def2b9a796080b0711255b`.
+- **PR:** [#563](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/563), open, ready for review after exact-head checks.
+- **Public method:** `system.html` now has 15 ordered sections, five TOC groups and 15 in-page links. Expandable inline reference sections contain 80 Native data rows (initials, vowels, codas, Ukrainian phonetic distinctions) and 136 Narrow v36 data rows (initials, vowels, codas, selected narrow phones and candidates). Markdown copies remain printable appendices; CSV/JSON remain runtime sources of truth.
+- **Accessibility:** native `details/summary` disclosures have a 44px minimum touch target, visible keyboard focus, and constrained table layout. The rendered review previously caught a 28px summary at tablet width; CSS was corrected and the subsequent exact-head rendered review passed.
+- **Bibliography correction:** the publisher page for “우크라이나 중급 학습자의 한국어 단순모음 발음분석” explicitly lists DOI `10.25022/RSKLE.2021.14.113`, 2021-02, issue 14, pp. 133–168 and the printed English title spelling “Ukraninian”. The repository source register and methodology now use `.113`, mark the publisher spelling [sic], and record the Korean title. Undermind workspace metadata still returns `.133`; the publisher page is the bibliographic authority. Publisher record: https://scholar.kyobobook.co.kr/article/detail/4010028143470.
+- **TDD:** inline-table tests were observed RED before the page implementation (14 rather than 15 sections/links, and absent table blocks). The DOI consistency test was observed RED against the old `.133` record. Both were corrected, then rerun.
+- **Exact-head CI for implementation/CSS head `c17197493388fbf474def2b9a796080b0711255b`:**
+  - Push Verify [48662016909](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48662016909) — PASS: Python regression/data integrity, Browser regression/build, clean wheel. NIKL metadata-only inventory — SKIPPED by policy.
+  - PR Verify [48662024926](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48662024926) — PASS: Python, Browser, clean wheel. NIKL metadata-only inventory — SKIPPED by policy.
+  - Tests matrix [48662024966](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48662024966) — PASS: Python 3.11/3.12/3.13, Browser, teacher-corpus audit and clean wheel.
+  - Editorial rendered review [48662024990](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48662024990) — PASS: desktop, laptop, tablet, 390px mobile and 320px narrow mobile.
+  - Browser G2P integration [48662024923](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48662024923) — PASS.
+  - Master/research artifacts [48662024921](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48662024921) — PASS.
+  - Exhaustive test-case extraction [48662025012](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48662025012) — PASS.
+  - Multi-engine diagnostic benchmark [48662024964](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48662024964) — PASS; auxiliary comparative models skipped by workflow policy.
+- **Review:** no GitHub review submissions or inline threads existed at inspection. Author self-review was performed against the 8-file diff; no runtime or data changes were introduced.
+- **Scope:** no pronunciation rules, IPA profiles, target mapping values, production allowlist, deployment settings or license decisions changed. Narrow v36 remains `target_compatible=false`; no measured Ukrainian target-accuracy claim is made.
+- **Publication:** PR #562 is live on GitHub Pages. The inline-table follow-up is not public until PR #563 merges. The repository remains a research prototype, not production-certified.
+
+---
+
 # Self-contained methodology expansion — 2026-12-10 (DONE_VERIFIED)
 
 - **Starting default branch:** `main` at `a3bc1d8726c44efcbb28623a1ff6a2c5c6f3403b`.
