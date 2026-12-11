@@ -89,8 +89,8 @@ test('live long-passage smoke reports measured render duration', () => {
 });
 
 test('Pages deployment publishes and smoke-tests the design playground',()=>{
-  assert.match(workflow,/test -f dist\\/playground\\.html/u);
-  assert.match(workflow,/\\$\\{base_url\\}playground\\.html/u);
-  assert.match(workflow,/id="site-preview"/u);
-  assert.match(playground,/<title>Design Playground · 한국어 \\/ УКРАЇНСЬКА<\\/title>/u);
+  assert.ok(workflow.includes('test -f dist/playground.html'));
+  assert.ok(workflow.includes('${base_url}playground.html'));
+  assert.ok(workflow.includes('id="site-preview"'));
+  assert.ok(playground.includes('<title>Design Playground · 한국어 / УКРАЇНСЬКА</title>'));
 });
