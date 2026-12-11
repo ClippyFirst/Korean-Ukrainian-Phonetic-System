@@ -440,7 +440,7 @@ test('methodology content uses a readable measure and scrollable full-width comp
 test('rendered methodology visual review measures table overflow and prose width at every viewport',()=>{
   const review=read('scripts/capture-editorial-review.mjs');
   assert.match(review,/methodologySizing:pageName==='system\.html'/u);
-  assert.match(review,/paragraphMaxWidth:getComputedStyle\(element\.querySelector\(':scope > p'\)\)\.maxWidth/u);
+  assert.match(review,/paragraphMaxWidthPx:parseFloat\\(getComputedStyle\\(element\\.querySelector\\(':scope > p'\\)\\)\\.maxWidth\\)/u);
   assert.match(review,/overflowX:style\.overflowX/u);
   assert.match(review,/scrollable:element\.scrollWidth>element\.clientWidth\+1/u);
   assert.match(review,/narrow methodology view must keep wide comparison tables scrollable/u);
