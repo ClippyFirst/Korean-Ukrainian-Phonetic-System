@@ -1,15 +1,17 @@
-# Methodology-linked document publication — 2026-12-11 (PARTIAL; exact-head CI pending)
+# Methodology-linked document publication — 2026-12-11 (DONE_VERIFIED; deployed)
 
 - **Starting default branch:** `main` at `815ce3914c6325a1882ce82c61ca1ae4c3d1b0e8`.
 - **Working branch:** `fix/publish-all-methodology-references-2026-12-11`.
-- **PR:** [#566](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/566).
+- **PR:** [#566](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/566), squash-merged.
+- **Final integration commit:** `2eda3dd69a84b8b745160b702ece5f29c0d4c76b`.
 - **Problem verified:** `system.html` directly links to nine local artifacts. The previous Pages copy script published only the two correspondence tables, so the other seven direct links were not part of the Pages build.
 - **Implementation:** the existing copy script now discovers direct `docs/` and `research/` hrefs from `system.html`, preserves their relative paths in `dist/`, and verifies non-empty outputs. Added regression tests for the nine-link inventory and URL/anchor filtering. The Pages workflow checks every discovered artifact and its live deployment smoke test requests all nine URLs.
 - **Scope boundary:** this change guarantees the nine direct documents linked by the public methodology. It does not recursively publish every repository document linked from within the large research register, acceptance-gates archive, or master handoff.
-- **Task ledger:** direct-reference discovery/copy implementation — PARTIAL pending exact-head CI; nine source documents — confirmed present in `main`; live Pages publication — BLOCKED pending merge and deployment smoke test.
-- **Exact-head verification:** workflow run [48775462290](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48775462290) is running. Python regression/data integrity and clean-wheel installation have passed; browser regression tests, source-rights gate, and generated IPA data check have passed; static build/artifact verification is pending.
-- **Previous Pages deploy:** commit `815ce3914c6325a1882ce82c61ca1ae4c3d1b0e8` completed the existing deployment workflow successfully, but that workflow version smoke-tested only the two tables. It did not prove availability of the other seven linked files.
-- **Readiness:** repository remains a research prototype, not production-certified. No runtime pronunciation or IPA-target mappings changed.
+- **Task ledger:** direct-reference discovery/copy — DONE_VERIFIED; all nine source documents — confirmed in `main`; artifact checks — DONE_VERIFIED; live Pages HTTP checks — DONE_VERIFIED; live browser smoke — DONE_VERIFIED.
+- **Exact-head PR verification:** run [48775621692](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48775621692) — PASS: Python regression/data integrity, clean wheel, browser regression tests, source-rights gate, generated IPA target data, static build, and all nine Pages artifact files.
+- **Post-merge deployment:** run [48775786573](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48775786573) — PASS: Python 3.11/3.12/3.13, strict research-corpus validation, browser regression, static build, all nine artifact files, GitHub Pages deployment, HTTP smoke for all nine linked document URLs, and live Playwright smoke using the adversarial Korean passage.
+- **Scope boundary:** recursive publication of every other repository document linked from inside the large acceptance-gates archive, source register, and master handoff remains outside this change. The nine direct links authored in `system.html` are all deployed and HTTP-verified.
+- **Readiness:** this publication task is DONE_VERIFIED. Repository remains a research prototype, not production-certified. No runtime pronunciation or IPA-target mappings changed.
 
 ---
 
