@@ -374,8 +374,9 @@ try {
         if(sizing.content.left<0||sizing.content.right>viewport.width+1||sizing.content.width<viewport.width*.7||(sizing.content.paragraphMaxWidthPx<500||sizing.content.paragraphMaxWidthPx>750)){
           failures.push(prefix+': methodology reading column or prose measure is incorrectly sized: '+JSON.stringify(sizing.content));
         }
-        if(!sizing.tables.length||sizing.tables.some(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1)){
-          failures.push(prefix+': methodology tables must stay within the page and expose horizontal scrolling: '+JSON.stringify(sizing.tables.slice(0,8)));
+        const invalidTables=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
+        if(!sizing.tables.length||invalidTables.length){
+          failures.push(prefix+': methodology tables must stay within the page and expose horizontal scrolling: '+JSON.stringify(invalidTables.slice(0,8)));
         }
         if(viewport.width<=900&&!sizing.tables.some(table=>table.scrollable)){
           failures.push(prefix+': narrow methodology view must keep wide comparison tables scrollable rather than compressing or clipping them');
