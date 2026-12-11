@@ -421,29 +421,3 @@ test('inline methodology reference disclosures have accessible touch targets', (
   assert.match(css, /\.editorial-site\.system-page \.methodology-reference>summary\{[^}]*min-height:44px/su);
   assert.match(css, /\.editorial-site\.system-page \.methodology-reference>summary\{[^}]*cursor:pointer/su);
 });
-
-
-test('methodology content uses a readable measure and scrollable full-width comparison tables',()=>{
-  const css=read('src/styles/editorial.css');
-  assert.match(css,/\.editorial-site\.system-page \.doc-content\{[^}]*width:100%[^}]*max-width:min\(100%,92rem\)/su);
-  assert.match(css,/\.editorial-site\.system-page \.doc-content>p,[\s\S]*?max-width:74ch/su);
-  assert.match(css,/\.editorial-site\.system-page \.doc-content \.decision-table\{[^}]*overflow-x:auto/su);
-  assert.match(css,/\.editorial-site\.system-page \.doc-content \.decision-table>table\{[^}]*min-width:42rem/su);
-  assert.match(css,/\.decision-table:has\(>table thead th:nth-child\(3\)\)>table\{[^}]*min-width:54rem/su);
-  assert.match(css,/\.decision-table:has\(>table thead th:nth-child\(4\)\)>table\{[^}]*min-width:68rem/su);
-  assert.match(css,/\.methodology-reference>\.decision-table\{[^}]*width:calc\(100% - 36px\)[^}]*margin-left:18px[^}]*margin-right:18px/su);
-  assert.match(css,/@media\(max-width:980px\)/u);
-  assert.match(css,/@media\(max-width:560px\)/u);
-  assert.match(css,/\.editorial-site\.system-page \.doc-content \.layers\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/u);
-});
-
-
-test('rendered methodology visual review measures table overflow and prose width at every viewport',()=>{
-  const review=read('scripts/capture-editorial-review.mjs');
-  assert.match(review,/methodologySizing:pageName==='system\.html'/u);
-  assert.ok(review.includes("paragraphMaxWidthPx:parseFloat(getComputedStyle(element.querySelector(':scope > p')).maxWidth)"));
-  assert.match(review,/overflowX:style\.overflowX/u);
-  assert.match(review,/scrollable:element\.scrollWidth>element\.clientWidth\+1/u);
-  assert.match(review,/narrow methodology view must keep wide comparison tables scrollable/u);
-  assert.match(review,/methodology reading column or prose measure is incorrectly sized/u);
-});

@@ -44,6 +44,8 @@ jobs:
           exit 1
       - name: Capture rendered pages and verify responsive behavior
         run: node scripts/capture-editorial-review.mjs
+      - name: Verify methodology responsive sizing
+        run: node scripts/capture-methodology-sizing-review.mjs
       - name: Upload desktop and mobile screenshots
         if: always()
         uses: actions/upload-artifact@v4
