@@ -54,8 +54,12 @@ jobs:
         run: npm test
       - name: Build both public pages
         run: npm run build
-      - name: Verify both public pages are in the artifact
-        run: test -f dist/index.html && test -f dist/system.html
+      - name: Verify both public pages and full correspondence tables are in the artifact
+        run: |
+          test -f dist/index.html
+          test -f dist/system.html
+          test -s dist/docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md
+          test -s dist/docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md
       - name: Configure GitHub Pages metadata
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
@@ -81,6 +85,8 @@ jobs:
           base_url="${PAGES_URL%/}/"
           index_file="$(mktemp)"
           system_file="$(mktemp)"
+          native_table_file="$(mktemp)"
+          narrow_table_file="$(mktemp)"
           asset_file="$(mktemp)"
           curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "$base_url" -o "$index_file"
           grep -Fq 'Сервіс автоматично визначає вимову за набором правил і словникових винятків.' "$index_file"
@@ -88,6 +94,12 @@ jobs:
           grep -Fq 'id="mode-practical"' "$index_file"
           curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "${base_url}system.html" -o "$system_file"
           grep -Fq '<title>Методологія / 한국어 → УКРАЇНСЬКА</title>' "$system_file"
+          curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "${base_url}docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md" -o "$native_table_file"
+          grep -Fq '# ClippyFirst Native:' "$native_table_file"
+          grep -Fq 'Контекстне озвучення lenis-приголосних' "$native_table_file"
+          curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "${base_url}docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md" -o "$narrow_table_file"
+          grep -Fq '# ClippyFirst Narrow v36:' "$narrow_table_file"
+          grep -Fq 'IPA Narrow' "$narrow_table_file"
           asset_path="$(grep -oE 'src="\./assets/[^"]+\.js"' "$index_file" | head -n 1 | cut -d '"' -f 2 | sed 's#^\./##')"
           test -n "$asset_path"
           curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "${base_url}${asset_path}" -o "$asset_file"
