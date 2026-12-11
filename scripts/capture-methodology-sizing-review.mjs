@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+
+const baseUrl=process.env.EDITORIAL_REVIEW_URL??'http://127.0.0.1:4173/';
+const viewports=[
+  {name:'desktop',width:1440,height:1000},
+  {name:'laptop',width:1024,height:900},
+  {name:'tablet',width:768,height:1024},
+  {name:'mobile',width:390,height:844},
+  {name:'narrow-mobile',width:320,height:780}
+];
+
+const browser=await chromium.launch({headless:true});
+try{
+  for(const viewport of viewports){
+    const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
+    await page.goto(new URL('system.html',baseUrl).href,{waitUntil:'networkidle'});
+    await page.evaluate(()=>document.fonts.ready);
+    const sizing=await page.evaluate(()=>{
+      const content=document.querySelector('.doc-content');
+      const contentRect=content.getBoundingClientRect();
+      const paragraph=content.querySelector(':scope > p');
+      const visible=selector=>[...document.querySelectorAll(selector)].filter(element=>{
+        const rect=element.getBoundingClientRect();
+        const style=getComputedStyle(element);
+        return rect.width>0&&rect.height>0&&style.display!=='none'&&style.visibility!=='hidden';
+      });
+      return {
+        viewportWidth:innerWidth,
+        documentWidth:document.documentElement.scrollWidth,
+        bodyWidth:document.body.scrollWidth,
+        content:{left:contentRect.left,right:contentRect.right,width:contentRect.width,paragraphMaxWidthPx:parseFloat(getComputedStyle(paragraph).maxWidth)},
+        tocColumns:getComputedStyle(document.querySelector('.methodology-toc')).gridTemplateColumns.split(' ').length,
+        layerColumns:getComputedStyle(document.querySelector('.doc-section .layers')).gridTemplateColumns.split(' ').length,
+        tables:visible('.doc-content .decision-table').map(element=>{
+          const rect=element.getBoundingClientRect();
+          const table=element.querySelector(':scope > table');
+          const style=getComputedStyle(element);
+          return {width:rect.width,right:rect.right,clientWidth:element.clientWidth,scrollWidth:element.scrollWidth,overflowX:style.overflowX,tableMinWidth:table?getComputedStyle(table).minWidth:null,scrollable:element.scrollWidth>element.clientWidth+1};
+        })
+      };
+    });
+    const prefix='system.html '+viewport.name+' ('+viewport.width+'px)';
+    assert.ok(sizing.content.left>=0&&sizing.content.right<=viewport.width+1&&sizing.content.width>=viewport.width*.7,
+      prefix+': methodology reading surface must fit the viewport: '+JSON.stringify(sizing.content));
+    assert.ok(sizing.content.paragraphMaxWidthPx>=500&&sizing.content.paragraphMaxWidthPx<=750,
+      prefix+': prose must retain a comfortable 74ch reading measure: '+JSON.stringify(sizing.content));
+    const invalid=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
+    assert.ok(sizing.tables.length>0&&invalid.length===0,
+      prefix+': comparison tables must remain inside the page and scroll independently: '+JSON.stringify(invalid.slice(0,8)));
+    if(viewport.width<=900) assert.ok(sizing.tables.some(table=>table.scrollable),
+      prefix+': wide comparison tables must scroll horizontally rather than be clipped or compressed');
+    assert.ok(sizing.documentWidth<=viewport.width+1&&sizing.bodyWidth<=viewport.width+1,
+      prefix+': the document itself must not gain horizontal overflow');
+    assert.equal(sizing.tocColumns,viewport.width>=980?2:1,
+      prefix+': methodology contents must change layout at the tablet breakpoint');
+    assert.equal(sizing.layerColumns,viewport.width<=560?1:2,
+      prefix+': methodology information cards must use the matching responsive grid');
+    await page.close();
+  }
+  console.log('Methodology sizing review passed at desktop, laptop, tablet, mobile and narrow-mobile widths.');
+}finally{
+  await browser.close();
+}

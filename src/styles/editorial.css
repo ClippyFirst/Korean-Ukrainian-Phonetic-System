@@ -900,3 +900,107 @@ a:hover{color:var(--signal-deep)}
 .editorial-site .methodology-user-guide .layers{grid-template-columns:repeat(2,minmax(0,1fr))}
 .editorial-site .methodology-user-guide .layers article{min-height:0}
 @media(max-width:560px){.editorial-site .morphology-choice-group,.editorial-site .methodology-user-guide .layers{grid-template-columns:minmax(0,1fr)}}
+
+
+/* 2026-12-11: Methodology sizing — preserve reading measure while giving dense tables room. */
+.editorial-site.system-page .methodology-toc{
+  grid-template-columns:minmax(12rem,.72fr) minmax(0,1.8fr);
+  align-items:start;
+}
+.editorial-site.system-page .methodology-toc-groups{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.editorial-site.system-page .doc-content{
+  box-sizing:border-box;
+  width:100%;
+  max-width:min(100%,92rem);
+  margin-inline:auto;
+  padding-inline:clamp(0px,1.2vw,1.25rem);
+}
+.editorial-site.system-page .doc-content>p,
+.editorial-site.system-page .doc-content>ul,
+.editorial-site.system-page .doc-content>ol,
+.editorial-site.system-page .doc-content>blockquote{
+  max-width:74ch;
+}
+.editorial-site.system-page .doc-content>h2{
+  max-width:34ch;
+}
+.editorial-site.system-page .doc-content .decision-table{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-inline:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-gutter:stable;
+}
+.editorial-site.system-page .doc-content .decision-table>table{
+  width:100%;
+  min-width:42rem;
+  margin:0;
+  table-layout:auto;
+  border-collapse:collapse;
+}
+.editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(3))>table{
+  min-width:54rem;
+}
+.editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(4))>table{
+  min-width:68rem;
+}
+.editorial-site.system-page .doc-content .decision-table th,
+.editorial-site.system-page .doc-content .decision-table td{
+  min-width:0;
+  overflow-wrap:break-word;
+  hyphens:auto;
+}
+.editorial-site.system-page .doc-content .layers{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+@media(max-width:980px){
+  .editorial-site.system-page .methodology-toc{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .editorial-site.system-page .doc-content{
+    max-width:100%;
+    padding-inline:0;
+  }
+}
+@media(max-width:560px){
+  .editorial-site.system-page .methodology-toc{
+    padding:clamp(18px,5vw,24px);
+  }
+  .editorial-site.system-page .methodology-toc-groups{
+    grid-template-columns:minmax(0,1fr);
+    gap:18px;
+  }
+  .editorial-site.system-page .methodology-toc .methodology-toc-group ol{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .editorial-site.system-page .doc-content{
+    font-size:.94rem;
+    line-height:1.75;
+  }
+  .editorial-site.system-page .doc-content .decision-table>table{
+    min-width:42rem;
+  }
+  .editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(3))>table{
+    min-width:54rem;
+  }
+  .editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(4))>table{
+    min-width:68rem;
+  }
+  .editorial-site.system-page .doc-content .layers{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+/* Keep nested reference tables inside their padded disclosure panel. */
+.editorial-site.system-page .doc-content .methodology-reference>.decision-table{
+  width:calc(100% - 36px);
+  margin-left:18px;
+  margin-right:18px;
+}

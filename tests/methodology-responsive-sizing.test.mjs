@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+
+test('methodology prose and comparison tables have separate responsive sizing rules',()=>{
+  const css=read('src/styles/editorial.css');
+  assert.match(css,/\.editorial-site\.system-page \.doc-content\{[^}]*width:100%[^}]*max-width:min\(100%,92rem\)/su);
+  assert.match(css,/\.editorial-site\.system-page \.doc-content>p,[\s\S]*?max-width:74ch/su);
+  assert.match(css,/\.editorial-site\.system-page \.doc-content \.decision-table\{[^}]*overflow-x:auto/su);
+  assert.match(css,/\.editorial-site\.system-page \.doc-content \.decision-table>table\{[^}]*min-width:42rem/su);
+  assert.match(css,/\.decision-table:has\(>table thead th:nth-child\(3\)\)>table\{[^}]*min-width:54rem/su);
+  assert.match(css,/\.decision-table:has\(>table thead th:nth-child\(4\)\)>table\{[^}]*min-width:68rem/su);
+  assert.match(css,/\.methodology-reference>\.decision-table\{[^}]*width:calc\(100% - 36px\)[^}]*margin-left:18px[^}]*margin-right:18px/su);
+});
+
+test('methodology layout adapts the contents and cards at tablet and mobile widths',()=>{
+  const css=read('src/styles/editorial.css');
+  assert.match(css,/@media\(max-width:980px\)\{[\s\S]*?\.editorial-site\.system-page \.methodology-toc\{[^}]*grid-template-columns:minmax\(0,1fr\)/u);
+  assert.match(css,/@media\(max-width:560px\)\{[\s\S]*?\.editorial-site\.system-page \.methodology-toc-groups\{[^}]*grid-template-columns:minmax\(0,1fr\)/u);
+  assert.match(css,/@media\(max-width:560px\)\{[\s\S]*?\.editorial-site\.system-page \.doc-content \.layers\{[^}]*grid-template-columns:minmax\(0,1fr\)/u);
+});
+
+test('the rendered methodology sizing review is part of the editorial visual workflow',()=>{
+  const workflow=read('.github/workflows/editorial-visual-review.yml');
+  const review=read('scripts/capture-methodology-sizing-review.mjs');
+  assert.match(workflow,/node scripts\/capture-methodology-sizing-review\.mjs/u);
+  for(const width of ['1440','1024','768','390','320']) assert.ok(review.includes('width:'+width),'missing viewport '+width);
+  assert.match(review,/overflowX:style\.overflowX/u);
+  assert.match(review,/tables must remain inside the page and scroll independently/u);
+  assert.match(review,/document itself must not gain horizontal overflow/u);
+});
