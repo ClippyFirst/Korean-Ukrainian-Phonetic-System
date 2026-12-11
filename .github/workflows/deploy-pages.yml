@@ -58,6 +58,7 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/system.html
+          test -f dist/playground.html
           node --input-type=module <<'NODE'
           import {readFile, stat} from 'node:fs/promises';
           import {collectMethodologyReferences} from './scripts/copy-public-tables.mjs';
@@ -103,6 +104,10 @@ jobs:
           grep -Fq 'id="mode-practical"' "$index_file"
           curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "${base_url}system.html" -o "$system_file"
           grep -Fq '<title>Методологія / 한국어 → УКРАЇНСЬКА</title>' "$system_file"
+          playground_file="$(mktemp)"
+          curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "${base_url}playground.html" -o "$playground_file"
+          grep -Fq '<title>Design Playground · 한국어 / УКРАЇНСЬКА</title>' "$playground_file"
+          grep -Fq 'id="site-preview"' "$playground_file"
           for path in \
             docs/WEB-SERVICE-USER-GUIDE.md \
             docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md \
