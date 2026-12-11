@@ -238,6 +238,19 @@ try {
             outputTop:document.querySelector('#output-module-guidance')?.getBoundingClientRect().top??null
           }:null,
           methodologyGuideVisible:pageName==='system.html'?visible('#methodology-reading-guide').length===1:null,
+          methodologySizing:pageName==='system.html'?{
+            content:(()=>{
+              const element=document.querySelector('.doc-content');
+              const rect=element.getBoundingClientRect();
+              return {left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),paragraphMaxWidth:getComputedStyle(element.querySelector(':scope > p')).maxWidth};
+            })(),
+            tables:visible('.doc-content .decision-table').map(element=>{
+              const rect=element.getBoundingClientRect();
+              const table=element.querySelector(':scope > table');
+              const style=getComputedStyle(element);
+              return {width:Math.round(rect.width),right:Math.round(rect.right),clientWidth:element.clientWidth,scrollWidth:element.scrollWidth,overflowX:style.overflowX,tableMinWidth:table?getComputedStyle(table).minWidth:null,scrollable:element.scrollWidth>element.clientWidth+1};
+            })
+          }:null,
           modeOptionContrast:pageName==='index.html'?[...document.querySelectorAll('.mode-option')].map(label=>{
             const luminance=color=>{
               const values=color.match(/[\d.]+/gu)?.slice(0,3).map(Number)??[0,0,0];
@@ -355,6 +368,18 @@ try {
       }
       if (pageName === 'index.html' && (!metrics.moduleGuidance.inputVisible || !metrics.moduleGuidance.outputVisible || metrics.moduleGuidance.outputTop <= metrics.moduleGuidance.inputTop)) {
         failures.push(prefix + ': input/output guidance modules are missing or not in vertical order: ' + JSON.stringify(metrics.moduleGuidance));
+      }
+      if(pageName==='system.html'){
+        const sizing=metrics.methodologySizing;
+        if(sizing.content.left<0||sizing.content.right>viewport.width+1||sizing.content.width<viewport.width*.7||sizing.content.paragraphMaxWidth!=='74ch'){
+          failures.push(prefix+': methodology reading column or prose measure is incorrectly sized: '+JSON.stringify(sizing.content));
+        }
+        if(!sizing.tables.length||sizing.tables.some(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1)){
+          failures.push(prefix+': methodology tables must stay within the page and expose horizontal scrolling: '+JSON.stringify(sizing.tables.slice(0,8)));
+        }
+        if(viewport.width<=900&&!sizing.tables.some(table=>table.scrollable)){
+          failures.push(prefix+': narrow methodology view must keep wide comparison tables scrollable rather than compressing or clipping them');
+        }
       }
       if (pageName === 'system.html' && !metrics.methodologyGuideVisible) {
         failures.push(prefix + ': methodology reading guide is not visible');
