@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ізольоване середовище для перевірки дизайну всіх сторінок корейсько-українського сервісу.">
+  <meta name="theme-color" content="#171f2b">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none';">
+  <title>Design Playground · 한국어 / УКРАЇНСЬКА</title>
+  <link rel="stylesheet" href="./src/styles/playground.css">
+  <script type="module" src="./src/playground.js"></script>
+</head>
+<body>
+  <header class="playground-header">
+    <a class="playground-brand" href="./index.html"><span class="brand-mark">한</span><span>한국어 / УКРАЇНСЬКА</span></a>
+    <div class="header-meta"><span class="live-dot"></span> Ізольоване середовище дизайну</div>
+    <nav aria-label="Навігація Playground"><a href="./index.html">Сайт</a><a class="active" href="./playground.html" aria-current="page">Playground</a></nav>
+  </header>
+
+  <main class="playground-layout">
+    <section class="intro">
+      <p class="eyebrow">DESIGN LAB · 01</p>
+      <h1>Налаштовуй. Порівнюй. Перевіряй.</h1>
+      <p>Тут можна тестувати вигляд обох сторінок сайту на різних екранах. Експерименти застосовуються лише до попереднього перегляду й не змінюють робочу версію.</p>
+    </section>
+
+    <section class="control-deck" aria-label="Налаштування попереднього перегляду">
+      <div class="control-group page-control">
+        <label for="page-select">Сторінка</label>
+        <select id="page-select">
+          <option value="index.html">Сервіс · головна</option>
+          <option value="system.html">Методологія</option>
+        </select>
+      </div>
+      <fieldset class="control-group viewport-control">
+        <legend>Розмір екрана</legend>
+        <div class="choice-row" role="group" aria-label="Розмір екрана">
+          <button type="button" data-viewport="desktop" aria-pressed="true">Desktop <small>1440</small></button>
+          <button type="button" data-viewport="laptop" aria-pressed="false">Laptop <small>1024</small></button>
+          <button type="button" data-viewport="tablet" aria-pressed="false">Tablet <small>768</small></button>
+          <button type="button" data-viewport="mobile" aria-pressed="false">Mobile <small>390</small></button>
+        </div>
+      </fieldset>
+      <div class="control-group">
+        <label for="density-select">Ширина й відступи</label>
+        <select id="density-select">
+          <option value="balanced">Збалансовано</option>
+          <option value="compact">Компактно</option>
+          <option value="roomy">Більше простору</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="type-select">Масштаб тексту</label>
+        <select id="type-select">
+          <option value="normal">Стандартний</option>
+          <option value="small">Менший</option>
+          <option value="large">Більший</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="theme-select">Контраст</label>
+        <select id="theme-select">
+          <option value="original">Оригінальна палітра</option>
+          <option value="contrast">Підвищений контраст</option>
+        </select>
+      </div>
+      <div class="control-actions">
+        <button id="reset-button" class="secondary-button" type="button">Скинути зміни</button>
+        <button id="reload-button" class="secondary-button" type="button">Оновити сторінку</button>
+        <a id="open-page" class="open-link" href="./index.html" target="_blank" rel="noreferrer">Відкрити окремо ↗</a>
+      </div>
+    </section>
+
+    <section class="preview-section" aria-label="Попередній перегляд сайту">
+      <div class="preview-heading">
+        <div><p class="eyebrow">LIVE PREVIEW</p><h2 id="preview-title">Сервіс · головна</h2></div>
+        <p id="preview-status" role="status">Desktop · 1440 px · Збалансовано</p>
+      </div>
+      <div id="preview-stage" class="preview-stage viewport-desktop">
+        <div class="preview-frame-wrap">
+          <iframe id="site-preview" title="Попередній перегляд сторінки сайту" src="./index.html" width="1440" height="1100"></iframe>
+        </div>
+      </div>
+      <p class="preview-footnote"><span aria-hidden="true">↳</span> Це справжня сторінка сайту в ізольованому вікні. Усі кнопки та функції всередині неї залишаються робочими.</p>
+    </section>
+    <footer class="playground-footer"><span>CLIPPYFIRST · DESIGN PLAYGROUND</span><span>Зміни тимчасові · Після перезавантаження сторінки повертається оригінальний дизайн</span></footer>
+  </main>
+</body>
+</html>
