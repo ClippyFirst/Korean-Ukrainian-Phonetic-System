@@ -1,20 +1,21 @@
-# Public methodology rewrite — 2026-12-12 (IN REVIEW)
+# Public methodology rewrite — 2026-12-12 (READY FOR REVIEW)
 
 - **Starting default branch:** `main` at `15a50c9d698a95b85be07310b85e885523a9d93d`.
 - **Working branch:** `docs/rewrite-public-methodology-2026-12-12`.
-- **PR:** [#573](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/573), draft; not merged.
-- **Latest reviewed content commit before this handoff update:** `fe1cecfeba6c67892f0304bb7408897e28488b37`.
+- **PR:** [#573](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/573), draft at time of this record; not merged.
+- **Content/test commit before this final handoff update:** `355ee7cd78fc8fffcb1fbd7844e157a553386116`.
 - **Scope:** revise the public Ukrainian methodology in `system.html`; preserve runtime behavior, phonological rules and mapping data.
-- **Copy and terminology:** clarified the IPA-first pipeline; distinguished pronunciation profiles from Strict/Soft uncertainty policy; corrected the worked example to show surface IPA `[il.k͈o]`; identified `ілко` as a Narrow v36 research candidate; explained the Native `ілкко` / Narrow `ілко` fortis spelling difference; corrected coda terminology and parity counts.
+- **Copy and terminology:** clarified the IPA-first pipeline; distinguished pronunciation profiles from Strict/Soft uncertainty policy; corrected the worked example to surface IPA `[il.k͈o]`; identified `ілко` as a Narrow v36 research candidate; explained Native `ілкко` / Narrow `ілко` fortis spelling; documented the g2pK IPA derivation boundary; corrected coda terminology and parity counts.
 - **Tables:** replaced repeated headings in both Native and Narrow embedded tables with distinct descriptive labels. Native has 5 named subsections; Narrow v36 has 9. Regression tests assert uniqueness and expected labels.
+- **Mobile layout:** the two-column mode comparison table now wraps inside 390px and 320px viewports without horizontal scrolling. Wide phonetic tables retain independent horizontal scrolling. The Playwright sizing review asserts both behaviors.
 - **Inventory reconciliation:** target-layer contract records 111 Narrow overlay mappings (83 model-selected, 28 provisional) plus 29 inherited shared correspondences. The 136 rows in embedded Narrow reference tables are explicitly identified as reference-table rows, not mapping-registry entries.
-- **Sources:** added publisher-verified metadata for Shin (2015), *Vowels and Consonants* (Wiley), and Shin, Kiaer & Cha (2012), *The Sounds of Korean* (Cambridge). The public page has 9 DOI links; all 9 match records in the 392-row, 12-column source register. No full text, audio or data were redistributed. Publisher records: [Wiley](https://doi.org/10.1002/9781118371008.ch1), [Cambridge](https://doi.org/10.1017/CBO9781139342858).
-- **Editorial checks:** Humanizer editorial pass reviewed all 15 public sections and both profile tables; retained necessary linguistic qualifications while removing repeated labels and redundant framing. Academic Writing Toolkit paragraph-logic review returned 0 issues. Its citation-audit mode did not accept the repository CSV-derived notes format; DOI coverage was checked directly against the source register.
+- **Sources:** added publisher-verified metadata for Shin (2015), *Vowels and Consonants* (Wiley), and Shin, Kiaer & Cha (2012), *The Sounds of Korean* (Cambridge). The public page has 9 DOI links; all 9 match records in the 392-row, 12-column source register. No full text, audio or data were redistributed.
+- **Editorial checks:** Humanizer editorial pass reviewed all 15 public sections and both profile tables. Academic Writing Toolkit paragraph-logic review returned 0 issues on the final prose. Its citation-audit mode did not accept the repository CSV-derived notes format; DOI coverage was checked directly against the source register.
 - **Structural checks:** all in-page anchors resolve; all 9 DOI links are registered; both profile tables have unique subsection headings; source CSV parses as 392 data rows × 12 columns with no malformed rows.
-- **CI history:** the first PR run `49026777259` / `49026777186` exposed 3 stale prose assertions after the intended copy change (old hero sentence and old convention wording). Updated those assertions; the subsequent browser/build run `49027008674` passed. Later changes clarified fortis output, parity counts and the worked example; final exact-head checks must be read below before completion.
+- **Exact-head CI for content/test commit `355ee7cd78fc8fffcb1fbd7844e157a553386116`:** Browser regression tests/build PASS; Python regression/data integrity PASS; clean wheel install PASS; web tests PASS; browser-g2p PASS; Python 3.11/3.12/3.13 PASS; teacher-corpus audit PASS; extract-and-validate PASS; corpus generation PASS; rendered desktop/tablet/mobile review PASS. NIKL metadata-only inventory was SKIPPED by workflow policy (not counted as pass). Workflow runs: `49028759248`, `49028759240`, `49028759269`, `49028759300`, `49028759306`, `49028759295`.
+- **Visual evidence:** artifact `16639344575` from run `49028759306`; manually inspected desktop, 390px mobile and 320px narrow-mobile screenshots. Mode table columns are fully visible and wrap; no page-level horizontal overflow.
 - **Runtime/data boundary:** no pronunciation rules, IPA inventories, target mappings, corpus records or production allowlists changed. Narrow v36 remains research-only with `target_compatible=false`; no measured Ukrainian target-accuracy claim is introduced.
-- **Still required:** confirm all checks on the final post-handoff commit and inspect the rendered desktop/tablet/mobile artifact, then mark the PR ready for review. Do not merge without the owner's explicit instruction; do not publish a release.
-
+- **Review outcome:** ready for owner review; no release created and no merge performed. PR remains draft until final handoff commit checks complete. Do not merge without the owner's explicit instruction.
 
 ---
 
