@@ -841,7 +841,7 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 
 ## 2026-12-12 — full-site rendered screenshot review
 
-**Status: `DONE_VERIFIED` for the three navigable product pages on PR #569 implementation head `b9e7366372d23f58535aab50c9c7d849bce7c470`. Production deployment is pending merge.**
+**Status: `DONE_VERIFIED` for the three navigable product pages and production deployment. Implementation head `b9e7366372d23f58535aab50c9c7d849bce7c470` was merged as `5d938e0860cde8c338bd841124a8979ebcc54fee`.**
 
 ### Scope and method
 - Audited the actual rendered `index.html`, `system.html` and `playground.html` pages using browser screenshots, not CSS-only inference.
@@ -859,6 +859,6 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 - Exact-head browser/layout review: **PASS** at all five widths, including methodology sizing, Playground rendering and interaction checks.
 - Exact-head Node tests: **PASS**, 1,867/1,867; Python 3.11/3.12/3.13, teacher corpus and clean wheel install passed.
 - Browser G2P integration, System Verify, exhaustive test-case register and master table/research corpus workflows all passed on the implementation head.
-- PR #569 remains open and unmerged. The deployed site is therefore unchanged until the PR is merged and Pages deployment completes.
+- PR #569 was merged by squash; [post-merge Pages deployment and live smoke tests](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48982032471) passed. The updated public pages are live.
 
-**Acceptance boundary:** visual layout review is `DONE_VERIFIED`. Keyboard-only navigation, assistive-technology review and 200% zoom/reflow were not part of this screenshot pass and are not claimed as complete.
+**Acceptance boundary:** visual layout review and production deployment are `DONE_VERIFIED`. Keyboard-only navigation, assistive-technology review and 200% zoom/reflow were not part of this screenshot pass and are not claimed as complete.
