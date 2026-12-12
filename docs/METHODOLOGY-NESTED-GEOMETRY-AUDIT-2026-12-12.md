@@ -25,7 +25,7 @@ This continuation closes a specific verification gap in the methodology-page res
 | Add nested clipped-text detection | DONE_VERIFIED | exact-head Editorial visual review run 49018922274 passed at all five viewport widths; zero clipped text fragments |
 | Verify at all five responsive widths | DONE_VERIFIED | run 49018922274 — PASS: desktop 1440, laptop 1024, tablet 768, mobile 390, narrow mobile 320 |
 | Visual review of resulting screenshots | DONE_VERIFIED | artifact 16635683591 inspected: desktop/mobile page crops show no visible nested collisions; mobile comparison tables remain intentionally horizontally scrollable |
-| Strict/Soft label layout remediation | PARTIAL | reproducible 35px inherited grid-column defect fixed in CSS; exact-head CI and screenshot confirmation pending |
+| Strict/Soft label layout remediation | DONE_VERIFIED | 35px inherited grid-column defect fixed; rendered one-line label assertion passed at all five widths; post-fix desktop/mobile screenshots inspected |
 
 ## Verification boundary
 
@@ -44,4 +44,4 @@ A passing geometry check is not a substitute for human visual review, keyboard/s
 - Exact-head research artifact workflow: [run 49018922381](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49018922381) — PASS.
 - Exact-head test-case register extraction: [run 49018922266](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49018922266) — PASS.
 - Human visual review of artifact 16635683591: desktop and mobile page crops inspected; no visible nested text overlap or clipping found. Wide mobile comparison tables are clipped to their own horizontal scrollers by design.
-- A production CSS fix is justified by the second screenshot review: the Strict/Soft labels were visibly fragmented by the inherited 35px grid column. The targeted correction and rendered one-line assertion are now in the PR branch; CI and post-fix screenshot inspection are pending.
+- A production CSS fix is justified by the second screenshot review: the Strict/Soft labels were visibly fragmented by the inherited 35px grid column. The targeted correction and rendered one-line assertion are verified. Post-fix desktop/mobile screenshots are clean; exact-head Editorial visual review, test suite, system verification, research artifacts, and test-case register all passed.
