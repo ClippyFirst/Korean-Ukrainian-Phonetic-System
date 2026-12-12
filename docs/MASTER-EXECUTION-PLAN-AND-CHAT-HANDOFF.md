@@ -2,14 +2,19 @@
 
 - **Starting default branch:** `main` at `15a50c9d698a95b85be07310b85e885523a9d93d`.
 - **Working branch:** `docs/rewrite-public-methodology-2026-12-12`.
-- **Scope:** revise the public Ukrainian methodology in `system.html`; keep the runtime and mapping data unchanged.
-- **Changes:** corrected the worked example to use surface IPA brackets; clarified the distinction between pronunciation profile (g2pK / Native broad v2 / Narrow v36) and uncertainty policy (Strict / Soft); tightened the IPA-first pipeline and the limits of Ukrainian approximations; removed links to internal handoff/superseded contract material; gave repeated Narrow table subsections distinct descriptive headings.
-- **Inventory reconciliation:** the target-layer contract records 111 Narrow overlay mappings (83 model-selected, 28 provisional) plus 29 inherited shared correspondences. The 136 rows in the embedded Narrow reference tables are not the mapping-registry count; the page now says so explicitly.
-- **Tests added/updated:** public methodology contract requires distinct Narrow subsection headings; public-reference test verifies that internal handoff and superseded contract files are not linked from the public page.
-- **Editorial review:** Academic Writing Toolkit paragraph-logic review of the revised public text returned 0 issues. This is not a phonetic expert review or full citation audit.
-- **Still required:** run the repository's methodology tests, complete browser/static build checks and responsive visual review on the exact branch head; update this entry with exact CI run IDs and final commit SHA.
-- **Runtime/data boundary:** no pronunciation rules, IPA inventories, target mappings, production allowlists, or corpus data changed. Narrow v36 remains research-only with `target_compatible=false`; no Ukrainian target-accuracy claim is introduced.
-- **PR/release:** do not merge until exact-head checks and visual review pass. No release is created.
+- **PR:** [#573](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/573), draft; not merged.
+- **Latest reviewed content commit before this handoff update:** `fe1cecfeba6c67892f0304bb7408897e28488b37`.
+- **Scope:** revise the public Ukrainian methodology in `system.html`; preserve runtime behavior, phonological rules and mapping data.
+- **Copy and terminology:** clarified the IPA-first pipeline; distinguished pronunciation profiles from Strict/Soft uncertainty policy; corrected the worked example to show surface IPA `[il.k͈o]`; identified `ілко` as a Narrow v36 research candidate; explained the Native `ілкко` / Narrow `ілко` fortis spelling difference; corrected coda terminology and parity counts.
+- **Tables:** replaced repeated headings in both Native and Narrow embedded tables with distinct descriptive labels. Native has 5 named subsections; Narrow v36 has 9. Regression tests assert uniqueness and expected labels.
+- **Inventory reconciliation:** target-layer contract records 111 Narrow overlay mappings (83 model-selected, 28 provisional) plus 29 inherited shared correspondences. The 136 rows in embedded Narrow reference tables are explicitly identified as reference-table rows, not mapping-registry entries.
+- **Sources:** added publisher-verified metadata for Shin (2015), *Vowels and Consonants* (Wiley), and Shin, Kiaer & Cha (2012), *The Sounds of Korean* (Cambridge). The public page has 9 DOI links; all 9 match records in the 392-row, 12-column source register. No full text, audio or data were redistributed. Publisher records: [Wiley](https://doi.org/10.1002/9781118371008.ch1), [Cambridge](https://doi.org/10.1017/CBO9781139342858).
+- **Editorial checks:** Humanizer editorial pass reviewed all 15 public sections and both profile tables; retained necessary linguistic qualifications while removing repeated labels and redundant framing. Academic Writing Toolkit paragraph-logic review returned 0 issues. Its citation-audit mode did not accept the repository CSV-derived notes format; DOI coverage was checked directly against the source register.
+- **Structural checks:** all in-page anchors resolve; all 9 DOI links are registered; both profile tables have unique subsection headings; source CSV parses as 392 data rows × 12 columns with no malformed rows.
+- **CI history:** the first PR run `49026777259` / `49026777186` exposed 3 stale prose assertions after the intended copy change (old hero sentence and old convention wording). Updated those assertions; the subsequent browser/build run `49027008674` passed. Later changes clarified fortis output, parity counts and the worked example; final exact-head checks must be read below before completion.
+- **Runtime/data boundary:** no pronunciation rules, IPA inventories, target mappings, corpus records or production allowlists changed. Narrow v36 remains research-only with `target_compatible=false`; no measured Ukrainian target-accuracy claim is introduced.
+- **Still required:** confirm all checks on the final post-handoff commit and inspect the rendered desktop/tablet/mobile artifact, then mark the PR ready for review. Do not merge without the owner's explicit instruction; do not publish a release.
+
 
 ---
 
