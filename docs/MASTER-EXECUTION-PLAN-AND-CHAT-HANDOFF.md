@@ -6591,3 +6591,19 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - Post-merge Pages deployment [48982032471](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48982032471): **PASS** — GitHub Pages deploy, public-page smoke tests and live adversarial practical-mode browser smoke all passed.
 
 **Disposition:** site-wide rendered layout audit and production deployment = `DONE_VERIFIED`. The updated pages are live at https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/. This visual review does not claim keyboard-only, screen-reader or 200% zoom acceptance; those are separate accessibility checks.
+
+---
+
+## 2026-12-12 — live structural / first-focus follow-up
+
+**Status:** limited structural checks `DONE_VERIFIED`; complete accessibility acceptance remains `PARTIAL`.
+
+- Follow-up PR [#570](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/570) merged as `455dc5eeb5a65425faac9bc8fa1e231707e67748`; audit detail is appended to `docs/audits/UX-UI-AUDIT-2026-10-28.md`.
+- Live inspection covered `/`, `/system.html`, `/playground.html` at 1440/1024/768/390/320 CSS viewport widths: 15/15 checks had no document-level horizontal overflow.
+- Basic DOM checks: one `main` and `header` per route; one nav on home/Playground and two on methodology; zero unlabeled form controls under the simple accessible-name heuristic; zero images missing an `alt` attribute.
+- First Tab focus landed on a visible skip/navigation link on all three routes. This is only the first focus stop, not a full keyboard audit.
+- Axe/WCAG scan was blocked because the isolated browser execution path required user approval and explicitly refused execution. No retry was made.
+- True browser 200% zoom/reflow, full keyboard operation, screen-reader/assistive technology, contrast, reduced-motion and long-passage numeric render timing remain `BLOCKED`/`TODO`; do not treat CSS `zoom` as browser zoom.
+- Main at the time of PR #570 merge: `455dc5eeb5a65425faac9bc8fa1e231707e67748`. Post-merge workflows: tests [48986801988], Editorial visual review [48986801896], master/research artifacts [48986801928], Verify [48986801994], Pages deployment [48986802102]. These runs were still in progress at handoff update; poll before claiming success.
+
+**Readiness:** responsive layout at tested CSS viewport widths is verified. Full-service UX/accessibility audit remains `PARTIAL`; no WCAG conformance or release certification is claimed.
