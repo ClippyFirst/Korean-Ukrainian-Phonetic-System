@@ -197,6 +197,22 @@ test('methodology gives conditional examples and separates evidence from project
 });
 
 
+test('Native reference-table subsections have distinct, descriptive headings', () => {
+  const nativeStart = system.indexOf('data-reference-profile="native"');
+  const nativeEnd = system.indexOf('</details>', nativeStart);
+  const native = system.slice(nativeStart, nativeEnd);
+  const headings = [...native.matchAll(/<h4>([\s\S]*?)<\/h4>/gu)]
+    .map(match => match[1].replace(/<[^>]*>/gu, '').replace(/\s+/gu, ' ').trim());
+  assert.equal(new Set(headings).size, headings.length, 'Native subsection headings must not be duplicated');
+  for (const heading of [
+    'Початкові приголосні: повна базова таблиця',
+    'Контекстні дзвінкі реалізації lenis-графем',
+    'Голосні та голосні послідовності',
+    'Кінцеві приголосні та нейтралізація 받침',
+    'Українські африкати, щілинні та проривні'
+  ]) assert.ok(headings.includes(heading), 'Native tables must label ' + heading);
+});
+
 test('Narrow reference-table subsections have distinct, descriptive headings', () => {
   const narrowStart = system.indexOf('data-reference-profile="narrow-v36"');
   const narrowEnd = system.indexOf('</details>', narrowStart);
