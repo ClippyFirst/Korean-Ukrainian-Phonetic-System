@@ -887,3 +887,16 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 - Basic landmark, control-name heuristic, image-alt-attribute and first-focus visibility checks: `DONE_VERIFIED` as limited structural checks only; they are not WCAG conformance.
 - Complete accessibility acceptance and full-service UX closure: `PARTIAL`.
 - No engine, IPA, Ukrainian target, corpus, phonological rule or runtime behavior changed in this follow-up.
+
+
+## 2026-12-12 — methodology collision hardening and Playground retirement
+
+**Status: PARTIAL pending exact-head browser checks.**
+
+- User reported that methodology content still visually intruded into neighboring lines/rows after the prior responsive sizing change. The earlier review checked page width and table overflow but did not assert actual grid-cell collision geometry; that acceptance gap is corrected in this follow-up.
+- Added explicit border-box/min-width constraints to methodology descendants, robust wrapping for text-bearing cells and labels, content-sized grid rows, auto-height grid children, and fixed table layout with wrapping table cells.
+- Extended the Playwright methodology review to compare sibling grid-item rectangles and fail on any geometric overlap at all five configured widths. This is a new acceptance check, not yet passed until CI completes.
+- The experimental design Playground is removed from the public navigation and build. Its HTML, JS, styles, screenshot/smoke scripts and dedicated tests are deleted. The production service and methodology remain.
+- The screenshot-based visual review continues to cover the two remaining public pages.
+- Full screenshot inspection from this chat was blocked by an explicit browser-tool permission refusal; that path was not retried. The exact-head GitHub Actions Playwright capture remains the verification path.
+- This change does not alter the transcription engine, IPA, Ukrainian target mapping, phonetic data or runtime behavior.
