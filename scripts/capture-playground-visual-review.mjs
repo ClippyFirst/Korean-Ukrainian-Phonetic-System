@@ -54,6 +54,7 @@ try{
     assert.ok(metrics.documentWidth<=viewport.width+1&&metrics.bodyWidth<=viewport.width+1,prefix+': outer page must not overflow horizontally: '+JSON.stringify(metrics));
     assert.ok(metrics.header.left>=0&&metrics.header.right<=viewport.width+1&&metrics.controls.right<=viewport.width+1&&metrics.stage.right<=viewport.width+1,prefix+': header, control deck and preview stage must fit the viewport: '+JSON.stringify(metrics));
     assert.ok(metrics.stageClientWidth<=viewport.width+1,prefix+': preview stage must remain within the page even when its iframe is wider');
+    if(viewport.width<=1100) assert.ok(metrics.stage.left<=1&&metrics.stage.right>=viewport.width-1,prefix+': preview stage should use the full available device width: '+JSON.stringify(metrics.stage));
     assert.deepEqual(pageErrors,[],prefix+': browser errors');
     await page.screenshot({path:outputDir+'/playground-'+viewport.name+'.png',fullPage:true,animations:'disabled'});
     console.log(JSON.stringify({page:'playground.html',viewport:viewport.name,...metrics,screenshot:outputDir+'/playground-'+viewport.name+'.png'}));
