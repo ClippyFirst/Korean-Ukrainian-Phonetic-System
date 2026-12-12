@@ -76,3 +76,12 @@ test('Playground starts and resets to the viewport closest to the current device
   assert.match(review,/initial preview should match the available screen size/u);
   assert.match(review,/initial preview frame should use the matching viewport width/u);
 });
+
+
+test('Playground preview uses the full available device width on constrained screens',()=>{
+  const css=read('src/styles/playground.css');
+  const review=read('scripts/capture-playground-visual-review.mjs');
+  assert.match(css,/@media\(max-width:1100px\)\{[\s\S]*?\.playground-layout \.preview-stage\{[^}]*width:calc\(100% \+ 40px\)[^}]*margin-inline:-20px/su);
+  assert.match(css,/@media\(max-width:700px\)\{[\s\S]*?\.playground-layout \.preview-stage\{[^}]*width:calc\(100% \+ 24px\)[^}]*margin-inline:-12px/su);
+  assert.match(review,/preview stage should use the full available device width/u);
+});
