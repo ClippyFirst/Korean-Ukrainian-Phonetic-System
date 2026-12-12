@@ -345,7 +345,7 @@
 
   <section class="doc-section"><div class="doc-content">
     <h2 id="methodology-13"><span class="heading-index">13</span> — Що саме доводять тести, а чого вони не доводять</h2>
-    <p>Поточна exhaustive parity охоплює <strong>36,811 унікальних IPA-входів</strong> у двох профілях — разом <strong>73,622 оцінювання</strong>. Перевіряються український кандидат, статус, причина відмови, longest-match сегментація, mapping ID, статус рядка, scope, джерело, примітки й mapping source. Provisional-рядки окремо перевіряються на Strict-withholding.</p>
+    <p>Поточна exhaustive parity охоплює <strong>36,811 унікальних IPA-входів для кожного з двох профілів</strong> — Native та Narrow v36. Це <strong>73,622 комбінації «профіль × вхід»</strong>; для кожної Python і Browser обчислюють результат, після чого порівнюються український кандидат, статус, причина відмови, longest-match сегментація, mapping ID, статус рядка, scope, джерело, примітки й mapping source. Provisional-рядки окремо перевіряються на Strict-withholding.</p>
     <p>Parity підтверджує, що Python і Browser однаково обробляють кожен IPA-вхід з перевіреного набору. Вона не оцінює фонетичну правильність IPA, природність українського запису чи поведінку на входах поза цим набором.</p>
     <div class="decision-table"><table><thead><tr><th>Перевірка</th><th>Що підтверджує</th><th>Чого не підтверджує</th></tr></thead><tbody>
       <tr><td>Python ↔ Browser parity</td><td>Однакову реалізацію для перевірених входів.</td><td>Правильність вимови або універсальність для довільного тексту.</td></tr>
