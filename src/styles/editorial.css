@@ -1033,3 +1033,45 @@ a:hover{color:var(--signal-deep)}
     min-height:104px;
   }
 }
+
+
+/* Mobile methodology: keep the full transcription example, but return to the reading path sooner. */
+@media(max-width:560px){
+  .editorial-site.system-page .hero{
+    gap:14px;
+    padding-top:24px;
+    padding-bottom:20px;
+  }
+  .editorial-site.system-page .hero h1{
+    max-width:24ch;
+    margin-bottom:12px;
+    font-size:clamp(2.05rem,8.4vw,2.5rem);
+    line-height:1.04;
+  }
+  .editorial-site.system-page .design-rationale{
+    margin-top:8px;
+    font-size:.78rem;
+    line-height:1.5;
+  }
+  .editorial-site.system-page .specimen-flow{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:repeat(3,minmax(88px,auto));
+    gap:8px;
+  }
+  .editorial-site.system-page .specimen-flow p,
+  .editorial-site.system-page .specimen-flow p:first-child,
+  .editorial-site.system-page .specimen-flow p:nth-child(2),
+  .editorial-site.system-page .specimen-flow p:nth-child(3){
+    grid-column:1;
+    grid-row:auto;
+    min-height:88px;
+    gap:6px;
+    padding:12px 16px;
+  }
+  .editorial-site.system-page .specimen-flow p:first-child{transform:rotate(-.35deg)}
+  .editorial-site.system-page .specimen-flow p:nth-child(2){transform:rotate(.3deg)}
+  .editorial-site.system-page .specimen-flow p:nth-child(3){transform:rotate(-.25deg)}
+  .editorial-site.system-page .specimen-flow .specimen-glyph{font-size:2.45rem}
+  .editorial-site.system-page .specimen-flow .specimen-ipa{font-size:.95rem}
+  .editorial-site.system-page .specimen-flow .specimen-ua{font-size:1.35rem}
+}
