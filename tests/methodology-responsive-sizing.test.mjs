@@ -7,6 +7,15 @@ import {fileURLToPath} from 'node:url';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 
+test('the mode comparison table wraps into the mobile viewport instead of forcing horizontal scrolling',()=>{
+  const html=read('system.html');
+  const css=read('src/styles/editorial.css');
+  assert.match(html,/<div class="decision-table mode-comparison-table">[\s\S]*?<th>Вибір<\/th><th>Що означає<\/th>/u);
+  assert.match(css,/\.decision-table\.mode-comparison-table>table\{[^}]*min-width:0;[^}]*table-layout:fixed/su);
+  assert.match(css,/\.decision-table\.mode-comparison-table:has\(>table thead th:nth-child\(2\)\)>table th:first-child,[\s\S]*?width:42%;[\s\S]*?min-width:0;/u);
+  assert.match(css,/\.decision-table\.mode-comparison-table>table th:nth-child\(2\),[\s\S]*?width:58%;[\s\S]*?min-width:0;/u);
+});
+
 test('methodology prose and comparison tables have separate responsive sizing rules',()=>{
   const css=read('src/styles/editorial.css');
   assert.match(css,/\.editorial-site\.system-page \.doc-content\{[^}]*width:100%[^}]*max-width:min\(100%,92rem\)/su);
@@ -31,7 +40,7 @@ test('the rendered methodology sizing review is part of the editorial visual wor
   assert.match(workflow,/node scripts\/capture-methodology-sizing-review\.mjs/u);
   for(const width of ['1440','1024','768','390','320']) assert.ok(review.includes('width:'+width),'missing viewport '+width);
   assert.match(review,/overflowX:style\.overflowX/u);
-  assert.match(review,/tables must remain inside the page and scroll independently/u);
+  assert.match(review,/comparison tables must remain inside the page; wide tables scroll and the compact mode table fits/u);
   assert.match(review,/document itself must not gain horizontal overflow/u);
 });
 
@@ -57,7 +66,7 @@ test('methodology structural grids use the full reading width instead of the pro
 test('methodology hero summary remains concise while identifying the full scope',()=>{
   const html=read('system.html');
   const summary=html.match(/<p class="design-rationale">([^<]+)<\/p>/u)?.[1]??'';
-  assert.match(summary,/Ця сторінка містить повний опис робочої методики/u);
+  assert.match(summary,/На сторінці описано шлях від корейського написання до поверхневої IPA/u);
   assert.ok(summary.length<220,'hero summary should introduce the scope without repeating the full methodology');
 });
 

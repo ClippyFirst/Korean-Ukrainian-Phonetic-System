@@ -1,3 +1,23 @@
+# 2026-12-12 — public methodology rewrite and evidence reconciliation
+
+| Claim / work item | Status | Evidence and scope | Not established |
+|---|---|---|---|
+| Public explanation follows the implemented IPA-first boundary | DONE_VERIFIED | `system.html` explains Korean structure and licensed phonology → surface IPA → profile-specific Ukrainian adapter → practical Ukrainian spelling. The worked example uses surface IPA brackets consistently. | This documentation check does not independently adjudicate every source-language pronunciation. |
+| Current runtime mode contract | DONE_VERIFIED | Public page distinguishes the practical g2pK browser mode, Native broad v2, Narrow v36, and the separate Strict/Soft uncertainty policies. | No claim that the research profiles are production-certified. |
+| Practical g2pK IPA derivation | DONE_VERIFIED | `src/korean_ukrainian/g2pk_engine.py` derives broad IPA from g2pK's Hangul surface spelling and delegates Ukrainian rendering to the shared IPA target adapter; the public page now states that separate KozaK-Kim/NIKL lexical and IPA overlays are not applied in this mode. | No claim that g2pK's surface pronunciation equals the research-profile result on every input. |
+| Narrow target inventory counts | DONE_VERIFIED | `docs/ukrainian-target-layer.md`: 111 Narrow overlay rows (83 model-selected, 28 provisional) plus 29 inherited shared correspondences. Public table row counts are explicitly described as reference-table rows, not registry entries. | No independent Ukrainian target-accuracy or naturalness score. |
+| Public reference links | DONE_VERIFIED | Removed internal handoff and superseded contract links; retained the user guide, printable correspondence tables, target-layer contract, acceptance gates and source register. | Does not publish every internal research artifact recursively. |
+| Native and Narrow table headings | DONE_VERIFIED | Every embedded subsection has a distinct descriptive heading; regression tests assert uniqueness and expected labels for both profiles. | Table values themselves are not changed by this editorial work. |
+| Mobile mode comparison table | DONE_VERIFIED | At widths ≤560 px the two-column profile table wraps within the viewport; the responsive sizing script asserts it has no horizontal scroll. Wide phonetic reference tables retain independent horizontal scrolling. | This is a layout check, not a linguistic-accuracy result. |
+| Profile-specific fortis rendering | DONE_VERIFIED | The canonical Native mapping doubles fortis targets; Narrow v36 overrides map the corresponding fortis phones to single base graphemes while retaining [͈] in IPA/trace. The public worked example now shows `ілкко` vs `ілко` and labels Narrow as a research candidate. | This documents project-owned orthographic conventions; it does not claim Ukrainian phonological gemination or independently prove the best target. |
+| Cross-runtime parity count | DONE_VERIFIED | `tests/ipa-cross-runtime-parity.test.mjs` fixes 36,811 unique inputs and iterates the default Native and Narrow v36 profiles, giving 73,622 profile-input combinations compared between Python and Browser. | Parity is implementation equivalence, not linguistic accuracy. |
+| Additional Korean phonetics references | DONE_VERIFIED | Added publisher-verified metadata for Shin (2015), *Vowels and Consonants*, and Shin, Kiaer & Cha (2012), *The Sounds of Korean*, to the source register. | Citation metadata and publisher abstracts/table of contents were checked; no full texts, audio or datasets were redistributed. |
+| Paragraph logic review | DONE_VERIFIED | Academic Writing Toolkit review returned 0 paragraph-logic issues on the revised public-page text. | This is an editorial consistency check, not specialist phonetic review or a full source-by-source adjudication. |
+
+**Editorial rule:** retain qualifications that affect linguistic interpretation. Remove repeated labels and internal process narration, but do not remove uncertainty, source scope, mapping status, or the distinction between implementation parity and linguistic validity.
+
+---
+
 # 2026-11-02 methodology/evidence addendum — Kozak Kim
 
 ## 2026-11-02 — Kozak Kim cross-runtime evidence and parity continuation

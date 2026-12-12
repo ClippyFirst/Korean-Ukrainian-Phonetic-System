@@ -161,7 +161,7 @@ test('public methodology is a self-contained linguistic method, not a link direc
   assert.match(system, /11\s*172/u);
   assert.match(system, /36,811/u);
   assert.match(system, /73,622/u);
-  assert.match(system, /не є доказом фонетичної правильності/u);
+  assert.match(system, /не оцінює фонетичну правильність IPA/u);
   assert.doesNotMatch(system, /детальні дослідницькі матеріали винесені окремо/u);
 });
 
@@ -183,15 +183,60 @@ test('methodology gives conditional examples and separates evidence from project
   ]) assert.ok(system.includes(term), 'methodology must include ' + term);
   assert.match(system, /умови застосування/u);
   assert.match(system, /не переноситься автоматично/u);
-  assert.match(system, /проєктна конвенція/u);
+  assert.match(system, /практична конвенція проєкту/u);
 
   assert.ok(sourceRegister.includes('10.1006/jpho.2001.0153'), 'Korean stop contrast source must be registered');
   assert.ok(sourceRegister.includes('10.25022/RSKLE.2021.14.113'), 'Korean-Ukrainian vowel study must be registered');
+  assert.ok(sourceRegister.includes('10.1002/9781118371008.ch1'), 'Korean phonetics handbook chapter must be registered');
+  assert.ok(sourceRegister.includes('10.1017/CBO9781139342858'), 'The Sounds of Korean reference must be registered');
   assert.ok(!sourceRegister.includes('10.25022/RSKLE.2021.14.133'), 'incorrect DOI variant must not remain in the source register');
   assert.ok(system.includes('10.25022/RSKLE.2021.14.113'), 'public methodology must link the publisher-verified DOI');
+  assert.match(system, /Native broad v2 використовує проєктне подвоєння приголосного/u);
+  assert.match(system, /Не переносити подвоєння між профілями/u);
+  assert.match(system, /<article><b>IPA<\/b><strong>\[il\.k͈o\]<\/strong>/u);
+  assert.match(system, /T — індекс коди/u);
+  assert.match(system, /36,811 унікальних IPA-входів для кожного з двох профілів/u);
+  assert.match(system, /73,622 комбінації «профіль × вхід»/u);
+  assert.match(system, /Кандидат · Narrow v36/u);
+  assert.match(system, /IPA в цьому режимі виводиться з Hangul-запису отриманої вимови/u);
+  assert.match(system, /KozaK-Kim\/NIKL лексичні та IPA-оверлеї не застосовуються/u);
+  assert.match(system, /Native broad v2 дає <code>ілкко<\/code>, а Narrow v36 — <code>ілко<\/code>/u);
   assert.ok(!system.includes('10.25022/RSKLE.2021.14.133'), 'public methodology must not retain the incorrect DOI variant');
 });
 
+
+test('Native reference-table subsections have distinct, descriptive headings', () => {
+  const nativeStart = system.indexOf('data-reference-profile="native"');
+  const nativeEnd = system.indexOf('</details>', nativeStart);
+  const native = system.slice(nativeStart, nativeEnd);
+  const headings = [...native.matchAll(/<h4>([\s\S]*?)<\/h4>/gu)]
+    .map(match => match[1].replace(/<[^>]*>/gu, '').replace(/\s+/gu, ' ').trim());
+  assert.equal(new Set(headings).size, headings.length, 'Native subsection headings must not be duplicated');
+  for (const heading of [
+    'Початкові приголосні: повна базова таблиця',
+    'Контекстні дзвінкі реалізації lenis-графем',
+    'Голосні та голосні послідовності',
+    'Кінцеві приголосні та нейтралізація 받침',
+    'Українські африкати, щілинні та проривні'
+  ]) assert.ok(headings.includes(heading), 'Native tables must label ' + heading);
+});
+
+test('Narrow reference-table subsections have distinct, descriptive headings', () => {
+  const narrowStart = system.indexOf('data-reference-profile="narrow-v36"');
+  const narrowEnd = system.indexOf('</details>', narrowStart);
+  const narrow = system.slice(narrowStart, narrowEnd);
+  const headings = [...narrow.matchAll(/<h4>([\s\S]*?)<\/h4>/gu)]
+    .map(match => match[1].replace(/<[^>]*>/gu, '').replace(/\s+/gu, ' ').trim());
+  assert.equal(new Set(headings).size, headings.length, 'Narrow subsection headings must not be duplicated');
+  for (const heading of [
+    'Приголосні та контекстні алофони',
+    'Африкати й послідовнісні відповідники',
+    'Шиплячі, носові та плавні',
+    'Алофони ㅎ за позицією та голосним',
+    'Голосні: якість і втрачені ознаки',
+    'Голосні послідовності та йотовані форми'
+  ]) assert.ok(headings.includes(heading), 'Narrow tables must label ' + heading);
+});
 
 test('complete Native and Narrow correspondence tables are embedded in the public methodology', () => {
   assert.match(system, /id="methodology-14-reference-tables"/u);
