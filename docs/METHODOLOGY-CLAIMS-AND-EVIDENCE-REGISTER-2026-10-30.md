@@ -1,3 +1,18 @@
+# 2026-12-12 — public methodology rewrite and evidence reconciliation
+
+| Claim / work item | Status | Evidence and scope | Not established |
+|---|---|---|---|
+| Public explanation follows the implemented IPA-first boundary | DONE_VERIFIED | `system.html` explains Korean structure and licensed phonology → surface IPA → profile-specific Ukrainian adapter → practical Ukrainian spelling. The worked example uses surface IPA brackets consistently. | This documentation check does not independently adjudicate every source-language pronunciation. |
+| Current runtime mode contract | DONE_VERIFIED | Public page distinguishes the practical g2pK browser mode, Native broad v2, Narrow v36, and the separate Strict/Soft uncertainty policies. | No claim that the research profiles are production-certified. |
+| Narrow target inventory counts | DONE_VERIFIED | `docs/ukrainian-target-layer.md`: 111 Narrow overlay rows (83 model-selected, 28 provisional) plus 29 inherited shared correspondences. Public table row counts are explicitly described as reference-table rows, not registry entries. | No independent Ukrainian target-accuracy or naturalness score. |
+| Public reference links | DONE_VERIFIED | Removed internal handoff and superseded contract links; retained the user guide, printable correspondence tables, target-layer contract, acceptance gates and source register. | Does not publish every internal research artifact recursively. |
+| Repeated Narrow table headings | DONE_VERIFIED | Each subsection now has a distinct heading that describes its contents; regression test asserts uniqueness and expected labels. | The table values themselves are not changed by this editorial work. |
+| Paragraph logic review | DONE_VERIFIED | Academic Writing Toolkit review returned 0 paragraph-logic issues on the revised public-page text. | This is an editorial consistency check, not specialist phonetic review or source-by-source citation verification. |
+
+**Editorial rule:** retain qualifications that affect linguistic interpretation. Remove repeated labels and internal process narration, but do not remove uncertainty, source scope, mapping status, or the distinction between implementation parity and linguistic validity.
+
+---
+
 # 2026-11-02 methodology/evidence addendum — Kozak Kim
 
 ## 2026-11-02 — Kozak Kim cross-runtime evidence and parity continuation
