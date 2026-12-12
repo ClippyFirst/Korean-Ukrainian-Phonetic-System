@@ -1179,3 +1179,24 @@ a:hover{color:var(--signal-deep)}
   height:auto;
   min-height:0;
 }
+
+
+/* Methodology tables: protect compact labels and IPA tokens from being crushed
+   into unreadable columns; the enclosing table remains independently scrollable. */
+.editorial-site.system-page .doc-content .decision-table>table th:first-child,
+.editorial-site.system-page .doc-content .decision-table>table td:first-child{
+  min-width:10rem;
+}
+.editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(2))>table th:first-child,
+.editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(2))>table td:first-child{
+  min-width:12rem;
+}
+.editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(4))>table th:first-child,
+.editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(4))>table td:first-child{
+  min-width:11rem;
+}
+.editorial-site.system-page .doc-content .decision-table th{
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+}
