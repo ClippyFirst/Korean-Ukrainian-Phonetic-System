@@ -5,6 +5,7 @@
 ## Current runtime summary — 2026-12-12
 
 - The public service has a practical **g2pK** browser mode and a detailed research mode with **ClippyFirst Native broad v2** and **ClippyFirst Narrow v36** profiles.
+- In practical g2pK mode, broad IPA is derived from the returned Hangul pronunciation spelling; the mode does not apply the project's separate KozaK-Kim/NIKL lexical or IPA overlays.
 - The current morphology policies are exactly **Strict** and **Soft**. Legacy Super-soft and practical morphology values are retired and rejected. IPA profile selection is separate from Strict/Soft.
 - Strict applies only rules with supported conditions and licenses. Soft preserves Strict-resolved IPA and adds typed, low-confidence fallback only to unresolved spans; candidate availability is not accuracy.
 - Narrow v36 has a profile-isolated IPA→Ukrainian research adapter. The Browser UI may display an explicitly labelled IPA-derived candidate; this does not make Narrow production-compatible. Its `target_compatible` flag is false and the production profile allowlist remains empty.
