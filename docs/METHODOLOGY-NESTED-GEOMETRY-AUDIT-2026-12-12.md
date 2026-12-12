@@ -14,7 +14,7 @@ This continuation closes a specific verification gap in the methodology-page res
 - Added a text-node Range audit. Each rendered text fragment is checked against ancestor elements that explicitly clip overflow (`hidden` or `clip`).
 - The new checks run at the existing five viewport widths: 1440, 1024, 768, 390, and 320 CSS pixels.
 - Existing checks remain in place: grid-card overlap, page-level horizontal overflow, responsive table scrollers, TOC columns, and methodology information-card columns.
-- No production CSS or pronunciation engine code was changed. This patch strengthens detection before making layout changes, avoiding speculative global CSS overrides.
+- The geometry-detector addition itself made no production CSS or pronunciation-engine changes; the separately documented Strict/Soft and table-column fixes are targeted production CSS corrections justified by reproduced screenshot defects.
 
 ## Task ledger
 
