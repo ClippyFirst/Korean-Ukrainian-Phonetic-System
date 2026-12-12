@@ -1081,6 +1081,8 @@ a:hover{color:var(--signal-deep)}
 .editorial-site.system-page .doc-content>ul.rule-grid,
 .editorial-site.system-page .doc-content>ul.limits{
   max-width:none;
+  list-style:none;
+  padding:0;
   gap:12px;
   overflow:visible;
   border:0;
