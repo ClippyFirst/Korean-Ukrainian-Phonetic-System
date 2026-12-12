@@ -66,3 +66,13 @@ test('methodology structural cards have no inherited list markers or indentation
   const css=read('src/styles/editorial.css');
   assert.match(css,/\.editorial-site\.system-page \.doc-content>ul\.rule-grid,[\s\S]*?\.editorial-site\.system-page \.doc-content>ul\.limits\{[^}]*list-style:none;[^}]*padding:0/su);
 });
+
+
+test('Playground starts and resets to the viewport closest to the current device',()=>{
+  const js=read('src/playground.js');
+  const review=read('scripts/capture-playground-visual-review.mjs');
+  assert.match(js,/window\.innerWidth<=560\?'mobile':window\.innerWidth<=900\?'tablet':window\.innerWidth<=1200\?'laptop':'desktop'/u);
+  assert.match(js,/setViewport\(initialViewport\)/gu);
+  assert.match(review,/initial preview should match the available screen size/u);
+  assert.match(review,/initial preview frame should use the matching viewport width/u);
+});
