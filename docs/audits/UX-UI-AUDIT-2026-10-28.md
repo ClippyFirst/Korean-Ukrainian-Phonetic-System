@@ -900,3 +900,15 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 - The screenshot-based visual review continues to cover the two remaining public pages.
 - Full screenshot inspection from this chat was blocked by an explicit browser-tool permission refusal; that path was not retried. The exact-head GitHub Actions Playwright capture remains the verification path.
 - This change does not alter the transcription engine, IPA, Ukrainian target mapping, phonetic data or runtime behavior.
+
+
+### Exact-head verification — 2026-12-12
+
+**Status: DONE_VERIFIED for the responsive collision-hardening implementation and Playground removal.**
+
+- PR head `a2c58e1092376125dee9b8eeaf047fd94d9b0096` passed Editorial visual review [49014250167](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250167): rendered desktop/tablet/mobile review and the methodology sizing/collision review both passed at 1440, 1024, 768, 390 and 320 px; screenshots uploaded as artifact [16633420117](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250167/artifacts/16633420117) (artifact uploaded by this run).
+- Repository tests [49014250247](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250247) passed: 1,863/1,863 Node tests, Python 3.11/3.12/3.13, wheel install and teacher-corpus audit.
+- System Verify [49014250115](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250115) and Browser G2P [49014250161](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250161) passed. Master/research artifacts [49014250120](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250120) and exhaustive test-case register [49014250606](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250606) passed. NIKL metadata-only inventory was skipped by workflow policy.
+- The collision gate compares rendered sibling cards in each methodology grid; it is an explicit geometry regression check. The existing table gate confirms horizontal overflow stays inside the independent scroll container.
+- Playground no longer exists in the production tree or Vite inputs; no public navigation/footer or deployment smoke references remain.
+- Scope remains layout and removal of the experimental configurator only. No linguistic or transcription code/data changed.
