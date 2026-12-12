@@ -140,7 +140,7 @@ test('public methodology is a self-contained linguistic method, not a link direc
   for (const term of [
     'Структура хангиля та складовий блок',
     'транскрипція вимови',
-    'інтонаційного контуру',
+    'Інтонаційний контур',
     '[k̚], [t̚] або [p̚]',
     'Нейтралізація кінцевих приголосних',
     'Зв’язування (연음)',
