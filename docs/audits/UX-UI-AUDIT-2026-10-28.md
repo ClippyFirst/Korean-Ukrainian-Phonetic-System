@@ -862,3 +862,28 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 - PR #569 was merged by squash; [post-merge Pages deployment and live smoke tests](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48982032471) passed. The updated public pages are live.
 
 **Acceptance boundary:** visual layout review and production deployment are `DONE_VERIFIED`. Keyboard-only navigation, assistive-technology review and 200% zoom/reflow were not part of this screenshot pass and are not claimed as complete.
+
+---
+
+## 2026-12-12 — additional live structural and keyboard-focus inspection
+
+**Status: `PARTIAL`.** This follow-up supplements the screenshot/layout review; it does not close WCAG or full-service acceptance.
+
+### Live checks completed
+- Inspected the deployed homepage (`/`), methodology (`/system.html`) and Playground (`/playground.html`) in a live browser at CSS viewport widths 1440, 1024, 768, 390 and 320 px.
+- At all 15 route/viewport combinations, `document.documentElement.scrollWidth` equalled `clientWidth`; no document-level horizontal overflow was detected at those widths.
+- Each route exposed one `main`, one `header` and at least one `nav` landmark (methodology exposes two navigation landmarks).
+- No unlabeled `button`, `input`, `select` or `textarea` was found by the basic accessible-name heuristic; no image without an `alt` attribute was found.
+- First Tab focus on each route landed on a skip/navigation link with a visible focus outline (homepage and methodology: 3px solid; Playground: browser `auto` outline). This verifies only the first focus stop, not complete keyboard traversal or operation of every state.
+
+### Checks not accepted as complete
+- Automated axe/WCAG scanning could not be completed: the isolated browser execution route required user approval and returned an explicit refusal. No retry was made.
+- The prior CSS `zoom: 200%` probe produced some scroll-width differences, but CSS zoom is not equivalent evidence to actual browser zoom. It is not recorded as a 200%-zoom failure or pass.
+- Full keyboard traversal and interaction, screen-reader/assistive-technology behavior, contrast measurement, reduced-motion behavior, and true browser 200% zoom/reflow remain `BLOCKED` on an authorized/manual test session.
+- The long-passage render-time metric remains `TODO`; the post-deploy smoke confirms the scenario completed successfully but no numeric duration was captured in this follow-up.
+
+### Disposition
+- Responsive document overflow at 1440/1024/768/390/320: `DONE_VERIFIED` for the three deployed routes under the tested viewport conditions.
+- Basic landmark, control-name heuristic, image-alt-attribute and first-focus visibility checks: `DONE_VERIFIED` as limited structural checks only; they are not WCAG conformance.
+- Complete accessibility acceptance and full-service UX closure: `PARTIAL`.
+- No engine, IPA, Ukrainian target, corpus, phonological rule or runtime behavior changed in this follow-up.
