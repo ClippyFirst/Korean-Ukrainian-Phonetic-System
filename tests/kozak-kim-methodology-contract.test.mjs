@@ -197,6 +197,8 @@ test('methodology gives conditional examples and separates evidence from project
   assert.match(system, /T — індекс коди/u);
   assert.match(system, /36,811 унікальних IPA-входів для кожного з двох профілів/u);
   assert.match(system, /73,622 комбінації «профіль × вхід»/u);
+  assert.match(system, /Кандидат · Narrow v36/u);
+  assert.match(system, /Native broad v2 дає <code>ілкко<\/code>, а Narrow v36 — <code>ілко<\/code>/u);
   assert.ok(!system.includes('10.25022/RSKLE.2021.14.133'), 'public methodology must not retain the incorrect DOI variant');
 });
 
