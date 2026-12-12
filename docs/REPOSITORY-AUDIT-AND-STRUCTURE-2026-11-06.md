@@ -2190,11 +2190,13 @@ Stages 2–5 are explicitly diagnostic-only because they erase serialization or 
 
 ---
 
-## Public methodology prose review — 2026-12-13 (PARTIAL pending CI)
+## Public methodology prose review — 2026-12-13 (DONE_VERIFIED)
 
 The user-facing `system.html` received a full editorial pass informed by [blader/humanizer](https://github.com/blader/humanizer). The pass removes formulaic contrastive templates, staged transitions, repetitive summaries and inflated phrasing. Technical distinctions remain where they define phonetic categories, profile behavior, evidence scope or fail-closed handling. Ukrainian copy was rewritten directly; no upstream skill implementation was copied.
 
 - Working branch: `docs/humanize-methodology-prose-2026-12-13`, based on `main` at `fdc99b8df038c7d6cd6b84aa8e4bce1e09f8af61`.
 - No runtime, IPA, phonological-rule, mapping-value, corpus or production-allowlist changes.
 - Static prose scan: no remaining “не X, а Y”/“а не” contrast templates and no matches for the checked stock AI transitions.
-- Acceptance remains PARTIAL until exact-head tests/build and rendered desktop/mobile review pass.
+- Final PR head `a7bfe1a85cef07ee1fa9bafb324d4a819c728d6f`: npm tests 1,869/1,869 PASS; build PASS; browser G2P PASS; Python regression/data integrity PASS; Python 3.11/3.12/3.13 PASS; teacher-corpus audit PASS; clean wheel PASS; corpus generation PASS; exhaustive test-case extraction/validation PASS; rendered desktop/laptop/tablet/390px/320px review and methodology responsive sizing PASS. NIKL metadata-only inventory SKIPPED by workflow policy.
+- Structural invariants: 26 tables, 315 rows, 1,143 cells, 17 H2 headings, 28 unique IDs, zero broken anchors. Static prose scan found zero contrastive “не X, а Y” / “а не” patterns and zero matches for the checked stock transitions.
+- PR #574 remains OPEN and unmerged; no runtime, IPA, phonological-rule, mapping, corpus or production-allowlist data changed.
