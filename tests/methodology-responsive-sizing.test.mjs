@@ -52,3 +52,11 @@ test('methodology structural grids use the full reading width instead of the pro
   assert.match(css,/\.editorial-site\.system-page \.doc-content>ul\.limits>li:last-child\{[^}]*grid-column:1\/-1/su);
   assert.match(css,/@media\(max-width:560px\)\{[\s\S]*?\.editorial-site\.system-page \.doc-content>ul\.rule-grid\{[^}]*grid-template-columns:minmax\(0,1fr\)/su);
 });
+
+
+test('methodology hero summary remains concise while identifying the full scope',()=>{
+  const html=read('system.html');
+  const summary=html.match(/<p class="design-rationale">([^<]+)<\/p>/u)?.[1]??'';
+  assert.match(summary,/Ця сторінка містить повний опис робочої методики/u);
+  assert.ok(summary.length<220,'hero summary should introduce the scope without repeating the full methodology');
+});
