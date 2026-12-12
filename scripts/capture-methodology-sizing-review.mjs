@@ -118,7 +118,20 @@ try{
           const rect=element.getBoundingClientRect();
           const table=element.querySelector(':scope > table');
           const style=getComputedStyle(element);
-          return {width:rect.width,right:rect.right,clientWidth:element.clientWidth,scrollWidth:element.scrollWidth,overflowX:style.overflowX,tableMinWidth:table?getComputedStyle(table).minWidth:null,scrollable:element.scrollWidth>element.clientWidth+1};
+          const firstHeader=table?.querySelector('thead th:first-child');
+          const firstCell=table?.querySelector('tbody tr:first-child > :first-child');
+          const headerRange=document.createRange();
+          if(firstHeader)headerRange.selectNodeContents(firstHeader);
+          const headerLines=[...headerRange.getClientRects()].filter(line=>line.width>0&&line.height>0);
+          return {
+            width:rect.width,right:rect.right,clientWidth:element.clientWidth,scrollWidth:element.scrollWidth,
+            overflowX:style.overflowX,tableMinWidth:table?getComputedStyle(table).minWidth:null,
+            scrollable:element.scrollWidth>element.clientWidth+1,
+            columnCount:table?.querySelectorAll('thead th').length??0,
+            firstColumnWidth:firstHeader?.getBoundingClientRect().width??firstCell?.getBoundingClientRect().width??0,
+            firstHeader:firstHeader?.innerText.trim()??'',
+            firstHeaderLines:headerLines.length
+          };
         })
       };
     });
@@ -141,6 +154,9 @@ try{
     const invalid=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
     assert.ok(sizing.tables.length>0&&invalid.length===0,
       prefix+': comparison tables must remain inside the page and scroll independently: '+JSON.stringify(invalid.slice(0,8)));
+    const crampedColumns=sizing.tables.filter(table=>table.firstColumnWidth<160||table.firstHeaderLines>2);
+    assert.equal(crampedColumns.length,0,
+      prefix+': first table columns must remain wide enough for labels and IPA notation without awkward header fragmentation: '+JSON.stringify(crampedColumns.slice(0,8)));
     if(viewport.width<=900) assert.ok(sizing.tables.some(table=>table.scrollable),
       prefix+': wide comparison tables must scroll horizontally rather than be clipped or compressed');
     assert.ok(sizing.documentWidth<=viewport.width+1&&sizing.bodyWidth<=viewport.width+1,
