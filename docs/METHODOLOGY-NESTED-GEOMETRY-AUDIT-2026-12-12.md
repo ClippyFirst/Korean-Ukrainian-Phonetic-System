@@ -45,3 +45,17 @@ A passing geometry check is not a substitute for human visual review, keyboard/s
 - Exact-head test-case register extraction: [run 49018922266](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49018922266) — PASS.
 - Human visual review of artifact 16635683591: desktop and mobile page crops inspected; no visible nested text overlap or clipping found. Wide mobile comparison tables are clipped to their own horizontal scrollers by design.
 - A production CSS fix is justified by the second screenshot review: the Strict/Soft labels were visibly fragmented by the inherited 35px grid column. The targeted correction and rendered one-line assertion are verified. Post-fix desktop/mobile screenshots are clean; exact-head Editorial visual review, test suite, system verification, research artifacts, and test-case register all passed.
+
+
+## 2026-12-12 — methodology table-column remediation
+
+**Status: PARTIAL pending exact-head CI; visual result manually reviewed.**
+
+- A second mobile screenshot review found that first-column labels in wide methodology tables could be squeezed into narrow widths; the “Позначення” header in section 09 visibly wrapped despite the table's horizontal scroller.
+- Added explicit first-column minimum widths: 12rem for two-/three-column tables, 11rem for four-or-more-column tables. Table headers now keep words intact; body cells retain wrapping for long explanatory text.
+- The table itself remains wider than the mobile viewport where required and scrolls inside its own .decision-table wrapper; the page itself does not gain horizontal overflow.
+- The rendered Playwright review now records each table's column count, first-column width, and first-header line count. It requires first columns to be at least 160 CSS px and headers to occupy no more than two rendered lines at 1440, 1024, 768, 390, and 320 CSS px.
+- Screenshot evidence: artifact [16638625369](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49024666844/artifacts/16638625369) manually inspected. Section 09 “Позначення” stays on one line at 390px and 320px; section 10's IPA table has readable IPA and Ukrainian-form columns. Section 07/08 long tables retain independent horizontal scrolling.
+- Implementation commits: 7a77d34354ece9b4679729f13848217e190904dd (CSS), 2e97a47a7082c4ae0a5aabfb6bc67dbb3363fdeb (rendered measurement), 5f679989550b57ffe2d02188286b1cb8319dff7a and 0fb8edd04f499ef70b0e5e9b8e9ac7e807dfd63b (test assertion corrections), c88d32f6e6182c2eb552be92add77c8814ad4a23 and 1a2d98139acec91ab2ae95a916e1f269d4f3a5c5 (final test assertion simplification).
+- Exact-head CI for 1a2d98139acec91ab2ae95a916e1f269d4f3a5c5: Editorial visual review, test suite, system verification, research artifacts, and exhaustive test-case register are running; final statuses to be appended after completion.
+- No table content, linguistic claims, IPA data, or conversion behavior changed.
