@@ -197,8 +197,8 @@ test('Narrow reference-table subsections have distinct, descriptive headings', (
   const narrowStart = system.indexOf('data-reference-profile="narrow-v36"');
   const narrowEnd = system.indexOf('</details>', narrowStart);
   const narrow = system.slice(narrowStart, narrowEnd);
-  const headings = [...narrow.matchAll(/<h4>([\\s\\S]*?)<\\/h4>/gu)]
-    .map(match => match[1].replace(/<[^>]*>/gu, '').replace(/\\s+/gu, ' ').trim());
+  const headings = [...narrow.matchAll(/<h4>([\s\S]*?)<\/h4>/gu)]
+    .map(match => match[1].replace(/<[^>]*>/gu, '').replace(/\s+/gu, ' ').trim());
   assert.equal(new Set(headings).size, headings.length, 'Narrow subsection headings must not be duplicated');
   for (const heading of [
     'Приголосні та контекстні алофони',
