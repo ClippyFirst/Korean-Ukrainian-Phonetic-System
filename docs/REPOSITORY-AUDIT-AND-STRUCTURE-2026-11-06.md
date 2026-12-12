@@ -2186,3 +2186,15 @@ Stages 2–5 are explicitly diagnostic-only because they erase serialization or 
 - PR #545 and PR #544 remain OPEN/DRAFT and unmerged. No release or merge was performed.
 
 **Task ledger update:** six-corpus Native/Narrow Soft candidate availability — DONE_VERIFIED; five symmetric 11×6 matrices — DONE_VERIFIED; independent narrow phonetic accuracy — BLOCKED (acceptance requires independently adjudicated speaker-/dialect-/style-matched narrow references and/or matched acoustic evidence); Ukrainian target compatibility — DEFERRED pending independent target validation. Repository remains a research-stage partial prototype, not release-ready.
+
+
+---
+
+## Public methodology prose review — 2026-12-13 (PARTIAL pending CI)
+
+The user-facing `system.html` received a full editorial pass informed by [blader/humanizer](https://github.com/blader/humanizer). The pass removes formulaic contrastive templates, staged transitions, repetitive summaries and inflated phrasing. Technical distinctions remain where they define phonetic categories, profile behavior, evidence scope or fail-closed handling. Ukrainian copy was rewritten directly; no upstream skill implementation was copied.
+
+- Working branch: `docs/humanize-methodology-prose-2026-12-13`, based on `main` at `fdc99b8df038c7d6cd6b84aa8e4bce1e09f8af61`.
+- No runtime, IPA, phonological-rule, mapping-value, corpus or production-allowlist changes.
+- Static prose scan: no remaining “не X, а Y”/“а не” contrast templates and no matches for the checked stock AI transitions.
+- Acceptance remains PARTIAL until exact-head tests/build and rendered desktop/mobile review pass.
