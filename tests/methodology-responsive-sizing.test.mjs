@@ -71,7 +71,7 @@ test('methodology structural cards have no inherited list markers or indentation
 test('Playground starts and resets to the viewport closest to the current device',()=>{
   const js=read('src/playground.js');
   const review=read('scripts/capture-playground-visual-review.mjs');
-  assert.match(js,/window\.innerWidth<=560\?'mobile':window\.innerWidth<=900\?'tablet':window\.innerWidth<=1200\?'laptop':'desktop'/u);
+  assert.match(js,/window\.innerWidth<=360\?'narrow':window\.innerWidth<=560\?'mobile':window\.innerWidth<=900\?'tablet':window\.innerWidth<=1200\?'laptop':'desktop'/u);
   assert.match(js,/setViewport\(initialViewport\)/gu);
   assert.match(review,/initial preview should match the available screen size/u);
   assert.match(review,/initial preview frame should use the matching viewport width/u);
@@ -84,4 +84,16 @@ test('Playground preview uses the full available device width on constrained scr
   assert.match(css,/@media\(max-width:1100px\)\{[\s\S]*?\.playground-layout \.preview-stage\{[^}]*width:calc\(100% \+ 40px\)[^}]*margin-inline:-20px/su);
   assert.match(css,/@media\(max-width:700px\)\{[\s\S]*?\.playground-layout \.preview-stage\{[^}]*width:calc\(100% \+ 24px\)[^}]*margin-inline:-12px/su);
   assert.match(review,/preview stage should use the full available device width/u);
+});
+
+
+test('Playground exposes a true 320px narrow-mobile preview',()=>{
+  const html=read('playground.html');
+  const js=read('src/playground.js');
+  const css=read('src/styles/playground.css');
+  const review=read('scripts/capture-playground-visual-review.mjs');
+  assert.match(html,/data-viewport="narrow"[^>]*>Narrow <small>320<\/small>/u);
+  assert.match(js,/narrow:320/u);
+  assert.match(css,/\.preview-stage\.viewport-narrow iframe\{max-width:320px\}/u);
+  assert.match(review,/narrow:320/u);
 });
