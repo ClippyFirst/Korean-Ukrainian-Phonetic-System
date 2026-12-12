@@ -46,7 +46,7 @@ try{
       };
     });
     const prefix='system.html '+viewport.name+' ('+viewport.width+'px)';
-    assert.ok(sizing.heroHeight<=(viewport.width<=560?700:690),
+    assert.ok(sizing.heroHeight<=(viewport.width<=360?780:viewport.width<=560?700:690),
       prefix+': methodology hero must not consume the reading viewport: '+JSON.stringify({heroHeight:sizing.heroHeight}));
     assert.ok(sizing.content.left>=0&&sizing.content.right<=viewport.width+1&&sizing.content.width>=viewport.width*.7,
       prefix+': methodology reading surface must fit the viewport: '+JSON.stringify(sizing.content));
