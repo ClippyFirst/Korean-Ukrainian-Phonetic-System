@@ -12,8 +12,8 @@ test('the mode comparison table wraps into the mobile viewport instead of forcin
   const css=read('src/styles/editorial.css');
   assert.match(html,/<div class="decision-table mode-comparison-table">[\s\S]*?<th>Вибір<\/th><th>Що означає<\/th>/u);
   assert.match(css,/\.decision-table\.mode-comparison-table>table\{[^}]*min-width:0;[^}]*table-layout:fixed/su);
-  assert.match(css,/\.decision-table\.mode-comparison-table:has\(>table thead th:nth-child\(2\)\)>table th:first-child,[\s\S]*?width:34%;[\s\S]*?min-width:0;/u);
-  assert.match(css,/\.decision-table\.mode-comparison-table>table th:nth-child\(2\),[\s\S]*?width:66%;[\s\S]*?min-width:0;/u);
+  assert.match(css,/\.decision-table\.mode-comparison-table:has\(>table thead th:nth-child\(2\)\)>table th:first-child,[\s\S]*?width:42%;[\s\S]*?min-width:0;/u);
+  assert.match(css,/\.decision-table\.mode-comparison-table>table th:nth-child\(2\),[\s\S]*?width:58%;[\s\S]*?min-width:0;/u);
 });
 
 test('methodology prose and comparison tables have separate responsive sizing rules',()=>{
