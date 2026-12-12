@@ -41,6 +41,7 @@ try{
         frameWidth:frame.getBoundingClientRect().width,
         frameViewportWidth:frame.contentWindow?.innerWidth??null,
         navCount:document.querySelectorAll('.playground-header nav a').length,
+        viewportButtonCount:document.querySelectorAll('[data-viewport]').length,
         controlCount:document.querySelectorAll('.control-deck .control-group').length,
         previewLoaded:frame.contentDocument?.readyState==='complete'
       };
@@ -48,7 +49,7 @@ try{
     const prefix='playground '+viewport.name+' ('+viewport.width+'px)';
     const expectedViewport=viewport.width<=360?'narrow':viewport.width<=560?'mobile':viewport.width<=900?'tablet':viewport.width<=1200?'laptop':'desktop';
     const expectedFrameWidth={desktop:1440,laptop:1024,tablet:768,mobile:390,narrow:320}[expectedViewport];
-    assert.ok(metrics.previewLoaded&&metrics.navCount===2&&metrics.controlCount===5&&document.querySelectorAll('[data-viewport]').length===5,prefix+': page navigation, controls and embedded preview must render: '+JSON.stringify(metrics));
+    assert.ok(metrics.previewLoaded&&metrics.navCount===2&&metrics.controlCount===5&&metrics.viewportButtonCount===5,prefix+': page navigation, controls and embedded preview must render: '+JSON.stringify(metrics));
     assert.equal(metrics.selectedViewport,expectedViewport,prefix+': initial preview should match the available screen size');
     assert.equal(metrics.frameWidth,expectedFrameWidth,prefix+': initial preview frame should use the matching viewport width');
     assert.ok(metrics.documentWidth<=viewport.width+1&&metrics.bodyWidth<=viewport.width+1,prefix+': outer page must not overflow horizontally: '+JSON.stringify(metrics));
