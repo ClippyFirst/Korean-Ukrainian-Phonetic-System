@@ -6688,7 +6688,7 @@ PR #571 is ready for merge after the documentation-inclusive exact-head checks c
 
 ## 2026-12-13 — public methodology prose editorial pass
 
-**Status: PARTIAL pending exact-head CI and rendered-page review.**
+**Status: DONE_VERIFIED on final PR head `a7bfe1a85cef07ee1fa9bafb324d4a819c728d6f`.**
 
 - Starting default branch: `main` at `fdc99b8df038c7d6cd6b84aa8e4bce1e09f8af61` (after PR #573).
 - Working branch: `docs/humanize-methodology-prose-2026-12-13`.
@@ -6697,7 +6697,8 @@ PR #571 is ready for merge after the documentation-inclusive exact-head checks c
 - Preserved profile semantics, IPA examples, mapping values, research statuses, evidence qualifications and all table structures. No runtime code, phonological rule, IPA inventory, target mapping key/value, production allowlist or corpus data was changed.
 - Updated the documentation index date and editorial scope note.
 - Programmatic source scan: zero remaining “не X, а Y”/“а не” contrast templates in public prose; zero matches for the checked stock transitions and AI-style filler phrases. Table data-row counts and link/heading structure still require exact-head verification.
-- Exact-head tests, static build, browser regression and rendered desktop/mobile review: PENDING PR CI.
-- Task ledger: prose rewrite — PARTIAL pending CI; phonetic/data/runtime behavior preservation — awaiting diff and regression verification; publication — DEFERRED until owner review/merge.
+- Exact-head verification on `a7bfe1a85cef07ee1fa9bafb324d4a819c728d6f`: `npm test` — PASS (1,869/1,869); `npm run build` — PASS; Browser G2P integration — PASS; Browser regression/build — PASS; Python regression/data integrity — PASS; Python 3.11/3.12/3.13 matrix — PASS; teacher-corpus audit — PASS; clean wheel installation — PASS; corpus generation — PASS; exhaustive test-case extraction/validation — PASS; rendered desktop/laptop/tablet/390px/320px review — PASS, including methodology responsive sizing. NIKL metadata-only inventory — SKIPPED by workflow policy.
+- Initial exact-head runs exposed stale literal-copy assertions and an overlong methodology hero. Updated the assertions to test the revised wording, shortened the hero copy, and reran the checks successfully.
+- Task ledger: prose rewrite — DONE_VERIFIED; profile/IPA/table preservation — DONE_VERIFIED (26 tables, 315 rows, 1,143 cells; 17 H2 headings, 28 unique IDs, zero broken in-page anchors); runtime/phonological/data behavior unchanged — DONE_VERIFIED by diff scope and regression checks; publication — DEFERRED pending PR review/merge.
 
 Acceptance: all required checks pass on the final PR head; rendered methodology remains legible at desktop and mobile widths; the page retains all section anchors, tables and profile/evidence distinctions.
