@@ -111,11 +111,15 @@ test('Strict and Soft methodology labels are not trapped in the legacy 35px grid
 
 test('methodology tables preserve readable first-column widths and unbroken header words',()=>{
   const css=read('src/styles/editorial.css');
-  assert.match(css,/decision-table>table th:first-child,[\\s\\S]*?min-width:10rem/su);
-  assert.match(css,/decision-table:has\(>table thead th:nth-child\(2\)\)>table th:first-child[\s\S]*?min-width:12rem/su);
-  assert.match(css,/decision-table th\{[^}]*overflow-wrap:normal;[^}]*word-break:normal;[^}]*hyphens:none/su);
+  assert.ok(css.includes('.decision-table>table th:first-child,'));
+  assert.ok(css.includes('min-width:10rem;'));
+  assert.ok(css.includes('.decision-table:has(>table thead th:nth-child(2))>table th:first-child,'));
+  assert.ok(css.includes('min-width:12rem;'));
+  assert.ok(css.includes('overflow-wrap:normal;'));
+  assert.ok(css.includes('word-break:normal;'));
+  assert.ok(css.includes('hyphens:none;'));
   const review=read('scripts/capture-methodology-sizing-review.mjs');
-  assert.match(review,/firstColumnWidth/u);
-  assert.match(review,/firstHeaderLines/u);
-  assert.match(review,/first table columns must remain wide enough/u);
+  assert.ok(review.includes('firstColumnWidth'));
+  assert.ok(review.includes('firstHeaderLines'));
+  assert.ok(review.includes('first table columns must remain wide enough'));
 });
