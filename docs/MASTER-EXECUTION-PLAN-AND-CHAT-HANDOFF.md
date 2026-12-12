@@ -6684,3 +6684,20 @@ PR #571 is ready for merge after the documentation-inclusive exact-head checks c
 - Implementation commits: 7a77d34354ece9b4679729f13848217e190904dd (CSS), 2e97a47a7082c4ae0a5aabfb6bc67dbb3363fdeb (rendered measurement), 5f679989550b57ffe2d02188286b1cb8319dff7a and 0fb8edd04f499ef70b0e5e9b8e9ac7e807dfd63b (test assertion corrections), c88d32f6e6182c2eb552be92add77c8814ad4a23 and 1a2d98139acec91ab2ae95a916e1f269d4f3a5c5 (final test assertion simplification).
 - Exact-head CI for 1a2d98139acec91ab2ae95a916e1f269d4f3a5c5: Editorial visual review, test suite, system verification, research artifacts, and exhaustive test-case register are running; final statuses to be appended after completion.
 - No table content, linguistic claims, IPA data, or conversion behavior changed.
+
+
+## 2026-12-13 — public methodology prose editorial pass
+
+**Status: PARTIAL pending exact-head CI and rendered-page review.**
+
+- Starting default branch: `main` at `fdc99b8df038c7d6cd6b84aa8e4bce1e09f8af61` (after PR #573).
+- Working branch: `docs/humanize-methodology-prose-2026-12-13`.
+- Reference reviewed: [blader/humanizer](https://github.com/blader/humanizer), especially its guidance on contrastive templates, staged introductions, forced triads, dramatic closers, inflated significance, repetitive transitions and chatbot residue. The repository's wording was independently rewritten in Ukrainian; no Humanizer code or skill file was copied into the project.
+- Reworked the public `system.html` prose and explanatory table notes. Replaced formulaic “не X, а Y” constructions with direct descriptions of the process, phonetic categories, conditions, evidence and limitations. Removed stock transitions and redundant emphasis. Kept negative statements where they specify a real boundary or an adapter's fail-closed behavior.
+- Preserved profile semantics, IPA examples, mapping values, research statuses, evidence qualifications and all table structures. No runtime code, phonological rule, IPA inventory, target mapping key/value, production allowlist or corpus data was changed.
+- Updated the documentation index date and editorial scope note.
+- Programmatic source scan: zero remaining “не X, а Y”/“а не” contrast templates in public prose; zero matches for the checked stock transitions and AI-style filler phrases. Table data-row counts and link/heading structure still require exact-head verification.
+- Exact-head tests, static build, browser regression and rendered desktop/mobile review: PENDING PR CI.
+- Task ledger: prose rewrite — PARTIAL pending CI; phonetic/data/runtime behavior preservation — awaiting diff and regression verification; publication — DEFERRED until owner review/merge.
+
+Acceptance: all required checks pass on the final PR head; rendered methodology remains legible at desktop and mobile widths; the page retains all section anchors, tables and profile/evidence distinctions.
