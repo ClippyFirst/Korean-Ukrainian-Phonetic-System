@@ -57,7 +57,7 @@ test('methodology structural grids use the full reading width instead of the pro
 test('methodology hero summary remains concise while identifying the full scope',()=>{
   const html=read('system.html');
   const summary=html.match(/<p class="design-rationale">([^<]+)<\/p>/u)?.[1]??'';
-  assert.match(summary,/Ця сторінка містить повний опис робочої методики/u);
+  assert.match(summary,/На сторінці описано шлях від корейського написання до поверхневої IPA/u);
   assert.ok(summary.length<220,'hero summary should introduce the scope without repeating the full methodology');
 });
 
