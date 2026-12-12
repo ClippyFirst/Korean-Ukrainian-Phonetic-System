@@ -265,6 +265,20 @@ a:hover{color:var(--signal-deep)}
 .editorial-site .layers,.editorial-site .rule-grid,.editorial-site .limits,.editorial-site .compare-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:hidden;margin:24px 0;border:1px solid var(--line);border-radius:var(--radius-small);background:var(--line)}
 .editorial-site .layers>*,.editorial-site .rule-grid>*,.editorial-site .limits>*,.editorial-site .compare-strip>*{min-width:0;padding:19px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:var(--surface);box-shadow:none}
 .editorial-site .layers article b{display:block;margin-bottom:16px;color:var(--signal-deep);font-size:.78rem;font-weight:850}
+
+/* The legacy base stylesheet gave layer labels a 35px side column.
+   In the editorial two-card layout that forced words to break vertically. */
+.editorial-site.system-page .layers article{
+  grid-template-columns:minmax(0,1fr);
+}
+.editorial-site.system-page .layers article>b{
+  grid-row:auto;
+  width:100%;
+  max-width:100%;
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+}
 .editorial-site .layers article strong{display:block;margin-bottom:7px;color:var(--ink);font-size:.94rem;font-weight:820}
 .editorial-site .layers article span{display:block;color:var(--muted);font-size:.82rem;line-height:1.6}
 .editorial-site .table-head{background:var(--palette-surface-soft);color:var(--ink);font-size:.74rem;font-weight:800;letter-spacing:0;text-transform:none}
@@ -1164,4 +1178,25 @@ a:hover{color:var(--signal-deep)}
 .editorial-site.system-page .doc-content :is(h2,h3,h4,p,li,blockquote){
   height:auto;
   min-height:0;
+}
+
+
+/* Methodology tables: protect compact labels and IPA tokens from being crushed
+   into unreadable columns; the enclosing table remains independently scrollable. */
+.editorial-site.system-page .doc-content .decision-table>table th:first-child,
+.editorial-site.system-page .doc-content .decision-table>table td:first-child{
+  min-width:10rem;
+}
+.editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(2))>table th:first-child,
+.editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(2))>table td:first-child{
+  min-width:12rem;
+}
+.editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(4))>table th:first-child,
+.editorial-site.system-page .doc-content .decision-table:has(>table thead th:nth-child(4))>table td:first-child{
+  min-width:11rem;
+}
+.editorial-site.system-page .doc-content .decision-table th{
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
 }

@@ -912,3 +912,33 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 - The collision gate compares rendered sibling cards in each methodology grid; it is an explicit geometry regression check. The existing table gate confirms horizontal overflow stays inside the independent scroll container.
 - Playground no longer exists in the production tree or Vite inputs; no public navigation/footer or deployment smoke references remain.
 - Scope remains layout and removal of the experimental configurator only. No linguistic or transcription code/data changed.
+
+
+---
+
+## 2026-12-12 — nested methodology typography defect and correction
+
+**Status: DONE_VERIFIED for the targeted Strict/Soft card-label defect and responsive regression gate.** The previous review reported no sibling overlap or clipped text, but a second visual inspection of the actual rendered desktop screenshot found a different class of failure: the Strict/Soft labels were broken into narrow vertical fragments.
+
+- Starting default branch: `main` at `a4c340b6660f629589a92562b47d6da4865b5570`.
+- Dedicated branch / PR: `test/methodology-nested-geometry-2026-12-12` / [PR #572](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/572), still open and not merged.
+- Root cause: legacy `src/styles/main.css` declares `.layers article { display:grid; grid-template-columns:35px minmax(0,1fr) }`. The editorial card override changed label typography but did not reset this inner grid, leaving each `article > b` in the 35px first column.
+- Correction: `src/styles/editorial.css` now gives methodology layer articles a single internal content column and resets the label grid placement, width and word-breaking rules.
+- Regression gate: `scripts/capture-methodology-sizing-review.mjs` measures actual text Range fragments and requires each Strict/Soft label to occupy one readable line at 1440, 1024, 768, 390 and 320 CSS px. It also retains nested sibling-overlap and clipped-text checks.
+- Human screenshot review: post-fix artifact [16637632992](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49023090206/artifacts/16637632992) inspected at desktop and mobile. Labels now render normally on both; the mobile comparison table remains inside its own horizontal scroller.
+- Exact-head CI for `85116b0f00d9d24d44dc70aa5181e469a674a808`: Editorial visual review [49023090206](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49023090206) PASS; tests [49023090209](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49023090209) PASS (Node, Python 3.11/3.12/3.13, wheel install, teacher corpus audit); System Verify [49023090223](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49023090223) PASS; master/research artifact generation [49023090356](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49023090356) PASS; exhaustive test-case register [49023090215](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49023090215) PASS. Official NIKL metadata-only inventory was skipped by workflow policy.
+- No phonetic engine, IPA mapping, target data, or transcription output changed. This correction fixes the reproduced nested card-label defect; it does not certify every possible accessibility or content-quality criterion.
+
+
+## 2026-12-12 — methodology table-column remediation
+
+**Status: PARTIAL pending exact-head CI; visual result manually reviewed.**
+
+- A second mobile screenshot review found that first-column labels in wide methodology tables could be squeezed into narrow widths; the “Позначення” header in section 09 visibly wrapped despite the table's horizontal scroller.
+- Added explicit first-column minimum widths: 12rem for two-/three-column tables, 11rem for four-or-more-column tables. Table headers now keep words intact; body cells retain wrapping for long explanatory text.
+- The table itself remains wider than the mobile viewport where required and scrolls inside its own .decision-table wrapper; the page itself does not gain horizontal overflow.
+- The rendered Playwright review now records each table's column count, first-column width, and first-header line count. It requires first columns to be at least 160 CSS px and headers to occupy no more than two rendered lines at 1440, 1024, 768, 390, and 320 CSS px.
+- Screenshot evidence: artifact [16638625369](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49024666844/artifacts/16638625369) manually inspected. Section 09 “Позначення” stays on one line at 390px and 320px; section 10's IPA table has readable IPA and Ukrainian-form columns. Section 07/08 long tables retain independent horizontal scrolling.
+- Implementation commits: 7a77d34354ece9b4679729f13848217e190904dd (CSS), 2e97a47a7082c4ae0a5aabfb6bc67dbb3363fdeb (rendered measurement), 5f679989550b57ffe2d02188286b1cb8319dff7a and 0fb8edd04f499ef70b0e5e9b8e9ac7e807dfd63b (test assertion corrections), c88d32f6e6182c2eb552be92add77c8814ad4a23 and 1a2d98139acec91ab2ae95a916e1f269d4f3a5c5 (final test assertion simplification).
+- Exact-head CI for 1a2d98139acec91ab2ae95a916e1f269d4f3a5c5: Editorial visual review, test suite, system verification, research artifacts, and exhaustive test-case register are running; final statuses to be appended after completion.
+- No table content, linguistic claims, IPA data, or conversion behavior changed.

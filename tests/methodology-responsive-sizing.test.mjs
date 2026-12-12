@@ -88,3 +88,38 @@ test('Playground is retired from public navigation and production build',()=>{
   assert.doesNotMatch(vite,/playground\.html|playground:/u);
   assert.doesNotMatch(read('.github/workflows/editorial-visual-review.yml'),/capture-playground|smoke-site-design-playground/u);
 });
+
+test('rendered methodology review checks nested text-bearing siblings and clipped text',()=>{
+  const review=read('scripts/capture-methodology-sizing-review.mjs');
+  assert.match(review,/nestedGeometry:\(\(\)=>\{/u);
+  assert.match(review,/siblingOverlaps/u);
+  assert.match(review,/clippedText/u);
+  assert.match(review,/nested text-bearing components must not overlap sibling elements/u);
+  assert.match(review,/methodology text must not be clipped by nested overflow containers/u);
+});
+
+test('Strict and Soft methodology labels are not trapped in the legacy 35px grid column',()=>{
+  const css=read('src/styles/editorial.css');
+  assert.match(css,/\.editorial-site\.system-page \.layers article\{[^}]*grid-template-columns:minmax\(0,1fr\)/su);
+  assert.match(css,/\.editorial-site\.system-page \.layers article>b\{[^}]*grid-row:auto;[^}]*overflow-wrap:normal;[^}]*word-break:normal;[^}]*hyphens:none/su);
+  const review=read('scripts/capture-methodology-sizing-review.mjs');
+  assert.match(review,/layerLabels:visible\(/u);
+  assert.match(review,/lineCount===1/u);
+  assert.match(review,/Strict\/Soft layer labels must remain on one readable line/u);
+});
+
+
+test('methodology tables preserve readable first-column widths and unbroken header words',()=>{
+  const css=read('src/styles/editorial.css');
+  assert.ok(css.includes('.decision-table>table th:first-child,'));
+  assert.ok(css.includes('min-width:10rem;'));
+  assert.ok(css.includes('.decision-table:has(>table thead th:nth-child(2))>table th:first-child,'));
+  assert.ok(css.includes('min-width:12rem;'));
+  assert.ok(css.includes('overflow-wrap:normal;'));
+  assert.ok(css.includes('word-break:normal;'));
+  assert.ok(css.includes('hyphens:none;'));
+  const review=read('scripts/capture-methodology-sizing-review.mjs');
+  assert.ok(review.includes('firstColumnWidth'));
+  assert.ok(review.includes('firstHeaderLines'));
+  assert.ok(review.includes('first table columns must remain wide enough'));
+});

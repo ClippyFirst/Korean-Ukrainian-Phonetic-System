@@ -48,11 +48,90 @@ try{
           }
           return collisions;
         }),
+        nestedGeometry:(()=>{
+          const root=content;
+          const visible=element=>{
+            const rect=element.getBoundingClientRect(),style=getComputedStyle(element);
+            return rect.width>0&&rect.height>0&&style.display!=='none'&&style.visibility!=='hidden';
+          };
+          const hasText=element=>(element.innerText||'').trim().length>0;
+          const siblingOverlaps=[];
+          for(const parent of [root,...root.querySelectorAll('*')]){
+            const parentStyle=getComputedStyle(parent);
+            if(!['grid','inline-grid','flex','inline-flex','block'].includes(parentStyle.display)) continue;
+            const children=[...parent.children].filter(child=>visible(child)&&hasText(child));
+            for(let i=0;i<children.length;i++)for(let j=i+1;j<children.length;j++){
+              const a=children[i].getBoundingClientRect(),b=children[j].getBoundingClientRect();
+              const overlapX=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+              const overlapY=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+              if(overlapX>2&&overlapY>2)siblingOverlaps.push({
+                parent:parent.tagName.toLowerCase()+(parent.className&&typeof parent.className==='string'?'.'+parent.className.trim().replace(/\\s+/g,'.'):''),
+                first:children[i].tagName.toLowerCase()+'.'+String(children[i].className||'').slice(0,70),
+                second:children[j].tagName.toLowerCase()+'.'+String(children[j].className||'').slice(0,70),
+                firstText:children[i].innerText.trim().slice(0,70),secondText:children[j].innerText.trim().slice(0,70),
+                overlapX,overlapY
+              });
+            }
+          }
+          const clippedText=[];
+          const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+          while(walker.nextNode()){
+            const node=walker.currentNode;
+            if(!node.nodeValue.trim())continue;
+            const range=document.createRange();range.selectNodeContents(node);
+            const rects=[...range.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);
+            for(let ancestor=node.parentElement;ancestor&&ancestor!==root.parentElement;ancestor=ancestor.parentElement){
+              const style=getComputedStyle(ancestor);
+              if(!['hidden','clip'].includes(style.overflowX)&&!['hidden','clip'].includes(style.overflowY))continue;
+              const box=ancestor.getBoundingClientRect();
+              for(const rect of rects){
+                const clippedLeft=style.overflowX==='hidden'||style.overflowX==='clip'?rect.left<box.left-1:false;
+                const clippedRight=style.overflowX==='hidden'||style.overflowX==='clip'?rect.right>box.right+1:false;
+                const clippedTop=style.overflowY==='hidden'||style.overflowY==='clip'?rect.top<box.top-1:false;
+                const clippedBottom=style.overflowY==='hidden'||style.overflowY==='clip'?rect.bottom>box.bottom+1:false;
+                if(clippedLeft||clippedRight||clippedTop||clippedBottom)clippedText.push({
+                  text:node.nodeValue.trim().slice(0,90),ancestor:ancestor.tagName.toLowerCase()+'.'+String(ancestor.className||'').slice(0,70),
+                  clippedLeft,clippedRight,clippedTop,clippedBottom
+                });
+              }
+            }
+          }
+          return {siblingOverlaps,clippedText};
+        })(),
+        layerLabels:visible('.editorial-site.system-page .layers article>b').map(label=>{
+          const range=document.createRange();
+          range.selectNodeContents(label);
+          const lineRects=[...range.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);
+          const rect=label.getBoundingClientRect();
+          return {
+            text:label.innerText.trim(),
+            width:rect.width,
+            height:rect.height,
+            lineCount:lineRects.length,
+            gridColumn:getComputedStyle(label.parentElement).gridTemplateColumns,
+            overflowWrap:getComputedStyle(label).overflowWrap,
+            wordBreak:getComputedStyle(label).wordBreak,
+            hyphens:getComputedStyle(label).hyphens
+          };
+        }),
         tables:visible('.doc-content .decision-table').map(element=>{
           const rect=element.getBoundingClientRect();
           const table=element.querySelector(':scope > table');
           const style=getComputedStyle(element);
-          return {width:rect.width,right:rect.right,clientWidth:element.clientWidth,scrollWidth:element.scrollWidth,overflowX:style.overflowX,tableMinWidth:table?getComputedStyle(table).minWidth:null,scrollable:element.scrollWidth>element.clientWidth+1};
+          const firstHeader=table?.querySelector('thead th:first-child');
+          const firstCell=table?.querySelector('tbody tr:first-child > :first-child');
+          const headerRange=document.createRange();
+          if(firstHeader)headerRange.selectNodeContents(firstHeader);
+          const headerLines=[...headerRange.getClientRects()].filter(line=>line.width>0&&line.height>0);
+          return {
+            width:rect.width,right:rect.right,clientWidth:element.clientWidth,scrollWidth:element.scrollWidth,
+            overflowX:style.overflowX,tableMinWidth:table?getComputedStyle(table).minWidth:null,
+            scrollable:element.scrollWidth>element.clientWidth+1,
+            columnCount:table?.querySelectorAll('thead th').length??0,
+            firstColumnWidth:firstHeader?.getBoundingClientRect().width??firstCell?.getBoundingClientRect().width??0,
+            firstHeader:firstHeader?.innerText.trim()??'',
+            firstHeaderLines:headerLines.length
+          };
         })
       };
     });
@@ -66,9 +145,18 @@ try{
     assert.ok(sizing.grids.length>=2&&sizing.grids.every(grid=>grid.width>=grid.parentWidth*.95&&grid.right<=viewport.width+1&&grid.paddingLeft==='0px'&&grid.listStyle==='none'&&Math.abs(grid.firstChildLeft-grid.left)<=1),
       prefix+': structural phenomenon/limitation lists must use the full reading width: '+JSON.stringify(sizing.grids));
     assert.equal(sizing.gridCollisions.length,0,prefix+': methodology grid cards must never overlap neighboring cells: '+JSON.stringify(sizing.gridCollisions.slice(0,5)));
+    assert.equal(sizing.nestedGeometry.siblingOverlaps.length,0,
+      prefix+': nested text-bearing components must not overlap sibling elements: '+JSON.stringify(sizing.nestedGeometry.siblingOverlaps.slice(0,10)));
+    assert.equal(sizing.nestedGeometry.clippedText.length,0,
+      prefix+': methodology text must not be clipped by nested overflow containers: '+JSON.stringify(sizing.nestedGeometry.clippedText.slice(0,10)));
+    assert.ok(sizing.layerLabels.length>=2&&sizing.layerLabels.every(label=>label.lineCount===1&&label.width>=120&&label.overflowWrap==='normal'&&label.wordBreak==='normal'&&label.hyphens==='none'),
+      prefix+': Strict/Soft layer labels must remain on one readable line instead of breaking into narrow vertical columns: '+JSON.stringify(sizing.layerLabels));
     const invalid=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
     assert.ok(sizing.tables.length>0&&invalid.length===0,
       prefix+': comparison tables must remain inside the page and scroll independently: '+JSON.stringify(invalid.slice(0,8)));
+    const crampedColumns=sizing.tables.filter(table=>table.firstColumnWidth<160||table.firstHeaderLines>2);
+    assert.equal(crampedColumns.length,0,
+      prefix+': first table columns must remain wide enough for labels and IPA notation without awkward header fragmentation: '+JSON.stringify(crampedColumns.slice(0,8)));
     if(viewport.width<=900) assert.ok(sizing.tables.some(table=>table.scrollable),
       prefix+': wide comparison tables must scroll horizontally rather than be clipped or compressed');
     assert.ok(sizing.documentWidth<=viewport.width+1&&sizing.bodyWidth<=viewport.width+1,
