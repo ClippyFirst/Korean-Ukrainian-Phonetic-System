@@ -1004,3 +1004,32 @@ a:hover{color:var(--signal-deep)}
   margin-left:18px;
   margin-right:18px;
 }
+
+
+/* 2026-12-12: tighten the methodology opening so readers reach the actual method sooner. */
+.editorial-site.system-page .hero{
+  gap:clamp(18px,2vw,28px);
+  padding-top:clamp(32px,3.2vw,46px);
+  padding-bottom:clamp(24px,2.5vw,36px);
+}
+.editorial-site.system-page .hero h1{
+  font-size:clamp(2.6rem,3.8vw,4.1rem);
+}
+.editorial-site.system-page .specimen-flow{
+  grid-template-rows:minmax(200px,auto);
+  gap:14px;
+}
+.editorial-site.system-page .specimen-flow p,
+.editorial-site.system-page .specimen-flow p:first-child,
+.editorial-site.system-page .specimen-flow p:nth-child(2),
+.editorial-site.system-page .specimen-flow p:nth-child(3){
+  min-height:200px;
+}
+@media(max-width:560px){
+  .editorial-site.system-page .specimen-flow p,
+  .editorial-site.system-page .specimen-flow p:first-child,
+  .editorial-site.system-page .specimen-flow p:nth-child(2),
+  .editorial-site.system-page .specimen-flow p:nth-child(3){
+    min-height:104px;
+  }
+}
