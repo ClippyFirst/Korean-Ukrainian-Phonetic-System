@@ -6566,10 +6566,10 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 
 ## 2026-12-12 — site-wide screenshot visual audit and responsive corrections
 
-**Status:** `DONE_VERIFIED` for the rendered visual/layout work and exact-head CI on implementation commit `b9e7366372d23f58535aab50c9c7d849bce7c470`. Production deployment is pending PR merge.
+**Status:** `DONE_VERIFIED` for rendered visual/layout work, exact-head CI and production deployment. Implementation commit `b9e7366372d23f58535aab50c9c7d849bce7c470` was merged as `5d938e0860cde8c338bd841124a8979ebcc54fee`.
 
 - **Starting default-branch commit:** `fa16c1f3a0e61fc509a5c42072d45b8f626f845b`.
-- **Branch / PR:** `audit/site-wide-visual-review-2026-12-12` / [PR #569](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/569).
+- **Branch / PR:** `audit/site-wide-visual-review-2026-12-12` / [PR #569](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/569), merged by squash on 2026-12-12.
 - **Public product pages audited:** `index.html`, `system.html`, and `playground.html`. The root `한국어 어문 규범.htm` is a user-supplied local source capture, not linked from the product navigation; it remains source evidence and was not redesigned as a product page.
 - **Rendered viewport coverage:** 1440, 1024, 768, 390 and 320 px. The final visual-review artifact contains 51 screenshots, including the homepage's practical/research states, methodology pages and all five Playground viewports: [run 48981498922 / artifact 16620155368](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981498922/artifacts/16620155368).
 
@@ -6588,5 +6588,6 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - Editorial visual review [48981498922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981498922): **PASS** — real browser screenshots, methodology sizing checks, Playground rendering and interactions at all five viewport widths.
 - Exhaustive test-case register [48981498955](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981498955): **PASS**.
 - Master table/research corpus artifacts [48981499006](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981499006): **PASS**.
+- Post-merge Pages deployment [48982032471](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48982032471): **PASS** — GitHub Pages deploy, public-page smoke tests and live adversarial practical-mode browser smoke all passed.
 
-**Disposition:** site-wide rendered layout audit = `DONE_VERIFIED`; PR #569 remains open and unmerged, so the public production site has not yet received these changes. This visual review does not claim keyboard-only, screen-reader or 200% zoom acceptance; those are separate accessibility checks.
+**Disposition:** site-wide rendered layout audit and production deployment = `DONE_VERIFIED`. The updated pages are live at https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/. This visual review does not claim keyboard-only, screen-reader or 200% zoom acceptance; those are separate accessibility checks.
