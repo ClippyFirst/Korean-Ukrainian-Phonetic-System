@@ -46,6 +46,8 @@ jobs:
         run: node scripts/capture-editorial-review.mjs
       - name: Verify methodology responsive sizing
         run: node scripts/capture-methodology-sizing-review.mjs
+      - name: Capture Playground across responsive widths
+        run: node scripts/capture-playground-visual-review.mjs
       - name: Verify site-wide design playground interactions
         run: node scripts/smoke-site-design-playground.mjs
       - name: Upload desktop and mobile screenshots

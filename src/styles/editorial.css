@@ -1004,3 +1004,125 @@ a:hover{color:var(--signal-deep)}
   margin-left:18px;
   margin-right:18px;
 }
+
+
+/* 2026-12-12: tighten the methodology opening so readers reach the actual method sooner. */
+.editorial-site.system-page .hero{
+  gap:clamp(18px,2vw,28px);
+  padding-top:clamp(32px,3.2vw,46px);
+  padding-bottom:clamp(24px,2.5vw,36px);
+}
+.editorial-site.system-page .hero h1{
+  font-size:clamp(2.6rem,3.8vw,4.1rem);
+}
+.editorial-site.system-page .specimen-flow{
+  grid-template-rows:minmax(200px,auto);
+  gap:14px;
+}
+.editorial-site.system-page .specimen-flow p,
+.editorial-site.system-page .specimen-flow p:first-child,
+.editorial-site.system-page .specimen-flow p:nth-child(2),
+.editorial-site.system-page .specimen-flow p:nth-child(3){
+  min-height:200px;
+}
+@media(max-width:560px){
+  .editorial-site.system-page .specimen-flow p,
+  .editorial-site.system-page .specimen-flow p:first-child,
+  .editorial-site.system-page .specimen-flow p:nth-child(2),
+  .editorial-site.system-page .specimen-flow p:nth-child(3){
+    min-height:104px;
+  }
+}
+
+
+/* Mobile methodology: keep the full transcription example, but return to the reading path sooner. */
+@media(max-width:560px){
+  .editorial-site.system-page .hero{
+    gap:14px;
+    padding-top:24px;
+    padding-bottom:20px;
+  }
+  .editorial-site.system-page .hero h1{
+    max-width:24ch;
+    margin-bottom:12px;
+    font-size:clamp(2.05rem,8.4vw,2.5rem);
+    line-height:1.04;
+  }
+  .editorial-site.system-page .design-rationale{
+    margin-top:8px;
+    font-size:.78rem;
+    line-height:1.5;
+  }
+  .editorial-site.system-page .specimen-flow{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:repeat(3,minmax(88px,auto));
+    gap:8px;
+  }
+  .editorial-site.system-page .specimen-flow p,
+  .editorial-site.system-page .specimen-flow p:first-child,
+  .editorial-site.system-page .specimen-flow p:nth-child(2),
+  .editorial-site.system-page .specimen-flow p:nth-child(3){
+    grid-column:1;
+    grid-row:auto;
+    min-height:88px;
+    gap:6px;
+    padding:12px 16px;
+  }
+  .editorial-site.system-page .specimen-flow p:first-child{transform:rotate(-.35deg)}
+  .editorial-site.system-page .specimen-flow p:nth-child(2){transform:rotate(.3deg)}
+  .editorial-site.system-page .specimen-flow p:nth-child(3){transform:rotate(-.25deg)}
+  .editorial-site.system-page .specimen-flow .specimen-glyph{font-size:2.45rem}
+  .editorial-site.system-page .specimen-flow .specimen-ipa{font-size:.95rem}
+  .editorial-site.system-page .specimen-flow .specimen-ua{font-size:1.35rem}
+}
+
+
+/* Structural lists are layout objects, not prose: let them use the reading column's full width. */
+.editorial-site.system-page .doc-content>ul.rule-grid,
+.editorial-site.system-page .doc-content>ul.limits{
+  max-width:none;
+  list-style:none;
+  padding:0;
+  gap:12px;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.editorial-site.system-page .doc-content>ul.rule-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.editorial-site.system-page .doc-content>ul.limits{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.editorial-site.system-page .doc-content>ul.rule-grid>li,
+.editorial-site.system-page .doc-content>ul.limits>li{
+  border:1px solid var(--line);
+  border-radius:var(--radius-small);
+  background:var(--surface);
+}
+.editorial-site.system-page .doc-content>ul.limits>li:last-child{
+  grid-column:1/-1;
+}
+@media(max-width:760px){
+  .editorial-site.system-page .doc-content>ul.rule-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .editorial-site.system-page .doc-content>ul.rule-grid>li:last-child:nth-child(odd){
+    grid-column:1/-1;
+  }
+  .editorial-site.system-page .doc-content>ul.limits{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .editorial-site.system-page .doc-content>ul.limits>li:last-child{
+    grid-column:auto;
+  }
+}
+@media(max-width:560px){
+  .editorial-site.system-page .doc-content>ul.rule-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .editorial-site.system-page .doc-content>ul.rule-grid>li:last-child:nth-child(odd){
+    grid-column:auto;
+  }
+}

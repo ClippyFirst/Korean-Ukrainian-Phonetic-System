@@ -836,3 +836,29 @@ The requested five frameworks improve the audit criteria and sharpen the existin
 - **Production remains on main `67c3b06ee6642cf9371654386f991c55d90c57bf`; PR #557 is still open and Draft.** A fresh public fetch confirmed the deployed workbench still shows the old misleading input instruction. The PR branch contains the correction and stricter deploy/browser checks, but they are not in production until merged and deployed.
 - Dynamic live browser interaction was attempted only through the previously authorized route; that route again explicitly refused execution because user authorization was declined. No further attempt will be made. Consequently live deployed Playwright, keyboard-only, screen-reader, 200% zoom/reflow, and the 5,198-character render timing remain **BLOCKED** on merge/deploy and an authorized/manual browser session. Do not infer these results from source contracts or screenshots.
 - **Final disposition:** code/test corrections and CI = `DONE_VERIFIED`; production guidance correction and deployed browser smoke = `BLOCKED` on merge/deploy; manual keyboard/screen-reader/200%-zoom acceptance = `BLOCKED` on interactive/manual access; performance measurement = `TODO` until the deployed smoke can execute. Full-service UX audit = `PARTIAL`, not release-approved.
+
+---
+
+## 2026-12-12 — full-site rendered screenshot review
+
+**Status: `DONE_VERIFIED` for the three navigable product pages on PR #569 implementation head `b9e7366372d23f58535aab50c9c7d849bce7c470`. Production deployment is pending merge.**
+
+### Scope and method
+- Audited the actual rendered `index.html`, `system.html` and `playground.html` pages using browser screenshots, not CSS-only inference.
+- Captured desktop (1440), laptop (1024), tablet (768), mobile (390) and narrow-mobile (320) layouts.
+- Reviewed the full methodology page in sections, including wide comparison tables, structural grids, cards and the opening hero. Reviewed the homepage's practical/research states and Playground's controls and embedded preview.
+- The root `한국어 어문 규범.htm` file is a local source capture documented in the README, not a linked product page; it was preserved and excluded from the product UI redesign.
+
+### Findings fixed
+- Methodology hero and specimen were too tall, delaying the reading content. Reduced desktop and mobile spacing/type scale, compacted the three-stage specimen, and shortened the introductory scope paragraph while preserving its existing terminology contract.
+- Methodology `rule-grid` and `limits` lists were incorrectly constrained to the prose width (74ch). They now span the reading surface, align flush with the content column, omit inherited bullets/indentation, and use responsive grids without an empty shaded cell.
+- Playground defaulted to a 1440 px preview on small devices. It now selects the closest device viewport automatically and offers explicit 1440/1024/768/390/320 px presets. On constrained devices, the preview stage is full-width.
+
+### Evidence
+- Final screenshot artifact: [51 rendered screenshots — workflow 48981498922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981498922/artifacts/16620155368).
+- Exact-head browser/layout review: **PASS** at all five widths, including methodology sizing, Playground rendering and interaction checks.
+- Exact-head Node tests: **PASS**, 1,867/1,867; Python 3.11/3.12/3.13, teacher corpus and clean wheel install passed.
+- Browser G2P integration, System Verify, exhaustive test-case register and master table/research corpus workflows all passed on the implementation head.
+- PR #569 remains open and unmerged. The deployed site is therefore unchanged until the PR is merged and Pages deployment completes.
+
+**Acceptance boundary:** visual layout review is `DONE_VERIFIED`. Keyboard-only navigation, assistive-technology review and 200% zoom/reflow were not part of this screenshot pass and are not claimed as complete.
