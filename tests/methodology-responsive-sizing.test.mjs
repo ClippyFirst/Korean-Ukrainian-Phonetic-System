@@ -42,3 +42,13 @@ test('methodology opening is compact enough to reveal the reading guide without 
   assert.match(css,/\.editorial-site\.system-page \.hero h1\{[^}]*font-size:clamp\(2\.6rem,3\.8vw,4\.1rem\)/su);
   assert.match(css,/\.editorial-site\.system-page \.specimen-flow\{[^}]*grid-template-rows:minmax\(200px,auto\)/su);
 });
+
+
+test('methodology structural grids use the full reading width instead of the prose measure',()=>{
+  const css=read('src/styles/editorial.css');
+  assert.match(css,/\.editorial-site\.system-page \.doc-content>ul\.rule-grid,[\s\S]*?\.editorial-site\.system-page \.doc-content>ul\.limits\{[^}]*max-width:none/su);
+  assert.match(css,/\.editorial-site\.system-page \.doc-content>ul\.rule-grid\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/su);
+  assert.match(css,/\.editorial-site\.system-page \.doc-content>ul\.limits\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/su);
+  assert.match(css,/\.editorial-site\.system-page \.doc-content>ul\.limits>li:last-child\{[^}]*grid-column:1\/-1/su);
+  assert.match(css,/@media\(max-width:560px\)\{[\s\S]*?\.editorial-site\.system-page \.doc-content>ul\.rule-grid\{[^}]*grid-template-columns:minmax\(0,1fr\)/su);
+});
