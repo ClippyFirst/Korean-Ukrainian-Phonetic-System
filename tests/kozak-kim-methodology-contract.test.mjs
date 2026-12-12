@@ -193,6 +193,23 @@ test('methodology gives conditional examples and separates evidence from project
 });
 
 
+test('Narrow reference-table subsections have distinct, descriptive headings', () => {
+  const narrowStart = system.indexOf('data-reference-profile="narrow-v36"');
+  const narrowEnd = system.indexOf('</details>', narrowStart);
+  const narrow = system.slice(narrowStart, narrowEnd);
+  const headings = [...narrow.matchAll(/<h4>([\\s\\S]*?)<\\/h4>/gu)]
+    .map(match => match[1].replace(/<[^>]*>/gu, '').replace(/\\s+/gu, ' ').trim());
+  assert.equal(new Set(headings).size, headings.length, 'Narrow subsection headings must not be duplicated');
+  for (const heading of [
+    'Приголосні та контекстні алофони',
+    'Африкати й послідовнісні відповідники',
+    'Шиплячі, носові та плавні',
+    'Алофони ㅎ за позицією та голосним',
+    'Голосні: якість і втрачені ознаки',
+    'Голосні послідовності та йотовані форми'
+  ]) assert.ok(headings.includes(heading), 'Narrow tables must label ' + heading);
+});
+
 test('complete Native and Narrow correspondence tables are embedded in the public methodology', () => {
   assert.match(system, /id="methodology-14-reference-tables"/u);
   assert.match(system, /data-reference-profile="native"/u);
