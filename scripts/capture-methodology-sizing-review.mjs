@@ -41,7 +41,7 @@ try{
       };
     });
     const prefix='system.html '+viewport.name+' ('+viewport.width+'px)';
-    assert.ok(sizing.content.left>=0&&sizing.content.right<=viewport.width+1&&sizing.content.width>=viewport.width*.7,
+    assert.ok(sizing.heroHeight<=(viewport.width<=560?700:600),\n      prefix+': methodology hero must not consume the reading viewport: '+JSON.stringify({heroHeight:sizing.heroHeight}));\n    assert.ok(sizing.content.left>=0&&sizing.content.right<=viewport.width+1&&sizing.content.width>=viewport.width*.7,
       prefix+': methodology reading surface must fit the viewport: '+JSON.stringify(sizing.content));
     assert.ok(sizing.content.paragraphMaxWidthPx>=500&&sizing.content.paragraphMaxWidthPx<=750,
       prefix+': prose must retain a comfortable 74ch reading measure: '+JSON.stringify(sizing.content));
