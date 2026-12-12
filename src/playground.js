@@ -8,9 +8,9 @@ const status=document.querySelector('#preview-status');
 const title=document.querySelector('#preview-title');
 const openPage=document.querySelector('#open-page');
 
-const viewports={desktop:1440,laptop:1024,tablet:768,mobile:390};
+const viewports={desktop:1440,laptop:1024,tablet:768,mobile:390,narrow:320};
 const pageNames={'index.html':'Сервіс · головна','system.html':'Методологія'};
-const initialViewport=window.innerWidth<=560?'mobile':window.innerWidth<=900?'tablet':window.innerWidth<=1200?'laptop':'desktop';
+const initialViewport=window.innerWidth<=360?'narrow':window.innerWidth<=560?'mobile':window.innerWidth<=900?'tablet':window.innerWidth<=1200?'laptop':'desktop';
 const settings={viewport:initialViewport,density:'balanced',type:'normal',theme:'original'};
 
 function currentPageUrl(){
