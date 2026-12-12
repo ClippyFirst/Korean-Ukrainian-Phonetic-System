@@ -60,3 +60,9 @@ test('methodology hero summary remains concise while identifying the full scope'
   assert.match(summary,/Ця сторінка містить повний опис робочої методики/u);
   assert.ok(summary.length<220,'hero summary should introduce the scope without repeating the full methodology');
 });
+
+
+test('methodology structural cards have no inherited list markers or indentation',()=>{
+  const css=read('src/styles/editorial.css');
+  assert.match(css,/\.editorial-site\.system-page \.doc-content>ul\.rule-grid,[\s\S]*?\.editorial-site\.system-page \.doc-content>ul\.limits\{[^}]*list-style:none;[^}]*padding:0/su);
+});
