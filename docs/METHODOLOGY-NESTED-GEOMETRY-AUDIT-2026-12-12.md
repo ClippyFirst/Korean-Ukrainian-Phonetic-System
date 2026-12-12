@@ -6,6 +6,10 @@ This continuation closes a specific verification gap in the methodology-page res
 
 ## Implementation
 
+- A second visual pass identified a concrete defect missed by the first geometry-only assertions: `.layers article` inherited the legacy `grid-template-columns: 35px minmax(0,1fr)` from `main.css`. The `<b>` label was placed in that 35px column, causing “Strict · Строгий” and “Soft · М’який” to wrap almost vertically.
+- Fixed the methodology layer cards to use a single content column and reset the label grid placement and wrapping. This is a narrowly scoped production CSS correction; it does not change the card content or other site components.
+- Added a rendered `layerLabels` assertion that measures the actual label text fragments and computed wrapping rules at all five viewport widths. Each Strict/Soft label must render on one readable line.
+
 - Extended `scripts/capture-methodology-sizing-review.mjs` to inspect every visible parent within `.doc-content` and compare the rendered rectangles of its visible, text-bearing direct children.
 - Added a text-node Range audit. Each rendered text fragment is checked against ancestor elements that explicitly clip overflow (`hidden` or `clip`).
 - The new checks run at the existing five viewport widths: 1440, 1024, 768, 390, and 320 CSS pixels.
@@ -21,7 +25,7 @@ This continuation closes a specific verification gap in the methodology-page res
 | Add nested clipped-text detection | DONE_VERIFIED | exact-head Editorial visual review run 49018922274 passed at all five viewport widths; zero clipped text fragments |
 | Verify at all five responsive widths | DONE_VERIFIED | run 49018922274 — PASS: desktop 1440, laptop 1024, tablet 768, mobile 390, narrow mobile 320 |
 | Visual review of resulting screenshots | DONE_VERIFIED | artifact 16635683591 inspected: desktop/mobile page crops show no visible nested collisions; mobile comparison tables remain intentionally horizontally scrollable |
-| Production layout remediation | DEFERRED | make only evidence-backed CSS changes if the new checks or visual review identify a reproducible defect |
+| Strict/Soft label layout remediation | PARTIAL | reproducible 35px inherited grid-column defect fixed in CSS; exact-head CI and screenshot confirmation pending |
 
 ## Verification boundary
 
@@ -32,6 +36,7 @@ A passing geometry check is not a substitute for human visual review, keyboard/s
 - Starting main commit: `a4c340b6660f629589a92562b47d6da4865b5570`.
 - Working branch: `test/methodology-nested-geometry-2026-12-12`.
 - Initial implementation commits: `24e99799f4615709fcc01e564e5869a56ddbb230`, `742ec8c72a365d9549d6868c29e170b9d93a2a61`.
+- Targeted CSS and rendered label regression commits: `e0c6fdd9995c6ce0262ed6bda406168aac27b3d7`, `bd0a23e2cf14b7021d03748d789775f0b478edb0`, `6a4b1e42189f25d55a12f9261cf293debccfda4e`.
 - PR: [#572](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/572), open for review; not merged.
 - Exact-head Editorial visual review: [run 49018922274](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49018922274) — PASS, including the new nested geometry and clipped-text assertions at all five widths; screenshot artifact `16635683591`.
 - Exact-head full test suite: [run 49018922279](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49018922279) — PASS (Python 3.11/3.12/3.13, wheel installation, browser tests, teacher corpus audit).
@@ -39,4 +44,4 @@ A passing geometry check is not a substitute for human visual review, keyboard/s
 - Exact-head research artifact workflow: [run 49018922381](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49018922381) — PASS.
 - Exact-head test-case register extraction: [run 49018922266](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49018922266) — PASS.
 - Human visual review of artifact 16635683591: desktop and mobile page crops inspected; no visible nested text overlap or clipping found. Wide mobile comparison tables are clipped to their own horizontal scrollers by design.
-- No production CSS fix is justified by this evidence: the new assertions found zero overlap/clipping on the tested published page. If a user-visible defect persists, the remaining blocker is a reproducible screenshot/element-specific case not represented in the current fixture set.
+- A production CSS fix is justified by the second screenshot review: the Strict/Soft labels were visibly fragmented by the inherited 35px grid column. The targeted correction and rendered one-line assertion are now in the PR branch; CI and post-fix screenshot inspection are pending.
