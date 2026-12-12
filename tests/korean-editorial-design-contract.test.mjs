@@ -160,7 +160,7 @@ test('user-facing terminology stays Ukrainian and the input remains placeholder-
   assert.match(methodology,/Переглянута романізація \(RR\)/u);
   assert.doesNotMatch(methodology,/Revised Romanization/u);
   assert.match(methodology,/Головне за хвилину/u);
-  assert.match(methodology,/На сторінці описано шлях від корейського написання до поверхневої IPA/u);
+  assert.match(methodology,/Сторінка простежує весь процес: корейське написання, фонологічний аналіз, поверхнева IPA та український запис/u);
   assert.doesNotMatch(methodology,/Детальні дослідницькі матеріали винесені окремо/u);
   assert.doesNotMatch(methodology,/джогакбо/u);
   const start=service.indexOf('<textarea id="source-input"');
