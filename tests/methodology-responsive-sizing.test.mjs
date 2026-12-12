@@ -88,3 +88,12 @@ test('Playground is retired from public navigation and production build',()=>{
   assert.doesNotMatch(vite,/playground\.html|playground:/u);
   assert.doesNotMatch(read('.github/workflows/editorial-visual-review.yml'),/capture-playground|smoke-site-design-playground/u);
 });
+
+test('rendered methodology review checks nested text-bearing siblings and clipped text',()=>{
+  const review=read('scripts/capture-methodology-sizing-review.mjs');
+  assert.match(review,/nestedGeometry:\(\(\)=>\{/u);
+  assert.match(review,/siblingOverlaps/u);
+  assert.match(review,/clippedText/u);
+  assert.match(review,/nested text-bearing components must not overlap sibling elements/u);
+  assert.match(review,/methodology text must not be clipped by nested overflow containers/u);
+});
