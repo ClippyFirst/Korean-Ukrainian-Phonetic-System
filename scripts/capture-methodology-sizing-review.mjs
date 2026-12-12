@@ -98,6 +98,22 @@ try{
           }
           return {siblingOverlaps,clippedText};
         })(),
+        layerLabels:visible('.editorial-site.system-page .layers article>b').map(label=>{
+          const range=document.createRange();
+          range.selectNodeContents(label);
+          const lineRects=[...range.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);
+          const rect=label.getBoundingClientRect();
+          return {
+            text:label.innerText.trim(),
+            width:rect.width,
+            height:rect.height,
+            lineCount:lineRects.length,
+            gridColumn:getComputedStyle(label.parentElement).gridTemplateColumns,
+            overflowWrap:getComputedStyle(label).overflowWrap,
+            wordBreak:getComputedStyle(label).wordBreak,
+            hyphens:getComputedStyle(label).hyphens
+          };
+        }),
         tables:visible('.doc-content .decision-table').map(element=>{
           const rect=element.getBoundingClientRect();
           const table=element.querySelector(':scope > table');
@@ -120,6 +136,8 @@ try{
       prefix+': nested text-bearing components must not overlap sibling elements: '+JSON.stringify(sizing.nestedGeometry.siblingOverlaps.slice(0,10)));
     assert.equal(sizing.nestedGeometry.clippedText.length,0,
       prefix+': methodology text must not be clipped by nested overflow containers: '+JSON.stringify(sizing.nestedGeometry.clippedText.slice(0,10)));
+    assert.ok(sizing.layerLabels.length>=2&&sizing.layerLabels.every(label=>label.lineCount===1&&label.width>=120&&label.overflowWrap==='normal'&&label.wordBreak==='normal'&&label.hyphens==='none'),
+      prefix+': Strict/Soft layer labels must remain on one readable line instead of breaking into narrow vertical columns: '+JSON.stringify(sizing.layerLabels));
     const invalid=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
     assert.ok(sizing.tables.length>0&&invalid.length===0,
       prefix+': comparison tables must remain inside the page and scroll independently: '+JSON.stringify(invalid.slice(0,8)));
