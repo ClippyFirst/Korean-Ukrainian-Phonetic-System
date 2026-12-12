@@ -48,6 +48,56 @@ try{
           }
           return collisions;
         }),
+        nestedGeometry:(()=>{
+          const root=content;
+          const visible=element=>{
+            const rect=element.getBoundingClientRect(),style=getComputedStyle(element);
+            return rect.width>0&&rect.height>0&&style.display!=='none'&&style.visibility!=='hidden';
+          };
+          const hasText=element=>(element.innerText||'').trim().length>0;
+          const siblingOverlaps=[];
+          for(const parent of [root,...root.querySelectorAll('*')]){
+            const parentStyle=getComputedStyle(parent);
+            if(!['grid','inline-grid','flex','inline-flex','block'].includes(parentStyle.display)) continue;
+            const children=[...parent.children].filter(child=>visible(child)&&hasText(child));
+            for(let i=0;i<children.length;i++)for(let j=i+1;j<children.length;j++){
+              const a=children[i].getBoundingClientRect(),b=children[j].getBoundingClientRect();
+              const overlapX=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+              const overlapY=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+              if(overlapX>2&&overlapY>2)siblingOverlaps.push({
+                parent:parent.tagName.toLowerCase()+(parent.className&&typeof parent.className==='string'?'.'+parent.className.trim().replace(/\\s+/g,'.'):''),
+                first:children[i].tagName.toLowerCase()+'.'+String(children[i].className||'').slice(0,70),
+                second:children[j].tagName.toLowerCase()+'.'+String(children[j].className||'').slice(0,70),
+                firstText:children[i].innerText.trim().slice(0,70),secondText:children[j].innerText.trim().slice(0,70),
+                overlapX,overlapY
+              });
+            }
+          }
+          const clippedText=[];
+          const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+          while(walker.nextNode()){
+            const node=walker.currentNode;
+            if(!node.nodeValue.trim())continue;
+            const range=document.createRange();range.selectNodeContents(node);
+            const rects=[...range.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);
+            for(let ancestor=node.parentElement;ancestor&&ancestor!==root.parentElement;ancestor=ancestor.parentElement){
+              const style=getComputedStyle(ancestor);
+              if(!['hidden','clip'].includes(style.overflowX)&&!['hidden','clip'].includes(style.overflowY))continue;
+              const box=ancestor.getBoundingClientRect();
+              for(const rect of rects){
+                const clippedLeft=style.overflowX==='hidden'||style.overflowX==='clip'?rect.left<box.left-1:false;
+                const clippedRight=style.overflowX==='hidden'||style.overflowX==='clip'?rect.right>box.right+1:false;
+                const clippedTop=style.overflowY==='hidden'||style.overflowY==='clip'?rect.top<box.top-1:false;
+                const clippedBottom=style.overflowY==='hidden'||style.overflowY==='clip'?rect.bottom>box.bottom+1:false;
+                if(clippedLeft||clippedRight||clippedTop||clippedBottom)clippedText.push({
+                  text:node.nodeValue.trim().slice(0,90),ancestor:ancestor.tagName.toLowerCase()+'.'+String(ancestor.className||'').slice(0,70),
+                  clippedLeft,clippedRight,clippedTop,clippedBottom
+                });
+              }
+            }
+          }
+          return {siblingOverlaps,clippedText};
+        })(),
         tables:visible('.doc-content .decision-table').map(element=>{
           const rect=element.getBoundingClientRect();
           const table=element.querySelector(':scope > table');
@@ -66,6 +116,10 @@ try{
     assert.ok(sizing.grids.length>=2&&sizing.grids.every(grid=>grid.width>=grid.parentWidth*.95&&grid.right<=viewport.width+1&&grid.paddingLeft==='0px'&&grid.listStyle==='none'&&Math.abs(grid.firstChildLeft-grid.left)<=1),
       prefix+': structural phenomenon/limitation lists must use the full reading width: '+JSON.stringify(sizing.grids));
     assert.equal(sizing.gridCollisions.length,0,prefix+': methodology grid cards must never overlap neighboring cells: '+JSON.stringify(sizing.gridCollisions.slice(0,5)));
+    assert.equal(sizing.nestedGeometry.siblingOverlaps.length,0,
+      prefix+': nested text-bearing components must not overlap sibling elements: '+JSON.stringify(sizing.nestedGeometry.siblingOverlaps.slice(0,10)));
+    assert.equal(sizing.nestedGeometry.clippedText.length,0,
+      prefix+': methodology text must not be clipped by nested overflow containers: '+JSON.stringify(sizing.nestedGeometry.clippedText.slice(0,10)));
     const invalid=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
     assert.ok(sizing.tables.length>0&&invalid.length===0,
       prefix+': comparison tables must remain inside the page and scroll independently: '+JSON.stringify(invalid.slice(0,8)));
