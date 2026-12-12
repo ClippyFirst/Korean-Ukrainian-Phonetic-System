@@ -32,7 +32,7 @@ try{
         content:{left:contentRect.left,right:contentRect.right,width:contentRect.width,paragraphMaxWidthPx:parseFloat(getComputedStyle(paragraph).maxWidth)},
         tocColumns:getComputedStyle(document.querySelector('.methodology-toc')).gridTemplateColumns.split(' ').length,
         layerColumns:getComputedStyle(document.querySelector('.doc-section .layers')).gridTemplateColumns.split(' ').length,
-        tables:visible('.doc-content .decision-table').map(element=>{
+        grids:visible('.doc-content > .rule-grid, .doc-content > .limits').map(element=>{\n          const rect=element.getBoundingClientRect();\n          return {width:rect.width,right:rect.right,parentWidth:element.parentElement.getBoundingClientRect().width};\n        }),\n        tables:visible('.doc-content .decision-table').map(element=>{
           const rect=element.getBoundingClientRect();
           const table=element.querySelector(':scope > table');
           const style=getComputedStyle(element);
@@ -45,7 +45,7 @@ try{
       prefix+': methodology reading surface must fit the viewport: '+JSON.stringify(sizing.content));
     assert.ok(sizing.content.paragraphMaxWidthPx>=500&&sizing.content.paragraphMaxWidthPx<=750,
       prefix+': prose must retain a comfortable 74ch reading measure: '+JSON.stringify(sizing.content));
-    const invalid=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
+    assert.ok(sizing.grids.length>=2&&sizing.grids.every(grid=>grid.width>=grid.parentWidth*.95&&grid.right<=viewport.width+1),\n      prefix+': structural phenomenon/limitation lists must use the full reading width: '+JSON.stringify(sizing.grids));\n    const invalid=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
     assert.ok(sizing.tables.length>0&&invalid.length===0,
       prefix+': comparison tables must remain inside the page and scroll independently: '+JSON.stringify(invalid.slice(0,8)));
     if(viewport.width<=900) assert.ok(sizing.tables.some(table=>table.scrollable),
