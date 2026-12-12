@@ -6607,3 +6607,29 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - Main at the time of PR #570 merge: `455dc5eeb5a65425faac9bc8fa1e231707e67748`. Post-merge workflows: tests [48986801988], Editorial visual review [48986801896], master/research artifacts [48986801928], Verify [48986801994], Pages deployment [48986802102]. These runs were still in progress at handoff update; poll before claiming success.
 
 **Readiness:** responsive layout at tested CSS viewport widths is verified. Full-service UX/accessibility audit remains `PARTIAL`; no WCAG conformance or release certification is claimed.
+
+
+## 2026-12-12 — methodology collision hardening and Playground retirement
+
+**Status:** implementation committed to branch fix/methodology-overflow-remove-playground-2026-12-12; exact-head CI pending.
+
+- User reported continued text/element collisions on the methodology page. Earlier sizing checks measured document overflow and table containment but did not test grid-cell intersection. The Playwright review now checks sibling grid-item rectangles at 1440/1024/768/390/320 and fails if any overlap is found.
+- Added defensive min-width/box-sizing, natural row sizing, auto-height grid children, wrapping for text-bearing elements and fixed-layout wrapped tables.
+- Removed Playground from the home and methodology navigation, Vite production inputs, visual-review workflow, and repository source. Deleted playground.html, its JS and CSS, screenshot/smoke scripts and dedicated test file.
+- Preserved the real service and methodology routes. Historical references to the former experiment remain in old audit/handoff history and should be read as historical, not current product scope.
+- No engine, IPA, Ukrainian mapping, phonological data or transcription behavior changed.
+- The live browser screenshot route explicitly refused permission; it was not retried. The branch's Playwright CI is the next verification gate.
+
+
+### Exact-head verification — 2026-12-12
+
+**Status: DONE_VERIFIED for implementation and CI.** Implementation head `a2c58e1092376125dee9b8eeaf047fd94d9b0096` passed; documentation-inclusive PR head `ad9179b644fd667083170153b7260371d3ff974c` is undergoing the final exact-head CI rerun:
+
+- Tests [49014250247](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250247): 1,863/1,863 Node tests; Python 3.11/3.12/3.13; clean wheel and teacher-corpus audit.
+- Editorial visual review [49014250167](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250167): screenshot/browser review plus methodology collision sizing at 1440/1024/768/390/320.
+- System Verify [49014250115](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250115), Browser G2P [49014250161](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250161), master/research artifacts [49014250120](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250120), exhaustive test register [49014250606](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250606): PASS.
+- Official NIKL metadata-only inventory: SKIPPED by policy, not passed.
+- Playground is deleted from the public tree and build; the service and methodology remain.
+- No phonetic/IPA/target data or runtime conversion behavior changed.
+
+PR #571 is ready for merge after the documentation-inclusive exact-head checks complete. The user-facing visual result is not certified from a manual screenshot in this chat because the live browser screenshot tool explicitly refused permission; the GitHub Actions Playwright capture and geometry assertions passed.

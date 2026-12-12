@@ -37,6 +37,17 @@ try{
           const rect=element.getBoundingClientRect();
           return {left:rect.left,width:rect.width,right:rect.right,parentWidth:element.parentElement.getBoundingClientRect().width,paddingLeft:getComputedStyle(element).paddingLeft,listStyle:getComputedStyle(element).listStyleType,firstChildLeft:element.querySelector('li')?.getBoundingClientRect().left??null};
         }),
+        gridCollisions:visible('.doc-content .layers, .doc-content .rule-grid, .doc-content .limits, .doc-content .compare-strip').flatMap(container=>{
+          const children=[...container.children].filter(child=>{const rect=child.getBoundingClientRect();return rect.width>0&&rect.height>0;});
+          const collisions=[];
+          for(let i=0;i<children.length;i++)for(let j=i+1;j<children.length;j++){
+            const a=children[i].getBoundingClientRect(),b=children[j].getBoundingClientRect();
+            const overlapX=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+            const overlapY=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+            if(overlapX>2&&overlapY>2)collisions.push({container:container.className,first:children[i].innerText?.slice(0,60),second:children[j].innerText?.slice(0,60),overlapX,overlapY});
+          }
+          return collisions;
+        }),
         tables:visible('.doc-content .decision-table').map(element=>{
           const rect=element.getBoundingClientRect();
           const table=element.querySelector(':scope > table');
@@ -54,6 +65,7 @@ try{
       prefix+': prose must retain a comfortable 74ch reading measure: '+JSON.stringify(sizing.content));
     assert.ok(sizing.grids.length>=2&&sizing.grids.every(grid=>grid.width>=grid.parentWidth*.95&&grid.right<=viewport.width+1&&grid.paddingLeft==='0px'&&grid.listStyle==='none'&&Math.abs(grid.firstChildLeft-grid.left)<=1),
       prefix+': structural phenomenon/limitation lists must use the full reading width: '+JSON.stringify(sizing.grids));
+    assert.equal(sizing.gridCollisions.length,0,prefix+': methodology grid cards must never overlap neighboring cells: '+JSON.stringify(sizing.gridCollisions.slice(0,5)));
     const invalid=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
     assert.ok(sizing.tables.length>0&&invalid.length===0,
       prefix+': comparison tables must remain inside the page and scroll independently: '+JSON.stringify(invalid.slice(0,8)));
