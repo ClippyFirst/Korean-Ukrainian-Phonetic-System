@@ -193,6 +193,8 @@ test('methodology gives conditional examples and separates evidence from project
   assert.ok(system.includes('10.25022/RSKLE.2021.14.113'), 'public methodology must link the publisher-verified DOI');
   assert.match(system, /Native broad v2 використовує проєктне подвоєння приголосного/u);
   assert.match(system, /Не переносити подвоєння між профілями/u);
+  assert.match(system, /<article><b>IPA<\/b><strong>\[il\.k͈o\]<\/strong>/u);
+  assert.match(system, /T — індекс коди/u);
   assert.ok(!system.includes('10.25022/RSKLE.2021.14.133'), 'public methodology must not retain the incorrect DOI variant');
 });
 
