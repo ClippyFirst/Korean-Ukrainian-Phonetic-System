@@ -97,3 +97,13 @@ test('rendered methodology review checks nested text-bearing siblings and clippe
   assert.match(review,/nested text-bearing components must not overlap sibling elements/u);
   assert.match(review,/methodology text must not be clipped by nested overflow containers/u);
 });
+
+test('Strict and Soft methodology labels are not trapped in the legacy 35px grid column',()=>{
+  const css=read('src/styles/editorial.css');
+  assert.match(css,/\.editorial-site\.system-page \.layers article\{[^}]*grid-template-columns:minmax\(0,1fr\)/su);
+  assert.match(css,/\.editorial-site\.system-page \.layers article>b\{[^}]*grid-row:auto;[^}]*overflow-wrap:normal;[^}]*word-break:normal;[^}]*hyphens:none/su);
+  const review=read('scripts/capture-methodology-sizing-review.mjs');
+  assert.match(review,/layerLabels:visible\(/u);
+  assert.match(review,/lineCount===1/u);
+  assert.match(review,/Strict\/Soft layer labels must remain on one readable line/u);
+});
