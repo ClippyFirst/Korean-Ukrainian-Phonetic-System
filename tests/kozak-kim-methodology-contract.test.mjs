@@ -56,8 +56,8 @@ test('the Ukrainian target method preserves IPA-first mapping distinctions and a
     '/kʰ tʰ pʰ/', 'к\' т\' п\'', 'с\'ь',
     '/k͈ t͈ p͈ s͈/', '/ɰi/', 'йі'
   ]) assert.ok(system.includes(term), 'public methodology must explain ' + term);
-  assert.match(system, /апострофне правило/u);
-  assert.match(system, /г, ґ і х — не взаємозамінні/u);
+  assert.match(system, /Апостроф після приголосного в цьому профілі позначає придих/u);
+  assert.match(system, /Г, ґ і х позначають різні звукові категорії/u);
   assert.match(target, /\| 111 \| 83 model-selected, 28 provisional \|/u);
   assert.match(target, /target_compatible=false/u);
   assert.match(target, /36,811 IPA inputs/u);
@@ -104,7 +104,7 @@ test('Native and Narrow have separate complete Hangul component tables', () => {
 test('RR and Hanja remain parallel reference layers, not inputs to Ukrainian adaptation', () => {
   assert.ok(system.includes('Переглянута романізація (RR)'));
   assert.match(system, /ханча/u);
-  assert.match(system, /не є джерелом українського результату/u);
+  assert.match(system, /Український результат обчислюється окремим IPA-адаптером/u);
 });
 
 test('research evidence and historical comparisons remain preserved outside the public methodology', () => {
@@ -140,7 +140,7 @@ test('public methodology is a self-contained linguistic method, not a link direc
   for (const term of [
     'Структура хангиля та складовий блок',
     'транскрипція вимови',
-    'інтонаційного контуру',
+    'Інтонаційний контур',
     '[k̚], [t̚] або [p̚]',
     'Нейтралізація кінцевих приголосних',
     'Зв’язування (연음)',
@@ -154,15 +154,17 @@ test('public methodology is a self-contained linguistic method, not a link direc
     'Правила читання IPA',
     'Матриця втрат української адаптації',
     'Кроки обробки одного слова',
-    'Що саме доводять тести',
-    'універсальний морфологічний аналізатор'
+    'Межі доказовості тестів',
+    'Морфологічний аналіз охоплює конкретні словникові записи'
   ]) assert.ok(system.includes(term), 'public methodology must explain ' + term);
   assert.match(system, /19\s*[×x]\s*21\s*[×x]\s*28/u);
   assert.match(system, /11\s*172/u);
   assert.match(system, /36,811/u);
   assert.match(system, /73,622/u);
-  assert.match(system, /не оцінює фонетичну правильність IPA/u);
+  assert.match(system, /Фонетичну правильність IPA, природність українського запису/u);
   assert.doesNotMatch(system, /детальні дослідницькі матеріали винесені окремо/u);
+  assert.doesNotMatch(system, /не\s+[^.!?]{1,80},\s*а\s+/u, 'methodology prose should avoid formulaic contrastive templates');
+  assert.doesNotMatch(system, /Отже,|Важливо:|Таким чином,/u, 'methodology prose should avoid stock transitions');
 });
 
 test('methodology gives conditional examples and separates evidence from project conventions', () => {
@@ -182,7 +184,7 @@ test('methodology gives conditional examples and separates evidence from project
     'provisional'
   ]) assert.ok(system.includes(term), 'methodology must include ' + term);
   assert.match(system, /умови застосування/u);
-  assert.match(system, /не переноситься автоматично/u);
+  assert.match(system, /Сфера дії правила залежить від контексту/u);
   assert.match(system, /практична конвенція проєкту/u);
 
   assert.ok(sourceRegister.includes('10.1006/jpho.2001.0153'), 'Korean stop contrast source must be registered');
@@ -192,7 +194,7 @@ test('methodology gives conditional examples and separates evidence from project
   assert.ok(!sourceRegister.includes('10.25022/RSKLE.2021.14.133'), 'incorrect DOI variant must not remain in the source register');
   assert.ok(system.includes('10.25022/RSKLE.2021.14.113'), 'public methodology must link the publisher-verified DOI');
   assert.match(system, /Native broad v2 використовує проєктне подвоєння приголосного/u);
-  assert.match(system, /Не переносити подвоєння між профілями/u);
+  assert.match(system, /Подвоєння застосовується лише в Native broad v2/u);
   assert.match(system, /<article><b>IPA<\/b><strong>\[il\.k͈o\]<\/strong>/u);
   assert.match(system, /T — індекс коди/u);
   assert.match(system, /36,811 унікальних IPA-входів для кожного з двох профілів/u);
