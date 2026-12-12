@@ -1,3 +1,18 @@
+# Public methodology rewrite — 2026-12-12 (IN REVIEW)
+
+- **Starting default branch:** `main` at `15a50c9d698a95b85be07310b85e885523a9d93d`.
+- **Working branch:** `docs/rewrite-public-methodology-2026-12-12`.
+- **Scope:** revise the public Ukrainian methodology in `system.html`; keep the runtime and mapping data unchanged.
+- **Changes:** corrected the worked example to use surface IPA brackets; clarified the distinction between pronunciation profile (g2pK / Native broad v2 / Narrow v36) and uncertainty policy (Strict / Soft); tightened the IPA-first pipeline and the limits of Ukrainian approximations; removed links to internal handoff/superseded contract material; gave repeated Narrow table subsections distinct descriptive headings.
+- **Inventory reconciliation:** the target-layer contract records 111 Narrow overlay mappings (83 model-selected, 28 provisional) plus 29 inherited shared correspondences. The 136 rows in the embedded Narrow reference tables are not the mapping-registry count; the page now says so explicitly.
+- **Tests added/updated:** public methodology contract requires distinct Narrow subsection headings; public-reference test verifies that internal handoff and superseded contract files are not linked from the public page.
+- **Editorial review:** Academic Writing Toolkit paragraph-logic review of the revised public text returned 0 issues. This is not a phonetic expert review or full citation audit.
+- **Still required:** run the repository's methodology tests, complete browser/static build checks and responsive visual review on the exact branch head; update this entry with exact CI run IDs and final commit SHA.
+- **Runtime/data boundary:** no pronunciation rules, IPA inventories, target mappings, production allowlists, or corpus data changed. Narrow v36 remains research-only with `target_compatible=false`; no Ukrainian target-accuracy claim is introduced.
+- **PR/release:** do not merge until exact-head checks and visual review pass. No release is created.
+
+---
+
 # Methodology-linked document publication — 2026-12-11 (DONE_VERIFIED; deployed)
 
 - **Starting default branch:** `main` at `815ce3914c6325a1882ce82c61ca1ae4c3d1b0e8`.
