@@ -1075,3 +1075,52 @@ a:hover{color:var(--signal-deep)}
   .editorial-site.system-page .specimen-flow .specimen-ipa{font-size:.95rem}
   .editorial-site.system-page .specimen-flow .specimen-ua{font-size:1.35rem}
 }
+
+
+/* Structural lists are layout objects, not prose: let them use the reading column's full width. */
+.editorial-site.system-page .doc-content>ul.rule-grid,
+.editorial-site.system-page .doc-content>ul.limits{
+  max-width:none;
+  gap:12px;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.editorial-site.system-page .doc-content>ul.rule-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.editorial-site.system-page .doc-content>ul.limits{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.editorial-site.system-page .doc-content>ul.rule-grid>li,
+.editorial-site.system-page .doc-content>ul.limits>li{
+  border:1px solid var(--line);
+  border-radius:var(--radius-small);
+  background:var(--surface);
+}
+.editorial-site.system-page .doc-content>ul.limits>li:last-child{
+  grid-column:1/-1;
+}
+@media(max-width:760px){
+  .editorial-site.system-page .doc-content>ul.rule-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .editorial-site.system-page .doc-content>ul.rule-grid>li:last-child:nth-child(odd){
+    grid-column:1/-1;
+  }
+  .editorial-site.system-page .doc-content>ul.limits{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .editorial-site.system-page .doc-content>ul.limits>li:last-child{
+    grid-column:auto;
+  }
+}
+@media(max-width:560px){
+  .editorial-site.system-page .doc-content>ul.rule-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .editorial-site.system-page .doc-content>ul.rule-grid>li:last-child:nth-child(odd){
+    grid-column:auto;
+  }
+}
