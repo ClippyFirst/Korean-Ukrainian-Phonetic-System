@@ -34,3 +34,11 @@ test('the rendered methodology sizing review is part of the editorial visual wor
   assert.match(review,/tables must remain inside the page and scroll independently/u);
   assert.match(review,/document itself must not gain horizontal overflow/u);
 });
+
+
+test('methodology opening is compact enough to reveal the reading guide without a full hero-screen',()=>{
+  const css=read('src/styles/editorial.css');
+  assert.match(css,/\.editorial-site\.system-page \.hero\{[^}]*padding-top:clamp\(32px,3\.2vw,46px\)[^}]*padding-bottom:clamp\(24px,2\.5vw,36px\)/su);
+  assert.match(css,/\.editorial-site\.system-page \.hero h1\{[^}]*font-size:clamp\(2\.6rem,3\.8vw,4\.1rem\)/su);
+  assert.match(css,/\.editorial-site\.system-page \.specimen-flow\{[^}]*grid-template-rows:minmax\(200px,auto\)/su);
+});
