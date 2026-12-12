@@ -1200,3 +1200,22 @@ a:hover{color:var(--signal-deep)}
   word-break:normal;
   hyphens:none;
 }
+
+/* Keep the two-column mode comparison readable on narrow screens. */
+@media(max-width:560px){
+  .editorial-site.system-page .doc-content .decision-table.mode-comparison-table>table{
+    width:100%;
+    min-width:0;
+    table-layout:fixed;
+  }
+  .editorial-site.system-page .doc-content .decision-table.mode-comparison-table:has(>table thead th:nth-child(2))>table th:first-child,
+  .editorial-site.system-page .doc-content .decision-table.mode-comparison-table:has(>table thead th:nth-child(2))>table td:first-child{
+    width:34%;
+    min-width:0;
+  }
+  .editorial-site.system-page .doc-content .decision-table.mode-comparison-table>table th:nth-child(2),
+  .editorial-site.system-page .doc-content .decision-table.mode-comparison-table>table td:nth-child(2){
+    width:66%;
+    min-width:0;
+  }
+}
