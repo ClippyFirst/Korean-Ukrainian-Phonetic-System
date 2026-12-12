@@ -161,7 +161,7 @@ test('public methodology is a self-contained linguistic method, not a link direc
   assert.match(system, /11\s*172/u);
   assert.match(system, /36,811/u);
   assert.match(system, /73,622/u);
-  assert.match(system, /не є доказом фонетичної правильності/u);
+  assert.match(system, /не оцінює фонетичну правильність IPA/u);
   assert.doesNotMatch(system, /детальні дослідницькі матеріали винесені окремо/u);
 });
 
