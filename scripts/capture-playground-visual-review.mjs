@@ -29,6 +29,7 @@ try{
       const frame=document.querySelector('#site-preview');
       return {
         viewportWidth:innerWidth,
+        selectedViewport:document.querySelector('[data-viewport][aria-pressed="true"]')?.dataset.viewport??null,
         documentWidth:document.documentElement.scrollWidth,
         bodyWidth:document.body.scrollWidth,
         header:rect('.playground-header'),
@@ -45,7 +46,11 @@ try{
       };
     });
     const prefix='playground '+viewport.name+' ('+viewport.width+'px)';
+    const expectedViewport=viewport.width<=560?'mobile':viewport.width<=900?'tablet':viewport.width<=1200?'laptop':'desktop';
+    const expectedFrameWidth={desktop:1440,laptop:1024,tablet:768,mobile:390}[expectedViewport];
     assert.ok(metrics.previewLoaded&&metrics.navCount===2&&metrics.controlCount===5,prefix+': page navigation, controls and embedded preview must render: '+JSON.stringify(metrics));
+    assert.equal(metrics.selectedViewport,expectedViewport,prefix+': initial preview should match the available screen size');
+    assert.equal(metrics.frameWidth,expectedFrameWidth,prefix+': initial preview frame should use the matching viewport width');
     assert.ok(metrics.documentWidth<=viewport.width+1&&metrics.bodyWidth<=viewport.width+1,prefix+': outer page must not overflow horizontally: '+JSON.stringify(metrics));
     assert.ok(metrics.header.left>=0&&metrics.header.right<=viewport.width+1&&metrics.controls.right<=viewport.width+1&&metrics.stage.right<=viewport.width+1,prefix+': header, control deck and preview stage must fit the viewport: '+JSON.stringify(metrics));
     assert.ok(metrics.stageClientWidth<=viewport.width+1,prefix+': preview stage must remain within the page even when its iframe is wider');
