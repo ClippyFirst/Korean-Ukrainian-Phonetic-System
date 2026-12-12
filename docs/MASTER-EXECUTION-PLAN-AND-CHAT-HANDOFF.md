@@ -6561,3 +6561,32 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - **Count-guard correction:** an intermediate assertion used 36,773; the generated set correctly contained 36,811 because 38 additional overlay keys were outside the generated CV/CVC/diacritic/tie-bar sets. The assertion was corrected to 36,811; this was a test-fixture count correction, not a Python/Browser output mismatch.
 - **DONE_VERIFIED — exact-size guard and final code CI:** the exact count is pinned at 36,811 in commit `52295cd7ebc49916eb3bdac81bd570380f0f3893`. Tests run [48536315469](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48536315469) passed all six jobs, including Python 3.11/3.12/3.13, clean wheel installation, teacher-corpus audit, and Browser TAP 1,845/1,845. The exhaustive parity test passed in 8.2 seconds. Verify run [48536315548](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48536315548) passed its Browser regression/build, Python regression, and clean wheel jobs. The docs-only handoff commit below triggers a final deployment of the same tested application code.
 
+
+---
+
+## 2026-12-12 — site-wide screenshot visual audit and responsive corrections
+
+**Status:** `DONE_VERIFIED` for the rendered visual/layout work and exact-head CI on implementation commit `b9e7366372d23f58535aab50c9c7d849bce7c470`. Production deployment is pending PR merge.
+
+- **Starting default-branch commit:** `fa16c1f3a0e61fc509a5c42072d45b8f626f845b`.
+- **Branch / PR:** `audit/site-wide-visual-review-2026-12-12` / [PR #569](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/569).
+- **Public product pages audited:** `index.html`, `system.html`, and `playground.html`. The root `한국어 어문 규범.htm` is a user-supplied local source capture, not linked from the product navigation; it remains source evidence and was not redesigned as a product page.
+- **Rendered viewport coverage:** 1440, 1024, 768, 390 and 320 px. The final visual-review artifact contains 51 screenshots, including the homepage's practical/research states, methodology pages and all five Playground viewports: [run 48981498922 / artifact 16620155368](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981498922/artifacts/16620155368).
+
+### Verified findings and changes
+
+1. **Methodology opening consumed too much vertical space.** Reduced the desktop hero spacing, title scale and specimen-panel height; condensed the summary while preserving the established terminology contract. Mobile-specific spacing and type rules keep the full three-stage example visible. The first reading section is visible within the 390 px initial viewport; 320 px remains readable without document-level horizontal overflow.
+2. **Structural lists inherited the prose measure.** `.rule-grid` and `.limits` had inherited the 74ch prose maximum, making full-width card groups occupy only part of the desktop content surface. They now use the full reading width, have no list markers/indentation, use responsive columns, and avoid the empty shaded grid cell.
+3. **Playground opened a clipped 1440 px preview on phones.** Initial preview now follows the available device class; the tool exposes five explicit presets (1440, 1024, 768, 390 and 320 px). The preview stage uses the full physical viewport on constrained devices, so the mobile and narrow-mobile previews fit without clipping.
+4. **Homepage:** reviewed at all five widths and in the existing practical/research preview states; no additional layout change was required.
+
+### Exact-head verification on implementation commit
+
+- Tests [48981499023](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981499023): **PASS**, Browser TAP 1,867/1,867; Python 3.11, 3.12 and 3.13; teacher-corpus audit; clean wheel install.
+- Browser G2P integration [48981498930](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981498930): **PASS**.
+- System Verify [48981499051](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981499051): **PASS** — browser regression/build, Python regression/data integrity, clean wheel install. Official NIKL metadata-only inventory was skipped by policy.
+- Editorial visual review [48981498922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981498922): **PASS** — real browser screenshots, methodology sizing checks, Playground rendering and interactions at all five viewport widths.
+- Exhaustive test-case register [48981498955](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981498955): **PASS**.
+- Master table/research corpus artifacts [48981499006](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48981499006): **PASS**.
+
+**Disposition:** site-wide rendered layout audit = `DONE_VERIFIED`; PR #569 remains open and unmerged, so the public production site has not yet received these changes. This visual review does not claim keyboard-only, screen-reader or 200% zoom acceptance; those are separate accessibility checks.
