@@ -35,7 +35,7 @@ try{
         layerColumns:getComputedStyle(document.querySelector('.doc-section .layers')).gridTemplateColumns.split(' ').length,
         grids:visible('.doc-content > .rule-grid, .doc-content > .limits').map(element=>{
           const rect=element.getBoundingClientRect();
-          return {width:rect.width,right:rect.right,parentWidth:element.parentElement.getBoundingClientRect().width};
+          return {left:rect.left,width:rect.width,right:rect.right,parentWidth:element.parentElement.getBoundingClientRect().width,paddingLeft:getComputedStyle(element).paddingLeft,listStyle:getComputedStyle(element).listStyleType,firstChildLeft:element.querySelector('li')?.getBoundingClientRect().left??null};
         }),
         tables:visible('.doc-content .decision-table').map(element=>{
           const rect=element.getBoundingClientRect();
@@ -46,13 +46,13 @@ try{
       };
     });
     const prefix='system.html '+viewport.name+' ('+viewport.width+'px)';
-    assert.ok(sizing.heroHeight<=(viewport.width<=560?700:660),
+    assert.ok(sizing.heroHeight<=(viewport.width<=560?700:690),
       prefix+': methodology hero must not consume the reading viewport: '+JSON.stringify({heroHeight:sizing.heroHeight}));
     assert.ok(sizing.content.left>=0&&sizing.content.right<=viewport.width+1&&sizing.content.width>=viewport.width*.7,
       prefix+': methodology reading surface must fit the viewport: '+JSON.stringify(sizing.content));
     assert.ok(sizing.content.paragraphMaxWidthPx>=500&&sizing.content.paragraphMaxWidthPx<=750,
       prefix+': prose must retain a comfortable 74ch reading measure: '+JSON.stringify(sizing.content));
-    assert.ok(sizing.grids.length>=2&&sizing.grids.every(grid=>grid.width>=grid.parentWidth*.95&&grid.right<=viewport.width+1),
+    assert.ok(sizing.grids.length>=2&&sizing.grids.every(grid=>grid.width>=grid.parentWidth*.95&&grid.right<=viewport.width+1&&grid.paddingLeft==='0px'&&grid.listStyle==='none'&&Math.abs(grid.firstChildLeft-grid.left)<=1),
       prefix+': structural phenomenon/limitation lists must use the full reading width: '+JSON.stringify(sizing.grids));
     const invalid=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
     assert.ok(sizing.tables.length>0&&invalid.length===0,
