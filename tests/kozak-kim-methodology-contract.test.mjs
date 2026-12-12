@@ -163,7 +163,7 @@ test('public methodology is a self-contained linguistic method, not a link direc
   assert.match(system, /73,622/u);
   assert.match(system, /Фонетичну правильність IPA, природність українського запису/u);
   assert.doesNotMatch(system, /детальні дослідницькі матеріали винесені окремо/u);
-  assert.doesNotMatch(system, /не\\s+[^.!?]{1,80},\\s*а\\s+/u, 'methodology prose should avoid formulaic contrastive templates');
+  assert.doesNotMatch(system, /не\s+[^.!?]{1,80},\s*а\s+/u, 'methodology prose should avoid formulaic contrastive templates');
   assert.doesNotMatch(system, /Отже,|Важливо:|Таким чином,/u, 'methodology prose should avoid stock transitions');
 });
 
