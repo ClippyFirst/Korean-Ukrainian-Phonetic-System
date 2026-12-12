@@ -1126,3 +1126,42 @@ a:hover{color:var(--signal-deep)}
     grid-column:auto;
   }
 }
+
+
+/* 2026-12-12: harden methodology text and grid sizing against sibling collisions. */
+.editorial-site.system-page .doc-content,
+.editorial-site.system-page .doc-content *{
+  box-sizing:border-box;
+  min-width:0;
+}
+.editorial-site.system-page .doc-content :is(p,li,th,td,summary,a,strong,em,code,small){
+  overflow-wrap:anywhere;
+  word-break:normal;
+  hyphens:auto;
+}
+.editorial-site.system-page .doc-content :is(.layers,.rule-grid,.limits,.compare-strip){
+  align-items:stretch;
+  align-content:start;
+  grid-auto-rows:minmax(min-content,auto);
+  min-width:0;
+}
+.editorial-site.system-page .doc-content :is(.layers,.rule-grid,.limits,.compare-strip)>*{
+  min-width:0;
+  min-height:0;
+  height:auto;
+  overflow-wrap:anywhere;
+}
+.editorial-site.system-page .doc-content .decision-table>table{
+  table-layout:fixed;
+}
+.editorial-site.system-page .doc-content .decision-table :is(th,td){
+  height:auto;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  vertical-align:top;
+  line-height:1.55;
+}
+.editorial-site.system-page .doc-content :is(h2,h3,h4,p,li,blockquote){
+  height:auto;
+  min-height:0;
+}
