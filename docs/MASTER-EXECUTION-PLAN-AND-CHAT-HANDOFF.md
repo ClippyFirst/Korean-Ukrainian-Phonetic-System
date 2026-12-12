@@ -6619,3 +6619,17 @@ The completed multi-engine diagnostic [#48057293849](https://github.com/ClippyFi
 - Preserved the real service and methodology routes. Historical references to the former experiment remain in old audit/handoff history and should be read as historical, not current product scope.
 - No engine, IPA, Ukrainian mapping, phonological data or transcription behavior changed.
 - The live browser screenshot route explicitly refused permission; it was not retried. The branch's Playwright CI is the next verification gate.
+
+
+### Exact-head verification — 2026-12-12
+
+**Status: DONE_VERIFIED for implementation and CI.** Exact head `a2c58e1092376125dee9b8eeaf047fd94d9b0096` passed:
+
+- Tests [49014250247](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250247): 1,863/1,863 Node tests; Python 3.11/3.12/3.13; clean wheel and teacher-corpus audit.
+- Editorial visual review [49014250167](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250167): screenshot/browser review plus methodology collision sizing at 1440/1024/768/390/320.
+- System Verify [49014250115](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250115), Browser G2P [49014250161](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250161), master/research artifacts [49014250120](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250120), exhaustive test register [49014250606](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49014250606): PASS.
+- Official NIKL metadata-only inventory: SKIPPED by policy, not passed.
+- Playground is deleted from the public tree and build; the service and methodology remain.
+- No phonetic/IPA/target data or runtime conversion behavior changed.
+
+PR #571 is ready for merge after these exact-head checks. The user-facing visual result is not certified from a manual screenshot in this chat because the live browser screenshot tool explicitly refused permission; the GitHub Actions Playwright capture and geometry assertions passed.
