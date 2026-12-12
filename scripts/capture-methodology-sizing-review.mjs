@@ -127,6 +127,7 @@ try{
             width:rect.width,right:rect.right,clientWidth:element.clientWidth,scrollWidth:element.scrollWidth,
             overflowX:style.overflowX,tableMinWidth:table?getComputedStyle(table).minWidth:null,
             scrollable:element.scrollWidth>element.clientWidth+1,
+            compact:element.classList.contains('mode-comparison-table'),
             columnCount:table?.querySelectorAll('thead th').length??0,
             firstColumnWidth:firstHeader?.getBoundingClientRect().width??firstCell?.getBoundingClientRect().width??0,
             firstHeader:firstHeader?.innerText.trim()??'',
@@ -151,13 +152,16 @@ try{
       prefix+': methodology text must not be clipped by nested overflow containers: '+JSON.stringify(sizing.nestedGeometry.clippedText.slice(0,10)));
     assert.ok(sizing.layerLabels.length>=2&&sizing.layerLabels.every(label=>label.lineCount===1&&label.width>=120&&label.overflowWrap==='normal'&&label.wordBreak==='normal'&&label.hyphens==='none'),
       prefix+': Strict/Soft layer labels must remain on one readable line instead of breaking into narrow vertical columns: '+JSON.stringify(sizing.layerLabels));
-    const invalid=sizing.tables.filter(table=>table.overflowX!=='auto'||table.width>viewport.width+1||table.right>viewport.width+1);
+    const invalid=sizing.tables.filter(table=>table.width>viewport.width+1||table.right>viewport.width+1||(!table.compact&&table.overflowX!=='auto'));
     assert.ok(sizing.tables.length>0&&invalid.length===0,
-      prefix+': comparison tables must remain inside the page and scroll independently: '+JSON.stringify(invalid.slice(0,8)));
-    const crampedColumns=sizing.tables.filter(table=>table.firstColumnWidth<160||table.firstHeaderLines>2);
+      prefix+': comparison tables must remain inside the page; wide tables scroll and the compact mode table fits: '+JSON.stringify(invalid.slice(0,8)));
+    const invalidCompact=sizing.tables.filter(table=>table.compact&&table.scrollable);
+    assert.equal(invalidCompact.length,0,
+      prefix+': compact mode comparison must wrap without horizontal scrolling: '+JSON.stringify(invalidCompact));
+    const crampedColumns=sizing.tables.filter(table=>!table.compact&&(table.firstColumnWidth<160||table.firstHeaderLines>2));
     assert.equal(crampedColumns.length,0,
       prefix+': first table columns must remain wide enough for labels and IPA notation without awkward header fragmentation: '+JSON.stringify(crampedColumns.slice(0,8)));
-    if(viewport.width<=900) assert.ok(sizing.tables.some(table=>table.scrollable),
+    if(viewport.width<=900) assert.ok(sizing.tables.some(table=>table.scrollable&&!table.compact),
       prefix+': wide comparison tables must scroll horizontally rather than be clipped or compressed');
     assert.ok(sizing.documentWidth<=viewport.width+1&&sizing.bodyWidth<=viewport.width+1,
       prefix+': the document itself must not gain horizontal overflow');
