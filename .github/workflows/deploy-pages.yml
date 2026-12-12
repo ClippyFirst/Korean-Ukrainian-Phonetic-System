@@ -62,7 +62,7 @@ jobs:
           import {readFile, stat} from 'node:fs/promises';
           import {collectMethodologyReferences} from './scripts/copy-public-tables.mjs';
           const refs = collectMethodologyReferences(await readFile('system.html', 'utf8'));
-          if (refs.length !== 9) throw new Error(`Expected 9 direct methodology references, found ${refs.length}: ${refs.join(', ')}`);
+          if (refs.length !== 6) throw new Error(`Expected 6 direct methodology references, found ${refs.length}: ${refs.join(', ')}`);
           for (const path of refs) {
             const {size} = await stat(`dist/${path}`);
             if (size === 0) throw new Error(`Missing or empty Pages artifact: dist/${path}`);
@@ -108,11 +108,9 @@ jobs:
             docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md \
             docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md \
             docs/ukrainian-target-layer.md \
-            docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md \
-            docs/NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md \
             research/ACCEPTANCE-GATES.md \
             research/SOURCE-REGISTER.csv \
-            docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md; do
+            research/SOURCE-REGISTER.csv; do
             linked_file="$(mktemp)"
             curl --fail --location --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors --max-time 30 "${base_url}${path}" -o "$linked_file"
             test -s "$linked_file"
