@@ -68,32 +68,23 @@ test('methodology structural cards have no inherited list markers or indentation
 });
 
 
-test('Playground starts and resets to the viewport closest to the current device',()=>{
-  const js=read('src/playground.js');
-  const review=read('scripts/capture-playground-visual-review.mjs');
-  assert.match(js,/window\.innerWidth<=360\?'narrow':window\.innerWidth<=560\?'mobile':window\.innerWidth<=900\?'tablet':window\.innerWidth<=1200\?'laptop':'desktop'/u);
-  assert.match(js,/setViewport\(initialViewport\)/gu);
-  assert.match(review,/initial preview should match the available screen size/u);
-  assert.match(review,/initial preview frame should use the matching viewport width/u);
+
+
+test('methodology text and grid children cannot retain fixed-height or intrinsic-width overflow',()=>{
+  const css=read('src/styles/editorial.css');
+  assert.match(css,/\.editorial-site\.system-page \.doc-content,\s*\.editorial-site\.system-page \.doc-content \*\{[^}]*box-sizing:border-box;[^}]*min-width:0/su);
+  assert.match(css,/\.editorial-site\.system-page \.doc-content :is\(p,li,th,td,summary,a,strong,em,code,small\)\{[^}]*overflow-wrap:anywhere/su);
+  assert.match(css,/grid-auto-rows:minmax\(min-content,auto\)/u);
+  assert.match(css,/\.editorial-site\.system-page \.doc-content \.decision-table>table\{[^}]*table-layout:fixed/su);
+  assert.match(css,/\.editorial-site\.system-page \.doc-content \.decision-table :is\(th,td\)\{[^}]*white-space:normal;[^}]*line-height:1\.55/su);
 });
 
-
-test('Playground preview uses the full available device width on constrained screens',()=>{
-  const css=read('src/styles/playground.css');
-  const review=read('scripts/capture-playground-visual-review.mjs');
-  assert.match(css,/@media\(max-width:1100px\)\{[\s\S]*?\.playground-layout \.preview-stage\{[^}]*width:calc\(100% \+ 40px\)[^}]*margin-inline:-20px/su);
-  assert.match(css,/@media\(max-width:700px\)\{[\s\S]*?\.playground-layout \.preview-stage\{[^}]*width:calc\(100% \+ 24px\)[^}]*margin-inline:-12px/su);
-  assert.match(review,/preview stage should use the full available device width/u);
-});
-
-
-test('Playground exposes a true 320px narrow-mobile preview',()=>{
-  const html=read('playground.html');
-  const js=read('src/playground.js');
-  const css=read('src/styles/playground.css');
-  const review=read('scripts/capture-playground-visual-review.mjs');
-  assert.match(html,/data-viewport="narrow"[^>]*>Narrow <small>320<\/small>/u);
-  assert.match(js,/narrow:320/u);
-  assert.match(css,/\.preview-stage\.viewport-narrow iframe\{max-width:320px\}/u);
-  assert.match(review,/narrow:320/u);
+test('Playground is retired from public navigation and production build',()=>{
+  const home=read('index.html');
+  const methodology=read('system.html');
+  const vite=read('vite.config.js');
+  assert.doesNotMatch(home,/playground\.html|Playground/iu);
+  assert.doesNotMatch(methodology,/playground\.html|Playground/iu);
+  assert.doesNotMatch(vite,/playground\.html|playground:/u);
+  assert.doesNotMatch(read('.github/workflows/editorial-visual-review.yml'),/capture-playground|smoke-site-design-playground/u);
 });
