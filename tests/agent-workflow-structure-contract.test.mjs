@@ -155,7 +155,7 @@ test('owner-selected mainline policy and third-party rights documents remain dis
 });
 
 
-test('2026-11-10 current integration checkpoint is reflected across canonical documentation', () => {
+test('historical 2026-11-10 integration checkpoint remains reflected across canonical documentation', () => {
   const rootReadme = read('README.md');
   const docsIndex = read('docs/README.md');
   const structureGuide = read('docs/REPOSITORY-STRUCTURE.md');
@@ -172,7 +172,7 @@ test('2026-11-10 current integration checkpoint is reflected across canonical do
     assert.ok(content.includes('PR #465'), label + ' missing active integration PR');
     assert.ok(content.includes('22,843'), label + ' missing explicit K-SPAN warning count');
   }
-  assert.ok(structureGuide.includes('Current repository state — 2026-12-10'));
+  assert.ok(structureGuide.includes('Historical repository state — 2026-12-10 (superseded)'));
   assert.ok(structureGuide.includes('Historical repository state — 2026-11-10 (superseded)'));
   assert.ok(structureGuide.includes('Historical integration checkpoint — superseded by the verified 2026-11-10 integration above'));
   assert.ok(audit.includes('five-dataset benchmark'));
