@@ -222,7 +222,7 @@ test('latest 2026-11-10 integration checkpoint records exact PR head and non-fin
 
 const currentSummary = (path) => {
   const source = read(path);
-  const separator = source.indexOf('\\n---\\n');
+  const separator = source.indexOf('\n---\n');
   return separator < 0 ? source : source.slice(0, separator);
 };
 
