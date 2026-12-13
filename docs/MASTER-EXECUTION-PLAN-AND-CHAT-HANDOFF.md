@@ -6811,33 +6811,44 @@ Acceptance: all required checks pass on the final PR head; rendered methodology 
 
 ---
 
-## 2026-12-13 — project acceptance policy correction and Narrow v36 target adapter enablement
+## 2026-12-13 — Narrow v36 target adapter and repository verification
 
-**Project acceptance policy (user-directed):** external independent expert review and independently produced IPA/Ukrainian gold are not prerequisites for internal implementation, project acceptance, or enabling the authored target convention. Internal acceptance uses the repository's source-backed decisions, traceable mapping registry, explicit selected/provisional statuses, exhaustive finite-inventory tests, Python/Browser parity, fail-closed behavior, and exact-head CI. Gold-labelled target references are required only for measured accuracy claims. This policy supersedes older handoff entries that incorrectly listed external review as a blocker.
+**Project acceptance policy:** internal implementation and acceptance follow the repository's source-backed decisions, traceable mapping IDs, explicit mapping statuses, finite-inventory coverage, cross-runtime tests, fail-closed behavior and exact-head CI. Labelled target references are needed for quantitative accuracy claims, not for implementing or accepting the authored correspondence convention.
 
-### Implementation
+### Implemented
 
 - Narrow v36's selected IPA inventory contains 57 phones/sequences: 28 profile-specific overrides plus 29 inherited shared correspondences.
 - The Narrow target registry contains 111 unique rows: 83 `model-selected` and 28 `provisional`.
-- The exact typed profile key `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow` is now allowlisted for IPA→Ukrainian adaptation under the project's internal criteria.
-- `target_compatible=true` now means that the declared selected IPA inventory has a working target adapter. The source profile retains `partial-research-only` status; no claim of complete Korean narrow phonetics is introduced.
-- Python's normal `transliterate_korean(..., ipa_level="narrow")` path uses the typed profile adapter. Only model-selected target rows render by default. The 28 provisional rows remain withheld, and unknown IPA, diagnostic-only results, unresolved source phonology, wrong profile versions, and missing mappings continue to fail closed.
-- The Python and Browser typed adapter guards share the exact profile/version/level allowlist. Explicit `require_adjudicated_ipa_profile=True` remains a stricter opt-in and still rejects a partial source profile.
-- Regression tests now cover project-approved Narrow rendering, source-status preservation, provisional withholding, wrong-version rejection, and the unchanged Native/default mappings.
+- Exact typed profile key `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow` is allowlisted for IPA→Ukrainian adaptation.
+- `target_compatible=true` means the selected IPA inventory has a working project-defined target adapter. The source-phonology profile retains `partial-research-only` status; this does not block the selected target mappings.
+- Python's normal `transliterate_korean(..., ipa_level="narrow")` path uses the typed profile adapter.
+- Browser's Narrow selector uses the same typed adapter. Strict and resolved Soft layers render selected correspondences. Soft fallback and provisional target rows remain visibly marked as candidates.
+- The 83 model-selected rows render by default. The 28 provisional rows remain candidate-only.
+- Unknown IPA, diagnostic-only results, unresolved source phonology, wrong profile versions, and missing mappings fail closed.
+- Native/default mappings remain unchanged.
+- Regression coverage includes selected output, source-status preservation, provisional withholding, wrong-version rejection, diagnostic-only rejection, Browser UI integration, Soft fallback preservation and responsive visual output.
 
-### Verification status
+### Exact-head verification
 
-- Previous implementation head `5fdf20df6d08175d5ffde8fb1f849a1b07cfc852`: Verify [49111184784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184784) and Tests [49111184696](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184696) passed, including the canonical release gate, Python 3.11–3.13, browser tests/build, source-rights checks, generated IPA target-data check, clean wheel and teacher-corpus audit.
-- The Narrow target-adapter change in this checkpoint is new code. Its exact-head GitHub Actions runs must complete before it is marked `DONE_VERIFIED`; no test pass is claimed in advance.
-- Optional NIKL metadata-only and conditional Charsiu jobs remain SKIPPED by policy/conditions, not passed.
+Implementation head: `25993de0063702ca1ee9ad4abab23fbee9386c8d`.
+
+- Tests [49133216216](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216216) — PASS: Browser `npm test` and production build; Python 3.11, 3.12 and 3.13; clean wheel installation; teacher-corpus audit.
+- Verify [49133216148](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216148) — PASS: canonical browser release gate, Python regression/data integrity and clean wheel installation. The release gate includes npm high-severity audit, source-rights audit, generated IPA target-data freshness and production build.
+- Rendered desktop/tablet/mobile review [49133216100](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216100) — PASS.
+- Browser G2P [49133216211](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216211) — PASS.
+- Narrow Exact/CER [49133216246](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216246) — PASS.
+- Optional g2pK integration [49133216143](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216143) — PASS.
+- Teacher corpus split [49133216200](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216200), holdout integrity [49133216161](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216161), test-case register [49133216102](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216102), research artifacts [49133216222](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216222), and NIKL local inventory [49133216261](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216261) — PASS.
+- Paired Native-vs-g2pK [49133216162](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216162), morphology consensus [49133216105](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216105), UGTPHON diagnostic [49133216189](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216189), research morphology adapter smoke [49133216223](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216223), and scratch teacher training [49133216295](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216295) — PASS.
+- Conditional Charsiu queue was SKIPPED by condition, not passed. Korean G2P seed portfolio was still running and multi-engine benchmark was pending when this handoff was written; neither is a release-gate prerequisite.
 
 ### Current task ledger
 
 | Task | Status | Acceptance / remaining work |
 |---|---|---|
-| Narrow v36 selected-inventory IPA→Ukrainian adapter | PARTIAL pending exact-head CI | Code and tests added; verify Python/Browser parity and all release workflows on this commit. |
-| External independent IPA/Ukrainian review | DEFERRED / NOT REQUIRED | Not a project acceptance prerequisite. Gold-labelled references are needed only for measured accuracy claims. |
-| Provisional Narrow mappings | DONE_VERIFIED as fail-closed policy | 28 rows remain candidate-only by default; promote individually only through an explicit project decision and regression evidence. |
+| Narrow v36 selected-inventory IPA→Ukrainian adapter | DONE_VERIFIED | Exact-head Tests and Verify pass; Browser UI and responsive visual review pass. |
+| Selected/provisional mapping separation | DONE_VERIFIED | 83 selected rows render; 28 provisional rows remain withheld by default. |
+| Measured target-accuracy claims | DEFERRED | Requires a labelled target reference set only if quantitative accuracy is to be reported. |
 | npm lockfile and clean `npm ci` | BLOCKED — npm resolver environment | Generate a real npm lockfile with npm, verify `npm ci`, then use it in CI. No synthetic lockfile. |
 | Python dependency lock/constraints | BLOCKED — resolver environment | Resolve declared extras and verify a reproducible strategy on Python 3.11–3.13. |
 | Required checks on `main` | BLOCKED — repository administration | Repository owner must configure stable Verify/deployment status checks. |
@@ -6845,4 +6856,4 @@ Acceptance: all required checks pass on the final PR head; rendered methodology 
 | 2,426-line Python pipeline extraction | DEFERRED | Stage only with local full-parity execution. |
 | Browser/Python g2pK differences | DONE_VERIFIED as documented engine boundary | The browser port lacks Python g2pK's MeCab morphology; preserve explicit engine distinction and regression cases rather than forcing false parity. |
 
-PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576) remains open and unmerged. The repository's software release gate was green on the prior implementation head; this new adapter change requires fresh exact-head CI. No release or external repository settings were changed.
+PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576) remains open and unmerged. The tested code head is software-verified; no release or external repository settings were changed.

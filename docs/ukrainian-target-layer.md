@@ -105,7 +105,7 @@ The adapter has two deliberately separate entry points:
 - The research preview, render_research_profile_candidate() / ipaResearchTargetCandidateForProfile(), remains available for profiles outside the accepted target allowlist. It returns candidate text while the accepted field remains null and fails closed on unknown IPA or diagnostic-only pronunciation.
 - The Narrow v36 accepted path enables only `model-selected` target correspondences by default. `provisional` rows remain candidate-only unless a caller explicitly opts in; the normal pipeline does not do so.
 
-Python `transliterate_korean(..., ipa_level="narrow")` uses the typed, project-approved target adapter by default when the source pronunciation is resolved. The explicit `require_adjudicated_ipa_profile=True` option remains stricter and still withholds a partial source profile. `include_research_target_candidate=True` remains available for diagnostics and cannot be combined with that strict option.
+Python `transliterate_korean(..., ipa_level="narrow")` and the Browser Narrow selector use the same typed, project-approved target adapter when the source pronunciation is resolved. The Browser also retains `ipaResearchTargetCandidateForProfile()` as a fallback display for provisional mappings and Soft-mode fallback fragments; these are visibly labelled as candidates. The explicit Python `require_adjudicated_ipa_profile=True` option remains stricter and still withholds a partial source profile. `include_research_target_candidate=True` remains available for diagnostics and cannot be combined with that strict option.
 
 
 ### Reproducible input-only candidate diagnostics

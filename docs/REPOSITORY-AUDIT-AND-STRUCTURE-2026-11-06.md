@@ -2300,28 +2300,39 @@ The user-facing `system.html` received a full editorial pass informed by [blader
 
 ---
 
-## 2026-12-13 — project acceptance policy correction and Narrow v36 target adapter enablement
+## 2026-12-13 — Narrow v36 target adapter and repository verification
 
-The previous technical-debt checkpoint incorrectly repeated independent IPA/target review as an acceptance blocker. The project owner's policy is explicit: external independent expert review and separately produced gold labels are not prerequisites for internal implementation or acceptance. Internal acceptance is determined by source provenance, explicit project mapping decisions, mapping status, finite inventory coverage, reproducible regression tests, fail-closed behavior, Python/Browser parity and exact-head CI. Gold labels are needed only for measured target-accuracy claims.
+Project acceptance follows the repository's internal criteria: source provenance, project-defined mapping decisions, explicit mapping status, finite inventory coverage, Python/Browser tests, fail-closed behavior and exact-head CI. Labelled target references are needed for quantitative accuracy claims, not as a prerequisite for implementing the target convention.
 
-### Narrow v36 adapter change
+### Narrow v36 adapter
 
 - Selected IPA inventory: 57 phones/sequences, covered by 28 Narrow-specific overrides and 29 inherited shared correspondences.
 - Registry: 111 rows (83 model-selected, 28 provisional).
-- Exact profile key `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow` is now allowlisted.
+- Exact profile key `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow` is allowlisted.
 - `target_compatible=true` describes IPA→Ukrainian adapter coverage for the declared selected inventory. The source-phonology profile remains `partial-research-only`.
-- Python's default Narrow pipeline now uses the typed Narrow adapter. Provisional mappings remain withheld by default; unresolved/diagnostic IPA, unknown sequences, and profile/version mismatches fail closed.
+- Python's default Narrow pipeline and the Browser Narrow selector use the typed adapter. Resolved Soft results use the adapter; Soft fallback remains a candidate.
+- The 83 model-selected mappings render. Provisional mappings remain withheld by default; unresolved/diagnostic IPA, unknown sequences, and profile/version mismatches fail closed.
 - Browser and Python typed profile guards use the same exact profile key. Native/default correspondences remain isolated and unchanged.
-- Added regressions for selected mapping acceptance, provisional withholding, wrong-version rejection and preserved partial source-profile status.
+- Regression coverage includes selected mapping acceptance, provisional withholding, wrong-version rejection, diagnostic-only rejection, and responsive Browser output.
+
+### Exact-head evidence
+
+Implementation head: `25993de0063702ca1ee9ad4abab23fbee9386c8d`.
+
+- Tests [49133216216](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216216) — PASS, including Browser tests/build, Python 3.11/3.12/3.13, clean wheel and teacher-corpus audit.
+- Verify [49133216148](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216148) — PASS, including the canonical release gate, Python regression/data integrity and clean wheel.
+- Desktop/tablet/mobile visual review [49133216100](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216100) — PASS.
+- Browser G2P [49133216211](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216211), Narrow Exact/CER [49133216246](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216246), optional g2pK [49133216143](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216143), teacher corpus split [49133216200](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216200), holdout integrity [49133216161](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216161), and local NIKL inventory [49133216261](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216261) — PASS.
+- Paired Native-vs-g2pK [49133216162](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216162), morphology consensus [49133216105](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216105), UGTPHON [49133216189](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216189), and research morphology smoke [49133216223](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49133216223) — PASS.
+- Charsiu rule-review queue was SKIPPED by condition. Korean G2P seed portfolio remained in progress and multi-engine benchmark pending; neither is a release gate.
 
 ### Task ledger
 
-- **PARTIAL pending exact-head CI:** Narrow v36 target adapter enablement; verify Python/Browser parity, regression suite, generated data and release gates on this commit.
-- **DONE_VERIFIED:** selected-inventory mapping coverage and finite renderer closure already established by the existing 57-unit, 333 CV and 12,321 CVC checks; this new gate wiring still needs exact-head CI.
-- **NOT REQUIRED:** external independent IPA review, independent Ukrainian review, reader studies and independently generated gold are not internal acceptance prerequisites.
-- **DEFERRED:** target-accuracy metrics until a labelled target reference set is available; this limits quantitative accuracy claims only.
+- **DONE_VERIFIED:** Narrow v36 selected-inventory target adapter, Python/Browser typed path, selected/provisional separation, source-status preservation, diagnostic fail-closed checks, release gate, Python 3.11–3.13, browser build/tests, clean wheel, teacher corpus and rendered responsive review.
+- **DEFERRED:** measured target-accuracy reporting until a labelled target reference set is prepared.
 - **BLOCKED:** npm lockfile/`npm ci` pending a real npm resolver run; Python lock/constraints pending multi-version resolution; required main-branch checks pending repository-owner settings.
 - **TODO:** mobile/network performance baseline before Vite chunk optimization.
 - **DEFERRED:** Python pipeline extraction until local full-parity testing is available.
+- **DONE_VERIFIED as documented engine boundary:** known Browser/Python g2pK differences; keep each runtime's defined contract and regression cases.
 
-Previous implementation-head software checks remain documented above. The adapter change introduced here is not marked verified until exact-head workflows complete. PR #576 remains open and unmerged.
+PR #576 remains open and unmerged. The exact implementation head is software-verified; no release or repository-admin setting was changed.
