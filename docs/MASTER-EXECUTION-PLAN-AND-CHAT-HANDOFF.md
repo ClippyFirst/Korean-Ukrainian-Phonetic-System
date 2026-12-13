@@ -5,8 +5,8 @@
 - **Starting `main`:** `9064f3b536a826039f3a19b568ed9104a60d3e26`.
 - **Working branch:** `fix/repository-technical-debt-2026-12-13`.
 - **PR:** [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), open, unmerged, mergeable; 111 commits ahead and 0 behind `main`; 75 changed files.
-- **Latest documentation head:** `cd087d423283a8b85a10738205d0f5c5a70fb90a`.
-- **Latest code/test head with complete core verification:** `24888c0cdc39ca5eccbb8f1116d6510c5ffd686f`. Commits after that code/test head update documentation and status records only.
+- **Code/test head with complete core verification:** `24888c0cdc39ca5eccbb8f1116d6510c5ffd686f`; later commits in this continuation are documentation and handoff updates.
+
 - **Open issues:** none. **Open PRs:** PR #576 only.
 
 ## Completed work
