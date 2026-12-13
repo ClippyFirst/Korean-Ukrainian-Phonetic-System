@@ -44,7 +44,7 @@ test('Extended IPA disclosure summaries meet the minimum touch target',()=>{
 
 test('Narrow v36 Strict and Soft render the typed IPA through the ClippyFirst Ukrainian target adapter',()=>{
   assert.ok(main.includes("import {traceIpaMappingDetailed,ipaTargetForProfile} from './app/engine_ipa.js';"));
-  assert.ok(main.includes("const narrowTarget=narrowResearch?ipaTargetForProfile(value,{ipa:narrowLayer?.ipa,ipa_profile:narrowLayer?.profile_id,ipa_profile_version:narrowLayer?.profile_version,ipa_profile_level:narrowLayer?.level,ipa_profile_status:narrowLayer?.status,ipa_is_diagnostic_only:narrowLayer?.status==='diagnostic-only-unresolved-source'},{allowProjectApprovedPartial:true}):null;"));
+  assert.ok(main.includes("const narrowTarget=narrowResearch?ipaTargetForProfile(value,{ipa:narrowLayer?.ipa,ipa_profile:narrowLayer?.profile_id,ipa_profile_version:narrowLayer?.profile_version,ipa_profile_level:narrowLayer?.level,ipa_profile_status:narrowLayer?.status,target_compatible:narrowLayer?.target_compatible,ipa_is_diagnostic_only:narrowLayer?.status==='diagnostic-only-unresolved-source'},{allowProjectApprovedPartial:true}):null;"));
   assert.ok(main.includes("const candidateText=narrowResearch?(narrowTarget?.text??narrowTarget?.candidateText??''):(r.candidate_ukrainian??r.candidate_orthography??'');"));
   assert.ok(main.includes("currentCandidateStatus=narrowResearch?(narrowAccepted?'narrow-target-adapter':narrowProvisional?'provisional':'narrow-research-only'):r.candidate_status||'';"));
   assert.ok(main.includes("if(uaOutputSwitch)uaOutputSwitch.hidden=narrowResearch||!hasCandidate;"));

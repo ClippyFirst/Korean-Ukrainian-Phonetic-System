@@ -24,6 +24,7 @@ test('Narrow v36 selection renders its own IPA and Ukrainian output from the sam
   assert.match(main, /extendedView\?\.layers\?\.narrow\?\.ipa/);
   assert.match(main, /const enabled=Boolean\(!useG2p\)/);
   assert.match(main, /ipaTargetForProfile\(value/);
+  assert.match(main, /target_compatible:narrowLayer\?\.target_compatible/);
   assert.ok(main.includes("const candidateText=narrowResearch?(narrowTarget?.text??narrowTarget?.candidateText??''):(r.candidate_ukrainian??r.candidate_orthography??'');"));
   assert.match(main, /currentCandidateStatus=narrowResearch\?\(narrowAccepted\?'narrow-target-adapter':narrowProvisional\?'provisional':'narrow-research-only'\)/);
   assert.match(main, /ukrainianCopyButton\.disabled=narrowResearch&&!hasCandidate/);

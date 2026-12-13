@@ -336,6 +336,7 @@ def test_profile_aware_adapter_rejects_unadjudicated_partial_and_unregistered_pr
         "ipa_profile_version": 36,
         "ipa_profile_level": "narrow",
         "ipa_profile_status": "partial-research-only",
+        "target_compatible": True,
     }
     blocked_by_default = render_profiled_ipa_to_ukrainian("씨", narrow_v36)
     assert blocked_by_default["status"] == "unavailable"

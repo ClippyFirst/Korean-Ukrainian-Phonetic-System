@@ -417,10 +417,19 @@ def render_profiled_ipa_to_ukrainian(
     if profile == _NARROW_V36_IPA_PROFILE and level != "narrow":
         return {**base, "reason": "ipa_profile_level_mismatch"}
     profile_key = f"{profile}@{version}:{level}"
+    transcription_profile = ipa_result.get("transcription_profile")
+    target_compatible = (
+        ipa_result.get("target_compatible") is True
+        or (
+            isinstance(transcription_profile, dict)
+            and transcription_profile.get("target_compatible") is True
+        )
+    )
     project_approved_partial = (
         allow_project_approved_partial
+        and target_compatible
         and profile_key == _NARROW_V36_PROFILE_KEY
-        and profile_status == "partial-research-only"
+        and profile_status in {"partial-research-only", "soft-maximum-coverage"}
     )
     if profile_status != "adjudicated-compatible" and not project_approved_partial:
         reason = (

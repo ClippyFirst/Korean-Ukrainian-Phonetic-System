@@ -17,7 +17,8 @@ test('typed Narrow v36 target adapter uses internal project approval while prese
     ipa_profile: NARROW_V36,
     ipa_profile_version: 36,
     ipa_profile_level: 'narrow',
-    ipa_profile_status: 'partial-research-only'
+    ipa_profile_status: 'partial-research-only',
+    target_compatible: true
   };
   const blocked = ipaTargetForProfile('', typed);
   assert.equal(blocked.status, 'unavailable');

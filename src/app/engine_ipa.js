@@ -326,7 +326,9 @@ export function ipaTargetForProfile(source, ipaResult, options = {}) {
   }
   const profileKey = `${profile}@${version}:${level}`;
   const projectApprovedPartial = allowProjectApprovedPartial &&
-    profileKey === NARROW_V36_PROFILE_KEY && profileStatus === 'partial-research-only';
+    ipaResult.target_compatible === true &&
+    profileKey === NARROW_V36_PROFILE_KEY &&
+    ['partial-research-only','soft-maximum-coverage'].includes(profileStatus);
   if (profileStatus !== 'adjudicated-compatible' && !projectApprovedPartial) {
     return {
       text: null, syllables: [], unknown: '', status: 'unavailable',

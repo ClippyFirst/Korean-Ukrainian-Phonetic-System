@@ -448,7 +448,8 @@ test('profile-aware IPA target gate rejects unknown profiles and allows the proj
     ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
     ipa_profile_version: 36,
     ipa_profile_level: 'narrow',
-    ipa_profile_status: 'partial-research-only'
+    ipa_profile_status: 'partial-research-only',
+    target_compatible: true
   }, {allowProjectApprovedPartial:true});
   assert.equal(narrowV36.status, 'model-selected');
   assert.equal(narrowV36.text, 'ць');
