@@ -15,6 +15,10 @@ The [public methodology](../system.html) is the self-contained linguistic explan
 
 See [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Strict/Soft contract](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md), [acceptance gates](../research/ACCEPTANCE-GATES.md) and the [latest execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 
+## Repository maintenance — 2026-12-13
+
+The current technical-debt remediation is tracked in the [repository audit continuation](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md#technical-debt-audit-continuation--2026-12-13) and [master handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md#repository-technical-debt-implementation--2026-12-13-in-progress). The Pages deployment and Verify workflow now share the complete `npm run check:release` gate. First-party GitHub Actions references were upgraded to Node 24-compatible releases. The browser practical path, Python g2pK path and research engine remain separate; see the [service architecture](WEB-SERVICE-ARCHITECTURE.md) for their current contracts.
+
 ## How to read the remainder of this index
 
 The dated checkpoints below are retained as historical integration and research evidence. Their branch counts, PR states, row counts, benchmark scores and readiness statements describe the date in each heading; do not treat them as current unless repeated in the current contract above or the latest handoff.
