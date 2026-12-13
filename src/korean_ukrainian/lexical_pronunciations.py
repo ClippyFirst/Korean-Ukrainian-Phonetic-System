@@ -6,6 +6,8 @@ import csv
 import sysconfig
 from pathlib import Path
 
+from .phonology import parse_syllables
+
 
 
 _LEXICON_PATH=Path(__file__).resolve().parents[2]/"data"/"korean"/"lexical_pronunciations.csv"
