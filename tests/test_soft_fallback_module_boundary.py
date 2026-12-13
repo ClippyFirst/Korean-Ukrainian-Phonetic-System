@@ -1,0 +1,6 @@
+from korean_ukrainian import pipeline, soft_fallbacks
+
+
+def test_pipeline_keeps_backward_compatible_soft_fallback_exports():
+    assert pipeline._soft_orthographic_fallback_contexts is soft_fallbacks._soft_orthographic_fallback_contexts
+    assert pipeline._apply_soft_fallbacks_to_layer is soft_fallbacks._apply_soft_fallbacks_to_layer
