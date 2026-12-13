@@ -4,13 +4,13 @@
 
 The [public methodology](../system.html) is the self-contained linguistic explanation: Hangul composition, Korean phonological processes and their conditions, IPA notation, Ukrainian adaptation principles, information loss, worked examples, and verification boundaries. The [user guide](WEB-SERVICE-USER-GUIDE.md) remains the interface manual. The public methodology also embeds the profile correspondence tables directly in expandable sections. The [ClippyFirst Native table](CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md) and [ClippyFirst Narrow v36 table](CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md) remain printable/reference appendices, not prerequisites for reading the method. Machine-readable registries, schemas and evidence records remain separate sources of truth. The public copy was also edited for direct technical explanations, with repetitive contrastive templates and stock AI phrasing removed while retaining distinctions required by the phonetic model.
 
-## Current runtime and target adapter — 2026-12-10
+## Current runtime and target adapter — 2026-12-13
 
 - **Practical path:** browser g2pK mode.
 - **Detailed research path:** ClippyFirst Native broad v2 or Narrow v36.
 - **Morphology policies:** Strict and Soft only. Soft adds typed, low-confidence fallback to unresolved spans; it does not certify those candidates as correct.
 - **Ukrainian target:** shared/default IPA mappings remain separate from the profile-isolated Narrow v36 overlay. The Narrow overlay has **111 rows: 83 model-selected and 28 provisional**; 57 selected phones/sequences are covered by 28 Narrow-specific overrides plus 29 inherited shared mappings.
-- **Narrow status:** the Browser UI may display an IPA-derived Ukrainian research candidate, but Narrow remains `target_compatible=false` and the production profile allowlist is empty. This is not accepted production orthography.
+- **Narrow status:** the source-phonology profile retains `partial-research-only` status. Its selected 57-phone/sequence inventory is enabled in the typed IPA→Ukrainian adapter: 83 `model-selected` correspondences render; 28 `provisional` rows remain candidate-only.
 - **Evidence boundary:** finite combination closure and Python/Browser parity establish deterministic software behavior. The project publishes explicit mapping conventions and does not claim measured target-language accuracy.
 
 See [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Strict/Soft contract](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md), [acceptance gates](../research/ACCEPTANCE-GATES.md) and the [latest execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
@@ -31,7 +31,7 @@ The benchmark integration is merged into `main` as `e8ebed5b9ccb67255209ccb20efa
 
 The four workflow-reference repositories were rechecked on 2026-11-10; their default-branch HEADs still match the reviewed pins. No upstream code or skill text was copied. `main` is the sole active integration branch; historical branches are retained, not bulk-merged or deleted.
 
-**Readiness:** software-verified research prototype; independent Korean IPA and Ukrainian target acceptance remain open. See [acceptance gates](../research/ACCEPTANCE-GATES.md).
+**Readiness:** software-verified research prototype. Narrow v36's selected target inventory has completed project acceptance. Remaining repository work is recorded in the latest execution handoff; main-branch status checks await owner configuration, while the Python pipeline extraction and mobile performance optimization remain deferred.
 
 ## Historical integration checkpoint — superseded by the verified 2026-11-10 integration above
 

@@ -1,4 +1,4 @@
-> **Superseding update — 2026-12-10:** the Browser Narrow v36 path now has a profile-isolated IPA→Ukrainian target adapter. The UI can display its IPA-derived Ukrainian research candidate with explicit status; it does not display the Native result as if it came from Narrow. This candidate is not accepted production orthography: Narrow remains `target_compatible=false`, the production-profile allowlist is empty, and Python's accepted `ukrainian_orthography` remains withheld for Narrow. The earlier “IPA-only / target adapter not yet validated” statements below describe the 2026-12-08 pre-adapter snapshot and are historical.
+> **Superseding update — 2026-12-13:** Browser Narrow v36 and Python's normal `transliterate_korean(..., ipa_level="narrow")` path use the exact typed IPA→Ukrainian adapter `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`. Its selected inventory contains 57 IPA phones/sequences: 83 `model-selected` mappings render as accepted project output, while 28 `provisional` rows remain candidate-only. The source-phonology profile retains `partial-research-only` status. Unknown, diagnostic-only and unresolved IPA fail closed. This update supersedes the 2026-12-10 note and all earlier `target_compatible=false` statements below.
 
 # Native and Narrow v36 Soft modes — 2026-12-08
 
@@ -40,7 +40,7 @@ A 100% candidate-output availability rate is not 100% rule coverage, not 100% so
 
 ## Ukrainian target boundary
 
-Narrow v36 remains `partial-research-only` and `target_compatible=false`. Narrow Soft may expose a provisional Ukrainian candidate through the existing IPA adapter, but it must not produce an accepted `ukrainian_orthography` result. The IPA → Ukrainian boundary and existing profile gate remain unchanged.
+Narrow v36 retains `partial-research-only` status as a source-phonology profile. Its selected 57-phone/sequence inventory is accepted by the typed IPA→Ukrainian adapter; provisional rows remain candidate-only. Soft fallback spans retain their low-confidence status and are not silently promoted.
 
 ## CLI
 
@@ -62,7 +62,7 @@ The required paired benchmark and exact-head software checks have completed:
 - **PASS — master/research artifacts:** [workflow run 48050569005](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48050569005).
 - **PASS — exhaustive test-case register extraction:** [workflow run 48050577942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48050577942).
 
-The benchmark establishes candidate availability and reproducible comparison mechanics, not 100% source-resolved coverage or pronunciation accuracy. The browser feature remains in stacked Draft PRs #544–#546 and is not deployed to the live site until that dependency chain is reviewed and merged. Local tests were not run in the implementation session because no local checkout/network was available; the repository's exact-head GitHub Actions performed the checks listed above.
+The benchmark establishes candidate availability and reproducible comparison mechanics, not 100% source-resolved coverage or pronunciation accuracy. The current adapter implementation and acceptance updates are in [PR #576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576). The live default-branch site changes only after the PR is merged and Pages deployment completes. Local tests were not run in the implementation session because no local checkout/network was available; the repository's exact-head GitHub Actions performed the checks listed above.
 ## Browser research selector
 
 The web UI exposes both profiles under **Режим докладного аналізу**:
@@ -74,4 +74,4 @@ The web UI exposes both profiles under **Режим докладного ана�
 
 The browser summary may report the verified six-corpus Soft candidate availability (100% for both profiles across 23,608 syllables; 111 low-confidence fallback syllables, including 71 from Seoul). This is an availability result, not accuracy or source-resolved coverage. Do not describe either profile as universally more accurate than g2pK.
 
-Narrow v36 is IPA-only in the UI while target_compatible=false. Its Ukrainian output is intentionally withheld until the IPA → Ukrainian target adapter is validated. The selector is an experiment interface, not a promotion of research candidates to accepted orthography.
+Narrow v36 now renders the selected IPA inventory through the typed Ukrainian target adapter. The source profile's partial status remains visible; only provisional mappings and unresolved/diagnostic segments are withheld from accepted output.

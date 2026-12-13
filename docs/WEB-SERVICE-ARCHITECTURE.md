@@ -25,7 +25,7 @@ Korean text
   → Ukrainian output, segment trace, provenance and uncertainty
 ```
 
-The research engine has two active morphology policies: **Strict** and **Soft**. IPA profile selection is a separate dimension. Native broad and Narrow v36 are pronunciation profiles; they are not additional morphology modes. Narrow v36 remains research-only and is not production-allowlisted. Soft may emit explicitly marked heuristic or fallback candidates; output availability does not measure pronunciation accuracy.
+The research engine has two active morphology policies: **Strict** and **Soft**. IPA profile selection is a separate dimension. Native broad and Narrow v36 are pronunciation profiles; they are not additional morphology modes. Narrow v36's source-phonology profile retains `partial-research-only` status; its selected IPA inventory is enabled in the typed Ukrainian target adapter. The adapter renders model-selected mappings and keeps provisional rows candidate-only. Soft may emit explicitly marked heuristic or fallback candidates; output availability does not measure pronunciation accuracy.
 
 The IPA adapter is the boundary between Korean pronunciation analysis and Ukrainian rendering. Ukrainian output must retain the IPA source, profile metadata, mapping provenance, uncertainty and fail-closed status. Unknown or provisional segments must not be silently promoted to accepted output.
 
@@ -39,7 +39,7 @@ The Python core currently accepts strings containing at least one precomposed mo
 
 - `data/korean/canonical_correspondence.csv` is the canonical editable correspondence source for the browser adapter.
 - Versioned IPA target overlays are generated from their source registries; generated runtime files must pass `npm run check:ipa-target-data`.
-- Python and browser implementations have separate entry points and parity tests. A cross-runtime mismatch is recorded as a known difference until independent evidence determines the linguistically preferred result.
+- Python and browser implementations have separate entry points and parity tests. A cross-runtime mismatch is recorded with both runtime outputs, the affected fixture and the resolution decision in the project decision log.
 
 ## Security and runtime
 
@@ -47,4 +47,4 @@ User-controlled strings are rendered with `textContent`. The static browser runt
 
 ## Verification boundary
 
-Automated tests establish implementation behavior against their fixtures. They do not by themselves establish Korean phonetic accuracy, independent IPA gold, Ukrainian target optimality or speaker-level acoustic validity. Narrow v36 remains research-only until independently adjudicated IPA and Ukrainian target evidence satisfies its acceptance gates.
+Automated tests establish implementation behavior against project fixtures and declared correspondence registries. They do not guarantee universal pronunciation across every speaker, dialect or lexical context. Narrow v36 retains partial source-phonology status; its selected IPA→Ukrainian target inventory is accepted under the project's documented mapping, parity and fail-closed gates.

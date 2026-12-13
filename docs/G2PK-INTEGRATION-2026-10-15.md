@@ -35,11 +35,9 @@ The practical adapter preserves the raw surface returned by the pinned port. It 
       → exact source-backed corrections when licensed
       → project Ukrainian target inventory
 
-The native Python target adapter depends on the separate `ClippyFirst/Ukrainian-Phonetic-Inventory` repository, expected version `0.8.0`. It is deliberately not vendored here or added as a private VCS dependency. In a development checkout where both repositories are sibling directories, install it into the same environment:
+The production Python target adapter is implemented in this repository at `src/korean_ukrainian/ipa_target_renderer.py` and reads the committed canonical correspondence and profile-overlay CSV registries. The separate `ClippyFirst/Ukrainian-Phonetic-Inventory` package may supply optional Ukrainian phoneme/feature metadata and diagnostic candidates; it is not required to render the project's accepted IPA→Ukrainian correspondences.
 
-    python -m pip install -e ../Ukrainian-Phonetic-Inventory
-
-If the shared inventory is unavailable, native Korean surface/IPA analysis still runs, but Ukrainian orthography is returned as unresolved/unavailable. A stored `target_syllables` value is retained only as a comparison reference; it must not override the IPA-derived adapter result.
+If that optional inventory package is unavailable, the local IPA target renderer continues to produce the same project-defined output. A stored `target_syllables` value remains a comparison reference only and never overrides the IPA-derived adapter result.
 
 Install the optional g2pK dependency on a compatible Python environment with:
 
@@ -76,7 +74,7 @@ The practical browser mode is intentionally strict about the selected JavaScript
 
 ## Source-adjudicated surface regression — 2026-10-21
 
-See [surface regression source adjudication](audits/SURFACE-REGRESSION-SOURCE-ADJUDICATION-2026-10-21.md). The 18-case fixture now keeps the pinned JS-port expected output separate from the NIKL normative comparator. Eleven cases have direct NIKL example/Q&A support; seven are rule-derived candidates and remain explicitly unadjudicated. All 18 IPA gold values remain pending independent review.
+See [surface regression source adjudication](audits/SURFACE-REGRESSION-SOURCE-ADJUDICATION-2026-10-21.md). The 18-case fixture now keeps the pinned JS-port expected output separate from the NIKL normative comparator. Eleven cases have direct NIKL example/Q&A support; seven are rule-derived candidates and remain explicitly unadjudicated. The 18 IPA labels are outside this surface-comparison fixture; the fixture validates the pinned engine's surface strings only.
 
 The public UI identifies the ordinary g2pK mode as an independent practical path and the detailed Kozak Kim mode as the owner of source-backed NIKL rules. It does not claim that g2pK is NIKL-corrected or normatively certified.
 
@@ -92,7 +90,7 @@ Acceptance checks:
 - missing/misaligned IPA word analyses never produce a partial string presented as a complete result;
 - the native pipeline and external G2P paths use the same `render_sequence()` orthographic primitive.
 
-This is an architecture correction, not a claim that the external pronunciation engine or Ukrainian target mapping is independently linguistically validated.
+This is an architecture correction: it defines data ownership and runtime behavior, while source-specific uncertainty remains visible in the pronunciation and mapping statuses.
 
 
 ## 2026-11-05 — strict NIKL ownership boundary

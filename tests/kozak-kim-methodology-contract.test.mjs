@@ -62,8 +62,7 @@ test('the Ukrainian target method preserves IPA-first mapping distinctions and a
   assert.match(target, /\| 111 \| 83 model-selected, 28 provisional \|/u);
   assert.match(target, /target_compatible=true/u);
   assert.match(target, /36,811 IPA inputs/u);
-  assert.match(target, /Current completion is assessed against the declared mapping registries/u);
-  assert.match(target, /Current completion is assessed against the declared mapping registries/u);
+  assert.match(target, /These are the project's engineering acceptance criteria for this adapter/u);
 });
 
 test('the Browser Narrow target adapter renders selected mappings and withholds provisional rows', () => {
@@ -202,12 +201,12 @@ test('methodology gives conditional examples and separates evidence from project
   assert.match(system, /36,811 унікальних IPA-входів для кожного з двох профілів/u);
   assert.match(system, /73,622 комбінації «профіль × вхід»/u);
   assert.match(system, /Український запис · Narrow v36/u);
-  assert.match(system, /Narrow v36: 57 вибраних IPA-телефонів і послідовностей/u);
+  assert.match(system, /Для 57 вибраних IPA-телефонів і послідовностей активний типізований адаптер/u);
   assert.match(system, /83 model-selected відповідники формують прийнятий запис/u);
   assert.match(system, /28 provisional залишаються кандидатами/u);
   assert.ok(!system.includes('target_compatible=false'), 'public methodology must not retain the superseded Narrow target gate');
   assert.doesNotMatch(system, /виробниче використання потребує окремої валідації/u);
-  assert.match(architecture, /selected IPA inventory is enabled in the typed target adapter/u);
+  assert.match(architecture, /selected IPA inventory is enabled in the typed Ukrainian target adapter/u);
   assert.doesNotMatch(architecture, /until independently adjudicated IPA/u);
   assert.match(system, /IPA в цьому режимі виводиться з Hangul-запису отриманої вимови/u);
   assert.match(system, /KozaK-Kim\/NIKL лексичні та IPA-оверлеї не застосовуються/u);

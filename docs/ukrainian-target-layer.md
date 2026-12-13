@@ -1,6 +1,6 @@
 # Ukrainian target layer
 
-## Current contract — 2026-12-10
+## Current contract — 2026-12-13
 
 The target pipeline is:
 
@@ -45,8 +45,8 @@ Length (`ː`), aspiration (`ʰ`), fortisness (`͈`), tone and other IPA features
 - The 2026-12-10 finite Narrow closure checks all 333 declared C–V pairs and 12,321 C–V–C renderer combinations. This proves trace/rendering closure for the declared inventory, not that every CVC combination is a legal Korean syllable or that every Ukrainian spelling is optimal.
 - The diacritic audit covers 1,140 single-mark and 22,800 ordered-pair cases over the selected Narrow units. Unsupported stacks fail closed.
 - The 2026-12-10 cross-runtime parity test compares 36,811 IPA inputs across Python and Browser for status, output, failure reason and trace fields. This proves implementation parity on that finite test set, not linguistic validity.
-- The recovered 24-form fixture is an input manifest only. Its IPA-gold and Ukrainian-gold labels remain unavailable; it cannot score Ukrainian target accuracy.
-- The project does not claim measured target-language accuracy or universal naturalness. Current completion is assessed against the declared mapping registries, source provenance, explicit statuses, fail-closed behavior, regression coverage, generated-data integrity and Python/Browser parity. These are the project's engineering acceptance criteria; external target-language review is not a prerequisite for completing the correspondence tables.
+- The recovered 24-form fixture is an input manifest for profile, candidate-availability and fail-closed diagnostics. Its workflow does not produce target-accuracy scores.
+- The project accepts its practical correspondence tables against the declared mapping registries, source provenance, explicit statuses, fail-closed behavior, regression coverage, generated-data integrity and Python/Browser parity. These are the project's engineering acceptance criteria for this adapter.
 
 The source-of-truth data are `data/korean/canonical_correspondence.csv`, `data/korean/ipa_target_overrides.csv` and `data/korean/narrow_v36_ipa_target_overrides.csv`. Research rationale and the finite closure evidence are in [the Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md) and the [master execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 
@@ -66,7 +66,7 @@ The public `ipaTargetForSource` adapter returns `text: null` when IPA is empty, 
 A sequence made only of syllable delimiters, word-boundary markers, or vowel-length marks (for example `.`, `#`, or `ː`) is not a valid successful target rendering. Both Python and browser adapters now return an unavailable result with `no_renderable_ipa_segments`; they do not return an empty Ukrainian spelling or mark modifier-only IPA as `model-selected`.
 
 
-The browser labels `model-selected` output as a project-defined correspondence that has not been independently validated. This is not a claim that the output is wrong; it accurately distinguishes deterministic application of the author's system from independent target-language adjudication.
+The Browser presents `model-selected` output as the project's accepted practical correspondence and retains its mapping ID, source note, scope and feature-loss explanation in the trace. The status identifies the project's decision state; `provisional` remains the candidate state.
 
 ## Korean aspiration and fortis output convention (2026-10-29)
 
@@ -90,7 +90,7 @@ The fallback contract is deliberately narrow:
 - unknown IPA or a missing target correspondence still fails closed rather than inventing a Ukrainian letter;
 - Strict and Soft behavior are unchanged.
 
-The table is the repository's **project practical correspondence table**, not a government-issued or independently certified Ukrainian standard. Its current rows are marked `model-selected`; this means the project has made an explicit mapping decision, not that an external authority has approved it. The 11,172-syllable Super-soft test proves structural candidate availability from this table, not pronunciation accuracy or target-language correctness.
+The table is the repository's **project practical correspondence table**, not an official Ukrainian state standard; it records the conventions used by this service. Its current rows are marked `model-selected`; this means the project has made an explicit mapping decision, not that an external authority has approved it. The 11,172-syllable Super-soft test proves structural candidate availability from this table, not pronunciation accuracy or target-language correctness.
 
 A relevant scholarly background source is O. M. Shchehel, “Практична транскрипція корейських імен українською мовою: порівняння, проблеми і пропозиції”, *Мовознавство* 1 (2009), pp. 76–87: https://movoznavstvo.org.ua/vsi-nomera-zhurnalu/statti/2009-1-sichen-lyutij/shchegel-o-m-praktichna-transkriptsiya-korejskikh-imen-ukrajinskoyu-movoyu-porivnyannya-problemi-i-propozitsiji. The article proposes practical transcription decisions for Korean names; it does not establish a current state-approved Ukrainian standard or supply a complete authoritative IPA-to-Ukrainian grapheme table. Accordingly, the repository labels its own table as a project convention rather than misattributing official normativity to that article.
 
