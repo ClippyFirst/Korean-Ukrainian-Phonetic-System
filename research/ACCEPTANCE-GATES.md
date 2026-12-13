@@ -3177,3 +3177,37 @@ PR #576 remains the only open PR at this checkpoint. It is mergeable, based on c
 | Vite chunk splitting | DEFERRED | Current measured performance baseline provides no reason to change chunk boundaries. |
 
 **Readiness:** the software and deployment pipeline are verified on main and the public site is deployed. The linguistic engine remains a research prototype: the Narrow v36 source-phonology profile retains its explicit partial/research status, while the selected IPA→Ukrainian adapter is accepted under the project's internal convention. Software test success is not presented as a phonetic-accuracy score.
+
+
+## 2026-12-14 — structural analysis module extraction
+
+- Extracted Korean input validation, orthographic decomposition, canonical syllable parsing and mutable surface-Hangul rendering into src/korean_ukrainian/structural_analysis.py.
+- pipeline.py imports and re-exports the same four callables, preserving existing public and internal import paths. Existing pipeline consumers require no migration.
+- Added tests/test_structural_analysis_module.py covering module-boundary identity, Hangul decomposition, mixed-script rejection and rendering from mutated phonological fields.
+- The test-first commit initially failed at module import as expected. After extraction, an assertion fixture was corrected to the actual Hangul composition 국깝; the final exact-head test matrix passes.
+- Current pipeline.py: 1,763 lines (previous checkpoint: 1,800); extracted structural module: 56 lines.
+
+### Exact-head evidence
+
+Branch head: febc1b56a1cc1832d883de4e7441313a644fd49b.
+- Tests [49173359402](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359402) — PASS: Browser tests/build; Python 3.11, 3.12 and 3.13; three runtime lock-regeneration checks; clean wheel installation; teacher-corpus audit.
+- Verify [49173359368](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359368) — PASS: Browser release gate, Python regression/data integrity and clean wheel. Conditional NIKL metadata-only job SKIPPED by policy.
+- Rendered desktop/tablet/mobile review [49173359464](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359464) — PASS.
+- Narrow Exact/CER [49173359337](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359337), Native-vs-g2pK [49173359336](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359336), UGTPHON [49173359347](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359347), optional g2pK [49173359403](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359403), holdout integrity [49173359411](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359411), research corpus artifacts [49173359384](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359384), test-case register [49173359412](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359412), morphology consensus [49173359484](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359484) and scratch teacher training [49173359335](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359335) — PASS.
+- Charsiu queue [49173359338](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359338) — SKIPPED by configured condition. Multi-engine diagnostic [49173359499](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359499) and research morphology smoke [49173359540](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49173359540) were still pending/in progress at this checkpoint; neither is a release-gate prerequisite.
+
+### Updated task ledger
+
+| Task | Status | Result |
+|---|---|---|
+| Narrow v36 selected-inventory target adapter | DONE_VERIFIED | DEC-2026-014 acceptance and exact-head release gates remain green. |
+| npm lockfile and clean install | DONE_VERIFIED | Mainline release gate passes. |
+| Python 3.11–3.13 locks and consistency checks | DONE_VERIFIED | Runtime lock regeneration, pip check, tests and clean wheel pass. |
+| Browser release gate and live Pages deployment | DONE_VERIFIED | Mainline Verify and Pages smoke pass. |
+| Responsive methodology and constrained-mobile baseline | DONE_VERIFIED | Rendered review and performance capture pass. |
+| Structural analysis module extraction | DONE_VERIFIED | Compatibility exports and four module-boundary regressions pass on Python 3.11–3.13. |
+| Further pipeline decomposition | PARTIAL | target_analysis.py, soft_fallbacks.py, lexical_pronunciations.py and structural_analysis.py are separate modules; pipeline.py remains 1,763 lines for subsequent cohesive extractions. |
+| Required status checks on main | BLOCKED — repository administration | Branch-protection/ruleset API returns HTTP 403; requires owner-level configuration. |
+| Vite chunk splitting | DEFERRED | Measured baseline does not justify changing split points. |
+
+PR [#579](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/579) contains this extraction and is ready for integration after exact-head checks. No repository settings or release configuration were changed.
