@@ -175,7 +175,8 @@ try {
     'Narrow Soft target note must identify low-confidence fallback fragments');
   assert.ok((await page.locator('#result-ukrainian').innerText()).trim().length > 0,
     'Narrow Soft must display the Ukrainian adaptation of its Narrow IPA');
-  assert.equal((await page.locator('#ukrainian-output-label').innerText()).trim(), 'Українська транскрипція');
+  assert.equal((await page.locator('#ukrainian-output-label').innerText()).trim(), 'Дослідницький результат',
+    'Narrow Soft fallback remains a low-confidence research candidate, not an accepted transcription');
   assert.equal(await page.locator('#ukrainian-copy-button').isVisible(), true,
     'Narrow Soft Ukrainian output must be copyable');
   assert.equal(await page.locator('.ua-output-switch').isVisible(), false);
