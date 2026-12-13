@@ -114,7 +114,9 @@ test('research evidence and historical comparisons remain preserved outside the 
   assert.match(evidenceRegister, /M-05/u);
   assert.match(evidenceRegister, /DONE_VERIFIED/u);
   assert.match(target, /Internal acceptance is based on source provenance/u);
+  assert.doesNotMatch(target, /independent expert review|independent Ukrainian gold set/iu);
   assert.match(gates, /Current acceptance status/u);
+  assert.doesNotMatch(system, /незалежний еталонний набір|незалежних фонетичних та перцептивних даних/u);
 });
 
 test('long-term gated corpus portfolio and executable benchmark matrix remain distinct', () => {
