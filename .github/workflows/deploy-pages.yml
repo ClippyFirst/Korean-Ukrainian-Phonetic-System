@@ -24,9 +24,9 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -43,9 +43,9 @@ jobs:
     needs: python-tests
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install dependencies
@@ -127,9 +127,9 @@ jobs:
           test -s "$asset_file"
           echo "Public Pages HTTP smoke passed for index.html, system.html, and the first JS asset at $base_url"
       - name: Check out source for live browser smoke
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js for live browser smoke
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install Playwright without changing project manifests
