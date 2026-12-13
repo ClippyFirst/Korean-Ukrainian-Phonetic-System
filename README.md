@@ -282,7 +282,7 @@ The following records describe the earlier PR #463 state before the controlled #
 Requires Node.js **22.12.0 or newer**.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -780,7 +780,7 @@ Requirements: Node.js 22+ and Python 3.11+ for the research layer.
 
 Web service:
 
-    npm install
+    npm ci
     npm test
     npm run build
     npm run dev

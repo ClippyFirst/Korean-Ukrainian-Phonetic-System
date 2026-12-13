@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - name: Install project dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build public pages
         run: npm run build
       - name: Audit bundled Ukrainian font character map
