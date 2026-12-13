@@ -29,7 +29,14 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-Research extras are optional. Inspect `pyproject.toml` and install only the extras needed for the task. Benchmark runners may require additional pinned system packages and external engines; prefer the corresponding GitHub Actions workflow and benchmark-register instructions.
+The CI test environment uses runtime-specific dependency locks: `requirements-ci-py3.11.lock`, `requirements-ci-py3.12.lock` and `requirements-ci-py3.13.lock`. Their source input is `requirements-ci.in`, which resolves the `dev` and `all` extras declared in `pyproject.toml`. CI recompiles each lock under its matching Python version and checks for drift. When changing project extras, regenerate the matching lock under that Python runtime with the pinned compiler (`pip==24.3.1`, `pip-tools==7.5.1`):
+
+```bash
+python -m pip install pip==24.3.1 pip-tools==7.5.1
+pip-compile --resolver=backtracking --output-file=requirements-ci-py3.11.lock requirements-ci.in
+```
+
+Repeat under Python 3.12 and 3.13, changing the output filename to the matching runtime. Research extras are optional. Inspect `pyproject.toml` and install only the extras needed for the task. Benchmark runners may require additional pinned system packages and external engines; prefer the corresponding GitHub Actions workflow and benchmark-register instructions.
 
 ## Linguistic and data contributions
 
