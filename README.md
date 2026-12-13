@@ -16,6 +16,7 @@ This README retains detailed engineering notes, dated benchmark snapshots and hi
 - **Python structure:** IPA target analysis, Soft fallback handling, lexical pronunciation processing, structural Hangul analysis and Narrow reference variants have dedicated modules with compatibility exports. pipeline.py is 773 lines; the remaining orchestration is tracked in the master handoff.
 - **Remaining repository administration:** required checks on main need owner-level branch-protection access (the available GitHub connection returns HTTP 403). Current performance measurements do not justify Vite chunk splitting.
 - **Mainline:** PR #579 is merged at 050273a5a0d199e89f1d9b881838fec9b8720553; no open PRs or issues remain. Mainline tests, release Verify, responsive review and live Pages smoke pass. See the [master handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) for exact evidence.
+- **Supplemental Korean benchmark:** the multi-engine run completed and produced the core UGTPHON/SIGMORPHON report. The Seoul/K-SPAN/IPA-Dict matrix is blocked by K-SPAN v2.1 transfer errors (HTTP 403; institutional mirror DNS failure); no six-corpus Narrow scores were produced.
 
 
 
