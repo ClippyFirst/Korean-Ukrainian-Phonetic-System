@@ -136,14 +136,6 @@ try {
       status.includes('IPA → українська транскрипція') &&
       ipa.length > 0 && output.length > 0 && label === 'Українська транскрипція';
   }, null, { timeout: 20000 });
-  console.log('LIVE_NARROW_STRICT_DIAGNOSTIC=' + JSON.stringify({
-    ipa: (await page.locator('#result-ipa').innerText()).trim(),
-    output: (await page.locator('#result-ukrainian').innerText()).trim(),
-    label: (await page.locator('#ukrainian-output-label').innerText()).trim(),
-    targetStatus: (await page.locator('#target-status-value').innerText()).trim(),
-    phonologyStatus: (await page.locator('#phonology-status-value').innerText()).trim(),
-    candidateSwitchVisible: await page.locator('.ua-output-switch').isVisible()
-  }));
   const narrowStrictStatus = (await page.locator('#phonology-status-value').innerText()).trim();
   const technicalIpaDetails = page.locator('#panel-extended-ipa .extended-ipa-details').first();
   await technicalIpaDetails.locator('summary').first().click();
@@ -183,7 +175,8 @@ try {
     'Narrow Soft target note must identify low-confidence fallback fragments');
   assert.ok((await page.locator('#result-ukrainian').innerText()).trim().length > 0,
     'Narrow Soft must display the Ukrainian adaptation of its Narrow IPA');
-  assert.equal((await page.locator('#ukrainian-output-label').innerText()).trim(), 'Українська транскрипція');
+  assert.equal((await page.locator('#ukrainian-output-label').innerText()).trim(), 'Дослідницький результат',
+    'Narrow Soft fallback remains a low-confidence research candidate, not an accepted transcription');
   assert.equal(await page.locator('#ukrainian-copy-button').isVisible(), true,
     'Narrow Soft Ukrainian output must be copyable');
   assert.equal(await page.locator('.ua-output-switch').isVisible(), false);
