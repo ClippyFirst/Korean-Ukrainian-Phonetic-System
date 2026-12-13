@@ -6996,3 +6996,13 @@ Current branch head: `c83264161c58c6eebf7099633de5fb3b9c79be9b`; comparison with
 - **Optional research jobs:** Charsiu [49167467917](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467917) — SKIPPED by configured condition. Korean G2P neural teacher seed portfolio [49167467951](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467951) was still running and multi-engine diagnostic [49167467952](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467952) was pending at this checkpoint; neither is a required software release gate.
 - **Remaining repository-admin item:** required Verify/deployment checks on `main` remain owner-controlled; the available branch-protection endpoint returned HTTP 403. No external settings were changed.
 - **Readiness:** software-verified research prototype; exact-head software and visual checks pass. PR #576 remains open and unmerged.
+
+
+### Final documentation-head verification — 2026-12-13
+
+- Documentation head entering this final handoff update: `3d774d40d7b53177ff6f5147ea4ce0026bf64038`. The code/test head remains `24888c0cdc39ca5eccbb8f1116d6510c5ffd686f`; no runtime code changed after it.
+- Documentation-head Tests [49168483747](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49168483747) — PASS: Browser tests/build, Python 3.11/3.12/3.13, all lock freshness checks, clean wheel and teacher-corpus audit.
+- Documentation-head Verify [49168483831](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49168483831) — PASS: browser release gate, Python regression/data integrity and clean wheel; NIKL metadata-only step SKIPPED by policy.
+- Documentation-head rendered review [49168483903](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49168483903) — PASS, including refreshed desktop and constrained-mobile performance capture.
+- Optional seed portfolio [49168483936](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49168483936) remained in progress; multi-engine diagnostic [49168483777](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49168483777) remained pending. These optional research runs are not required for software acceptance.
+- PR #576 remains open, unmerged and mergeable. There are no open issues and no other open PRs. Required main-branch checks remain owner-controlled because the available branch-protection endpoint returned HTTP 403.
