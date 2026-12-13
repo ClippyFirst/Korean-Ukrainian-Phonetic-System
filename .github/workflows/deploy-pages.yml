@@ -50,10 +50,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Run browser regression tests
-        run: npm test
-      - name: Build both public pages
-        run: npm run build
+      - name: Run the complete browser release gate
+        run: npm run check:release
+      - name: Verify both public pages were built
+        run: test -s dist/index.html && test -s dist/system.html
       - name: Verify public pages and every directly linked methodology document are in the artifact
         run: |
           test -f dist/index.html
