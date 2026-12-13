@@ -309,6 +309,15 @@ export function ipaTargetForProfile(source, ipaResult, options = {}) {
       reason: 'ipa_profile_metadata_incomplete', mappingTrace: []
     };
   }
+  if (ipaResult.ipa_is_diagnostic_only === true || ipaResult.diagnostic_only === true) {
+    return {
+      text: null, syllables: [], unknown: '', status: 'unavailable',
+      reason: 'diagnostic_ipa_not_accepted',
+      ipa_profile: profile, ipa_profile_version: version,
+      ipa_profile_level: level, ipa_profile_status: profileStatus,
+      mappingTrace: []
+    };
+  }
   const profileKey = `${profile}@${version}:${level}`;
   const projectApprovedPartial = allowProjectApprovedPartial &&
     profileKey === NARROW_V36_PROFILE_KEY && profileStatus === 'partial-research-only';

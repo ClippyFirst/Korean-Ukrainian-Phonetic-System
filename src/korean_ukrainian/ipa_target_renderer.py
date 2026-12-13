@@ -369,11 +369,11 @@ def render_profiled_ipa_to_ukrainian(
     allow_provisional: bool = False,
     allow_project_approved_partial: bool = False,
 ) -> dict[str, Any]:
-    """Fail closed unless a complete, explicitly approved IPA profile is supplied.
+    """Render only an exact allowlisted profile through its target adapter.
 
-    The raw-string renderer remains available for research and legacy callers.
-    Production callers should pass the structured IPA result to this guard so
-    unadjudicated or partial profiles cannot be mistaken for approved input.
+    Project-approved partial source profiles require the explicit
+    allow_project_approved_partial opt-in. Source status and provisional
+    correspondence statuses remain visible and are never silently promoted.
     """
     if not isinstance(allow_provisional, bool):
         raise TypeError("allow_provisional must be a bool")
@@ -410,6 +410,8 @@ def render_profiled_ipa_to_ukrainian(
         or not isinstance(profile_status, str) or not profile_status
     ):
         return {**base, "reason": "ipa_profile_metadata_incomplete"}
+    if ipa_result.get("ipa_is_diagnostic_only") or ipa_result.get("diagnostic_only"):
+        return {**base, "reason": "diagnostic_ipa_not_accepted"}
     profile_key = f"{profile}@{version}:{level}"
     project_approved_partial = (
         allow_project_approved_partial
