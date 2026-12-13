@@ -121,7 +121,8 @@ test('current repository documentation records exact benchmark, rights and resea
   const repositoryAudit = read('docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md');
   const acceptance = read('research/ACCEPTANCE-GATES.md');
   for (const phrase of [
-    'research prototype, not independently research-certified or release-ready',
+    'software-verified research prototype',
+    'not yet release-ready as an authoritative transcription standard',
     '42226435101',
     '42226435403',
   ]) assert.ok(rootReadme.includes(phrase), 'README missing current status evidence: ' + phrase);
@@ -130,7 +131,7 @@ test('current repository documentation records exact benchmark, rights and resea
     '15 exact standard-form runtime dispositions',
     '181 profile-convention cases',
     '12 abstentions + 28 unadjudicated',
-    'independent Ukrainian target review',
+    'Narrow v36 target adapter',
   ]) assert.ok(repositoryAudit.toLowerCase().includes(phrase.toLowerCase()), 'repository audit missing current disposition: ' + phrase);
   assert.ok(acceptance.includes('42226435101'), 'acceptance gates missing the mandatory multi-engine result');
   assert.ok(acceptance.includes('SKIPPED'), 'acceptance gates must distinguish skipped optional jobs');
