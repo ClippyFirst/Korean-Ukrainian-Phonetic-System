@@ -2993,3 +2993,22 @@ Overall readiness remains a software-verified research prototype, not release-re
 - Runtime corrections: length-only input is unavailable, length markers are validated before syllable splitting, and dictionary-derived [한ː게] IPA is corrected to [haːn|ɡe].
 
 Software closure does not prove phonotactic legality or independent target accuracy; the gold/reviewer gate remains open.
+
+
+---
+
+## 2026-12-13 — technical-debt verification checkpoint
+
+**Software release gate: DONE_VERIFIED on implementation head `5fdf20df6d08175d5ffde8fb1f849a1b07cfc852`.** Verify [49111184784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184784) and Tests [49111184696](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184696) passed. This includes browser tests/build, npm high-severity audit, source-rights audit, generated IPA target-data freshness, Python regression/data integrity, clean wheel install, `pip check`, Python 3.11/3.12/3.13 and teacher-corpus audit. NIKL metadata-only inventory and conditional Charsiu rule review were skipped, not passed.
+
+**Remaining acceptance gates:**
+
+- **BLOCKED — reproducible JavaScript install:** generate and commit a real npm lockfile, verify clean `npm ci`, then use `npm ci` in CI. No synthetic lock data is acceptable.
+- **BLOCKED — reproducible Python environment:** resolve dependency extras and create a version-aware lock/constraints strategy tested on Python 3.11–3.13.
+- **BLOCKED — protected-branch enforcement:** repository owner must configure required status checks for Verify and deployment; no external settings were changed in this pass.
+- **BLOCKED — independent Narrow IPA and Ukrainian target acceptance:** obtain qualified speaker-/dialect-/style-matched IPA adjudication and versioned Ukrainian target gold/reviewer evaluation. Narrow v36 remains research-only; target compatibility and production allowlist stay disabled.
+- **BLOCKED — g2pK cross-runtime alignment:** independently adjudicate known surface differences before changing runtime outputs.
+- **TODO — performance evidence:** capture mobile/network baseline before Vite chunk splitting.
+- **DEFERRED — Python pipeline extraction:** stage module extraction only when full local parity testing is available.
+
+The current implementation is software-verified as a research prototype. Linguistic accuracy certification and production release criteria remain open.

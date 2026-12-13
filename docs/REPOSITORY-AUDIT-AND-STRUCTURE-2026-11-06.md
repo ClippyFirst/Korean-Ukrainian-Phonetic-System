@@ -2296,3 +2296,22 @@ The user-facing `system.html` received a full editorial pass informed by [blader
 - Final PR head `a7bfe1a85cef07ee1fa9bafb324d4a819c728d6f`: npm tests 1,869/1,869 PASS; build PASS; browser G2P PASS; Python regression/data integrity PASS; Python 3.11/3.12/3.13 PASS; teacher-corpus audit PASS; clean wheel PASS; corpus generation PASS; exhaustive test-case extraction/validation PASS; rendered desktop/laptop/tablet/390px/320px review and methodology responsive sizing PASS. NIKL metadata-only inventory SKIPPED by workflow policy.
 - Structural invariants: 26 tables, 315 rows, 1,143 cells, 17 H2 headings, 28 unique IDs, zero broken anchors. Static prose scan found zero contrastive “не X, а Y” / “а не” patterns and zero matches for the checked stock transitions.
 - PR #574 remains OPEN and unmerged; no runtime, IPA, phonological-rule, mapping, corpus or production-allowlist data changed.
+
+
+---
+
+## 2026-12-13 — repository technical-debt verification checkpoint
+
+The current technical-debt implementation is on `fix/repository-technical-debt-2026-12-13`, PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), based on `main` at `9064f3b536a826039f3a19b568ed9104a60d3e26`. Implementation head `5fdf20df6d08175d5ffde8fb1f849a1b07cfc852` is 50 commits ahead and 0 behind the default branch.
+
+**Exact-head software verification: DONE_VERIFIED.** Verify [49111184784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184784) and Tests [49111184696](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184696) completed successfully. Verify passed the canonical browser release gate, including browser tests, npm high-severity audit, source-rights audit, generated IPA target-data freshness and production build; Python regression/data integrity and clean wheel installation also passed. The test matrix passed Python 3.11/3.12/3.13, `pip check`, web tests/build, wheel install and teacher-corpus audit. Browser G2P, Narrow Exact/CER, research artifacts, holdout integrity, corpus split, editorial visual review and related diagnostics passed on the same implementation head. Optional NIKL metadata inventory and Charsiu rule review were skipped by policy/conditions and are not counted as passes.
+
+### Updated task ledger
+
+- **DONE_VERIFIED:** release gate, Vite 8.4.2 security remediation, npm audit, source-rights gate, generated IPA target-data check, production build, Node 24-compatible workflow actions, Python regression, `pip check`, clean wheel, Python 3.11–3.13 matrix, browser G2P, teacher-corpus audit and research artifact checks.
+- **DONE_VERIFIED (diagnostic scope):** cross-runtime g2pK comparisons and regression assertions. Known JS/Python surface differences remain documented; no IPA or Ukrainian gold is inferred.
+- **BLOCKED:** npm lockfile/`npm ci` pending a real npm resolver run in a supported environment; Python lock/constraints pending multi-version dependency resolution; required status checks pending repository-owner settings; independent Narrow IPA and Ukrainian target gold pending qualified adjudication and reviewed references; g2pK output alignment pending linguistic evidence.
+- **TODO / measurement required:** Vite chunk/performance optimization, gated on representative mobile/network baselines.
+- **DEFERRED:** staged extraction of the 2,426-line Python pipeline until behavior parity can be exercised locally.
+
+No unsupported linguistic outputs were introduced. Narrow v36 remains research-only and the production profile allowlist remains empty. The repository is software-verified but remains a research prototype, not production-certified. The full task ledger and exact evidence links are in the latest section of [the master execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).

@@ -6807,3 +6807,40 @@ PR #571 is ready for merge after the documentation-inclusive exact-head checks c
 - Task ledger: prose rewrite — DONE_VERIFIED; profile/IPA/table preservation — DONE_VERIFIED (26 tables, 315 rows, 1,143 cells; 17 H2 headings, 28 unique IDs, zero broken in-page anchors); runtime/phonological/data behavior unchanged — DONE_VERIFIED by diff scope and regression checks; publication — DEFERRED pending PR review/merge.
 
 Acceptance: all required checks pass on the final PR head; rendered methodology remains legible at desktop and mobile widths; the page retains all section anchors, tables and profile/evidence distinctions.
+
+
+---
+
+## 2026-12-13 — exact-head technical-debt verification and disposition
+
+**Code verification: DONE_VERIFIED on implementation head `5fdf20df6d08175d5ffde8fb1f849a1b07cfc852`.** The documentation checkpoint is a separate commit; the implementation tested below is unchanged.
+
+- Default branch baseline: `main` at `9064f3b536a826039f3a19b568ed9104a60d3e26`.
+- Working branch: `fix/repository-technical-debt-2026-12-13`; PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), open and unmerged.
+- Branch comparison before this checkpoint: 50 commits ahead, 0 behind `main`; merge base equals the current default-branch head.
+- Exact implementation head: `5fdf20df6d08175d5ffde8fb1f849a1b07cfc852`.
+- Verify [49111184784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184784) — PASS. Tests [49111184696](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184696) — PASS.
+- Verify jobs: clean wheel installation, Python regression/data integrity, Browser regression/build all PASS; optional official NIKL metadata-only inventory SKIPPED by policy.
+- Tests jobs: web tests/install/build, Python 3.11/3.12/3.13, `pip check`, clean wheel installation and teacher-corpus audit all PASS.
+- Verify's canonical `npm run check:release` passed, including tests, high-severity npm audit, source-rights audit, generated IPA target-data check and production build. Vite is pinned to 8.4.2.
+- Additional exact-head diagnostics passed: Browser G2P, Narrow primary Exact/CER, morphology consensus, paired Native-vs-g2pK, multi-engine diagnostic, external UGTPHON, teacher corpus split, holdout manifest integrity, master/research artifacts, exhaustive register extraction and editorial visual review. Charsiu rule-review queue was SKIPPED by condition, not passed.
+
+### Final task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Release-gate wiring, dependency advisory remediation, rights/data checks and production build | DONE_VERIFIED | Exact-head Verify 49111184784; `check:release` passed. |
+| Browser and Python regression, clean wheel, supported Python matrix | DONE_VERIFIED | Runs 49111184696 and 49111184784; Python 3.11/3.12/3.13 passed. |
+| Node 24-compatible workflow actions and same-ref run cancellation | DONE_VERIFIED | Exact-head test/Verify and Browser G2P workflows passed. |
+| g2pK cross-runtime comparison and regression coverage | DONE_VERIFIED as diagnostic contract | Known JS/Python differences remain explicit; neither comparator is promoted to IPA or Ukrainian gold. |
+| npm lockfile and clean `npm ci` | BLOCKED — execution environment | No local npm/package-registry execution is available in this GitHub-only session. Acceptance: generate a real `package-lock.json` with npm, run `npm ci`, then switch CI from transient `npm install` and rerun release gates. No synthetic lockfile was committed. |
+| Python dependency lock/constraints | BLOCKED — resolver evidence | No clean multi-version resolution environment is available here. Acceptance: resolve declared extras for Python 3.11–3.13, produce a reproducible lock/constraints strategy, and verify wheel/install plus `pip check` on each version. |
+| Required status checks on `main` | BLOCKED — repository administration | Branch protection/rulesets were not changed. Acceptance: owner configures required Verify and deployment checks after confirming stable check names. |
+| Extract the 2,426-line `pipeline.py` | DEFERRED | No demonstrated behavior defect; safe extraction requires local parity-capable execution and staged regression runs. |
+| Vite chunk splitting/performance | TODO — measurement required | Build warning alone does not establish a user-visible regression. Acceptance: capture representative mobile/network baseline, then compare loading and interaction metrics after splitting. |
+| Independent Narrow IPA and Ukrainian target gold | BLOCKED — missing expert/reference evidence | No independent speaker-/dialect-/style-matched Narrow IPA adjudication or versioned Ukrainian target gold exists. Narrow v36 remains research-only; production allowlist remains empty. |
+| Resolve known JS/Python g2pK divergences | BLOCKED — linguistic adjudication | NIKL surface comparators are recorded, but no independent IPA/target evidence justifies changing runtime outputs. |
+
+### Repository and release disposition
+
+Tested software paths are verified and the release gate is green. The repository remains a deployed research prototype; it is not linguistically accuracy-certified or production-ready. No phonological rules, IPA inventories, Ukrainian mapping values, corpus rows, licensing decisions or production allowlists were changed in this technical-debt pass. No research branch was deleted and no external setting was changed. PR #576 remains open for owner review. The documentation checkpoint does not claim CI for its resulting commit; workflows must complete on the updated branch head.
