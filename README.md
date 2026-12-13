@@ -8,14 +8,14 @@
 
 This README retains detailed engineering notes, dated benchmark snapshots and historical research checkpoints. For the current user-facing explanation, start with `system.html`; do not treat old dated sections below as current runtime documentation.
 
-## Current repository state — 2026-12-13
+## Current repository state — 2026-12-14
 
 - **Public service:** [GitHub Pages app](https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/) is deployed; the mainline live-browser smoke passes.
 - **Narrow v36 target adapter:** selected inventory accepted under [DEC-2026-014](research/DECISION-LOG.md); 57 selected IPA phones/sequences are covered by 28 profile overrides and 29 inherited correspondences. The 111-row registry has 83 model-selected and 28 provisional rows.
 - **Reproducible builds:** npm lockfile/clean install and Python 3.11–3.13 locks are committed; release-gate, source-rights, generated-data, Browser, Python and wheel checks pass.
 - **Python structure:** IPA target analysis, Soft fallback handling, lexical pronunciation processing, structural Hangul analysis and Narrow reference variants have dedicated modules with compatibility exports. pipeline.py is 773 lines; the remaining orchestration is tracked in the master handoff.
 - **Remaining repository administration:** required checks on main need owner-level branch-protection access (the available GitHub connection returns HTTP 403). Current performance measurements do not justify Vite chunk splitting.
-- **Open work items:** no open PRs or issues remain. See the [master handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) for exact commit and workflow evidence.
+- **Mainline:** PR #579 is merged at 050273a5a0d199e89f1d9b881838fec9b8720553; no open PRs or issues remain. Mainline tests, release Verify, responsive review and live Pages smoke pass. See the [master handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) for exact evidence.
 
 
 
