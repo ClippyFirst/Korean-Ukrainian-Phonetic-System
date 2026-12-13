@@ -12,7 +12,9 @@
 - **Dependency reproducibility — DONE_VERIFIED:** npm lockfile v3 with `npm ci`; Python locks for 3.11, 3.12 and 3.13 with pinned pip-tools regeneration checks.
 - **Responsive methodology and performance review — DONE_VERIFIED:** rendered review [49167467955](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467955) passed nested text geometry, clipped-text checks, table sizing and five viewport widths; it also recorded desktop and constrained-mobile cold-load metrics.
 - **BLOCKED:** required Verify/deployment status checks on `main`; repository-administration access returned HTTP 403.
-- **DONE_VERIFIED:** performance baseline captured on five cold samples per page/profile; service mobile FCP/LCP 648 ms and load 1.20 s, methodology LCP 768 ms and load 682 ms.\n- **DEFERRED:** Vite chunk splitting; measured data do not justify a split-point change.\n- **PARTIAL:** 442-line IPA target-analysis extraction from `pipeline.py` into `target_analysis.py`, with compatibility re-exports and regression coverage; remaining pipeline decomposition stays staged.
+- **DONE_VERIFIED:** performance baseline captured on five cold samples per page/profile; service mobile FCP/LCP 648 ms and load 1.20 s, methodology LCP 768 ms and load 682 ms.
+- **DEFERRED:** Vite chunk splitting; measured data do not justify a split-point change.
+- **PARTIAL:** 442-line IPA target-analysis extraction from `pipeline.py` into `target_analysis.py`, with compatibility re-exports and regression coverage; remaining pipeline decomposition stays staged.
 - **Readiness:** software-verified implementation on PR #576. Final documentation-head CI and mainline integration are tracked separately; the project makes no quantitative target-accuracy claim.
 
 ---

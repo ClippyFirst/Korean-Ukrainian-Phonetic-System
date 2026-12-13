@@ -10,7 +10,8 @@
 - **DONE_VERIFIED — release gate:** Verify and Pages invoke `npm run check:release`, including npm high-severity audit, source-rights audit, IPA target-data freshness, browser tests and production build.
 - **DONE_VERIFIED — responsive methodology:** rendered nested-geometry and table-layout checks across desktop, laptop, tablet and mobile widths; manual screenshot review recorded in the master handoff.
 - **BLOCKED — repository administration:** required Verify/deployment checks on `main` could not be configured through the available GitHub connection (HTTP 403).
-- **DONE_VERIFIED — performance baseline:** five cold samples per page on desktop and constrained mobile; service mobile FCP/LCP 648 ms and load 1.20 s; methodology LCP 768 ms and load 682 ms. Main JS transfer 137.2 kB; current measurements do not show a bottleneck that warrants splitting.\n- **DEFERRED — Vite chunk splitting:** preserve the measured baseline and change split points only if a later comparable run shows a user-visible regression.
+- **DONE_VERIFIED — performance baseline:** five cold samples per page on desktop and constrained mobile; service mobile FCP/LCP 648 ms and load 1.20 s; methodology LCP 768 ms and load 682 ms. Main JS transfer 137.2 kB; current measurements do not show a bottleneck that warrants splitting.
+- **DEFERRED — Vite chunk splitting:** preserve the measured baseline and change split points only if a later comparable run shows a user-visible regression.
 - **PARTIAL — Python structure:** extracted 442 lines of IPA feature/target analysis into `target_analysis.py`, retained pipeline-level compatibility exports and added a module-boundary regression. `pipeline.py` is 2,006 lines; continue in small parity-tested stages.
 - **Optional research jobs:** optional neural inference and conditional Charsiu jobs are not release-gate prerequisites. A skipped job is not counted as a pass.
 
