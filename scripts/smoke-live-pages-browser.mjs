@@ -136,6 +136,14 @@ try {
       status.includes('IPA → українська транскрипція') &&
       ipa.length > 0 && output.length > 0 && label === 'Українська транскрипція';
   }, null, { timeout: 20000 });
+  console.log('LIVE_NARROW_STRICT_DIAGNOSTIC=' + JSON.stringify({
+    ipa: (await page.locator('#result-ipa').innerText()).trim(),
+    output: (await page.locator('#result-ukrainian').innerText()).trim(),
+    label: (await page.locator('#ukrainian-output-label').innerText()).trim(),
+    targetStatus: (await page.locator('#target-status-value').innerText()).trim(),
+    phonologyStatus: (await page.locator('#phonology-status-value').innerText()).trim(),
+    candidateSwitchVisible: await page.locator('.ua-output-switch').isVisible()
+  }));
   const narrowStrictStatus = (await page.locator('#phonology-status-value').innerText()).trim();
   const technicalIpaDetails = page.locator('#panel-extended-ipa .extended-ipa-details').first();
   await technicalIpaDetails.locator('summary').first().click();
