@@ -7048,3 +7048,34 @@ Code head: `7a4153cd6b0df11aaeeef35f81996d285e232bc3`.
 | Vite chunk splitting | DEFERRED | Current measured baseline does not justify a split-point change. |
 
 PR #576 remains the only open PR at this checkpoint. It is mergeable, based on current `main` with zero commits behind. No repository settings or release configuration were changed.
+
+
+## 2026-12-13 — final mainline and public deployment closeout
+
+- PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576) was squash-merged as **8958468fffdf9ba4d3bc1dd7c13e0a77c033bfd9**.
+- PR [#577](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/577) was squash-merged as **8f0576f545a4097cf7e1b78b9f58367e43aa6c39**; it aligns the live Narrow Soft smoke expectation with the correct low-confidence research-result label. Narrow Strict selected mappings continue to show the accepted Ukrainian transcription label.
+- Current main: **8f0576f545a4097cf7e1b78b9f58367e43aa6c39**.
+- No open pull requests or issues remain.
+
+### Final mainline evidence
+
+- Tests [49171885367](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49171885367) — PASS: Browser regression/build, Python 3.11/3.12/3.13, all three lock-regeneration checks, clean wheel installation and teacher-corpus audit.
+- Verify [49171885305](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49171885305) — PASS: canonical browser release gate, Python regression/data integrity and clean wheel. The conditional NIKL metadata-only step was SKIPPED by policy.
+- Responsive/performance review [49171885335](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49171885335) — PASS.
+- GitHub Pages deployment [49171885412](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49171885412) — PASS: build, public-page smoke, and live Playwright browser smoke using an adversarial Korean passage. The updated live check also verifies the Narrow Soft fallback label.
+
+### Final task ledger
+
+| Task | Status | Result |
+|---|---|---|
+| Narrow v36 selected-inventory IPA→Ukrainian adapter | DONE_VERIFIED | Accepted under DEC-2026-014 and covered by exact profile, status separation, generated-data validation, Python/Browser parity and regression gates. |
+| npm lockfile, clean npm ci, high-severity audit | DONE_VERIFIED | Mainline release gate passes. |
+| Python 3.11–3.13 dependency locks and pip check | DONE_VERIFIED | All runtime locks, regeneration checks, test suites and clean wheel pass. |
+| Browser release gate, source-rights audit, IPA target-data freshness and production build | DONE_VERIFIED | Mainline Verify passes. |
+| Responsive methodology and constrained-mobile performance baseline | DONE_VERIFIED | Rendered review passes; measurements do not justify Vite split-point changes. |
+| Live GitHub Pages deployment and browser smoke | DONE_VERIFIED | Deployment and live adversarial browser smoke pass. |
+| Python pipeline decomposition | PARTIAL | target_analysis.py, soft_fallbacks.py and lexical_pronunciations.py extracted; pipeline.py remains 1,800 lines for future staged work. |
+| Required status checks on main | BLOCKED — repository administration | Available branch-protection/ruleset access returns HTTP 403; repository owner configuration is required. |
+| Vite chunk splitting | DEFERRED | Current measured performance baseline provides no reason to change chunk boundaries. |
+
+**Readiness:** the software and deployment pipeline are verified on main and the public site is deployed. The linguistic engine remains a research prototype: the Narrow v36 source-phonology profile retains its explicit partial/research status, while the selected IPA→Ukrainian adapter is accepted under the project's internal convention. Software test success is not presented as a phonetic-accuracy score.

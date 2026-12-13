@@ -8,6 +8,16 @@
 
 This README retains detailed engineering notes, dated benchmark snapshots and historical research checkpoints. For the current user-facing explanation, start with `system.html`; do not treat old dated sections below as current runtime documentation.
 
+## Current repository state — 2026-12-13
+
+- **Public service:** [GitHub Pages app](https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/) is deployed; the mainline live-browser smoke passes.
+- **Narrow v36 target adapter:** selected inventory accepted under [DEC-2026-014](research/DECISION-LOG.md); 57 selected IPA phones/sequences are covered by 28 profile overrides and 29 inherited correspondences. The 111-row registry has 83 model-selected and 28 provisional rows.
+- **Reproducible builds:** npm lockfile/clean install and Python 3.11–3.13 locks are committed; release-gate, source-rights, generated-data, Browser, Python and wheel checks pass.
+- **Python structure:** IPA target analysis, Soft fallback handling and lexical pronunciation loading have separate modules with compatibility exports. The remaining 1,800-line pipeline is a staged refactoring task.
+- **Remaining repository administration:** required checks on main need owner-level branch-protection access (the available GitHub connection returns HTTP 403). Current performance measurements do not justify Vite chunk splitting.
+- **Open work items:** no open PRs or issues remain. See the [master handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) for exact commit and workflow evidence.
+
+
 
 > **Benchmark snapshot (2026-12-07; historical diagnostic):** Native broad is v2 and Python/Browser Extended Narrow is v36. Reference-aware Exact/CER removes only U+031D, U+0339, U+031E and U+0320 from captured predictions for all 11 engine identities; gold IPA is immutable and all other phonetic distinctions remain significant. Other Narrow Type 1 allowances remain Narrow-only; Type 2 notation crosswalks remain profile-scoped; Type 3/4 changes remain research-only. The exact-head 11-engine × six-track matrix (66 cells) was regenerated successfully in [workflow 47853915868](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915868), artifact 16078073276 (SHA-256 `d167d00663058c33f6044c1ef37ad6db3bcd49303f3d10402500361faa7c798d`). Exact-head Verify [47853915876](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915876) passed. The new artifact reproduces the prior normalized 66-cell matrix exactly; comparison with the pre-change artifact shows only three changed cells (Narrow SIGMORPHON +1 Exact, Narrow Seoul −14 Exact, Narrow K-SPAN Conservative CER −0.0106 pp). See the [authoritative matrix report](docs/SIX-CORPUS-ALTERNATIVE-AWARE-EXACT-MATRIX-2026-12-06.md), [PR #543](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/543) (Draft/Open, stacked on PR #542), and the [execution handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md). The historical Native Broad 52.7387% is not comparable because its old scorer also normalized gold IPA. Older v35/v34 rows remain historical and must not be cited as v36 results.
 
