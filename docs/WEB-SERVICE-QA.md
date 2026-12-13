@@ -125,3 +125,14 @@ The browser research engine now distinguishes three levels by confidence/coverag
 **Exact-head verification:** PR #466 head 7ee23c8ab1984e7ae156c4a25360a0d167ea6ef7; Verify workflow [42843823095](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42843823095) **PASS** — Python regression/data integrity, full browser regression suite, source redistribution rights gate, Vite build and generated-page checks. The new Super-soft regression exercises all 11,172 modern Hangul syllable blocks through IPA → Ukrainian mapping; existing Soft coverage/adversarial tests preserve the former broad heuristic behavior. NIKL metadata-only inventory remains **SKIPPED**.
 
 **Evidence boundary:** 100% Super-soft coverage is availability of a typed grapheme-derived candidate, not 100% correct Korean pronunciation. Earlier benchmark reports predate this mode reassignment and must not be relabelled as measurements of the new Soft/Super-soft definitions. Rerun the full benchmark matrix against the merged exact main commit before publishing updated comparative scores. GitHub Pages deployment is also pending until the PR is merged and the main-branch Pages workflow completes.
+
+
+## 2026-12-13 — exact-head release and rendered QA
+
+PR head `8640543a999258c51acf10a446998e0abc64d441` passed:
+
+- Browser tests and production build, Python 3.11/3.12/3.13, all three lock freshness checks, clean wheel installation and teacher-corpus audit in [Tests 49164129378](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129378).
+- The canonical release gate, Python regression/data integrity and clean wheel installation in [Verify 49164129414](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129414).
+- Rendered desktop/tablet/mobile review in [49164129475](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129475).
+
+The visual review checks the service and methodology across desktop, laptop, tablet, mobile and narrow-mobile widths, including the methodology's nested text and wide-table scrolling behavior. The manually inspected screenshots at 1440, 390 and 320 px are recorded in the master handoff.

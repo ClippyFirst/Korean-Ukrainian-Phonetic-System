@@ -6,8 +6,8 @@ Final remediation status — 2026-12-13
 
 - Baseline `main`: `9064f3b536a826039f3a19b568ed9104a60d3e26`.
 - Working branch: `fix/repository-technical-debt-2026-12-13`.
-- PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), based on current main; 92 commits ahead and 0 behind at the last branch comparison.
-- Latest implementation head: `c83264161c58c6eebf7099633de5fb3b9c79be9b`; documentation and test-contract follow-ups are recorded in the master handoff.
+- PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), based on current main; 97 commits ahead and 0 behind at the last branch comparison.
+- Runtime implementation head: `c83264161c58c6eebf7099633de5fb3b9c79be9b`. Latest documentation/test-contract head: `8640543a999258c51acf10a446998e0abc64d441`.
 
 ## Current task ledger
 
@@ -28,14 +28,16 @@ Final remediation status — 2026-12-13
 
 ## Exact-head verification observed
 
-Last fully verified code/documentation checkpoint: `53c2107c1aadcd3219a81af98cfbdc5f456e45f1`.
+Latest fully verified PR head: `8640543a999258c51acf10a446998e0abc64d441`.
 
-- Tests [49145679335](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679335) — PASS: browser tests/build, Python 3.11/3.12/3.13, three Python lock freshness checks, clean wheel and teacher-corpus audit.
-- Verify [49145679367](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679367) — PASS: complete browser release gate, Python regression/data integrity and clean wheel.
-- Rendered desktop/tablet/mobile review [49145679398](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679398) — PASS.
-- Browser G2P, Narrow Exact/CER, paired Native-vs-g2pK, morphology consensus, UGTPHON, research morphology smoke, teacher corpus, holdout integrity, NIKL local inventory and master/research artifacts passed.
-- Conditional Charsiu queue was SKIPPED by condition; optional NIKL metadata-only Verify step was SKIPPED by policy. Neither is counted as a pass.
-- No local shell test is claimed; this continuation used the GitHub connector. Exact-head CI is the verification evidence.
+- Tests [49164129378](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129378) — PASS: browser tests and production build; Python 3.11, 3.12 and 3.13; three Python lock freshness checks; clean wheel; teacher-corpus audit.
+- Verify [49164129414](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129414) — PASS: complete browser release gate, Python regression/data integrity and clean wheel. The conditional NIKL metadata-only step was SKIPPED.
+- Rendered desktop/tablet/mobile review [49164129475](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129475) — PASS.
+- Browser G2P [49164129418](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129418), Narrow Exact/CER [49164129397](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129397), paired Native-vs-g2pK [49164129392](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129392), morphology consensus [49164129353](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129353), UGTPHON [49164129462](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129462), research morphology smoke [49164129362](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129362), optional g2pK [49164129429](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129429), teacher corpus [49164129367](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129367), holdout integrity [49164129361](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129361), NIKL local inventory [49164129359](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129359), research artifacts [49164129393](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129393), scratch teacher training [49164129377](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129377), and test-case register [49164129364](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129364) — PASS.
+- Korean G2P neural teacher seed portfolio [49164129444](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129444) was still running; multi-engine diagnostic [49164129395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129395) was pending at this checkpoint. Neither is a required release gate.
+- Charsiu queue [49164129376](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129376) was SKIPPED by its configured condition; not counted as a pass.
+- The new current-status documentation contract passed as part of Tests. Its test-first RED run [49162854542](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49162854542) correctly exposed the stale current summaries before they were reconciled.
+- No local shell commands are claimed; this session used the GitHub connector. CI results above are the actual verification evidence.
 
 ## Acceptance policy
 

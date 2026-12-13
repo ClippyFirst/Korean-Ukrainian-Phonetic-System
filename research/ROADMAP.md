@@ -14,7 +14,7 @@
 - **DEFERRED — Python structure:** the 2,426-line pipeline extraction is a separate maintainability refactor; preserve behavior and run full parity when undertaken.
 - **Optional research jobs:** optional neural inference and conditional Charsiu jobs are not release-gate prerequisites. A skipped job is not counted as a pass.
 
-**Readiness:** software-verified research prototype with the selected Narrow v36 target adapter enabled under the project's documented internal acceptance policy. Mainline integration and owner-controlled status checks remain separate repository workflow steps.
+**Readiness:** software-verified research prototype with the selected Narrow v36 target adapter enabled under the project's documented internal acceptance policy. Exact-head Tests [49164129378](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129378), Verify [49164129414](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129414) and responsive review [49164129475](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129475) passed on `8640543a999258c51acf10a446998e0abc64d441`. Mainline integration and owner-controlled status checks remain separate repository workflow steps.
 
 ---
 
