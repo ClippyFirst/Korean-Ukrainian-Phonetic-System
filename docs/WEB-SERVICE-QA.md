@@ -129,10 +129,10 @@ The browser research engine now distinguishes three levels by confidence/coverag
 
 ## 2026-12-13 — exact-head release and rendered QA
 
-PR head `8640543a999258c51acf10a446998e0abc64d441` passed:
+PR head `c3b91fb6e53d24508e4b3b39d8b94bc661ba7ee0` passed:
 
-- Browser tests and production build, Python 3.11/3.12/3.13, all three lock freshness checks, clean wheel installation and teacher-corpus audit in [Tests 49164129378](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129378).
-- The canonical release gate, Python regression/data integrity and clean wheel installation in [Verify 49164129414](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129414).
-- Rendered desktop/tablet/mobile review in [49164129475](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164129475).
+- Browser tests and production build, Python 3.11/3.12/3.13, all three lock freshness checks, clean wheel installation and teacher-corpus audit in [Tests 49164625828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625828).
+- The canonical release gate, Python regression/data integrity and clean wheel installation in [Verify 49164625885](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625885).
+- Rendered desktop/tablet/mobile review in [49164129475](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625966).
 
 The visual review checks the service and methodology across desktop, laptop, tablet, mobile and narrow-mobile widths, including the methodology's nested text and wide-table scrolling behavior. The manually inspected screenshots at 1440, 390 and 320 px are recorded in the master handoff.

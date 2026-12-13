@@ -6947,3 +6947,12 @@ Current branch head: `c83264161c58c6eebf7099633de5fb3b9c79be9b`; comparison with
 | 2,426-line Python pipeline extraction | DEFERRED | Separate maintainability refactor; preserve behavior and run full parity at each extraction boundary. |
 
 **Readiness at this checkpoint:** software-verified research prototype with the Narrow v36 selected target adapter enabled. The PR is mergeable; deployment verification follows integration. No local shell commands are claimed in this connector-only session.
+
+
+### 2026-12-13 — final documentation-head verification
+
+- Final documentation/status head before this record: `c3b91fb6e53d24508e4b3b39d8b94bc661ba7ee0`; branch comparison against `main`: 98 ahead, 0 behind.
+- Tests [49164625828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625828) — PASS: npm tests/build, Python 3.11/3.12/3.13, all lock freshness checks, clean wheel and teacher-corpus audit.
+- Verify [49164625885](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625885) — PASS: browser release gate, Python regression/data integrity and clean wheel; conditional NIKL metadata-only step SKIPPED.
+- Responsive visual review [49164625966](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625966) — PASS.
+- No runtime code changed after implementation head `c83264161c58c6eebf7099633de5fb3b9c79be9b`; the subsequent commits reconcile policy, active status summaries, tests and handoff.
