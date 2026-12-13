@@ -45,6 +45,8 @@ The Narrow v36 target adapter is accepted under the project's internal criteria:
 
 **Readiness:** software-verified research prototype. PR #576 remains open pending integration; required status checks on main are an owner-controlled configuration item.
 
+The current task ledger and acceptance policy above govern this continuation. Older dated sections below are retained as historical audit snapshots.
+
 ---
 
 Final remediation status — 2026-12-13

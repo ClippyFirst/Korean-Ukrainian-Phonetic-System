@@ -113,8 +113,8 @@ test('research evidence and historical comparisons remain preserved outside the 
   assert.match(archive, /SIGMORPHON/u);
   assert.match(evidenceRegister, /M-05/u);
   assert.match(evidenceRegister, /DONE_VERIFIED/u);
-  assert.match(debateReview, /не незалежне людське рецензування/u);
-  assert.match(gates, /independent.*IPA|independent Korean IPA/u);
+  assert.match(target, /Internal acceptance is based on source provenance/u);
+  assert.match(gates, /Current acceptance status/u);
 });
 
 test('long-term gated corpus portfolio and executable benchmark matrix remain distinct', () => {

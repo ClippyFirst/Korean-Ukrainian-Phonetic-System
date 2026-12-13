@@ -124,7 +124,7 @@ The exact-head PR #553 CI now verifies the Python and Browser research-candidate
 
 Artifact: [target-renderer-holdout-24-candidate-diagnostics, ID 16177821715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48081766020/artifacts/16177821715). These counts measure candidate availability only. The Narrow v36 gap is an implementation coverage task: add only correspondences supported by the repository's source registry and add paired Python/Browser fixtures. Unknown IPA must continue to fail closed.
 
-**Project acceptance policy:** independent expert review is not a prerequisite or blocker. Internal acceptance is based on source provenance, reproducible corpus and regression tests, mapping status, fail-closed behavior, cross-runtime parity, repeatable benchmarks and exact-head CI. Gold-labelled target references are needed only when making a target-accuracy claim; their absence does not prevent further internal engineering.
+**Project acceptance policy:** internal acceptance is based on source provenance, reproducible corpus and regression tests, mapping status, fail-closed behavior, cross-runtime parity, repeatable benchmarks and exact-head CI. A versioned target-reference set is needed for quantitative target-accuracy claims; its absence does not prevent further implementation or software acceptance.
 
 
 ### Narrow v36 holdout gap classification
@@ -228,14 +228,14 @@ Important distinction: the generic browser IPA segment parser accepts 61 base sy
 
 The pre-implementation research pass found selected-phone gaps in the target map ([ʝ], [ɣ], [β], [ø̞], and several modified glide-vowel sequences), provisional default-blocked correspondences ([ç], [ɸʷ], [ɰi]), and parser omissions for selected [ʎ] and [ɰi]. The profile-isolated runtime overlay below closes the selected-inventory mapping gaps; this earlier gap list is retained as a historical snapshot. Unknown/unmapped IPA must continue to fail closed.
 
-An independent Ukrainian gold set is not required to publish the authored convention as a clearly labelled research candidate. It is required for quantitative accuracy claims, independent comparative validation, or production certification.
+The authored convention can be published as a clearly labelled project mapping with explicit scope and status. Quantitative accuracy claims require a versioned IPA and Ukrainian target-reference set with a defined scoring protocol.
 
 
 ## Runtime implementation decisions — 2026-12-09
 
 The research comparison has now been implemented as a **profile-isolated Narrow v36 target map**. It is not a global rewrite of the shared Native/default correspondences. The runtime profile key is `clippyfirst-korean-narrow-contextual-allophones-v36`; only a typed result carrying that exact profile selects `data/korean/narrow_v36_ipa_target_overrides.csv`. Typed candidate adaptation additionally requires profile version `36` and level `narrow`; mismatched metadata or a missing Narrow registry fails closed. The approved production-profile allowlist remains empty, so Narrow output is still a research candidate, never accepted production orthography. Native and unprofiled callers continue to use `canonical_correspondence.csv` and `ipa_target_overrides.csv` unchanged.
 
-The Narrow v36 registry contains 111 unique IPA keys: 83 model-selected practical correspondences and 28 provisional optional/candidate-only correspondences. The selected profile inventory has 57 items: 28 use profile-specific overrides and 29 inherit shared/default mappings (12 direct/near-exact and 17 nearest/compositional). “Model-selected” means an explicit authored nearest-target decision, not an independently established Ukrainian gold label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
+The Narrow v36 registry contains 111 unique IPA keys: 83 model-selected practical correspondences and 28 provisional optional/candidate-only correspondences. The selected profile inventory has 57 items: 28 use profile-specific overrides and 29 inherit shared/default mappings (12 direct/near-exact and 17 nearest/compositional). “Model-selected” means an explicit authored nearest-target decision, not a measured Ukrainian reference label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
 
 | Narrow v36 IPA | Ukrainian output | Decision | Rationale / loss |
 |---|---|---|---|
@@ -289,4 +289,4 @@ For the Narrow v36 profile only, the target adapter writes an apostrophe immedia
 
 ## 2026-12-10 — Finite Narrow v36 combinatorial closure
 
-The 111-row target overlay now includes explicit [ɲ] + selected-vowel sequences. Browser and Python tests cover all 12,321 C–V–C combinations (37 selected consonant units × 9 nuclei × 37 codas), with 296 candidate-only outputs and no unmapped combinations. All 20 non-tie modifier marks are tested singly and in ordered pairs; unsupported combinations fail closed. The vowel-length marker is accepted only after a vowel. This establishes finite renderer closure, not Korean phonotactic legality or independent Ukrainian target accuracy.
+The 111-row target overlay now includes explicit [ɲ] + selected-vowel sequences. Browser and Python tests cover all 12,321 C–V–C combinations (37 selected consonant units × 9 nuclei × 37 codas), with 296 candidate-only outputs and no unmapped combinations. All 20 non-tie modifier marks are tested singly and in ordered pairs; unsupported combinations fail closed. The vowel-length marker is accepted only after a vowel. This establishes finite renderer closure, not Korean phonotactic legality or measured Ukrainian target accuracy.
