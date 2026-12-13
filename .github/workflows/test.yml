@@ -33,7 +33,17 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      - name: Resolve and generate the npm lockfile with the CI npm version
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify clean lockfile installation
+        run: npm ci --no-audit --no-fund
+      - name: Upload npm-generated lockfile for repository integration
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-lockfile-${{ github.run_id }}
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 7
       - run: npm test
       - run: npm run build
 
