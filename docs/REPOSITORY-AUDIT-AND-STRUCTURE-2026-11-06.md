@@ -6,7 +6,7 @@ Final remediation status — 2026-12-13
 
 - Baseline `main`: `9064f3b536a826039f3a19b568ed9104a60d3e26`.
 - Working branch: `fix/repository-technical-debt-2026-12-13`.
-- PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), based on current main; 88 commits ahead and 0 behind at the last branch comparison.
+- PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), based on current main; 92 commits ahead and 0 behind at the last branch comparison.
 - Latest implementation head: `c83264161c58c6eebf7099633de5fb3b9c79be9b`; documentation and test-contract follow-ups are recorded in the master handoff.
 
 ## Current task ledger
@@ -15,8 +15,8 @@ Final remediation status — 2026-12-13
 |---|---|---|
 | Canonical Pages/Verify release gate | DONE_VERIFIED | Both invoke `npm run check:release`; exact-head Verify passed on run [49145679367](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679367). |
 | High-severity npm dependency audit and Vite update | DONE_VERIFIED | Vite 8.4.2; `npm audit --audit-level=high` included in the release gate and passed on the exact-head Verify run. |
-| npm lockfile and clean installs | DONE_VERIFIED | Committed lockfile v3; test, Verify and Pages use `npm ci --no-audit --no-fund`; clean install passed on run [49145679335](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679335). |
-| Python dependency locks | DONE_VERIFIED | `requirements-ci.in` plus runtime-specific 3.11/3.12/3.13 locks; CI regenerates each with pinned pip-tools and checks drift; all three lock checks passed on run [49145679335](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679335). |
+| npm `package-lock.json` and clean installs | DONE_VERIFIED | Committed lockfile v3; test, Verify and Pages use `npm ci --no-audit --no-fund`; clean install passed on run [49145679335](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679335). |
+| Python `requirements-ci` dependency locks | DONE_VERIFIED | `requirements-ci.in` plus runtime-specific 3.11/3.12/3.13 locks; CI regenerates each with pinned pip-tools and checks drift; all three lock checks passed on run [49145679335](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679335). |
 | Python dependency consistency | DONE_VERIFIED | `pip check`, Python 3.11–3.13 tests and clean wheel installation passed on runs [49145679335](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679335) and [49145679367](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679367). |
 | Node 24-compatible first-party Actions | DONE_VERIFIED | 23 workflow files updated to maintained v7 action majors; exact-head workflows passed. |
 | Narrow v36 IPA→Ukrainian adapter | DONE_VERIFIED | Exact typed profile enabled; 57 selected phones/sequences covered; 83 selected mappings render, 28 provisional remain candidate-only; Python/Browser parity and fail-closed regressions pass. |
