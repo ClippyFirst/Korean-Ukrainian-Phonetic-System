@@ -39,7 +39,7 @@ test('the public UI and user guide describe the two current browser engines and 
   assert.match(index, /Режим докладного аналізу/u);
   assert.match(main, /const useG2p=!\(modeResearch&&modeResearch\.checked\)/u);
   assert.match(main, /selectedResearchEngine==='narrow-v36'/u);
-  assert.match(main, /currentCandidateStatus=narrowResearch\?'narrow-target-adapter'/u);
+  assert.match(main, /currentCandidateStatus=narrowResearch\?\(narrowAccepted\?'narrow-target-adapter':narrowProvisional\?'provisional':'narrow-research-only'\)/u);
   assert.match(guide, /Звичайний режим · g2pK/u);
   assert.match(guide, /ClippyFirst Native · широкий IPA/u);
   assert.match(guide, /ClippyFirst Narrow v36 · вузький IPA/u);
@@ -59,19 +59,20 @@ test('the Ukrainian target method preserves IPA-first mapping distinctions and a
   assert.match(system, /Апостроф після приголосного в цьому профілі позначає придих/u);
   assert.match(system, /Г, ґ і х позначають різні звукові категорії/u);
   assert.match(target, /\| 111 \| 83 model-selected, 28 provisional \|/u);
-  assert.match(target, /target_compatible=false/u);
+  assert.match(target, /target_compatible=true/u);
   assert.match(target, /36,811 IPA inputs/u);
   assert.match(target, /Current completion is assessed against the declared mapping registries/u);
   assert.match(target, /Current completion is assessed against the declared mapping registries/u);
 });
 
-test('the browser Narrow output is a research candidate, not accepted production orthography', () => {
-  assert.match(system, /дослідницький кандидат/u);
-  assert.match(target, /Browser Narrow v36 interface can display an IPA-derived Ukrainian \*research candidate\*/u);
-  assert.match(target, /production-profile allowlist remains empty/u);
-  assert.match(target, /model-selected.*explicit project mapping decision exists/u);
+test('the Browser Narrow target adapter renders selected mappings and withholds provisional rows', () => {
+  assert.match(system, /ClippyFirst Narrow v36/u);
+  assert.match(system, /IPA → українська транскрипція/u);
+  assert.match(target, /Narrow v36 is enabled in the IPA→Ukrainian adapter/u);
+  assert.match(target, /target_compatible=true/u);
+  assert.match(target, /83 model-selected mappings can render/u);
+  assert.match(target, /28 provisional mappings remain withheld by default/u);
   assert.match(target, /not an official Ukrainian state standard/u);
-  assert.match(target, /provisional/u);
 });
 
 

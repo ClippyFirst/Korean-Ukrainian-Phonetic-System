@@ -28,7 +28,7 @@ test('typed Narrow v36 target adapter uses internal project approval while prese
   assert.equal(accepted.text, 'ць');
   assert.equal(accepted.ipa_profile_status, 'partial-research-only');
 
-  const provisional = ipaTargetForProfile('', {...typed,ipa:'ɰi'}, {allowProjectApprovedPartial:true});
+  const provisional = ipaTargetForProfile('', {...typed,ipa:'ɲɯ'}, {allowProjectApprovedPartial:true});
   assert.equal(provisional.status, 'unavailable');
   assert.equal(provisional.reason, 'provisional_mapping_requires_review');
   assert.equal(provisional.candidateText, 'ньи');
