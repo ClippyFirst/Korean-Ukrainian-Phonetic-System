@@ -1493,7 +1493,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 else layer_result.get("status", profile["status"])
             ),
             "evidence_status": profile["evidence_status"],
-            "target_compatible": False,
+            "target_compatible": bool(profile.get("target_compatible", False)),
         }
 
     source_spans = []
@@ -2316,6 +2316,13 @@ def transliterate_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_leve
         target_mapping=render_profiled_ipa_to_ukrainian(text, surface["ipa"])
     elif include_research_target_candidate:
         target_mapping=render_research_profile_candidate(text, surface["ipa"])
+    elif surface["ipa"].get("transcription_profile", {}).get("target_compatible") is True:
+        # Narrow v36 is approved for the selected IPA inventory under the
+        # project's internal correspondence criteria. Its source profile
+        # remains partial; provisional mappings and unresolved IPA still fail closed.
+        target_mapping=render_profiled_ipa_to_ukrainian(
+            text, surface["ipa"], allow_project_approved_partial=True
+        )
     elif surface["ipa"].get("transcription_profile", {}).get("target_compatible") is False:
         target_mapping={
             "ipa":source_ipa,"status":"unavailable",

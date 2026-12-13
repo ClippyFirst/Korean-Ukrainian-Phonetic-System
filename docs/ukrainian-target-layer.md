@@ -20,7 +20,7 @@ The target pipeline is:
 | Registry | Current rows | Status split | Meaning |
 |---|---:|---:|---|
 | Shared/default IPA overrides | 53 | 47 model-selected, 6 provisional | Used by the Native/default target path alongside the canonical correspondence table. |
-| Narrow v36 overlay | 111 | 83 model-selected, 28 provisional | Profile-specific research correspondences; selected inventory coverage is 57 phones/sequences, including inherited shared mappings. |
+| Narrow v36 overlay | 111 | 83 model-selected, 28 provisional | Profile-specific correspondences; the selected inventory covers 57 phones/sequences, including inherited shared mappings. |
 
 The Narrow v36 overlay was expanded on 2026-12-10. These counts supersede older snapshots in this file that report 41 or 104 rows, and older Narrow splits of 77/27. The selected Narrow inventory has 37 consonant units, 9 nuclei and 11 glide–vowel sequences. The 28 Narrow-specific overrides complement 29 inherited shared correspondences.
 
@@ -30,7 +30,7 @@ The Narrow v36 overlay was expanded on 2026-12-10. These counts supersede older 
 - **provisional:** a traceable research candidate exists, but the default renderer withholds it. The interactive research UI may expose it with an explicit provisional status.
 - **unavailable:** the upstream pronunciation is unresolved/diagnostic-only, IPA is empty or invalid, or a sequence is unknown, unmapped or conflicting. The renderer fails closed rather than inventing a mapping.
 
-The Browser Narrow v36 interface can display an IPA-derived Ukrainian *research candidate* when the adapter can render it. This does not make Narrow v36 a production-compatible profile: `target_compatible=false`, and the production-profile allowlist remains empty. Python's accepted `ukrainian_orthography` remains withheld for Narrow; candidate text and trace are separate.
+Narrow v36 is enabled in the IPA→Ukrainian adapter for its 57 selected phones/sequences under the project's internal correspondence policy: `target_compatible=true` and the exact profile/version/level is allowlisted. The source-phonology profile remains `partial-research-only`; this status describes its limited rule scope and uncertainty. All 83 model-selected mappings can render through the accepted target path. The 28 provisional mappings remain withheld by default and appear only through explicit candidate mode. Unknown IPA, diagnostic-only pronunciation and unresolved upstream phonology still fail closed.
 
 A provisional correspondence is never promoted merely because it has a row, a generated Browser projection, or a passing test. A model-selected correspondence is an authored project convention; its notes describe the intended approximation and the phonetic features that remain unrepresented.
 
@@ -101,10 +101,11 @@ The Python native/G2P API currently keeps its strict/soft unresolved gate and do
 
 The adapter has two deliberately separate entry points:
 
-- The accepted-output gate, render_profiled_ipa_to_ukrainian() / ipaTargetForProfile(), retains an empty profile allowlist. No IPA profile is newly certified.
-- The research preview, render_research_profile_candidate() / ipaResearchTargetCandidateForProfile(), accepts typed, non-diagnostic research IPA and returns candidate_orthography / candidateText while ukrainian_orthography / text remains null. It retains profile identity and mapping trace and fails closed on unknown IPA or diagnostic-only pronunciation.
+- The accepted-output gate, render_profiled_ipa_to_ukrainian() / ipaTargetForProfile(), allowlists the exact Narrow v36 profile (`clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`) under the project's internal criteria. The source IPA status remains `partial-research-only`; adapter approval covers only the declared target-mapping inventory.
+- The research preview, render_research_profile_candidate() / ipaResearchTargetCandidateForProfile(), remains available for profiles outside the accepted target allowlist. It returns candidate text while the accepted field remains null and fails closed on unknown IPA or diagnostic-only pronunciation.
+- The Narrow v36 accepted path enables only `model-selected` target correspondences by default. `provisional` rows remain candidate-only unless a caller explicitly opts in; the normal pipeline does not do so.
 
-Python transliterate_korean(..., include_research_target_candidate=True) and Browser createEngine().convert()/convertSurface() with { includeResearchTargetCandidate: true } expose this path as an opt-in for the selected IPA profile, including Narrow v36. It cannot be combined with require_adjudicated_ipa_profile=True. The default remains unchanged. A research candidate is not an accepted Ukrainian transcription, and this change does not close the separate Ukrainian target-review gate.
+Python `transliterate_korean(..., ipa_level="narrow")` uses the typed, project-approved target adapter by default when the source pronunciation is resolved. The explicit `require_adjudicated_ipa_profile=True` option remains stricter and still withholds a partial source profile. `include_research_target_candidate=True` remains available for diagnostics and cannot be combined with that strict option.
 
 
 ### Reproducible input-only candidate diagnostics

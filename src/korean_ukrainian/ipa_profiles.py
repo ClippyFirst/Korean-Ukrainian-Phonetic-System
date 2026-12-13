@@ -14,7 +14,7 @@ PROFILE_REGISTRY = {
               "evidence_status": "mixed-normative-and-project-derived", "target_compatible": False},
     "narrow": {"profile_id": "clippyfirst-korean-narrow-contextual-allophones-v36", "profile_version": 36,
                "status": "partial-research-only",
-               "evidence_status": "source-scoped-hypotheses-require-independent-review", "target_compatible": False},
+               "evidence_status": "source-scoped-project-decisions-with-explicit-uncertainty", "target_compatible": True},
 }
 
 

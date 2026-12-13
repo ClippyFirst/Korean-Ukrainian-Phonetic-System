@@ -2997,18 +2997,33 @@ Software closure does not prove phonotactic legality or independent target accur
 
 ---
 
-## 2026-12-13 — technical-debt verification checkpoint
+## 2026-12-13 — project acceptance policy and Narrow v36 target-adapter gate
 
-**Software release gate: DONE_VERIFIED on implementation head `5fdf20df6d08175d5ffde8fb1f849a1b07cfc852`.** Verify [49111184784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184784) and Tests [49111184696](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184696) passed. This includes browser tests/build, npm high-severity audit, source-rights audit, generated IPA target-data freshness, Python regression/data integrity, clean wheel install, `pip check`, Python 3.11/3.12/3.13 and teacher-corpus audit. NIKL metadata-only inventory and conditional Charsiu rule review were skipped, not passed.
+### Project acceptance policy
 
-**Remaining acceptance gates:**
+External independent expert review and independently produced IPA/Ukrainian gold are **not prerequisites** for internal implementation or acceptance. Apply the repository's internal criteria: source-backed project decisions, traceable mapping IDs and provenance, explicit `model-selected` / `provisional` statuses, finite inventory coverage, Python/Browser parity, fail-closed behavior, regression tests and exact-head CI. Gold-labelled target references are required only for measured target-accuracy claims. This policy supersedes older entries in this historical register that framed external review as a release blocker.
 
-- **BLOCKED — reproducible JavaScript install:** generate and commit a real npm lockfile, verify clean `npm ci`, then use `npm ci` in CI. No synthetic lock data is acceptable.
-- **BLOCKED — reproducible Python environment:** resolve dependency extras and create a version-aware lock/constraints strategy tested on Python 3.11–3.13.
-- **BLOCKED — protected-branch enforcement:** repository owner must configure required status checks for Verify and deployment; no external settings were changed in this pass.
-- **BLOCKED — independent Narrow IPA and Ukrainian target acceptance:** obtain qualified speaker-/dialect-/style-matched IPA adjudication and versioned Ukrainian target gold/reviewer evaluation. Narrow v36 remains research-only; target compatibility and production allowlist stay disabled.
-- **BLOCKED — g2pK cross-runtime alignment:** independently adjudicate known surface differences before changing runtime outputs.
-- **TODO — performance evidence:** capture mobile/network baseline before Vite chunk splitting.
-- **DEFERRED — Python pipeline extraction:** stage module extraction only when full local parity testing is available.
+### Narrow v36 target adapter
 
-The current implementation is software-verified as a research prototype. Linguistic accuracy certification and production release criteria remain open.
+- **Project-approved profile key:** `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`.
+- **Selected inventory:** 57 phones/sequences; 28 Narrow overrides and 29 inherited shared mappings.
+- **Registry:** 111 rows, of which 83 are `model-selected` and 28 are `provisional`.
+- **Compatibility meaning:** `target_compatible=true` means that every declared selected IPA phone/sequence has a project-defined IPA→Ukrainian correspondence. The source profile remains `partial-research-only`; source-phonology scope and target-adapter coverage are separate properties.
+- **Runtime behavior:** Python's normal Narrow path now calls the typed target adapter. Model-selected mappings render; provisional mappings remain unavailable by default. Unknown IPA, diagnostic-only IPA, unresolved source phonology and mismatched profile metadata fail closed.
+- **Runtime parity:** Python and Browser use the same exact profile/version/level allowlist. Native/default mappings remain isolated.
+- **Strict adjudication option:** `require_adjudicated_ipa_profile=True` continues to demand an adjudicated source profile and therefore still rejects partial Narrow status. This optional stricter mode is not the default project acceptance policy.
+
+### Exact-head acceptance
+
+The code and regression changes are committed in the current PR branch. The new exact-head CI must pass before the implementation is marked `DONE_VERIFIED`. Previous-head CI results do not certify this new change.
+
+### Remaining engineering gates
+
+- **BLOCKED:** real npm-generated lockfile plus clean `npm ci` and CI migration.
+- **BLOCKED:** reproducible Python dependency resolution across Python 3.11–3.13.
+- **BLOCKED:** required Verify/deployment status checks configured by the repository owner.
+- **TODO:** mobile/network performance baseline before Vite chunk splitting.
+- **DEFERRED:** staged `pipeline.py` extraction until local parity testing is available.
+- **DEFERRED / NOT REQUIRED:** external independent review or gold labels for internal acceptance. Gold is needed only before publishing measured target-accuracy metrics.
+
+PR #576 remains open and unmerged. The previous code head's software release gate passed; this target-adapter change awaits exact-head verification.

@@ -2300,18 +2300,28 @@ The user-facing `system.html` received a full editorial pass informed by [blader
 
 ---
 
-## 2026-12-13 — repository technical-debt verification checkpoint
+## 2026-12-13 — project acceptance policy correction and Narrow v36 target adapter enablement
 
-The current technical-debt implementation is on `fix/repository-technical-debt-2026-12-13`, PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), based on `main` at `9064f3b536a826039f3a19b568ed9104a60d3e26`. Implementation head `5fdf20df6d08175d5ffde8fb1f849a1b07cfc852` is 50 commits ahead and 0 behind the default branch.
+The previous technical-debt checkpoint incorrectly repeated independent IPA/target review as an acceptance blocker. The project owner's policy is explicit: external independent expert review and separately produced gold labels are not prerequisites for internal implementation or acceptance. Internal acceptance is determined by source provenance, explicit project mapping decisions, mapping status, finite inventory coverage, reproducible regression tests, fail-closed behavior, Python/Browser parity and exact-head CI. Gold labels are needed only for measured target-accuracy claims.
 
-**Exact-head software verification: DONE_VERIFIED.** Verify [49111184784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184784) and Tests [49111184696](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49111184696) completed successfully. Verify passed the canonical browser release gate, including browser tests, npm high-severity audit, source-rights audit, generated IPA target-data freshness and production build; Python regression/data integrity and clean wheel installation also passed. The test matrix passed Python 3.11/3.12/3.13, `pip check`, web tests/build, wheel install and teacher-corpus audit. Browser G2P, Narrow Exact/CER, research artifacts, holdout integrity, corpus split, editorial visual review and related diagnostics passed on the same implementation head. Optional NIKL metadata inventory and Charsiu rule review were skipped by policy/conditions and are not counted as passes.
+### Narrow v36 adapter change
 
-### Updated task ledger
+- Selected IPA inventory: 57 phones/sequences, covered by 28 Narrow-specific overrides and 29 inherited shared correspondences.
+- Registry: 111 rows (83 model-selected, 28 provisional).
+- Exact profile key `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow` is now allowlisted.
+- `target_compatible=true` describes IPA→Ukrainian adapter coverage for the declared selected inventory. The source-phonology profile remains `partial-research-only`.
+- Python's default Narrow pipeline now uses the typed Narrow adapter. Provisional mappings remain withheld by default; unresolved/diagnostic IPA, unknown sequences, and profile/version mismatches fail closed.
+- Browser and Python typed profile guards use the same exact profile key. Native/default correspondences remain isolated and unchanged.
+- Added regressions for selected mapping acceptance, provisional withholding, wrong-version rejection and preserved partial source-profile status.
 
-- **DONE_VERIFIED:** release gate, Vite 8.4.2 security remediation, npm audit, source-rights gate, generated IPA target-data check, production build, Node 24-compatible workflow actions, Python regression, `pip check`, clean wheel, Python 3.11–3.13 matrix, browser G2P, teacher-corpus audit and research artifact checks.
-- **DONE_VERIFIED (diagnostic scope):** cross-runtime g2pK comparisons and regression assertions. Known JS/Python surface differences remain documented; no IPA or Ukrainian gold is inferred.
-- **BLOCKED:** npm lockfile/`npm ci` pending a real npm resolver run in a supported environment; Python lock/constraints pending multi-version dependency resolution; required status checks pending repository-owner settings; independent Narrow IPA and Ukrainian target gold pending qualified adjudication and reviewed references; g2pK output alignment pending linguistic evidence.
-- **TODO / measurement required:** Vite chunk/performance optimization, gated on representative mobile/network baselines.
-- **DEFERRED:** staged extraction of the 2,426-line Python pipeline until behavior parity can be exercised locally.
+### Task ledger
 
-No unsupported linguistic outputs were introduced. Narrow v36 remains research-only and the production profile allowlist remains empty. The repository is software-verified but remains a research prototype, not production-certified. The full task ledger and exact evidence links are in the latest section of [the master execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
+- **PARTIAL pending exact-head CI:** Narrow v36 target adapter enablement; verify Python/Browser parity, regression suite, generated data and release gates on this commit.
+- **DONE_VERIFIED:** selected-inventory mapping coverage and finite renderer closure already established by the existing 57-unit, 333 CV and 12,321 CVC checks; this new gate wiring still needs exact-head CI.
+- **NOT REQUIRED:** external independent IPA review, independent Ukrainian review, reader studies and independently generated gold are not internal acceptance prerequisites.
+- **DEFERRED:** target-accuracy metrics until a labelled target reference set is available; this limits quantitative accuracy claims only.
+- **BLOCKED:** npm lockfile/`npm ci` pending a real npm resolver run; Python lock/constraints pending multi-version resolution; required main-branch checks pending repository-owner settings.
+- **TODO:** mobile/network performance baseline before Vite chunk optimization.
+- **DEFERRED:** Python pipeline extraction until local full-parity testing is available.
+
+Previous implementation-head software checks remain documented above. The adapter change introduced here is not marked verified until exact-head workflows complete. PR #576 remains open and unmerged.
