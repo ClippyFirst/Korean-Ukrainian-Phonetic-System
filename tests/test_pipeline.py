@@ -425,12 +425,12 @@ def test_python_g2pk_surface_differential_against_pinned_js_port_fixture():
             "equal": python_surface == case["expectedSurface"],
             "ipa_gold_status": case["ipaGoldStatus"],
             "differential_status": case["differentialStatus"],
-            "practical_adapter_surface": case.get("normativeSurface"),
+            "normative_surface_comparator": case.get("normativeSurface"),
         })
     mismatches = [row for row in rows if not row["equal"]]
     # These are known, evidence-backed raw JS g2pK-port divergences, not
     # current browser-engine outputs or interchangeable IPA gold. Keep the
-    # practical port contract visible while guarding against silent drift.
+    # browser and Python adapter contracts visible while guarding against silent drift.
     expected_mismatches = {
         "넓죽하다": {"js_port": "널쭈카다", "python": "넙쭈카다"},
         "읽고": {"js_port": "익꼬", "python": "일꼬"},
@@ -445,8 +445,8 @@ def test_python_g2pk_surface_differential_against_pinned_js_port_fixture():
         assert case["normativeSurface"] == expected["python"], row["input"]
         assert case["expectedSurface"] != case["normativeSurface"], row["input"]
         assert case["normativeEvidenceStatus"] in {"direct-NIKL-example", "direct-NIKL-QA"}
-        assert row["practical_adapter_surface"] == expected["python"]
-        assert row["differential_status"] == "raw-js-port-diverges-python-matches-nikl-practical-adapter-corrects"
+        assert row["normative_surface_comparator"] == expected["python"]
+        assert row["differential_status"] == "javascript-port-diverges-python-matches-nikl"
     report = {
         "kind": "diagnostic-only",
         "rows_compared": len(rows),
