@@ -24,14 +24,16 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install Python package and test dependencies
-        run: python -m pip install -e ".[dev,all]"
+        run: python -m pip install -r requirements-ci-py${{ matrix.python-version }}.lock
+      - name: Check installed Python dependency consistency
+        run: python -m pip check
       - name: Validate research corpus in strict mode before deployment
         run: python scripts/generate_korean_corpus.py --strict
       - name: Run Python pipeline and data-integrity tests
@@ -43,17 +45,17 @@ jobs:
     needs: python-tests
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Run browser regression tests
-        run: npm test
-      - name: Build both public pages
-        run: npm run build
+        run: npm ci --no-audit --no-fund
+      - name: Run the complete browser release gate
+        run: npm run check:release
+      - name: Verify both public pages were built
+        run: test -s dist/index.html && test -s dist/system.html
       - name: Verify public pages and every directly linked methodology document are in the artifact
         run: |
           test -f dist/index.html
@@ -127,9 +129,9 @@ jobs:
           test -s "$asset_file"
           echo "Public Pages HTTP smoke passed for index.html, system.html, and the first JS asset at $base_url"
       - name: Check out source for live browser smoke
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js for live browser smoke
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install Playwright without changing project manifests

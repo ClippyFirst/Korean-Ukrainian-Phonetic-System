@@ -4,11 +4,45 @@ import { IPA_TARGET_MAPPINGS, IPA_MAPPING_CONFLICTS, NARROW_V36_IPA_TARGET_MAPPI
 import { parseIpaSegments } from '../src/app/ipa_segments.js';
 import {
   ipaTargetForSource,
+  ipaTargetForProfile,
   ipaResearchTargetCandidateForProfile,
   traceIpaMappingDetailed
 } from '../src/app/engine_ipa.js';
 
 const NARROW_V36 = 'clippyfirst-korean-narrow-contextual-allophones-v36';
+
+test('typed Narrow v36 target adapter uses internal project approval while preserving partial IPA status', () => {
+  const typed = {
+    ipa: 't͡ɕ',
+    ipa_profile: NARROW_V36,
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only',
+    target_compatible: true
+  };
+  const blocked = ipaTargetForProfile('', typed);
+  assert.equal(blocked.status, 'unavailable');
+  assert.equal(blocked.reason, 'ipa_profile_partial_research_only');
+
+  const accepted = ipaTargetForProfile('', typed, {allowProjectApprovedPartial:true});
+  assert.equal(accepted.status, 'model-selected');
+  assert.equal(accepted.text, 'ць');
+  assert.equal(accepted.ipa_profile_status, 'partial-research-only');
+
+  const provisional = ipaTargetForProfile('', {...typed,ipa:'ɲɯ'}, {allowProjectApprovedPartial:true});
+  assert.equal(provisional.status, 'unavailable');
+  assert.equal(provisional.reason, 'provisional_mapping_requires_review');
+  assert.equal(provisional.candidateText, 'ньи');
+
+  const wrongVersion = ipaTargetForProfile('', {...typed,ipa_profile_version:35}, {allowProjectApprovedPartial:true});
+  assert.equal(wrongVersion.status, 'unavailable');
+  assert.equal(wrongVersion.reason, 'ipa_profile_version_mismatch');
+
+  const diagnostic = ipaTargetForProfile('', {...typed,ipa_is_diagnostic_only:true}, {allowProjectApprovedPartial:true});
+  assert.equal(diagnostic.status, 'unavailable');
+  assert.equal(diagnostic.reason, 'diagnostic_ipa_not_accepted');
+});
+
 
 test('Narrow v36 uses its own Ukrainian correspondences without changing Native defaults', () => {
   const narrow = ipaTargetForSource('', 't͡ɕ t͡ɕʰ d͡ʑ k͈ ɕʰ', {

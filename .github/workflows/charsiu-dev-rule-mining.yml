@@ -32,8 +32,8 @@ jobs:
       CHARSIU_TOKENIZER_ID: google/byt5-small
       CHARSIU_TOKENIZER_REVISION: 68377bdc18a2ffec8a0533fef03b1c513a4dd49d
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip

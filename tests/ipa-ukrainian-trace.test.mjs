@@ -418,9 +418,10 @@ test('empty IPA syllable lists and malformed options are unavailable rather than
 });
 
 
-test('profile-aware IPA target gate rejects unadjudicated and partial runtime profiles', () => {
-  assert.deepEqual(adapterCompatibleIpaProfiles(), [],
-    'no IPA profile is approved until independent adjudication and target acceptance');
+test('profile-aware IPA target gate rejects unknown profiles and allows the project-approved Narrow v36 adapter', () => {
+  assert.deepEqual(adapterCompatibleIpaProfiles(), [
+    'clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow'
+  ]);
   const base = {
     ipa: 's͈i',
     ipa_profile: 'clippyfirst-korean-broad-v1',
@@ -441,6 +442,28 @@ test('profile-aware IPA target gate rejects unadjudicated and partial runtime pr
   });
   assert.equal(partial.status, 'unavailable');
   assert.equal(partial.reason, 'ipa_profile_partial_research_only');
+
+  const narrowV36 = ipaTargetForProfile('씨', {
+    ipa: 't͡ɕ',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only',
+    target_compatible: true
+  }, {allowProjectApprovedPartial:true});
+  assert.equal(narrowV36.status, 'model-selected');
+  assert.equal(narrowV36.text, 'ць');
+  assert.equal(narrowV36.ipa_profile_status, 'partial-research-only');
+
+  const narrowWithoutOptIn = ipaTargetForProfile('씨', {
+    ipa: 't͡ɕ',
+    ipa_profile: 'clippyfirst-korean-narrow-contextual-allophones-v36',
+    ipa_profile_version: 36,
+    ipa_profile_level: 'narrow',
+    ipa_profile_status: 'partial-research-only'
+  });
+  assert.equal(narrowWithoutOptIn.status, 'unavailable');
+  assert.equal(narrowWithoutOptIn.reason, 'ipa_profile_partial_research_only');
 
   const missingMetadata = ipaTargetForProfile('씨', { ipa: 's͈i' });
   assert.equal(missingMetadata.status, 'unavailable');

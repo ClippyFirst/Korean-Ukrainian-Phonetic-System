@@ -59,3 +59,8 @@ A passing geometry check is not a substitute for human visual review, keyboard/s
 - Implementation commits: 7a77d34354ece9b4679729f13848217e190904dd (CSS), 2e97a47a7082c4ae0a5aabfb6bc67dbb3363fdeb (rendered measurement), 5f679989550b57ffe2d02188286b1cb8319dff7a and 0fb8edd04f499ef70b0e5e9b8e9ac7e807dfd63b (test assertion corrections), c88d32f6e6182c2eb552be92add77c8814ad4a23 and 1a2d98139acec91ab2ae95a916e1f269d4f3a5c5 (final test assertion simplification).
 - Exact-head CI for 1a2d98139acec91ab2ae95a916e1f269d4f3a5c5: Editorial visual review, test suite, system verification, research artifacts, and exhaustive test-case register are running; final statuses to be appended after completion.
 - No table content, linguistic claims, IPA data, or conversion behavior changed.
+
+
+## 2026-12-13 — integration status
+
+PR [#572](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/572) was merged into `main` on 2026-12-12 as `15a50c9d698a95b85be07310b85e885523a9d93d`. Its nested methodology geometry and table sizing fixes are part of the current default-branch baseline. The later repository-wide responsive review [49145679398](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679398) also passed on the technical-debt PR checkpoint.

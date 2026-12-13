@@ -14,7 +14,7 @@ def test_phoneticize_exposes_all_three_extended_ipa_layers_without_changing_lega
     assert any(variant["ipa"] == "ɕi" and "Kang 2010" in variant["environment"] for variant in extended["variants"])
     assert extended["layers"]["narrow"]["ipa"] == "ɕʰi"
     assert extended["layers"]["narrow"]["status"] == "partial-narrow-research-profile"
-    assert extended["layers"]["narrow"]["target_compatible"] is False
+    assert extended["layers"]["narrow"]["target_compatible"] is True
     assert extended["target_adapter"]["input_layer"] == "none"
     assert result["ipa"]["ipa"] == "si"
 
@@ -45,6 +45,7 @@ def test_extended_ipa_keeps_variants_and_unicode_source_alignment():
 
 def test_non_compatible_narrow_layer_cannot_be_marked_as_adapted():
     result = phoneticize_korean("사")["extended_ipa"]
+    result["layers"]["narrow"]["target_compatible"] = False
     result["target_adapter"] = {
         "status": "model-selected",
         "input_layer": "narrow",

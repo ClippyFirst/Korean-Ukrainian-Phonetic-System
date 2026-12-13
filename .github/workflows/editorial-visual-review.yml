@@ -16,12 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install project dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build public pages
         run: npm run build
       - name: Audit bundled Ukrainian font character map
@@ -46,6 +46,8 @@ jobs:
         run: node scripts/capture-editorial-review.mjs
       - name: Verify methodology responsive sizing
         run: node scripts/capture-methodology-sizing-review.mjs
+      - name: Capture cold-load performance baseline
+        run: node scripts/capture-performance-baseline.mjs
       - name: Upload desktop and mobile screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -54,3 +56,11 @@ jobs:
           path: artifacts/editorial-review/
           if-no-files-found: warn
           retention-days: 14
+      - name: Upload performance baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-performance-baseline-${{ github.run_id }}
+          path: artifacts/performance-baseline/
+          if-no-files-found: warn
+          retention-days: 30

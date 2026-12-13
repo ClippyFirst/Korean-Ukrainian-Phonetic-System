@@ -354,10 +354,12 @@ def render_ipa_sequence_to_ukrainian(
 __all__ = ["render_ipa_sequence_to_ukrainian"]
 
 
-# No IPA profile is currently approved for production target adaptation. This
-# immutable allowlist is deliberately empty until phonetic adjudication,
-# cross-runtime acceptance, and target-inventory review are complete.
-_ADAPTER_COMPATIBLE_IPA_PROFILES: frozenset[str] = frozenset()
+# Profiles enter this allowlist when their selected IPA inventory has complete,
+# traceable target correspondences and passes project regression/parity gates.
+# Narrow v36 retains partial source-phonology status; approval covers only
+# IPA→Ukrainian adaptation of its selected phones. Provisional rows stay gated.
+_NARROW_V36_PROFILE_KEY = f"{_NARROW_V36_IPA_PROFILE}@36:narrow"
+_ADAPTER_COMPATIBLE_IPA_PROFILES: frozenset[str] = frozenset({_NARROW_V36_PROFILE_KEY})
 
 
 def render_profiled_ipa_to_ukrainian(
@@ -365,15 +367,18 @@ def render_profiled_ipa_to_ukrainian(
     ipa_result: dict[str, Any],
     *,
     allow_provisional: bool = False,
+    allow_project_approved_partial: bool = False,
 ) -> dict[str, Any]:
-    """Fail closed unless a complete, explicitly approved IPA profile is supplied.
+    """Render only an exact allowlisted profile through its target adapter.
 
-    The raw-string renderer remains available for research and legacy callers.
-    Production callers should pass the structured IPA result to this guard so
-    unadjudicated or partial profiles cannot be mistaken for approved input.
+    Project-approved partial source profiles require the explicit
+    allow_project_approved_partial opt-in. Source status and provisional
+    correspondence statuses remain visible and are never silently promoted.
     """
     if not isinstance(allow_provisional, bool):
         raise TypeError("allow_provisional must be a bool")
+    if not isinstance(allow_project_approved_partial, bool):
+        raise TypeError("allow_project_approved_partial must be a bool")
     if not isinstance(ipa_result, dict):
         return {
             "ipa": None, "status": "unavailable",
@@ -405,14 +410,34 @@ def render_profiled_ipa_to_ukrainian(
         or not isinstance(profile_status, str) or not profile_status
     ):
         return {**base, "reason": "ipa_profile_metadata_incomplete"}
-    if profile_status != "adjudicated-compatible":
+    if ipa_result.get("ipa_is_diagnostic_only") or ipa_result.get("diagnostic_only"):
+        return {**base, "reason": "diagnostic_ipa_not_accepted"}
+    if profile == _NARROW_V36_IPA_PROFILE and version != 36:
+        return {**base, "reason": "ipa_profile_version_mismatch"}
+    if profile == _NARROW_V36_IPA_PROFILE and level != "narrow":
+        return {**base, "reason": "ipa_profile_level_mismatch"}
+    profile_key = f"{profile}@{version}:{level}"
+    transcription_profile = ipa_result.get("transcription_profile")
+    target_compatible = (
+        ipa_result.get("target_compatible") is True
+        or (
+            isinstance(transcription_profile, dict)
+            and transcription_profile.get("target_compatible") is True
+        )
+    )
+    project_approved_partial = (
+        allow_project_approved_partial
+        and target_compatible
+        and profile_key == _NARROW_V36_PROFILE_KEY
+        and profile_status in {"partial-research-only", "soft-maximum-coverage"}
+    )
+    if profile_status != "adjudicated-compatible" and not project_approved_partial:
         reason = (
             "ipa_profile_partial_research_only"
             if profile_status == "partial-research-only"
             else "ipa_profile_not_adjudicated_compatible"
         )
         return {**base, "reason": reason}
-    profile_key = f"{profile}@{version}:{level}"
     if profile_key not in _ADAPTER_COMPATIBLE_IPA_PROFILES:
         return {**base, "reason": "ipa_profile_not_allowlisted_for_target_adapter"}
     adapted = render_ipa_sequence_to_ukrainian(

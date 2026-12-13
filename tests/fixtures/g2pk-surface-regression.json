@@ -60,8 +60,8 @@
       "ipaGoldStatus": "not_independently_adjudicated",
       "pythonComparisonStatus": "compared-g2pk-0.9.4-python-3.11-and-3.12-2026-10-20",
       "expectedSurfaceProvenance": "Observed output of the pinned vendored JavaScript g2pK port; normative surface is recorded separately and differs.",
-      "differentialStatus": "raw-js-and-python-ports-diverge-from-nikl-practical-adapter-corrects",
-      "differentialNote": "NIKL explicitly gives [가버치], while the raw pinned JS port outputs [갑써치]. The raw-port fixture preserves that divergence for regression; production applies the exact source-backed correction to 가버치 before IPA generation.",
+      "differentialStatus": "both-g2pk-implementations-match-and-diverge-from-nikl",
+      "differentialNote": "Both the pinned JavaScript port and Python g2pK 0.9.4 produce 갑써치; the cited NIKL comparator is 가버치. The practical browser contract preserves the raw JavaScript-port output. This fixture does not authorize a runtime correction and supplies no IPA or Ukrainian gold.",
       "sourceUrl": "https://www.korean.go.kr/front/mcfaq/mcfaqView.do?mcfaq_seq=5949&mn_id=217",
       "normativeEvidenceStatus": "direct-NIKL-example",
       "normativeSourceLocator": "§15 붙임 explicitly lists 값어치[가버치]",
@@ -158,13 +158,13 @@
       "ipaGoldStatus": "not_independently_adjudicated",
       "pythonComparisonStatus": "compared-g2pk-0.9.4-python-3.11-and-3.12-2026-10-20",
       "expectedSurfaceProvenance": "Pinned vendored JavaScript g2pK output under production options; prior project lexical control had changed this surface.",
-      "differentialStatus": "raw-js-port-diverges-python-matches-nikl-practical-adapter-corrects",
+      "differentialStatus": "javascript-port-diverges-python-matches-nikl",
       "normativeSurface": "넙쭈카다",
       "normativeEvidenceStatus": "direct-NIKL-example",
       "normativeSourceLocator": "§10 explicitly gives 넓-죽하다[넙쭈카다]",
       "normativeSourceUrl": "https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
       "normativeNotes": "The raw JS port differs from the official standard; expectedSurface remains the raw-port output for diagnostics. Production corrects this exact lexical form before IPA generation.",
-      "differentialNote": "NIKL §10 explicitly gives 넓죽하다[넙쭈카다], while the pinned JavaScript g2pK port yields 널쭈카다. Keep both raw-port and normative values visible. Production applies only the exact NIKL-backed surface correction before IPA; neither Hangul string is IPA or Ukrainian gold."
+      "differentialNote": "The pinned JavaScript port produces 널쭈카다; Python g2pK 0.9.4 and the cited NIKL example give 넙쭈카다. The practical browser contract preserves the raw JavaScript-port output. This fixture supplies Korean surface comparison only, not IPA or Ukrainian gold."
     },
     {
       "input": "읽고",
@@ -176,13 +176,13 @@
       "ipaGoldStatus": "not_independently_adjudicated",
       "pythonComparisonStatus": "compared-g2pk-0.9.4-python-3.11-and-3.12-2026-10-20",
       "expectedSurfaceProvenance": "Pinned JavaScript g2pK output under production options; it differs from the direct NIKL §1 commentary surface comparator. The practical port contract is preserved; this is not IPA gold.",
-      "differentialStatus": "raw-js-port-diverges-python-matches-nikl-practical-adapter-corrects",
+      "differentialStatus": "javascript-port-diverges-python-matches-nikl",
       "normativeSurface": "일꼬",
       "normativeEvidenceStatus": "direct-NIKL-example",
       "normativeSourceLocator": "§1 해설 explicitly states the verbal-stem ㄺ + ㄱ environment and gives 읽고[일꼬].",
       "normativeSourceUrl": "https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
       "normativeNotes": "Direct primary-rule commentary attestation: NIKL §1 commentary explicitly gives 읽고[일꼬]. This confirms Korean surface spelling only, not broad IPA or Ukrainian target.",
-      "differentialNote": "NIKL §1 commentary explicitly gives 읽고[일꼬], while the pinned JavaScript g2pK port yields 익꼬. The NIKL Q&A qna_seq=321743 independently explains the ㄺ exception by contrasting 칡과[칙꽈] with 읽고[일꼬]. Keep the raw-port comparator unchanged; production applies the exact NIKL-backed correction to 일꼬 before IPA. This is not IPA/Ukrainian gold."
+      "differentialNote": "The pinned JavaScript port produces 익꼬; Python g2pK 0.9.4 and the cited NIKL commentary give 일꼬. The practical browser contract preserves the raw JavaScript-port output. This fixture supplies Korean surface comparison only, not IPA or Ukrainian gold."
     },
     {
       "input": "읽는",

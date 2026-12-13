@@ -7,6 +7,7 @@ const index = read('index.html');
 const system = read('system.html');
 const guide = read('docs/WEB-SERVICE-USER-GUIDE.md');
 const target = read('docs/ukrainian-target-layer.md');
+const architecture = read('docs/WEB-SERVICE-ARCHITECTURE.md');
 const nativeTable = read('docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md');
 const narrowTable = read('docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md');
 const archive = read('docs/methodology.md');
@@ -39,7 +40,7 @@ test('the public UI and user guide describe the two current browser engines and 
   assert.match(index, /Режим докладного аналізу/u);
   assert.match(main, /const useG2p=!\(modeResearch&&modeResearch\.checked\)/u);
   assert.match(main, /selectedResearchEngine==='narrow-v36'/u);
-  assert.match(main, /currentCandidateStatus=narrowResearch\?'narrow-target-adapter'/u);
+  assert.match(main, /currentCandidateStatus=narrowResearch\?\(narrowAccepted\?'narrow-target-adapter':narrowProvisional\?'provisional':'narrow-research-only'\)/u);
   assert.match(guide, /Звичайний режим · g2pK/u);
   assert.match(guide, /ClippyFirst Native · широкий IPA/u);
   assert.match(guide, /ClippyFirst Narrow v36 · вузький IPA/u);
@@ -59,19 +60,19 @@ test('the Ukrainian target method preserves IPA-first mapping distinctions and a
   assert.match(system, /Апостроф після приголосного в цьому профілі позначає придих/u);
   assert.match(system, /Г, ґ і х позначають різні звукові категорії/u);
   assert.match(target, /\| 111 \| 83 model-selected, 28 provisional \|/u);
-  assert.match(target, /target_compatible=false/u);
+  assert.match(target, /target_compatible=true/u);
   assert.match(target, /36,811 IPA inputs/u);
-  assert.match(target, /Current completion is assessed against the declared mapping registries/u);
-  assert.match(target, /Current completion is assessed against the declared mapping registries/u);
+  assert.match(target, /These are the project's engineering acceptance criteria for this adapter/u);
 });
 
-test('the browser Narrow output is a research candidate, not accepted production orthography', () => {
-  assert.match(system, /дослідницький кандидат/u);
-  assert.match(target, /Browser Narrow v36 interface can display an IPA-derived Ukrainian \*research candidate\*/u);
-  assert.match(target, /production-profile allowlist remains empty/u);
-  assert.match(target, /model-selected.*explicit project mapping decision exists/u);
+test('the Browser Narrow target adapter renders selected mappings and withholds provisional rows', () => {
+  assert.match(system, /ClippyFirst Narrow v36/u);
+  assert.match(main, /IPA → українська транскрипція/u);
+  assert.match(target, /Narrow v36 is enabled in the IPA→Ukrainian adapter/u);
+  assert.match(target, /target_compatible=true/u);
+  assert.match(target, /83 model-selected mappings can render/u);
+  assert.match(target, /28 provisional mappings remain withheld from accepted output/u);
   assert.match(target, /not an official Ukrainian state standard/u);
-  assert.match(target, /provisional/u);
 });
 
 
@@ -112,8 +113,10 @@ test('research evidence and historical comparisons remain preserved outside the 
   assert.match(archive, /SIGMORPHON/u);
   assert.match(evidenceRegister, /M-05/u);
   assert.match(evidenceRegister, /DONE_VERIFIED/u);
-  assert.match(debateReview, /не незалежне людське рецензування/u);
-  assert.match(gates, /independent.*IPA|independent Korean IPA/u);
+  assert.match(target, /internal acceptance is based on source provenance/iu);
+  assert.doesNotMatch(target, /independent expert review|independent Ukrainian gold set/iu);
+  assert.match(gates, /Current acceptance status/u);
+  assert.doesNotMatch(system, /незалежний еталонний набір|незалежних фонетичних та перцептивних даних/u);
 });
 
 test('long-term gated corpus portfolio and executable benchmark matrix remain distinct', () => {
@@ -199,7 +202,14 @@ test('methodology gives conditional examples and separates evidence from project
   assert.match(system, /T — індекс коди/u);
   assert.match(system, /36,811 унікальних IPA-входів для кожного з двох профілів/u);
   assert.match(system, /73,622 комбінації «профіль × вхід»/u);
-  assert.match(system, /Кандидат · Narrow v36/u);
+  assert.match(system, /Український запис · Narrow v36/u);
+  assert.match(system, /Для 57 вибраних IPA-телефонів і послідовностей активний типізований адаптер/u);
+  assert.match(system, /83 model-selected відповідники формують прийнятий запис/u);
+  assert.match(system, /28 provisional залишаються кандидатами/u);
+  assert.ok(!system.includes('target_compatible=false'), 'public methodology must not retain the superseded Narrow target gate');
+  assert.doesNotMatch(system, /виробниче використання потребує окремої валідації/u);
+  assert.match(architecture, /selected IPA inventory is enabled in the typed Ukrainian target adapter/u);
+  assert.doesNotMatch(architecture, /until independently adjudicated IPA/u);
   assert.match(system, /IPA в цьому режимі виводиться з Hangul-запису отриманої вимови/u);
   assert.match(system, /KozaK-Kim\/NIKL лексичні та IPA-оверлеї не застосовуються/u);
   assert.match(system, /Native broad v2 дає <code>ілкко<\/code>, а Narrow v36 — <code>ілко<\/code>/u);

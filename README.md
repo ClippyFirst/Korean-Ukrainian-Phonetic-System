@@ -282,7 +282,7 @@ The following records describe the earlier PR #463 state before the controlled #
 Requires Node.js **22.12.0 or newer**.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -544,16 +544,18 @@ The ClippyFirst IPA renderer is the downstream target adapter, not a Korean G2P 
 
 - Python: src/korean_ukrainian/ipa_target_renderer.py; browser: src/app/engine_ipa.js.
 - The renderer accepts IPA and returns Ukrainian target text with mapping status/trace. It does not independently derive Korean pronunciation from Hangul.
-- Regression tests reproduce 644 canonical lexical pronunciation rows and 46 alternate IPA rows; the explicit override registry contains 28 traceable mappings. These counts establish implementation reproducibility, not independent Ukrainian target accuracy.
-- The recovered 24-form target-renderer holdout still has no IPA gold and no Ukrainian gold for any row. No renderer exact-match/CER accuracy score is therefore available.
-- Unknown/ambiguous IPA fails closed; provisional mappings remain explicitly gated. Length is retained in IPA/provenance and is not automatically written as an extra Ukrainian grapheme.
+- Regression tests reproduce 644 canonical lexical pronunciation rows and 46 alternate IPA rows. The Native layer retains its explicit 28-row override registry.
+- Narrow v36 has a typed adapter for its 57-phone/sequence selected inventory: 28 profile-specific overrides plus 29 inherited correspondences. The target registry contains 111 rows: 83 `model-selected` and 28 `provisional`.
+- `target_compatible=true` means every selected phone/sequence has a project-defined IPA→Ukrainian mapping. The source-phonology profile retains `partial-research-only` status; these fields describe separate pipeline stages.
+- The 83 model-selected correspondences render in Python and Browser. The 28 provisional rows remain candidate-only. Unknown/ambiguous IPA, unresolved source pronunciation and diagnostic-only output fail closed.
+- The recovered 24-form target-renderer holdout has no labelled target score, so the project reports no numeric target-accuracy metric. The selected correspondence convention is covered by typed-profile and regression tests. Length is retained in IPA/provenance and is not automatically written as an extra Ukrainian grapheme.
 
 **Native trend interpretation:** the latest UGTPHON exact-match rate is lower than the 2026-10-24 snapshot, but its CER is better; SIGMORPHON exact match and CER are both better. Since historical profile/reference conventions and eligible counts are not perfectly identical, this does not establish a general Native regression. Current paired results remain mixed by metric: g2pK has a small UGTPHON exact-match lead, while Native has lower UGTPHON CER and leads on SIGMORPHON exact match/CER. See the [current audit reconciliation](docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md#current-main-continuation--2026-11-08-documentation-and-benchmark-reconciliation).
 
 
 ### Readiness and remaining work
 
-The repository is a **software-verified, bounded research prototype**; it remains a **research prototype, not independently research-certified or release-ready** as an authoritative transcription standard. Remaining substantive work is evidence-limited: original 236/239 cohort provenance, speaker-specific IPA evidence for the 40 no-audio cases, independent Ukrainian target validation if certification is pursued, broader source-backed rule coverage, and final live adversarial practical-mode browser smoke on the latest main commit (in progress). No external reviewer outreach or correspondence is part of this execution pass.
+**Current status:** software-verified research prototype. Narrow v36's selected IPA inventory has a typed IPA→Ukrainian adapter: 83 model-selected correspondences are active and 28 provisional rows remain candidate-only. The source-phonology profile retains its `partial-research-only` status. The project does not publish a numeric target-accuracy score. Remaining repository work includes the original 236/239 cohort provenance, raw `ㅠ` span evidence, broader source-backed rule coverage, measured mobile performance and the final live adversarial browser smoke on the default branch. The repository is not yet release-ready as an authoritative transcription standard.
 
 ## Documentation and repository map
 
@@ -780,7 +782,7 @@ Requirements: Node.js 22+ and Python 3.11+ for the research layer.
 
 Web service:
 
-    npm install
+    npm ci
     npm test
     npm run build
     npm run dev
@@ -1003,7 +1005,7 @@ PR #466 merged to `main` as `fa2998acaa0fdd154c9b4d3c1927778f77bac199`. Exact-he
 
 A draft, opt-in Extended IPA research view is being developed under Kozak Kim's Research mode. It separates phonemic, broad and narrow IPA layers; exposes source-aligned rule traces, contextual variants and uncertainty; and provides separate nullable speaker/prosody context and acoustic-measurement annotations.
 
-Current limitations are explicit: the browser phonemic display is a deterministic underlying onset–nucleus–coda inventory adapter (not independently adjudicated phonemic gold); the broad layer now uses the shared versioned strict profile in both runtimes, with canonical /s/ and an optional source-scoped [ɕ] variant before /i, ye, ya/; the narrow contextual profile remains partial/research-only and is not approved as input to the Ukrainian target adapter. The Extended IPA panel uses its own strict broad profile and does not inherit Soft fallback heuristics. Text-only input does not invent speaker or acoustic data. The existing Ukrainian output and practical g2pK mode remain separate; the active research morphology modes are Strict and Soft only.
+Current limitations are explicit: the browser phonemic display is a deterministic underlying onset–nucleus–coda inventory adapter; the broad layer uses the shared versioned strict profile in both runtimes, with canonical /s/ and an optional source-scoped [ɕ] variant before /i, ye, ya/. The Narrow v36 source-phonology profile remains partial/research-only, while its declared selected IPA inventory is supported by the typed Ukrainian target adapter. The Extended IPA panel itself is not on the target-adapter allowlist; it uses its own strict broad profile and does not inherit Soft fallback heuristics. Text-only input does not invent speaker or acoustic data. The existing Ukrainian output and practical g2pK mode remain separate; the active research morphology modes are Strict and Soft only.
 
 The feature is under draft PR #509 and is not release-ready. See docs/EXTENDED-IPA-EVIDENCE-REVIEW-2026-11-26.md, docs/KOREAN-IPA-RUNTIME-PROFILE-CONTRACT-2026-10-27.md and schemas/ipa-profile-result.schema.json for scope, evidence, contract and acceptance gates.
 

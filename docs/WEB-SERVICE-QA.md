@@ -68,7 +68,7 @@ Known divergences that must remain visible rather than silently corrected in pra
 - `넓죽하다`: JS port `널쭈카다`; NIKL §10 gives `넙쭈카다`.
 - `읽고`: JS port `익꼬`; NIKL Q&A gives `일꼬`.
 
-CI passing establishes the selected port's reproducibility and build/test integrity only. It does not validate all Korean surface pronunciations, independent IPA, Ukrainian target quality, or the live page's interactive behavior. The deployment workflow now performs both live HTTP smoke and headless Chromium interaction with the repository's 1,443-character adversarial Korean fixture. The live browser run produced substantial Ukrainian and IPA output without page errors. This does not verify the exact earlier user-pasted passage if different, nor does it validate normative pronunciation accuracy.
+CI passing establishes the selected port's reproducibility and build/test integrity. It does not guarantee every Korean surface pronunciation across dialects, speakers and lexical contexts or the naturalness of every practical Ukrainian approximation. The deployment workflow now performs both live HTTP smoke and headless Chromium interaction with the repository's 1,443-character adversarial Korean fixture. The live browser run produced substantial Ukrainian and IPA output without page errors. This does not verify the exact earlier user-pasted passage if different, nor does it validate normative pronunciation accuracy.
 
 
 ## UX refresh — 2026-10-28
@@ -125,3 +125,14 @@ The browser research engine now distinguishes three levels by confidence/coverag
 **Exact-head verification:** PR #466 head 7ee23c8ab1984e7ae156c4a25360a0d167ea6ef7; Verify workflow [42843823095](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42843823095) **PASS** — Python regression/data integrity, full browser regression suite, source redistribution rights gate, Vite build and generated-page checks. The new Super-soft regression exercises all 11,172 modern Hangul syllable blocks through IPA → Ukrainian mapping; existing Soft coverage/adversarial tests preserve the former broad heuristic behavior. NIKL metadata-only inventory remains **SKIPPED**.
 
 **Evidence boundary:** 100% Super-soft coverage is availability of a typed grapheme-derived candidate, not 100% correct Korean pronunciation. Earlier benchmark reports predate this mode reassignment and must not be relabelled as measurements of the new Soft/Super-soft definitions. Rerun the full benchmark matrix against the merged exact main commit before publishing updated comparative scores. GitHub Pages deployment is also pending until the PR is merged and the main-branch Pages workflow completes.
+
+
+## 2026-12-13 — exact-head release and rendered QA
+
+PR head `c3b91fb6e53d24508e4b3b39d8b94bc661ba7ee0` passed:
+
+- Browser tests and production build, Python 3.11/3.12/3.13, all three lock freshness checks, clean wheel installation and teacher-corpus audit in [Tests 49164625828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625828).
+- The canonical release gate, Python regression/data integrity and clean wheel installation in [Verify 49164625885](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625885).
+- Rendered desktop/tablet/mobile review in [49164129475](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625966).
+
+The visual review checks the service and methodology across desktop, laptop, tablet, mobile and narrow-mobile widths, including the methodology's nested text and wide-table scrolling behavior. The manually inspected screenshots at 1440, 390 and 320 px are recorded in the master handoff.

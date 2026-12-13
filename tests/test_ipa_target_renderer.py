@@ -330,6 +330,31 @@ def test_profile_aware_adapter_rejects_unadjudicated_partial_and_unregistered_pr
     assert partial["status"] == "unavailable"
     assert partial["reason"] == "ipa_profile_partial_research_only"
 
+    narrow_v36 = {
+        "ipa": "t͡ɕ",
+        "ipa_profile": "clippyfirst-korean-narrow-contextual-allophones-v36",
+        "ipa_profile_version": 36,
+        "ipa_profile_level": "narrow",
+        "ipa_profile_status": "partial-research-only",
+        "target_compatible": True,
+    }
+    blocked_by_default = render_profiled_ipa_to_ukrainian("씨", narrow_v36)
+    assert blocked_by_default["status"] == "unavailable"
+    assert blocked_by_default["reason"] == "ipa_profile_partial_research_only"
+    accepted = render_profiled_ipa_to_ukrainian(
+        "씨", narrow_v36, allow_project_approved_partial=True
+    )
+    assert accepted["status"] == "model-selected"
+    assert accepted["ukrainian_orthography"] == "ць"
+    assert accepted["ipa_profile_status"] == "partial-research-only"
+
+    provisional = render_profiled_ipa_to_ukrainian(
+        "값", {**narrow_v36, "ipa": "ɲɯ"}, allow_project_approved_partial=True
+    )
+    assert provisional["status"] == "unavailable"
+    assert provisional["reason"] == "provisional_mapping_requires_review"
+    assert provisional["candidate_orthography"] == "ньи"
+
     incomplete = render_profiled_ipa_to_ukrainian("씨", {"ipa": "s͈i"})
     assert incomplete["status"] == "unavailable"
     assert incomplete["reason"] == "ipa_profile_metadata_incomplete"
@@ -373,6 +398,11 @@ def test_pipeline_opt_in_profile_gate_withholds_unadjudicated_and_partial_profil
     narrow = transliterate_korean("씨", ipa_level="narrow", require_adjudicated_ipa_profile=True)
     assert narrow["ukrainian_orthography"] is None
     assert narrow["target_unavailable_reason"] == "ipa_profile_partial_research_only"
+
+    project_default = transliterate_korean("씨", ipa_level="narrow")
+    assert project_default["ipa"]["transcription_profile"]["target_compatible"] is True
+    assert project_default["ukrainian_orthography"] == "сі"
+    assert project_default["target_status"] == "model-selected"
 
     # Profile approval must never override unresolved Korean phonology.
     unresolved = transliterate_korean("앉어라", require_adjudicated_ipa_profile=True)

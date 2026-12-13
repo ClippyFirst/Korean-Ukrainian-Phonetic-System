@@ -57,7 +57,7 @@ test('Extended IPA contract exposes separate layers without changing the default
   assert.equal(multiwordVariant.source_span, null, 'token-local indices must not be misattributed to another word');
   assert.equal(result.layers.narrow.ipa, 'ɕʰi');
   assert.equal(result.layers.narrow.status, 'partial-research-only');
-  assert.equal(result.layers.narrow.target_compatible, false);
+  assert.equal(result.layers.narrow.target_compatible, true);
   assert.equal(result.target_adapter.status, 'not-run-for-extended-profile');
   assert.equal(result.context.speaker_id, null);
   assert.equal(result.context.dialect, null);

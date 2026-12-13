@@ -4,14 +4,14 @@ Programme: Complete and validate the Korean–Ukrainian Phonetic System
 Repository: https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System  
 Version: 1.0  
 Established: 2026-10-15  
-Status: Operational framework; repository baseline audited. Current implementation and research acceptance status are tracked in ACCEPTANCE-GATES.md and the 2026-12-10 roadmap/handoff.
+Status: Operational framework. Current implementation and project acceptance status are tracked in ACCEPTANCE-GATES.md, ROADMAP.md and the master handoff. The project accepts authored correspondence conventions through its internal criteria (DEC-2026-014).
 
 ## 1. Mission
 Develop the repository into a scientifically grounded, reproducible, maintainable, and technically reliable system for rendering Korean pronunciation in Ukrainian. The goal is not to maximize rule count or documentation volume. The goal is to maximize justified correctness under explicitly stated input, linguistic, and runtime conditions, and to make uncertainty and limitations visible.
 
 Every useful finding should move through this lifecycle:
 
-**discover → assess → source → formalize → implement → test independently → integrate → document → release-verify.**
+**discover → assess → source → formalize → implement → test against declared evidence and project decisions → integrate → document → release-verify.**
 
 A source being found is not evidence that its contents have been implemented. A rule being documented is not evidence that the runtime applies it correctly. A passing test suite is not proof that the corpus is complete or correct.
 
@@ -22,7 +22,7 @@ A source being found is not evidence that its contents have been implemented. A 
 4. **Canonical data:** avoid divergent copies of rules in source code, documentation, and generated tables. Define authoritative structured data and validation procedures.
 5. **Fail visibly:** do not silently substitute engines, discard unsupported input, or present low-confidence heuristic output as normative certainty.
 6. **Context-aware processing:** account for rule order, boundaries, lexical conditions, morphology, and interactions. Avoid indiscriminate global string replacements.
-7. **Independent tests:** expected values must be sourced or independently reviewed, not derived only from the implementation being tested.
+7. **Test separation:** expected values must come from registered evidence or explicit project decisions, not from the implementation being tested. Tests must exercise real behavior, negative controls and uncertainty handling.
 8. **Reproducibility:** record versions, commands, environment assumptions, provenance, and outcomes.
 9. **Licensing and attribution:** inspect licenses before copying code, data, examples, or corpora. Record attribution and redistribution obligations.
 10. **No unsupported completion claims:** “complete”, “fully covered”, “accurate”, “merged”, “deployed”, and “verified” require evidence.
@@ -30,7 +30,7 @@ A source being found is not evidence that its contents have been implemented. A 
 12. **One source of truth, explicit adapters:** browser, Python, CLI, and API may have different constraints, but differences must be documented and tested.
 
 ## 3. Roles
-Coordinate the work as Korean phonology researcher, Ukrainian phonetics/transcription researcher, corpus curator, G2P/morphology engineer, Python/JavaScript engineer, QA/release engineer, technical writer, and independent reviewer.
+Coordinate the work as Korean phonology researcher, Ukrainian phonetics/transcription researcher, corpus curator, G2P/morphology engineer, Python/JavaScript engineer, QA/release engineer, technical writer, and reviewer.
 
 Do not assume earlier project decisions are correct merely because they are already committed. Re-check important claims against evidence.
 
@@ -81,4 +81,4 @@ At the end of every work session:
 At the next session, read these files and continue from the first uncompleted task. Do not restart closed work without new evidence or an identified regression.
 
 ## 8. Definition of success
-A release is acceptable only when behavior is explainable, core rules are traceable, implementation and tests agree with independently reviewed evidence, runtime differences are explicit, reproducible checks pass, public deployment is verified, and limitations are visible. See [Release Acceptance Gates](ACCEPTANCE-GATES.md).
+A project release is acceptable when behavior is explainable, core rules and authored conventions are traceable, implementation and tests agree with the declared evidence and project decisions, runtime differences are explicit, reproducible checks pass, public deployment is verified, and limitations are visible. Quantitative target-accuracy claims require a separately defined evaluation metric and corpus; current software acceptance makes no such claim. See [Release Acceptance Gates](ACCEPTANCE-GATES.md) and DEC-2026-014.

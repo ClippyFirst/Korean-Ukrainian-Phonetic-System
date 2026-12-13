@@ -9,7 +9,7 @@ def test_narrow_ipa_is_explicitly_partial_and_source_scoped():
     assert narrow["ipa"] == "sʰa̠"
     assert narrow["level"] == "narrow"
     assert narrow["realization_status"] == "partial-narrow-research-profile"
-    assert narrow["transcription_profile"]["target_compatible"] is False
+    assert narrow["transcription_profile"]["target_compatible"] is True
 
     # Default broad IPA remains stable; narrow is opt-in only.
     assert phoneticize_korean("사")["ipa"]["ipa"] == "sa"
@@ -286,7 +286,7 @@ def test_narrow_h_after_sonorant_retains_uncertainty_instead_of_forcing_voiced_a
     for word, ipa in expected.items():
         result = phoneticize_korean(word, ipa_level="narrow")["ipa"]
         assert result["ipa"] == ipa, word
-        assert result["transcription_profile"]["target_compatible"] is False
+        assert result["transcription_profile"]["target_compatible"] is True
         assert "ɦ" not in result["ipa"]
 
     # Negative controls: no preceding sonorant coda, or a word boundary.

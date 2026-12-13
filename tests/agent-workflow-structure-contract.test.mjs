@@ -121,7 +121,8 @@ test('current repository documentation records exact benchmark, rights and resea
   const repositoryAudit = read('docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md');
   const acceptance = read('research/ACCEPTANCE-GATES.md');
   for (const phrase of [
-    'research prototype, not independently research-certified or release-ready',
+    'software-verified research prototype',
+    'not yet release-ready as an authoritative transcription standard',
     '42226435101',
     '42226435403',
   ]) assert.ok(rootReadme.includes(phrase), 'README missing current status evidence: ' + phrase);
@@ -130,7 +131,7 @@ test('current repository documentation records exact benchmark, rights and resea
     '15 exact standard-form runtime dispositions',
     '181 profile-convention cases',
     '12 abstentions + 28 unadjudicated',
-    'independent Ukrainian target review',
+    'Narrow v36 target adapter',
   ]) assert.ok(repositoryAudit.toLowerCase().includes(phrase.toLowerCase()), 'repository audit missing current disposition: ' + phrase);
   assert.ok(acceptance.includes('42226435101'), 'acceptance gates missing the mandatory multi-engine result');
   assert.ok(acceptance.includes('SKIPPED'), 'acceptance gates must distinguish skipped optional jobs');
@@ -154,7 +155,7 @@ test('owner-selected mainline policy and third-party rights documents remain dis
 });
 
 
-test('2026-11-10 current integration checkpoint is reflected across canonical documentation', () => {
+test('historical 2026-11-10 integration checkpoint remains reflected across canonical documentation', () => {
   const rootReadme = read('README.md');
   const docsIndex = read('docs/README.md');
   const structureGuide = read('docs/REPOSITORY-STRUCTURE.md');
@@ -171,7 +172,7 @@ test('2026-11-10 current integration checkpoint is reflected across canonical do
     assert.ok(content.includes('PR #465'), label + ' missing active integration PR');
     assert.ok(content.includes('22,843'), label + ' missing explicit K-SPAN warning count');
   }
-  assert.ok(structureGuide.includes('Current repository state — 2026-12-10'));
+  assert.ok(structureGuide.includes('Historical repository state — 2026-12-10 (superseded)'));
   assert.ok(structureGuide.includes('Historical repository state — 2026-11-10 (superseded)'));
   assert.ok(structureGuide.includes('Historical integration checkpoint — superseded by the verified 2026-11-10 integration above'));
   assert.ok(audit.includes('five-dataset benchmark'));
@@ -216,4 +217,35 @@ test('latest 2026-11-10 integration checkpoint records exact PR head and non-fin
   }
   assert.ok(audit.includes('22,843 discrepancies (Modern 13,078; Conservative 9,765)'));
   assert.ok(handoff.includes('cancel-in-progress: false'));
+});
+
+
+const currentSummary = (path) => {
+  const source = read(path);
+  const separator = source.indexOf('\n---\n');
+  return separator < 0 ? source : source.slice(0, separator);
+};
+
+test('current repository status summaries use the enabled Narrow adapter and current dependency gates', () => {
+  const currentDocs = [
+    ['repository structure', currentSummary('docs/REPOSITORY-STRUCTURE.md')],
+    ['repository audit', currentSummary('docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md')],
+    ['acceptance gates', currentSummary('research/ACCEPTANCE-GATES.md')],
+    ['roadmap', currentSummary('research/ROADMAP.md')],
+  ];
+  for (const [label, summary] of currentDocs) {
+    assert.match(summary, /target_compatible=true/u, label + ' must describe the enabled Narrow v36 target adapter');
+    assert.doesNotMatch(summary, /target_compatible=false/u, label + ' retains a superseded target gate');
+    assert.doesNotMatch(summary, /production(?:-profile)? allowlist is empty/u, label + ' retains a superseded allowlist state');
+    assert.doesNotMatch(summary, /independent (?:Korean )?IPA|independent Ukrainian target/u, label + ' must not make external review a project acceptance blocker');
+  }
+  const acceptance = currentDocs.find(([label]) => label === 'acceptance gates')[1];
+  assert.match(acceptance, /111 rows/u);
+  assert.match(acceptance, /83 `model-selected`/u);
+  assert.match(acceptance, /28 `provisional`/u);
+  assert.match(acceptance, /36,811/u);
+  const audit = currentDocs.find(([label]) => label === 'repository audit')[1];
+  assert.match(audit, /package-lock[.]json.*DONE_VERIFIED/u);
+  assert.match(audit, /requirements-ci.*DONE_VERIFIED/u);
+  assert.match(read('research/DECISION-LOG.md'), /DEC-2026-014/u);
 });

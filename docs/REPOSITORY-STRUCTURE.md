@@ -1,6 +1,26 @@
 # Repository structure and ownership guide
 
-## Current repository state — 2026-12-10
+## Current repository state — 2026-12-13
+
+- **Default-branch baseline:** `main` at `9064f3b536a826039f3a19b568ed9104a60d3e26`.
+- **Current work:** `fix/repository-technical-debt-2026-12-13`, PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576). The branch is based directly on current `main`; at head `c3b91fb6e53d24508e4b3b39d8b94bc661ba7ee0` it was 98 commits ahead and 0 behind. Tests [49164625828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625828), Verify [49164625885](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625885) and responsive review [49164625966](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625966) all passed on that exact head.
+- `system.html` is the self-contained public methodology. `docs/WEB-SERVICE-USER-GUIDE.md` is the interface manual. `docs/methodology.md` is the technical research and benchmark archive.
+- Runtime paths remain distinct: practical browser g2pK; detailed ClippyFirst Native broad v2 and Narrow v36. Strict and Soft are morphology policies; Native and Narrow are IPA profiles.
+- Narrow v36's target overlay contains 111 rows: 83 `model-selected` and 28 `provisional`. Its exact typed profile `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow` is enabled in the IPA→Ukrainian adapter. The 57 selected phones/sequences are covered by 28 Narrow overrides and 29 inherited shared correspondences. Provisional rows and unresolved IPA remain withheld.
+- The source-phonology profile remains `partial-research-only`; `target_compatible=true` describes target-adapter coverage for the selected inventory.
+- Python/Browser parity covers 36,811 IPA inputs. The current adapter acceptance uses traceable project decisions, explicit mapping statuses, generated-data integrity, fail-closed behavior, regression coverage and exact-head CI. Quantitative target-accuracy claims are not made.
+- npm dependencies are pinned by `package-lock.json` and installed with `npm ci`. Python CI uses runtime-specific locks for 3.11, 3.12 and 3.13, regenerated and drift-checked in CI. Verify and Pages share `npm run check:release`.
+- **BLOCKED:** configuring required Verify/deployment checks on `main`; the repository-administration endpoint returned HTTP 403 in this session.
+- **DEFERRED:** Vite chunk splitting until a throttled mobile run demonstrates a user-visible bottleneck; the current bundle/build baseline is recorded in the master handoff.
+- **DEFERRED:** staged extraction of the 2,426-line Python pipeline; no behavior defect is demonstrated, and the refactor should be undertaken only with full parity verification.
+
+See [documentation map](README.md), [acceptance gates](../research/ACCEPTANCE-GATES.md), [roadmap](../research/ROADMAP.md), [agent workflow guide](AGENT-WORKFLOWS.md), [current repository audit](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md) and [latest handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
+
+---
+
+# Repository structure and ownership guide
+
+## Historical repository state — 2026-12-10 (superseded)
 
 - `main` is the sole integration branch. Continue ordinary owner-approved work there; preserve historical branches and do not merge or delete them merely because they remain open.
 - `system.html` is the concise public methodology. `docs/WEB-SERVICE-USER-GUIDE.md` is the current interface guide. `docs/methodology.md` is a technical research/benchmark archive, not the user-facing methodology.
@@ -11,7 +31,9 @@
 
 See [documentation map](README.md), [acceptance gates](../research/ACCEPTANCE-GATES.md), [roadmap](../research/ROADMAP.md), [agent workflow guide](AGENT-WORKFLOWS.md) and [latest handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 
+
 ---
+
 
 ## Historical repository state — 2026-11-10 (superseded)
 

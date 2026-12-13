@@ -267,12 +267,11 @@ export function ipaTargetForSource(source,ipa,options={}){
 }
 
 
-// Fail-closed adapter boundary for callers that have a complete IPA result
-// object rather than an untyped string. No runtime profile is approved yet:
-// the set must only be populated after independent phonetic adjudication and
-// explicit cross-runtime/target-inventory acceptance. Do not add profiles
-// merely because their output maps successfully.
-const ADAPTER_COMPATIBLE_IPA_PROFILES = new Set();
+// Exact profile/version/level allowlist for project-approved IPA→Ukrainian
+// adapters. Narrow v36 approval covers its selected inventory and does not
+// upgrade the source-phonology profile's partial-research status.
+const NARROW_V36_PROFILE_KEY = `${NARROW_V36_IPA_PROFILE}@36:narrow`;
+const ADAPTER_COMPATIBLE_IPA_PROFILES = new Set([NARROW_V36_PROFILE_KEY]);
 
 export function adapterCompatibleIpaProfiles() {
   return Object.freeze([...ADAPTER_COMPATIBLE_IPA_PROFILES]);
@@ -283,8 +282,12 @@ export function ipaTargetForProfile(source, ipaResult, options = {}) {
     throw new TypeError('IPA target options must be an object');
   }
   const allowProvisional = options.allowProvisional ?? false;
+  const allowProjectApprovedPartial = options.allowProjectApprovedPartial ?? false;
   if (typeof allowProvisional !== 'boolean') {
     throw new TypeError('allowProvisional must be a boolean');
+  }
+  if (typeof allowProjectApprovedPartial !== 'boolean') {
+    throw new TypeError('allowProjectApprovedPartial must be a boolean');
   }
   if (!ipaResult || typeof ipaResult !== 'object' || Array.isArray(ipaResult)) {
     return {
@@ -306,7 +309,27 @@ export function ipaTargetForProfile(source, ipaResult, options = {}) {
       reason: 'ipa_profile_metadata_incomplete', mappingTrace: []
     };
   }
-  if (profileStatus !== 'adjudicated-compatible') {
+  if (ipaResult.ipa_is_diagnostic_only === true || ipaResult.diagnostic_only === true) {
+    return {
+      text: null, syllables: [], unknown: '', status: 'unavailable',
+      reason: 'diagnostic_ipa_not_accepted',
+      ipa_profile: profile, ipa_profile_version: version,
+      ipa_profile_level: level, ipa_profile_status: profileStatus,
+      mappingTrace: []
+    };
+  }
+  if (profile === NARROW_V36_IPA_PROFILE && version !== 36) {
+    return {text:null,syllables:[],unknown:'',status:'unavailable',reason:'ipa_profile_version_mismatch',mappingTrace:[]};
+  }
+  if (profile === NARROW_V36_IPA_PROFILE && level !== 'narrow') {
+    return {text:null,syllables:[],unknown:'',status:'unavailable',reason:'ipa_profile_level_mismatch',mappingTrace:[]};
+  }
+  const profileKey = `${profile}@${version}:${level}`;
+  const projectApprovedPartial = allowProjectApprovedPartial &&
+    ipaResult.target_compatible === true &&
+    profileKey === NARROW_V36_PROFILE_KEY &&
+    ['partial-research-only','soft-maximum-coverage'].includes(profileStatus);
+  if (profileStatus !== 'adjudicated-compatible' && !projectApprovedPartial) {
     return {
       text: null, syllables: [], unknown: '', status: 'unavailable',
       reason: profileStatus === 'partial-research-only'
@@ -317,7 +340,7 @@ export function ipaTargetForProfile(source, ipaResult, options = {}) {
       mappingTrace: []
     };
   }
-  if (!ADAPTER_COMPATIBLE_IPA_PROFILES.has(`${profile}@${version}:${level}`)) {
+  if (!ADAPTER_COMPATIBLE_IPA_PROFILES.has(profileKey)) {
     return {
       text: null, syllables: [], unknown: '', status: 'unavailable',
       reason: 'ipa_profile_not_allowlisted_for_target_adapter',

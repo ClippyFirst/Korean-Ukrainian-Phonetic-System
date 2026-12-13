@@ -425,12 +425,12 @@ def test_python_g2pk_surface_differential_against_pinned_js_port_fixture():
             "equal": python_surface == case["expectedSurface"],
             "ipa_gold_status": case["ipaGoldStatus"],
             "differential_status": case["differentialStatus"],
-            "practical_adapter_surface": case.get("normativeSurface"),
+            "normative_surface_comparator": case.get("normativeSurface"),
         })
     mismatches = [row for row in rows if not row["equal"]]
     # These are known, evidence-backed raw JS g2pK-port divergences, not
     # current browser-engine outputs or interchangeable IPA gold. Keep the
-    # practical port contract visible while guarding against silent drift.
+    # browser and Python adapter contracts visible while guarding against silent drift.
     expected_mismatches = {
         "넓죽하다": {"js_port": "널쭈카다", "python": "넙쭈카다"},
         "읽고": {"js_port": "익꼬", "python": "일꼬"},
@@ -445,8 +445,8 @@ def test_python_g2pk_surface_differential_against_pinned_js_port_fixture():
         assert case["normativeSurface"] == expected["python"], row["input"]
         assert case["expectedSurface"] != case["normativeSurface"], row["input"]
         assert case["normativeEvidenceStatus"] in {"direct-NIKL-example", "direct-NIKL-QA"}
-        assert row["practical_adapter_surface"] == expected["python"]
-        assert row["differential_status"] == "raw-js-port-diverges-python-matches-nikl-practical-adapter-corrects"
+        assert row["normative_surface_comparator"] == expected["python"]
+        assert row["differential_status"] == "javascript-port-diverges-python-matches-nikl"
     report = {
         "kind": "diagnostic-only",
         "rows_compared": len(rows),
@@ -808,15 +808,15 @@ def test_new_exact_form_abstention_recovery_batch_resolves_only_named_pairs():
         result = phoneticize_korean(form)
         assert any(context.get("rule_id") == rule_id for context in result.get("unresolved_contexts", [])), form
 
-def test_narrow_research_ipa_never_leaks_into_accepted_ukrainian_output():
+def test_narrow_ipa_uses_project_approved_target_adapter():
     from korean_ukrainian.pipeline import transliterate_korean
 
     result = transliterate_korean("녀", ipa_level="narrow")
     assert result["ipa"]["ipa"] == "ɲjʌ̹"
-    assert result["ipa"]["transcription_profile"]["target_compatible"] is False
-    assert result["ukrainian_orthography"] is None
-    assert result["target_status"] == "unavailable"
-    assert result["target_unavailable_reason"] == "narrow_ipa_profile_not_target_compatible"
+    assert result["ipa"]["transcription_profile"]["target_compatible"] is True
+    assert result["ukrainian_orthography"]
+    assert result["target_status"] == "model-selected"
+    assert result["target_unavailable_reason"] is None
 
 
 
