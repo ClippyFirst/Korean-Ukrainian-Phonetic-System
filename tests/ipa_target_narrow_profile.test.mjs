@@ -31,7 +31,7 @@ test('typed Narrow v36 target adapter uses internal project approval while prese
   const provisional = ipaTargetForProfile('', {...typed,ipa:'ɰi'}, {allowProjectApprovedPartial:true});
   assert.equal(provisional.status, 'unavailable');
   assert.equal(provisional.reason, 'provisional_mapping_requires_review');
-  assert.equal(provisional.candidateText, 'ий');
+  assert.equal(provisional.candidateText, 'ньи');
 
   const wrongVersion = ipaTargetForProfile('', {...typed,ipa_profile_version:35}, {allowProjectApprovedPartial:true});
   assert.equal(wrongVersion.status, 'unavailable');

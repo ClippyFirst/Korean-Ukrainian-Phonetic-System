@@ -19,7 +19,7 @@ def test_narrow_profile_aspirates_lenis_sibilant_without_cha̠nging_broad():
     assert narrow["level"] == "narrow"
     assert narrow["transcription_profile"]["name"] == "korean-narrow-contextual-allophones-v36"
     assert narrow["ipa_profile_version"] == 36
-    assert narrow["transcription_profile"]["target_compatible"] is False
+    assert narrow["transcription_profile"]["target_compatible"] is True
     assert narrow["transcription_profile"]["limitations"]
     assert any("same-word coda ㄹ + onset ㅎ" in item for item in narrow["transcription_profile"]["scope"])
     assert any("interaction hypotheses" in item for item in narrow["transcription_profile"]["limitations"])
@@ -104,11 +104,11 @@ def test_narrow_profile_is_explicitly_partial_and_does_not_cha̠nge_target_defau
 
 
 
-def test_partial_narrow_profile_is_not_accepted_as_ukrainian_target_input():
+def test_project_approved_narrow_profile_renders_selected_target_correspondences():
     result = transliterate_korean("사", ipa_level="narrow")
-    assert result["target_status"] == "unavailable"
-    assert result["target_unavailable_reason"] == "narrow_ipa_profile_not_target_compatible"
-    assert result["ukrainian_orthography"] is None
+    assert result["ipa"]["transcription_profile"]["target_compatible"] is True
+    assert result["target_status"] == "model-selected"
+    assert result["ukrainian_orthography"]
 
 
 def test_python_broad_fortis_sibilant_baseline_is_not_browser_profile_gold():

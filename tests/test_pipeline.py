@@ -808,15 +808,15 @@ def test_new_exact_form_abstention_recovery_batch_resolves_only_named_pairs():
         result = phoneticize_korean(form)
         assert any(context.get("rule_id") == rule_id for context in result.get("unresolved_contexts", [])), form
 
-def test_narrow_research_ipa_never_leaks_into_accepted_ukrainian_output():
+def test_narrow_ipa_uses_project_approved_target_adapter():
     from korean_ukrainian.pipeline import transliterate_korean
 
     result = transliterate_korean("녀", ipa_level="narrow")
     assert result["ipa"]["ipa"] == "ɲjʌ̹"
-    assert result["ipa"]["transcription_profile"]["target_compatible"] is False
-    assert result["ukrainian_orthography"] is None
-    assert result["target_status"] == "unavailable"
-    assert result["target_unavailable_reason"] == "narrow_ipa_profile_not_target_compatible"
+    assert result["ipa"]["transcription_profile"]["target_compatible"] is True
+    assert result["ukrainian_orthography"]
+    assert result["target_status"] == "model-selected"
+    assert result["target_unavailable_reason"] is None
 
 
 

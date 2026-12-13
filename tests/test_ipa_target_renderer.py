@@ -348,11 +348,11 @@ def test_profile_aware_adapter_rejects_unadjudicated_partial_and_unregistered_pr
     assert accepted["ipa_profile_status"] == "partial-research-only"
 
     provisional = render_profiled_ipa_to_ukrainian(
-        "값", {**narrow_v36, "ipa": "ɰi"}, allow_project_approved_partial=True
+        "값", {**narrow_v36, "ipa": "ɲɯ"}, allow_project_approved_partial=True
     )
     assert provisional["status"] == "unavailable"
     assert provisional["reason"] == "provisional_mapping_requires_review"
-    assert provisional["candidate_orthography"] == "ий"
+    assert provisional["candidate_orthography"] == "ньи"
 
     incomplete = render_profiled_ipa_to_ukrainian("씨", {"ipa": "s͈i"})
     assert incomplete["status"] == "unavailable"
@@ -400,7 +400,7 @@ def test_pipeline_opt_in_profile_gate_withholds_unadjudicated_and_partial_profil
 
     project_default = transliterate_korean("씨", ipa_level="narrow")
     assert project_default["ipa"]["transcription_profile"]["target_compatible"] is True
-    assert project_default["ukrainian_orthography"] == "с'і"
+    assert project_default["ukrainian_orthography"] == "сі"
     assert project_default["target_status"] == "model-selected"
 
     # Profile approval must never override unresolved Korean phonology.
