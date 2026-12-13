@@ -39,7 +39,7 @@ Last fully verified code/documentation checkpoint: `53c2107c1aadcd3219a81af98cfb
 
 ## Acceptance policy
 
-The Narrow v36 target adapter is accepted under the project's internal criteria: traceable project decisions, mapping IDs and provenance, explicit statuses, finite selected-inventory coverage, selected/provisional separation, exact profile/version/level guard, generated-data integrity, Python/Browser parity, regression tests and fail-closed handling. The selected inventory is accepted under the project's internal criteria. The source-phonology profile remains `partial-research-only`; no quantitative target-accuracy claim is made.
+The Narrow v36 target adapter is accepted under the project's internal criteria: traceable project decisions, mapping IDs and provenance, explicit statuses, finite selected-inventory coverage, selected/provisional separation, exact profile/version/level guard, generated-data integrity, Python/Browser parity, regression tests and fail-closed handling. `target_compatible=true` records complete target-adapter coverage for the 57 selected IPA phones/sequences; the source-phonology profile remains `partial-research-only`. No quantitative target-accuracy claim is made.
 
 **Readiness:** software-verified research prototype. PR #576 remains open pending integration; required status checks on main are an owner-controlled configuration item.
 
