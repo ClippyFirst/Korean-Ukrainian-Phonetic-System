@@ -233,3 +233,15 @@ Record consequential linguistic, data, architecture, testing, licensing, and rel
 - **Affected files/rule IDs/runtimes:** `data/korean/narrow_v36_ipa_target_overrides.csv`; `src/app/ipa_target_data.js`; `scripts/generate_ipa_target_data.py`; `src/app/engine_ipa.js`; `src/app/ipa_segments.js`; `src/korean_ukrainian/ipa_target_renderer.py`; Python and Browser target tests; target-layer documentation and source registers.
 - **Validation/tests:** implementation commit `a05a120bc87287a7ee875b76392b2c1ea49b45d8`; System Verify [48395469289](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469289), Tests [48395469643](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469643), Narrow Exact/CER [48395469357](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469357), artifact generation [48395469278](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469278), and editorial review [48395469439](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48395469439) passed. Official NIKL metadata-only inventory was skipped by policy. These checks prove software behavior, not Ukrainian target accuracy.
 - **Revisit when:** a Narrow profile version changes, a versioned Ukrainian target gold set is assembled, or qualified Korean/Ukrainian reviewers and reader evaluation justify a policy revision.
+
+
+## DEC-2026-013 — Reconcile Narrow v36 registry count and active service contracts
+
+- **Date:** 2026-12-13
+- **Status:** accepted; supersedes earlier Narrow v36 inventory counts and stale service-contract summaries where they conflict with the current generated registry and runtime.
+- **Context:** older decision records and architecture notes retain historical counts and mix morphology policies with IPA pronunciation profiles.
+- **Evidence:** current `docs/methodology.md` records 111 Narrow v36 overlay mappings (83 model-selected, 28 provisional) and 29 inherited shared correspondences. The generated target-data check is `npm run check:ipa-target-data`. The current morphology contract has exactly Strict and Soft; Native broad and Narrow v36 are IPA profiles. The browser research path and practical g2pK path remain separate.
+- **Decision:** use the current registry and generated-data validator as the count authority. Keep old counts in dated history, labelled as superseded. Describe Strict/Soft as morphology policies and Native/Narrow as IPA profiles. Do not treat historical Super-soft benchmark outputs as an active morphology mode.
+- **Consequences:** historical benchmark reports remain interpretable without being mistaken for the current API contract.
+- **Validation:** exact-head CI must pass `npm run check:ipa-target-data`, browser tests, Python regression tests and clean wheel installation.
+- **Revisit when:** the Narrow v36 registry changes or the active morphology/profile contract is explicitly revised.
