@@ -73,7 +73,7 @@ try {
         const resources = performance.getEntriesByType('resource')
           .filter((entry) => {
             const url = new URL(entry.name);
-            return url.origin === location.origin && /\.(?:js|css|woff2?|ttf|otf)(?:$|\\?)/iu.test(url.pathname);
+            return url.origin === location.origin && /\.(?:js|css|woff2?|ttf|otf)(?:$|\?)/iu.test(url.pathname);
           })
           .map((entry) => ({
             path: new URL(entry.name).pathname,
