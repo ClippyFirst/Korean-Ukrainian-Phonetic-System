@@ -11,7 +11,7 @@
     "dev": "vite",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "build": "vite build && node scripts/copy-public-tables.mjs",
-    "check:release": "npm test && npm run audit:source-rights && npm run check:ipa-target-data && npm run build",
+    "check:release": "npm test && npm run audit:dependencies && npm run audit:source-rights && npm run check:ipa-target-data && npm run build",
     "crawl:nikl": "node scripts/nikl-norm-crawler.mjs",
     "import:nikl-evidence": "node scripts/nikl-evidence-import.mjs",
     "template:nikl-evidence": "node scripts/nikl-evidence-template.mjs",
@@ -27,7 +27,8 @@
     "ipa:compare-review-pair": "node scripts/compare-ipa-review-pair.mjs",
     "predev": "node scripts/prepare-hanja-dictionary.mjs",
     "prebuild": "node scripts/prepare-hanja-dictionary.mjs",
-    "prepare:hanja-dictionary": "node scripts/prepare-hanja-dictionary.mjs"
+    "prepare:hanja-dictionary": "node scripts/prepare-hanja-dictionary.mjs",
+    "audit:dependencies": "npm audit --audit-level=high"
   },
   "devDependencies": {
     "vite": "8.3.1"
