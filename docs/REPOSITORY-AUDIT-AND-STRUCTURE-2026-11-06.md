@@ -1,3 +1,50 @@
+Technical-debt audit continuation — 2026-12-13
+
+# Technical-debt audit continuation — 2026-12-13
+
+This continuation supersedes stale status statements in older audit entries where they describe current repository state. Historical entries are retained as provenance.
+
+## Baseline
+
+- Default branch at audit start: `main`, commit `9064f3b536a826039f3a19b568ed9104a60d3e26`.
+- Implementation branch: `fix/repository-technical-debt-2026-12-13`.
+- Open PRs at baseline: none. Open issues at baseline: none.
+- This change set intentionally preserves the Korean phonology, IPA inventories, Ukrainian target mappings, corpora and licensing decisions.
+
+## Findings and disposition
+
+| Finding | Priority | Current disposition |
+|---|---|---|
+| Pages deployment did not invoke source-rights and generated IPA target-data gates | MUST_FIX | Fixed in branch: Pages calls `npm run check:release`; exact-head CI still required |
+| Main branch has no required status checks | SHOULD_FIX | BLOCKED: external branch-protection setting; not changed from this repository-editing session |
+| First-party workflow actions emitted Node 20 deprecation warnings | SHOULD_FIX | Updated all 23 workflow files to current Node 24-compatible major versions; exact-head CI required |
+| Public architecture documentation conflated morphology modes and IPA profiles | SHOULD_FIX | Corrected: Strict/Soft are active morphology policies; Native/Narrow are IPA profiles |
+| Python mixed-script input behavior was unclear | SHOULD_FIX | Documented current API restriction and difference from browser preservation |
+| g2pK cross-runtime fixture notes incorrectly claimed runtime NIKL corrections | SHOULD_FIX | Corrected fixture metadata and added regression assertions; no pronunciation engine was silently changed |
+| Narrow v36 mapping count was stale in historical decision record | SHOULD_FIX | Appended DEC-2026-013 with current registry count; old entries retained as history |
+| No npm lockfile; CI uses `npm install` | SHOULD_FIX | BLOCKED pending real npm resolver/registry environment; do not synthesize lock data |
+| Python dependency ranges are not locked | SHOULD_FIX | BLOCKED pending resolved clean environment; no fabricated transitive versions |
+| Python pipeline is a 2,426-line module | SHOULD_FIX | DEFERRED; refactor needs a staged extraction with full local parity suite |
+| Main and Hanja Vite chunks exceed 500 KB | NICE_TO_HAVE | TODO pending mobile/network performance baseline; bundle warning alone is not proof of user-visible slowness |
+| Two known JS/Python g2pK surface mismatches | SHOULD_FIX | Evidence-limited: differences are explicitly recorded; linguistic alignment blocked on independent IPA/surface adjudication |
+| Independent Narrow IPA / Ukrainian target gold absent | Research blocker | BLOCKED; production allowlist remains empty and Narrow v36 remains research-only |
+
+## Acceptance gates for this continuation
+
+1. Pages exact-head run passes the complete `npm run check:release` gate before upload and deployed smoke tests pass.
+2. Verify exact-head run passes browser tests, Python tests, clean wheel install and generated-data consistency.
+3. The new g2pK regression test passes and all 20 fixture rows retain `ipaGoldStatus=not_independently_adjudicated`.
+4. Workflow syntax is accepted and all 23 updated workflow files run under the current GitHub-hosted runner.
+5. Current documentation distinguishes the browser practical path, Python g2pK path and evidence-gated research path.
+6. No unsupported accuracy or production-readiness claim is introduced.
+
+## Release/readiness assessment
+
+The repository remains a deployed research prototype. Passing software CI does not establish independent phonetic accuracy or Ukrainian target validity. This continuation does not make the project production-certified. Remaining evidence blockers are listed above and in the master handoff.
+
+
+---
+
 # Inline Native/Narrow tables — 2026-12-11 (DONE_VERIFIED; published)
 
 - **Published base before this change:** `main` at `ccc8567c58c826ac91bf4b9da1a13a21edcbf53f` (PR #562).
