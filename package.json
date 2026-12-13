@@ -31,6 +31,6 @@
     "audit:dependencies": "npm audit --audit-level=high"
   },
   "devDependencies": {
-    "vite": "8.3.1"
+    "vite": "8.4.2"
   }
 }
