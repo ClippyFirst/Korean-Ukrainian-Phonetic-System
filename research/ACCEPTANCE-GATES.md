@@ -3001,7 +3001,7 @@ Software closure does not prove phonotactic legality or independent target accur
 
 ### Project acceptance
 
-Internal acceptance uses source-backed project decisions, traceable mapping IDs and provenance, explicit `model-selected` / `provisional` statuses, finite inventory coverage, Python/Browser parity, fail-closed behavior, regression tests and exact-head CI. Labelled target references are needed only for measured target-accuracy claims.
+Internal acceptance uses source-backed project decisions, traceable mapping IDs and provenance, explicit `model-selected` / `provisional` statuses, finite inventory coverage, Python/Browser parity, fail-closed behavior, regression tests and exact-head CI.
 
 ### Narrow v36 target adapter
 
@@ -3033,7 +3033,6 @@ The release gate, Python 3.11–3.13, browser tests/build, clean wheel and teach
 - **BLOCKED:** required Verify/deployment status checks configured by the repository owner.
 - **TODO:** mobile/network performance baseline before Vite chunk splitting.
 - **DEFERRED:** staged `pipeline.py` extraction until local parity testing is available.
-- **DEFERRED:** quantitative target-accuracy reporting until a labelled target reference set exists; this does not gate internal implementation acceptance.
 
 PR #576 remains open and unmerged. The code is verified on the exact head above.
 
@@ -3072,6 +3071,5 @@ Current branch head: `c83264161c58c6eebf7099633de5fb3b9c79be9b`; comparison with
 | Required checks on `main` | BLOCKED — repository administration | Repository owner must configure stable Verify/deployment status checks; no settings changed. |
 | Vite chunk/performance optimization | TODO — measurement required | Capture reproducible mobile/network performance baseline before selecting split points. |
 | 2,426-line Python pipeline extraction | DEFERRED | Stage only with local full-parity execution. |
-| Measured target-accuracy claims | DEFERRED | A labelled target reference set is needed only for quantitative accuracy claims; project-defined mapping acceptance is already complete. |
 | Browser/Python g2pK differences | DONE_VERIFIED as documented engine boundary | Preserve the distinct runtime contracts and regression fixtures. |
 

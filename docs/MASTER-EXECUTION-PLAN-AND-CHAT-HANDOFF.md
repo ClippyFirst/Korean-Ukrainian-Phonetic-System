@@ -6813,7 +6813,7 @@ Acceptance: all required checks pass on the final PR head; rendered methodology 
 
 ## 2026-12-13 — Narrow v36 target adapter and repository verification
 
-**Project acceptance policy:** internal implementation and acceptance follow the repository's source-backed decisions, traceable mapping IDs, explicit mapping statuses, finite-inventory coverage, cross-runtime tests, fail-closed behavior and exact-head CI. Labelled target references are needed for quantitative accuracy claims, not for implementing or accepting the authored correspondence convention.
+**Project acceptance policy:** internal implementation and acceptance follow the repository's source-backed decisions, traceable mapping IDs, explicit mapping statuses, finite-inventory coverage, cross-runtime tests, fail-closed behavior and exact-head CI.
 
 ### Implemented
 
@@ -6848,7 +6848,6 @@ Implementation head: `25993de0063702ca1ee9ad4abab23fbee9386c8d`.
 |---|---|---|
 | Narrow v36 selected-inventory IPA→Ukrainian adapter | DONE_VERIFIED | Exact-head Tests and Verify pass; Browser UI and responsive visual review pass. |
 | Selected/provisional mapping separation | DONE_VERIFIED | 83 selected rows render; 28 provisional rows remain withheld by default. |
-| Measured target-accuracy claims | DEFERRED | Requires a labelled target reference set only if quantitative accuracy is to be reported. |
 | npm lockfile and clean `npm ci` | DONE_VERIFIED | Committed npm lockfile v3; exact-head CI clean install passes. |
 | Python dependency lock/constraints | DONE_VERIFIED | Three runtime-specific pip-tools locks; exact-head install and lock-regeneration drift checks pass on Python 3.11–3.13. |
 | Required checks on `main` | BLOCKED — repository administration | Repository owner must configure stable Verify/deployment status checks. |
@@ -6883,7 +6882,6 @@ Current branch head: `c83264161c58c6eebf7099633de5fb3b9c79be9b`; comparison with
 | Required checks on `main` | BLOCKED — repository administration | Repository owner must configure stable Verify/deployment status checks; no settings changed. |
 | Vite chunk/performance optimization | TODO — measurement required | Capture reproducible mobile/network performance baseline before selecting split points. |
 | 2,426-line Python pipeline extraction | DEFERRED | Stage only with local full-parity execution. |
-| Measured target-accuracy claims | DEFERRED | A labelled target reference set is needed only for quantitative accuracy claims; project-defined mapping acceptance is already complete. |
 | Browser/Python g2pK differences | DONE_VERIFIED as documented engine boundary | Preserve the distinct runtime contracts and regression fixtures. |
 
 

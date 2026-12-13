@@ -2302,7 +2302,7 @@ The user-facing `system.html` received a full editorial pass informed by [blader
 
 ## 2026-12-13 — Narrow v36 target adapter and repository verification
 
-Project acceptance follows the repository's internal criteria: source provenance, project-defined mapping decisions, explicit mapping status, finite inventory coverage, Python/Browser tests, fail-closed behavior and exact-head CI. Labelled target references are needed for quantitative accuracy claims, not as a prerequisite for implementing the target convention.
+Project acceptance follows the repository's internal criteria: source provenance, project-defined mapping decisions, explicit mapping status, finite inventory coverage, Python/Browser tests, fail-closed behavior and exact-head CI.
 
 ### Narrow v36 adapter
 
@@ -2329,7 +2329,6 @@ Implementation head: `25993de0063702ca1ee9ad4abab23fbee9386c8d`.
 ### Task ledger
 
 - **DONE_VERIFIED:** Narrow v36 selected-inventory target adapter, Python/Browser typed path, selected/provisional separation, source-status preservation, diagnostic fail-closed checks, release gate, Python 3.11–3.13, browser build/tests, clean wheel, teacher corpus and rendered responsive review.
-- **DEFERRED:** measured target-accuracy reporting until a labelled target reference set is prepared.
 - **DONE_VERIFIED:** committed npm lockfile v3 with exact-head `npm ci` pass; Python 3.11/3.12/3.13 runtime locks install cleanly and regenerate without drift.
 - **BLOCKED:** required main-branch checks pending repository-owner settings.
 - **TODO:** mobile/network performance baseline before Vite chunk optimization.
@@ -2373,6 +2372,5 @@ Current branch head: `c83264161c58c6eebf7099633de5fb3b9c79be9b`; comparison with
 | Required checks on `main` | BLOCKED — repository administration | Repository owner must configure stable Verify/deployment status checks; no settings changed. |
 | Vite chunk/performance optimization | TODO — measurement required | Capture reproducible mobile/network performance baseline before selecting split points. |
 | 2,426-line Python pipeline extraction | DEFERRED | Stage only with local full-parity execution. |
-| Measured target-accuracy claims | DEFERRED | A labelled target reference set is needed only for quantitative accuracy claims; project-defined mapping acceptance is already complete. |
 | Browser/Python g2pK differences | DONE_VERIFIED as documented engine boundary | Preserve the distinct runtime contracts and regression fixtures. |
 
