@@ -7006,3 +7006,45 @@ Current branch head: `c83264161c58c6eebf7099633de5fb3b9c79be9b`; comparison with
 - Documentation-head rendered review [49168483903](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49168483903) — PASS, including refreshed desktop and constrained-mobile performance capture.
 - Optional seed portfolio [49168483936](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49168483936) remained in progress; multi-engine diagnostic [49168483777](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49168483777) remained pending. These optional research runs are not required for software acceptance.
 - PR #576 remains open, unmerged and mergeable. There are no open issues and no other open PRs. Required main-branch checks remain owner-controlled because the available branch-protection endpoint returned HTTP 403.
+
+
+## 2026-12-13 — continued repository remediation and verified pipeline extraction
+
+### Project acceptance
+
+- Narrow v36 selected IPA→Ukrainian adaptation is accepted under DEC-2026-014 and the internal criteria in `research/ACCEPTANCE-GATES.md`: source/decision provenance, stable mapping IDs, explicit statuses, finite selected-inventory coverage, selected/provisional separation, exact profile/version/level guard, generated-data integrity, Python/Browser parity, regression tests and fail-closed handling.
+- The accepted inventory remains 57 IPA phones/sequences, covered by 28 Narrow-specific overrides and 29 inherited correspondences. The 111-row registry contains 83 `model-selected` and 28 `provisional` rows.
+- The adapter's acceptance is a project convention. A separate target gold set is needed only for a quantitative target-accuracy claim; it is not an implementation or acceptance gate.
+
+### Python module boundaries
+
+- Extracted 442 lines of IPA feature/target analysis into `target_analysis.py`, 135 lines of typed Soft fallback handling into `soft_fallbacks.py`, and 79 lines of lexical loading/overlay logic into `lexical_pronunciations.py`.
+- `pipeline.py` is now 1,800 lines (from 2,426 at the start of this technical-debt batch). Existing pipeline-level names remain available through compatibility imports/wrappers.
+- The lexical loader wrapper preserves historical `pipeline._LEXICON_PATH` and `pipeline._INSTALLED_LEXICON_PATH` override behavior. Added module-boundary tests for the three extracted components.
+- Further decomposition remains PARTIAL and can proceed in small cohesive stages. It does not block the currently verified software release gate.
+
+### Exact-head verification
+
+Code head: `7a4153cd6b0df11aaeeef35f81996d285e232bc3`.
+
+- Tests [49170299495](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299495) — PASS: Browser tests/build, Python 3.11/3.12/3.13, all three dependency-lock regeneration checks, clean wheel installation and teacher-corpus audit.
+- Verify [49170299412](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299412) — PASS: canonical browser release gate, Python regression/data integrity and clean wheel. Conditional NIKL metadata-only step SKIPPED by policy.
+- Rendered desktop/tablet/mobile review [49170299443](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299443) — PASS, including refreshed constrained-mobile performance capture.
+- Browser G2P [49170299491](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299491), Narrow Exact/CER [49170299440](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299440), Native-vs-g2pK [49170299395](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299395), UGTPHON [49170299422](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299422), g2pK integration [49170299442](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299442), morphology smoke [49170299431](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299431), holdout integrity [49170299405](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299405), teacher split [49170299475](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299475), source inventory [49170299417](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299417), artifacts [49170299410](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299410), scratch teacher [49170299477](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299477), and exhaustive test register [49170299488](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299488) — PASS.
+- Charsiu queue [49170299470](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299470) — SKIPPED by configured condition; not counted as a pass.
+- Optional neural seed portfolio [49170299453](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299453) was still running and the multi-engine diagnostic [49170299566](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49170299566) was pending at this checkpoint. They are optional research jobs, not software release-gate prerequisites.
+
+### Current task ledger
+
+| Task | Status | Remaining acceptance |
+|---|---|---|
+| Narrow v36 selected-inventory IPA→Ukrainian adapter | DONE_VERIFIED | Exact profile, finite selected inventory, status separation, parity and exact-head CI pass. |
+| npm lockfile and clean `npm ci` | DONE_VERIFIED | Exact-head Tests/Verify pass. |
+| Python 3.11–3.13 locks and `pip check` | DONE_VERIFIED | Install and lock-regeneration checks pass on all supported runtimes. |
+| Browser release gate, source-rights audit, generated target-data check, production build | DONE_VERIFIED | Exact-head Verify pass. |
+| Responsive methodology and performance baseline | DONE_VERIFIED | Rendered desktop/tablet/mobile review and constrained-mobile capture pass. |
+| Pipeline decomposition | PARTIAL | Three cohesive modules extracted; 1,800-line pipeline remains for later parity-tested stages. |
+| Required checks on `main` | BLOCKED — repository administration | The available branch-protection/ruleset endpoint returns HTTP 403; owner configuration is required. |
+| Vite chunk splitting | DEFERRED | Current measured baseline does not justify a split-point change. |
+
+PR #576 remains the only open PR at this checkpoint. It is mergeable, based on current `main` with zero commits behind. No repository settings or release configuration were changed.
