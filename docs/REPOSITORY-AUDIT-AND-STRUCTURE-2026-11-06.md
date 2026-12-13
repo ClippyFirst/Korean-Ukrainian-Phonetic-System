@@ -2336,3 +2336,13 @@ Implementation head: `25993de0063702ca1ee9ad4abab23fbee9386c8d`.
 - **DONE_VERIFIED as documented engine boundary:** known Browser/Python g2pK differences; keep each runtime's defined contract and regression cases.
 
 PR #576 remains open and unmerged. The exact implementation head is software-verified; no release or repository-admin setting was changed.
+
+
+### 2026-12-13 — final PR-head verification follow-up
+
+- Runtime implementation commit: `25993de0063702ca1ee9ad4abab23fbee9386c8d`.
+- Follow-up test-contract correction: `7551feefe34c2fcb6d1325db93d6b7e34f6784e3`; no runtime code changed after the verified implementation commit.
+- Tests on the follow-up head [49134157354](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49134157354) — PASS.
+- Verify on the follow-up head [49134157394](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49134157394) — PASS.
+- Rendered desktop/tablet/mobile review [49134157360](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49134157360) — PASS.
+- PR #576 remains open and unmerged; the branch is 62 commits ahead and 0 behind `main` at this checkpoint.
