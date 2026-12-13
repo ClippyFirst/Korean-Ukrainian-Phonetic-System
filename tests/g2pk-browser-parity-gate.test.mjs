@@ -95,3 +95,35 @@ test('browser output remains IPA-first for the adversarial long passage', () => 
     assert.equal(item.output, mapped.text, item.source + ': target is not reproducible from IPA');
   }
 });
+
+test('cross-runtime g2pK differences are explicit and never presented as IPA gold', () => {
+  const cases = JSON.parse(read('tests/fixtures/g2pk-surface-regression.json')).cases;
+  const byInput = new Map(cases.map((item) => [item.input, item]));
+  const 넓죽하다 = byInput.get('넓죽하다');
+  const 읽고 = byInput.get('읽고');
+  const 값어치 = byInput.get('값어치');
+
+  assert.equal(cases.length, 20);
+  assert.equal(넓죽하다.expectedSurface, '널쭈카다');
+  assert.equal(넓죽하다.pythonG2pkSurface, '넙쭈카다');
+  assert.equal(넓죽하다.normativeSurface, '넙쭈카다');
+  assert.equal(넓죽하다.differentialStatus, 'javascript-port-diverges-python-matches-nikl');
+  assert.equal(읽고.expectedSurface, '익꼬');
+  assert.equal(읽고.pythonG2pkSurface, '일꼬');
+  assert.equal(읽고.normativeSurface, '일꼬');
+  assert.equal(읽고.differentialStatus, 'javascript-port-diverges-python-matches-nikl');
+  assert.equal(값어치.expectedSurface, '갑써치');
+  assert.equal(값어치.pythonG2pkSurface, '갑써치');
+  assert.equal(값어치.normativeSurface, '가버치');
+  assert.equal(값어치.differentialStatus, 'both-g2pk-implementations-match-and-diverge-from-nikl');
+
+  for (const item of [넓죽하다, 읽고, 값어치]) {
+    assert.equal(item.ipaGoldStatus, 'not_independently_adjudicated', item.input);
+    assert.match(item.differentialNote, /practical browser contract preserves the raw JavaScript-port output/u);
+    assert.doesNotMatch(item.differentialNote, /production applies.*correction/iu);
+  }
+
+  const documentation = read('docs/G2PK-INTEGRATION-2026-10-15.md');
+  assert.match(documentation, /Cross-runtime surface comparison — clarified 2026-12-13/u);
+  assert.match(documentation, /does not apply NIKL corrections/u);
+});
