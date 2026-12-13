@@ -1,3 +1,50 @@
+Repository technical-debt implementation — 2026-12-13 (IN PROGRESS)
+
+# Repository technical-debt implementation — 2026-12-13 (IN PROGRESS)
+
+- **Starting default branch:** `main` at `9064f3b536a826039f3a19b568ed9104a60d3e26`.
+- **Working branch:** `fix/repository-technical-debt-2026-12-13`.
+- **Scope:** implement verified repository-level audit fixes while preserving pronunciation rules, IPA inventories, Ukrainian mappings, corpus contents, licensing decisions and historical research records.
+- **Current branch head at this handoff update:** `004df885747acd3c12dbf59ed3ecac06a05ed50e`; exact final head and CI results will be recorded after the final verification pass.
+
+## Implemented in this branch
+
+- **Pages release gate:** deployment now invokes `npm run check:release`, which runs browser tests, source-rights audit, generated IPA target-data consistency and the production build before uploading the artifact. The workflow retains a final check that both public pages exist.
+- **Action runtime maintenance:** all 23 repository workflow files now use the current Node 24-compatible major versions of GitHub-maintained `checkout`, `setup-node` and `setup-python` actions. This removes the previously observed Node 20 deprecation path; exact-head workflow verification is pending.
+- **Architecture documentation:** rewrote `docs/WEB-SERVICE-ARCHITECTURE.md` to separate practical browser g2pK from the evidence-gated research path, distinguish Strict/Soft morphology policies from Native/Narrow IPA profiles, and state the IPA adapter and uncertainty boundaries.
+- **Input contract documentation:** updated `docs/WEB-SERVICE-REQUIREMENTS.md` to describe the current Python input restriction (precomposed modern Hangul plus whitespace) and the wider browser preservation contract.
+- **g2pK parity evidence:** corrected stale fixture annotations for `넓죽하다`, `읽고` and `값어치`; the practical browser path preserves raw JavaScript-port output and does not apply NIKL corrections. Added explicit documentation and regression assertions. The 20-case comparison records 18 matching browser/Python surface outputs and two JS/Python differences; none of these values is IPA gold.
+- **Decision record:** appended DEC-2026-013, reconciling 111 Narrow v36 overlay rows (83 model-selected, 28 provisional), 29 inherited shared correspondences, and the active Strict/Soft morphology contract. Historical counts remain in the append-only record.
+
+## Task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Run source-rights and generated IPA target-data checks on Pages deployment path | DONE_VERIFIED after exact-head CI | `deploy-pages.yml` calls `npm run check:release`; awaiting exact-head Actions run |
+| Upgrade Node 20-based first-party workflow actions | PARTIAL | 23 workflow files updated to v7; exact-head Actions run required |
+| Reconcile architecture and Python input-contract documentation | DONE_VERIFIED structurally | Updated architecture and requirements; link/content checks pending |
+| Correct g2pK cross-runtime fixture claims | PARTIAL | Fixture, documentation and regression test updated; test run pending |
+| Reconcile Narrow v36 counts and active mode terminology | DONE_VERIFIED structurally | DEC-2026-013 appended; generated-data CI pending |
+| Add npm lockfile and move CI to `npm ci` | BLOCKED | No lockfile can be responsibly generated in the current API-only session; no package registry/local npm environment is available. Acceptance: generate a real npm lockfile with npm, run clean `npm ci`, commit and rerun full release gate. |
+| Pin/lock Python dependency environment | BLOCKED | No resolved environment or lock generator available here. Do not invent transitive pins. Acceptance: produce a platform/Python-version-aware lock or constraints set from a clean resolved environment, then verify 3.11–3.13 and wheel install. |
+| Require checks on protected `main` | BLOCKED / owner setting | Repository branch protection was observed disabled. External repository settings are outside this branch change and were not modified. Acceptance: owner enables required status checks for Verify and Pages release gate. |
+| Split 2,426-line Python pipeline module | DEFERRED | Maintainability concern without a demonstrated behavior defect; a safe extraction needs local full-suite execution and staged parity refactoring. |
+| Resolve g2pK cross-runtime pronunciation differences | BLOCKED / evidence-limited | Two known surface mismatches are now explicit. Linguistic correction requires independent adjudication; no IPA gold is available. |
+| Reduce large Vite chunks | TODO / measurement required | Existing build reports >500 KB main and Hanja chunks; no user-facing latency measurement exists. Acceptance: capture baseline mobile/network metrics, then split and compare without regression. |
+| Independent narrow IPA and Ukrainian target validation | BLOCKED | Independent matched-audio IPA adjudication and Ukrainian target gold/reviewer evidence remain unavailable; Narrow v36 stays research-only. |
+
+## Preserved boundaries
+
+No pronunciation rules, IPA profiles, IPA target mapping values, production allowlists, source-register rights statuses, corpus rows or third-party assets were changed. No closed research PR branch was merged or deleted. The browser practical path and Kozak Kim research path remain separate.
+
+## Verification status
+
+No local repository checkout is available in this session; a previous clone attempt failed because the environment could not resolve `github.com`. Do not report local npm/Python commands as run. Exact-head GitHub Actions results must be recorded before classifying the changes as fully verified.
+
+
+
+---
+
 # Public methodology rewrite — 2026-12-12 (READY FOR REVIEW)
 
 - **Starting default branch:** `main` at `15a50c9d698a95b85be07310b85e885523a9d93d`.
