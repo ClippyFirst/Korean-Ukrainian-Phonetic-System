@@ -1,3 +1,52 @@
+Final remediation status — 2026-12-13
+
+# Final remediation status — 2026-12-13
+
+This is the current status record. Older dated audit entries remain historical.
+
+## Branch and PR
+
+- Baseline `main`: `9064f3b536a826039f3a19b568ed9104a60d3e26`.
+- Working branch: `fix/repository-technical-debt-2026-12-13`.
+- PR #576: open, unmerged.
+- Implementation head before this documentation update: `e5cb19c2d029676b9fe90cb7bd5bda6cbb49ac53`.
+
+## Remediation outcomes
+
+| Finding | Priority | Outcome |
+|---|---|---|
+| Pages deployment omitted rights and generated IPA-data release gates | P1 | **FIXED** — Pages and Verify now invoke canonical `npm run check:release` |
+| No explicit high-severity npm dependency audit | P1 | **FIXED** — audit added; detected Vite 8.3.1 advisories; upgraded to 8.4.2; exact-head verification pending |
+| Python dependency graph not checked for conflicts | P2 | **FIXED** — `pip check` added to test, Verify and deployment workflows; passed on run 49110518475 |
+| First-party GitHub Actions on Node 20 | P2 | **FIXED** — all 23 workflows upgraded to Node 24-compatible v7 majors; no Node 20 warning in updated Browser G2P run |
+| Release workflow wiring lacked regression guard | P2 | **FIXED** — new Node test asserts release gate commands, deploy/Verify wiring, pip checks and action major versions; included in 1,874 passing Node tests |
+| Architecture docs mixed practical, Python and research engine boundaries | P2 | **FIXED** — rewritten architecture and requirements documents |
+| Python API mixed-script contract unclear | P2 | **FIXED** — documented current Hangul-plus-whitespace restriction and browser preservation difference |
+| g2pK fixture notes falsely implied NIKL runtime correction | P2 | **FIXED** — corrected metadata, Python and browser tests; no phonetic output changed |
+| Narrow v36 count and morphology/profile terminology stale | P2 | **FIXED** — DEC-2026-013 records 111 overlay rows (83 model-selected, 28 provisional), 29 inherited shared mappings, and separates Strict/Soft from Native/Narrow |
+| npm lockfile missing | P2 | **BLOCKED** — requires genuine npm-resolved lock and clean `npm ci`; no fabricated lock |
+| Python lock/constraints missing | P2 | **BLOCKED** — requires resolved, cross-version compatible environment |
+| Main branch required checks disabled | P1/P2 | **BLOCKED / owner setting** — branch protection is external/read-only in this session |
+| Python pipeline monolith | P2 | **DEFERRED** — staged extraction requires full local parity run |
+| Vite chunks exceed 500 KB | P3 | **TODO** — collect mobile/network metrics before optimizing |
+| JS/Python g2pK differences | P2 | **Evidence-limited** — surface differences explicit; no IPA gold supports silent alignment |
+| Independent IPA/Ukrainian target gold absent | Research blocker | **BLOCKED** — Narrow v36 remains research-only |
+
+## Verified evidence
+
+- Browser tests: 1,874 pass, 0 fail — run 49110600207.
+- Python regression and clean wheel installation: pass — run 49110518475.
+- `python -m pip check`: pass, no broken requirements — run 49110518475.
+- Browser G2P integration: pass — run 49110600207.
+- Narrow IPA Exact/CER: pass — run 49110327580.
+- Teacher corpus split audit: pass — run 49110416328.
+- Master/research artifact generation: pass — run 49110416246.
+- npm audit on Vite 8.3.1: high-severity failure; package upgraded to 8.4.2. The exact-head re-run is still queued and must be checked before claiming release-gate success.
+
+The software prototype remains deployed, but final-head release verification is pending. Linguistic production certification remains blocked by independent evidence, regardless of software CI.
+
+---
+
 Technical-debt audit continuation — 2026-12-13
 
 # Technical-debt audit continuation — 2026-12-13
