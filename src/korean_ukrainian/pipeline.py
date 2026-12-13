@@ -31,8 +31,13 @@ from .lexical_pronunciations import (
     _INSTALLED_LEXICON_PATH,
     _LEXICON_PATH,
     _apply_lexical_pronunciations,
-    _load_lexicon,
+    _load_lexicon as _load_lexicon_from_paths,
 )
+
+
+def _load_lexicon():
+    """Compatibility wrapper honoring historical pipeline-level path overrides."""
+    return _load_lexicon_from_paths(_LEXICON_PATH, _INSTALLED_LEXICON_PATH)
 
 
 def _validate_korean_input(text):

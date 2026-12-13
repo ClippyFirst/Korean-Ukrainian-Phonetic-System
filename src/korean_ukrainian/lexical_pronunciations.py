@@ -13,13 +13,16 @@ from .phonology import parse_syllables
 _LEXICON_PATH=Path(__file__).resolve().parents[2]/"data"/"korean"/"lexical_pronunciations.csv"
 _INSTALLED_LEXICON_PATH=Path(sysconfig.get_path("data"))/"share"/"korean-ukrainian-phonetic-system"/"lexical_pronunciations.csv"
 
-def _load_lexicon():
+def _load_lexicon(base_path=None, installed_path=None):
     # Select one data root: prefer the checkout, then the installed wheel.
     # Never mix dated additions from site-packages into a checkout lexicon (or
     # vice versa), because stale installed additions can override current data.
     base = {}
     selected_data_dir = None
-    for path in (_LEXICON_PATH, _INSTALLED_LEXICON_PATH):
+    for path in (
+        _LEXICON_PATH if base_path is None else base_path,
+        _INSTALLED_LEXICON_PATH if installed_path is None else installed_path,
+    ):
         try:
             with path.open(encoding="utf-8-sig", newline="") as stream:
                 base = {row["input"]: row for row in csv.DictReader(stream) if row.get("input")}
