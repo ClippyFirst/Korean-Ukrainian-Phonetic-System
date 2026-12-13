@@ -1493,7 +1493,11 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
                 else layer_result.get("status", profile["status"])
             ),
             "evidence_status": profile["evidence_status"],
-            "target_compatible": bool(profile.get("target_compatible", False)),
+            "target_compatible": (
+                bool(profile.get("target_compatible", False))
+                and not remaining_unresolved_contexts
+                and not (soft_fallback_contexts and level == ipa_level)
+            ),
         }
 
     source_spans = []
