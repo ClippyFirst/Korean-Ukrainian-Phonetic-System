@@ -2,8 +2,8 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
-from .hangul import decompose_hangul
-from .phonology import parse_syllables
+from .hangul import decompose_hangul, compose_hangul
+from .phonology import parse_syllables, L_JAMO, V_JAMO, T_JAMO
 from .rules import apply_ordered_rules
 from .ipa import generate_vowel_variants, realize_syllables, nucleus_ipa, render_syllable_sequence, NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL
 from .ipa_profiles import PROFILE_REGISTRY, build_extended_ipa_result
@@ -30,12 +30,8 @@ from .lexical_pronunciations import (
     RESEARCH_LEXICAL_INPUT_KINDS,
     _INSTALLED_LEXICON_PATH,
     _LEXICON_PATH,
-    _apply_lexical_alternatives_to_narrow,
-    _apply_lexical_ipa,
-    _apply_lexical_length_to_narrow,
     _apply_lexical_pronunciations,
     _load_lexicon,
-    _render_surface_hangul,
 )
 
 

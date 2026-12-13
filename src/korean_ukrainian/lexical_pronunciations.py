@@ -4,12 +4,8 @@ from __future__ import annotations
 
 import csv
 import sysconfig
-import unicodedata
 from pathlib import Path
 
-from .hangul import compose_hangul
-from .phonology import parse_syllables, L_JAMO, V_JAMO, T_JAMO
-from .ipa import generate_vowel_variants, realize_syllables, render_syllable_sequence
 
 
 _LEXICON_PATH=Path(__file__).resolve().parents[2]/"data"/"korean"/"lexical_pronunciations.csv"
@@ -48,7 +44,6 @@ RESEARCH_LEXICAL_INPUT_KINDS = frozenset({"kozak-research-only", "variant-aware-
 
 def _apply_lexical_pronunciations(items, *, include_research_lexical=True):
     """Apply exact lexical forms; optionally ablate research-only overlays with traceability."""
-    from .phonology import parse_syllables
     traces=[]
     i=0
     while i<len(items):
