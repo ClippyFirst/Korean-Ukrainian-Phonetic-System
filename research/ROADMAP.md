@@ -4,6 +4,7 @@
 - **DONE_VERIFIED — current service contract:** practical browser g2pK, detailed Native broad v2/Narrow v36, and Strict/Soft morphology policies are described consistently.
 - **DONE_VERIFIED — Narrow v36 IPA→Ukrainian adapter:** exact profile `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`; 111 registry rows (83 selected, 28 provisional); 57 selected phones/sequences covered by 28 overrides and 29 inherited mappings.
 - **DONE_VERIFIED — target adapter software closure:** Python and Browser use the typed profile boundary; unknown/diagnostic/unresolved IPA fails closed; provisional mappings remain candidate-only; Native/default output is unchanged.
+- **Adapter flag:** `target_compatible=true` records target-adapter coverage for the 57 selected IPA phones/sequences; the source-phonology profile remains `partial-research-only`.
 - **DONE_VERIFIED — cross-runtime parity:** 36,811 IPA inputs checked for output, status, failure reason and trace.
 - **DONE_VERIFIED — reproducible dependencies:** npm lockfile v3 and `npm ci`; runtime-specific Python locks for 3.11–3.13 with CI regeneration checks.
 - **DONE_VERIFIED — release gate:** Verify and Pages invoke `npm run check:release`, including npm high-severity audit, source-rights audit, IPA target-data freshness, browser tests and production build.

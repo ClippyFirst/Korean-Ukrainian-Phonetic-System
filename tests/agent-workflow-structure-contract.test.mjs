@@ -241,8 +241,8 @@ test('current repository status summaries use the enabled Narrow adapter and cur
   }
   const acceptance = currentDocs.find(([label]) => label === 'acceptance gates')[1];
   assert.match(acceptance, /111 rows/u);
-  assert.match(acceptance, /83 model-selected/u);
-  assert.match(acceptance, /28 provisional/u);
+  assert.match(acceptance, /83 `model-selected`/u);
+  assert.match(acceptance, /28 `provisional`/u);
   assert.match(acceptance, /36,811/u);
   const audit = currentDocs.find(([label]) => label === 'repository audit')[1];
   assert.match(audit, /package-lock[.]json.*DONE_VERIFIED/u);
