@@ -98,3 +98,17 @@ This is an architecture correction, not a claim that the external pronunciation 
 ## 2026-11-05 — strict NIKL ownership boundary
 
 The owner-directed scope is now enforced in both adapters. `src/app/g2pk_web.js` passes raw pinned-port Hangul to the shared IPA/target adapter; `src/korean_ukrainian/g2pk_engine.py` derives IPA only from the returned g2pK surface. Neither imports Kozak Kim lexical surface/IPA overlays or NIKL correction maps. The NIKL rule inventory and exact-form licenses remain in the Kozak Kim rule modules. Regression tests verify raw-port parity and the contrast between the two engines. Historical sections above document the superseded correction policy and are retained as dated decision history.
+
+
+## Cross-runtime surface comparison — clarified 2026-12-13
+
+The fixed 20-word comparison fixture records 18 matching JavaScript/Python g2pK surface strings and two JavaScript-port differences:
+
+| Input | Browser JavaScript port | Python g2pK 0.9.4 | NIKL comparator |
+|---|---|---|---|
+| `넓죽하다` | `널쭈카다` | `넙쭈카다` | `넙쭈카다` |
+| `읽고` | `익꼬` | `일꼬` | `일꼬` |
+
+The third recorded case, `값어치`, has matching JavaScript and Python port output (`갑써치`) while the cited NIKL comparator is `가버치`. These are Hangul surface comparisons only. The fixture explicitly marks all 20 IPA values as not independently adjudicated; it cannot establish which IPA or Ukrainian output is correct.
+
+The practical browser adapter deliberately preserves the pinned JavaScript-port output for all three cases. It does not apply NIKL corrections. The Python g2pK integration is a separate engine path and can therefore return a different Korean surface for `넓죽하다` and `읽고`. Keep these differences visible in regression fixtures; do not silently align one runtime to another or infer a preferred pronunciation without a separately accepted source-backed contract.
