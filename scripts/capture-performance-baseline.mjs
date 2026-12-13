@@ -102,12 +102,12 @@ try {
           const resources = performance.getEntriesByType('resource')
             .filter((entry) => {
               const url = new URL(entry.name);
-              return url.origin === location.origin && /\\.(?:js|css|woff2?|ttf|otf)(?:$|\\?)/iu.test(url.pathname);
+              return url.origin === location.origin && /\.(?:js|css|woff2?|ttf|otf)(?:$|\?)/iu.test(url.pathname);
             })
             .map((entry) => ({
               path: new URL(entry.name).pathname,
-              type: /\\.m?js$/iu.test(new URL(entry.name).pathname) ? 'js'
-                : /\\.css$/iu.test(new URL(entry.name).pathname) ? 'css' : 'font',
+              type: /\.m?js$/iu.test(new URL(entry.name).pathname) ? 'js'
+                : /\.css$/iu.test(new URL(entry.name).pathname) ? 'css' : 'font',
               encodedBytes: entry.encodedBodySize || entry.transferSize || 0,
               decodedBytes: entry.decodedBodySize || 0,
               durationMs: entry.duration,
@@ -153,7 +153,7 @@ try {
 }
 
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(outputDir + '/baseline.json', JSON.stringify(report, null, 2) + '\\n');
+writeFileSync(outputDir + '/baseline.json', JSON.stringify(report, null, 2) + '\n');
 const markdown = [
   '# Browser performance baseline',
   '',
@@ -176,7 +176,7 @@ const markdown = [
   'This artifact is an observational baseline, not a performance pass/fail threshold. Synthetic throttling is directional and does not replace measurements on representative physical devices.',
   '',
 ];
-writeFileSync(outputDir + '/summary.md', markdown.join('\\n'));
+writeFileSync(outputDir + '/summary.md', markdown.join('\n'));
 for (const page of report.pages) {
   console.log(JSON.stringify({
     page: page.page,
