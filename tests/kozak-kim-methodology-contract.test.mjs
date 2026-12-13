@@ -205,7 +205,7 @@ test('methodology gives conditional examples and separates evidence from project
   assert.match(system, /Narrow v36: 57 вибраних IPA-телефонів і послідовностей/u);
   assert.match(system, /83 model-selected відповідники формують прийнятий запис/u);
   assert.match(system, /28 provisional залишаються кандидатами/u);
-  assert.doesNotMatch(system, /Narrow v36 залишається <code>target_compatible=false<\\/code>/u);
+  assert.ok(!system.includes('target_compatible=false'), 'public methodology must not retain the superseded Narrow target gate');
   assert.doesNotMatch(system, /виробниче використання потребує окремої валідації/u);
   assert.match(architecture, /selected IPA inventory is enabled in the typed target adapter/u);
   assert.doesNotMatch(architecture, /until independently adjudicated IPA/u);
