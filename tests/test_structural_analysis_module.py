@@ -32,4 +32,4 @@ def test_surface_hangul_renderer_uses_mutated_phonological_fields():
 
     items = parse_syllables("국밥")
     items[1].onset = "ㄲ"
-    assert structural_analysis._render_surface_hangul(items) == "국빱"
+    assert structural_analysis._render_surface_hangul(items) == "국깝"
