@@ -1,6 +1,24 @@
 # Acceptance gates
 
-## Current acceptance status — 2026-12-10
+## Current acceptance status — 2026-12-13
+
+- **Runtime contract:** practical conversion uses the browser g2pK path. Detailed analysis uses ClippyFirst Native broad v2 or Narrow v36. Strict and Soft are the active morphology policies.
+- **Narrow v36 target adapter — DONE_VERIFIED:** 111 rows (83 `model-selected`, 28 `provisional`). The 57 selected phones/sequences are covered by 28 Narrow-specific overrides and 29 inherited shared correspondences. Exact profile key: `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`.
+- **Adapter status:** `target_compatible=true` means the selected IPA inventory has a complete, traceable project-defined IPA→Ukrainian adapter. The source-phonology profile remains `partial-research-only`; unresolved source spans and Soft fallback fragments are withheld. Provisional mappings remain candidate-only.
+- **Project acceptance criteria:** source and decision provenance, stable mapping IDs, explicit `model-selected`/`provisional` statuses, finite selected-inventory coverage, generated-data integrity, Python/Browser parity over 36,811 IPA inputs, fail-closed behavior, regression tests and exact-head CI.
+- **External review is not a prerequisite** for accepting the authored project correspondence convention or enabling the selected inventory. A measured target-accuracy claim is outside this acceptance gate and is not made.
+- **Release software gate — DONE_VERIFIED on the last fully verified checkpoint:** `npm run check:release` covers browser tests, high-severity npm audit, source-rights audit, generated IPA target-data freshness and production build. Runtime-specific Python locks are checked on 3.11–3.13; clean wheel installation and `pip check` pass.
+- **Dependency reproducibility — DONE_VERIFIED:** npm lockfile v3 with `npm ci`; Python locks for 3.11, 3.12 and 3.13 with pinned pip-tools regeneration checks.
+- **Responsive methodology — DONE_VERIFIED:** nested text geometry, clipped-text checks, table sizing and five viewport widths are covered by the rendered Playwright review.
+- **BLOCKED:** required Verify/deployment status checks on `main`; repository-administration access returned HTTP 403.
+- **DEFERRED:** Vite chunk optimization pending throttled mobile/network measurements; Python pipeline extraction pending a dedicated full-parity refactor.
+- **Readiness:** software-verified implementation on PR #576. Final documentation-head CI and mainline integration are tracked separately; the project makes no quantitative target-accuracy claim.
+
+---
+
+# Acceptance gates
+
+## Historical acceptance status — 2026-12-10 (superseded)
 
 - **Runtime contract:** the public practical mode is the browser g2pK port. Detailed analysis selects ClippyFirst Native broad v2 or Narrow v36. Morphology policies are exactly Strict and Soft; legacy Super-soft and practical morphology values are retired.
 - **Narrow v36 target adapter — DONE_VERIFIED (software):** the profile-isolated overlay contains 111 rows (83 model-selected, 28 provisional), covering the 57 selected phones/sequences through 28 Narrow-specific overrides and 29 inherited shared mappings. Finite closure and Python/Browser parity are recorded in the master handoff.
@@ -12,7 +30,9 @@
 
 This current summary supersedes older profile/version, target-row-count and readiness statements in the dated records below. Those records remain as historical evidence; their benchmark contracts and metrics apply only to the named snapshots.
 
+
 ---
+
 
 ## Canonical mode contract — 2026-11-29
 

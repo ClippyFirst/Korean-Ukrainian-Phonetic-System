@@ -1,4 +1,23 @@
-# Current continuation — public methodology and target adapter (2026-12-10)
+# Current continuation — repository remediation and target adapter (2026-12-13)
+
+- **DONE_VERIFIED — public methodology:** `system.html` is the self-contained user-facing explanation; technical benchmark history remains in research documentation.
+- **DONE_VERIFIED — current service contract:** practical browser g2pK, detailed Native broad v2/Narrow v36, and Strict/Soft morphology policies are described consistently.
+- **DONE_VERIFIED — Narrow v36 IPA→Ukrainian adapter:** exact profile `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`; 111 registry rows (83 selected, 28 provisional); 57 selected phones/sequences covered by 28 overrides and 29 inherited mappings.
+- **DONE_VERIFIED — target adapter software closure:** Python and Browser use the typed profile boundary; unknown/diagnostic/unresolved IPA fails closed; provisional mappings remain candidate-only; Native/default output is unchanged.
+- **DONE_VERIFIED — cross-runtime parity:** 36,811 IPA inputs checked for output, status, failure reason and trace.
+- **DONE_VERIFIED — reproducible dependencies:** npm lockfile v3 and `npm ci`; runtime-specific Python locks for 3.11–3.13 with CI regeneration checks.
+- **DONE_VERIFIED — release gate:** Verify and Pages invoke `npm run check:release`, including npm high-severity audit, source-rights audit, IPA target-data freshness, browser tests and production build.
+- **DONE_VERIFIED — responsive methodology:** rendered nested-geometry and table-layout checks across desktop, laptop, tablet and mobile widths; manual screenshot review recorded in the master handoff.
+- **BLOCKED — repository administration:** required Verify/deployment checks on `main` could not be configured through the available GitHub connection (HTTP 403).
+- **DEFERRED — performance:** bundle baseline is recorded; Vite splitting waits for a throttled mobile measurement showing a real bottleneck.
+- **DEFERRED — Python structure:** the 2,426-line pipeline extraction is a separate maintainability refactor; preserve behavior and run full parity when undertaken.
+- **Optional research jobs:** optional neural inference and conditional Charsiu jobs are not release-gate prerequisites. A skipped job is not counted as a pass.
+
+**Readiness:** software-verified research prototype with the selected Narrow v36 target adapter enabled under the project's documented internal acceptance policy. Mainline integration and owner-controlled status checks remain separate repository workflow steps.
+
+---
+
+# Historical continuation — public methodology and target adapter (2026-12-10; superseded)
 
 - **DONE_VERIFIED — public methodology rewrite:** `system.html` is now a concise user-facing guide. Technical benchmark history and detailed evidence remain in research documents.
 - **DONE_VERIFIED — current user guide:** g2pK, Native broad v2, Narrow v36, Strict/Soft and target-status explanations are aligned with the browser UI.
@@ -12,7 +31,9 @@
 
 **Readiness:** software-verified research prototype; not production-release-ready while the Narrow production allowlist remains empty. The latest [acceptance gates](ACCEPTANCE-GATES.md), [Ukrainian target contract](../docs/ukrainian-target-layer.md) and [master handoff](../docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) are authoritative for continuation.
 
+
 ---
+
 
 # Historical continuation — benchmark integration and research gates (2026-11-10) (superseded)
 
