@@ -4,7 +4,7 @@ Programme: Complete and validate the Korean–Ukrainian Phonetic System
 Repository: https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System  
 Version: 1.0  
 Established: 2026-10-15  
-Status: Operational framework. Current implementation and project acceptance status are tracked in ACCEPTANCE-GATES.md, ROADMAP.md and the master handoff. The project accepts authored correspondence conventions through its internal criteria; external review is not a prerequisite for software acceptance (DEC-2026-014).
+Status: Operational framework. Current implementation and project acceptance status are tracked in ACCEPTANCE-GATES.md, ROADMAP.md and the master handoff. The project accepts authored correspondence conventions through its internal criteria (DEC-2026-014).
 
 ## 1. Mission
 Develop the repository into a scientifically grounded, reproducible, maintainable, and technically reliable system for rendering Korean pronunciation in Ukrainian. The goal is not to maximize rule count or documentation volume. The goal is to maximize justified correctness under explicitly stated input, linguistic, and runtime conditions, and to make uncertainty and limitations visible.
@@ -81,4 +81,4 @@ At the end of every work session:
 At the next session, read these files and continue from the first uncompleted task. Do not restart closed work without new evidence or an identified regression.
 
 ## 8. Definition of success
-A project release is acceptable when behavior is explainable, core rules and authored conventions are traceable, implementation and tests agree with the declared evidence and project decisions, runtime differences are explicit, reproducible checks pass, public deployment is verified, and limitations are visible. External expert review and labelled gold sets may support quantitative accuracy claims, but they are not prerequisites for accepting the project's own correspondence convention or software adapter. See [Release Acceptance Gates](ACCEPTANCE-GATES.md) and DEC-2026-014.
+A project release is acceptable when behavior is explainable, core rules and authored conventions are traceable, implementation and tests agree with the declared evidence and project decisions, runtime differences are explicit, reproducible checks pass, public deployment is verified, and limitations are visible. Quantitative target-accuracy claims require a separately defined evaluation metric and corpus; current software acceptance makes no such claim. See [Release Acceptance Gates](ACCEPTANCE-GATES.md) and DEC-2026-014.
