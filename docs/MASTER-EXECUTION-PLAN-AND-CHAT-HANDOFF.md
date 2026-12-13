@@ -6849,14 +6849,44 @@ Implementation head: `25993de0063702ca1ee9ad4abab23fbee9386c8d`.
 | Narrow v36 selected-inventory IPA→Ukrainian adapter | DONE_VERIFIED | Exact-head Tests and Verify pass; Browser UI and responsive visual review pass. |
 | Selected/provisional mapping separation | DONE_VERIFIED | 83 selected rows render; 28 provisional rows remain withheld by default. |
 | Measured target-accuracy claims | DEFERRED | Requires a labelled target reference set only if quantitative accuracy is to be reported. |
-| npm lockfile and clean `npm ci` | BLOCKED — npm resolver environment | Generate a real npm lockfile with npm, verify `npm ci`, then use it in CI. No synthetic lockfile. |
-| Python dependency lock/constraints | BLOCKED — resolver environment | Resolve declared extras and verify a reproducible strategy on Python 3.11–3.13. |
+| npm lockfile and clean `npm ci` | DONE_VERIFIED | Committed npm lockfile v3; exact-head CI clean install passes. |
+| Python dependency lock/constraints | DONE_VERIFIED | Three runtime-specific pip-tools locks; exact-head install and lock-regeneration drift checks pass on Python 3.11–3.13. |
 | Required checks on `main` | BLOCKED — repository administration | Repository owner must configure stable Verify/deployment status checks. |
 | Vite chunk/performance optimization | TODO — measurement required | Capture representative mobile/network baseline before splitting. |
 | 2,426-line Python pipeline extraction | DEFERRED | Stage only with local full-parity execution. |
 | Browser/Python g2pK differences | DONE_VERIFIED as documented engine boundary | The browser port lacks Python g2pK's MeCab morphology; preserve explicit engine distinction and regression cases rather than forcing false parity. |
 
-PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576) remains open and unmerged. The tested code head is software-verified; no release or external repository settings were changed.
+PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576) remains open and unmerged. The latest exact-head evidence and corrected ledger follow below.
+
+
+### 2026-12-13 — reproducible dependency locks and latest exact-head verification
+
+Current branch head: `c83264161c58c6eebf7099633de5fb3b9c79be9b`; comparison with `main` (`9064f3b536a826039f3a19b568ed9104a60d3e26`) is 82 commits ahead, 0 behind.
+
+- `package-lock.json` is committed (lockfile v3). The test workflow installs with `npm ci --no-audit --no-fund`; Verify and Pages deployment also use the committed lockfile.
+- Python lock inputs and runtime-specific locks are committed: `requirements-ci.in`, `requirements-ci-py3.11.lock`, `requirements-ci-py3.12.lock`, and `requirements-ci-py3.13.lock`.
+- The test workflow installs each runtime lock on Python 3.11/3.12/3.13 and regenerates each lock with pinned `pip-tools==7.5.1`, checking `git diff --exit-code` for drift.
+- Exact-head Tests [49138534416](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534416) — PASS: web `npm ci`, browser tests/build, Python 3.11/3.12/3.13, all three Python lock freshness checks, clean wheel and teacher-corpus audit.
+- Exact-head Verify [49138534372](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534372) — PASS: canonical release gate, Python regression/data integrity and clean wheel. Conditional official NIKL metadata-only job was SKIPPED by policy.
+- Exact-head desktop/tablet/mobile rendered review [49138534410](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534410) — PASS.
+- Exact-head Browser G2P [49138534426](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534426), Narrow Exact/CER [49138534602](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534602), paired Native-vs-g2pK [49138534411](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534411), morphology consensus [49138534597](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534597), UGTPHON [49138534399](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534399), research morphology smoke [49138534477](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534477), teacher corpus [49138534605](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534605), holdout [49138534467](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534467), local NIKL inventory [49138534428](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534428), research artifacts [49138534532](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534532), and scratch teacher training [49138534796](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534796) — PASS.
+- Multi-engine IPA diagnostic [49138534370](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534370): pinned Python engine comparison PASS; optional CharsiuG2P and ByT5 inference jobs SKIPPED by their configured conditions. Seed portfolio [49138534396](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534396) — PASS.
+- Charsiu rule-review queue [49138534529](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49138534529) — SKIPPED by condition; not counted as a pass.
+
+### Corrected task ledger
+
+| Task | Status | Acceptance / remaining work |
+|---|---|---|
+| npm lockfile and clean `npm ci` | DONE_VERIFIED | Committed npm lockfile v3; exact-head CI clean install passes. |
+| Python dependency locks | DONE_VERIFIED | Three runtime-specific pip-tools locks; exact-head install, `pip check`, and lock-regeneration drift checks pass on Python 3.11–3.13. |
+| Narrow v36 selected-inventory IPA→Ukrainian adapter | DONE_VERIFIED | Exact typed adapter, selected/provisional separation, fail-closed guards and Python/Browser tests pass. |
+| Required checks on `main` | BLOCKED — repository administration | Repository owner must configure stable Verify/deployment status checks; no settings changed. |
+| Vite chunk/performance optimization | TODO — measurement required | Capture reproducible mobile/network performance baseline before selecting split points. |
+| 2,426-line Python pipeline extraction | DEFERRED | Stage only with local full-parity execution. |
+| Measured target-accuracy claims | DEFERRED | A labelled target reference set is needed only for quantitative accuracy claims; project-defined mapping acceptance is already complete. |
+| Browser/Python g2pK differences | DONE_VERIFIED as documented engine boundary | Preserve the distinct runtime contracts and regression fixtures. |
+
+
 
 
 ### 2026-12-13 — final PR-head verification follow-up
