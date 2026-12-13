@@ -2543,3 +2543,35 @@ Branch head: febc1b56a1cc1832d883de4e7441313a644fd49b.
 | Vite chunk splitting | DEFERRED | Measured baseline does not justify changing split points. |
 
 PR [#579](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/579) contains this extraction and is ready for integration after exact-head checks. No repository settings or release configuration were changed.
+
+
+## 2026-12-14 — lexical IPA and Narrow reference-variant extraction
+
+- Moved the three lexical IPA overlay stages into lexical_pronunciations.py: broad lexical IPA replacement, dictionary-attested Narrow length carry-over and exact dictionary-listed Narrow alternatives. pipeline.py keeps identity-preserving compatibility exports.
+- Moved the Narrow source-nucleus-conditioned reference candidate generator and its profile-scoped inventories into narrow_reference_variants.py. pipeline.py keeps the existing constants and functions available through compatibility imports.
+- Added module-boundary tests for both extractions and a behavior test confirming that source Hangul nucleus ㅏ conditions the expected [a̠] transformation.
+- The test-first commits produced the expected missing-module/attribute failures before implementation. After extraction, the full exact-head matrix passed.
+- Current sizes: pipeline.py 773 lines; lexical_pronunciations.py 289 lines; structural_analysis.py 56 lines; narrow_reference_variants.py 819 lines. Four major responsibilities now have dedicated modules and existing pipeline imports remain compatible.
+
+### Exact-head verification
+
+Implementation head: 00a98771352463682f2124350f6e9db3f161355d.
+- Tests [49174372570](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372570) — PASS: Browser tests/build, Python 3.11/3.12/3.13, all runtime lock-regeneration checks, clean wheel installation and teacher-corpus audit.
+- Verify [49174372615](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372615) — PASS: Browser release gate, Python regression/data integrity and clean wheel. Conditional NIKL metadata-only job SKIPPED by policy.
+- Rendered desktop/tablet/mobile review [49174372821](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372821) — PASS.
+- Narrow Exact/CER [49174372537](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372537), Native-vs-g2pK [49174372714](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372714), UGTPHON [49174372515](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372515), optional g2pK [49174372820](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372820), holdout integrity [49174372816](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372816), research corpus artifacts [49174372610](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372610) and test-case register [49174372549](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372549) — PASS.
+- Charsiu queue [49174372505](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174372505) — SKIPPED by configured condition. Optional morphology-consensus and research morphology smoke runs were still in progress at the time of this checkpoint; neither is required by the software release gate.
+
+### Updated decomposition ledger
+
+| Component | Status | Responsibility |
+|---|---|---|
+| target_analysis.py | DONE_VERIFIED | IPA feature extraction, target ranking and IPA→Ukrainian analysis. |
+| soft_fallbacks.py | DONE_VERIFIED | Soft-mode fallback generation and trace handling. |
+| lexical_pronunciations.py | DONE_VERIFIED | Lexicon loading, source-scoped surface overrides, IPA overlays, Narrow length and alternate forms. |
+| structural_analysis.py | DONE_VERIFIED | Input validation, Hangul decomposition, canonical syllable parsing and surface composition. |
+| narrow_reference_variants.py | DONE_VERIFIED | Source-nucleus-conditioned Narrow reference/corpus notation candidate generation. |
+| pipeline.py | PARTIAL | 773-line orchestration and remaining cross-stage coordination; further extraction should follow dependency boundaries. |
+| Required status checks on main | BLOCKED — repository administration | Branch-protection/ruleset API returns HTTP 403; requires owner-level configuration. |
+
+PR [#579](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/579) now includes both extraction stages, tests and updated project records. Exact-head Tests, Verify and responsive review are green. No repository settings or release configuration were changed.
