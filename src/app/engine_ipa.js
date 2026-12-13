@@ -318,6 +318,12 @@ export function ipaTargetForProfile(source, ipaResult, options = {}) {
       mappingTrace: []
     };
   }
+  if (profile === NARROW_V36_IPA_PROFILE && version !== 36) {
+    return {text:null,syllables:[],unknown:'',status:'unavailable',reason:'ipa_profile_version_mismatch',mappingTrace:[]};
+  }
+  if (profile === NARROW_V36_IPA_PROFILE && level !== 'narrow') {
+    return {text:null,syllables:[],unknown:'',status:'unavailable',reason:'ipa_profile_level_mismatch',mappingTrace:[]};
+  }
   const profileKey = `${profile}@${version}:${level}`;
   const projectApprovedPartial = allowProjectApprovedPartial &&
     profileKey === NARROW_V36_PROFILE_KEY && profileStatus === 'partial-research-only';

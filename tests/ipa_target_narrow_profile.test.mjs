@@ -35,7 +35,7 @@ test('typed Narrow v36 target adapter uses internal project approval while prese
 
   const wrongVersion = ipaTargetForProfile('', {...typed,ipa_profile_version:35}, {allowProjectApprovedPartial:true});
   assert.equal(wrongVersion.status, 'unavailable');
-  assert.equal(wrongVersion.reason, 'ipa_profile_not_allowlisted_for_target_adapter');
+  assert.equal(wrongVersion.reason, 'ipa_profile_version_mismatch');
 
   const diagnostic = ipaTargetForProfile('', {...typed,ipa_is_diagnostic_only:true}, {allowProjectApprovedPartial:true});
   assert.equal(diagnostic.status, 'unavailable');

@@ -412,6 +412,10 @@ def render_profiled_ipa_to_ukrainian(
         return {**base, "reason": "ipa_profile_metadata_incomplete"}
     if ipa_result.get("ipa_is_diagnostic_only") or ipa_result.get("diagnostic_only"):
         return {**base, "reason": "diagnostic_ipa_not_accepted"}
+    if profile == _NARROW_V36_IPA_PROFILE and version != 36:
+        return {**base, "reason": "ipa_profile_version_mismatch"}
+    if profile == _NARROW_V36_IPA_PROFILE and level != "narrow":
+        return {**base, "reason": "ipa_profile_level_mismatch"}
     profile_key = f"{profile}@{version}:{level}"
     project_approved_partial = (
         allow_project_approved_partial

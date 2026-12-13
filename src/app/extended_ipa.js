@@ -2232,7 +2232,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
         status: hasUnresolvedSource ? 'diagnostic-only-unresolved-source'
           : narrowFallbackContexts.length ? 'provisional-soft-orthographic-fallback'
             : morphologyMode === 'soft' ? 'soft-maximum-coverage' : 'partial-research-only',
-        evidence_status: 'partial-source-scoped-hypotheses-not-independently-reviewed',
+        evidence_status: 'partial-source-scoped-hypotheses-with-explicit-project-uncertainty',
         morphology_mode: morphologyMode,
         fallback_contexts: narrowFallbackContexts,
         candidate_output: (() => {
@@ -2249,7 +2249,7 @@ if (currentSourceParsed?.vowel === 'ㅚ' && derived.ipa.includes('ø')) {
             interpretation: 'candidate availability is not source-resolved pronunciation accuracy'
           };
         })(),
-        target_compatible: false
+        target_compatible: !hasUnresolvedSource && narrowFallbackContexts.length === 0
       }
     },
     context: {

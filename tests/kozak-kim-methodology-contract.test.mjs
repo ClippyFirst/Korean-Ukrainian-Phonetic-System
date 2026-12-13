@@ -67,7 +67,7 @@ test('the Ukrainian target method preserves IPA-first mapping distinctions and a
 
 test('the Browser Narrow target adapter renders selected mappings and withholds provisional rows', () => {
   assert.match(system, /ClippyFirst Narrow v36/u);
-  assert.match(system, /IPA → українська транскрипція/u);
+  assert.match(main, /IPA → українська транскрипція/u);
   assert.match(target, /Narrow v36 is enabled in the IPA→Ukrainian adapter/u);
   assert.match(target, /target_compatible=true/u);
   assert.match(target, /83 model-selected mappings can render/u);
