@@ -1,3 +1,61 @@
+Final technical-debt checkpoint — 2026-12-13
+
+# Final technical-debt checkpoint — 2026-12-13
+
+- **Default branch baseline:** `main` at `9064f3b536a826039f3a19b568ed9104a60d3e26`.
+- **Working branch:** `fix/repository-technical-debt-2026-12-13`.
+- **Pull request:** [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), open and unmerged.
+- **Implementation head entering this checkpoint:** `e5cb19c2d029676b9fe90cb7bd5bda6cbb49ac53`. The commit adding this checkpoint is documentation-only and follows that implementation head.
+- **Scope preserved:** no Korean phonological rules, IPA inventory entries, Ukrainian target mappings, corpus rows, source-rights statuses, production allowlists or licensing choices were changed.
+
+## Completed changes
+
+- Pages deployment and Verify use the same `npm run check:release` script. It runs browser tests, high-severity npm dependency audit, source-rights audit, generated IPA target-data consistency check and production build before artifact publication.
+- The npm audit identified high-severity advisories affecting Vite 8.3.1 (Vite 8.3.0–8.3.2 range). Vite was upgraded to 8.4.2. Exact-head audit/build verification is queued.
+- `python -m pip check` now runs in Verify, the Python version matrix and Pages deployment.
+- All 23 workflow files now use Node 24-compatible `actions/checkout@v7`, `actions/setup-node@v7` and `actions/setup-python@v7` references. The Browser G2P run on the updated action versions completed without Node 20 deprecation warnings.
+- Added a regression test for release-gate wiring, dependency-audit inclusion, Python dependency consistency checks and action-version drift.
+- Reconciled architecture and requirements documentation: the browser practical path, Python g2pK path and evidence-gated research path are explicitly separate; Strict/Soft are morphology policies, while Native/Narrow are IPA profiles; the Python mixed-script input restriction is documented.
+- Corrected g2pK cross-runtime fixture notes and assertions. Browser and Python adapters preserve their own engine surface; the NIKL comparator is evidence metadata and is not applied as a runtime correction. No pronunciation output was changed.
+- Added DEC-2026-013 for the current 111 Narrow v36 overlay rows (83 model-selected, 28 provisional) and 29 inherited shared correspondences, while retaining historical counts.
+- Added same-ref concurrency cancellation to Verify and the test matrix so superseded runs do not occupy the queue.
+
+## Verification evidence
+
+| Check | Result | Evidence |
+|---|---|---|
+| Browser test suite | **PASS — 1,874 tests, 0 failures** | Browser G2P workflow run [49110600207](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49110600207), head `5212049049253dea23d5bca4c30fdba931a4c8d4` |
+| Python regression tests | **PASS** | Verify run [49110518475](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49110518475), head `181662a1ed932dc10c6ef0958663fc64225457d0` |
+| Python dependency consistency | **PASS — no broken requirements** | Same run, `python -m pip check` |
+| Clean wheel installation and generated IPA target data | **PASS** | Same Verify run |
+| Browser G2P integration | **PASS** | Run 49110600207 |
+| Narrow IPA Exact/CER diagnostic | **PASS** | Run [49110327580](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49110327580) |
+| Teacher corpus split audit | **PASS** | Run [49110416328](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49110416328) |
+| Master/research corpus artifact generation | **PASS** | Run [49110416246](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49110416246) |
+| npm dependency audit | **FAIL on Vite 8.3.1; remediation committed** | Run [49110402177](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49110402177); Vite updated to 8.4.2 on implementation head |
+| Final-head Verify and full test matrix | **QUEUED** | Runs for `e5cb19c2d029676b9fe90cb7bd5bda6cbb49ac53` have not yet completed; do not claim final-head release gate passed |
+
+The final-head run must confirm the Vite 8.4.2 audit, build, source-rights and generated IPA checks. Intermediate failed runs are explained by stale fixture assertions and the subsequently discovered Vite advisory; they are not represented as final-head results.
+
+## Remaining task ledger
+
+| Task | Status | Acceptance / blocker |
+|---|---|---|
+| Exact-head npm audit and release build after Vite 8.4.2 | PARTIAL / CI pending | Final Verify and Pages-equivalent release gate must pass on the current PR head |
+| npm lockfile and `npm ci` | BLOCKED | No resolved package-lock is committed. Do not synthesize transitive metadata. Acceptance: generate a real lock with npm, run clean `npm ci`, commit and rerun release gate |
+| Python dependency lock/constraints | BLOCKED | Requires a resolved clean environment and compatibility review across Python 3.11–3.13; do not fabricate transitive pins |
+| Required status checks on `main` | BLOCKED / repository setting | Main branch protection was disabled at baseline. The GitHub connection used here is read-only for branch protection/rulesets; owner must enable required Verify and Pages checks |
+| 2,426-line Python pipeline extraction | DEFERRED | Maintainability refactor without a demonstrated behavior defect; acceptance requires staged extraction and full parity suite |
+| Large Vite chunks | TODO / measurement required | Measure mobile/network baseline before splitting; existing chunk-size warning alone does not prove user-visible latency |
+| g2pK surface differences | DONE_VERIFIED as diagnostic record; linguistic alignment BLOCKED | Two JS/Python differences remain explicit; independent adjudication required before changing outputs |
+| Independent Narrow IPA and Ukrainian target gold | BLOCKED / research evidence | No independent speaker-matched IPA or target gold; Narrow v36 remains research-only and production allowlist remains empty |
+
+## Readiness
+
+Software verification is strong for the tested paths, but the final-head release gate is still pending and the project remains a deployed research prototype. It is not linguistically accuracy-certified or production-certified. No merge, release, external setting change or research-branch deletion was performed.
+
+---
+
 Repository technical-debt implementation — 2026-12-13 (IN PROGRESS)
 
 # Repository technical-debt implementation — 2026-12-13 (IN PROGRESS)
