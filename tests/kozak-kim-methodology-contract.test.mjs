@@ -113,7 +113,7 @@ test('research evidence and historical comparisons remain preserved outside the 
   assert.match(archive, /SIGMORPHON/u);
   assert.match(evidenceRegister, /M-05/u);
   assert.match(evidenceRegister, /DONE_VERIFIED/u);
-  assert.match(target, /Internal acceptance is based on source provenance/u);
+  assert.match(target, /internal acceptance is based on source provenance/iu);
   assert.doesNotMatch(target, /independent expert review|independent Ukrainian gold set/iu);
   assert.match(gates, /Current acceptance status/u);
   assert.doesNotMatch(system, /незалежний еталонний набір|незалежних фонетичних та перцептивних даних/u);

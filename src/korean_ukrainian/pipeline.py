@@ -1854,9 +1854,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         ),
     }
 
-def _feature_vector_for_ipa(ipa:str)->dict:
-    if ipa=="g": ipa="ɡ"
-    consonants={"p":("0","0","1","0","0","0","0","0"),"p͈":("0","0","1","0","0","0","0","0"),"pʰ":("0","0","1","0","0","0","0","1"),"t":("0","1","0","0","0","0","0","0"),"t͈":("0"date=False):
+def transliterate_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level="broad",target_adapter=None,n_insertion_licensed=False,rule_licenses=None,morphology_mode="strict",require_adjudicated_ipa_profile=False,include_research_target_candidate=False):
     if not isinstance(require_adjudicated_ipa_profile, bool):
         raise TypeError("require_adjudicated_ipa_profile must be a bool")
     if not isinstance(include_research_target_candidate, bool):
