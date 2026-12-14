@@ -20,7 +20,9 @@
 
 ## Exact-head verification — audit branch 2026-12-14
 
-**Verified code/test head:** `91ad7979b7c9806d3ba90293ef243d9eeee50165` (14 commits ahead, 0 behind the audit baseline `c9f4327b239cc20836f0c6db34c6327f8924b13e); PR #587).
+**Verified code/test head:** `91ad7979b7c9806d3ba90293ef243d9eeee50165` (14 commits ahead, 0 behind the audit baseline `c9f4327b239cc20836f0c6db34c6327f8924b13e`); PR #587).
+
+**Documentation closeout head:** `45d0e3578ebdf8fcfaac249a6d02d351a961f306` (docs-only updates to the canonical registers). Exact-head Tests [49276035541](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49276035541), Verify [49276035404](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49276035404), rendered review [49276035587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49276035587) and Narrow Exact/CER [49276035401](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49276035401) passed on this documentation head; the source-code tree is unchanged from the verified code/test head above.
 
 - Tests [49274850084](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850084) — **PASS**: 1,887/1,887 Browser tests; Python 3.11, 3.12 and 3.13; all three Python lock-freshness checks; clean wheel; teacher-corpus audit.
 - Verify [49274850083](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850083) — **PASS**: canonical `npm run check:release`, Python regression/data integrity and clean wheel. The conditional NIKL metadata-only job was **SKIPPED**, not passed.
