@@ -1,3 +1,5 @@
+> **Historical implementation snapshot — 2026-10-11.** The row counts and runtime states below describe the branch at that date. They are not the current target-adapter status. The current Narrow v36 registry has 111 rows and the selected 57-phone/sequence inventory is accepted under DEC-2026-014; see [current acceptance gates](../research/ACCEPTANCE-GATES.md) and [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md). This audit's lexical IPA/target consistency checks remain historical evidence, not a target-accuracy result.
+
 # IPA-first Ukrainian target consistency audit — 2026-10-11
 
 ## Question and scope

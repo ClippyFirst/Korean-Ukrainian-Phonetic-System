@@ -50,7 +50,7 @@ Narrow v36 retains `partial-research-only` status as a source-phonology profile.
 
 The API equivalent is `phoneticize_korean(text, ipa_level="narrow", morphology_mode="soft")`, or `transliterate_korean(...)` for a provisional downstream target candidate.
 
-## Verification record — 2026-12-08
+## Historical verification record — 2026-12-08
 
 The required paired benchmark and exact-head software checks have completed:
 
@@ -62,7 +62,7 @@ The required paired benchmark and exact-head software checks have completed:
 - **PASS — master/research artifacts:** [workflow run 48050569005](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48050569005).
 - **PASS — exhaustive test-case register extraction:** [workflow run 48050577942](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48050577942).
 
-The benchmark establishes candidate availability and reproducible comparison mechanics, not 100% source-resolved coverage or pronunciation accuracy. The current adapter implementation and acceptance updates are in [PR #576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576). The live default-branch site changes only after the PR is merged and Pages deployment completes. Local tests were not run in the implementation session because no local checkout/network was available; the repository's exact-head GitHub Actions performed the checks listed above.
+The benchmark establishes candidate availability and reproducible comparison mechanics, not 100% source-resolved coverage or pronunciation accuracy. At this 2026-12-08 checkpoint, the adapter implementation and acceptance updates were being delivered in [PR #576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576). PR #576 was subsequently merged. The current selected-inventory target acceptance is recorded in [DEC-2026-014](../research/DECISION-LOG.md#dec-2026-014--project-acceptance-of-the-narrow-v36-target-adapter) and the [current Ukrainian target contract](ukrainian-target-layer.md). Local tests were not run in the implementation session because no local checkout/network was available; the repository's exact-head GitHub Actions performed the checks listed above.
 ## Browser research selector
 
 The web UI exposes both profiles under **Режим докладного аналізу**:

@@ -76,25 +76,24 @@ The Browser presents `model-selected` output as the project's accepted practical
 - These are project-specific practical orthography choices, not a claim about a national Ukrainian standard.
 
 
-## Explicit grapheme-table fallback for unresolved cases
+## Historical Browser Super-soft fallback — retired 2026-11-29
 
-The user-approved fallback policy is implemented in the Browser **Super-soft** research mode. When a morphophonological context cannot be resolved under the strict rules, this mode may use the per-grapheme entries in `data/korean/canonical_correspondence.csv` to construct an approximate, explicitly typed IPA candidate. That candidate is then sent through the same IPA target renderer and correspondence trace as ordinary IPA; the implementation does not directly substitute Hangul/Jamo with Ukrainian letters.
+The following record describes the former Browser Super-soft research mode for interpreting older implementation notes and benchmark artifacts. Super-soft is retired and is not part of the current browser or Python API; the active morphology policies are Strict and Soft only. No current implementation, benchmark or acceptance gate should depend on this legacy mode.
 
-The fallback contract is deliberately narrow:
+At the time of the historical implementation, Super-soft could construct a low-confidence IPA candidate for unresolved spans using per-grapheme entries from `data/korean/canonical_correspondence.csv`. That typed candidate passed through the same IPA target renderer and trace as ordinary IPA. The legacy path did not directly substitute Hangul/Jamo with Ukrainian letters.
 
+The historical fallback contract used:
 - `phoneticResultType: orthographic-phonemic-fallback`;
 - `status: super-soft-orthographic-fallback`;
-- `confidence: low`, with the unresolved morphology flags retained;
-- output remains in the candidate channel, never the accepted `ukrainian` field;
-- the fallback is excluded from source-resolved IPA Exact/CER scoring and must be counted separately;
-- unknown IPA or a missing target correspondence still fails closed rather than inventing a Ukrainian letter;
-- Strict and Soft behavior are unchanged.
+- `confidence: low`, with unresolved morphology flags retained;
+- candidate-channel output, never the accepted `ukrainian` field;
+- separate availability reporting, excluded from source-resolved IPA Exact/CER scoring;
+- fail-closed behavior for unknown IPA or missing target correspondences.
 
-The table is the repository's **project practical correspondence table**, not an official Ukrainian state standard; it records the conventions used by this service. Its current rows are marked `model-selected`; this means the project has made an explicit mapping decision, not that an external authority has approved it. The 11,172-syllable Super-soft test proves structural candidate availability from this table, not pronunciation accuracy or target-language correctness.
+The former 11,172-syllable Super-soft test measured structural candidate availability from the project table. It did not measure pronunciation accuracy or Ukrainian target correctness. The table remains a project practical correspondence convention, not an official Ukrainian state standard.
 
-A relevant scholarly background source is O. M. Shchehel, “Практична транскрипція корейських імен українською мовою: порівняння, проблеми і пропозиції”, *Мовознавство* 1 (2009), pp. 76–87: https://movoznavstvo.org.ua/vsi-nomera-zhurnalu/statti/2009-1-sichen-lyutij/shchegel-o-m-praktichna-transkriptsiya-korejskikh-imen-ukrajinskoyu-movoyu-porivnyannya-problemi-i-propozitsiji. The article proposes practical transcription decisions for Korean names; it does not establish a current state-approved Ukrainian standard or supply a complete authoritative IPA-to-Ukrainian grapheme table. Accordingly, the repository labels its own table as a project convention rather than misattributing official normativity to that article.
+A relevant scholarly background source is O. M. Shchehel, “Практична транскрипція корейських імен українською мовою: порівняння, проблеми і пропозиції”, *Мовознавство* 1 (2009), pp. 76–87: https://movoznavstvo.org.ua/vsi-nomera-zhurnalu/statti/2009-1-sichen-lyutij/shchegel-o-m-praktichna-transkriptsiya-korejskikh-imen-ukrajinskoyu-movoyu-porivnyannya-problemi-i-propozitsiji. The article proposes practical transcription decisions for Korean names; it does not establish a current state-approved Ukrainian standard or supply a complete authoritative IPA-to-Ukrainian grapheme table. The repository therefore labels its table as a project convention.
 
-The Python native/G2P API currently keeps its strict/soft unresolved gate and does not yet expose this Browser Super-soft fallback as a cross-runtime mode. This is intentional until a Python implementation can preserve identical provenance, trace statuses and candidate-only semantics with parity tests.
 
 
 ## Explicit research candidate path for Native and Narrow v36
@@ -113,7 +112,7 @@ Python `transliterate_korean(..., ipa_level="narrow")` and the Browser Narrow se
 The recovered 24-form holdout workflow now runs `scripts/audit_target_renderer_holdout_24.py` for both Native Broad and Narrow v36 with the explicit research-candidate opt-in. Its JSON artifact records the selected IPA, profile identity/status, candidate or fail-closed reason, and mapping trace for each profile. It also retains the optional g2pK diagnostic. The report hard-codes neither target gold nor accuracy claims: it explicitly records zero IPA/Ukrainian gold labels and reports candidate availability only. Unmapped Narrow IPA remains unavailable rather than receiving a guessed Ukrainian string.
 
 
-## Current internal implementation status — 2026-12-08
+## Historical internal implementation status — 2026-12-08 (superseded by the 2026-12-10 registry closure and DEC-2026-014)
 
 The exact-head PR #553 CI now verifies the Python and Browser research-candidate adapters, fail-closed behavior, clean wheel installation, public-page build, source-rights gate, and regression suites. The recovered 24-form diagnostic completed on PR code head `b4903bf930d3575bfcf7ef4a16b938c56511fa84`:
 
@@ -122,7 +121,7 @@ The exact-head PR #553 CI now verifies the Python and Browser research-candidate
 - Accepted target outputs in this opt-in diagnostic: 0 for both profiles.
 - IPA gold labels: 0; Ukrainian gold labels: 0.
 
-Artifact: [target-renderer-holdout-24-candidate-diagnostics, ID 16177821715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48081766020/artifacts/16177821715). These counts measure candidate availability only. The Narrow v36 gap is an implementation coverage task: add only correspondences supported by the repository's source registry and add paired Python/Browser fixtures. Unknown IPA must continue to fail closed.
+Artifact: [target-renderer-holdout-24-candidate-diagnostics, ID 16177821715](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48081766020/artifacts/16177821715). These counts measure candidate availability only. At this 2026-12-08 checkpoint, selected-inventory gaps remained an implementation task. The 2026-12-10 111-row registry later closed the selected 57-phone/sequence mapping inventory; DEC-2026-014 accepted that selected target inventory. The five unresolved upstream phonology cases and provisional mappings remain fail-closed.
 
 **Project acceptance policy:** internal acceptance is based on source provenance, reproducible corpus and regression tests, mapping status, fail-closed behavior, cross-runtime parity, repeatable benchmarks and exact-head CI. A versioned target-reference set is needed for quantitative target-accuracy claims; its absence does not prevent further implementation or software acceptance.
 
@@ -231,9 +230,9 @@ The pre-implementation research pass found selected-phone gaps in the target map
 The authored convention can be published as a clearly labelled project mapping with explicit scope and status. Quantitative accuracy claims require a versioned IPA and Ukrainian target-reference set with a defined scoring protocol.
 
 
-## Runtime implementation decisions — 2026-12-09
+## Historical runtime implementation decisions — 2026-12-09 (current target-adapter status superseded by DEC-2026-014)
 
-The research comparison has now been implemented as a **profile-isolated Narrow v36 target map**. It is not a global rewrite of the shared Native/default correspondences. The runtime profile key is `clippyfirst-korean-narrow-contextual-allophones-v36`; only a typed result carrying that exact profile selects `data/korean/narrow_v36_ipa_target_overrides.csv`. Typed candidate adaptation additionally requires profile version `36` and level `narrow`; mismatched metadata or a missing Narrow registry fails closed. The approved production-profile allowlist remains empty, so Narrow output is still a research candidate, never accepted production orthography. Native and unprofiled callers continue to use `canonical_correspondence.csv` and `ipa_target_overrides.csv` unchanged.
+The research comparison has now been implemented as a **profile-isolated Narrow v36 target map**. It is not a global rewrite of the shared Native/default correspondences. The runtime profile key is `clippyfirst-korean-narrow-contextual-allophones-v36`; only a typed result carrying that exact profile selects `data/korean/narrow_v36_ipa_target_overrides.csv`. Typed candidate adaptation additionally requires profile version `36` and level `narrow`; mismatched metadata or a missing Narrow registry fails closed. At the time of this 2026-12-09 implementation snapshot, the profile allowlist was empty. DEC-2026-014 later superseded that state by allowlisting the exact typed profile for its 57 selected phones/sequences. The source-phonology profile remains partial-research-only; provisional rows remain candidate-only. Native and unprofiled callers continue to use `canonical_correspondence.csv` and `ipa_target_overrides.csv` unchanged.
 
 The Narrow v36 registry contains 111 unique IPA keys: 83 model-selected practical correspondences and 28 provisional optional/candidate-only correspondences. The selected profile inventory has 57 items: 28 use profile-specific overrides and 29 inherit shared/default mappings (12 direct/near-exact and 17 nearest/compositional). “Model-selected” means an explicit authored nearest-target decision, not a measured Ukrainian reference label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
 

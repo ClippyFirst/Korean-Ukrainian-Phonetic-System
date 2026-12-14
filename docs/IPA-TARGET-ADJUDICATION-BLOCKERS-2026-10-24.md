@@ -1,3 +1,5 @@
+> **Case-specific historical adjudication note — 2026-10-24.** The unresolved items below are individual Korean source-phonology cases and remain fail-closed where evidence is insufficient. They are not a global prerequisite for accepting the selected Narrow v36 IPA→Ukrainian target inventory: DEC-2026-014 explicitly accepts that inventory under the project's internal criteria without requiring external target review or a separate Ukrainian gold set. Use the current [acceptance gates](../research/ACCEPTANCE-GATES.md) for repository-wide status.
+
 # IPA and Ukrainian target adjudication blockers — 2026-10-24
 
 ## Purpose

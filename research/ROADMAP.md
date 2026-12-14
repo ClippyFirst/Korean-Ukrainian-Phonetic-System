@@ -1,18 +1,18 @@
-# Current continuation — final mainline closeout (2026-12-14)
+# Current continuation — comprehensive repository audit (2026-12-14)
 
-- **DONE_VERIFIED — release software:** main `76cf865759e888f88c73c12dddd69c769558408d`; 1,879 browser tests, Python 3.11–3.13, dependency locks, clean wheel, Verify, production build and Pages live smoke pass.
+- **Latest verified mainline baseline:** main `c9f4327b239cc20836f0c6db34c6327f8924b13e`; working branch `audit/comprehensive-repository-correction-2026-12-14`; PR #587.
+- **DONE_VERIFIED — mainline software release:** exact-main Tests, Verify, Pages, responsive review and research artifact runs passed; 1,879/1,879 browser tests were recorded in the pre-audit baseline suite.
 - **DONE_VERIFIED — Narrow v36 target adapter:** accepted under DEC-2026-014 for 57 selected IPA phones/sequences; 83 selected rows and 28 provisional candidate-only rows.
-- **Adapter status:** `target_compatible=true` for the declared 57-phone/sequence selected inventory; source-phonology profile remains `partial-research-only`; 28 provisional rows remain candidate-only.
-- **DONE_VERIFIED — responsive/performance review:** desktop/tablet/mobile QA passes; no measured need for Vite chunk splitting.
-- **DONE_VERIFIED — Seoul label archive:** 240/240 TextGrid files parsed, no audio downloaded; 231,626 aligned Hangul pairs and 231,625 IPA pairs.
-- **DONE_VERIFIED — Seoul Strict/Soft diagnostics:** PR #584 corrected the invalid three-mode monotonic availability check; PR #585 aligned the benchmark with the active Strict/Soft contract and pinned the same broad IPA profile for both modes. Run [49238905227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227), artifact 16728542303.
-- **PARTIAL — Python structure:** dedicated modules now cover target analysis, Soft fallbacks, lexical pronunciations, structural analysis, Narrow reference variants and pronunciation diagnostics. `pipeline.py` remains 676 lines of cross-stage orchestration.
+- **Adapter status:** `target_compatible=true` for the declared selected inventory; source-phonology profile remains `partial-research-only`; no target-accuracy claim.
+- **DONE_VERIFIED — current audit PR #587:** Node 24 action migration across 23 workflow files, accessible mobile table scrolling, PEP 639 wheel license metadata and status-document reconciliation passed exact-head Tests [49274850084](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850084), Verify [49274850083](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850083), rendered review [49274850062](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850062) and Narrow Exact/CER [49274850123](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850123) on head `91ad7979b7c9806d3ba90293ef243d9eeee50165`.
+- **DONE_VERIFIED — Seoul label archive:** 240/240 TextGrid files parsed, no audio downloaded; 231,626 aligned Hangul pairs and 231,625 phonemic-IPA pairs.
 - **BLOCKED_EXTERNAL_SOURCE — K-SPAN six-corpus aggregate:** K-SPAN v2.1 download requests return HTTP 403; institutional mirror DNS fails. No six-corpus scores are claimed.
-- **BLOCKED — required status checks on main:** branch-protection API returns HTTP 403; no repository rulesets are configured. Owner-level setup is needed.
+- **BLOCKED — required status checks on main:** GitHub reports `protected=false`; no repository rulesets exist. Owner-level settings are required.
+- **PARTIAL — Python structure:** dedicated modules cover target analysis, Soft fallbacks, lexical pronunciations, structural analysis, Narrow reference variants and pronunciation diagnostics. `pipeline.py` remains 676 lines.
 - **DEFERRED — ByT5/Charsiu:** comparative inference is disabled by workflow policy.
-- **DEFERRED — Vite chunk splitting:** existing performance baseline does not justify split-point changes.
+- **DEFERRED — Vite chunk splitting:** performance baseline does not justify split-point changes.
 
-**Readiness:** software release and public deployment are verified on main. The language engine remains a research implementation with explicit evidence and mapping-status boundaries. The accepted target adapter is covered by the project's internal acceptance policy; benchmark availability is not accuracy.
+**Readiness:** mainline software and public deployment are verified; PR #587's exact-head software, wheel, responsive-review and Narrow Exact/CER gates passed. The language engine remains a research implementation with explicit evidence and mapping-status boundaries.
 
 
 ---

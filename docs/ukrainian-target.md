@@ -1,3 +1,5 @@
+> **ARCHIVED — 2026-12-14.** This document describes an earlier planned integration with the external `ukrainian-phonetic-inventory` package. That package is not the source of truth for the current runtime. The active target layer is the project's typed IPA→Ukrainian adapter documented in [`ukrainian-target-layer.md`](ukrainian-target-layer.md); the selected Narrow v36 inventory is accepted under [DEC-2026-014](../research/DECISION-LOG.md#dec-2026-014--project-acceptance-of-the-narrow-v36-target-adapter). The UPI 0.8.0 dependency described below is not required by the current project. This note is retained only as historical design provenance.
+
 # Ukrainian target-layer contract
 
 The Ukrainian target layer is intentionally **not duplicated** in this repository.

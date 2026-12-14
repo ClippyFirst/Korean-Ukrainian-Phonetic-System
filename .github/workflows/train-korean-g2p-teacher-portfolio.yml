@@ -161,7 +161,7 @@ jobs:
           }, ensure_ascii=False, indent=2))
           PY
       - name: Upload all research artifacts, including weights and intermediate analyses
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: korean-g2p-neural-seed-portfolio
           path: |

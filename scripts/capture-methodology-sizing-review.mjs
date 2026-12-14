@@ -128,6 +128,9 @@ try{
             overflowX:style.overflowX,tableMinWidth:table?getComputedStyle(table).minWidth:null,
             scrollable:element.scrollWidth>element.clientWidth+1,
             compact:element.classList.contains('mode-comparison-table'),
+            keyboardScrollable:element.tabIndex>=0&&element.getAttribute('role')==='group'&&Boolean(element.getAttribute('aria-label')),
+            ariaLabel:element.getAttribute('aria-label')??'',
+            scrollHintVisible:(()=>{const hint=getComputedStyle(element,'::before');return hint.display!=='none'&&hint.content!=='none'&&hint.content!=='normal'})(),
             columnCount:table?.querySelectorAll('thead th').length??0,
             firstColumnWidth:firstHeader?.getBoundingClientRect().width??firstCell?.getBoundingClientRect().width??0,
             firstHeader:firstHeader?.innerText.trim()??'',
@@ -158,6 +161,14 @@ try{
     const invalidCompact=sizing.tables.filter(table=>table.compact&&table.scrollable);
     assert.equal(invalidCompact.length,0,
       prefix+': compact mode comparison must wrap without horizontal scrolling: '+JSON.stringify(invalidCompact));
+    const inaccessibleTables=sizing.tables.filter(table=>!table.compact&&!table.keyboardScrollable);
+    assert.equal(inaccessibleTables.length,0,
+      prefix+': wide methodology tables must be keyboard-scrollable and have an accessible label: '+JSON.stringify(inaccessibleTables.slice(0,8)));
+    if(viewport.width<=900){
+      const missingScrollHints=sizing.tables.filter(table=>!table.compact&&!table.scrollHintVisible);
+      assert.equal(missingScrollHints.length,0,
+        prefix+': horizontally scrollable tables must show a visible scroll cue: '+JSON.stringify(missingScrollHints.slice(0,8)));
+    }
     const crampedColumns=sizing.tables.filter(table=>!table.compact&&(table.firstColumnWidth<160||table.firstHeaderLines>2));
     assert.equal(crampedColumns.length,0,
       prefix+': first table columns must remain wide enough for labels and IPA notation without awkward header fragmentation: '+JSON.stringify(crampedColumns.slice(0,8)));

@@ -1,20 +1,15 @@
 # Narrow v36 IPA → Ukrainian practical correspondence table
 
-**Date:** 2026-12-09  
-**Status:** research specification with profile-isolated Narrow v36 runtime mapping implemented on `main` (code commit `a05a120bc87287a7ee875b76392b2c1ea49b45d8`); Native defaults are unchanged.  
+**Original research date:** 2026-12-09  
+**Current status update:** 2026-12-14 — the original correspondence research has been implemented and the selected target inventory was accepted under **DEC-2026-014**. The exact typed Narrow v36 profile is allowlisted for the 57 selected phones/sequences (`target_compatible=true`). The source-phonology profile remains `partial-research-only`; 28 provisional rows remain candidate-only.  
 **Scope:** ClippyFirst Korean Narrow v36 surface IPA and its explicitly exposed optional variants. This is an authored practical Ukrainian adaptation, not a claim that every source phone has an identical Ukrainian phoneme.
 
-## Executive finding
+## Current practical conclusion
 
-The repository does not have one flat “list of IPA characters”. It has three distinct inventories:
+The adapter covers all 57 selected Narrow v36 phones/sequences: 28 use an explicit Narrow override and 29 inherit shared/default mappings (12 direct/near-exact and 17 nearest/compositional). The 111-row Narrow overlay additionally records 28 optional variants as provisional candidate-only mappings. This is coverage of the declared v36 selected inventory, not every mathematically possible IPA string; unknown sequences still fail closed. DEC-2026-014 accepts the selected target mapping inventory under the project's internal criteria. It does not certify the source profile as complete narrow phonetics and does not establish measured Ukrainian target accuracy.
 
-1. **Narrow v36 selected output and optional variants** in `src/korean_ukrainian/ipa.py`.
-2. **Generic IPA segment parser inventory** in `src/app/ipa_segments.js`: 61 base symbols and 20 modifiers. This is broader than Narrow v36 and is not the profile's exact output manifest.
-3. **Shared/default IPA → Ukrainian target map** generated in `src/app/ipa_target_data.js`: 93 mappings in the Browser projection (68 canonical correspondences plus 53 shared override rows before deduplication; 47 `model-selected`, 6 `provisional`). A separate Narrow v36 overlay contains 111 unique keys (83 `model-selected`, 28 `provisional`).
+The report's dated pre-implementation gaps, 104-row counts and empty-allowlist statements below are historical snapshots. They remain useful for provenance but are superseded by the current status above and the final 111-row registry.
 
-The Narrow profile itself declares `partial-narrow-research-profile`, not a complete narrow transcription. It emits context-conditioned phones and separately exposes candidates that must not be treated as selected output.
-
-**Main practical conclusion:** the current adapter covers all 57 selected Narrow v36 phones/sequences: 28 use an explicit Narrow override and 29 inherit shared/default mappings (12 direct/near-exact and 17 nearest/compositional). The 111-row Narrow overlay additionally records 28 optional variants as provisional candidate-only mappings. This is coverage of the actual v36 inventory, not every mathematically possible IPA string; unknown sequences still fail closed. The project remains a partial research profile, not an approved production IPA profile.
 
 ## 1. Repository-derived Narrow v36 inventory
 
