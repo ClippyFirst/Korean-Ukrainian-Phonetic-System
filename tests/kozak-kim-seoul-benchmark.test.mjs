@@ -110,3 +110,29 @@ test('Seoul availability is reported per active mode without a monotonicity gate
   assert.equal(ipaStrict.summary.output_available_occurrences, 1);
   assert.equal(ipaSoft.summary.output_available_occurrences, 0);
 });
+
+
+test('Seoul Strict and Soft benchmarks pin the same broad IPA profile', () => {
+  const surfaceProfiles = [];
+  const surfaceEngine = {
+    convert(_source, options) {
+      surfaceProfiles.push(options.ipaProfile);
+      return { ipa: 'p', surfaceHangul: '학꾜', pronunciation_status: 'resolved', trace: [] };
+    },
+  };
+  const ipaProfiles = [];
+  const ipaEngine = {
+    convert(_source, options) {
+      ipaProfiles.push(options.ipaProfile);
+      return { ipa: 'hak̚k͈jo', pronunciation_status: 'resolved', trace: [] };
+    },
+  };
+  const surfacePairs = [{ source: '학교', gold: '학꾜', weight: 1 }];
+  const ipaPairs = [{ source: '학교', gold: 'hak̚k͈jo', weight: 1 }];
+  for (const mode of ['strict', 'soft']) {
+    evaluateSurfaceMode(surfacePairs, surfaceEngine, mode, 1);
+    evaluateIpaMode(ipaPairs, ipaEngine, mode, 1);
+  }
+  assert.deepEqual(surfaceProfiles, ['clippyfirst-korean-broad-v1', 'clippyfirst-korean-broad-v1']);
+  assert.deepEqual(ipaProfiles, ['clippyfirst-korean-broad-v1', 'clippyfirst-korean-broad-v1']);
+});
