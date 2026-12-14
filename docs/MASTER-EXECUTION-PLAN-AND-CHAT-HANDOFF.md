@@ -1,13 +1,40 @@
-# Current execution checkpoint — 2026-12-13
+# Current execution checkpoint — 2026-12-14
 
 ## Repository state
 
-- **Starting `main`:** `9064f3b536a826039f3a19b568ed9104a60d3e26`.
-- **Working branch:** `fix/repository-technical-debt-2026-12-13`.
-- **PR:** [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), open, unmerged, mergeable; 111 commits ahead and 0 behind `main`; 75 changed files.
-- **Code/test head with complete core verification:** `24888c0cdc39ca5eccbb8f1116d6510c5ffd686f`; later commits in this continuation are documentation and handoff updates.
+- **Starting main for this continuation:** `4f37bde5c2875360dae69d774cd5f34320c4e719`.
+- **Current implementation main:** `76cf865759e888f88c73c12dddd69c769558408d`.
+- **Merged PRs:** [#584](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/584) and [#585](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/585), in addition to #576 and the previously recorded #579–#583.
+- **Open PRs:** none. **Open issues:** none.
+- **Current work:** documentation reconciliation on `docs/final-mainline-closeout-2026-12-14`.
 
-- **Open issues:** none. **Open PRs:** PR #576 only.
+## Latest exact-main verification
+
+- Tests [49238903230](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903230) — PASS: 1,879/1,879 browser tests, build, Python 3.11–3.13, all three lock checks, clean wheel and teacher-corpus audit.
+- Verify [49238903225](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903225) — PASS: Browser regression/build, Python regression/data integrity and clean wheel. Conditional NIKL metadata-only inventory SKIPPED by policy.
+- Pages deployment [49238903890](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903890) — PASS: production deployment, public-page smoke and live practical-mode browser smoke with an adversarial Korean passage.
+- Responsive review [49238903248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903248) — PASS.
+- Master table/research corpus artifacts [49238903165](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903165) — PASS.
+- Seoul corpus inventory and active-mode benchmarks [49238905227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227) — PASS; artifact [16728542303](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227/artifacts/16728542303).
+
+## Final task ledger
+
+| Task | Status | Evidence / remaining acceptance |
+|---|---|---|
+| Release gate, npm audit, source rights, generated IPA data | DONE_VERIFIED | Exact-main Verify passes. |
+| npm and Python dependency locks; clean wheel | DONE_VERIFIED | Exact-main Tests/Verify pass for Python 3.11–3.13. |
+| Browser regression, production build and live Pages smoke | DONE_VERIFIED | 1,879 browser tests; Verify and Pages pass. |
+| Narrow v36 selected IPA→Ukrainian adapter | DONE_VERIFIED | Accepted under DEC-2026-014 for 57 selected IPA phones/sequences; 83 selected rows, 28 provisional candidate-only rows. |
+| Responsive review and performance baseline | DONE_VERIFIED | Desktop/tablet/mobile review passes; measured data do not justify Vite chunk splitting. |
+| Seoul label archive inventory | DONE_VERIFIED | 240/240 TextGrid files parsed; 231,626 aligned Hangul word pairs and 231,625 IPA word pairs; no audio downloaded. |
+| Seoul Strict/Soft surface and phonemic-IPA diagnostics | DONE_VERIFIED | Both active modes run against the same broad IPA profile. Strict source-resolved coverage is 97.037%; Soft candidate availability is 100% while source-resolved scoring coverage remains 97.037%. These are corpus-specific diagnostics, not universal accuracy claims. |
+| Python pipeline decomposition | PARTIAL | Dedicated modules cover structural analysis, lexical pronunciation, IPA target analysis, Soft fallback, Narrow reference variants and pronunciation diagnostics. `pipeline.py` remains 676 lines of cross-stage orchestration; further extraction requires another cohesive boundary. |
+| Supplemental Seoul/K-SPAN/IPA-Dict six-corpus aggregate | BLOCKED_EXTERNAL_SOURCE | K-SPAN v2.1 file transfer returned HTTP 403; institutional mirror DNS failed. No substitute data or six-corpus scores were generated. |
+| Required status checks on `main` | BLOCKED — repository administration | Branch-protection read returns HTTP 403; rulesets collection is empty. Owner-level configuration is required. |
+| ByT5/Charsiu comparative inference | DEFERRED | Disabled by workflow policy; not a software release prerequisite. |
+| Vite chunk splitting | DEFERRED | Current measured performance does not justify changing split points. |
+
+**Readiness:** software release and public Pages deployment are verified on main. The linguistic system remains an evidence-scoped research implementation; its selected Narrow v36 target adapter is accepted under the project's internal decision criteria. No general speaker-level or Ukrainian target-accuracy claim is made.
 
 ## Completed work
 
