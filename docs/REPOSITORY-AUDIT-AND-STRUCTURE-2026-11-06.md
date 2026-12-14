@@ -12,6 +12,8 @@
 
 | Task | Status | Evidence / acceptance |
 |---|---|---|
+| npm `package-lock.json` and clean installs | DONE_VERIFIED | Committed npm lockfile; exact-main Tests/Verify pass. |
+| Python `requirements-ci` locks and dependency consistency | DONE_VERIFIED | Runtime locks and `pip check` verified for Python 3.11–3.13. |
 | Canonical Pages/Verify release gate | DONE_VERIFIED | Exact-main Verify [49238903225](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903225) passed. |
 | High-severity npm audit and Vite remediation | DONE_VERIFIED | Vite 8.4.2; high-severity audit is part of release gate. |
 | npm lockfile and clean installs | DONE_VERIFIED | Exact-main Tests and Verify pass. |

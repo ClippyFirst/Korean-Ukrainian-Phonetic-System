@@ -2,6 +2,7 @@
 
 - **DONE_VERIFIED — release software:** main `76cf865759e888f88c73c12dddd69c769558408d`; 1,879 browser tests, Python 3.11–3.13, dependency locks, clean wheel, Verify, production build and Pages live smoke pass.
 - **DONE_VERIFIED — Narrow v36 target adapter:** accepted under DEC-2026-014 for 57 selected IPA phones/sequences; 83 selected rows and 28 provisional candidate-only rows.
+- **Adapter status:** `target_compatible=true` for the declared 57-phone/sequence selected inventory; source-phonology profile remains `partial-research-only`; 28 provisional rows remain candidate-only.
 - **DONE_VERIFIED — responsive/performance review:** desktop/tablet/mobile QA passes; no measured need for Vite chunk splitting.
 - **DONE_VERIFIED — Seoul label archive:** 240/240 TextGrid files parsed, no audio downloaded; 231,626 aligned Hangul pairs and 231,625 IPA pairs.
 - **DONE_VERIFIED — Seoul Strict/Soft diagnostics:** PR #584 corrected the invalid three-mode monotonic availability check; PR #585 aligned the benchmark with the active Strict/Soft contract and pinned the same broad IPA profile for both modes. Run [49238905227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227), artifact 16728542303.
