@@ -22,8 +22,8 @@ test('current repository summaries identify the verified audit baseline, not its
       'README.md': '> **Benchmark snapshot',
       'docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md': '## Previous mainline closeout',
       'docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md': '## Prior exact-head verification observed',
-      'research/ACCEPTANCE-GATES.md': '\\n---',
-      'research/ROADMAP.md': '\\n---',
+      'research/ACCEPTANCE-GATES.md': '\n---',
+      'research/ROADMAP.md': '\n---',
     };
     const currentBlock = content.split(markers[path])[0];
     assert.match(currentBlock, heading, path + ': missing current baseline label');
@@ -63,7 +63,7 @@ test('the documentation index describes the active Strict/Soft contract and curr
 });
 
 test('current repository administration status distinguishes an unprotected main branch from an API permission error', () => {
-  const audit = read('docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md').split('\\n## Prior exact-head verification observed')[0];
+  const audit = read('docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md').split('\n## Prior exact-head verification observed')[0];
   assert.match(audit, /protected: false/u);
   assert.match(audit, /rulesets: none/u);
   assert.doesNotMatch(audit, /PR #576 remains open/u);

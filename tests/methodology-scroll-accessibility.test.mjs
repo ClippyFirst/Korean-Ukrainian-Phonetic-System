@@ -9,7 +9,7 @@ const read = path => readFileSync(join(root, path), 'utf8');
 
 test('wide methodology tables are keyboard-scrollable and labelled', () => {
   const html = read('system.html');
-  const wrappers = [...html.matchAll(/<div class="decision-table(?! mode-comparison-table)[^"]*">/gu)];
+  const wrappers = [...html.matchAll(/<div class="decision-table(?! mode-comparison-table)[^"]*"[^>]*>/gu)];
   assert.ok(wrappers.length > 0, 'wide decision-table wrappers are present');
   for (const [wrapper] of wrappers) {
     assert.match(wrapper, /tabindex="0"/u, 'wide table wrapper must be keyboard-focusable');
