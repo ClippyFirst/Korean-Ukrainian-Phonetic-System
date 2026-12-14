@@ -12,7 +12,8 @@ import { editDistance } from './benchmark_kozak_kim_browser.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const HANGUL = /^[\uac00-\ud7a3]+$/u;
-const MODES = ['strict', 'soft', 'super-soft'];
+export const ACTIVE_MODES = Object.freeze(['strict', 'soft']);
+const MODES = ACTIVE_MODES;
 
 function surfaceFor(result, source) {
   const sourceChars = [...source];
@@ -45,15 +46,6 @@ function loadPairs(path) {
     else counts.set(key, { source: row.source, gold: row.gold, weight: 1 });
   }
   return [...counts.values()];
-}
-
-export function assertAvailabilityPolicy(modeSummaries, totalOccurrences) {
-  const superSoft = modeSummaries.find(summary => summary.mode === 'super-soft');
-  if (!superSoft) throw new Error('Super-soft availability summary is required');
-  if (superSoft.output_available_occurrences !== totalOccurrences) {
-    throw new Error('Super-soft candidate output availability must be 100%; got ' +
-      superSoft.output_available_occurrences + '/' + totalOccurrences);
-  }
 }
 
 export function evaluateMode(pairs, engine, mode, totalOccurrences) {
@@ -194,7 +186,6 @@ function main() {
     const totalOccurrences = pairs.reduce((sum, pair) => sum + pair.weight, 0);
     const engine = createBrowserKozakKimEngine();
     const results = MODES.map(mode => evaluateMode(pairs, engine, mode, totalOccurrences));
-    assertAvailabilityPolicy(results.map(result => result.summary), totalOccurrences);
     const report = {
       schema_version: 1,
       benchmark: 'Seoul Corpus word-level Hangul pronunciation diagnostic',
@@ -209,17 +200,15 @@ function main() {
       unique_source_forms: new Set(pairs.map(pair => pair.source)).size,
       modes: results.map(result => result.summary),
       paired_mode_deltas: {
-        strict_vs_soft: compareModes(results[0], results[1]),
-        strict_vs_super_soft: compareModes(results[0], results[2]),
-        soft_vs_super_soft: compareModes(results[1], results[2])
+        strict_vs_soft: compareModes(results[0], results[1])
       },
       notes: [
         'Only aligned word-tier intervals with Hangul-only orthographic and pronunciation labels are included.',
         'The 12 interval-boundary mismatches observed in the archive are excluded from paired word scoring.',
         'Each distinct source/reference pair is evaluated once and weighted by its corpus occurrence count.',
         'Heuristic, partial, unresolved, typed fallback, and engine-error outputs are excluded from source-resolved Exact/CER.',
-        'Strict, Soft, and Super-soft remain separate runtime policies; their IPA profile IDs differ and this benchmark scores Hangul surface spelling, not IPA.',
-        'Mode output availability is reported independently because Strict and Soft use distinct runtime profiles; only Super-soft is required to provide a candidate for every eligible occurrence.',
+        'Strict and Soft are the active runtime policies; this benchmark scores Hangul surface spelling, not IPA.',
+        'Mode output availability is reported independently. It is a surface-rendering diagnostic and is not an accuracy score.',
         'The Seoul Corpus is licensed CC BY-NC 2.0. The corpus and pair file are downloaded/generated only in the CI runner and are not committed or uploaded.',
         'This corpus is an external diagnostic, not independently adjudicated normative gold; it must not be used to tune the rules and then be reported as a sealed holdout.'
       ]
