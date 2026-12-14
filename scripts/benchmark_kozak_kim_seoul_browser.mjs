@@ -56,9 +56,7 @@ export function evaluateMode(pairs, engine, mode, totalOccurrences) {
   const outputs = new Map();
   let profile = null;
   for (const pair of pairs) {
-    const options = mode === 'strict'
-      ? { morphologyMode: mode, ipaProfile: 'clippyfirst-korean-broad-v1' }
-      : { morphologyMode: mode };
+    const options = { morphologyMode: mode, ipaProfile: 'clippyfirst-korean-broad-v1' };
     try {
       const result = engine.convert(pair.source, options);
       if (profile === null) profile = {

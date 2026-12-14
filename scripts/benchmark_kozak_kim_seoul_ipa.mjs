@@ -38,7 +38,7 @@ export function evaluateMode(pairs, engine, mode, totalOccurrences) {
   let profile=null;
   for (const pair of pairs) {
     try {
-      const options=mode==='strict'?{morphologyMode:mode,ipaProfile:'clippyfirst-korean-broad-v1'}:{morphologyMode:mode};
+      const options={morphologyMode:mode,ipaProfile:'clippyfirst-korean-broad-v1'};
       const result=engine.convert(pair.source,options);
       if(profile===null) profile={ipa_profile:result.ipa_profile??null,ipa_profile_version:result.ipa_profile_version??null,ipa_profile_status:result.ipa_profile_status??null};
       if(result.target_status==='unavailable') targetUnavailable+=pair.weight;
