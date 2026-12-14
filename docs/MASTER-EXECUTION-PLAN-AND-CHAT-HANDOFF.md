@@ -1,45 +1,48 @@
-# Current execution checkpoint — 2026-12-14
+# Current execution checkpoint — comprehensive repository audit (2026-12-14)
 
-## Repository state
+## Repository baseline and working branch
 
-- **Starting main for this continuation:** `4f37bde5c2875360dae69d774cd5f34320c4e719`.
-- **Current implementation main:** `76cf865759e888f88c73c12dddd69c769558408d`.
-- **Merged PRs:** [#584](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/584) and [#585](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/585), in addition to #576 and the previously recorded #579–#583.
-- **Open PRs:** none. **Open issues:** none.
-- **Current work:** documentation reconciliation on `docs/final-mainline-closeout-2026-12-14`.
+- **Audit baseline main:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`.
+- **Working branch:** `audit/comprehensive-repository-correction-2026-12-14`.
+- **Audit PR:** [#587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/587).
+- **Previous mainline closeout:** PRs #584, #585 and #586 are merged; no open PRs or issues existed immediately before PR #587.
+- **Repository settings:** GitHub reports `main.protected=false`; repository rulesets are empty. Required status checks are not enforced. Owner-level settings are needed to change this.
+- The newest dated checkpoint in this append-only handoff supersedes older status statements; older benchmark and implementation snapshots remain evidence for their named commits only.
 
-## Latest exact-main verification
+## Latest verified mainline baseline
 
-- Tests [49238903230](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903230) — PASS: 1,879/1,879 browser tests, build, Python 3.11–3.13, all three lock checks, clean wheel and teacher-corpus audit.
-- Verify [49238903225](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903225) — PASS: Browser regression/build, Python regression/data integrity and clean wheel. Conditional NIKL metadata-only inventory SKIPPED by policy.
-- Pages deployment [49238903890](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903890) — PASS: production deployment, public-page smoke and live practical-mode browser smoke with an adversarial Korean passage.
-- Responsive review [49238903248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903248) — PASS.
-- Master table/research corpus artifacts [49238903165](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903165) — PASS.
-- Seoul corpus inventory and active-mode benchmarks [49238905227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227) — PASS; artifact [16728542303](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227/artifacts/16728542303).
+- Tests [49240074346](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49240074346) — PASS on main baseline: Browser suite, Python 3.11–3.13, lock freshness, clean wheel and teacher-corpus audit.
+- Verify [49240074318](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49240074318) — PASS: browser release gate, Python regression/data integrity and clean wheel; NIKL metadata-only job SKIPPED by policy.
+- Pages [49240074337](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49240074337) — PASS: production deploy, public-page smoke and live browser smoke.
+- Responsive review [49240074326](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49240074326) — PASS at the time; this audit adds a separate visible/keyboard table-scroll affordance.
+- Research artifacts [49240074245](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49240074245) — PASS.
+- Seoul corpus benchmark [49238905227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227), artifact 16728542303 — PASS: 240/240 TextGrid files parsed; 231,626 Hangul pairs and 231,625 phonemic-IPA pairs; Strict source-resolved coverage 97.037%; Soft candidate availability 100% while source-resolved scoring coverage remains 97.037%. Corpus-specific diagnostic only.
 
-## Final task ledger
+## Current task ledger
 
 | Task | Status | Evidence / remaining acceptance |
 |---|---|---|
-| Release gate, npm audit, source rights, generated IPA data | DONE_VERIFIED | Exact-main Verify passes. |
-| npm and Python dependency locks; clean wheel | DONE_VERIFIED | Exact-main Tests/Verify pass for Python 3.11–3.13. |
-| Browser regression, production build and live Pages smoke | DONE_VERIFIED | 1,879 browser tests; Verify and Pages pass. |
-| Narrow v36 selected IPA→Ukrainian adapter | DONE_VERIFIED | Accepted under DEC-2026-014 for 57 selected IPA phones/sequences; 83 selected rows, 28 provisional candidate-only rows. |
-| Responsive review and performance baseline | DONE_VERIFIED | Desktop/tablet/mobile review passes; measured data do not justify Vite chunk splitting. |
-| Seoul label archive inventory | DONE_VERIFIED | 240/240 TextGrid files parsed; 231,626 aligned Hangul word pairs and 231,625 IPA word pairs; no audio downloaded. |
-| Seoul Strict/Soft surface and phonemic-IPA diagnostics | DONE_VERIFIED | Both active modes run against the same broad IPA profile. Strict source-resolved coverage is 97.037%; Soft candidate availability is 100% while source-resolved scoring coverage remains 97.037%. These are corpus-specific diagnostics, not universal accuracy claims. |
-| Python pipeline decomposition | PARTIAL | Dedicated modules cover structural analysis, lexical pronunciation, IPA target analysis, Soft fallback, Narrow reference variants and pronunciation diagnostics. `pipeline.py` remains 676 lines of cross-stage orchestration; further extraction requires another cohesive boundary. |
-| Supplemental Seoul/K-SPAN/IPA-Dict six-corpus aggregate | BLOCKED_EXTERNAL_SOURCE | K-SPAN v2.1 file transfer returned HTTP 403; institutional mirror DNS failed. No substitute data or six-corpus scores were generated. |
-| Required status checks on `main` | BLOCKED — repository administration | Branch-protection read returns HTTP 403; rulesets collection is empty. Owner-level configuration is required. |
-| ByT5/Charsiu comparative inference | DEFERRED | Disabled by workflow policy; not a software release prerequisite. |
-| Vite chunk splitting | DEFERRED | Current measured performance does not justify changing split points. |
+| Mainline browser/Python regression, build, locks and clean wheel | DONE_VERIFIED | Exact-main Tests/Verify/Pages runs above. |
+| Narrow v36 selected IPA→Ukrainian target adapter | DONE_VERIFIED | DEC-2026-014; 57 selected inventory items covered; 83 model-selected and 28 provisional; source profile remains partial-research-only. |
+| Seoul label archive and Strict/Soft diagnostics | DONE_VERIFIED | Run 49238905227; no audio; corpus-specific coverage and availability remain separate. |
+| Documentation status and decision reconciliation | PARTIAL | Stale main SHA/run IDs and pre-DEC-014 target status are being corrected in PR #587; exact-head documentation contract must pass. |
+| Node 24 GitHub Actions migration | PARTIAL | Pages, artifact and MFA action majors updated; exact-head Verify/Tests and auxiliary workflow compatibility must pass. |
+| Methodology table accessibility | PARTIAL | 25 wide wrappers receive keyboard focus and labels plus a narrow-screen scroll cue; rendered desktop/mobile review is pending. |
+| Python wheel license metadata | PARTIAL | PEP 639 LicenseRef and LICENSE file declared; clean-wheel metadata check is pending. |
+| Python pipeline decomposition | PARTIAL | Dedicated modules exist; 676-line cross-stage orchestration remains. |
+| K-SPAN v2.1 six-corpus aggregate | BLOCKED_EXTERNAL_SOURCE | Official retrieval HTTP 403; institutional mirror DNS failure. |
+| Required status checks on main | BLOCKED — repository administration | `protected=false`; no rulesets. Owner-level configuration required. |
+| ByT5/Charsiu comparative inference | DEFERRED | Disabled by workflow policy. |
+| Vite chunk splitting | DEFERRED | Existing performance evidence does not justify split-point changes. |
 
-**Readiness:** software release and public Pages deployment are verified on main. The linguistic system remains an evidence-scoped research implementation; its selected Narrow v36 target adapter is accepted under the project's internal decision criteria. No general speaker-level or Ukrainian target-accuracy claim is made.
+**Readiness:** the mainline software and Pages deployment were verified. PR #587 is still under exact-head verification; the repository is not considered fully closed until its tests and rendered review pass. The language engine remains a research implementation; no universal Korean pronunciation or Ukrainian target-accuracy claim is made.
 
-## Completed work
+## Previous mainline closeout — detailed historical evidence
+
+## Previously completed mainline work — prior closeout
 
 - Canonical Pages and Verify release gate: `npm run check:release` runs browser tests, high-severity npm audit, source-rights audit, generated IPA target-data freshness and production build.
-- Vite updated to 8.4.2; first-party GitHub Actions updated to Node 24-compatible versions across 23 workflow files.
+- Vite updated to 8.4.2; core checkout/setup-node/setup-python actions had been upgraded; Pages and artifact actions still used older Node 20-era majors and are migrated by the 2026-12-14 audit.
 - npm lockfile v3 committed; test, Verify and Pages use clean `npm ci`.
 - Python runtime-specific lock files for 3.11, 3.12 and 3.13; CI regenerates/checks them with pinned pip-tools. `pip check` and clean wheel installation are included.
 - Narrow v36 target adapter enabled for exact profile `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`. Its selected inventory contains 57 IPA phones/sequences: 28 profile-specific overrides and 29 inherited correspondences. The 111-row registry contains 83 `model-selected` and 28 `provisional` rows. Provisional rows remain candidate-only; unresolved/diagnostic IPA and Soft fallback remain withheld.
@@ -86,7 +89,7 @@ Five cold samples per page/profile, cache disabled:
 
 The main JavaScript is 626.7 kB decoded and 137.2 kB encoded. Hanja data already load in lazy groups. These CI simulation results do not show a bottleneck that warrants changing Vite split points, so chunk splitting remains deferred. The JSON/Markdown baseline is uploaded as a workflow artifact for later comparisons.
 
-## Current task ledger
+## Previous task ledger — superseded by the 2026-12-14 comprehensive audit
 
 | Task | Status | Remaining acceptance |
 |---|---|---|

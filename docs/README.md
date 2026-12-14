@@ -1,23 +1,24 @@
 # Documentation map
 
-## Public methodology and user guide — 2026-12-13
+## Public methodology and user guide — 2026-12-14
 
-The [public methodology](../system.html) is the self-contained linguistic explanation: Hangul composition, Korean phonological processes and their conditions, IPA notation, Ukrainian adaptation principles, information loss, worked examples, and verification boundaries. The [user guide](WEB-SERVICE-USER-GUIDE.md) remains the interface manual. The public methodology also embeds the profile correspondence tables directly in expandable sections. The [ClippyFirst Native table](CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md) and [ClippyFirst Narrow v36 table](CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md) remain printable/reference appendices, not prerequisites for reading the method. Machine-readable registries, schemas and evidence records remain separate sources of truth. The public copy was also edited for direct technical explanations, with repetitive contrastive templates and stock AI phrasing removed while retaining distinctions required by the phonetic model.
+The [public methodology](../system.html) is the self-contained linguistic explanation: Hangul composition, Korean phonological processes and their conditions, IPA notation, Ukrainian adaptation principles, information loss, worked examples, and verification boundaries. The [user guide](WEB-SERVICE-USER-GUIDE.md) remains the interface manual. The public methodology embeds the profile correspondence tables directly in expandable sections. The Native and Narrow v36 printable tables remain reference appendices; registries, schemas and evidence records remain separate sources of truth.
 
-## Current runtime and target adapter — 2026-12-13
+## Current runtime and target adapter — 2026-12-14
 
 - **Practical path:** browser g2pK mode.
 - **Detailed research path:** ClippyFirst Native broad v2 or Narrow v36.
 - **Morphology policies:** Strict and Soft only. Soft adds typed, low-confidence fallback to unresolved spans; it does not certify those candidates as correct.
 - **Ukrainian target:** shared/default IPA mappings remain separate from the profile-isolated Narrow v36 overlay. The Narrow overlay has **111 rows: 83 model-selected and 28 provisional**; 57 selected phones/sequences are covered by 28 Narrow-specific overrides plus 29 inherited shared mappings.
-- **Narrow status:** the source-phonology profile retains `partial-research-only` status. Its selected 57-phone/sequence inventory is enabled in the typed IPA→Ukrainian adapter: 83 `model-selected` correspondences render; 28 `provisional` rows remain candidate-only.
-- **Evidence boundary:** finite combination closure and Python/Browser parity establish deterministic software behavior. The project publishes explicit mapping conventions and does not claim measured target-language accuracy.
+- **Narrow status:** `target_compatible=true` for the selected target inventory under DEC-2026-014. The source-phonology profile remains `partial-research-only`; 28 provisional mappings remain candidate-only.
+- **Evidence boundary:** finite combination closure and Python/Browser parity establish deterministic software behavior. They do not establish measured Ukrainian target accuracy.
 
-See [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Strict/Soft contract](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md), [acceptance gates](../research/ACCEPTANCE-GATES.md) and the [latest execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
+See the [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Strict/Soft contract](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md), [acceptance gates](../research/ACCEPTANCE-GATES.md) and [latest execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 
-## Repository maintenance — 2026-12-13
+## Repository maintenance — comprehensive audit 2026-12-14
 
-The current technical-debt remediation is tracked in the [repository audit continuation](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md#technical-debt-audit-continuation--2026-12-13) and [master handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md#repository-technical-debt-implementation--2026-12-13-in-progress). The Pages deployment and Verify workflow now share the complete `npm run check:release` gate. First-party GitHub Actions references were upgraded to Node 24-compatible releases. The browser practical path, Python g2pK path and research engine remain separate; see the [service architecture](WEB-SERVICE-ARCHITECTURE.md) for their current contracts.
+The current audit is tracked in the [repository audit continuation](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md#current-remediation-status--comprehensive-repository-audit-2026-12-14) and [master handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md#current-execution-checkpoint--comprehensive-repository-audit-2026-12-14). [PR #587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/587) migrates remaining Pages/artifact actions to Node 24-compatible majors, adds keyboard-accessible horizontal table scrolling, declares the existing custom project license in Python wheel metadata, and reconciles stale status summaries. Mainline Pages and Verify already share the canonical `npm run check:release` gate. The repository's `main` branch is currently unprotected with no rulesets; required status checks need owner configuration.
+
 
 ## How to read the remainder of this index
 

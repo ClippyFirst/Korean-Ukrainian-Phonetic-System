@@ -1,16 +1,17 @@
 # Research methodology and benchmark archive
 
-> **Public user-facing methodology:** [`system.html`](../system.html). This file is a technical research archive, not the current public explanation of the service. Its dated benchmark reports and earlier implementation snapshots are retained for provenance; they must not be copied into the user-facing methodology as current facts.
+> **Public user-facing methodology:** [`system.html`](../system.html). This file is a technical research archive; dated benchmark reports and earlier implementation snapshots are retained for provenance and must not be copied into the user-facing methodology as current facts.
 
-## Current runtime summary — 2026-12-12
+## Current runtime summary — 2026-12-14
 
 - The public service has a practical **g2pK** browser mode and a detailed research mode with **ClippyFirst Native broad v2** and **ClippyFirst Narrow v36** profiles.
 - In practical g2pK mode, broad IPA is derived from the returned Hangul pronunciation spelling; the mode does not apply the project's separate KozaK-Kim/NIKL lexical or IPA overlays.
-- The current morphology policies are exactly **Strict** and **Soft**. Legacy Super-soft and practical morphology values are retired and rejected. IPA profile selection is separate from Strict/Soft.
+- The active morphology policies are exactly **Strict** and **Soft**. Legacy Super-soft and practical morphology values are retired and rejected. IPA profile selection is separate from Strict/Soft.
 - Strict applies only rules with supported conditions and licenses. Soft preserves Strict-resolved IPA and adds typed, low-confidence fallback only to unresolved spans; candidate availability is not accuracy.
-- Narrow v36 has a profile-isolated IPA→Ukrainian research adapter. The Browser UI may display an explicitly labelled IPA-derived candidate; this does not make Narrow production-compatible. Its `target_compatible` flag is false and the production profile allowlist remains empty.
-- The Narrow overlay contains 111 mappings (83 model-selected and 28 provisional); 29 additional correspondences are inherited from the shared registry. These are registry counts, not counts of reference-table rows on the public page.
+- Narrow v36 has a profile-isolated IPA→Ukrainian target adapter. Its declared 57-phone/sequence selected inventory is accepted under DEC-2026-014 (`target_compatible=true` and exact profile/version/level allowlisted). The source-phonology profile remains `partial-research-only`; 28 provisional rows remain candidate-only. This target-adapter acceptance is not a claim of complete narrow phonetic coverage or measured Ukrainian accuracy.
+- The Narrow overlay contains 111 mappings (83 model-selected and 28 provisional); 29 additional correspondences are inherited from the shared registry.
 - Current target data and acceptance status are maintained in [Ukrainian target layer](ukrainian-target-layer.md), [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), and [acceptance gates](../research/ACCEPTANCE-GATES.md).
+
 
 Older benchmark contracts and scores below are date-stamped research records. A benchmark's Exact/CER agreement with a corpus is not independent proof of pronunciation accuracy, and Korean IPA benchmarks do not validate Ukrainian target adaptation.
 
@@ -97,7 +98,7 @@ Evidence: [Seoul preflight, surface and phonemic-IPA benchmark run 42496539257](
 
 
 
-**Candidate output availability is now reported separately from source-resolved scoring coverage.** It counts non-abstained candidate outputs (including explicitly labelled heuristic and typed fallback) and is not an accuracy metric. On the Hangul surface track, candidate output availability is Strict **224,764/231,626 (97.0375%)**, Soft **227,573/231,626 (98.2502%)**, Super-soft **231,626/231,626 (100%)**. On the phonemic-IPA track it is Strict **224,763/231,625 (97.0375%)**, Soft **227,572/231,625 (98.2502%)**, Super-soft **231,625/231,625 (100%)**. Source-resolved scored coverage remains 97.0375% / 87.0006% / 83.4924% (surface) and 97.0375% / 87.0005% / 83.4923% (IPA) for Strict / Soft / Super-soft. The additional availability comes from heuristic/fallback outputs; it does not change Exact/CER numerators or establish accuracy gains. Unresolved source passthrough is not counted as an available candidate.
+In the historical 2026-11-08 three-mode snapshot, candidate output availability was reported separately from source-resolved scoring coverage. It counts non-abstained candidate outputs (including explicitly labelled heuristic and typed fallback) and is not an accuracy metric. On the Hangul surface track, candidate output availability is Strict **224,764/231,626 (97.0375%)**, Soft **227,573/231,626 (98.2502%)**, Super-soft **231,626/231,626 (100%)**. On the phonemic-IPA track it is Strict **224,763/231,625 (97.0375%)**, Soft **227,572/231,625 (98.2502%)**, Super-soft **231,625/231,625 (100%)**. Source-resolved scored coverage remains 97.0375% / 87.0006% / 83.4924% (surface) and 97.0375% / 87.0005% / 83.4923% (IPA) for Strict / Soft / Super-soft. The additional availability comes from heuristic/fallback outputs; it does not change Exact/CER numerators or establish accuracy gains. Unresolved source passthrough is not counted as an available candidate.
 
 ### Remaining evidence limits
 
@@ -369,12 +370,12 @@ The completed paired Standard-vs-Extended IPA artifact from run [46243831604](ht
 - **Interpretation:** the earlier 90.56%/70.64% figures were artifacts of lossy normalization. The lower current values are the honest result under a Narrow-preserving exact comparison; do not regress the normalizer to recover the old headline.
 
 
-### Paired Native / Narrow v36 Strict–Soft modes — 2026-12-08
+### Historical paired Native / Narrow v36 Strict–Soft snapshot — 2026-12-08 (target-adapter status superseded by DEC-2026-014)
 
 - Native broad and Narrow v36 now share the same public Strict/Soft selection. In the Python API, select Native with `ipa_level="broad"` (default) or Narrow v36 with `ipa_level="narrow"`; `morphology_mode` remains `"strict"` or `"soft"`. The CLI exposes the same choice with `--ipa-level broad|narrow` and `--morphology-mode strict|soft`.
 - The browser Extended IPA panel now follows the selected Native Strict/Soft morphology mode instead of always recomputing Narrow from a separate Strict pass.
 - Soft does not relax source licensing for new contextual phonology. It uses the existing closed-set Soft licenses, then renders unresolved source syllables through the selected IPA profile as typed, low-confidence candidates. The fallback is not source-resolved pronunciation evidence.
 - Narrow post-sonorant /h/ variation remains conservative: Soft retains the Narrow v36 grapheme-derived candidate and marks it low-confidence instead of guessing a speaker-specific weakening/deletion outcome.
-- Narrow v36 remains research-only and `target_compatible=false`. Soft may expose a provisional Ukrainian candidate through existing downstream pathways, but never an accepted Ukrainian orthography result.
+- At this 2026-12-08 snapshot, Narrow v36 was still `target_compatible=false`. DEC-2026-014 later accepted the selected target inventory and enabled the exact typed adapter; the source-phonology profile remains `partial-research-only`. Soft fallback candidates remain low-confidence and are not accuracy evidence.
 - Soft candidate-output availability, fallback share, source-resolved coverage, and Exact/CER must be reported separately. **100% candidate availability is not 100% source-resolved coverage or accuracy.**
 - Canonical mode contract: [NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md). Exact-head verification and paired benchmark outcomes are tracked in PR #545; do not mark DONE_VERIFIED until all required checks complete.

@@ -1,19 +1,19 @@
 # Acceptance gates
 
-## Current acceptance status — 2026-12-14
+## Current acceptance status — comprehensive audit (2026-12-14)
 
-- **Runtime contract:** practical conversion uses browser g2pK. Detailed analysis selects Native broad v2 or Narrow v36. The active morphology policies are Strict and Soft; Super-soft is retired and rejected by the browser API.
-- **Narrow v36 target adapter — DONE_VERIFIED:** 111 rows (83 `model-selected`, 28 `provisional`); the 57 selected phones/sequences are covered by 28 profile overrides and 29 inherited shared correspondences. Exact profile key: `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`.
+- **Latest verified mainline baseline:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`; the full exact-main run set is recorded in the repository README and master handoff.
+- **Runtime contract:** practical conversion uses browser g2pK. Detailed analysis selects Native broad v2 or Narrow v36. The active morphology policies are Strict and Soft; Super-soft is retired.
+- **Narrow v36 target adapter — DONE_VERIFIED:** 111 rows (83 `model-selected`, 28 `provisional`); all 57 selected phones/sequences are covered by 28 profile overrides and 29 inherited shared correspondences. Exact profile key: `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`.
 - **Adapter status:** `target_compatible=true` records selected-inventory target coverage; the source-phonology profile remains `partial-research-only`. Provisional mappings remain candidate-only.
 - **Project acceptance:** source/decision provenance, stable mapping IDs, explicit statuses, finite inventory coverage, generated-data integrity, Python/Browser parity over 36,811 IPA inputs, regression tests, exact profile/version guards and fail-closed handling.
-- **Release gate — DONE_VERIFIED on main `76cf865759e888f88c73c12dddd69c769558408d`:** Tests [49238903230](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903230), Verify [49238903225](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903225), Pages [49238903890](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903890) and responsive review [49238903248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903248) pass.
-- **Browser/Python checks:** 1,879/1,879 browser tests; Python 3.11–3.13, lock regeneration, clean wheel, teacher corpus audit and generated research artifacts pass. Conditional NIKL metadata-only inventory is skipped by policy.
-- **Seoul diagnostic — DONE_VERIFIED:** archive preflight [49238905227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227) parsed 240/240 TextGrid files and ran the active Strict/Soft surface and phonemic-IPA diagnostics. Artifact 16728542303. Strict source-resolved coverage: 97.037%; Soft candidate availability: 100%, with source-resolved scoring coverage unchanged at 97.037%. This is corpus-specific evidence, not a universal accuracy claim.
-- **K-SPAN aggregate — BLOCKED_EXTERNAL_SOURCE:** K-SPAN v2.1 file retrieval returns HTTP 403 and the institutional mirror fails DNS. No substitute data or inferred six-corpus scores are used.
-- **Required status checks on main — BLOCKED:** branch-protection read returns HTTP 403 and the rulesets collection is empty; repository-owner configuration is required.
-- **PARTIAL:** `pipeline.py` is 676 lines of cross-stage orchestration after extraction of structural, lexical, target-analysis, fallback, reference-variant and pronunciation-diagnostic modules.
+- **Current audit branch:** PR #587 updates stale status summaries, Node 20-era Pages/artifact actions, table-scroll accessibility and Python wheel license metadata. Its exact-head checks are pending in this record until the final CI results are available.
+- **Repository protection:** `main.protected=false`; `protection.enabled=false`; no repository rulesets are configured. Required checks are not enforced until the owner configures them.
+- **Seoul diagnostic — DONE_VERIFIED:** 240/240 TextGrid files parsed; 231,626 Hangul pairs and 231,625 phonemic-IPA pairs. Strict source-resolved coverage: 97.037%; Soft candidate availability: 100%, with source-resolved scoring coverage unchanged at 97.037%. Corpus-specific diagnostic only.
+- **K-SPAN aggregate — BLOCKED_EXTERNAL_SOURCE:** K-SPAN v2.1 retrieval returns HTTP 403 and the institutional mirror fails DNS. No substitute data or inferred six-corpus scores are used.
+- **PARTIAL:** `pipeline.py` remains 676 lines of cross-stage orchestration after extraction of structural, lexical, target-analysis, fallback, reference-variant and diagnostic modules.
 - **DEFERRED:** ByT5/Charsiu comparative inference remains disabled by workflow policy; Vite chunk splitting is not justified by measured performance.
-- **Readiness:** software release and public deployment are verified. The linguistic system remains an evidence-scoped research implementation; no quantitative Ukrainian target-accuracy claim is made.
+- **Readiness:** mainline software release and public deployment are verified; PR #587 requires exact-head verification. No quantitative Ukrainian target-accuracy claim is made.
 
 
 ---
