@@ -332,7 +332,7 @@ Research use does not itself waive copyright. A citation-only source is differen
 
 ## Current benchmark execution contract
 
-The canonical mode-coverage matrix, denominator definitions, Super-soft 100% candidate-availability requirement and exact-main verification status live in [methodology — mode coverage and output availability](methodology.md#mode-coverage-and-output-availability-contract-2026-11-08). Keep benchmark navigation here; do not duplicate the scoring rules in a second register.
+The active benchmark contract is Strict/Soft: report candidate-output availability, fallback share, source-resolved coverage, and Exact/CER separately. Strict and Soft use the same broad IPA profile in the Seoul diagnostic. Super-soft is retired; its older three-mode figures remain in dated historical reports only. The canonical definitions are in [current acceptance gates](../research/ACCEPTANCE-GATES.md) and the [Strict/Soft contract](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md).
 
 
 ## Extended IPA research mode

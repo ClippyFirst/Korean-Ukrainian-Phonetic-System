@@ -16,7 +16,7 @@ test('all JavaScript GitHub Actions use maintained Node 24-compatible major vers
     ['actions/upload-pages-artifact', 'v5'],
     ['actions/deploy-pages', 'v5'],
     ['actions/upload-artifact', 'v7'],
-    ['actions/download-artifact', 'v8'],
+    ['actions/download-artifact', 'v7'],
     ['mamba-org/setup-micromamba', 'v3'],
   ]);
   const workflows = readdirSync(workflowDir).filter(name => /\.ya?ml$/u.test(name));

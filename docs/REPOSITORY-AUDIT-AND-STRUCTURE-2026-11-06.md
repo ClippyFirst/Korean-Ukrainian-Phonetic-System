@@ -5,7 +5,7 @@
 - **Audit baseline main:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`.
 - **Working branch:** `audit/comprehensive-repository-correction-2026-12-14`; [PR #587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/587).
 - Previous mainline closeout PRs #584, #585 and #586 are merged. There were no open PRs or issues immediately before PR #587.
-- GitHub branch metadata reports `main.protected=false` and `protection.enabled=false`; the repository rulesets collection is empty. Required status checks are not enforced. The settings change is owner-controlled and was not attempted.
+- GitHub branch metadata reports `protected: false` and `protection.enabled: false`; repository `rulesets: none`. Required status checks are not enforced. The settings change is owner-controlled and was not attempted.
 
 ## Current remediation ledger
 

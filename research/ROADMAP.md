@@ -1,6 +1,6 @@
 # Current continuation — comprehensive repository audit (2026-12-14)
 
-- **Audit baseline:** main `c9f4327b239cc20836f0c6db34c6327f8924b13e`; working branch `audit/comprehensive-repository-correction-2026-12-14`; PR #587.
+- **Latest verified mainline baseline:** main `c9f4327b239cc20836f0c6db34c6327f8924b13e`; working branch `audit/comprehensive-repository-correction-2026-12-14`; PR #587.
 - **DONE_VERIFIED — mainline software release:** exact-main Tests, Verify, Pages, responsive review and research artifact runs passed; 1,879/1,879 browser tests were recorded in the pre-audit baseline suite.
 - **DONE_VERIFIED — Narrow v36 target adapter:** accepted under DEC-2026-014 for 57 selected IPA phones/sequences; 83 selected rows and 28 provisional candidate-only rows.
 - **Adapter status:** `target_compatible=true` for the declared selected inventory; source-phonology profile remains `partial-research-only`; no target-accuracy claim.

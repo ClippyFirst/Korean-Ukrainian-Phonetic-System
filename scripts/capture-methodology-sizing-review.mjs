@@ -161,6 +161,14 @@ try{
     const invalidCompact=sizing.tables.filter(table=>table.compact&&table.scrollable);
     assert.equal(invalidCompact.length,0,
       prefix+': compact mode comparison must wrap without horizontal scrolling: '+JSON.stringify(invalidCompact));
+    const inaccessibleTables=sizing.tables.filter(table=>!table.compact&&!table.keyboardScrollable);
+    assert.equal(inaccessibleTables.length,0,
+      prefix+': wide methodology tables must be keyboard-scrollable and have an accessible label: '+JSON.stringify(inaccessibleTables.slice(0,8)));
+    if(viewport.width<=900){
+      const missingScrollHints=sizing.tables.filter(table=>!table.compact&&!table.scrollHintVisible);
+      assert.equal(missingScrollHints.length,0,
+        prefix+': horizontally scrollable tables must show a visible scroll cue: '+JSON.stringify(missingScrollHints.slice(0,8)));
+    }
     const crampedColumns=sizing.tables.filter(table=>!table.compact&&(table.firstColumnWidth<160||table.firstHeaderLines>2));
     assert.equal(crampedColumns.length,0,
       prefix+': first table columns must remain wide enough for labels and IPA notation without awkward header fragmentation: '+JSON.stringify(crampedColumns.slice(0,8)));

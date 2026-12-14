@@ -76,8 +76,6 @@ The Browser presents `model-selected` output as the project's accepted practical
 - These are project-specific practical orthography choices, not a claim about a national Ukrainian standard.
 
 
-## Explicit grapheme-table fallback for unresolved cases
-
 ## Historical Browser Super-soft fallback — retired 2026-11-29
 
 The following record describes the former Browser Super-soft research mode for interpreting older implementation notes and benchmark artifacts. Super-soft is retired and is not part of the current browser or Python API; the active morphology policies are Strict and Soft only. No current implementation, benchmark or acceptance gate should depend on this legacy mode.

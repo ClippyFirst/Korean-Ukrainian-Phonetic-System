@@ -18,9 +18,17 @@ test('current repository summaries identify the verified audit baseline, not its
   ];
   for (const [path, heading] of checks) {
     const content = read(path);
-    assert.match(content.slice(0, 9000), heading, path + ': missing current baseline label');
-    assert.ok(content.slice(0, 9000).includes(baseline), path + ': missing verified main baseline SHA');
-    assert.ok(!content.slice(0, 9000).includes('76cf865759e888f88c73c12dddd69c769558408d'), path + ': stale parent SHA is presented as current');
+    const markers = {
+      'README.md': '> **Benchmark snapshot',
+      'docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md': '## Previous mainline closeout',
+      'docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md': '## Prior exact-head verification observed',
+      'research/ACCEPTANCE-GATES.md': '\\n---',
+      'research/ROADMAP.md': '\\n---',
+    };
+    const currentBlock = content.split(markers[path])[0];
+    assert.match(currentBlock, heading, path + ': missing current baseline label');
+    assert.ok(currentBlock.includes(baseline), path + ': missing verified main baseline SHA');
+    assert.ok(!currentBlock.includes('76cf865759e888f88c73c12dddd69c769558408d'), path + ': stale parent SHA is presented as current');
   }
 });
 
@@ -55,7 +63,7 @@ test('the documentation index describes the active Strict/Soft contract and curr
 });
 
 test('current repository administration status distinguishes an unprotected main branch from an API permission error', () => {
-  const audit = read('docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md').slice(0, 9000);
+  const audit = read('docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md').split('\\n## Prior exact-head verification observed')[0];
   assert.match(audit, /protected: false/u);
   assert.match(audit, /rulesets: none/u);
   assert.doesNotMatch(audit, /PR #576 remains open/u);
