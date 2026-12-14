@@ -2,7 +2,7 @@
 
 ## Current repository state — comprehensive audit 2026-12-14
 
-- **PR #587 merge commit:** `4806c0ba7f6d280ab76af115f5ece71d690ee628`; merged by squash. Audit baseline before that PR: `c9f4327b239cc20836f0c6db34c6327f8924b13e`.
+- **Latest verified mainline baseline before PR #587:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`. PR #587 merge commit: `4806c0ba7f6d280ab76af115f5ece71d690ee628` (squash).
 - **Public methodology:** `system.html` is the self-contained user-facing explanation; `docs/WEB-SERVICE-USER-GUIDE.md` is the interface manual; `docs/methodology.md` is the technical research and benchmark archive.
 - **Runtime paths:** practical browser g2pK and Native broad v2 produce inspectable IPA and use the project's raw IPA→Ukrainian compatibility renderer with per-segment mapping traces. These paths are not the exact profile-allowlisted Narrow adapter. Narrow v36 research mode uses the typed IPA result and exact-profile target adapter.
 - **Morphology:** Strict and Soft only. Soft adds typed, low-confidence candidates for unresolved spans; candidate availability is never accuracy.

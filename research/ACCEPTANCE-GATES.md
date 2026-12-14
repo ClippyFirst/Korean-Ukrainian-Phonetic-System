@@ -2,7 +2,7 @@
 
 ## Current acceptance status — comprehensive audit (2026-12-14)
 
-- **Post-PR #587 mainline code commit:** `4806c0ba7f6d280ab76af115f5ece71d690ee628`. Audit baseline before integration: `c9f4327b239cc20836f0c6db34c6327f8924b13e`.
+- **Latest verified mainline baseline at audit start:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`; PR #587 merge commit: `4806c0ba7f6d280ab76af115f5ece71d690ee628`.
 - **Runtime contract:** practical conversion uses browser g2pK. Detailed analysis selects Native broad v2 or Narrow v36. The active morphology policies are Strict and Soft; Super-soft is retired.
 - **Narrow v36 target adapter — DONE_VERIFIED:** 111 rows (83 `model-selected`, 28 `provisional`); all 57 selected phones/sequences are covered by 28 profile overrides and 29 inherited shared correspondences. Exact profile key: `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`.
 - **Adapter status:** `target_compatible=true` records selected-inventory target coverage; the source-phonology profile remains `partial-research-only`. Provisional mappings remain candidate-only.
