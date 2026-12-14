@@ -15,7 +15,7 @@ The [public methodology](../system.html) is the self-contained linguistic explan
 
 See the [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Strict/Soft contract](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md), [acceptance gates](../research/ACCEPTANCE-GATES.md) and [latest execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 
-## Repository maintenance — comprehensive audit 2026-12-14
+## Repository maintenance — comprehensive repository audit 2026-12-14
 
 The current audit is tracked in the [repository audit continuation](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md#current-remediation-status--comprehensive-repository-audit-2026-12-14) and [master handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md#current-execution-checkpoint--comprehensive-repository-audit-2026-12-14). [PR #587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/587) migrates remaining Pages/artifact actions to Node 24-compatible majors, adds keyboard-accessible horizontal table scrolling, declares the existing custom project license in Python wheel metadata, and reconciles stale status summaries. Mainline Pages and Verify already share the canonical `npm run check:release` gate. The repository's `main` branch is currently unprotected with no rulesets; required status checks need owner configuration.
 
