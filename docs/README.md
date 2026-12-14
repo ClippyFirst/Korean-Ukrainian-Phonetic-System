@@ -6,8 +6,8 @@ The [public methodology](../system.html) is the self-contained linguistic explan
 
 ## Current runtime and target adapter — 2026-12-14
 
-- **Practical path:** browser g2pK mode.
-- **Detailed research path:** ClippyFirst Native broad v2 or Narrow v36.
+- **Practical path:** browser g2pK surface spelling → inspectable IPA → project IPA→Ukrainian compatibility renderer with a per-segment trace. This is a practical baseline, not the exact typed Narrow v36 profile gate.
+- **Detailed research path:** ClippyFirst Native broad v2 or Narrow v36. Native broad also uses the raw IPA compatibility renderer; Narrow v36 uses the typed, exact-profile allowlisted adapter.
 - **Morphology policies:** Strict and Soft only. Soft adds typed, low-confidence fallback to unresolved spans; it does not certify those candidates as correct.
 - **Ukrainian target:** shared/default IPA mappings remain separate from the profile-isolated Narrow v36 overlay. The Narrow overlay has **111 rows: 83 model-selected and 28 provisional**; 57 selected phones/sequences are covered by 28 Narrow-specific overrides plus 29 inherited shared mappings.
 - **Narrow status:** `target_compatible=true` for the selected target inventory under DEC-2026-014. The source-phonology profile remains `partial-research-only`; 28 provisional mappings remain candidate-only.

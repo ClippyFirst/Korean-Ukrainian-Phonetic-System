@@ -1,18 +1,21 @@
 # Repository structure and ownership guide
 
-## Current repository state — 2026-12-13
+## Current repository state — comprehensive audit 2026-12-14
 
-- **Default-branch baseline:** `main` at `9064f3b536a826039f3a19b568ed9104a60d3e26`.
-- **Current work:** `fix/repository-technical-debt-2026-12-13`, PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576). The branch is based directly on current `main`; at head `c3b91fb6e53d24508e4b3b39d8b94bc661ba7ee0` it was 98 commits ahead and 0 behind. Tests [49164625828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625828), Verify [49164625885](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625885) and responsive review [49164625966](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49164625966) all passed on that exact head.
-- `system.html` is the self-contained public methodology. `docs/WEB-SERVICE-USER-GUIDE.md` is the interface manual. `docs/methodology.md` is the technical research and benchmark archive.
-- Runtime paths remain distinct: practical browser g2pK; detailed ClippyFirst Native broad v2 and Narrow v36. Strict and Soft are morphology policies; Native and Narrow are IPA profiles.
-- Narrow v36's target overlay contains 111 rows: 83 `model-selected` and 28 `provisional`. Its exact typed profile `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow` is enabled in the IPA→Ukrainian adapter. The 57 selected phones/sequences are covered by 28 Narrow overrides and 29 inherited shared correspondences. Provisional rows and unresolved IPA remain withheld.
-- The source-phonology profile remains `partial-research-only`; `target_compatible=true` describes target-adapter coverage for the selected inventory.
-- Python/Browser parity covers 36,811 IPA inputs. The current adapter acceptance uses traceable project decisions, explicit mapping statuses, generated-data integrity, fail-closed behavior, regression coverage and exact-head CI. Quantitative target-accuracy claims are not made.
-- npm dependencies are pinned by `package-lock.json` and installed with `npm ci`. Python CI uses runtime-specific locks for 3.11, 3.12 and 3.13, regenerated and drift-checked in CI. Verify and Pages share `npm run check:release`.
-- **BLOCKED:** configuring required Verify/deployment checks on `main`; the repository-administration endpoint returned HTTP 403 in this session.
-- **DEFERRED:** Vite chunk splitting until a throttled mobile run demonstrates a user-visible bottleneck; the current bundle/build baseline is recorded in the master handoff.
-- **DEFERRED:** staged extraction of the 2,426-line Python pipeline; no behavior defect is demonstrated, and the refactor should be undertaken only with full parity verification.
+- **Latest verified mainline baseline:** `main` at `c9f4327b239cc20836f0c6db34c6327f8924b13e`. The comprehensive follow-up is on `audit/comprehensive-repository-correction-2026-12-14`, [PR #587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/587).
+- **Public methodology:** `system.html` is the self-contained user-facing explanation; `docs/WEB-SERVICE-USER-GUIDE.md` is the interface manual; `docs/methodology.md` is the technical research and benchmark archive.
+- **Runtime paths:** practical browser g2pK and Native broad v2 produce inspectable IPA and use the project's raw IPA→Ukrainian compatibility renderer with per-segment mapping traces. These paths are not the exact profile-allowlisted Narrow adapter. Narrow v36 research mode uses the typed IPA result and exact-profile target adapter.
+- **Morphology:** Strict and Soft only. Soft adds typed, low-confidence candidates for unresolved spans; candidate availability is never accuracy.
+- **Narrow v36 target adapter:** 111 overlay rows (83 `model-selected`, 28 `provisional`). The exact profile `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow` is enabled. Its selected 57 phones/sequences are covered by 28 Narrow overrides and 29 inherited shared correspondences; provisional rows and unresolved IPA remain withheld.
+- **Evidence status:** `target_compatible=true` describes the selected target inventory only. The source-phonology profile remains `partial-research-only`; no quantitative Ukrainian target-accuracy claim is made.
+- **Cross-runtime parity:** 36,811 IPA inputs. Python/Browser parity, generated-data integrity, profile/version guards and fail-closed behavior are covered by the current acceptance suite.
+- **Dependencies:** npm dependencies are pinned by `package-lock.json`; Python CI uses runtime-specific `requirements-ci` locks for 3.11, 3.12 and 3.13. Verify and Pages share `npm run check:release`.
+- **CI runtime migration:** PR #587 upgrades Pages, artifact and MFA actions to maintained Node 24-compatible majors; exact-head checks are required before merge.
+- **Methodology tables:** wide tables remain horizontally scrollable and now have keyboard focus, accessible labels and a visible narrow-screen cue; responsive visual review is part of PR #587.
+- **Python architecture:** structural, lexical, target-analysis, fallback, Narrow-reference and diagnostic responsibilities have been extracted. `pipeline.py` remains 676 lines of cross-stage orchestration.
+- **Repository protection:** GitHub reports `protected: false`, `protection.enabled: false`, and `rulesets: none`. Required status checks are not enforced; owner-level settings are required.
+- **BLOCKED_EXTERNAL_SOURCE:** K-SPAN v2.1 download returns HTTP 403 and the institutional mirror fails DNS; no six-corpus aggregate score is claimed.
+- **DEFERRED:** ByT5/Charsiu inference is disabled by workflow policy; Vite chunk splitting is not justified by the current performance baseline.
 
 See [documentation map](README.md), [acceptance gates](../research/ACCEPTANCE-GATES.md), [roadmap](../research/ROADMAP.md), [agent workflow guide](AGENT-WORKFLOWS.md), [current repository audit](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md) and [latest handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
 

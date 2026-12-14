@@ -6,6 +6,7 @@
 - **Runtime contract:** practical conversion uses browser g2pK. Detailed analysis selects Native broad v2 or Narrow v36. The active morphology policies are Strict and Soft; Super-soft is retired.
 - **Narrow v36 target adapter — DONE_VERIFIED:** 111 rows (83 `model-selected`, 28 `provisional`); all 57 selected phones/sequences are covered by 28 profile overrides and 29 inherited shared correspondences. Exact profile key: `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`.
 - **Adapter status:** `target_compatible=true` records selected-inventory target coverage; the source-phonology profile remains `partial-research-only`. Provisional mappings remain candidate-only.
+- **Cross-runtime parity:** 36,811 IPA inputs have passed the Python/Browser parity suite; this verifies deterministic implementation parity, not independent phonetic accuracy.
 - **Project acceptance:** source/decision provenance, stable mapping IDs, explicit statuses, finite inventory coverage, generated-data integrity, Python/Browser parity over 36,811 IPA inputs, regression tests, exact profile/version guards and fail-closed handling.
 - **Current audit branch:** PR #587 updates stale status summaries, Node 20-era Pages/artifact actions, table-scroll accessibility and Python wheel license metadata. Its exact-head checks are pending in this record until the final CI results are available.
 - **Repository protection:** `main.protected=false`; `protection.enabled=false`; no repository rulesets are configured. Required checks are not enforced until the owner configures them.

@@ -13,6 +13,7 @@ test('current repository summaries identify the verified audit baseline, not its
     ['README.md', /Latest verified mainline baseline at start of this audit/u],
     ['docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md', /Audit baseline main/u],
     ['docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md', /Audit baseline main/u],
+    ['docs/REPOSITORY-STRUCTURE.md', /Latest verified mainline baseline/u],
     ['research/ACCEPTANCE-GATES.md', /Latest verified mainline baseline/u],
     ['research/ROADMAP.md', /Latest verified mainline baseline/u],
   ];
@@ -22,6 +23,7 @@ test('current repository summaries identify the verified audit baseline, not its
       'README.md': '> **Benchmark snapshot',
       'docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md': '## Previous mainline closeout',
       'docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md': '## Prior exact-head verification observed',
+      'docs/REPOSITORY-STRUCTURE.md': '\\n---',
       'research/ACCEPTANCE-GATES.md': '\n---',
       'research/ROADMAP.md': '\n---',
     };

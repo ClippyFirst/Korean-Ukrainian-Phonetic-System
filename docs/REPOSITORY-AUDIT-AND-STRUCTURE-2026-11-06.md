@@ -12,6 +12,7 @@
 | Task | Status | Evidence / acceptance |
 |---|---|---|
 | npm `package-lock.json`, clean installs, dependency audit and source-rights gate | DONE_VERIFIED | Mainline Tests/Verify/Pages passed; `npm run check:release` is the canonical gate. |
+| Python `requirements-ci` lockfiles for 3.11/3.12/3.13 | DONE_VERIFIED | Runtime-specific lock freshness checks and `pip check` passed on the mainline baseline. |
 | Python 3.11/3.12/3.13 locks and dependency consistency | DONE_VERIFIED | All three lock checks and `pip check` passed on mainline. |
 | Narrow v36 target adapter | DONE_VERIFIED | DEC-2026-014; 57 selected phones/sequences covered by 28 profile overrides and 29 inherited mappings; 83 model-selected and 28 provisional registry rows. |
 | Seoul corpus TextGrid inventory and Strict/Soft diagnostics | DONE_VERIFIED | 240/240 files parsed; 231,626 Hangul pairs and 231,625 phonemic-IPA pairs; no audio. |
