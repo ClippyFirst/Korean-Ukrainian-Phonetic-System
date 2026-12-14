@@ -1,3 +1,5 @@
+> **Historical code-path snapshot — 2026-10-27.** This audit describes the implementation state at the recorded commit, before the current typed IPA-first target adapter and DEC-2026-014 acceptance. Do not use its empty-allowlist or legacy-route findings as current status. The active contract is in [Ukrainian target layer](ukrainian-target-layer.md), [acceptance gates](../research/ACCEPTANCE-GATES.md), and [DEC-2026-014](../research/DECISION-LOG.md#dec-2026-014--project-acceptance-of-the-narrow-v36-target-adapter). Retained for architectural provenance.
+
 # IPA production-path audit — 2026-10-27
 
 ## Scope and evidence
