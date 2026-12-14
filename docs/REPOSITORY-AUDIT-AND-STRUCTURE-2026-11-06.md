@@ -40,7 +40,7 @@
 - Multi-engine diagnostic [49274414815](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274414815) — **PASS** on earlier PR head `12a76c135e426548d208e41a19ea22997b608844`; its workflow file blob is identical to the verified head above. A fresh exact-head rerun [49274850073](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850073) is queued/running separately and is not a release-gate prerequisite.
 - ByT5, CharsiuG2P and NIKL metadata-only jobs were skipped by their configured conditions/policy. No scores or source inventory are inferred from those skips.
 
-The Node 24 migration audit covered all 23 workflow files. Two remaining `upload-artifact@v4` references in the Korean teacher workflows were found by the new regression test and upgraded to `v7`; the runtime-contract test now checks scoped action identifiers, Pages configuration, and MFA setup as well.
+The Node 24 migration audit covered all 23 workflow files. The new regression test surfaced one remaining `upload-artifact@v4` reference in the teacher-portfolio workflow; a full workflow scan found a second in the teacher-training workflow. Both were upgraded to `v7`. The runtime-contract test now checks scoped action identifiers, Pages configuration and MFA setup.
 
 ## Latest verified mainline baseline
 
