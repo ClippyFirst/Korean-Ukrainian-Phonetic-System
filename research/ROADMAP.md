@@ -1,21 +1,19 @@
-# Current continuation — repository remediation and target adapter (2026-12-13)
+# Current continuation — final mainline closeout (2026-12-14)
 
-- **DONE_VERIFIED — public methodology:** `system.html` is the self-contained user-facing explanation; technical benchmark history remains in research documentation.
-- **DONE_VERIFIED — current service contract:** practical browser g2pK, detailed Native broad v2/Narrow v36, and Strict/Soft morphology policies are described consistently.
-- **DONE_VERIFIED — Narrow v36 IPA→Ukrainian adapter:** exact profile `clippyfirst-korean-narrow-contextual-allophones-v36@36:narrow`; 111 registry rows (83 selected, 28 provisional); 57 selected phones/sequences covered by 28 overrides and 29 inherited mappings.
-- **DONE_VERIFIED — target adapter software closure:** Python and Browser use the typed profile boundary; unknown/diagnostic/unresolved IPA fails closed; provisional mappings remain candidate-only; Native/default output is unchanged.
-- **Adapter flag:** `target_compatible=true` records target-adapter coverage for the 57 selected IPA phones/sequences; the source-phonology profile remains `partial-research-only`.
-- **DONE_VERIFIED — cross-runtime parity:** 36,811 IPA inputs checked for output, status, failure reason and trace.
-- **DONE_VERIFIED — reproducible dependencies:** npm lockfile v3 and `npm ci`; runtime-specific Python locks for 3.11–3.13 with CI regeneration checks.
-- **DONE_VERIFIED — release gate:** Verify and Pages invoke `npm run check:release`, including npm high-severity audit, source-rights audit, IPA target-data freshness, browser tests and production build.
-- **DONE_VERIFIED — responsive methodology:** rendered nested-geometry and table-layout checks across desktop, laptop, tablet and mobile widths; manual screenshot review recorded in the master handoff.
-- **BLOCKED — repository administration:** required Verify/deployment checks on `main` could not be configured through the available GitHub connection (HTTP 403).
-- **DONE_VERIFIED — performance baseline:** five cold samples per page on desktop and constrained mobile; service mobile FCP/LCP 648 ms and load 1.20 s; methodology LCP 768 ms and load 682 ms. Main JS transfer 137.2 kB; current measurements do not show a bottleneck that warrants splitting.
-- **DEFERRED — Vite chunk splitting:** preserve the measured baseline and change split points only if a later comparable run shows a user-visible regression.
-- **PARTIAL — Python structure:** extracted 442 lines of IPA feature/target analysis into `target_analysis.py`, retained pipeline-level compatibility exports and added a module-boundary regression. `pipeline.py` is 2,006 lines; continue in small parity-tested stages.
-- **Optional research jobs:** optional neural inference and conditional Charsiu jobs are not release-gate prerequisites. A skipped job is not counted as a pass.
+- **DONE_VERIFIED — release software:** main `76cf865759e888f88c73c12dddd69c769558408d`; 1,879 browser tests, Python 3.11–3.13, dependency locks, clean wheel, Verify, production build and Pages live smoke pass.
+- **DONE_VERIFIED — Narrow v36 target adapter:** accepted under DEC-2026-014 for 57 selected IPA phones/sequences; 83 selected rows and 28 provisional candidate-only rows.
+- **Adapter status:** `target_compatible=true` for the declared 57-phone/sequence selected inventory; source-phonology profile remains `partial-research-only`; 28 provisional rows remain candidate-only.
+- **DONE_VERIFIED — responsive/performance review:** desktop/tablet/mobile QA passes; no measured need for Vite chunk splitting.
+- **DONE_VERIFIED — Seoul label archive:** 240/240 TextGrid files parsed, no audio downloaded; 231,626 aligned Hangul pairs and 231,625 IPA pairs.
+- **DONE_VERIFIED — Seoul Strict/Soft diagnostics:** PR #584 corrected the invalid three-mode monotonic availability check; PR #585 aligned the benchmark with the active Strict/Soft contract and pinned the same broad IPA profile for both modes. Run [49238905227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227), artifact 16728542303.
+- **PARTIAL — Python structure:** dedicated modules now cover target analysis, Soft fallbacks, lexical pronunciations, structural analysis, Narrow reference variants and pronunciation diagnostics. `pipeline.py` remains 676 lines of cross-stage orchestration.
+- **BLOCKED_EXTERNAL_SOURCE — K-SPAN six-corpus aggregate:** K-SPAN v2.1 download requests return HTTP 403; institutional mirror DNS fails. No six-corpus scores are claimed.
+- **BLOCKED — required status checks on main:** branch-protection API returns HTTP 403; no repository rulesets are configured. Owner-level setup is needed.
+- **DEFERRED — ByT5/Charsiu:** comparative inference is disabled by workflow policy.
+- **DEFERRED — Vite chunk splitting:** existing performance baseline does not justify split-point changes.
 
-**Readiness:** software-verified research prototype with the selected Narrow v36 target adapter enabled under the project's documented internal acceptance policy. Exact-head Tests [49167467922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467922), Verify [49167467862](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467862) and responsive/performance review [49167467955](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467955) passed on `24888c0cdc39ca5eccbb8f1116d6510c5ffd686f`. Mainline integration and owner-controlled status checks remain separate repository workflow steps.
+**Readiness:** software release and public deployment are verified on main. The language engine remains a research implementation with explicit evidence and mapping-status boundaries. The accepted target adapter is covered by the project's internal acceptance policy; benchmark availability is not accuracy.
+
 
 ---
 

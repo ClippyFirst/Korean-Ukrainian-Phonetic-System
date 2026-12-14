@@ -1,35 +1,42 @@
-Final remediation status — 2026-12-13
+# Current remediation status — 2026-12-14
 
-# Current remediation status — 2026-12-13
+## Baseline and mainline
 
-## Baseline and branch
+- Starting main: `4f37bde5c2875360dae69d774cd5f34320c4e719`.
+- Current main after PR #584 and #585: `76cf865759e888f88c73c12dddd69c769558408d`.
+- PR #584 removes the invalid Strict/Soft/Super-soft availability monotonicity and preserves independent availability reporting.
+- PR #585 removes the retired Super-soft mode from the Seoul benchmark, pins Strict and Soft to the same broad IPA profile, and updates the workflow to the active two-mode contract.
+- Open PRs: zero. Open issues: zero.
 
-- Baseline `main`: `9064f3b536a826039f3a19b568ed9104a60d3e26`.
-- Working branch: `fix/repository-technical-debt-2026-12-13`.
-- PR [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), based on `main`; 0 commits behind at the latest branch comparison.
-- Latest code/test head: `24888c0cdc39ca5eccbb8f1116d6510c5ffd686f`; subsequent commits update documentation and handoff records.
-
-## Current task ledger
+## Current remediation ledger
 
 | Task | Status | Evidence / acceptance |
 |---|---|---|
-| Canonical Pages/Verify release gate | DONE_VERIFIED | Both invoke `npm run check:release`; exact-head Verify passed on run [49167467862](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467862). |
-| High-severity npm dependency audit and Vite update | DONE_VERIFIED | Vite 8.4.2; `npm audit --audit-level=high` included in the release gate and passed on the exact-head Verify run [49167467862](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467862). |
-| npm `package-lock.json` and clean installs | DONE_VERIFIED | Committed lockfile v3; test, Verify and Pages use `npm ci --no-audit --no-fund`; clean install passed on run [49167467922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467922). |
-| Python `requirements-ci` dependency locks | DONE_VERIFIED | `requirements-ci.in` plus runtime-specific 3.11/3.12/3.13 locks; CI regenerates each with pinned pip-tools and checks drift; all three lock checks passed on run [49167467922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467922). |
-| Python dependency consistency | DONE_VERIFIED | `pip check`, Python 3.11–3.13 tests and clean wheel installation passed on runs [49167467922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467922) and [49167467862](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467862). |
-| Node 24-compatible first-party Actions | DONE_VERIFIED | 23 workflow files updated to maintained v7 action majors; exact-head workflows passed. |
-| Narrow v36 IPA→Ukrainian adapter | DONE_VERIFIED | Exact typed profile enabled; 57 selected phones/sequences covered; 83 selected mappings render, 28 provisional remain candidate-only; Python/Browser parity and fail-closed regressions pass. |
-| Public methodology and responsive geometry | DONE_VERIFIED | Editorial visual review [49167467955](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467955) passed; screenshots manually inspected at 1440, 390 and 320 px; all 10 automated page/viewport combinations passed. |
-| g2pK Browser/Python runtime distinction | DONE_VERIFIED | The known surface differences are documented as separate engine contracts with regression fixtures; no forced runtime rewrite. |
-| Required checks on `main` | BLOCKED — repository administration | Branch-protection/ruleset read returned HTTP 403. Acceptance: repository owner configures stable Verify and deployment checks. |
-| Browser performance baseline | DONE_VERIFIED | Five cold samples per page/profile; desktop and constrained-mobile asset, DCL, load, FCP and LCP metrics recorded on visual run [49167467955](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467955). |
-| Vite chunk optimization | DEFERRED | Constrained-mobile service FCP/LCP 648 ms and load 1.20 s; methodology LCP 768 ms and load 682 ms. Current main JS is 137.2 kB encoded; measurements do not justify a split-point change. |
-| Python pipeline extraction | PARTIAL | Extracted 442 lines of IPA target analysis into `target_analysis.py`; compatibility exports and boundary regression pass. `pipeline.py` remains 2,006 lines; continue only in cohesive, parity-tested stages. |
+| npm `package-lock.json` and clean installs | DONE_VERIFIED | Committed npm lockfile; exact-main Tests/Verify pass. |
+| Python `requirements-ci` locks and dependency consistency | DONE_VERIFIED | Runtime locks and `pip check` verified for Python 3.11–3.13. |
+| Canonical Pages/Verify release gate | DONE_VERIFIED | Exact-main Verify [49238903225](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903225) passed. |
+| High-severity npm audit and Vite remediation | DONE_VERIFIED | Vite 8.4.2; high-severity audit is part of release gate. |
+| npm lockfile and clean installs | DONE_VERIFIED | Exact-main Tests and Verify pass. |
+| Python 3.11/3.12/3.13 locks and dependency consistency | DONE_VERIFIED | All three lock checks, Python regression and clean wheel pass. |
+| Browser regression and production build | DONE_VERIFIED | Tests [49238903230](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903230): 1,879/1,879; Verify passes. |
+| Live GitHub Pages deployment and practical-mode smoke | DONE_VERIFIED | [49238903890](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903890) passed deployment, public page and adversarial live-browser smoke. |
+| Responsive layout and performance baseline | DONE_VERIFIED | [49238903248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238903248) passed. |
+| Narrow v36 target adapter | DONE_VERIFIED | DEC-2026-014 selected inventory accepted; 57 selected phones/sequences covered, 83 selected rows and 28 provisional rows retained. |
+| Seoul corpus TextGrid inventory | DONE_VERIFIED | 240 files found and parsed; zero parse failures; 231,626 aligned Hangul pairs and 231,625 IPA pairs. |
+| Seoul active Strict/Soft benchmarks | DONE_VERIFIED | Run [49238905227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227), artifact 16728542303. Candidate availability and source-resolved coverage remain separately reported. |
+| Python pipeline extraction | PARTIAL | Dedicated modules extracted; 676-line `pipeline.py` remains cross-stage orchestration. |
+| K-SPAN v2.1 six-corpus aggregate | BLOCKED_EXTERNAL_SOURCE | Official file transfer HTTP 403 and institutional mirror DNS failure. |
+| Required status checks on main | BLOCKED — repository administration | Branch-protection API HTTP 403; rulesets collection empty. |
+| ByT5/Charsiu inference | DEFERRED | Disabled by configured policy. |
+| Vite chunk splitting | DEFERRED | No measured performance case for a split-point change. |
 
-## Exact-head verification observed
+## Seoul benchmark interpretation
 
-Latest fully verified PR code/test head: `24888c0cdc39ca5eccbb8f1116d6510c5ffd686f`.
+The current Seoul workflow downloads the 57 MB label archive only; it does not download audio. All 240 TextGrid files parsed. The aligned dataset yielded 231,626 Hangul word pairs and 231,625 phonemic-IPA word pairs. Strict source-resolved coverage was 97.037% on both tracks. Soft retained that source-resolved scoring coverage and emitted a candidate for every eligible occurrence (100% candidate availability), including explicitly labelled heuristic/fallback rows. These values describe this corpus and the benchmark's current alignment/serialization policy; they are not universal pronunciation accuracy.
+
+## Prior exact-head verification observed (before PR #584 and #585)
+
+Prior fully verified PR code/test head: `24888c0cdc39ca5eccbb8f1116d6510c5ffd686f`.
 
 - Tests [49167467922](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467922) — PASS: browser tests/build; Python 3.11, 3.12 and 3.13; three Python lock freshness checks; clean wheel; teacher-corpus audit.
 - Verify [49167467862](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49167467862) — PASS: complete browser release gate, Python regression/data integrity and clean wheel. The conditional NIKL metadata-only step was SKIPPED.
