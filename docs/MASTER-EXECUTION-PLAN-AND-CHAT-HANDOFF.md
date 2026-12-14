@@ -18,6 +18,20 @@
 - Research artifacts [49240074245](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49240074245) — PASS.
 - Seoul corpus benchmark [49238905227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49238905227), artifact 16728542303 — PASS: 240/240 TextGrid files parsed; 231,626 Hangul pairs and 231,625 phonemic-IPA pairs; Strict source-resolved coverage 97.037%; Soft candidate availability 100% while source-resolved scoring coverage remains 97.037%. Corpus-specific diagnostic only.
 
+## Exact-head verification — audit branch 2026-12-14
+
+**Verified code/test head:** `91ad7979b7c9806d3ba90293ef243d9eeee50165` (14 commits ahead, 0 behind the audit baseline `c9f4327b239cc20836f0c6db34c6327f8924b13e); PR #587).
+
+- Tests [49274850084](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850084) — **PASS**: 1,887/1,887 Browser tests; Python 3.11, 3.12 and 3.13; all three Python lock-freshness checks; clean wheel; teacher-corpus audit.
+- Verify [49274850083](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850083) — **PASS**: canonical `npm run check:release`, Python regression/data integrity and clean wheel. The conditional NIKL metadata-only job was **SKIPPED**, not passed.
+- Editorial visual review [49274850062](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850062) — **PASS**: rendered review at 1440, 1024, 768, 390 and 320 px; practical mode, Native and Narrow v36 profiles, and Strict/Soft choices. The methodology review confirms keyboard-focusable, labelled horizontal-scroll wrappers and visible mobile scroll cues; the 320 px document remains 320 px wide while wide tables scroll inside their wrappers. Screenshot artifact: 16745085343; performance baseline artifact: 16743059423.
+- Narrow IPA primary Exact/CER [49274850123](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850123) — **PASS**.
+- Browser G2P [49274850057](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850057), optional g2pK [49274850156](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850156), research morphology smoke [49274850259](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850259), teacher-corpus split audit [49274850095](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850095), research artifacts [49274850110](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850110), exhaustive case-register extraction [49274850085](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850085), scratch-teacher training [49274850066](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850066), and the three-seed neural teacher portfolio [49274850036](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850036) — **PASS**.
+- Multi-engine diagnostic [49274414815](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274414815) — **PASS** on earlier PR head `12a76c135e426548d208e41a19ea22997b608844`; its workflow file blob is identical to the verified head above. A fresh exact-head rerun [49274850073](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850073) is queued/running separately and is not a release-gate prerequisite.
+- ByT5, CharsiuG2P and NIKL metadata-only jobs were skipped by their configured conditions/policy. No scores or source inventory are inferred from those skips.
+
+The Node 24 migration audit covered all 23 workflow files. Two remaining `upload-artifact@v4` references in the Korean teacher workflows were found by the new regression test and upgraded to `v7`; the runtime-contract test now checks scoped action identifiers, Pages configuration, and MFA setup as well.
+
 ## Current task ledger
 
 | Task | Status | Evidence / remaining acceptance |
@@ -25,17 +39,17 @@
 | Mainline browser/Python regression, build, locks and clean wheel | DONE_VERIFIED | Exact-main Tests/Verify/Pages runs above. |
 | Narrow v36 selected IPA→Ukrainian target adapter | DONE_VERIFIED | DEC-2026-014; 57 selected inventory items covered; 83 model-selected and 28 provisional; source profile remains partial-research-only. |
 | Seoul label archive and Strict/Soft diagnostics | DONE_VERIFIED | Run 49238905227; no audio; corpus-specific coverage and availability remain separate. |
-| Documentation status and decision reconciliation | PARTIAL | Stale main SHA/run IDs and pre-DEC-014 target status are being corrected in PR #587; exact-head documentation contract must pass. |
-| Node 24 GitHub Actions migration | PARTIAL | Pages, artifact and MFA action majors updated; exact-head Verify/Tests and auxiliary workflow compatibility must pass. |
-| Methodology table accessibility | PARTIAL | 25 wide wrappers receive keyboard focus and labels plus a narrow-screen scroll cue; rendered desktop/mobile review is pending. |
-| Python wheel license metadata | PARTIAL | PEP 639 LicenseRef and LICENSE file declared; clean-wheel metadata check is pending. |
+| Documentation status and decision reconciliation | DONE_VERIFIED | Current baseline, run IDs, active Strict/Soft contract, DEC-2026-014 target status and administration state reconciled; exact-head documentation tests passed. |
+| Node 24 GitHub Actions migration | DONE_VERIFIED | All 23 workflow files reviewed; remaining teacher-workflow artifact actions upgraded to v7; exact-head runtime-contract and workflow checks passed. |
+| Methodology table accessibility | DONE_VERIFIED | 25 wide wrappers are keyboard-focusable and labelled with a visible scroll cue; rendered review passed at 1440/1024/768/390/320 px. |
+| Python wheel license metadata | DONE_VERIFIED | PEP 639 LicenseRef and LICENSE file declared; exact-head clean-wheel metadata and installation checks passed. |
 | Python pipeline decomposition | PARTIAL | Dedicated modules exist; 676-line cross-stage orchestration remains. |
 | K-SPAN v2.1 six-corpus aggregate | BLOCKED_EXTERNAL_SOURCE | Official retrieval HTTP 403; institutional mirror DNS failure. |
 | Required status checks on main | BLOCKED — repository administration | `protected=false`; no rulesets. Owner-level configuration required. |
 | ByT5/Charsiu comparative inference | DEFERRED | Disabled by workflow policy. |
 | Vite chunk splitting | DEFERRED | Existing performance evidence does not justify split-point changes. |
 
-**Readiness:** the mainline software and Pages deployment were verified. PR #587 is still under exact-head verification; the repository is not considered fully closed until its tests and rendered review pass. The language engine remains a research implementation; no universal Korean pronunciation or Ukrainian target-accuracy claim is made.
+**Readiness:** mainline software and Pages deployment are verified, and PR #587's exact-head Tests, Verify, visual review and Narrow Exact/CER gates passed. The software changes are ready for integration. The language engine remains an evidence-scoped research implementation; no universal Korean pronunciation or Ukrainian target-accuracy claim is made.
 
 ## Previous mainline closeout — detailed historical evidence
 

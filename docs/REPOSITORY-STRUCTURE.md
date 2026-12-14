@@ -10,8 +10,8 @@
 - **Evidence status:** `target_compatible=true` describes the selected target inventory only. The source-phonology profile remains `partial-research-only`; no quantitative Ukrainian target-accuracy claim is made.
 - **Cross-runtime parity:** 36,811 IPA inputs. Python/Browser parity, generated-data integrity, profile/version guards and fail-closed behavior are covered by the current acceptance suite.
 - **Dependencies:** npm dependencies are pinned by `package-lock.json`; Python CI uses runtime-specific `requirements-ci` locks for 3.11, 3.12 and 3.13. Verify and Pages share `npm run check:release`.
-- **CI runtime migration:** PR #587 upgrades Pages, artifact and MFA actions to maintained Node 24-compatible majors; exact-head checks are required before merge.
-- **Methodology tables:** wide tables remain horizontally scrollable and now have keyboard focus, accessible labels and a visible narrow-screen cue; responsive visual review is part of PR #587.
+- **CI runtime migration:** PR #587 upgrades the remaining Pages, artifact, MFA and teacher-workflow actions to maintained Node 24-compatible majors across the 23 workflow files. Exact-head runtime-contract, Tests and Verify checks passed.
+- **Methodology tables:** 25 wide table wrappers are horizontally scrollable, keyboard-focusable and labelled, with a visible narrow-screen cue. Rendered visual review passed at 1440, 1024, 768, 390 and 320 px on PR #587.
 - **Python architecture:** structural, lexical, target-analysis, fallback, Narrow-reference and diagnostic responsibilities have been extracted. `pipeline.py` remains 676 lines of cross-stage orchestration.
 - **Repository protection:** GitHub reports `protected: false`, `protection.enabled: false`, and `rulesets: none`. Required status checks are not enforced; owner-level settings are required.
 - **BLOCKED_EXTERNAL_SOURCE:** K-SPAN v2.1 download returns HTTP 403 and the institutional mirror fails DNS; no six-corpus aggregate score is claimed.

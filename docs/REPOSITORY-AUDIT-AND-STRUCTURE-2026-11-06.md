@@ -16,15 +16,29 @@
 | Python 3.11/3.12/3.13 locks and dependency consistency | DONE_VERIFIED | All three lock checks and `pip check` passed on mainline. |
 | Narrow v36 target adapter | DONE_VERIFIED | DEC-2026-014; 57 selected phones/sequences covered by 28 profile overrides and 29 inherited mappings; 83 model-selected and 28 provisional registry rows. |
 | Seoul corpus TextGrid inventory and Strict/Soft diagnostics | DONE_VERIFIED | 240/240 files parsed; 231,626 Hangul pairs and 231,625 phonemic-IPA pairs; no audio. |
-| Current documentation and status ledger | PARTIAL | PR #587 reconciles stale baseline SHAs, run IDs, retired-mode requirements and pre-DEC-014 Narrow status; exact-head tests pending. |
-| Node 24 action runtime migration | PARTIAL | Pages, artifact and MFA actions upgraded in PR #587; exact-head CI pending. |
-| Wide methodology table accessibility | PARTIAL | 25 scrollable wrappers now receive keyboard focus, accessible labels and a mobile scroll cue; rendered review pending. |
-| Python distribution license metadata | PARTIAL | PEP 639 `LicenseRef` and LICENSE inclusion declared; clean wheel metadata gate pending. |
+| Current documentation and status ledger | DONE_VERIFIED | PR #587 reconciles stale baseline SHAs, run IDs, retired-mode requirements and DEC-2026-014 Narrow status; exact-head documentation tests passed. |
+| Node 24 action runtime migration | DONE_VERIFIED | All 23 workflow files reviewed; remaining teacher-workflow artifact actions upgraded to v7; exact-head runtime-contract and workflow checks passed. |
+| Wide methodology table accessibility | DONE_VERIFIED | 25 scrollable wrappers receive keyboard focus, accessible labels and a visible mobile scroll cue; rendered review passed at five widths. |
+| Python distribution license metadata | DONE_VERIFIED | PEP 639 `LicenseRef` and LICENSE inclusion declared; exact-head clean wheel metadata and installation checks passed. |
 | Python pipeline extraction | PARTIAL | Structural, lexical, target-analysis, fallback, Narrow-reference and diagnostic modules exist; 676-line `pipeline.py` remains. |
 | K-SPAN v2.1 six-corpus aggregate | BLOCKED_EXTERNAL_SOURCE | Official transfer HTTP 403; institutional mirror DNS failure. No substitute corpus or inferred scores. |
 | Required status checks on main | BLOCKED — repository administration | `protected=false`, no rulesets; owner-level configuration required. |
 | ByT5/Charsiu inference | DEFERRED | Disabled by workflow policy. |
 | Vite chunk splitting | DEFERRED | Performance measurements do not justify a split-point change. |
+
+## Exact-head verification — audit branch 2026-12-14
+
+**Verified code/test head:** `91ad7979b7c9806d3ba90293ef243d9eeee50165` (14 commits ahead, 0 behind the audit baseline `c9f4327b239cc20836f0c6db34c6327f8924b13e); PR #587).
+
+- Tests [49274850084](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850084) — **PASS**: 1,887/1,887 Browser tests; Python 3.11, 3.12 and 3.13; all three Python lock-freshness checks; clean wheel; teacher-corpus audit.
+- Verify [49274850083](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850083) — **PASS**: canonical `npm run check:release`, Python regression/data integrity and clean wheel. The conditional NIKL metadata-only job was **SKIPPED**, not passed.
+- Editorial visual review [49274850062](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850062) — **PASS**: rendered review at 1440, 1024, 768, 390 and 320 px; practical mode, Native and Narrow v36 profiles, and Strict/Soft choices. The methodology review confirms keyboard-focusable, labelled horizontal-scroll wrappers and visible mobile scroll cues; the 320 px document remains 320 px wide while wide tables scroll inside their wrappers. Screenshot artifact: 16745085343; performance baseline artifact: 16743059423.
+- Narrow IPA primary Exact/CER [49274850123](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850123) — **PASS**.
+- Browser G2P [49274850057](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850057), optional g2pK [49274850156](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850156), research morphology smoke [49274850259](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850259), teacher-corpus split audit [49274850095](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850095), research artifacts [49274850110](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850110), exhaustive case-register extraction [49274850085](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850085), scratch-teacher training [49274850066](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850066), and the three-seed neural teacher portfolio [49274850036](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850036) — **PASS**.
+- Multi-engine diagnostic [49274414815](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274414815) — **PASS** on earlier PR head `12a76c135e426548d208e41a19ea22997b608844`; its workflow file blob is identical to the verified head above. A fresh exact-head rerun [49274850073](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850073) is queued/running separately and is not a release-gate prerequisite.
+- ByT5, CharsiuG2P and NIKL metadata-only jobs were skipped by their configured conditions/policy. No scores or source inventory are inferred from those skips.
+
+The Node 24 migration audit covered all 23 workflow files. Two remaining `upload-artifact@v4` references in the Korean teacher workflows were found by the new regression test and upgraded to `v7`; the runtime-contract test now checks scoped action identifiers, Pages configuration, and MFA setup as well.
 
 ## Latest verified mainline baseline
 
@@ -39,7 +53,7 @@
 
 The Narrow v36 target adapter is accepted under the project's internal criteria: traceable project decisions, stable mapping IDs and provenance, explicit statuses, finite selected-inventory coverage, selected/provisional separation, exact profile/version/level guards, generated-data integrity, Python/Browser parity, regression tests and fail-closed handling. `target_compatible=true` covers only the declared 57 selected IPA phones/sequences; the source-phonology profile remains `partial-research-only`. No quantitative Ukrainian target-accuracy claim is made.
 
-**Readiness:** mainline software and public deployment were verified. PR #587 is not complete until exact-head tests, wheel metadata, action compatibility and rendered responsive review pass. The language engine remains an evidence-scoped research implementation.
+**Readiness:** mainline software and public deployment are verified; PR #587's exact-head Tests, Verify, wheel metadata, action compatibility and rendered responsive review all passed. The software changes are ready for integration. The language engine remains an evidence-scoped research implementation.
 
 
 ## Prior exact-head verification observed (before PR #584 and #585)
