@@ -11,7 +11,7 @@ This README retains detailed engineering notes, dated benchmark snapshots and hi
 ## Current repository state — 2026-12-14
 
 - **Public service:** GitHub Pages is deployed; the mainline Pages and live practical-mode browser smoke passed.
-- **Audit baseline:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`. PR #587 was squash-merged into `main` as `4806c0ba7f6d280ab76af115f5ece71d690ee628`.
+- **Latest verified mainline baseline at start of this audit:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`. PR #587 was squash-merged into `main` as `4806c0ba7f6d280ab76af115f5ece71d690ee628`.
 - **Closeout:** PRs #584–#587 are merged; there are no open PRs or issues.
 - **Runtime contract:** practical conversion uses browser g2pK; detailed research uses Native broad v2 or Narrow v36; only Strict and Soft morphology policies are active.
 - **Narrow v36 target adapter:** `target_compatible=true` for the 57 selected phones/sequences under DEC-2026-014; 83 model-selected rows are accepted, 28 provisional rows remain candidate-only. The source-phonology profile remains `partial-research-only`; no Ukrainian target-accuracy score is claimed.
