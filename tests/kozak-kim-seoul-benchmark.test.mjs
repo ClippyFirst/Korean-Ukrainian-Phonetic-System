@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluateMode as evaluateSurface } from '../scripts/benchmark_kozak_kim_seoul_browser.mjs';
 import { evaluateMode as evaluateIpa } from '../scripts/benchmark_kozak_kim_seoul_ipa.mjs';
+import { assertAvailabilityPolicy as assertSurfaceAvailability } from '../scripts/benchmark_kozak_kim_seoul_browser.mjs';
+import { assertAvailabilityPolicy as assertIpaAvailability } from '../scripts/benchmark_kozak_kim_seoul_ipa.mjs';
 
 const typedFallbackEngine = {
   convert() {
@@ -75,4 +77,18 @@ test('unresolved empty IPA is not counted as candidate availability', () => {
   assert.equal(result.summary.scored_occurrences, 0);
   assert.equal(result.summary.output_available_occurrences, 0);
   assert.equal(result.summary.output_availability_rate, 0);
+});
+
+
+test('mode-specific profiles may have non-monotonic availability while Super-soft remains complete', () => {
+  const modeSummaries = [
+    { mode: 'strict', output_available_occurrences: 8 },
+    { mode: 'soft', output_available_occurrences: 6 },
+    { mode: 'super-soft', output_available_occurrences: 10 },
+  ];
+  assert.doesNotThrow(() => assertSurfaceAvailability(modeSummaries, 10));
+  assert.doesNotThrow(() => assertIpaAvailability(modeSummaries, 10));
+  const incomplete = [...modeSummaries.slice(0, 2), { mode: 'super-soft', output_available_occurrences: 9 }];
+  assert.throws(() => assertSurfaceAvailability(incomplete, 10), /Super-soft candidate output availability must be 100%/u);
+  assert.throws(() => assertIpaAvailability(incomplete, 10), /Super-soft candidate output availability must be 100%/u);
 });
