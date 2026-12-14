@@ -73,7 +73,7 @@ jobs:
           PY
       - name: Upload diagnostic JSONL
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: morphology-${{ matrix.engine }}-diagnostic
           path: artifacts/morphology-${{ matrix.engine }}.jsonl
@@ -181,7 +181,7 @@ jobs:
             "changed_words_also_split": r["native_ipa"]["changed_words_with_multi_morpheme_segmentation"],
           }, ensure_ascii=False, indent=2))
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: paired-ipa-morphology-${{ matrix.engine }}
@@ -202,7 +202,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Download both same-corpus analyzer reports
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           pattern: paired-ipa-morphology-*
           merge-multiple: true
@@ -220,7 +220,7 @@ jobs:
             --mecab-ko "$MECAB_REPORT" \
             --output artifacts/morphology/analyzer-boundary-agreement.json
       - name: Upload pairwise agreement report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: morphology-analyzer-boundary-agreement
           path: artifacts/morphology/analyzer-boundary-agreement.json

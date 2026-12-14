@@ -68,7 +68,7 @@ jobs:
           python scripts/packetize_korean_ipa_annotations.py --input-jsonl "$RUNNER_TEMP/ugtphon-korean-corpus/train.jsonl" --output-jsonl "$RUNNER_TEMP/ugtphon-korean-corpus/train.typed-ipa.jsonl"
           python scripts/packetize_korean_ipa_annotations.py --input-jsonl "$RUNNER_TEMP/ugtphon-korean-corpus/dev.jsonl" --output-jsonl "$RUNNER_TEMP/ugtphon-korean-corpus/dev.typed-ipa.jsonl"
       - name: Upload audit metadata, adjudication queue, and separate train/dev corpora
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: korean-g2p-train-dev-corpus
           path: |

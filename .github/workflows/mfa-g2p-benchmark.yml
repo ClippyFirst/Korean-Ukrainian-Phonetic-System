@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install the compatible MFA 2.0.0 runtime
-        uses: mamba-org/setup-micromamba@v2
+        uses: mamba-org/setup-micromamba@v3
         with:
           environment-name: mfa-benchmark
           create-args: >-
@@ -170,7 +170,7 @@ jobs:
           PY
 
       - name: Upload aggregate benchmark reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mfa-korean-g2p-reports
           path: |

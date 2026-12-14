@@ -279,7 +279,7 @@ jobs:
             --output "$RUNNER_TEMP/standard-vs-extended-ipa-ab.json"
 
       - name: Upload paired standard versus Extended IPA report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: standard-vs-extended-ipa-ab-${{ github.run_id }}
           path: ${{ runner.temp }}/standard-vs-extended-ipa-ab.json
@@ -964,7 +964,7 @@ jobs:
             python scripts/build_full_korean_benchmark_summary.py --runner-temp "$RUNNER_TEMP"
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: multi-engine-korean-ipa-diagnostic
@@ -1146,7 +1146,7 @@ jobs:
 
       - name: Upload neural per-case results and provenance (no weights)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: neural-korean-g2p-diagnostic-${{ github.run_id }}
           path: ${{ runner.temp }}/neural-results/
@@ -1351,7 +1351,7 @@ jobs:
 
       - name: Upload licensed ByT5 tiny per-case results and provenance (no weights)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: licensed-byt5-korean-g2p-diagnostic-${{ github.run_id }}
           path: ${{ runner.temp }}/licensed-neural-results/
@@ -1379,19 +1379,19 @@ jobs:
           python -m pip install -e . "regex==2024.5.10"
 
       - name: Download baseline occurrence ledger from this run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: multi-engine-korean-ipa-diagnostic
           path: ${{ runner.temp }}/baseline-artifact
 
       - name: Download pinned neural inference artifact from this run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: neural-korean-g2p-diagnostic-${{ github.run_id }}
           path: ${{ runner.temp }}/neural-artifact
 
       - name: Download licensed ByT5 tiny inference artifact from this run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: licensed-byt5-korean-g2p-diagnostic-${{ github.run_id }}
           path: ${{ runner.temp }}/licensed-neural-artifact
@@ -1430,7 +1430,7 @@ jobs:
             --output "$RUNNER_TEMP/combined-results/willwade-sigmorphon-all-engines.json"
 
       - name: Upload paired neural-versus-all-engine reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: neural-all-models-paired-comparison-${{ github.run_id }}
           path: ${{ runner.temp }}/combined-results/
