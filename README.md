@@ -6,7 +6,7 @@
 - **Understanding the method:** [self-contained public methodology with inline Native/Narrow tables](system.html) · [printable Native table](docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md) · [printable Narrow v36 table](docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md)
 - **Technical implementation and evidence:** [documentation index](docs/README.md) · [IPA→Ukrainian target contract](docs/ukrainian-target-layer.md) · [research acceptance gates](research/ACCEPTANCE-GATES.md)
 
-This README retains detailed engineering notes, dated benchmark snapshots and historical research checkpoints. For the current user-facing explanation, start with `system.html`; do not treat old dated sections below as current runtime documentation.
+This README retains detailed engineering notes, dated benchmark snapshots and historical research checkpoints. For the current user-facing explanation, start with `system.html`; do not treat old dated sections below as current runtime documentation. Current Narrow v36 target-adapter acceptance is governed by DEC-2026-014; older dated notes that list an external reference set as a prerequisite for enabling the selected mappings are historical and superseded.
 
 ## Current repository state — 2026-12-14
 
