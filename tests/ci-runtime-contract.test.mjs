@@ -22,7 +22,7 @@ test('all JavaScript GitHub Actions use maintained Node 24-compatible major vers
   const seen = new Set();
   for (const name of workflows) {
     const content = readFileSync(join(workflowDir, name), 'utf8');
-    for (const match of content.matchAll(/^\s*uses:\s*([A-Za-z0-9_.-]+)@([^\s#]+)/gmu)) {
+    for (const match of content.matchAll(/^\s*uses:\s*([A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)?)@([^\s#]+)/gmu)) {
       const [, action, version] = match;
       if (!expected.has(action)) continue;
       seen.add(action);
