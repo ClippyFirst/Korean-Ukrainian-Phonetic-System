@@ -51,7 +51,7 @@ jobs:
       - name: Pair teacher and native Strict outputs on identical dev inputs without scoring incompatible IPA
         run: python scripts/compare_korean_teacher_strict_dev.py --corpus-jsonl "$RUNNER_TEMP/korean-g2p-corpus/dev.jsonl" --teacher-predictions-jsonl "$RUNNER_TEMP/korean-g2p-teacher/dev-predictions.jsonl" --output-jsonl "$RUNNER_TEMP/korean-g2p-teacher/dev-teacher-strict-pairs.jsonl" --summary-json "$RUNNER_TEMP/korean-g2p-teacher/dev-teacher-strict-pair-summary.json"
       - name: Upload research-only checkpoint, dev predictions, paired diagnostics, error analysis, and provenance report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: korean-g2p-scratch-teacher
           path: |
