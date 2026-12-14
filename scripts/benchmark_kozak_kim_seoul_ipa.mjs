@@ -28,6 +28,15 @@ function loadPairs(path) {
   return [...counts.values()];
 }
 
+export function assertAvailabilityPolicy(modeSummaries, totalOccurrences) {
+  const superSoft = modeSummaries.find(summary => summary.mode === 'super-soft');
+  if (!superSoft) throw new Error('Super-soft availability summary is required');
+  if (superSoft.output_available_occurrences !== totalOccurrences) {
+    throw new Error('Super-soft candidate output availability must be 100%; got ' +
+      superSoft.output_available_occurrences + '/' + totalOccurrences);
+  }
+}
+
 export function evaluateMode(pairs, engine, mode, totalOccurrences) {
   let scored=0, exact=0, distanceTotal=0, referenceChars=0, outputAvailable=0;
   let broadScored=0, broadExact=0, broadDistanceTotal=0, broadReferenceChars=0;
@@ -112,13 +121,7 @@ function main(){
   try{
     const pairs=loadPairs(corpusPath),totalOccurrences=pairs.reduce((sum,p)=>sum+p.weight,0);
     const engine=createBrowserKozakKimEngine(),results=MODES.map(mode=>evaluateMode(pairs,engine,mode,totalOccurrences));
-    const availability=results.map(result=>result.summary.output_available_occurrences);
-    if(availability[1]<availability[0]||availability[2]<availability[1]){
-      throw new Error('Candidate output availability must be monotonic: Strict <= Soft <= Super-soft');
-    }
-    if(availability[2]!==totalOccurrences){
-      throw new Error('Super-soft candidate output availability must be 100%; got '+availability[2]+'/'+totalOccurrences);
-    }
+    assertAvailabilityPolicy(results.map(result => result.summary), totalOccurrences);
     const report={
       schema_version:1,benchmark:'Seoul Corpus phonemic IPA word-level diagnostic',
       source:'OpenSLR SLR113 phoneme tier aligned to pWord.ortho.',
@@ -135,6 +138,7 @@ function main(){
         'Non-speech markers, unmapped labels, and phone intervals crossing word boundaries are excluded and counted in the inventory report.',
         'The reference is phonemic. It does not encode narrow allophonic voicing, release detail, speaker-specific variation, or all contextual place changes.',
         'Strict, Soft, and Super-soft use separate runtime profiles; scored-only Exact/CER and coverage-adjusted Exact must be read together.',
+        'Mode output availability is reported independently because Strict and Soft use distinct runtime profiles; only Super-soft is required to provide a candidate for every eligible occurrence.',
         'The CC BY-NC 2.0 corpus and IPA pair file are downloaded/generated only in temporary CI storage and are not committed or uploaded.'
       ]
     };
