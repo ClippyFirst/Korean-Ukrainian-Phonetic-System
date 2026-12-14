@@ -2606,3 +2606,32 @@ PR [#579](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/5
 | Further pipeline extraction | PARTIAL | Remaining 773 lines are the cross-stage orchestration; next extraction should isolate a stable boundary with existing behavior tests. |
 
 **Readiness:** software release and public deployment are verified on main. The linguistic engine remains a research prototype with explicit source-profile status; software CI does not claim speaker-level phonetic accuracy. No repository settings were changed.
+
+
+## 2026-12-14 — multi-engine research run closeout
+
+- Multi-engine workflow [49174850543](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49174850543) completed successfully (31 steps). The core UGTPHON/SIGMORPHON standard-versus-Extended report was produced; the paired report artifact is 16701970690.
+- The run's supplemental Seoul/K-SPAN/IPA-Dict matrix did not produce six-corpus Narrow scores. Its status artifact 16700689984 records BLOCKED_EXTERNAL_SOURCE: K-SPAN v2.1 bundle and pinned file requests returned HTTP 403; the DOI-versioned institutional mirror could not resolve its host. This is a source-access blocker, not a benchmark pass. Retry when DataverseNO or the mirror is reachable from the runner.
+- The official K-SPAN landing page identifies version 2.1 and CC0 1.0; the CI failure is at data transfer, not a missing public dataset record. No data were substituted or scores inferred.
+- The ByT5 and Charsiu comparative-only subjobs were skipped by configured workflow policy and are not counted as completed runs.
+
+### Final mainline checkpoint
+
+- Current main after the two merged PRs: 8b0aa6d02980b9c8491926d571bf0ff3a87e55d8.
+- Tests [49175471634](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49175471634) — PASS: Python 3.11/3.12/3.13, Browser tests/build, lock checks, clean wheel and teacher corpus.
+- Verify [49175471614](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49175471614) — PASS: browser release gate, Python regression/data integrity and clean wheel.
+- Pages [49175471606](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49175471606) — PASS: production build and live deployment smoke.
+- Visual review [49175471601](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49175471601) — PASS: desktop/tablet/mobile, responsive sizing and performance baseline.
+- PRs #579 and #580 are merged; open PR and issue counts are both zero.
+
+### Remaining ledger
+
+| Item | Status | Acceptance / next action |
+|---|---|---|
+| Application software and public deployment | DONE_VERIFIED | Mainline Tests, Verify, Pages and visual review pass. |
+| Python module decomposition | PARTIAL | Four dedicated modules; pipeline.py is 773 lines of remaining orchestration. Continue only at stable stage boundaries with parity tests. |
+| Supplemental Seoul/K-SPAN/IPA-Dict benchmark | BLOCKED_EXTERNAL_SOURCE | Retry K-SPAN v2.1 source download; then require all six corpus preparations and matrix reports before producing scores. |
+| Required checks on main | BLOCKED — repository administration | Branch protection/ruleset endpoint returns HTTP 403; repository owner must configure required status checks. |
+| ByT5/Charsiu comparative jobs | DEFERRED by workflow policy | Not required for current software release gate. |
+
+No benchmark scores were produced for the blocked supplemental matrix. The core report artifact is retained for inspection; its diagnostics remain distinct from target-transcription claims.
