@@ -46,7 +46,7 @@ The Node 24 migration audit covered all 23 workflow files. The new regression te
 
 ## Post-merge verification — main 2026-12-14
 
-**Current main:** `4806c0ba7f6d280ab76af115f5ece71d690ee628`; PR #587 was squash-merged; no open PRs or issues remain.
+**PR #587 merge commit:** `4806c0ba7f6d280ab76af115f5ece71d690ee628`; it was squash-merged into `main`; no open PRs or issues remained at this closeout checkpoint.
 
 - Tests [49277173977](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173977) — **PASS**: 1,887/1,887 browser tests; Python 3.11, 3.12 and 3.13; all runtime lock checks; clean wheel; teacher-corpus audit.
 - Verify [49277173846](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173846) — **PASS**: browser release gate, Python regression/data integrity and clean wheel. NIKL metadata-only remained **SKIPPED** by policy.
