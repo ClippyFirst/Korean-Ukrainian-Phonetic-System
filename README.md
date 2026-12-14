@@ -6,17 +6,18 @@
 - **Understanding the method:** [self-contained public methodology with inline Native/Narrow tables](system.html) · [printable Native table](docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md) · [printable Narrow v36 table](docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md)
 - **Technical implementation and evidence:** [documentation index](docs/README.md) · [IPA→Ukrainian target contract](docs/ukrainian-target-layer.md) · [research acceptance gates](research/ACCEPTANCE-GATES.md)
 
-This README retains detailed engineering notes, dated benchmark snapshots and historical research checkpoints. For the current user-facing explanation, start with `system.html`; do not treat old dated sections below as current runtime documentation.
+This README retains detailed engineering notes, dated benchmark snapshots and historical research checkpoints. For the current user-facing explanation, start with `system.html`; do not treat old dated sections below as current runtime documentation. Current Narrow v36 target-adapter acceptance is governed by DEC-2026-014; older dated notes that list an external reference set as a prerequisite for enabling the selected mappings are historical and superseded.
 
 ## Current repository state — 2026-12-14
 
 - **Public service:** [GitHub Pages app](https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/) is deployed; the mainline live-browser smoke passes.
 - **Narrow v36 target adapter:** selected inventory accepted under [DEC-2026-014](research/DECISION-LOG.md); 57 selected IPA phones/sequences are covered by 28 profile overrides and 29 inherited correspondences. The 111-row registry has 83 model-selected and 28 provisional rows.
 - **Reproducible builds:** npm lockfile/clean install and Python 3.11–3.13 locks are committed; release-gate, source-rights, generated-data, Browser, Python and wheel checks pass.
-- **Python structure:** IPA target analysis, Soft fallback handling, lexical pronunciation processing, structural Hangul analysis and Narrow reference variants have dedicated modules with compatibility exports. pipeline.py is 773 lines; the remaining orchestration is tracked in the master handoff.
-- **Remaining repository administration:** required checks on main need owner-level branch-protection access (the available GitHub connection returns HTTP 403). Current performance measurements do not justify Vite chunk splitting.
-- **Mainline:** PR #579 is merged at 050273a5a0d199e89f1d9b881838fec9b8720553; no open PRs or issues remain. Mainline tests, release Verify, responsive review and live Pages smoke pass. See the [master handoff](docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md) for exact evidence.
-- **Supplemental Korean benchmark:** the multi-engine run completed and produced the core UGTPHON/SIGMORPHON report. The Seoul/K-SPAN/IPA-Dict matrix is blocked by K-SPAN v2.1 transfer errors (HTTP 403; institutional mirror DNS failure); no six-corpus Narrow scores were produced.
+- **Python structure:** IPA target analysis, Soft fallback handling, lexical pronunciation processing, structural Hangul analysis, Narrow reference variants and morphophonological diagnostics have dedicated modules with compatibility exports. `pipeline.py` is 676 lines; the remaining code is cross-stage orchestration.
+- **Performance:** desktop/tablet/mobile review and cold-load baseline are captured. Current measurements do not justify Vite chunk splitting; keep the existing bundle boundaries.
+- **Remaining repository administration:** required checks on `main` need owner-level branch-protection access; the available GitHub API returns HTTP 403.
+- **Mainline:** PRs [#576](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/576), [#579](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/579), [#580](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/580), [#581](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/581) and [#582](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/582) are merged. No open PRs or issues remain. Implementation head: `93a066868d883c6ac58b6d5d57f106cc559311db`.
+- **Supplemental Korean benchmark:** multi-engine run [49232919470](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232919470) produced the core UGTPHON/SIGMORPHON report (artifact `16724918669`). The additional Seoul/K-SPAN/IPA-Dict aggregation is explicitly blocked in artifact `16725739495` because K-SPAN v2.1 retrieval returned HTTP 403 and its institutional mirror did not resolve. This limits that optional aggregate only; it does not block the accepted Narrow v36 adapter or software release.
 
 
 
@@ -203,7 +204,7 @@ The repository remains a software-verified, evidence-scoped research prototype, 
 
 A research-oriented Korean-to-Ukrainian pronunciation system. It analyzes Korean structure and pronunciation, represents the result as IPA (or an explicitly typed unresolved result), and only then adapts that result to Ukrainian practical orthography.
 
-> **Project status:** software-verified, evidence-scoped research prototype. It is not independently research-certified or release-ready. Passing software tests does not establish complete phonological coverage, independent IPA gold, Ukrainian target accuracy, or rights clearance for every candidate dataset.
+> **Project status:** software-verified, evidence-scoped research prototype. The Narrow v36 IPA→Ukrainian adapter is accepted for its selected inventory under DEC-2026-014. The 83 model-selected correspondences are accepted project decisions; 28 provisional rows remain candidate-only. Software CI verifies implementation, provenance, mapping coverage and cross-runtime behavior. Corpus metrics do not measure speaker-level acoustic accuracy or quantitative Ukrainian target accuracy; source rights remain tracked per dataset.
 
 ## Historical integration snapshot — 2026-11-10 (PR head d71, superseded)
 
@@ -839,11 +840,11 @@ Missing evidence is not converted into a fabricated one-to-one correspondence.
 
 ## Status
 
-**Research layer:** a tested research prototype with source-backed rule coverage, but incomplete independent IPA and target-language validation.
+**Research layer:** a tested project implementation with source-backed rule coverage, versioned IPA profiles and a project-approved Narrow v36 target adapter for its selected inventory. Per-case uncertainty and provisional statuses remain explicit. No quantitative speaker-level acoustic or Ukrainian target-accuracy claim is made.
 
-**Web layer:** a technically deployed research preview. Practical mode uses the pinned JavaScript g2pK port without NIKL or Kozak Kim overlays; its raw surface is independently regression-tested and passed to the shared IPA/target adapter. Kozak Kim's research modes own the project's NIKL rule inventory and evidence-scoped licenses. Neither mode has an independently adjudicated full IPA gold set or completed Ukrainian target review. The public UI states these limitations. The deployment workflow HTTP-smokes the public pages and runs headless Chromium; this verifies interaction and output presence, not normative pronunciation accuracy.
+**Web layer:** a deployed service with a passing live-browser smoke. Practical mode uses the pinned JavaScript g2pK port without NIKL or Kozak Kim overlays; its raw surface is regression-tested and passed to the shared IPA/target adapter. Kozak Kim's research modes own the project's NIKL rule inventory and evidence-scoped licenses. Both paths preserve source-profile and target-mapping statuses; unresolved IPA remains unavailable and provisional target rows remain candidate-only. The deployment workflow verifies public-page interaction and output behavior, not universal pronunciation accuracy.
 
-Neither layer claims official Ukrainian standardisation, exhaustive lexical attestation, acoustic narrow-IPA validation or independent expert adjudication without the corresponding evidence.
+The project does not claim official Ukrainian standardisation or exhaustive lexical coverage. Its accepted target mappings are the documented project convention in DEC-2026-014; a separate reference set is relevant only when reporting quantitative target accuracy.
 
 ## License / attribution
 

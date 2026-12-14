@@ -3303,3 +3303,53 @@ PR [#579](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/5
 | ByT5/Charsiu comparative jobs | DEFERRED by workflow policy | Not required for current software release gate. |
 
 No benchmark scores were produced for the blocked supplemental matrix. The core report artifact is retained for inspection; its diagnostics remain distinct from target-transcription claims.
+
+
+## 2026-12-14 — one-pass repository closeout after PR #582
+
+### Acceptance policy
+
+DEC-2026-014 is the controlling decision for Narrow v36 target adaptation. Internal acceptance uses the project's documented criteria: source and decision provenance, stable mapping IDs, explicit mapping status, complete coverage of the declared selected inventory, selected/provisional separation, exact profile/version/level checks, generated-data integrity, Python/Browser parity, regression tests and fail-closed handling. A separate reference set is useful for quantitative target-accuracy reporting; it is not a prerequisite for implementation, internal acceptance or software release. This supersedes older dated entries that treated such a set as a prerequisite for enabling the selected target mappings.
+
+The selected Narrow v36 inventory contains 57 IPA phones/sequences (28 profile overrides plus 29 inherited shared correspondences). The registry has 83 model-selected and 28 provisional rows. The selected mappings are accepted project decisions. Provisional rows remain candidate-only according to their explicit mapping status. The source profile remains `partial-research-only`; this does not revoke the accepted target adapter for its declared selected inventory.
+
+### Work completed in this continuation
+
+- PR [#581](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/581) merged as `a33bb0e49596f5998b6ab529991e69482f1ad2ec`; it records the completed core UGTPHON/SIGMORPHON report and the exact status of the optional six-corpus source aggregation.
+- Exact-main multi-engine run [49232919470](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232919470) completed its workflow successfully and produced the core UGTPHON/SIGMORPHON report (artifact `16724918669`). Its supplemental status artifact `16725739495` marks only the Seoul/K-SPAN/IPA-Dict six-corpus aggregation as `BLOCKED_EXTERNAL_SOURCE`: K-SPAN v2.1 requests returned HTTP 403 and the institutional mirror failed DNS. No six-corpus Narrow scores were produced; ByT5/Charsiu jobs were skipped by policy.
+- PR [#582](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/582) merged as `93a066868d883c6ac58b6d5d57f106cc559311db`. It extracts the morphophonological unresolved-context diagnostic into `pronunciation_diagnostics.py`, preserves the pipeline-level compatibility import and adds focused module tests. `pipeline.py` is reduced from 773 to 676 lines; the remaining file is cross-stage orchestration.
+- The new diagnostic module is covered by tests for exact unresolved-pair reporting, suppression by an exact lexical IPA entry and the compatibility export.
+- Desktop/tablet/mobile layout and cold-load performance baselines are captured. Current measurements do not justify Vite chunk splitting; keep it deferred.
+- PRs #576, #579, #580, #581 and #582 are merged. Open PR count: zero. Open issue count: zero.
+
+### Exact-head verification
+
+Implementation head: `93a066868d883c6ac58b6d5d57f106cc559311db`.
+
+- Tests [49232919587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232919587) — PASS: Browser tests/build, Python 3.11–3.13, lock checks, clean wheel and teacher-corpus audit.
+- Verify [49232919514](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232919514) — PASS: canonical browser release gate, Python regression/data integrity and clean wheel.
+- GitHub Pages [49232919515](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232919515) — PASS: production build and live deployment smoke.
+- Rendered desktop/tablet/mobile review [49232919477](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232919477) — PASS.
+- Narrow Exact/CER [49232919450](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232919450) — PASS.
+- Master table and research corpus artifacts [49232919541](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232919541) — PASS.
+- Morphology-consensus diagnostic [49232919457](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232919457) — PASS.
+- The exact PR #582 head also passed Tests [49232670349](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232670349), Verify [49232670477](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232670477), responsive review [49232670365](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232670365) and Narrow Exact/CER [49232670361](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49232670361).
+- ByT5 and Charsiu inference jobs were skipped by configured policy; they are not counted as passed.
+
+### Current task ledger
+
+| Task | Status | Result / remaining acceptance |
+|---|---|---|
+| Release gate, npm audit, source-rights and generated IPA target data | DONE_VERIFIED | Exact-main Verify passes. |
+| npm lockfile, Python 3.11–3.13 locks, pip checks and clean wheel | DONE_VERIFIED | Exact-main Tests/Verify pass. |
+| Browser regression, static build and live Pages smoke | DONE_VERIFIED | Exact-main Tests, Verify and deployment pass. |
+| Responsive methodology and cold-load performance baseline | DONE_VERIFIED | Desktop/tablet/mobile review and baseline capture pass; no bundle split is justified. |
+| Narrow v36 selected IPA→Ukrainian adapter | DONE_VERIFIED | Accepted under DEC-2026-014 for all 57 selected IPA phones/sequences. |
+| Selected/provisional target mapping policy | DONE_VERIFIED | 83 selected rows render; 28 provisional rows remain candidate-only. |
+| Pronunciation diagnostic module extraction | DONE_VERIFIED | New module, compatibility export and focused tests pass on exact head. |
+| Overall pipeline decomposition | PARTIAL | `pipeline.py` is 676 lines of cross-stage orchestration; further extraction is not required for the verified software release and should follow another cohesive boundary. |
+| Supplemental Seoul/K-SPAN/IPA-Dict six-corpus aggregation | BLOCKED_EXTERNAL_SOURCE | K-SPAN v2.1 file retrieval returned HTTP 403 and the institutional mirror DNS lookup failed. This blocks that optional aggregate only; no substitute data or inferred scores are used. |
+| Required status checks on `main` | BLOCKED — repository administration | Branch-protection/ruleset endpoint returns HTTP 403; owner-level configuration is required. |
+| ByT5/Charsiu comparative inference | DEFERRED | Disabled by configured workflow policy; not a software release prerequisite. |
+
+**Readiness:** software release and public deployment are verified on main. The linguistic system remains an evidence-scoped research implementation with explicit source-profile and per-mapping statuses. The accepted Narrow v36 target adapter is enabled for its selected inventory. Quantitative speaker-level or target-accuracy claims are outside the evidence established by these software checks.
