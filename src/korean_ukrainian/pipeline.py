@@ -51,14 +51,13 @@ from .lexical_pronunciations import (
     _load_lexicon as _load_lexicon_from_paths,
 )
 
+# Keep the historical pipeline-level helper import available to callers.
+from .pronunciation_diagnostics import _unlicensed_ambiguous_pronunciation_contexts
+
 
 def _load_lexicon():
     """Compatibility wrapper honoring historical pipeline-level path overrides."""
     return _load_lexicon_from_paths(_LEXICON_PATH, _INSTALLED_LEXICON_PATH)
-
-
-# Keep the historical pipeline-level helper import available to callers.
-from .pronunciation_diagnostics import _unlicensed_ambiguous_pronunciation_contexts
 
 
 from .soft_fallbacks import (
