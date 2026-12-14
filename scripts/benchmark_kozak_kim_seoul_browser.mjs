@@ -47,6 +47,15 @@ function loadPairs(path) {
   return [...counts.values()];
 }
 
+export function assertAvailabilityPolicy(modeSummaries, totalOccurrences) {
+  const superSoft = modeSummaries.find(summary => summary.mode === 'super-soft');
+  if (!superSoft) throw new Error('Super-soft availability summary is required');
+  if (superSoft.output_available_occurrences !== totalOccurrences) {
+    throw new Error('Super-soft candidate output availability must be 100%; got ' +
+      superSoft.output_available_occurrences + '/' + totalOccurrences);
+  }
+}
+
 export function evaluateMode(pairs, engine, mode, totalOccurrences) {
   let scored = 0, exact = 0, distanceTotal = 0, referenceChars = 0, outputAvailable = 0;
   let unresolved = 0, partial = 0, heuristic = 0, typedFallback = 0;
@@ -185,13 +194,7 @@ function main() {
     const totalOccurrences = pairs.reduce((sum, pair) => sum + pair.weight, 0);
     const engine = createBrowserKozakKimEngine();
     const results = MODES.map(mode => evaluateMode(pairs, engine, mode, totalOccurrences));
-    const availability = results.map(result => result.summary.output_available_occurrences);
-    if (availability[1] < availability[0] || availability[2] < availability[1]) {
-      throw new Error('Candidate output availability must be monotonic: Strict <= Soft <= Super-soft');
-    }
-    if (availability[2] !== totalOccurrences) {
-      throw new Error('Super-soft candidate output availability must be 100%; got ' + availability[2] + '/' + totalOccurrences);
-    }
+    assertAvailabilityPolicy(results.map(result => result.summary), totalOccurrences);
     const report = {
       schema_version: 1,
       benchmark: 'Seoul Corpus word-level Hangul pronunciation diagnostic',
@@ -216,6 +219,7 @@ function main() {
         'Each distinct source/reference pair is evaluated once and weighted by its corpus occurrence count.',
         'Heuristic, partial, unresolved, typed fallback, and engine-error outputs are excluded from source-resolved Exact/CER.',
         'Strict, Soft, and Super-soft remain separate runtime policies; their IPA profile IDs differ and this benchmark scores Hangul surface spelling, not IPA.',
+        'Mode output availability is reported independently because Strict and Soft use distinct runtime profiles; only Super-soft is required to provide a candidate for every eligible occurrence.',
         'The Seoul Corpus is licensed CC BY-NC 2.0. The corpus and pair file are downloaded/generated only in the CI runner and are not committed or uploaded.',
         'This corpus is an external diagnostic, not independently adjudicated normative gold; it must not be used to tune the rules and then be reported as a sealed holdout.'
       ]
