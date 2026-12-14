@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluateMode as evaluateSurface } from '../scripts/benchmark_kozak_kim_seoul_browser.mjs';
 import { evaluateMode as evaluateIpa } from '../scripts/benchmark_kozak_kim_seoul_ipa.mjs';
-import { assertAvailabilityPolicy as assertSurfaceAvailability } from '../scripts/benchmark_kozak_kim_seoul_browser.mjs';
-import { assertAvailabilityPolicy as assertIpaAvailability } from '../scripts/benchmark_kozak_kim_seoul_ipa.mjs';
+import { ACTIVE_MODES as surfaceModes, evaluateMode as evaluateSurfaceMode } from '../scripts/benchmark_kozak_kim_seoul_browser.mjs';
+import { ACTIVE_MODES as ipaModes, evaluateMode as evaluateIpaMode } from '../scripts/benchmark_kozak_kim_seoul_ipa.mjs';
 
 const typedFallbackEngine = {
   convert() {
@@ -80,15 +80,33 @@ test('unresolved empty IPA is not counted as candidate availability', () => {
 });
 
 
-test('mode-specific profiles may have non-monotonic availability while Super-soft remains complete', () => {
-  const modeSummaries = [
-    { mode: 'strict', output_available_occurrences: 8 },
-    { mode: 'soft', output_available_occurrences: 6 },
-    { mode: 'super-soft', output_available_occurrences: 10 },
-  ];
-  assert.doesNotThrow(() => assertSurfaceAvailability(modeSummaries, 10));
-  assert.doesNotThrow(() => assertIpaAvailability(modeSummaries, 10));
-  const incomplete = [...modeSummaries.slice(0, 2), { mode: 'super-soft', output_available_occurrences: 9 }];
-  assert.throws(() => assertSurfaceAvailability(incomplete, 10), /Super-soft candidate output availability must be 100%/u);
-  assert.throws(() => assertIpaAvailability(incomplete, 10), /Super-soft candidate output availability must be 100%/u);
+test('Seoul diagnostics use only the active Strict and Soft morphology policies', () => {
+  assert.deepEqual(surfaceModes, ['strict', 'soft']);
+  assert.deepEqual(ipaModes, ['strict', 'soft']);
+});
+
+test('Seoul availability is reported per active mode without a monotonicity gate', () => {
+  const surfaceEngine = {
+    convert(_source, options) {
+      if (options.morphologyMode === 'strict') {
+        return { ipa: 'p', surfaceHangul: '학꾜', pronunciation_status: 'resolved', trace: [] };
+      }
+      return { ipa: '', surfaceHangul: null, pronunciation_status: 'unresolved', trace: [] };
+    },
+  };
+  const ipaEngine = {
+    convert(_source, options) {
+      if (options.morphologyMode === 'strict') return { ipa: 'hak̚k͈jo', pronunciation_status: 'resolved', trace: [] };
+      return { ipa: '', pronunciation_status: 'unresolved', trace: [] };
+    },
+  };
+  const pairs = [{ source: '학교', gold: '학꾜', weight: 1 }];
+  const surfaceStrict = evaluateSurfaceMode(pairs, surfaceEngine, 'strict', 1);
+  const surfaceSoft = evaluateSurfaceMode(pairs, surfaceEngine, 'soft', 1);
+  const ipaStrict = evaluateIpaMode([{ source: '학교', gold: 'hak̚k͈jo', weight: 1 }], ipaEngine, 'strict', 1);
+  const ipaSoft = evaluateIpaMode([{ source: '학교', gold: 'hak̚k͈jo', weight: 1 }], ipaEngine, 'soft', 1);
+  assert.equal(surfaceStrict.summary.output_available_occurrences, 1);
+  assert.equal(surfaceSoft.summary.output_available_occurrences, 0);
+  assert.equal(ipaStrict.summary.output_available_occurrences, 1);
+  assert.equal(ipaSoft.summary.output_available_occurrences, 0);
 });
