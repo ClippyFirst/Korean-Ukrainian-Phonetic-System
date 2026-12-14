@@ -12,6 +12,7 @@ test('all JavaScript GitHub Actions use maintained Node 24-compatible major vers
     ['actions/checkout', 'v7'],
     ['actions/setup-node', 'v7'],
     ['actions/setup-python', 'v7'],
+    ['actions/configure-pages', 'v6'],
     ['actions/upload-pages-artifact', 'v5'],
     ['actions/deploy-pages', 'v5'],
     ['actions/upload-artifact', 'v7'],
@@ -30,7 +31,6 @@ test('all JavaScript GitHub Actions use maintained Node 24-compatible major vers
     }
   }
   for (const action of expected.keys()) {
-    if (action === 'mamba-org/setup-micromamba') continue;
     if (action === 'actions/upload-pages-artifact' || action === 'actions/deploy-pages') {
       assert.ok(seen.has(action), `Pages action ${action} must remain present in the deployment workflow`);
     }
