@@ -1,10 +1,10 @@
 # Current continuation — comprehensive repository audit (2026-12-14)
 
-- **Latest verified mainline baseline:** main `c9f4327b239cc20836f0c6db34c6327f8924b13e`; working branch `audit/comprehensive-repository-correction-2026-12-14`; PR #587.
+- **Current mainline:** `4806c0ba7f6d280ab76af115f5ece71d690ee628`; PR #587 merged. Audit baseline before integration: `c9f4327b239cc20836f0c6db34c6327f8924b13e`.
 - **DONE_VERIFIED — mainline software release:** exact-main Tests, Verify, Pages, responsive review and research artifact runs passed; 1,879/1,879 browser tests were recorded in the pre-audit baseline suite.
 - **DONE_VERIFIED — Narrow v36 target adapter:** accepted under DEC-2026-014 for 57 selected IPA phones/sequences; 83 selected rows and 28 provisional candidate-only rows.
 - **Adapter status:** `target_compatible=true` for the declared selected inventory; source-phonology profile remains `partial-research-only`; no target-accuracy claim.
-- **DONE_VERIFIED — current audit PR #587:** Node 24 action migration across 23 workflow files, accessible mobile table scrolling, PEP 639 wheel license metadata and status-document reconciliation passed exact-head Tests [49274850084](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850084), Verify [49274850083](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850083), rendered review [49274850062](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850062) and Narrow Exact/CER [49274850123](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850123) on head `91ad7979b7c9806d3ba90293ef243d9eeee50165`.
+- **DONE_VERIFIED — merged audit PR #587:** Node 24 action migration across 23 workflow files, accessible mobile table scrolling, PEP 639 wheel license metadata and status-document reconciliation passed post-merge Tests [49277173977](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173977), Verify [49277173846](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173846), Pages/live-browser deployment [49277173878](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173878), rendered review [49277173876](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173876) and Narrow Exact/CER [49277173920](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173920). Core multi-engine [49277173990](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173990) and MFA [49277173907](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173907) also passed; supplemental six-corpus Narrow remains externally blocked.
 - **DONE_VERIFIED — Seoul label archive:** 240/240 TextGrid files parsed, no audio downloaded; 231,626 aligned Hangul pairs and 231,625 phonemic-IPA pairs.
 - **BLOCKED_EXTERNAL_SOURCE — K-SPAN six-corpus aggregate:** K-SPAN v2.1 download requests return HTTP 403; institutional mirror DNS fails. No six-corpus scores are claimed.
 - **BLOCKED — required status checks on main:** GitHub reports `protected=false`; no repository rulesets exist. Owner-level settings are required.
@@ -12,7 +12,7 @@
 - **DEFERRED — ByT5/Charsiu:** comparative inference is disabled by workflow policy.
 - **DEFERRED — Vite chunk splitting:** performance baseline does not justify split-point changes.
 
-**Readiness:** mainline software and public deployment are verified; PR #587's exact-head software, wheel, responsive-review and Narrow Exact/CER gates passed. The language engine remains a research implementation with explicit evidence and mapping-status boundaries.
+**Readiness:** PR #587 is merged and deployed. Post-merge software, wheel, responsive-review, live-browser and core research benchmark gates passed. The supplemental six-corpus matrix remains externally blocked; the language engine remains a research implementation with explicit evidence and mapping-status boundaries.
 
 
 ---

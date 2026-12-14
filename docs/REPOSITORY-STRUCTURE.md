@@ -2,7 +2,7 @@
 
 ## Current repository state — comprehensive audit 2026-12-14
 
-- **Latest verified mainline baseline:** `main` at `c9f4327b239cc20836f0c6db34c6327f8924b13e`. The comprehensive follow-up is on `audit/comprehensive-repository-correction-2026-12-14`, [PR #587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/587).
+- **Current main:** `4806c0ba7f6d280ab76af115f5ece71d690ee628`; PR #587 merged by squash. Audit baseline before that PR: `c9f4327b239cc20836f0c6db34c6327f8924b13e`.
 - **Public methodology:** `system.html` is the self-contained user-facing explanation; `docs/WEB-SERVICE-USER-GUIDE.md` is the interface manual; `docs/methodology.md` is the technical research and benchmark archive.
 - **Runtime paths:** practical browser g2pK and Native broad v2 produce inspectable IPA and use the project's raw IPA→Ukrainian compatibility renderer with per-segment mapping traces. These paths are not the exact profile-allowlisted Narrow adapter. Narrow v36 research mode uses the typed IPA result and exact-profile target adapter.
 - **Morphology:** Strict and Soft only. Soft adds typed, low-confidence candidates for unresolved spans; candidate availability is never accuracy.
@@ -10,8 +10,8 @@
 - **Evidence status:** `target_compatible=true` describes the selected target inventory only. The source-phonology profile remains `partial-research-only`; no quantitative Ukrainian target-accuracy claim is made.
 - **Cross-runtime parity:** 36,811 IPA inputs. Python/Browser parity, generated-data integrity, profile/version guards and fail-closed behavior are covered by the current acceptance suite.
 - **Dependencies:** npm dependencies are pinned by `package-lock.json`; Python CI uses runtime-specific `requirements-ci` locks for 3.11, 3.12 and 3.13. Verify and Pages share `npm run check:release`.
-- **CI runtime migration:** PR #587 upgrades the remaining Pages, artifact, MFA and teacher-workflow actions to maintained Node 24-compatible majors across the 23 workflow files. Exact-head runtime-contract, Tests and Verify checks passed.
-- **Methodology tables:** 25 wide table wrappers are horizontally scrollable, keyboard-focusable and labelled, with a visible narrow-screen cue. Rendered visual review passed at 1440, 1024, 768, 390 and 320 px on PR #587.
+- **CI runtime migration:** PR #587 upgraded the remaining Pages, artifact, MFA and teacher-workflow actions to maintained Node 24-compatible majors across all 23 workflow files. Exact-head and post-merge runtime-contract, Tests and Verify checks passed; Pages deployment and live browser smoke passed.
+- **Methodology tables:** 25 wide table wrappers are horizontally scrollable, keyboard-focusable and labelled, with a visible narrow-screen cue. Rendered visual review passed at 1440, 1024, 768, 390 and 320 px before and after merge.
 - **Python architecture:** structural, lexical, target-analysis, fallback, Narrow-reference and diagnostic responsibilities have been extracted. `pipeline.py` remains 676 lines of cross-stage orchestration.
 - **Repository protection:** GitHub reports `protected: false`, `protection.enabled: false`, and `rulesets: none`. Required status checks are not enforced; owner-level settings are required.
 - **BLOCKED_EXTERNAL_SOURCE:** K-SPAN v2.1 download returns HTTP 403 and the institutional mirror fails DNS; no six-corpus aggregate score is claimed.
