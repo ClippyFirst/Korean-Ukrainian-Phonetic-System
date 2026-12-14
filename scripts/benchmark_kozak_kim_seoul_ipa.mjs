@@ -8,7 +8,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createBrowserKozakKimEngine, normalizeIpa, normalizeIpaBroadCandidate, editDistance } from './benchmark_kozak_kim_browser.mjs';
 
-const MODES = ['strict', 'soft', 'super-soft'];
+export const ACTIVE_MODES = Object.freeze(['strict', 'soft']);
+const MODES = ACTIVE_MODES;
 const HANGUL = /^[\uac00-\ud7a3]+$/u;
 
 function loadPairs(path) {
@@ -28,15 +29,6 @@ function loadPairs(path) {
   return [...counts.values()];
 }
 
-export function assertAvailabilityPolicy(modeSummaries, totalOccurrences) {
-  const superSoft = modeSummaries.find(summary => summary.mode === 'super-soft');
-  if (!superSoft) throw new Error('Super-soft availability summary is required');
-  if (superSoft.output_available_occurrences !== totalOccurrences) {
-    throw new Error('Super-soft candidate output availability must be 100%; got ' +
-      superSoft.output_available_occurrences + '/' + totalOccurrences);
-  }
-}
-
 export function evaluateMode(pairs, engine, mode, totalOccurrences) {
   let scored=0, exact=0, distanceTotal=0, referenceChars=0, outputAvailable=0;
   let broadScored=0, broadExact=0, broadDistanceTotal=0, broadReferenceChars=0;
@@ -46,7 +38,7 @@ export function evaluateMode(pairs, engine, mode, totalOccurrences) {
   let profile=null;
   for (const pair of pairs) {
     try {
-      const options=mode==='strict'?{morphologyMode:mode,ipaProfile:'clippyfirst-korean-broad-v1'}:{morphologyMode:mode};
+      const options={morphologyMode:mode,ipaProfile:'clippyfirst-korean-broad-v1'};
       const result=engine.convert(pair.source,options);
       if(profile===null) profile={ipa_profile:result.ipa_profile??null,ipa_profile_version:result.ipa_profile_version??null,ipa_profile_status:result.ipa_profile_status??null};
       if(result.target_status==='unavailable') targetUnavailable+=pair.weight;
@@ -121,7 +113,6 @@ function main(){
   try{
     const pairs=loadPairs(corpusPath),totalOccurrences=pairs.reduce((sum,p)=>sum+p.weight,0);
     const engine=createBrowserKozakKimEngine(),results=MODES.map(mode=>evaluateMode(pairs,engine,mode,totalOccurrences));
-    assertAvailabilityPolicy(results.map(result => result.summary), totalOccurrences);
     const report={
       schema_version:1,benchmark:'Seoul Corpus phonemic IPA word-level diagnostic',
       source:'OpenSLR SLR113 phoneme tier aligned to pWord.ortho.',
@@ -130,15 +121,15 @@ function main(){
       reference_level:'phonemic',unit:'word-level IPA sequence; not narrow phonetic gold and not Ukrainian target accuracy',
       audio_used:false,corpus_pairs:totalOccurrences,unique_source_ipa_pairs:pairs.length,
       unique_source_forms:new Set(pairs.map(p=>p.source)).size,modes:results.map(r=>r.summary),
-      paired_mode_deltas:{strict_vs_soft:compareModes(results[0],results[1]),strict_vs_super_soft:compareModes(results[0],results[2]),soft_vs_super_soft:compareModes(results[1],results[2])},
+      paired_mode_deltas:{strict_vs_soft:compareModes(results[0],results[1])},
       notes:[
         'Phone labels are mapped through Table 3 of Yun et al. (2015), DOI 10.13064/KSSS.2015.7.2.103.',
         'The adapter expands ʨ to tɕ and serializes the paper asterisk fortis marker with IPA ͈; the mapping is versioned and inspectable.',
         'Only aligned Hangul orthographic word intervals with fully contained mapped phone intervals are included.',
         'Non-speech markers, unmapped labels, and phone intervals crossing word boundaries are excluded and counted in the inventory report.',
         'The reference is phonemic. It does not encode narrow allophonic voicing, release detail, speaker-specific variation, or all contextual place changes.',
-        'Strict, Soft, and Super-soft use separate runtime profiles; scored-only Exact/CER and coverage-adjusted Exact must be read together.',
-        'Mode output availability is reported independently because Strict and Soft use distinct runtime profiles; only Super-soft is required to provide a candidate for every eligible occurrence.',
+        'Strict and Soft are the active runtime policies; scored-only Exact/CER and coverage-adjusted Exact must be read together.',
+        'Mode output availability is reported independently. It is an IPA-output diagnostic and is not an accuracy score.',
         'The CC BY-NC 2.0 corpus and IPA pair file are downloaded/generated only in temporary CI storage and are not committed or uploaded.'
       ]
     };

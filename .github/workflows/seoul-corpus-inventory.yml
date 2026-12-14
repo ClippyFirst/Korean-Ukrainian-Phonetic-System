@@ -49,7 +49,7 @@ jobs:
         run: |
           python scripts/inspect_seoul_corpus_textgrids.py --root "$RUNNER_TEMP/seoul-labels/textgrids" --output "$RUNNER_TEMP/seoul-corpus-inventory.json" --pairs-output "$RUNNER_TEMP/seoul-word-pairs.json" --ipa-pairs-output "$RUNNER_TEMP/seoul-ipa-word-pairs.json"
 
-      - name: Benchmark Strict, Soft and Super-soft on aligned Seoul word pairs
+      - name: Benchmark active Strict and Soft modes on aligned Seoul word pairs
         id: benchmark
         if: steps.inventory.outcome == 'success'
         continue-on-error: true
@@ -58,7 +58,7 @@ jobs:
             --corpus "$RUNNER_TEMP/seoul-word-pairs.json" \
             --output "$RUNNER_TEMP/seoul-surface-benchmark.json"
 
-      - name: Benchmark Strict, Soft and Super-soft against Seoul phonemic IPA
+      - name: Benchmark active Strict and Soft modes against Seoul phonemic IPA
         id: ipa_benchmark
         if: steps.inventory.outcome == 'success'
         continue-on-error: true
@@ -83,5 +83,5 @@ jobs:
       - name: Require complete archive parsing
         if: steps.inventory.outcome == 'failure' || steps.benchmark.outcome == 'failure' || steps.ipa_benchmark.outcome == 'failure'
         run: |
-          echo "The Seoul archive inventory or three-mode surface benchmark failed. Inspect the metadata artifact and runner logs before accepting this corpus."
+          echo "The Seoul archive inventory or two-mode surface benchmark failed. Inspect the metadata artifact and runner logs before accepting this corpus."
           exit 1
