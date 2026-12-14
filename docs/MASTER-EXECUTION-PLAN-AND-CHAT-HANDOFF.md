@@ -4,12 +4,27 @@
 
 - **Audit baseline main:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`.
 - **Working branch:** `audit/comprehensive-repository-correction-2026-12-14`.
-- **Audit PR:** [#587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/587).
+- **Audit PR:** [#587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/587), merged by squash as `4806c0ba7f6d280ab76af115f5ece71d690ee628`.
 - **Previous mainline closeout:** PRs #584, #585 and #586 are merged; no open PRs or issues existed immediately before PR #587.
 - **Repository settings:** GitHub reports `main.protected=false`; repository rulesets are empty. Required status checks are not enforced. Owner-level settings are needed to change this.
 - The newest dated checkpoint in this append-only handoff supersedes older status statements; older benchmark and implementation snapshots remain evidence for their named commits only.
 
-## Latest verified mainline baseline
+## Post-merge verification — main 2026-12-14
+
+**PR #587 merge commit:** `4806c0ba7f6d280ab76af115f5ece71d690ee628`; it was squash-merged into `main`; no open PRs or issues remained at this closeout checkpoint.
+
+- Tests [49277173977](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173977) — **PASS**: 1,887/1,887 browser tests; Python 3.11, 3.12 and 3.13; all runtime lock checks; clean wheel; teacher-corpus audit.
+- Verify [49277173846](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173846) — **PASS**: browser release gate, Python regression/data integrity and clean wheel. NIKL metadata-only remained **SKIPPED** by policy.
+- GitHub Pages [49277173878](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173878) — **PASS**: production deployment, public index/methodology/linked-document HTTP smoke and live browser smoke. The live browser exercised a 1,443-character Korean input, produced a 2,982-character inline candidate and 3,714-character IPA output, and passed Hanja chunk loading, result announcement, mode disclosure, clipboard-denial fallback, 390/320 px trace labels and methodology navigation.
+- Editorial visual review [49277173876](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173876) — **PASS** at 1440, 1024, 768, 390 and 320 px.
+- Narrow IPA Exact/CER [49277173920](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173920), Seoul corpus preflight [49277173909](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173909) and master/research artifact generation [49277173910](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173910) — **PASS**.
+- Multi-engine diagnostic [49277173990](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173990) — **PASS** for core UGTPHON/SIGMORPHON comparisons, mismatch/review exports, Browser parity, normalization diagnostics and artifact upload. Its supplemental Seoul/K-SPAN/IPA-Dict six-corpus Narrow report explicitly remains **BLOCKED_EXTERNAL_SOURCE**: K-SPAN v2.1 canonical endpoints returned HTTP 403 and the institutional mirror failed DNS. The status artifact records that no six-corpus Narrow scores were produced.
+- MFA Hangul/Jamo benchmark [49277173907](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173907) — **PASS**: pinned UGTPHON and SIGMORPHON inputs, CC BY 4.0 model-license checks, report-schema/denominator validation, fail-closed phone adapters and aggregate report upload. Artifact: 16747945449.
+- ByT5 and CharsiuG2P inference remained **SKIPPED** by policy; NIKL metadata-only inventory remained **SKIPPED**. None is counted as passed.
+
+The Pages deployment no longer reports the Node 20-era action-runtime warning. One separate upstream Node deprecation warning remains for `punycode` (`DEP0040`); it did not affect deployment or live smoke. The repository's `main` branch still reports `protected=false` with no rulesets; configuring required status checks remains an owner-level settings task.
+
+## Latest verified mainline baseline at audit start
 
 - Tests [49240074346](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49240074346) — PASS on main baseline: Browser suite, Python 3.11–3.13, lock freshness, clean wheel and teacher-corpus audit.
 - Verify [49240074318](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49240074318) — PASS: browser release gate, Python regression/data integrity and clean wheel; NIKL metadata-only job SKIPPED by policy.
@@ -29,7 +44,7 @@
 - Editorial visual review [49274850062](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850062) — **PASS**: rendered review at 1440, 1024, 768, 390 and 320 px; practical mode, Native and Narrow v36 profiles, and Strict/Soft choices. The methodology review confirms keyboard-focusable, labelled horizontal-scroll wrappers and visible mobile scroll cues; the 320 px document remains 320 px wide while wide tables scroll inside their wrappers. Screenshot artifact: 16745085343; performance baseline artifact: 16743059423.
 - Narrow IPA primary Exact/CER [49274850123](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850123) — **PASS**.
 - Browser G2P [49274850057](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850057), optional g2pK [49274850156](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850156), research morphology smoke [49274850259](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850259), teacher-corpus split audit [49274850095](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850095), research artifacts [49274850110](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850110), exhaustive case-register extraction [49274850085](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850085), scratch-teacher training [49274850066](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850066), and the three-seed neural teacher portfolio [49274850036](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850036) — **PASS**.
-- Multi-engine diagnostic [49274414815](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274414815) — **PASS** on earlier PR head `12a76c135e426548d208e41a19ea22997b608844`; its workflow file blob is identical to the verified head above. A fresh exact-head rerun [49274850073](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850073) is queued/running separately and is not a release-gate prerequisite.
+- Multi-engine diagnostic [49274414815](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274414815) — **PASS** on earlier PR head `12a76c135e426548d208e41a19ea22997b608844`; the later exact-code-head rerun [49274850073](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49274850073) also passed. Post-merge mainline multi-engine [49277173990](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49277173990) passed its core comparisons and artifact generation; the supplemental six-corpus Narrow matrix remains `BLOCKED_EXTERNAL_SOURCE`.
 - ByT5, CharsiuG2P and NIKL metadata-only jobs were skipped by their configured conditions/policy. No scores or source inventory are inferred from those skips.
 
 The Node 24 migration audit covered all 23 workflow files. The new regression test surfaced one remaining `upload-artifact@v4` reference in the teacher-portfolio workflow; a full workflow scan found a second in the teacher-training workflow. Both were upgraded to `v7`. The runtime-contract test now checks scoped action identifiers, Pages configuration and MFA setup.
@@ -44,14 +59,16 @@ The Node 24 migration audit covered all 23 workflow files. The new regression te
 | Documentation status and decision reconciliation | DONE_VERIFIED | Current baseline, run IDs, active Strict/Soft contract, DEC-2026-014 target status and administration state reconciled; exact-head documentation tests passed. |
 | Node 24 GitHub Actions migration | DONE_VERIFIED | All 23 workflow files reviewed; remaining teacher-workflow artifact actions upgraded to v7; exact-head runtime-contract and workflow checks passed. |
 | Methodology table accessibility | DONE_VERIFIED | 25 wide wrappers are keyboard-focusable and labelled with a visible scroll cue; rendered review passed at 1440/1024/768/390/320 px. |
-| Python wheel license metadata | DONE_VERIFIED | PEP 639 LicenseRef and LICENSE file declared; exact-head clean-wheel metadata and installation checks passed. |
+| Python wheel license metadata | DONE_VERIFIED | PEP 639 LicenseRef and LICENSE file declared; exact-head and post-merge clean-wheel metadata and installation checks passed. |
+| MFA Hangul/Jamo external benchmark | DONE_VERIFIED | Post-merge run 49277173907 passed pinned UGTPHON/SIGMORPHON inference, CC BY 4.0 model-license checks, schema/denominator validation and aggregate artifact upload. |
+| Core multi-engine benchmark | DONE_VERIFIED | Post-merge run 49277173990 passed core UGTPHON/SIGMORPHON comparisons, Browser parity and diagnostic exports; the separate six-corpus Narrow report is explicitly blocked. |
 | Python pipeline decomposition | PARTIAL | Dedicated modules exist; 676-line cross-stage orchestration remains. |
 | K-SPAN v2.1 six-corpus aggregate | BLOCKED_EXTERNAL_SOURCE | Official retrieval HTTP 403; institutional mirror DNS failure. |
 | Required status checks on main | BLOCKED — repository administration | `protected=false`; no rulesets. Owner-level configuration required. |
 | ByT5/Charsiu comparative inference | DEFERRED | Disabled by workflow policy. |
 | Vite chunk splitting | DEFERRED | Existing performance evidence does not justify split-point changes. |
 
-**Readiness:** mainline software and Pages deployment are verified, and PR #587's exact-head Tests, Verify, visual review and Narrow Exact/CER gates passed. The software changes are ready for integration. The language engine remains an evidence-scoped research implementation; no universal Korean pronunciation or Ukrainian target-accuracy claim is made.
+**Readiness:** PR #587 is merged and deployed. Post-merge Tests, Verify, Pages/live-browser smoke, visual review, Narrow Exact/CER, core multi-engine and MFA gates passed. The software release is verified; the supplemental six-corpus matrix remains externally blocked, and the language engine remains an evidence-scoped research implementation without a universal Korean pronunciation or Ukrainian target-accuracy claim.
 
 ## Previous mainline closeout — detailed historical evidence
 
