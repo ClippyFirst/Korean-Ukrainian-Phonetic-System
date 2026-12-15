@@ -2733,3 +2733,64 @@ Implementation head: `93a066868d883c6ac58b6d5d57f106cc559311db`.
 | ByT5/Charsiu comparative inference | DEFERRED | Disabled by configured workflow policy; not a software release prerequisite. |
 
 **Readiness:** software release and public deployment are verified on main. The linguistic system remains an evidence-scoped research implementation with explicit source-profile and per-mapping statuses. The accepted Narrow v36 target adapter is enabled for its selected inventory. Quantitative speaker-level or target-accuracy claims are outside the evidence established by these software checks.
+
+
+## 2026-12-15 — IPA trace extraction, benchmark recovery, and mainline closeout
+
+### Starting point and changes
+
+- Starting main commit for this continuation: `e5f33e2d69ec5863ac214f962124f7d91eb114a4`.
+- PR [#590](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/590) merged as `1ad78d524e840961b562fe473d3b560faef3be40`. It extracts IPA trace/provenance assembly into `src/korean_ukrainian/ipa_trace.py`, retaining `pipeline.build_ipa_trace` as a compatibility import. Source spans, word/syllable boundaries, phonemic/broad/narrow trace ordering, variant evidence references, uncertainty text, and source alignment remain constructed from the same layer outputs. The extracted module does not generate or select IPA.
+- `pipeline.py` was reduced from 676 to 457 lines. The remaining top-level work is two cross-stage orchestration functions; no additional extraction was made without another independently testable ownership boundary.
+- PR [#591](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/591) merged as `951cad6291ea1d1ea1db726c3c67b985be02445a`. The Multi-engine job now removes the hosted runner's unrelated `packages.microsoft.com` apt source before installing its Ubuntu-only dependencies. This resolves the observed HTTP 403 before benchmark setup; it changes neither project runtime dependencies nor linguistic behavior.
+
+### Exact-main verification
+
+Final main: `951cad6291ea1d1ea1db726c3c67b985be02445a`.
+
+- Mainline check-runs: **23 success, 5 skipped, 0 failure, 0 pending**.
+- Tests [49556933176](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49556933176) — PASS: Python 3.11/3.12/3.13, lock freshness, wheel installation, Browser tests/build and teacher-corpus audit.
+- Verify [49556933121](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49556933121) and [49557073936](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49557073936) — PASS: Python regression/data integrity, Browser release gate and clean wheel.
+- Pages deployment [49556933045](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49556933045) — PASS.
+- Rendered desktop/tablet/mobile review [49556932993](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49556932993) — PASS.
+- Master table and research corpus artifacts [49556933132](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49556933132) — PASS.
+- Exact-main Multi-engine benchmark [49556933007](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49556933007) — PASS; artifacts: diagnostic `16890946217`, paired standard-vs-Extended report `16887038358`.
+- The benchmark's ByT5, CharsiuG2P and neural-pairing subjobs were SKIPPED by workflow policy. The official NIKL metadata-only job was also SKIPPED by policy. These are not passes and no neural-inference result is claimed.
+
+### Benchmark recovery and evidence limits
+
+The earlier K-SPAN v2.1 transfer blocker is resolved for this mainline run: the pinned sources were fetched, hash-checked and prepared. The diagnostic artifact now contains six tracks and 10 engine predictions per track, plus five symmetric normalization stages (330 engine × track × stage cells). The six tracks are UGTPHON, SIGMORPHON, Seoul Corpus SLR113, K-SPAN Modern, K-SPAN Conservative and IPA-Dict Korean.
+
+The Narrow v36 summary reports the following primary strict results (Exact / eligible denominator; rates are not interchangeable across reference layers):
+
+| Track | Strict Exact | Strict CER | Additional qualification |
+|---|---:|---:|---|
+| UGTPHON | 197 / 2,703 (7.29%) | 23.65% | Source reference layer not independently adjudicated in this run. |
+| SIGMORPHON | 0 / 999 (0%) | 22.88% | 52 source-listed multi-pronunciation tokens retained; reference layer not independently adjudicated here. |
+| Seoul SLR113 | 6 / 966 (0.62%) | 96.17% | Phonemic word-level reference, not narrow phonetic gold. |
+| K-SPAN Modern | 0 / 994 (0%) | 80.08% | K-SPAN source-field reconciliation warning below. |
+| K-SPAN Conservative | 0 / 993 (0%) | 76.02% | Same source-field reconciliation warning. |
+| IPA-Dict Korean | 14 / 996 (1.41%) | 23.47% | Wiktionary-derived; not independent of SIGMORPHON lineage. |
+
+For Seoul and the two K-SPAN tracks, the report additionally emits a separately labelled reference-aware primary score using explicit profile-scoped alternatives: Seoul 306/966 (31.68%; coverage-adjusted 30.60%; CER 25.60%), K-SPAN Modern 120/994 (12.07%; coverage-adjusted 12.00%; CER 24.26%), and K-SPAN Conservative 135/993 (13.60%; coverage-adjusted 13.50%; CER 24.62%). These are accepted-alternative scores under the named reference profiles, not raw strict Exact, not independently adjudicated narrow-phonetic accuracy, and not Ukrainian target-accuracy measurements.
+
+K-SPAN integrity remains **WARN**, not PASS: the parallel `ModernKey`/`ConservativeKey` to source `ModernPhon`/`ConservativePhon` cross-check differs in 22,843 rows (13,078 modern; 9,765 conservative). The preparation deliberately converts the source-provided WorldBet phonetic fields and never lets key fields override those source labels; the workflow asserts and exposes this warning. K-SPAN scoring is therefore available for diagnostic comparison, but its parallel-field discrepancy still needs source-level reconciliation before stronger data-integrity claims.
+
+Other evidence limits: K-SPAN Modern and Conservative are two tracks from one database, not independent datasets; Seoul references are phonemic; IPA-Dict is Wiktionary-derived; and this benchmark does not score Ukrainian target orthography. The aggregate artifact intentionally omits token-level text and raw IPA examples. Do not infer speaker-level accuracy or a normative Korean IPA standard from these scores.
+
+### Updated task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| IPA trace/provenance module extraction | DONE_VERIFIED | PR #590 merged; focused source-span, boundary, trace-layer, variant-evidence and compatibility tests passed on exact head. |
+| Pipeline decomposition | PARTIAL | `pipeline.py` reduced 676 → 457 lines; remaining two functions orchestrate multiple stages. Further extraction requires a cohesive independently testable boundary. |
+| Multi-engine apt 403 recovery | DONE_VERIFIED | PR #591 merged; exact-main benchmark completed successfully after dependency installation. |
+| Six-track, 10-engine benchmark execution | DONE_VERIFIED | Exact-main run and artifacts produced; optional neural subjobs remain skipped. |
+| K-SPAN parallel key/WorldBet reconciliation | PARTIAL / EVIDENCE-LIMITED | 22,843 mismatches are explicitly surfaced; reconcile against source documentation or an independently verified source export before treating both field families as consistent. |
+| Independent adjudication of IPA reference layers | TODO / EVIDENCE-LIMITED | Requires expert review of the applicable source environments and alternatives; benchmark execution alone does not adjudicate gold. |
+| Ukrainian target accuracy benchmark | TODO | Requires a separately sourced/adjudicated Ukrainian target reference set and its own scoring contract. |
+| Required branch-protection checks | BLOCKED — repository administration | Previous ruleset/branch-protection reads returned HTTP 403; owner-level configuration remains outside this change. |
+| ByT5/Charsiu comparative inference | DEFERRED by workflow policy | No inference result is claimed; not required for software CI. |
+| PR/issue backlog | DONE_VERIFIED | No open pull requests or issues at closeout. |
+
+**Readiness:** software release and public deployment are verified on main. The six-track diagnostic benchmark is now executable and its artifacts are retained, but the linguistic system remains an evidence-scoped research implementation. The K-SPAN field discrepancy and independent reference adjudication prevent stronger scientific-accuracy claims; Ukrainian target accuracy remains unmeasured.
