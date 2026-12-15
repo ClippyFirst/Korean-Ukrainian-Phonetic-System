@@ -1,7 +1,4 @@
 from __future__ import annotations
-import json
-import re
-import unicodedata
 from .phonology import parse_syllables
 from .rules import apply_ordered_rules
 from .ipa import generate_vowel_variants, realize_syllables, nucleus_ipa, render_syllable_sequence, NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL
