@@ -52,7 +52,7 @@ Configuration, generated files and purely editorial changes may not admit a mean
 - A minimal diff must still update every affected caller, test, fixture, generated artifact, documentation page and workflow.
 - Keep third-party code, datasets and license notices within their existing ownership boundaries.
 
-## 4.1 Decision quality and complete scope
+### 4.1 Decision quality and complete scope
 
 - Resolve uncertainty from the current request, repository instructions, specifications, code, tests and handoff before asking the user to repeat known context.
 - State assumptions when they materially affect behavior, evidence, compatibility or ownership. Ask only when an essential consequential decision cannot be recovered; do not use clarification to defer independently executable work.
