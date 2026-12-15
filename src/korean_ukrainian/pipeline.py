@@ -191,6 +191,7 @@ def phoneticize_korean(text,*,rule_ids=None,boundary_mode="same_word",ipa_level=
         phonemic_layer=phonemic_layer,
         broad_layer=broad_layer,
         narrow_layer=narrow_layer,
+        ipa_level=ipa_level,
         soft_fallback_contexts=soft_fallback_contexts,
         all_traces=all_traces,
         narrow_reference_vowel_quality_by_hangul=NARROW_REFERENCE_VOWEL_QUALITY_BY_HANGUL,
