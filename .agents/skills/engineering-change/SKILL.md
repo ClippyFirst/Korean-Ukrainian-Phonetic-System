@@ -52,6 +52,14 @@ Configuration, generated files and purely editorial changes may not admit a mean
 - A minimal diff must still update every affected caller, test, fixture, generated artifact, documentation page and workflow.
 - Keep third-party code, datasets and license notices within their existing ownership boundaries.
 
+### 4.1 Decision quality and complete scope
+
+- Resolve uncertainty from the current request, repository instructions, specifications, code, tests and handoff before asking the user to repeat known context.
+- State assumptions when they materially affect behavior, evidence, compatibility or ownership. Ask only when an essential consequential decision cannot be recovered; do not use clarification to defer independently executable work.
+- Prefer the smallest **complete** change, not the fewest lines or the smallest phase. Avoid speculative features, abstractions and unrelated cleanup, but do not omit requested outcomes merely to keep a diff small.
+- For a multi-part request, map every independently required outcome to an acceptance check or explicit handoff. Continue through all feasible work; do not stop after reconnaissance, an audit, a plan, one implementation batch or one phase.
+- A blocker must name the specific missing dependency/evidence, its consequence and the acceptance condition that would clear it. Do not relabel unfinished work as done.
+
 ## 5. Documentation and records
 
 - Update the existing canonical document or index for the subject.
@@ -75,8 +83,9 @@ Do not assume every command applies to every change. Inspect the package scripts
 
 ## 7. Finish and hand off
 
-- Review the complete diff against the request and the repository standards.
+- Review the complete diff against every requested outcome and the repository standards.
 - Verify no unrelated files or generated-artifact drift were introduced.
+- After the final edit, re-run every affected acceptance check on the final commit; evidence from an earlier commit or a pre-edit run does not certify the final state.
 - Update the relevant canonical handoff with branch, start/head SHA, changed areas, verification and unresolved items.
 - Commit coherent changes on a dedicated branch. Do not merge or release unless explicitly requested and the required gates are met.
 - Report concrete outcomes and remaining blockers. Never say “all done” when a relevant gate was skipped or blocked.

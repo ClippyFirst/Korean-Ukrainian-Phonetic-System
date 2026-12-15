@@ -74,6 +74,21 @@ test('new agent documentation uses valid local Markdown links', () => {
   }
 });
 
+test('Karpathy principles are attributed and operationalized without copying upstream skill text', () => {
+  for (const phrase of [
+    '2c606141936f1eeef17fa3043a72095b4765b9c2',
+    'explicit assumptions',
+    'smallest complete change',
+    'no upstream skill text is copied',
+  ]) assert.ok(workflowGuide.includes(phrase), 'missing Karpathy adoption boundary: ' + phrase);
+  const engineering = read('.agents/skills/engineering-change/SKILL.md');
+  for (const phrase of [
+    'smallest **complete** change',
+    'do not stop after reconnaissance',
+    're-run every affected acceptance check on the final commit',
+  ]) assert.ok(engineering.includes(phrase), 'missing engineering discipline: ' + phrase);
+});
+
 test('Unlazy is adopted as a gate/evidence discipline without importing its execution machinery', () => {
   for (const phrase of [
     '16671491f6679ad9378f52604d3bc2415b4120c7',
