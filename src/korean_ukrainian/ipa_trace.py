@@ -14,6 +14,7 @@ def build_ipa_trace(
     phonemic_layer,
     broad_layer,
     narrow_layer,
+    ipa_level,
     soft_fallback_contexts,
     all_traces,
     narrow_reference_vowel_quality_by_hangul,
