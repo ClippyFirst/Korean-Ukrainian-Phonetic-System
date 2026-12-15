@@ -132,9 +132,20 @@ The following repositories informed this operating model. The project adapts sel
 | Upstream | Revision reviewed | Selected practice | Project-specific adaptation |
 |---|---|---|---|
 | [Leonxlnx/unlazy](https://github.com/Leonxlnx/unlazy) | [`16671491`](https://github.com/Leonxlnx/unlazy/tree/16671491f6679ad9378f52604d3bc2415b4120c7) | Explicit acceptance gates, observable command oracles, evidence freshness and re-verification | Applied through existing registers and exact-head verification; no second gate runner, approval store, hook or lease system |
+| [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | [`2c606141`](https://github.com/multica-ai/andrej-karpathy-skills/tree/2c606141936f1eeef17fa3043a72095b4765b9c2) | Explicit assumptions, simplicity, surgical scope and verifiable goals | Applied through `engineering-change`: resolve context before asking, make the smallest complete change, avoid speculative scope and verify every requested outcome; no upstream skill text is copied |
 | [obra/superpowers](https://github.com/obra/superpowers) | [`22f0b463`](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7) | Red/green TDD, systematic root-cause debugging, verification before completion | Applied through `engineering-change` and `phonetic-engineering`; no blanket rule that every prose/config edit must have a contrived failing test |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | [`4ae2317d`](https://github.com/mattpocock/skills/tree/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d) | Separate spec compliance from engineering standards; trace research claims to primary sources; keep docs discoverable | Applied through `change-review`, NIKL evidence workflows and this navigation guide; no dependency on its external issue-tracker setup or subagent orchestration |
 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | [`96608e07`](https://github.com/DietrichGebert/ponytail/tree/96608e078b2d5ea607c5c3b8b5a54d1c1fba6846) | Risk-first repository audit, trace real data flow, concrete findings, smallest complete fix | Applied through `repository-audit` and `change-review`; benchmark savings/scoreboard claims are not imported as evidence about this project |
+
+### Karpathy Guidelines — disciplined decisions and scope
+
+Reviewed source: [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills/tree/2c606141936f1eeef17fa3043a72095b4765b9c2), commit `2c606141936f1eeef17fa3043a72095b4765b9c2` (default-branch snapshot reviewed 2026-12-15). The core skill emphasizes explicit assumptions, simplicity, surgical edits and verifiable goals.
+
+**Adopt:** first recover intent from the request, current code, specifications and existing records; state consequential assumptions; make the smallest change that fully satisfies the request; avoid speculative abstractions and unrelated cleanup; tie each changed area to an acceptance criterion; verify the result rather than relying on a completion narrative. These practices are now explicit in `.agents/skills/engineering-change/SKILL.md`.
+
+**Project-specific correction:** “stop and ask when unclear” is not a reason to interrupt work for ambiguity that can be resolved from repository evidence or existing owner decisions. Ask only when an essential, consequential decision genuinely cannot be recovered. Likewise, “simplicity first” means no unnecessary complexity, not stopping after a plan, audit, first implementation batch or partial phase. Multi-outcome tasks continue through every feasible acceptance item; blockers are recorded with their exact cause and acceptance condition.
+
+**Reuse boundary:** no verbatim skill text is copied. The upstream skill metadata declares MIT, but the inspected default-branch root did not expose a standalone `LICENSE` file; this integration therefore adopts attributed high-level practices only and does not rely on an unverified redistribution assumption.
 
 ### Practices deliberately not imported
 
