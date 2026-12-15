@@ -136,6 +136,10 @@ jobs:
       - name: Install the native engine, comparison dependencies, and eSpeak NG
         run: |
           set -euo pipefail
+          # Hosted images may ship a Microsoft apt source that currently returns
+          # HTTP 403. This benchmark needs only Ubuntu packages, so remove that
+          # unrelated source from the ephemeral runner before refreshing indexes.
+          sudo grep -RIlZ 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | sudo xargs -0 -r rm -f || true
           sudo apt-get update
           sudo apt-get install --yes espeak-ng default-jre-headless
           python -m pip install --upgrade pip
