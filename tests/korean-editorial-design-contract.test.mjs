@@ -85,17 +85,16 @@ test('technical IPA layers are collapsed and follow the single research-engine c
   assert.doesNotMatch(html,/Акустичні вимірювання|контекст мовця/u);
 });
 
-test('expanded methodology contents are grouped by user task and linguistic layer',()=>{
+test('expanded methodology contents are grouped by the nine-section template',()=>{
   const html=read('system.html');
   const tocStart=html.indexOf('<nav class="methodology-toc"');
   const tocEnd=html.indexOf('</nav>',tocStart);
   const toc=html.slice(tocStart,tocEnd);
   assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,5);
   assert.equal((toc.match(/<li>/gu)||[]).length,15);
-  for(const heading of ['Призначення й режими','Корейська вимова','Українська передача','Повна методика','Статуси, межі й джерела']) assert.ok(toc.includes(heading));
-  for(const id of ['methodology-00a','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16']) assert.ok(toc.includes('href="#'+id+'"'));
+  for(const heading of ['Призначення й принцип','Фонетична система','Практична транскрипція','Рушії та адаптери','Порівняльні результати']) assert.ok(toc.includes(heading));
+  for(const id of ['methodology-00a','methodology-02','methodology-03','methodology-04','methodology-05','methodology-06','methodology-07','full-onsets','full-vowels','full-codas','methodology-08','engine-profiles','engine-modes','methodology-18','benchmark-comparison']) assert.ok(toc.includes('href="#'+id+'"'));
 });
-
 test('the page uses no object-level heading or footer strips',()=>{
   for(const page of ['index.html','system.html']){
     const html=read(page);
@@ -115,25 +114,25 @@ test('only the input and answer workbench windows are stacked',()=>{
   assert.doesNotMatch(css,/\.editorial-site \.hero,\s*\.editorial-site \.workspace-layout/su);
 });
 
-test('expanded methodology keeps a vertical reading sequence and inspectable examples',()=>{
+test('expanded methodology keeps the nine-section reading sequence and complete tables',()=>{
   const html=read('system.html');
   const css=read('src/styles/editorial.css');
   assert.match(html,/id="methodology-user-guide"/u);
   assert.match(html,/class="methodology-toc"/u);
   assert.match(html,/class="research-reference-list"/u);
-  for(const id of ['methodology-01','methodology-02c-kozak-kim','methodology-03','methodology-04','methodology-05','methodology-16','methodology-14-reference-tables']) assert.match(html,new RegExp('<h2 id="'+id+'">','u'));
-  assert.equal((html.match(/class="doc-section"/gu)||[]).length,15);
+  for(const id of ['methodology-01','methodology-02','methodology-03','methodology-04','methodology-05','methodology-06','methodology-07','methodology-08','methodology-18']) assert.match(html,new RegExp('<h2 id="'+id+'">','u'));
+  assert.match(html,/id="methodology-14-reference-tables"/u);
+  assert.equal((html.match(/class="doc-section"/gu)||[]).length,9);
   const moduleStarts=[...html.matchAll(/<section[^>]*class="[^"]*doc-section[^"]*"[^>]*>/gu)].map(match=>match.index);
-  assert.equal(moduleStarts.length,15,'the public method has fifteen ordered content modules');
+  assert.equal(moduleStarts.length,9,'the public method has nine ordered content sections');
   moduleStarts.forEach((moduleStart,index)=>{
     const moduleEnd=moduleStarts[index+1]??html.indexOf('</main>',moduleStart);
     const module=html.slice(moduleStart,moduleEnd);
-    assert.match(module,/<table\b|<ul\b|<ol\b|class="[^"]*(?:layers|rule-grid|limits|callout|decision-table|research-reference-list)[^"]*"/u,`methodology module ${index+1} contains a real content object`);
+    assert.match(module,/<table\b|<ul\b|<ol\b|class="[^"]*(?:layers|rule-grid|callout|decision-table)[^"]*"/u,`methodology section ${index+1} contains a real content object`);
   });
   assert.match(css,/\.editorial-site\.system-page \.doc-section\s*\{[^}]*display:block/su);
-  assert.match(css,/\.editorial-site \.system-intro\{[^}]*border:0/su);
+  assert.match(css,/\.editorial-site\.system-intro\{[^}]*border:0/su);
 });
-
 test('jogakbo palette is restrained and action contrasts remain accessible',()=>{
   const css=read('src/styles/editorial.css');
   for(const token of ['--jogakbo-ink:var(--palette-ink)','--jogakbo-jade:var(--palette-jade)','--jogakbo-blue:var(--palette-blue)','--jogakbo-ochre:var(--palette-ochre)','--jogakbo-clay:var(--palette-clay)','--jogakbo-ground:var(--palette-paper)']){
@@ -152,14 +151,13 @@ test('jogakbo palette is restrained and action contrasts remain accessible',()=>
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)/u);
 });
 
-test('user-facing terminology stays Ukrainian and the input remains placeholder-free',()=>{
+test('user-facing terminology follows the nine-section methodology and the input remains placeholder-free',()=>{
   const service=read('index.html');
   const methodology=read('system.html');
   assert.match(service,/Романізація \(RR\)/u);
   assert.doesNotMatch(service,/Revised Romanization/u);
-  assert.match(methodology,/Переглянута романізація \(RR\)/u);
-  assert.doesNotMatch(methodology,/Revised Romanization/u);
-  assert.match(methodology,/Головне за хвилину/u);
+  assert.doesNotMatch(methodology,/Переглянута романізація|ханча|Hanja/u);
+  assert.match(methodology,/Структура методології/u);
   assert.match(methodology,/Методологія простежує шлях від Hangul через фонологічний аналіз та IPA до українського запису/u);
   assert.doesNotMatch(methodology,/Детальні дослідницькі матеріали винесені окремо/u);
   assert.doesNotMatch(methodology,/джогакбо/u);
@@ -168,7 +166,6 @@ test('user-facing terminology stays Ukrainian and the input remains placeholder-
   assert.ok(start>=0);
   assert.doesNotMatch(service.slice(start,end),/placeholder=/u);
 });
-
 test('the specimen keeps its three-colour editorial hierarchy without object labels',()=>{
   const css=read('src/styles/editorial.css');
   assert.match(css,/\.editorial-site \.specimen-flow p span\{display:none\}/u);
