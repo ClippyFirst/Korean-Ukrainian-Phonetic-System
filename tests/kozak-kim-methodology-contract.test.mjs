@@ -233,7 +233,7 @@ test('benchmark winners use the verified Alternative-aware matrix and difficulty
   assert.match(system, /KoG2P 2019<\/strong><\/td><td>83,1/u);
   assert.match(system, /ClippyFirst Native v2<\/strong><\/td><td>79,5/u);
   assert.match(system, /Modern і Conservative разом мають вагу 3/u);
-  assert.match(system, /не є відсотком правильної вимови/u);
+  assert.match(system, /не відсоток правильної вимови/u);
 });
 
 test('weighted benchmark scores are reproducible from the displayed Exact and CER cells', () => {
