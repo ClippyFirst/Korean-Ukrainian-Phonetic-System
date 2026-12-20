@@ -55,7 +55,7 @@ test('Narrow v36 sʰ mapping preserves aspiration with profile provenance', () =
   assert.equal(traced.unknown, '');
   assert.equal(traced.status, 'model-selected');
   assert.equal(traced.tokens.map(token => token.ukrainian).join(''), "с'");
-  assert.equal(traced.tokens[0].source_ref.endsWith('#narrow-v36-target-adaptation'), true);
+  assert.equal(traced.tokens[0].source_ref.endsWith('docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md'), true);
 });
 
 test('Narrow v36 target override rows have matching Browser IPA-to-Ukrainian mappings', () => {
