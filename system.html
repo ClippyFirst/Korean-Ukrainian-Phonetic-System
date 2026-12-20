@@ -72,7 +72,7 @@
       </ol></section>
       <section class="methodology-toc-group" aria-labelledby="toc-benchmarks"><h3 id="toc-benchmarks">Порівняльні результати</h3><ol>
         <li><a href="#methodology-18">Результати бенчмарків</a></li>
-        <li><a href="#benchmark-comparison">Порівняння трьох рушіїв</a></li>
+        <li><a href="#benchmark-comparison">Матриця 11 рушіїв</a></li>
       </ol></section>
     </div>
   </nav>
@@ -555,22 +555,60 @@
   <section class="doc-section">
     <div class="doc-content">
       <h2 id="methodology-18"><span class="heading-index">09</span> — Результати бенчмарків</h2>
-      <p>У корейському довіднику порівнюються три рушії: авторський ClippyFirst Native, g2pk 0.9.4 та KoG2P 2019. У таблиці наведено точні збіги у форматі «кількість / оцінені форми», відсоток Exact match і символьну похибку CER. Менше значення CER означає ближчий збіг із референтним записом.</p>
-      <h3 id="benchmark-comparison">Порівняння трьох рушіїв на шести тестових доріжках</h3>
-      <div class="decision-table benchmark-comparison-table" tabindex="0" role="group" aria-label="Результати трьох рушіїв на шести корпусних доріжках; таблицю можна прокручувати">
-        <table><thead><tr><th>Рушій</th><th>UGTPHON</th><th>SIGMORPHON 2021</th><th>Seoul SLR113</th><th>K-SPAN Modern</th><th>K-SPAN Conservative</th><th>IPA-Dict Korean</th></tr></thead><tbody>
+      <p>Бенчмарки корейського довідника перевіряють корейський бік системи: перетворення хангиля на вимовну форму або IPA. Основна порівняльна матриця охоплює <strong>11 рушіїв і шість тестових доріжок</strong>. Окремо перевірялися режими авторського рушія, повнокорпусні дані Seoul Corpus та модель Montreal Forced Aligner.</p>
+
+      <h3 id="benchmark-comparison">Основна матриця: 11 рушіїв × 6 тестових доріжок</h3>
+      <p>Наведено точні збіги у форматі «кількість / оцінені форми (Exact)» і символьну похибку CER. У кожній клітинці спочатку подано Exact, після крапки з комою — CER. Це підтверджена матриця з 66 результатів: десять базових рушіїв і окремий профіль ClippyFirst Narrow v36.</p>
+      <div class="decision-table benchmark-comparison-table" tabindex="0" role="group" aria-label="Результати одинадцяти рушіїв на шести корейських тестових доріжках; таблицю можна прокручувати">
+        <table><thead><tr><th>Рушій</th><th>UGTPHON<br>n=2703</th><th>SIGMORPHON<br>n=999</th><th>Seoul SLR113<br>n=1000</th><th>K-SPAN Modern<br>n=1000</th><th>K-SPAN Conservative<br>n=1000</th><th>IPA-Dict Korean<br>n=946</th></tr></thead><tbody>
           <tr><td><strong>ClippyFirst Native v2</strong></td><td>90/2702 · 3,33%<br>CER 28,53%</td><td>28/998 · 2,81%<br>CER 29,87%</td><td>140/966 · 14,49%<br>CER 40,42%</td><td>134/994 · 13,48%<br>CER 23,34%</td><td>114/993 · 11,48%<br>CER 23,12%</td><td>22/943 · 2,33%<br>CER 29,13%</td></tr>
           <tr><td><strong>g2pk 0.9.4</strong></td><td>36/2703 · 1,33%<br>CER 39,40%</td><td>0/999 · 0,00%<br>CER 40,14%</td><td>114/1000 · 11,40%<br>CER 63,48%</td><td>2/1000 · 0,20%<br>CER 46,23%</td><td>3/1000 · 0,30%<br>CER 43,89%</td><td>2/946 · 0,21%<br>CER 39,54%</td></tr>
+          <tr><td><strong>g2p_ko 1.0.0</strong></td><td>36/2703 · 1,33%<br>CER 39,52%</td><td>0/999 · 0,00%<br>CER 40,06%</td><td>114/1000 · 11,40%<br>CER 63,46%</td><td>2/1000 · 0,20%<br>CER 46,26%</td><td>3/1000 · 0,30%<br>CER 43,89%</td><td>2/945 · 0,21%<br>CER 39,52%</td></tr>
           <tr><td><strong>KoG2P 2019</strong></td><td>86/2703 · 3,18%<br>CER 36,41%</td><td>14/999 · 1,40%<br>CER 37,34%</td><td>212/1000 · 21,20%<br>CER 32,02%</td><td>371/1000 · 37,10%<br>CER 10,23%</td><td>307/1000 · 30,70%<br>CER 10,91%</td><td>12/946 · 1,27%<br>CER 38,26%</td></tr>
+          <tr><td><strong>HAMA 1.7.0</strong></td><td>47/2703 · 1,74%<br>CER 39,69%</td><td>7/999 · 0,70%<br>CER 39,69%</td><td>144/1000 · 14,40%<br>CER 43,01%</td><td>81/1000 · 8,10%<br>CER 23,96%</td><td>75/1000 · 7,50%<br>CER 24,02%</td><td>9/946 · 0,95%<br>CER 41,28%</td></tr>
+          <tr><td><strong>kokorog2p 0.9.15</strong></td><td>75/2703 · 2,77%<br>CER 42,17%</td><td>8/999 · 0,80%<br>CER 44,54%</td><td>167/1000 · 16,70%<br>CER 36,55%</td><td>290/1000 · 29,00%<br>CER 19,50%</td><td>249/1000 · 24,90%<br>CER 19,63%</td><td>8/946 · 0,85%<br>CER 43,77%</td></tr>
+          <tr><td><strong>KoG2Padvanced 2022</strong></td><td>36/2703 · 1,33%<br>CER 39,72%</td><td>0/999 · 0,00%<br>CER 40,25%</td><td>114/1000 · 11,40%<br>CER 62,44%</td><td>2/1000 · 0,20%<br>CER 47,06%</td><td>3/1000 · 0,30%<br>CER 45,38%</td><td>2/946 · 0,21%<br>CER 39,35%</td></tr>
+          <tr><td><strong>hangul_to_ipa 2026</strong></td><td>69/2703 · 2,55%<br>CER 40,66%</td><td>16/999 · 1,60%<br>CER 43,84%</td><td>18/1000 · 1,80%<br>CER 51,61%</td><td>98/1000 · 9,80%<br>CER 30,65%</td><td>92/1000 · 9,20%<br>CER 30,62%</td><td>10/946 · 1,06%<br>CER 43,81%</td></tr>
+          <tr><td><strong>eSpeak NG Korean</strong></td><td>56/2703 · 2,07%<br>CER 47,49%</td><td>7/999 · 0,70%<br>CER 52,54%</td><td>55/1000 · 5,50%<br>CER 60,65%</td><td>18/1000 · 1,80%<br>CER 45,03%</td><td>20/1000 · 2,00%<br>CER 44,00%</td><td>8/946 · 0,85%<br>CER 53,18%</td></tr>
+          <tr><td><strong>phonemize 2.0.1</strong></td><td>64/2703 · 2,37%<br>CER 32,43%</td><td>18/999 · 1,80%<br>CER 33,92%</td><td>140/1000 · 14,00%<br>CER 42,41%</td><td>127/1000 · 12,70%<br>CER 24,64%</td><td>103/1000 · 10,30%<br>CER 24,86%</td><td>12/946 · 1,27%<br>CER 32,86%</td></tr>
+          <tr><td><strong>ClippyFirst Narrow v36</strong></td><td>1849/2702 · 68,43%<br>CER 3,90%</td><td>580/998 · 58,12%<br>CER 6,61%</td><td>6/966 · 0,62%<br>CER 72,96%</td><td>6/994 · 0,60%<br>CER 56,19%</td><td>6/993 · 0,60%<br>CER 53,46%</td><td>552/943 · 58,54%<br>CER 4,64%</td></tr>
         </tbody></table>
       </div>
-      <h3>Результати авторського рушія</h3>
-      <p>ClippyFirst Native v2 у наведеному прогоні отримав 90 точних збігів із 2 702 оцінених форм UGTPHON, 28 із 998 у SIGMORPHON, 140 із 966 у Seoul SLR113, 134 із 994 у K-SPAN Modern, 114 із 993 у K-SPAN Conservative та 22 із 943 в IPA-Dict Korean.</p>
-      <p>Окремий вузький профіль ClippyFirst Narrow v36 у цьому ж звітному зрізі має такі Exact/CER результати: UGTPHON — 1 849/2 702 (68,43%) / 3,90%; SIGMORPHON — 580/998 (58,12%) / 6,61%; Seoul SLR113 — 6/966 (0,62%) / 72,96%; K-SPAN Modern — 6/994 (0,60%) / 56,19%; K-SPAN Conservative — 6/993 (0,60%) / 53,46%; IPA-Dict Korean — 552/943 (58,54%) / 4,64%.</p>
-      <h3>Режими роботи рушіїв</h3>
-      <p>Для авторського рушія окремо вимірюється доступність кандидатного виходу в режимах Strict і Soft. У прогоні шести доріжок Native Soft і Narrow v36 Soft сформували кандидатний вихід для 23 608 із 23 608 оцінених складових одиниць; кількість резервних фрагментів становила 111. Цей показник описує наявність результату в режимі, тоді як Exact і CER у таблиці вище описують збіг із референтним IPA.</p>
-      <p>Порівняльні випробування охоплюють UGTPHON, SIGMORPHON 2021, Seoul Corpus SLR113, K-SPAN Modern, K-SPAN Conservative та IPA-Dict Korean. Підсумкові таблиці подають результати кожного рушія на спільних корпусних доріжках та окремі показники профілю Narrow v36.</p>
-    </div>
+      <p>Десять базових рушіїв — ClippyFirst Native v2, g2pk 0.9.4, g2p_ko 1.0.0, KoG2P 2019, HAMA 1.7.0, kokorog2p 0.9.15, KoG2Padvanced 2022, hangul_to_ipa 2026, eSpeak NG Korean і phonemize 2.0.1. ClippyFirst Narrow v36 подано окремим одинадцятим рядком, а не об’єднано з Native.</p>
+      <p>Для цієї матриці застосовано окремий dot-only контракт: крапки складів прибиралися лише з прогнозів ClippyFirst Native і Narrow; у дев’яти зовнішніх рушіях та еталонних IPA крапки збережено. Тому ці числа слід читати саме як результати зазначеного контракту, а не як універсальне ранжування вимовних систем.</p>
+
+      <h3>Тестові корпуси та доріжки</h3>
+      <div class="decision-table" tabindex="0" role="group" aria-label="Корейські тестові корпуси й доріжки основної матриці">
+        <table><thead><tr><th>Корпус</th><th>Доріжка</th><th>Обсяг основної матриці</th></tr></thead><tbody>
+          <tr><td>UGTPHON Korean test</td><td>IPA, користувацький/неформальний текст</td><td>2 703 форми</td></tr>
+          <tr><td>SIGMORPHON 2021 Korean</td><td>Лексичні пари написання—IPA</td><td>999 придатних форм із 1 000 рядків</td></tr>
+          <tr><td>Seoul Corpus SLR113</td><td>Фонемна IPA-доріжка, вибірка</td><td>1 000 форм</td></tr>
+          <tr><td>K-SPAN 2.1</td><td>Modern</td><td>1 000 форм</td></tr>
+          <tr><td>K-SPAN 2.1</td><td>Conservative</td><td>1 000 форм</td></tr>
+          <tr><td>IPA-Dict Korean</td><td>Залишкова вибірка після усунення точного перетину</td><td>946 форм</td></tr>
+        </tbody></table>
+      </div>
+      <p>Це п’ять наборів даних і шість доріжок оцінювання: Modern і Conservative — два варіанти одного K-SPAN 2.1, а не два незалежні корпуси.</p>
+
+      <h3>Окремі бенчмарки та додаткові перевірки</h3>
+      <ul class="rule-grid">
+        <li><strong>Seoul Corpus SLR113 — повнокорпусна поверхнева вимова:</strong> окремо зіставлялися 231 626 корейських словоформ із поверхневими Hangul-мітками.</li>
+        <li><strong>Seoul Corpus SLR113 — фонемна IPA:</strong> окрема доріжка містить 231 625 пар слово—фонемна IPA. Це не вузький фонетичний еталон.</li>
+        <li><strong>Montreal Forced Aligner Korean G2P v2.0.0:</strong> порівнювалися два варіанти входу — Hangul і Jamo — на UGTPHON та SIGMORPHON.</li>
+        <li><strong>Авторські режими Strict і Soft:</strong> окремо вимірювалися вихідна доступність і покриття на шести доріжках. У перевірці від 8 грудня обидва режими дали кандидатний вихід для 23 608 із 23 608 складових одиниць; це показник доступності, не точності вимови.</li>
+        <li><strong>П’ятиетапна матриця нормалізації:</strong> 5 варіантів зіставлення × 11 рушіїв × 6 доріжок = 330 діагностичних результатів. Етапи зі зняттям крапок, діакритиків, африкатних зв’язок і пробілів є діагностичними та не замінюють основну оцінку.</li>
+      </ul>
+      <div class="decision-table" tabindex="0" role="group" aria-label="Результати окремого порівняння Montreal Forced Aligner">
+        <table><thead><tr><th>Корпус</th><th>Вхід MFA</th><th>Exact</th><th>CER</th><th>PER</th></tr></thead><tbody>
+          <tr><td>UGTPHON</td><td>Hangul</td><td>15,13%</td><td>27,30%</td><td>28,54%</td></tr>
+          <tr><td>UGTPHON</td><td>Jamo</td><td>16,06%</td><td>24,52%</td><td>25,54%</td></tr>
+          <tr><td>SIGMORPHON 2021</td><td>Hangul</td><td>24,65%</td><td>17,31%</td><td>20,63%</td></tr>
+          <tr><td>SIGMORPHON 2021</td><td>Jamo</td><td>24,82%</td><td>17,16%</td><td>20,45%</td></tr>
+        </tbody></table>
+      </div>
+      <p>Додаткові запуски CharsiuG2P і ByT5 не виконувалися в цій матриці; їх не можна трактувати як нульові результати чи як перемоги/поразки. KsponSpeech, NIKL Daily Conversation Speech Corpus і 130-рядковий набір Mun, Kim & Ko також не входять до оцінених корпусів.</p>
+      <p>Результати оцінюють корейський бік G2P та відповідність корейським IPA-референсам. Вони не є окремим вимірюванням якості української передачі IPA.</p>
+      <p>Підтвердження основної матриці: <a href="https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47666547070">11 × 6 dot-only matrix</a>; перевірка Soft-покриття та п’ятиетапної матриці: <a href="https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48033959247">шість доріжок, 330 діагностичних результатів</a>; <a href="https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42513951588">MFA Hangul/Jamo</a>.    </div>
   </section>
 </main>
 </body>
