@@ -13,6 +13,8 @@ const narrowTable = read('docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md'
 const archive = read('docs/methodology.md');
 const evidenceRegister = read('docs/METHODOLOGY-CLAIMS-AND-EVIDENCE-REGISTER-2026-10-30.md');
 const sourceRegister = read('research/SOURCE-REGISTER.csv');
+const sharedTargetOverrides = read('data/korean/ipa_target_overrides.csv');
+const narrowTargetOverrides = read('data/korean/narrow_v36_ipa_target_overrides.csv');
 const debateReview = read('docs/METHODOLOGY-DEBATE-REVIEW-2026-10-30.md');
 const gates = read('research/ACCEPTANCE-GATES.md');
 const main = read('src/main.js');
@@ -135,6 +137,28 @@ test('public methodology covers the phonetic method within the nine-section stru
   assert.match(system, /11\s*172/u);
   assert.doesNotMatch(system, /Переглянута романізація|ханча|ліцензія|обмеження|Дослідницькі матеріали/u);
 });
+test('public methodology examples and correspondence tables match the active target policy', () => {
+  assert.match(system, /\[il\.k͈o\][\s\S]{0,120}ілкко/u);
+  assert.doesNotMatch(system, /ілко/u);
+  assert.match(system, /\[sʰ\][\s\S]{0,100}с'/u);
+  assert.match(system, /Спільний адаптер<\/td><td>\[sʰ\]<\/td><td><strong>с'<\/strong><\/td>/u);
+  assert.match(sharedTargetOverrides, /^KUA-IPA-043,sʰ,с',model-selected,/mu);
+  assert.match(narrowTargetOverrides, /N36-UKR-104.*sʰ.*с'/u);
+  for (const [jamo, ipa, target] of [
+    ['ㄳ','[k̚]','к'], ['ㄷ','[t̚]','т'], ['ㅄ','[p̚]','п']
+  ]) {
+    const row = new RegExp('<tr><td>' + jamo + '<\\/td>[\\s\\S]{0,180}<td>' + ipa.replace(/[.*+?^${}()|[\\]\\]/g, '\\test('methodology gives conditional phonetic examples and documents profile conventions', () => {') + '<\\/td><td>' + target + '<\\/td><\\/tr>', 'u');
+    assert.match(system, row, jamo + ' coda target must follow its unreleased IPA phone');
+  }
+  assert.match(system, /\[k͈\], \[t͈\], \[p͈\], \[s͈\], \[t͡ɕ͈\][\s\S]{0,180}кк, тт, пп, сс, чч/u);
+  assert.match(narrowTable, /\[k͈\].*кк/u);
+  assert.match(narrowTable, /\[t͡ɕ\].*ч/u);
+  assert.match(narrowTable, /\[t͡ɕ͈\].*чч/u);
+  assert.match(narrowTable, /\[sʰ\].*с'/u);
+  assert.match(narrowTable, /\[s͈\].*сс/u);
+  assert.doesNotMatch(narrowTable, /фортиція не означає подвоєння|\[t͡ɕ\] \| ць|\[t͡ɕ͈\] \| цць/u);
+});
+
 test('methodology gives conditional phonetic examples and documents profile conventions', () => {
   for (const term of ['국물','신라','같이','좋다','학교','꽃이','ㄱ, ㄷ, ㅂ','ㄲ, ㄸ, ㅃ','дзвінкість','фортиція','придих','model-selected','provisional']) assert.ok(system.includes(term), 'methodology must include ' + term);
   assert.match(system, /умови застосування/iu);
