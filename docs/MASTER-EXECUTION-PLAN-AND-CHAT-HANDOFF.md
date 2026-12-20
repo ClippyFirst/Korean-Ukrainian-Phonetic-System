@@ -7517,3 +7517,50 @@ The correction is merged and deployed. PR [#595](https://github.com/ClippyFirst/
 - The repository remains an **evidence-scoped research implementation**, not a scientifically accuracy-certified transcription standard. Independent Ukrainian target gold/adjudication is still needed before publishing quantitative target-accuracy claims. The Narrow source-phonology profile retains its documented `partial-research-only` status.
 
 **Final readiness:** this correction is merged, CI-verified, visually reviewed and live on GitHub Pages. No open PR or task remains for this change.
+
+
+### 2026-12-20 post-merge closeout — PR #596
+
+The Narrow fortis-affricate spelling refinement and methodology-page return-to-top control are merged and deployed.
+
+- PR: [#596](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/596)
+- Branch: `ui/narrow-fortis-affricate-back-to-top`
+- Merge commit: **`3a6a10a836e79c48b3a805321b4683f6b233a5a5`**
+- Public methodology: https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/system.html#methodology-08
+
+#### Implementation
+
+- Narrow v36 segment target is now **[t͡ɕ͈] → `цць`**, replacing `цьць`. Native/shared IPA target behavior remains unchanged (`чч`).
+- Profile-specific longest-match vowel sequences remain explicit and tested: [t͡ɕ͈a̠] → `цця`; [t͡ɕ͈ʌ̹] and [t͡ɕ͈o̞] → `ццьо`; [t͡ɕ͈e̞], [t͡ɕ͈ɛ̝], [t͡ɕ͈ø̞] → `ццє`; [t͡ɕ͈i] → `цці`; [t͡ɕ͈u] → `ццю`. The [t͡ɕ͈ɯ] sequence remains provisional.
+- Updated the Narrow source CSV, generated Browser projection, Python and Browser expectations, correspondence decision document, historical Narrow table note, and public methodology tables.
+- CSV-to-generated-Browser projection comparison is exact: **111/111 records**, including notes, statuses, scopes and mapping identifiers.
+- Added a fixed **↑ Нагору** control to `system.html`. It appears after scrolling past 480 px, hides at the top, has an accessible name and visible keyboard focus, uses smooth scrolling unless reduced motion is requested, and respects mobile safe-area insets. It is loaded as a same-origin ES module under the page's existing CSP.
+- Added static accessibility/contract assertions and Playwright behavior checks for visibility, activation, return to top, and the updated Narrow methodology table.
+
+#### Verification
+
+PR-head checks on `5d0592f0a0b6e4567ba558a86557820eb2cc3b97`: **23 success, 2 skipped, 0 failure**. Both skips are duplicate policy skips for the official NIKL metadata-only inventory; no required test was skipped.
+
+Post-merge checks on `3a6a10a836e79c48b3a805321b4683f6b233a5a5`:
+
+- [Verify](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50682229731) — PASS: Python regression/data integrity, Browser release gate/build, and clean wheel installation.
+- [Tests](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50682229739) — PASS: Python 3.11/3.12/3.13, Browser/web tests, lock checks, wheel installation, and teacher-corpus audit.
+- [Master table/research artifacts](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50682229671) — PASS.
+- [Editorial visual review](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50682229717) — PASS: production preview, responsive sizing, rendered desktop/tablet/mobile captures and performance baseline. Artifacts: `editorial-visual-review-50682229717`, `browser-performance-baseline-50682229717`.
+- [GitHub Pages deployment and live browser smoke](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50682229758) — PASS: Python 3.11/3.12/3.13 checks, Browser build, deployment, public-page HTTP smoke, and live Playwright adversarial Korean passage.
+- PR check set: 23 successful checks and 2 policy skips; no failures.
+
+#### Task ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| Change Narrow [t͡ɕ͈] segment output to `цць` | DONE_VERIFIED | CSV, generated Browser data, Python/Browser tests and methodology all agree. |
+| Preserve vowel-sequence outputs and provisional [ɯ] boundary | DONE_VERIFIED | Explicit mappings and regression tests pass; [t͡ɕ͈ɯ] remains provisional. |
+| Keep Native/shared target mapping unchanged | DONE_VERIFIED | Native target remains `чч`; profile-isolation regression and full tests pass. |
+| Add accessible methodology return-to-top control | DONE_VERIFIED | Static accessibility tests, live Playwright behavior, and desktop/mobile visual review pass. |
+| Synchronize methodology and decision documentation | DONE_VERIFIED | Public tables and correspondence docs updated; rendered review passes. |
+| Generated artifacts, install, CI and deployment | DONE_VERIFIED | Exact 111/111 projection parity; main Verify/Tests/Artifacts/Visual/Deploy all pass. |
+
+**Remaining diagnostic:** the separate pinned multi-engine Korean IPA diagnostic workflow [50682229692](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50682229692) was still in progress at closeout. It is independent of the spelling/UI changes and is not used as acceptance evidence for this task.
+
+**Final readiness:** both requested changes are merged, regression-verified, visually reviewed and live on GitHub Pages. No implementation blocker remains for this task.
