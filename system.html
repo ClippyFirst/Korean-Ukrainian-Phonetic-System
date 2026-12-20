@@ -49,11 +49,11 @@
   <nav class="methodology-toc" aria-labelledby="methodology-toc-title">
     <div class="methodology-toc-heading"><h2 id="methodology-toc-title">Зміст</h2><a href="./index.html">← До сервісу</a></div>
     <div class="methodology-toc-groups">
-      <section class="methodology-toc-group" aria-labelledby="toc-purpose"><h3 id="toc-purpose">Система й принцип</h3><ol>
+      <section class="methodology-toc-group" aria-labelledby="toc-purpose"><h3 id="toc-purpose">Призначення й принцип</h3><ol>
         <li><a href="#methodology-01">Вступ і призначення системи</a></li>
         <li><a href="#methodology-02">Фонетичний принцип і IPA</a></li>
       </ol></section>
-      <section class="methodology-toc-group" aria-labelledby="toc-sounds"><h3 id="toc-sounds">Фонетичні відповідники</h3><ol>
+      <section class="methodology-toc-group" aria-labelledby="toc-phonetics"><h3 id="toc-phonetics">Фонетична система</h3><ol>
         <li><a href="#methodology-03">Таблиці основних відповідників</a></li>
         <li><a href="#methodology-04">Позиційні правила</a></li>
         <li><a href="#methodology-05">Особливі фонетичні явища</a></li>
@@ -61,10 +61,18 @@
       <section class="methodology-toc-group" aria-labelledby="toc-transcription"><h3 id="toc-transcription">Практична транскрипція</h3><ol>
         <li><a href="#methodology-06">Правила практичного написання</a></li>
         <li><a href="#methodology-07">Повна таблиця транскрипції</a></li>
+        <li><a href="#full-onsets">Початкові приголосні</a></li>
+        <li><a href="#full-vowels">Голосні графеми</a></li>
+        <li><a href="#full-codas">Кінцеві приголосні</a></li>
       </ol></section>
-      <section class="methodology-toc-group" aria-labelledby="toc-engines"><h3 id="toc-engines">Рушії та результати</h3><ol>
+      <section class="methodology-toc-group" aria-labelledby="toc-engines"><h3 id="toc-engines">Рушії та адаптери</h3><ol>
         <li><a href="#methodology-08">Рушії та українські адаптери</a></li>
+        <li><a href="#engine-profiles">Авторські профілі</a></li>
+        <li><a href="#engine-modes">Режими роботи</a></li>
+      </ol></section>
+      <section class="methodology-toc-group" aria-labelledby="toc-benchmarks"><h3 id="toc-benchmarks">Порівняльні результати</h3><ol>
         <li><a href="#methodology-18">Результати бенчмарків</a></li>
+        <li><a href="#benchmark-comparison">Порівняння трьох рушіїв</a></li>
       </ol></section>
     </div>
   </nav>
@@ -228,7 +236,7 @@
     <div class="doc-content">
       <h2 id="methodology-07"><span class="heading-index">07</span> — Повна таблиця транскрипції</h2>
       <p>У таблицях наведено сучасні початкові графеми, голосні графеми та кінцеві графемні форми хангиля з відповідними IPA-формами й українською передачею. Native показує широкий профіль, Narrow v36 — профіль із докладнішими контекстними телефонами. Позиційні варіанти наведено окремо в тих рядках, де вони залежать від оточення.</p>
-      <h3>Початкові приголосні хангиля</h3>
+      <h3 id="full-onsets">Початкові приголосні хангиля</h3>
       <div class="decision-table" tabindex="0" role="group" aria-label="Повна таблиця 19 початкових приголосних хангиля; таблицю можна прокручувати">
         <table><thead><tr><th>Графема</th><th>Native IPA</th><th>Native → українська</th><th>Narrow v36 IPA</th><th>Narrow v36 → українська</th></tr></thead><tbody>
           <tr><td>ㄱ</td><td>[k], контекстно [ɡ]</td><td>к / ґ</td><td>[k] / [ɡ]</td><td>к / ґ</td></tr>
@@ -252,7 +260,7 @@
           <tr><td>ㅎ</td><td>[h]</td><td>г</td><td>[ç], [x], [ɸʷ], [ʝ], [ɣ], [β], [ɦ], [h]</td><td>х, ф, й, г</td></tr>
         </tbody></table>
       </div>
-      <h3>Голосні графеми хангиля</h3>
+      <h3 id="full-vowels">Голосні графеми хангиля</h3>
       <div class="decision-table" tabindex="0" role="group" aria-label="Повна таблиця 21 голосної графеми хангиля; таблицю можна прокручувати">
         <table><thead><tr><th>Графема</th><th>Native IPA</th><th>Native → українська</th><th>Narrow v36 IPA</th><th>Narrow v36 → українська</th></tr></thead><tbody>
           <tr><td>ㅏ</td><td>[a]</td><td>а</td><td>[a̠]</td><td>а</td></tr>
@@ -278,7 +286,7 @@
           <tr><td>ㅣ</td><td>[i]</td><td>і</td><td>[i]</td><td>і</td></tr>
         </tbody></table>
       </div>
-      <h3>Кінцеві приголосні (받침)</h3>
+      <h3 id="full-codas">Кінцеві приголосні (받침)</h3>
       <div class="decision-table" tabindex="0" role="group" aria-label="Повна таблиця 27 кінцевих графемних форм; таблицю можна прокручувати">
         <table><thead><tr><th>Кінцева графема</th><th>Компоненти</th><th>Native IPA</th><th>Native → українська</th><th>Narrow v36 IPA</th><th>Narrow v36 → українська</th></tr></thead><tbody>
           <tr><td>ㄱ</td><td>ㄱ</td><td>[k̚]</td><td>к</td><td>[k̚]</td><td>к</td></tr>
@@ -516,12 +524,12 @@
           <tr><td><strong>KoG2P 2019</strong></td><td>Сторонній рушій для незалежного порівняльного прогону.</td><td>Фонетичний вихід у власному наборі телефонів, приведений до IPA адаптером бенчмарку.</td></tr>
         </tbody></table>
       </div>
-      <h3>Авторські профілі</h3>
+      <h3 id="engine-profiles">Авторські профілі</h3>
       <div class="layers">
         <article><b>Native broad v2</b><strong>Широка IPA</strong><span>Базова поверхнева фонетична форма з контекстним озвученням і широкою сегментною нотацією.</span></article>
         <article><b>Narrow v36</b><strong>Вузька IPA</strong><span>Деталізовані телефони, діакритики, алофони та послідовнісні відповідники.</span></article>
       </div>
-      <h3>Режими роботи</h3>
+      <h3 id="engine-modes">Режими роботи</h3>
       <div class="decision-table" tabindex="0" role="group" aria-label="Режими авторського рушія; таблицю можна прокручувати">
         <table><thead><tr><th>Режим</th><th>Робота рушія</th><th>Результат</th></tr></thead><tbody>
           <tr><td>Strict</td><td>Застосовує правила, для яких визначено потрібний фонетичний, морфологічний і словниковий контекст.</td><td>IPA для опрацьованих фрагментів.</td></tr>
@@ -539,7 +547,7 @@
     <div class="doc-content">
       <h2 id="methodology-18"><span class="heading-index">09</span> — Результати бенчмарків</h2>
       <p>У корейському довіднику порівнюються три рушії: авторський ClippyFirst Native, g2pk 0.9.4 та KoG2P 2019. У таблиці наведено точні збіги у форматі «кількість / оцінені форми», відсоток Exact match і символьну похибку CER. Менше значення CER означає ближчий збіг із референтним записом.</p>
-      <h3>Порівняння трьох рушіїв на шести тестових доріжках</h3>
+      <h3 id="benchmark-comparison">Порівняння трьох рушіїв на шести тестових доріжках</h3>
       <div class="decision-table" tabindex="0" role="group" aria-label="Результати трьох рушіїв на шести корпусних доріжках; таблицю можна прокручувати">
         <table><thead><tr><th>Рушій</th><th>UGTPHON</th><th>SIGMORPHON 2021</th><th>Seoul SLR113</th><th>K-SPAN Modern</th><th>K-SPAN Conservative</th><th>IPA-Dict Korean</th></tr></thead><tbody>
           <tr><td><strong>ClippyFirst Native v2</strong></td><td>90/2702 · 3,33%<br>CER 28,53%</td><td>28/998 · 2,81%<br>CER 29,87%</td><td>140/966 · 14,49%<br>CER 40,42%</td><td>134/994 · 13,48%<br>CER 23,34%</td><td>114/993 · 11,48%<br>CER 23,12%</td><td>22/943 · 2,33%<br>CER 29,13%</td></tr>
