@@ -655,6 +655,43 @@
         <li><strong>Авторські режими Strict і Soft:</strong> окремо вимірювалися вихідна доступність і покриття на шести доріжках. У перевірці від 8 грудня обидва режими дали кандидатний вихід для 23 608 із 23 608 складових одиниць; це показник доступності, не точності вимови.</li>
         <li><strong>П’ятиетапна матриця нормалізації:</strong> 5 варіантів зіставлення × 11 рушіїв × 6 доріжок = 330 діагностичних результатів. Етапи зі зняттям крапок, діакритиків, африкатних зв’язок і пробілів є діагностичними та не замінюють основну оцінку.</li>
       </ul>
+      <h4>Seoul SLR113: окремі повнокорпусні результати авторських режимів</h4>
+      <p>Ці два повнокорпусні вимірювання не є рядками 11×6 матриці: перше зіставляє поверхневу корейську вимову в хангилі, друге — фонемну IPA. Вони наведені окремо, бо мають іншу одиницю оцінювання та інший еталон.</p>
+      <div class="decision-table" tabindex="0" role="group" aria-label="Повнокорпусні результати Strict і Soft на Seoul SLR113">
+        <table><thead><tr><th>Доріжка</th><th>Режим</th><th>Source-resolved</th><th>Candidate availability</th><th>Exact, coverage-adjusted</th><th>CER</th></tr></thead><tbody>
+          <tr><td>Hangul surface · 231 626 слів</td><td>Strict</td><td>224 764/231 626 · 97,0375%</td><td>97,0375%</td><td>55,4605%</td><td>24,5421%</td></tr>
+          <tr><td>Hangul surface · 231 626 слів</td><td>Soft</td><td>201 516/231 626 · 87,0006%</td><td>98,2502%</td><td>48,8991%</td><td>26,3641%</td></tr>
+          <tr><td>Фонемна IPA · 231 625 слів</td><td>Strict</td><td>224 763/231 625 · 97,0375%</td><td>97,0375%</td><td>13,6984%</td><td>39,9210%</td></tr>
+          <tr><td>Фонемна IPA · 231 625 слів</td><td>Soft</td><td>201 515/231 625 · 87,0005%</td><td>98,2502%</td><td>12,8734%</td><td>40,8696%</td></tr>
+        </tbody></table>
+      </div>
+      <p>Candidate availability рахує будь-який непорожній кандидат, зокрема явно позначений евристичний або резервний вихід. Вона не є точністю. У фонемній IPA-доріжці Strict має кращі coverage-adjusted Exact і CER; вищий scored-only Exact Soft не означає кращої вимови, бо Soft оцінює меншу частину входжень. У цій доріжці еталон фонемний, а не вузький акустичний IPA.</p>
+
+      <h4>Покриття Soft на шести доріжках: доступність, не точність</h4>
+      <p>Обидва авторські Soft-профілі видали кандидата для всіх 23 608 складових одиниць. Таблиця показує, скільки одиниць розв’язано правилами, а скільки отримали резервний вихід.</p>
+      <div class="decision-table" tabindex="0" role="group" aria-label="Soft candidate availability на шести тестових доріжках">
+        <table><thead><tr><th>Доріжка</th><th>Усього складів</th><th>Native Soft: rule-resolved</th><th>Native Soft: fallback</th><th>Narrow Soft: fallback</th></tr></thead><tbody>
+          <tr><td>UGTPHON</td><td>8 546</td><td>8 544</td><td>2</td><td>2</td></tr>
+          <tr><td>SIGMORPHON</td><td>2 691</td><td>2 689</td><td>2</td><td>2</td></tr>
+          <tr><td>Seoul SLR113</td><td>2 347</td><td>2 276</td><td>71</td><td>71</td></tr>
+          <tr><td>K-SPAN Modern</td><td>3 289</td><td>3 277</td><td>12</td><td>12</td></tr>
+          <tr><td>K-SPAN Conservative</td><td>3 231</td><td>3 217</td><td>14</td><td>14</td></tr>
+          <tr><td>IPA-Dict Korean</td><td>3 504</td><td>3 494</td><td>10</td><td>10</td></tr>
+          <tr><td><strong>Разом</strong></td><td><strong>23 608</strong></td><td><strong>23 497</strong></td><td><strong>111</strong></td><td><strong>111</strong></td></tr>
+        </tbody></table>
+      </div>
+      <p>Резервні виходи становлять 111/23 608 = 0,4702%; 71 із них припадає на Seoul. Це показник покриття кандидатами, не оцінка правильності вимови та не підстава автоматично додавати нові фонологічні правила.</p>
+
+      <h4>Montreal Forced Aligner Korean G2P v2.0.0</h4>
+      <p>Окремо перевірено два способи подання входу — Hangul і Jamo — на UGTPHON та SIGMORPHON. Це результати MFA з окремим phone→IPA адаптером; їх не включено до зваженого 11×6 рейтингу.</p>
+      <div class="decision-table" tabindex="0" role="group" aria-label="Результати MFA Korean G2P v2.0.0 для Hangul і Jamo">
+        <table><thead><tr><th>Корпус</th><th>Вхід</th><th>Exact</th><th>CER</th><th>PER</th><th>Feature-weighted error</th></tr></thead><tbody>
+          <tr><td>UGTPHON</td><td>Hangul</td><td>15,1289%</td><td>27,3038%</td><td>28,5421%</td><td>9,7728%</td></tr>
+          <tr><td>UGTPHON</td><td>Jamo</td><td>16,0562%</td><td>24,5200%</td><td>25,5353%</td><td>6,3079%</td></tr>
+          <tr><td>SIGMORPHON 2021</td><td>Hangul</td><td>24,6493%</td><td>17,3079%</td><td>20,6270%</td><td>4,2841%</td></tr>
+          <tr><td>SIGMORPHON 2021</td><td>Jamo</td><td>24,8248%</td><td>17,1632%</td><td>20,4528%</td><td>4,0951%</td></tr>
+        </tbody></table>
+      </div>
       <p>Додаткові запуски CharsiuG2P і ByT5 не виконувалися; вони не є нульовими результатами чи невдалими оцінками. KsponSpeech, NIKL Daily Conversation Speech Corpus і 130-рядковий набір Mun, Kim & Ko також не входять до цієї матриці.</p>
       <p>Основна матриця вимірює відповідність корейським IPA-еталонам. Вона не є оцінкою якості українського адаптера. Seoul використовує фонемну, а не вузьку акустично adjudicated IPA-розмітку; K-SPAN має зафіксовану розбіжність між паралельними key-полями та WorldBet (22 843 рядки), тоді як оцінювання використовує джерельні WorldBet-поля.</p>
       <p>Підтвердження: <a href="https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915868">перевірена 11×6 Alternative-aware матриця</a>; <a href="https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/47853915876">перевірка коду та тестів</a>; <a href="https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48033959247">Soft-покриття й п’ятиетапні діагностики</a>; <a href="https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/42513951588">MFA Hangul/Jamo</a>.    </div>
