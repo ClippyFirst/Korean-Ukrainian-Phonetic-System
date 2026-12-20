@@ -455,6 +455,16 @@ try {
   assert.equal(await engineSection.locator('.engine-mode').count(),2);
   assert.equal(await engineSection.locator('.adapter-principles > li').count(),3);
 
+  const backToTop=page.getByRole('button',{name:'Повернутися на початок сторінки'});
+  assert.equal(await backToTop.count(),1,'methodology page must expose one accessible return-to-top control');
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.waitForFunction(()=>window.scrollY===0);
+  await page.waitForFunction(()=>document.querySelector('[data-back-to-top]')?.hidden===true);
+  await page.evaluate(()=>window.scrollTo(0,900));
+  await page.waitForFunction(()=>document.querySelector('[data-back-to-top]')?.hidden===false);
+  await backToTop.click();
+  await page.waitForFunction(()=>window.scrollY<4,{timeout:5000});
+
   const adapterTocLink=page.locator('.methodology-toc a[href="#engine-adapters"]');
   await adapterTocLink.focus();
   await page.keyboard.press('Enter');
