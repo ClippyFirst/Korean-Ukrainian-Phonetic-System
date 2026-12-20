@@ -111,8 +111,8 @@ try {
           failures.push(`index.html at ${viewport.name}: Native/Narrow engine cards must be visible, mutually exclusive and responsive: ${JSON.stringify(engineChoiceLayout)}`);
         }
         for(const profile of [
-          {value:'native',label:'ClippyFirst Native',engineHint:'Козак Кім'},
-          {value:'narrow-v36',label:'ClippyFirst Narrow v36',engineHint:'IPA → українська транскрипція'}
+          {value:'native',label:'Kozak Kim Native',engineHint:'Козак Кім'},
+          {value:'narrow-v36',label:'Kozak Kim Narrow v36',engineHint:'IPA → українська транскрипція'}
         ]){
           await setResearchEngine(profile.value);
           const expectedIpaLabel=profile.value==='narrow-v36'?'Вузький IPA':'Широкий IPA';
