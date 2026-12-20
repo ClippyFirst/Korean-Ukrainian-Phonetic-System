@@ -240,7 +240,7 @@ The Narrow v36 registry contains 111 unique IPA keys: 83 model-selected practica
 |---|---|---|---|
 | `[k͈ t͈ p͈ s͈]` | `к т п с` | nearest base | Place and manner are preserved; fortisness stays in IPA, not misleading doubled Ukrainian letters. |
 | `[kʰ tʰ pʰ]` | `к' т' п'` | nearest base + project aspiration marker | The apostrophe is a project-specific aspiration marker, not standard Ukrainian orthography; original ʰ remains inspectable in IPA/trace. |
-| `[t͡ɕ t͡ɕ͈]` | `ць` | nearest | Voiceless fronted affrication is approximated by soft ц; fortisness stays in IPA. |
+| `[t͡ɕ]` / `[t͡ɕ͈]` | `ч` / `чч` | project-wide practical convention | Both Native and Narrow v36 use the same Ukrainian base target `ч`; fortisness is preserved by doubling it as `чч`. The source IPA continues to distinguish the alveolo-palatal affricate and its fortis counterpart. |
 | `[t͡ɕʰ]` | `ч'` | nearest | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч; the apostrophe marks aspiration; source IPA remains in the trace. |
 | `[d͡ʑ]` | `дзь` | nearest | Retains voicing and affrication with a softened front target; it is not identical to alveolo-palatal [d͡ʑ]. |
 | `[ɕʰ]` | `с'ь` | nearest | Ukrainian soft с is a closer fronted sibilant than hard ш; the apostrophe marks aspiration; source IPA remains in the trace. |
@@ -258,12 +258,12 @@ The optional variants `[ɭ lʲ ɭɭ ɭʎ ʎʎ ɲi ɥi ɸ ɕ͈ ʃʰ ʃ͈ kx cç k
 
 **Evidence boundary:** Shim (2021) directly compares Korean and Ukrainian consonant categories, but its Hangul-category correspondences do not by themselves determine every Narrow surface phone. The JIPA Ukrainian description grounds the receiving-language consonant/vowel inventory; Vakulenko (2022) provides a feature-distance framework, not a token-specific measured distance for every pair. The vowel choices above are therefore transparent project decisions from articulatory/acoustic feature priorities, not claimed pairwise experimental results. The conflicting [h] literature remains unchanged: [h]→г is the existing documented project decision, with the [ɦ]/[x] disagreement disclosed in the research report. Sources S087–S094 record the principal references.
 
-**Isolation invariant:** the default target map must continue to produce `t͡ɕ→ч`, `d͡ʑ→дж`, and `k͈→кк`; the Narrow v36 profile must produce `t͡ɕ→ць`, `d͡ʑ→дзь`, and `k͈→к`. Python and Browser tests assert both sides of this boundary. No Native IPA generator or Native target rule is changed.
+**Cross-profile invariant:** every engine and target profile must render the same alveolo-palatal affricate series: `t͡ɕ→ч`, `t͡ɕ͈→чч`, and `t͡ɕʰ→ч'`; the shared voiced counterpart remains `d͡ʑ→дж`. Narrow v36 may retain profile-specific vowel-quality sequence keys, but those sequences must preserve the same consonant base (`ч`, `чч`, `ч'`). Python and Browser tests assert parity; the original IPA and mapping provenance remain intact.
 
 
 ### Ukrainian soft-consonant spelling sequences
 
-A segment-by-segment concatenation can produce malformed spellings such as `цьа`, `цьі`, `сьі` or `льі`. Narrow-only longest-match sequence entries therefore cover the selected affricates `[t͡ɕ, t͡ɕ͈, t͡ɕʰ, d͡ʑ]`, soft sibilant `[ɕʰ]`, and palatal lateral `[ʎ]` before the selected vowel qualities. Examples include `[t͡ɕʰa̠]→ч'а`, `[d͡ʑu]→дзю`, `[ɕʰi]→с'і`, and `[ʎi]→лі`. These sequences use Ukrainian softening spellings and prevent a redundant ь before і/я/є/ю; each full IPA sequence remains one inspectable mapping-trace token. Before [ɯ], the candidate forms `цьи/дзьи/сьи/льи` remain provisional because Ukrainian orthography has no equally clean way to encode both the soft consonant and this source vowel quality.
+A segment-by-segment concatenation can produce profile-inconsistent spellings unless affricate-plus-vowel sequences are explicit. Narrow-only longest-match entries therefore cover `[t͡ɕ, t͡ɕ͈, t͡ɕʰ, d͡ʑ]`, soft sibilant `[ɕʰ]`, and palatal lateral `[ʎ]` before selected vowel qualities. The alveolo-palatal series now keeps its shared consonant base in every profile: `[t͡ɕa̠]→ча`, `[t͡ɕ͈a̠]→чча`, `[t͡ɕʰa̠]→ч'а`; other selected vowel sequences follow the same pattern (`чо/че/чі/чу` and `ччо/чче/ччі/ччу`). Each full IPA sequence remains one inspectable mapping-trace token. The `[ɯ]` candidates `чи` and `ччи` remain provisional because the source vowel correspondence is not accepted.
 
 
 ### Exact inherited correspondences versus nearest Narrow overrides
@@ -300,6 +300,6 @@ Fortition is explicitly represented in Narrow practical output:
 - [t͈] → `тт`
 - [p͈] → `пп`
 - [s͈] → `сс`
-- [t͡ɕ͈] → `цьць`, with profile-specific longest-match vowel sequences.
+- [t͡ɕ] → `ч`; [t͡ɕ͈] → `чч`, with profile-specific longest-match vowel sequences preserving the shared consonant base.
 
 The source modifier `͈` remains preserved in IPA and trace. Doubling is the project's practical visual cue for fortisness and must not be described as a measured equivalence to Ukrainian gemination. Optional palatalized/postalveolar fortis-sibilant candidates use `ссь` and `шш` respectively but remain provisional and candidate-only. Native/default tables and runtime mappings are unchanged. The CSV registry is the source of truth; the generated Browser projection must be refreshed by `scripts/generate_ipa_target_data.py` and verified by `npm run check:ipa-target-data`.
