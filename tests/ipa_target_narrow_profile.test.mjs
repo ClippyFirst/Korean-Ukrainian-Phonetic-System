@@ -76,7 +76,7 @@ test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
     ['t͡ɕʰa̠', 'ч\'а'], 
     ['t͡ɕʰi', 'ч\'і'], 
     ['ɕʰi', 'с\'і'], 
-    ['d͡ʑu', 'дзю'],
+    ['d͡ʑu', 'джу'],
     ['ʎi', 'лі'],
     ['ø', 'е'],
     ['ɛ', 'е'],
@@ -92,6 +92,32 @@ test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
     assert.equal(result.mappingTrace[0].ipa, ipa);
     assert.equal(result.mappingTrace[0].ukrainian, target);
     assert.equal(result.mappingTrace[0].mapping_source, 'narrow_v36_ipa_target_overrides');
+  }
+});
+
+
+test('Narrow v36 preserves fortition with doubled Ukrainian targets', () => {
+  const cases = [
+    ['k͈','кк'],['t͈','тт'],['p͈','пп'],['s͈','сс'],
+    ['t͡ɕ͈','цьць'],
+    ['t͡ɕ͈a̠','цця'],['t͡ɕ͈ʌ̹','цьцьо'],['t͡ɕ͈e̞','ццє'],
+    ['t͡ɕ͈i','цці'],['t͡ɕ͈u','ццю']
+  ];
+  for (const [ipa,target] of cases) {
+    const result=ipaTargetForSource('',ipa,{ipaProfile:NARROW_V36});
+    assert.equal(result.status,'model-selected',ipa);
+    assert.equal(result.text,target,ipa);
+    assert.ok(result.mappingTrace.every(row=>row.mapping_source==='narrow_v36_ipa_target_overrides'),ipa);
+    assert.ok(result.mappingTrace.some(row=>row.ipa===ipa),ipa);
+  }
+});
+
+test('Narrow v36 voiced alveolo-palatal affricate follows the selected дж target, never дз', () => {
+  const cases=[['d͡ʑ','дж'],['d͡ʑa̠','джа'],['d͡ʑʌ̹','джо'],['d͡ʑe̞','дже'],['d͡ʑi','джі'],['d͡ʑu','джу']];
+  for (const [ipa,target] of cases) {
+    const result=ipaTargetForSource('',ipa,{ipaProfile:NARROW_V36});
+    assert.equal(result.status,'model-selected',ipa);
+    assert.equal(result.text,target,ipa);
   }
 });
 
@@ -405,7 +431,7 @@ test('vowel length is accepted after vowels and rejected after consonants or mis
 test('IPA tie-bar affricates are only recognized when the complete tied sequence is registered', () => {
   const bases = ['p','b','t','d','k','ɡ','s','z','ɕ','ʑ','ʃ','ʒ','x','ç'];
   const expected = new Map([
-    ['t͡s','ц'],['d͡z','дз'],['t͡ɕ','ць'],['d͡ʑ','дзь'],['t͡ʃ','ч'],['d͡ʒ','дж']
+    ['t͡s','ц'],['d͡z','дз'],['t͡ɕ','ць'],['d͡ʑ','дж'],['t͡ʃ','ч'],['d͡ʒ','дж']
   ]);
   for (const left of bases) for (const right of bases) {
     const ipa = left + '͡' + right;
