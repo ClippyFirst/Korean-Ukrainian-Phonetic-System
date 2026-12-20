@@ -1,14 +1,16 @@
 # Current continuation — public methodology and target-adapter reconciliation (2026-12-21)
 
-- **Starting main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Latest verified mainline baseline at audit start:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
 - **Working branch:** `docs/methodology-fortition-adapter-alignment`; **PR:** [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599).
 - **Implementation scope:** make the public `system.html` and linked Native/Narrow target tables describe the actual active IPA adapters, without silently changing Korean phonology or promoting provisional research correspondences.
+- **Adapter status:** `target_compatible=true` for the declared 57 selected Narrow v36 phones/sequences; source phonology remains `partial-research-only`.
 - **PARTIAL — shared aspiration:** changed shared/default [sʰ] from `с` to `с'` in `ipa_target_overrides.csv`, refreshed the generated Browser projection, and updated Python/Browser regressions. Exact-head CI is pending.
+- **PARTIAL — benchmark freshness:** the public 11×6 numerical matrix still reflects the 2026-12-07 snapshot; a current-code refresh is pending. The page now labels the old scores historical until a new artifact is produced.
 - **PARTIAL — methodology tables:** corrected [il.k͈o] → `ілкко`; corrected ㄳ [k̚], ㄷ [t̚] and ㅄ [p̚] coda outputs; made [sʰ]/[ɕʰ] profile-specific; aligned selected fortition with `кк тт пп сс чч`; corrected [ç] target to `х`; scoped ㅎ allophones to the partial Narrow model; narrowed the palatalization description to licensed /i/-initial morphology; and clarified the provisional/shared vs selected/Narrow vowel variants.
 - **PARTIAL — linked documentation:** updated `docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md`, `docs/ukrainian-target-layer.md` and the methodology evidence register. Historical sections remain explicitly dated; current contract text takes precedence.
 - **PARTIAL — regression protection:** added checks for shared [sʰ] aspiration, the `ілкко` example, coda table rows, fortition, and current Narrow affricate/aspiration outputs. CI must pass before these are marked verified.
 - **Preserved:** source Korean IPA generation, morphological licenses, selected/provisional statuses, the IPA-first adapter boundary, exact source IPA and trace provenance. No unsupported pronunciation or target-accuracy claim was added.
-- **Remaining evidence limits:** Narrow v36 remains `partial-research-only`; independent speaker/audio validation of all ㅎ allophone environments, independent Ukrainian target adjudication, and target-accuracy measurement remain open. These do not invalidate the documented adapter behavior but prevent research certification.
+- **Remaining evidence limits:** Narrow v36 remains `partial-research-only`; independent speaker/audio validation of all ㅎ allophone environments, Ukrainian target-accuracy measurement remains open; this is not a prerequisite for internal adapter acceptance. These limits prevent research accuracy certification.
 - **Acceptance:** exact-head Python 3.11–3.13, Browser tests/build, generated-data drift, clean wheel, release gate, responsive rendered review and deployment/live smoke must pass. Until then, this PR is not release-verified.
 
 ---
