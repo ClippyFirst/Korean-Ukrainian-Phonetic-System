@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'self';">
   <title>Методологія / 한국어 → УКРАЇНСЬКА</title>
   <link rel="stylesheet" href="./src/styles/main.css?v=20261220-methodology-v3">
-  <link rel="stylesheet" href="./src/styles/editorial.css?v=20261220-methodology-v4">
+  <link rel="stylesheet" href="./src/styles/editorial.css?v=20261220-methodology-v5">
 </head>
 <body>
 <a class="skip-link" href="#methodology-00a">Перейти до методології</a>
@@ -535,19 +535,19 @@
           <tr><td>Narrow v36</td><td>[ɲɯ]</td><td><strong>ньи</strong></td><td>narrow-v36-sequence</td><td>provisional</td></tr>
         </tbody></table>
       </div>
-      <p class="research-reference-list">Повні розгорнуті профільні таблиці: <a href="./docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md">ClippyFirst Native — повна базова таблиця</a> та <a href="./docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md">ClippyFirst Narrow v36 — повна таблиця вибраних вузьких відповідників</a>.</p>
+      <p class="research-reference-list">Повні розгорнуті профільні таблиці: <a href="./docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md">Kozak Kim Native — повна базова таблиця</a> та <a href="./docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md">Kozak Kim Narrow v36 — повна таблиця вибраних вузьких відповідників</a>.</p>
     </div>
   </section>
 
   <section class="doc-section">
     <div class="doc-content">
       <h2 id="methodology-08"><span class="heading-index">08</span> — Рушії та українські адаптери</h2>
-      <p>Система використовує авторський рушій ClippyFirst Native, а також сторонні рушії для порівняння вимовних результатів. Український адаптер є окремим етапом: він отримує IPA та формує український запис, не замінюючи корейський фонетичний аналіз.</p>
+      <p>У користувацькому сервісі працює авторський рушій Kozak Kim Native. Сторонні рушії, наведені нижче, використовуються лише в окремих офлайн-бенчмарках і не є частиною сервісного конвеєра. Український адаптер є окремим етапом: він отримує IPA та формує український запис, не замінюючи корейський фонетичний аналіз.</p>
       <div class="decision-table" tabindex="0" role="group" aria-label="Рушії корейської вимови та їхні функції; таблицю можна прокручувати">
         <table><thead><tr><th>Рушій</th><th>Роль у системі</th><th>Результат</th></tr></thead><tbody>
-          <tr><td><strong>ClippyFirst Native</strong></td><td>Авторський детермінований рушій Козака Кіма; аналізує хангиль, позиційні правила, морфологічний і словниковий контекст.</td><td>Широкий IPA та поверхнева вимова, які надходять до українського адаптера.</td></tr>
+          <tr><td><strong>Kozak Kim Native</strong></td><td>Авторський детермінований рушій Козака Кіма; аналізує хангиль, позиційні правила, морфологічний і словниковий контекст.</td><td>Широкий IPA та поверхнева вимова, які надходять до українського адаптера.</td></tr>
           <tr><td><strong>g2pk 0.9.4</strong></td><td>Сторонній корейський G2P рушій і JavaScript-порт g2pK; у порівняльному профілі формує поверхневий корейський запис.</td><td>Hangul-вимова, яку проєктний IPA renderer перетворює на IPA для зіставлення.</td></tr>
-          <tr><td><strong>KoG2P 2019</strong></td><td>Сторонній рушій для незалежного порівняльного прогону.</td><td>Фонетичний вихід у власному наборі телефонів, приведений до IPA адаптером бенчмарку.</td></tr>
+          <tr><td><strong>KoG2P 2019</strong></td><td>Сторонній рушій, який запускається лише в офлайн-бенчмарках для незалежного порівняння. Не підключений до користувацького сервісу й не бере участі у формуванні результату для відвідувача.</td><td>Фонетичний вихід у власному наборі телефонів, приведений до IPA адаптером бенчмарку винятково для оцінювання.</td></tr>
         </tbody></table>
       </div>
       <h3 id="engine-profiles">Авторські профілі</h3>
@@ -579,7 +579,7 @@
       <p>Зелена комірка в кожній колонці позначає переможця за спільною оцінкою Exact + CER. У цій матриці переможці за обома первинними метриками збігаються: Narrow v36 очолює UGTPHON, SIGMORPHON та IPA-Dict; KoG2P 2019 — Seoul і обидві доріжки K-SPAN.</p>
       <div class="decision-table benchmark-comparison-table" tabindex="0" role="group" aria-label="Перевірена Alternative-aware Exact і CER матриця одинадцяти рушіїв на шести корейських тестових доріжках; зеленим виділено найкращий результат у кожній колонці">
         <table><thead><tr><th>Рушій</th><th>UGTPHON<br>n=2 703</th><th>SIGMORPHON<br>n=999</th><th>Seoul SLR113<br>n=1 000</th><th>K-SPAN Modern<br>n=1 000</th><th>K-SPAN Conservative<br>n=1 000</th><th>IPA-Dict Korean<br>n=1 000</th></tr></thead><tbody>
-          <tr><td><strong>ClippyFirst Native v2</strong></td><td>3,33% (90/2703)<br>CER 28,52%</td><td>2,90% (29/999)<br>CER 29,62%</td><td>29,00% (290/1000)<br>CER 26,20%</td><td>13,40% (134/1000)<br>CER 23,34%</td><td>11,40% (114/1000)<br>CER 23,12%</td><td>2,20% (22/1000)<br>CER 29,13%</td></tr>
+          <tr><td><strong>Kozak Kim Native v2</strong></td><td>3,33% (90/2703)<br>CER 28,52%</td><td>2,90% (29/999)<br>CER 29,62%</td><td>29,00% (290/1000)<br>CER 26,20%</td><td>13,40% (134/1000)<br>CER 23,34%</td><td>11,40% (114/1000)<br>CER 23,12%</td><td>2,20% (22/1000)<br>CER 29,13%</td></tr>
           <tr><td><strong>g2pk 0.9.4</strong></td><td>1,33% (36/2703)<br>CER 39,41%</td><td>0,00% (0/999)<br>CER 39,98%</td><td>18,70% (187/1000)<br>CER 49,61%</td><td>0,20% (2/1000)<br>CER 46,23%</td><td>0,30% (3/1000)<br>CER 43,89%</td><td>0,20% (2/1000)<br>CER 39,56%</td></tr>
           <tr><td><strong>g2p_ko 1.0.0</strong></td><td>1,33% (36/2703)<br>CER 39,52%</td><td>0,00% (0/999)<br>CER 39,90%</td><td>18,70% (187/1000)<br>CER 49,59%</td><td>0,20% (2/1000)<br>CER 46,26%</td><td>0,30% (3/1000)<br>CER 43,89%</td><td>0,20% (2/1000)<br>CER 39,54%</td></tr>
           <tr><td><strong>KoG2P 2019</strong></td><td>3,18% (86/2703)<br>CER 36,41%</td><td>1,50% (15/999)<br>CER 37,03%</td><td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: KoG2P 2019"><strong>44,60% (446/1000)<br>CER 18,05%</strong><span class="benchmark-winner-label">Найкращий результат</span></td><td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: KoG2P 2019"><strong>37,10% (371/1000)<br>CER 10,23%</strong><span class="benchmark-winner-label">Найкращий результат</span></td><td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: KoG2P 2019"><strong>30,70% (307/1000)<br>CER 10,91%</strong><span class="benchmark-winner-label">Найкращий результат</span></td><td>1,20% (12/1000)<br>CER 38,45%</td></tr>
@@ -589,10 +589,10 @@
           <tr><td><strong>hangul_to_ipa 2026</strong></td><td>2,55% (69/2703)<br>CER 40,65%</td><td>1,70% (17/999)<br>CER 43,55%</td><td>13,00% (130/1000)<br>CER 37,63%</td><td>9,80% (98/1000)<br>CER 30,65%</td><td>9,20% (92/1000)<br>CER 30,62%</td><td>1,00% (10/1000)<br>CER 44,06%</td></tr>
           <tr><td><strong>eSpeak NG Korean</strong></td><td>2,07% (56/2703)<br>CER 47,49%</td><td>0,70% (7/999)<br>CER 52,29%</td><td>10,30% (103/1000)<br>CER 46,78%</td><td>1,80% (18/1000)<br>CER 45,03%</td><td>2,00% (20/1000)<br>CER 44,00%</td><td>0,80% (8/1000)<br>CER 53,10%</td></tr>
           <tr><td><strong>phonemize 2.0.1</strong></td><td>2,37% (64/2703)<br>CER 32,39%</td><td>1,90% (19/999)<br>CER 33,54%</td><td>30,00% (300/1000)<br>CER 28,45%</td><td>12,70% (127/1000)<br>CER 24,64%</td><td>10,30% (103/1000)<br>CER 24,86%</td><td>1,20% (12/1000)<br>CER 32,90%</td></tr>
-          <tr><td><strong>ClippyFirst Narrow v36</strong></td><td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: ClippyFirst Narrow v36"><strong>68,52% (1852/2703)<br>CER 3,89%</strong><span class="benchmark-winner-label">Найкращий результат</span></td><td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: ClippyFirst Narrow v36"><strong>59,06% (590/999)<br>CER 6,48%</strong><span class="benchmark-winner-label">Найкращий результат</span></td><td>30,60% (306/1000)<br>CER 25,60%</td><td>12,00% (120/1000)<br>CER 24,26%</td><td>13,50% (135/1000)<br>CER 24,62%</td><td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: ClippyFirst Narrow v36"><strong>59,10% (591/1000)<br>CER 4,51%</strong><span class="benchmark-winner-label">Найкращий результат</span></td></tr>
+          <tr><td><strong>Kozak Kim Narrow v36</strong></td><td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: Kozak Kim Narrow v36"><strong>68,52% (1852/2703)<br>CER 3,89%</strong><span class="benchmark-winner-label">Найкращий результат</span></td><td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: Kozak Kim Narrow v36"><strong>59,06% (590/999)<br>CER 6,48%</strong><span class="benchmark-winner-label">Найкращий результат</span></td><td>30,60% (306/1000)<br>CER 25,60%</td><td>12,00% (120/1000)<br>CER 24,26%</td><td>13,50% (135/1000)<br>CER 24,62%</td><td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: Kozak Kim Narrow v36"><strong>59,10% (591/1000)<br>CER 4,51%</strong><span class="benchmark-winner-label">Найкращий результат</span></td></tr>
         </tbody></table>
       </div>
-      <p>Десять базових рушіїв матриці: ClippyFirst Native v2, g2pk 0.9.4, g2p_ko 1.0.0, KoG2P 2019, HAMA 1.7.0, kokorog2p 0.9.15, KoG2Padvanced 2022, hangul_to_ipa 2026, eSpeak NG Korean і phonemize 2.0.1. ClippyFirst Narrow v36 — одинадцятий окремий профіль.</p>
+      <p>Десять базових рушіїв матриці: Kozak Kim Native v2, g2pk 0.9.4, g2p_ko 1.0.0, KoG2P 2019, HAMA 1.7.0, kokorog2p 0.9.15, KoG2Padvanced 2022, hangul_to_ipa 2026, eSpeak NG Korean і phonemize 2.0.1. Kozak Kim Narrow v36 — одинадцятий окремий профіль.</p>
       <p>Це Alternative-aware Exact, а не суворий збіг лише з первинним записом і не dot-only діагностика. Для Native та Narrow крапки складових прибираються лише з їхніх прогнозів; у зовнішніх рушіях та в усіх еталонах крапки збережено. Додаткові прийняті альтернативи застосовуються за профілями корпусів однаково до всіх рушіїв. Суворий Exact залишається окремою метрикою.</p>
 
       <h3>Складність доріжок і ваги</h3>
@@ -621,9 +621,9 @@
       <p>У таблиці наведено проміжні рейтингові бали 0–100 до застосування ваги складності. Це дає змогу побачити, на яких корпусах формується загальна позиція кожного рушія.</p>
       <div class="decision-table benchmark-quality-table" tabindex="0" role="group" aria-label="Рейтингові бали якості кожного рушія за шістьма тестовими доріжками та загальний зважений бал">
         <table><thead><tr><th>Рушій</th><th>UGTPHON</th><th>SIGMORPHON</th><th>Seoul</th><th>K-SPAN M</th><th>K-SPAN C</th><th>IPA-Dict</th><th>Загальний</th></tr></thead><tbody>
-          <tr><td>ClippyFirst Narrow v36</td><td>100,0</td><td>100,0</td><td>80,0</td><td>55,0</td><td>65,0</td><td>100,0</td><td><strong>87,5</strong></td></tr>
+          <tr><td>Kozak Kim Narrow v36</td><td>100,0</td><td>100,0</td><td>80,0</td><td>55,0</td><td>65,0</td><td>100,0</td><td><strong>87,5</strong></td></tr>
           <tr><td>KoG2P 2019</td><td>75,0</td><td>65,0</td><td>100,0</td><td>100,0</td><td>100,0</td><td>67,5</td><td><strong>83,1</strong></td></tr>
-          <tr><td>ClippyFirst Native v2</td><td>90,0</td><td>90,0</td><td>65,0</td><td>70,0</td><td>65,0</td><td>90,0</td><td><strong>79,5</strong></td></tr>
+          <tr><td>Kozak Kim Native v2</td><td>90,0</td><td>90,0</td><td>65,0</td><td>70,0</td><td>65,0</td><td>90,0</td><td><strong>79,5</strong></td></tr>
           <tr><td>phonemize 2.0.1</td><td>65,0</td><td>80,0</td><td>60,0</td><td>55,0</td><td>50,0</td><td>72,5</td><td>65,2</td></tr>
           <tr><td>HAMA 1.7.0</td><td>45,0</td><td>55,0</td><td>55,0</td><td>85,0</td><td>85,0</td><td>70,0</td><td>60,0</td></tr>
           <tr><td>kokorog2p 0.9.15</td><td>40,0</td><td>25,0</td><td>90,0</td><td>85,0</td><td>85,0</td><td>27,5</td><td>56,6</td></tr>
@@ -636,9 +636,9 @@
       </div>
       <div class="decision-table" tabindex="0" role="group" aria-label="Загальний рейтинг рушіїв за зваженим балом якості">
         <table><thead><tr><th>Місце</th><th>Рушій</th><th>Загальний бал / 100</th><th>Провідні результати</th></tr></thead><tbody>
-          <tr><td>1</td><td><strong>ClippyFirst Narrow v36</strong></td><td><strong>87,5</strong></td><td>Переможець UGTPHON, SIGMORPHON та IPA-Dict.</td></tr>
+          <tr><td>1</td><td><strong>Kozak Kim Narrow v36</strong></td><td><strong>87,5</strong></td><td>Переможець UGTPHON, SIGMORPHON та IPA-Dict.</td></tr>
           <tr><td>2</td><td><strong>KoG2P 2019</strong></td><td>83,1</td><td>Переможець Seoul, K-SPAN Modern та K-SPAN Conservative.</td></tr>
-          <tr><td>3</td><td><strong>ClippyFirst Native v2</strong></td><td>79,5</td><td>Стабільно високі відносні позиції; другий рівень загального рейтингу.</td></tr>
+          <tr><td>3</td><td><strong>Kozak Kim Native v2</strong></td><td>79,5</td><td>Стабільно високі відносні позиції; другий рівень загального рейтингу.</td></tr>
           <tr><td>4</td><td>phonemize 2.0.1</td><td>65,2</td><td>Сильніші позиції на SIGMORPHON та IPA-Dict.</td></tr>
           <tr><td>5</td><td>HAMA 1.7.0</td><td>60,0</td><td>Високі позиції на обох доріжках K-SPAN.</td></tr>
           <tr><td>6</td><td>kokorog2p 0.9.15</td><td>56,6</td><td>Сильний результат на Seoul і K-SPAN.</td></tr>
@@ -649,7 +649,7 @@
           <tr><td>11</td><td>eSpeak NG Korean</td><td>18,4</td><td>Найнижчий сукупний рейтинговий бал цієї матриці.</td></tr>
         </tbody></table>
       </div>
-      <p><strong>Підсумок:</strong> ClippyFirst Narrow v36 має найвищий зважений бал у шести порівнюваних доріжках — 87,5/100; KoG2P 2019 — 83,1/100; ClippyFirst Native v2 — 79,5/100. Це не означає, що один профіль універсально найточніший: переможець залежить від фонетичної конвенції конкретного еталона.</p>
+      <p><strong>Підсумок:</strong> Kozak Kim Narrow v36 має найвищий зважений бал у шести порівнюваних доріжках — 87,5/100; KoG2P 2019 — 83,1/100; Kozak Kim Native v2 — 79,5/100. Це не означає, що один профіль універсально найточніший: переможець залежить від фонетичної конвенції конкретного еталона.</p>
 
       <h3>Що саме перевіряє кожен бенчмарк</h3>
       <p>Шість доріжок не є шістьма однаковими тестами. Вони представляють різні типи джерел і різні конвенції IPA: неформальні користувацькі записи, словникову вимову, фонемну розмітку мовленнєвого корпусу та два варіанти вимовної норми K-SPAN. Тому високий результат означає добру відповідність конкретному типу еталона, а не універсальну перевагу для всіх задач корейської G2P.</p>

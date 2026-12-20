@@ -18,7 +18,7 @@ const gates = read('research/ACCEPTANCE-GATES.md');
 const main = read('src/main.js');
 
 test('public methodology follows the nine-section template and stays within its scope', () => {
-  for (const term of ['Що робить сервіс','ClippyFirst Native','Narrow v36','Strict','Soft','IPA','українським записом','Результати бенчмарків']) assert.ok(system.includes(term), 'public methodology must include ' + term);
+  for (const term of ['Що робить сервіс','Kozak Kim Native','Narrow v36','Strict','Soft','IPA','українським записом','Результати бенчмарків']) assert.ok(system.includes(term), 'public methodology must include ' + term);
   assert.match(system, /id="ipa-first-pipeline-2026-10-11"/u);
   assert.match(system, /id="methodology-01"/u);
   assert.match(system, /id="methodology-08"/u);
@@ -35,8 +35,8 @@ test('the public UI and user guide describe the two current browser engines and 
   assert.match(main, /selectedResearchEngine==='narrow-v36'/u);
   assert.match(main, /currentCandidateStatus=narrowResearch\?\(narrowAccepted\?'narrow-target-adapter':narrowProvisional\?'provisional':'narrow-research-only'\)/u);
   assert.match(guide, /Звичайний режим · g2pK/u);
-  assert.match(guide, /ClippyFirst Native · широкий IPA/u);
-  assert.match(guide, /ClippyFirst Narrow v36 · вузький IPA/u);
+  assert.match(guide, /Kozak Kim Native · широкий IPA/u);
+  assert.match(guide, /Kozak Kim Narrow v36 · вузький IPA/u);
   assert.match(guide, /Strict · Строгий/u);
   assert.match(guide, /Soft · М’який/u);
   assert.match(guide, /квадратними дужками/u);
@@ -55,7 +55,7 @@ test('the Ukrainian target method preserves IPA-first mapping distinctions and a
   assert.match(target, /These are the project's engineering acceptance criteria for this adapter/u);
 });
 test('the Browser Narrow target adapter renders selected mappings and withholds provisional rows', () => {
-  assert.match(system, /ClippyFirst Narrow v36/u);
+  assert.match(system, /Kozak Kim Narrow v36/u);
   assert.match(main, /IPA → українська транскрипція/u);
   assert.match(target, /Narrow v36 is enabled in the IPA→Ukrainian adapter/u);
   assert.match(target, /target_compatible=true/u);
@@ -172,15 +172,15 @@ test('all Hangul and IPA correspondence rows are embedded in the public methodol
   assert.equal(countRows('Повна таблиця 164 IPA-відповідників'),164);
   assert.equal(countRows('Контекстні алофони ㅎ'),8);
   for (const mapping of ['[ɕ]</td><td><strong>ш</strong>','[ø]</td><td><strong>ве</strong>','[y]</td><td><strong>ві</strong>']) assert.ok(system.includes(mapping), 'shared IPA correspondence table must include ' + mapping);
-  assert.match(system, /ClippyFirst Native — повна базова таблиця/u);
-  assert.match(system, /ClippyFirst Narrow v36 — повна таблиця вибраних вузьких відповідників/u);
+  assert.match(system, /Kozak Kim Native — повна базова таблиця/u);
+  assert.match(system, /Kozak Kim Narrow v36 — повна таблиця вибраних вузьких відповідників/u);
 });
 test('public Korean benchmark section inventories the complete verified engine matrix and separate evaluations', () => {
   for (const engine of [
-    'ClippyFirst Native v2','g2pk 0.9.4','g2p_ko 1.0.0','KoG2P 2019',
+    'Kozak Kim Native v2','g2pk 0.9.4','g2p_ko 1.0.0','KoG2P 2019',
     'HAMA 1.7.0','kokorog2p 0.9.15','KoG2Padvanced 2022',
     'hangul_to_ipa 2026','eSpeak NG Korean','phonemize 2.0.1',
-    'ClippyFirst Narrow v36'
+    'Kozak Kim Narrow v36'
   ]) assert.ok(system.includes(engine), 'benchmark matrix must include ' + engine);
   for (const track of ['UGTPHON','SIGMORPHON 2021','Seoul SLR113','K-SPAN Modern','K-SPAN Conservative','IPA-Dict Korean']) {
     assert.ok(system.includes(track), 'benchmark matrix must include ' + track);
@@ -228,12 +228,12 @@ test('benchmark winners use the verified Alternative-aware matrix and difficulty
   const winners = [...system.matchAll(/<td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: ([^"]+)">/gu)].map(m=>m[1]);
   assert.deepEqual(winners, [
     'KoG2P 2019','KoG2P 2019','KoG2P 2019',
-    'ClippyFirst Narrow v36','ClippyFirst Narrow v36','ClippyFirst Narrow v36'
+    'Kozak Kim Narrow v36','Kozak Kim Narrow v36','Kozak Kim Narrow v36'
   ]);
   assert.match(system, /100 × \(11 − ранг\) \/ 10/u);
-  assert.match(system, /ClippyFirst Narrow v36<\/strong><\/td><td><strong>87,5/u);
+  assert.match(system, /Kozak Kim Narrow v36<\/strong><\/td><td><strong>87,5/u);
   assert.match(system, /KoG2P 2019<\/strong><\/td><td>83,1/u);
-  assert.match(system, /ClippyFirst Native v2<\/strong><\/td><td>79,5/u);
+  assert.match(system, /Kozak Kim Native v2<\/strong><\/td><td>79,5/u);
   assert.match(system, /Modern і Conservative разом мають вагу 3/u);
   assert.match(system, /не відсоток правильної вимови/u);
 });

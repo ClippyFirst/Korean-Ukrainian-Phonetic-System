@@ -1,7 +1,7 @@
-# ClippyFirst Narrow v36: корейсько-українська система відповідників
+# Kozak Kim Narrow v36: корейсько-українська система відповідників
 
 **Версія документа:** 2026-12-10  
-**Обсяг:** дослідницький вузький профіль ClippyFirst Narrow v36.  
+**Обсяг:** дослідницький вузький профіль Kozak Kim Narrow v36.  
 **Джерела реалізації:** `src/korean_ukrainian/ipa.py`, `src/korean_ukrainian/ipa_target_renderer.py`, `data/korean/narrow_v36_ipa_target_overrides.csv`, `data/korean/ipa_target_overrides.csv`, `docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md`.
 
 Narrow v36 — це не друга таблиця прямої заміни хангиля. Це вузький фонетичний профіль: він спершу обчислює контекстно зумовлені телефони, зберігає їхні діакритики та послідовності в IPA, а тоді передає IPA через окремий Narrow-адаптер українського запису.

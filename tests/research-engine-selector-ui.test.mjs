@@ -5,14 +5,14 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 
-test('research mode exposes ClippyFirst Native and Narrow v36 as selectable engines with Ukrainian output', () => {
+test('research mode exposes Kozak Kim Native and Narrow v36 as selectable engines with Ukrainian output', () => {
   assert.match(html, /<fieldset class="research-engine-control"/);
   assert.match(html, /type="radio" name="research-engine" id="research-engine-native" value="native" checked/);
   assert.match(html, /type="radio" name="research-engine" id="research-engine-narrow-v36" value="narrow-v36"/);
   assert.match(html, /class="research-engine-choices"/);
   assert.doesNotMatch(html, /<select id="research-engine"/);
   assert.match(html, /aria-describedby="research-engine-guidance"/);
-  assert.match(html, /Narrow v36 з вузьким IPA та українським адаптером ClippyFirst/u);
+  assert.match(html, /Narrow v36 з вузьким IPA та українським адаптером Kozak Kim/u);
   assert.match(main, /function currentResearchEngine\(\)/);
   assert.match(html,/id="ipa-output-label">Широкий IPA/u);
   assert.match(main,/ipaOutputLabel\.textContent=narrowResearch\?'Вузький IPA':'Широкий IPA'/u);
