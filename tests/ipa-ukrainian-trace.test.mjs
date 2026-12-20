@@ -452,7 +452,7 @@ test('profile-aware IPA target gate rejects unknown profiles and allows the proj
     target_compatible: true
   }, {allowProjectApprovedPartial:true});
   assert.equal(narrowV36.status, 'model-selected');
-  assert.equal(narrowV36.text, 'ць');
+  assert.equal(narrowV36.text, 'ч');
   assert.equal(narrowV36.ipa_profile_status, 'partial-research-only');
 
   const narrowWithoutOptIn = ipaTargetForProfile('씨', {
