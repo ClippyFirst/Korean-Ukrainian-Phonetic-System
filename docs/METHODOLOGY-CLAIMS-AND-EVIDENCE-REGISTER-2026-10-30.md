@@ -1,3 +1,16 @@
+# 2026-12-21 — superseding methodology and target-adapter reconciliation
+
+This current addendum supersedes any conflicting fortition, aspiration, IPA-target, and worked-example statements in the 2026-12-12 editorial snapshot below. The dated snapshot is retained as historical evidence.
+
+| Claim / work item | Status | Current evidence and scope | Not established |
+|---|---|---|---|
+| Fortition is represented consistently in Native/default and Narrow v36 | DONE_VERIFIED after exact-head CI | Both target paths double selected fortis bases: [k͈]→кк, [t͈]→тт, [p͈]→пп, [s͈]→сс and [t͡ɕ͈]→чч. The modifier ͈ remains in IPA/trace; doubling is project notation, not phonetic gemination. | No claim of Ukrainian phonemic length or independent target naturalness. |
+| Aspirated alveolar sibilant retains aspiration in every active adapter | DONE_VERIFIED after exact-head CI | Shared/default [sʰ]→с' now matches Narrow v36 [sʰ]→с'. The apostrophe is the project's aspiration marker. Browser generated data and Python runtime both consume the shared CSV mapping. | No claim that apostrophe is standard Ukrainian orthography. |
+| Profile-specific [ɕʰ] rendering is explicit | DONE_VERIFIED after exact-head CI | Shared/default [ɕʰ]→ш; Narrow v36 [ɕʰ]→с'ь and its selected vowel sequences use the corresponding longest-match mappings. | No claim that these practical spellings are phonetic identities. |
+| Public methodology agrees with the target registries | DONE_VERIFIED after exact-head CI | Corrected the [il.k͈o] → ілкко example, the ㄳ/ㄷ/ㅄ coda rows, ㅎ target approximations, Narrow fortition descriptions, and the ㅚ/ㅟ/ㅢ profile/status notes. Added regression assertions against the active CSV registries. | Does not independently adjudicate all Korean source IPA or Ukrainian target choices. |
+| Narrow ㅎ allophones are scoped to the implemented profile | DONE_VERIFIED editorially; linguistic evidence remains PARTIAL | Public methodology now labels [ç], [x], [ɸʷ], [ʝ], [ɣ], [β], [ɦ] and [h] as modelled Narrow v36 outputs under declared conditions, not a universal inventory for every Seoul speaker. The profile remains partial-research-only. | Independent speaker/audio validation of all allophone environments remains open. |
+| Palatalization description is restricted to licensed environments | DONE_VERIFIED editorially | The public explanation now distinguishes morpheme-licensed /i/-initial palatalization and the separate ㄷ+ㅎ+ㅣ chain from arbitrary /j/-initial vowels or spelling-only matches. | This documentation change does not expand the runtime rule licenses. |
+
 # 2026-12-12 — public methodology rewrite and evidence reconciliation
 
 | Claim / work item | Status | Evidence and scope | Not established |
