@@ -7379,3 +7379,37 @@ Other evidence limits: K-SPAN Modern and Conservative are two tracks from one da
 | PR/issue backlog | DONE_VERIFIED | No open pull requests or issues at closeout. |
 
 **Readiness:** software release and public deployment are verified on main. The six-track diagnostic benchmark is now executable and its artifacts are retained, but the linguistic system remains an evidence-scoped research implementation. The K-SPAN field discrepancy and independent reference adjudication prevent stronger scientific-accuracy claims; Ukrainian target accuracy remains unmeasured.
+
+
+## 2026-12-20 — methodology section 08 UI/UX and Playwright continuation
+
+### Starting point and implementation
+
+- Starting main commit: `659d8b00fea2d764414c7f4ef4c21b78a347c448` (the verified Kozak Kim branding/contrast PR #593 merge).
+- Work branch: `uiux/methodology-engine-section`.
+- Corrected the section's runtime description: the browser practical path uses the g2pK 0.9.4 JavaScript port and the project's IPA/target renderer; the research path uses Kozak Kim Native with Native broad v2 or Narrow v36. KoG2P 2019 is identified as an offline benchmark comparator only, not a live service dependency.
+- Rebuilt section 08 around two inspectable three-stage runtime paths, two IPA profile explanations, two Strict/Soft policy panels, and an IPA-to-Ukrainian adapter explanation with a longest-match example. The nine top-level methodology sections remain intact.
+- Added a dedicated contents link for the Ukrainian adapters, retained the legacy `methodology-02a-soft` anchor, and advanced the stylesheet cache key to `methodology-v6`.
+- Styling uses the existing editorial palette and typography tokens; no gradients, decorative illustrations, new fonts, or generic template components were introduced. Desktop/tablet/mobile layouts reflow at explicit breakpoints.
+- Added source-contract coverage, a five-width methodology sizing review, section-specific screenshots in the editorial visual review, and Playwright checks for the direct `system.html#methodology-08` URL, keyboard TOC navigation, runtime-path distinction, profile/mode/adapter structure, WCAG AA text contrast, and horizontal overflow at 1440, 1024, 768, 390 and 320 CSS pixels.
+
+### Verification on implementation head
+
+Implementation head verified: `51454bc82622116abb0c760eef5cef58ab8c32c7`.
+
+- Verify workflow [50677361781](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50677361781) — PASS: complete Node release gate/build, generated-page check, Python regression/data-integrity tests, clean wheel installation, and Playwright smoke against the built production preview.
+- Playwright's new section-08 checks passed on all five widths, including direct anchor resolution and keyboard activation of the adapter contents link.
+- The live GitHub Pages URL has not yet been changed by this branch. The PR review, rendered editorial screenshots/sizing review, merge, and post-deploy public-URL smoke are the remaining release steps; do not describe the new design as live until those steps pass.
+
+### Task ledger
+
+| Task | Status | Evidence / remaining acceptance |
+|---|---|---|
+| Correct practical vs research runtime description | DONE_VERIFIED | Source contract and full Node release gate pass on the implementation head. |
+| Redesign section 08 hierarchy and adapter explanation | DONE_VERIFIED | Nine-section structure preserved; section has distinct runtime, profile, mode and adapter layers. |
+| Responsive layout and keyboard TOC navigation | DONE_VERIFIED | Playwright smoke passes at 1440/1024/768/390/320px, including the direct hash URL and keyboard navigation. |
+| Contrast and page-width regression coverage | DONE_VERIFIED | Playwright checks every section text selector against WCAG AA 4.5:1 and rejects document-level horizontal overflow. |
+| Rendered editorial screenshots and methodology sizing review | TODO | Run on the PR head; acceptance is all desktop/laptop/tablet/mobile/narrow-mobile visual assertions and uploaded section-08 screenshots pass. |
+| Live GitHub Pages deployment | TODO | Merge only after PR checks pass; require deploy workflow and its live Playwright smoke to pass before calling the URL updated. |
+
+**Readiness:** implementation and local-production-preview browser verification are complete. Public deployment remains pending PR review and the live Pages workflow.
