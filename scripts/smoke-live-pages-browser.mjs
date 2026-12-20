@@ -467,7 +467,7 @@ try {
   await page.evaluate(()=>window.scrollTo(0,900));
   await page.waitForFunction(()=>document.querySelector('[data-back-to-top]')?.hidden===false);
   await backToTop.click();
-  await page.waitForFunction(()=>window.scrollY<4,{timeout:5000});
+  await page.waitForFunction(()=>window.scrollY<4,null,{timeout:5000});
 
   const adapterTocLink=page.locator('.methodology-toc a[href="#engine-adapters"]');
   await adapterTocLink.focus();
