@@ -18,7 +18,7 @@ const gates = read('research/ACCEPTANCE-GATES.md');
 const main = read('src/main.js');
 
 test('public methodology follows the nine-section template and stays within its scope', () => {
-  for (const term of ['Що робить сервіс','ClippyFirst Native','Narrow v36','Strict','Soft','IPA','українським записом','Результати бенчмарків']) assert.ok(system.includes(term), 'public methodology must include ' + term);
+  for (const term of ['Що робить сервіс','Kozak Kim Native','Narrow v36','Strict','Soft','IPA','українським записом','Результати бенчмарків']) assert.ok(system.includes(term), 'public methodology must include ' + term);
   assert.match(system, /id="ipa-first-pipeline-2026-10-11"/u);
   assert.match(system, /id="methodology-01"/u);
   assert.match(system, /id="methodology-08"/u);
@@ -35,8 +35,8 @@ test('the public UI and user guide describe the two current browser engines and 
   assert.match(main, /selectedResearchEngine==='narrow-v36'/u);
   assert.match(main, /currentCandidateStatus=narrowResearch\?\(narrowAccepted\?'narrow-target-adapter':narrowProvisional\?'provisional':'narrow-research-only'\)/u);
   assert.match(guide, /Звичайний режим · g2pK/u);
-  assert.match(guide, /ClippyFirst Native · широкий IPA/u);
-  assert.match(guide, /ClippyFirst Narrow v36 · вузький IPA/u);
+  assert.match(guide, /Kozak Kim Native · широкий IPA/u);
+  assert.match(guide, /Kozak Kim Narrow v36 · вузький IPA/u);
   assert.match(guide, /Strict · Строгий/u);
   assert.match(guide, /Soft · М’який/u);
   assert.match(guide, /квадратними дужками/u);
@@ -55,7 +55,7 @@ test('the Ukrainian target method preserves IPA-first mapping distinctions and a
   assert.match(target, /These are the project's engineering acceptance criteria for this adapter/u);
 });
 test('the Browser Narrow target adapter renders selected mappings and withholds provisional rows', () => {
-  assert.match(system, /ClippyFirst Narrow v36/u);
+  assert.match(system, /Kozak Kim Narrow v36/u);
   assert.match(main, /IPA → українська транскрипція/u);
   assert.match(target, /Narrow v36 is enabled in the IPA→Ukrainian adapter/u);
   assert.match(target, /target_compatible=true/u);
