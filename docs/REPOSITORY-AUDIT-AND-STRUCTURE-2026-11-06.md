@@ -23,6 +23,7 @@
 | ㅎ allophone scope and target approximations | PARTIAL | Public text identifies Narrow model outputs and its partial-research-only status; [ç]→х and the [ɸʷ]/[ʝ]/[ɣ]/[β] approximations are described. |
 | Vowel and palatalization scope | PARTIAL | [ɰi], [ø]/[ø̞], [y]/[wi] are profile/status-qualified; palatalization text no longer generalizes to every /j/-initial vowel. |
 | Tests and release gates | TODO | Await exact-head Python, Browser, generated-data, wheel, release, visual and deployment results. |
+| Benchmark freshness | PARTIAL | §09 now labels the 2026-12-07/08 numeric results as historical; the current-code multi-engine workflow is queued and its artifact must be reconciled before current performance claims are restored. |
 
 ## Preserved boundaries and remaining evidence limits
 
