@@ -17,7 +17,7 @@ This README retains detailed engineering notes, dated benchmark snapshots and hi
 - **Methodology corrections:** [il.k͈o]→`ілкко`; complex coda rows, profile-specific [ɕʰ], ㅎ approximations, palatalization conditions and vowel variant statuses now follow the active implementation.
 - **Benchmark freshness:** the 11×6 matrix below remains a historical 2026-12-07 snapshot until the current-code workflow produces a replacement artifact. Do not treat its scores as current engine performance.
 
-## Current repository state — 2026-12-14
+## Historical repository state — 2026-12-14 (superseded)
 
 - **Public service:** GitHub Pages is deployed; the mainline Pages and live practical-mode browser smoke passed.
 - **Latest verified mainline baseline at start of this audit:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`. PR #587 was squash-merged into `main` as `4806c0ba7f6d280ab76af115f5ece71d690ee628`.
