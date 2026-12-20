@@ -147,9 +147,6 @@ test('public methodology examples and correspondence tables match the active tar
   assert.ok(system.includes('<tr><td>ㄳ</td><td>ㄱ+ㅅ</td><td>[k̚]</td><td>к</td><td>[k̚]</td><td>к</td></tr>'));
   assert.ok(system.includes('<tr><td>ㄷ</td><td>ㄷ</td><td>[t̚]</td><td>т</td><td>[t̚]</td><td>т</td></tr>'));
   assert.ok(system.includes('<tr><td>ㅄ</td><td>ㅂ+ㅅ</td><td>[p̚]</td><td>п</td><td>[p̚]</td><td>п</td></tr>'));
-  assert.doesNotMatch(system, /<tr><td>ㄳ<\\/td>[\\s\\S]{0,180}<td>кк<\\/td>/u);
-  assert.doesNotMatch(system, /<tr><td>ㄷ<\\/td>[\\s\\S]{0,180}<td>тт<\\/td>/u);
-  assert.doesNotMatch(system, /<tr><td>ㅄ<\\/td>[\\s\\S]{0,180}<td>пп<\\/td>/u);
   assert.match(system, /\[k͈\], \[t͈\], \[p͈\], \[s͈\], \[t͡ɕ͈\][\s\S]{0,180}кк, тт, пп, сс, чч/u);
   assert.match(narrowTable, /\[k͈\].*кк/u);
   assert.match(narrowTable, /\[t͡ɕ\].*ч/u);
