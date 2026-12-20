@@ -242,7 +242,7 @@ The Narrow v36 registry contains 111 unique IPA keys: 83 model-selected practica
 | `[kʰ tʰ pʰ]` | `к' т' п'` | nearest base + project aspiration marker | The apostrophe is a project-specific aspiration marker, not standard Ukrainian orthography; original ʰ remains inspectable in IPA/trace. |
 | `[t͡ɕ]` / `[t͡ɕ͈]` | `ч` / `чч` | project-wide practical convention | Both Native and Narrow v36 use the same Ukrainian base target `ч`; fortisness is preserved by doubling it as `чч`. The source IPA continues to distinguish the alveolo-palatal affricate and its fortis counterpart. |
 | `[t͡ɕʰ]` | `ч'` | nearest | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч; the apostrophe marks aspiration; source IPA remains in the trace. |
-| `[d͡ʑ]` | `дзь` | nearest | Retains voicing and affrication with a softened front target; it is not identical to alveolo-palatal [d͡ʑ]. |
+| `[d͡ʑ]` | `дж` | project practical target | Retains voicing and affrication with the shared project target; it is an approximation, not identity with alveolo-palatal [d͡ʑ]. |
 | `[ɕʰ]` | `с'ь` | nearest | Ukrainian soft с is a closer fronted sibilant than hard ш; the apostrophe marks aspiration; source IPA remains in the trace. |
 | `[ç]` | `х` | nearest | Use Ukrainian х and let the following softening vowel/context supply palatalization; do not insert fixed хь. |
 | `[ɸʷ]` | `ф` | nearest | Preserves voiceless labial frication; exact bilabial place/labialization are lost. |
@@ -268,7 +268,7 @@ A segment-by-segment concatenation can produce profile-inconsistent spellings un
 
 ### Exact inherited correspondences versus nearest Narrow overrides
 
-The 104-row Narrow registry intentionally contains **nearest practical spellings** (77 selected decisions) and **provisional candidate spellings** (27). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
+The 111-row Narrow registry intentionally contains **nearest practical spellings** (83 selected decisions) and **provisional candidate spellings** (28). It does not label an approximation as exact. Twelve direct/near-exact correspondences are inherited from the shared canonical/override tables and are not duplicated in the Narrow-only file:
 
 | IPA | Ukrainian | Basis |
 |---|---|---|
