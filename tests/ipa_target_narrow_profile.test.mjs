@@ -64,6 +64,8 @@ test('Narrow v36 uses its own Ukrainian correspondences without changing Native 
 
 test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
   const cases = [
+    ['t͡ɕa̠', 'ча'], ['t͡ɕʌ̹', 'чо'], ['t͡ɕo̞', 'чо'], ['t͡ɕe̞', 'че'],
+    ['t͡ɕɛ̝', 'че'], ['t͡ɕø̞', 'че'], ['t͡ɕi', 'чі'], ['t͡ɕu', 'чу'],
     ['ɸʷ', 'ф'],
     ['β', 'в'],
     ['ɣ', 'г'],
@@ -99,9 +101,9 @@ test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
 test('Narrow v36 preserves fortition with doubled Ukrainian targets', () => {
   const cases = [
     ['k͈','кк'],['t͈','тт'],['p͈','пп'],['s͈','сс'],
-    ['t͡ɕ͈','цць'],
-    ['t͡ɕ͈a̠','цця'],['t͡ɕ͈ʌ̹','ццьо'],['t͡ɕ͈e̞','ццє'],
-    ['t͡ɕ͈i','цці'],['t͡ɕ͈u','ццю']
+    ['t͡ɕ͈','чч'],
+    ['t͡ɕ͈a̠','чча'],['t͡ɕ͈ʌ̹','ччо'],['t͡ɕ͈e̞','чче'],
+    ['t͡ɕ͈i','ччі'],['t͡ɕ͈u','ччу']
   ];
   for (const [ipa,target] of cases) {
     const result=ipaTargetForSource('',ipa,{ipaProfile:NARROW_V36});
@@ -444,7 +446,7 @@ test('vowel length is accepted after vowels and rejected after consonants or mis
 test('IPA tie-bar affricates are only recognized when the complete tied sequence is registered', () => {
   const bases = ['p','b','t','d','k','ɡ','s','z','ɕ','ʑ','ʃ','ʒ','x','ç'];
   const expected = new Map([
-    ['t͡s','ц'],['d͡z','дз'],['t͡ɕ','ць'],['d͡ʑ','дж'],['t͡ʃ','ч'],['d͡ʒ','дж']
+    ['t͡s','ц'],['d͡z','дз'],['t͡ɕ','ч'],['d͡ʑ','дж'],['t͡ʃ','ч'],['d͡ʒ','дж']
   ]);
   for (const left of bases) for (const right of bases) {
     const ipa = left + '͡' + right;
