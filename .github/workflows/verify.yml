@@ -103,3 +103,21 @@ jobs:
         run: npm run check:release
       - name: Verify generated pages
         run: test -s dist/index.html && test -s dist/system.html
+      - name: Install Playwright and Chromium for full-page browser tests
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Start the built site for browser tests
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/vite-preview.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/vite-preview.pid"
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/vite-preview.log"
+          exit 1
+      - name: Run Playwright smoke across every public page and viewport
+        env:
+          PAGES_URL: http://127.0.0.1:4173/
+        run: node scripts/smoke-live-pages-browser.mjs
