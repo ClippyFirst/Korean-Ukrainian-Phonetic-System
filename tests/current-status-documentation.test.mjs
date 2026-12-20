@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = path => readFileSync(join(root, path), 'utf8');
-const baseline = 'c9f4327b239cc20836f0c6db34c6327f8924b13e';
+const baseline = '02f5ccd0fbd4611227b3dca72ddf006deffd5df8';
 
 test('current repository summaries identify the verified audit baseline, not its parent', () => {
   const checks = [
