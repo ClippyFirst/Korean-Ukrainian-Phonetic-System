@@ -26,7 +26,7 @@ test('typed Narrow v36 target adapter uses internal project approval while prese
 
   const accepted = ipaTargetForProfile('', typed, {allowProjectApprovedPartial:true});
   assert.equal(accepted.status, 'model-selected');
-  assert.equal(accepted.text, 'ць');
+  assert.equal(accepted.text, 'ч');
   assert.equal(accepted.ipa_profile_status, 'partial-research-only');
 
   const provisional = ipaTargetForProfile('', {...typed,ipa:'ɲɯ'}, {allowProjectApprovedPartial:true});
@@ -147,7 +147,7 @@ test('typed Narrow v36 research candidate selects the Narrow map by profile id',
     ipa_profile_status: 'partial-research-only'
   });
   assert.equal(result.status, 'research-candidate');
-  assert.equal(result.candidateText, 'ць');
+  assert.equal(result.candidateText, 'ч');
   assert.equal(result.text, null);
   assert.equal(result.mappingTrace[0].mapping_source, 'narrow_v36_ipa_target_overrides');
 });
@@ -155,7 +155,7 @@ test('typed Narrow v36 research candidate selects the Narrow map by profile id',
 test('unprofiled detailed IPA trace remains on the shared Native/default mapping set', () => {
   const narrow = traceIpaMappingDetailed('t͡ɕ', {ipaProfile:NARROW_V36});
   const normal = traceIpaMappingDetailed('t͡ɕ');
-  assert.equal(narrow.tokens[0].ukrainian, 'ць');
+  assert.equal(narrow.tokens[0].ukrainian, 'ч');
   assert.equal(normal.tokens[0].ukrainian, 'ч');
 });
 
