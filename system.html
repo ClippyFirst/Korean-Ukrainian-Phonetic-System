@@ -600,6 +600,23 @@
         <li>Загальний бал — середнє зважене за коефіцієнтами складності з таблиці вище.</li>
       </ol>
       <p>Це відносний рейтинговий бал, а не відсоток правильної вимови. Він порівнює рушії всередині кожної доріжки, а потім зважує доріжки за складністю. Усі шість переможців мають найкращі Exact і CER у своїй колонці.</p>
+      <h3>Бали якості за кожною доріжкою</h3>
+      <p>У таблиці наведено проміжні рейтингові бали 0–100 до застосування ваги складності. Це дає змогу побачити, на яких корпусах формується загальна позиція кожного рушія.</p>
+      <div class="decision-table benchmark-quality-table" tabindex="0" role="group" aria-label="Рейтингові бали якості кожного рушія за шістьма тестовими доріжками та загальний зважений бал">
+        <table><thead><tr><th>Рушій</th><th>UGTPHON</th><th>SIGMORPHON</th><th>Seoul</th><th>K-SPAN M</th><th>K-SPAN C</th><th>IPA-Dict</th><th>Загальний</th></tr></thead><tbody>
+          <tr><td>ClippyFirst Narrow v36</td><td>100,0</td><td>100,0</td><td>80,0</td><td>55,0</td><td>65,0</td><td>100,0</td><td><strong>87,5</strong></td></tr>
+          <tr><td>KoG2P 2019</td><td>75,0</td><td>65,0</td><td>100,0</td><td>100,0</td><td>100,0</td><td>67,5</td><td><strong>83,1</strong></td></tr>
+          <tr><td>ClippyFirst Native v2</td><td>90,0</td><td>90,0</td><td>65,0</td><td>70,0</td><td>65,0</td><td>90,0</td><td><strong>79,5</strong></td></tr>
+          <tr><td>phonemize 2.0.1</td><td>65,0</td><td>80,0</td><td>60,0</td><td>55,0</td><td>50,0</td><td>72,5</td><td>65,2</td></tr>
+          <tr><td>HAMA 1.7.0</td><td>45,0</td><td>55,0</td><td>55,0</td><td>85,0</td><td>85,0</td><td>70,0</td><td>60,0</td></tr>
+          <tr><td>kokorog2p 0.9.15</td><td>40,0</td><td>25,0</td><td>90,0</td><td>85,0</td><td>85,0</td><td>27,5</td><td>56,6</td></tr>
+          <tr><td>hangul_to_ipa 2026</td><td>40,0</td><td>45,0</td><td>25,0</td><td>40,0</td><td>40,0</td><td>30,0</td><td>35,9</td></tr>
+          <tr><td>g2p_ko 1.0.0</td><td>25,0</td><td>30,0</td><td>20,0</td><td>10,0</td><td>17,5</td><td>25,0</td><td>22,6</td></tr>
+          <tr><td>g2pk 0.9.4</td><td>30,0</td><td>25,0</td><td>15,0</td><td>15,0</td><td>17,5</td><td>20,0</td><td>21,5</td></tr>
+          <tr><td>KoG2Padvanced 2022</td><td>20,0</td><td>20,0</td><td>25,0</td><td>5,0</td><td>5,0</td><td>30,0</td><td>19,7</td></tr>
+          <tr><td>eSpeak NG Korean</td><td>20,0</td><td>15,0</td><td>15,0</td><td>30,0</td><td>20,0</td><td>17,5</td><td>18,4</td></tr>
+        </tbody></table>
+      </div>
       <div class="decision-table" tabindex="0" role="group" aria-label="Загальний рейтинг рушіїв за зваженим балом якості">
         <table><thead><tr><th>Місце</th><th>Рушій</th><th>Загальний бал / 100</th><th>Провідні результати</th></tr></thead><tbody>
           <tr><td>1</td><td><strong>ClippyFirst Narrow v36</strong></td><td><strong>87,5</strong></td><td>Переможець UGTPHON, SIGMORPHON та IPA-Dict.</td></tr>
