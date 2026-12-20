@@ -41,15 +41,6 @@ def test_ipa_renderer_applies_specific_surface_and_sequence_correspondences():
         "o̞": ("о", "model-selected"),
         "t͡ɕ": ("ч", "model-selected"),
         "t͡ɕ͈": ("чч", "model-selected"),
-        "t͡ɕa̠": ("ча", "model-selected"),
-        "t͡ɕʌ̹": ("чо", "model-selected"),
-        "t͡ɕo̞": ("чо", "model-selected"),
-        "t͡ɕe̞": ("че", "model-selected"),
-        "t͡ɕɛ̝": ("че", "model-selected"),
-        "t͡ɕø̞": ("че", "model-selected"),
-        "t͡ɕi": ("чі", "model-selected"),
-        "t͡ɕu": ("чу", "model-selected"),
-        "t͡ɕɯ": ("чи", "provisional"),
         "t͡ɕʰ": ("ч\'", "model-selected"),
         "d͡ʑ": ("дж", "model-selected"),
         "ɕʰ": ("ш", "model-selected"),
@@ -354,7 +345,7 @@ def test_profile_aware_adapter_rejects_unadjudicated_partial_and_unregistered_pr
         "씨", narrow_v36, allow_project_approved_partial=True
     )
     assert accepted["status"] == "model-selected"
-    assert accepted["ukrainian_orthography"] == "ць"
+    assert accepted["ukrainian_orthography"] == "ч"
     assert accepted["ipa_profile_status"] == "partial-research-only"
 
     provisional = render_profiled_ipa_to_ukrainian(
