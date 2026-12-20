@@ -42,6 +42,22 @@ test('IPA target output is composed from the same tokens displayed in the trace'
 
 
 
+test('shared/default sʰ mapping preserves aspiration with shared provenance', () => {
+  const traced = traceIpaMappingDetailed('sʰ');
+  assert.equal(traced.unknown, '');
+  assert.equal(traced.status, 'model-selected');
+  assert.equal(traced.tokens.map(token => token.ukrainian).join(''), "с'");
+  assert.equal(traced.tokens[0].source_ref.endsWith('#current-aspiration-and-fortition-conventions'), true);
+});
+
+test('Narrow v36 sʰ mapping preserves aspiration with profile provenance', () => {
+  const traced = traceIpaMappingDetailed('sʰ', {ipaProfile:'clippyfirst-korean-narrow-contextual-allophones-v36'});
+  assert.equal(traced.unknown, '');
+  assert.equal(traced.status, 'model-selected');
+  assert.equal(traced.tokens.map(token => token.ukrainian).join(''), "с'");
+  assert.equal(traced.tokens[0].source_ref.endsWith('#narrow-v36-target-adaptation'), true);
+});
+
 test('Narrow v36 target override rows have matching Browser IPA-to-Ukrainian mappings', () => {
   const cases = [
     ['a̠', 'а', 'model-selected'],
@@ -58,7 +74,6 @@ test('Narrow v36 target override rows have matching Browser IPA-to-Ukrainian map
     ['ɲja̠', 'ня', 'model-selected'],
     ['ɲjʌ̹', 'ньо', 'model-selected'],
     ['jʌ̹', 'йо', 'model-selected'],
-    ['sʰ', "с'", 'model-selected'],
     ['ç', 'хь', 'provisional'],
     ['ɸʷ', 'ф', 'provisional'],
     ['x', 'х', 'model-selected'],
