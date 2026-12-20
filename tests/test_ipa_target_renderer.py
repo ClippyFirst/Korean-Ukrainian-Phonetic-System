@@ -539,6 +539,8 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         "t͡ɕʰ": ("ч'", "model-selected"),
         "d͡ʑ": ("дж", "model-selected"),
         "ɕʰ": ("с'ь", "model-selected"),
+        "ɕ͈": ("ссь", "provisional"),
+        "ʃ͈": ("шш", "provisional"),
         "ɸʷ": ("ф", "model-selected"),
         "t͡ɕʰa̠": ("ч'а", "model-selected"),
         "t͡ɕʰi": ("ч'і", "model-selected"),
