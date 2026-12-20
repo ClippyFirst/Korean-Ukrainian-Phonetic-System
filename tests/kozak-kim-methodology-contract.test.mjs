@@ -173,3 +173,27 @@ test('all Hangul and IPA correspondence rows are embedded in the public methodol
   assert.match(system, /ClippyFirst Native — повна базова таблиця/u);
   assert.match(system, /ClippyFirst Narrow v36 — повна таблиця вибраних вузьких відповідників/u);
 });
+test('public Korean benchmark section inventories the complete verified engine matrix and separate evaluations', () => {
+  for (const engine of [
+    'ClippyFirst Native v2','g2pk 0.9.4','g2p_ko 1.0.0','KoG2P 2019',
+    'HAMA 1.7.0','kokorog2p 0.9.15','KoG2Padvanced 2022',
+    'hangul_to_ipa 2026','eSpeak NG Korean','phonemize 2.0.1',
+    'ClippyFirst Narrow v36'
+  ]) assert.ok(system.includes(engine), 'benchmark matrix must include ' + engine);
+  for (const track of ['UGTPHON','SIGMORPHON 2021','Seoul SLR113','K-SPAN Modern','K-SPAN Conservative','IPA-Dict Korean']) {
+    assert.ok(system.includes(track), 'benchmark matrix must include ' + track);
+  }
+  assert.match(system, /11 рушіїв і шість тестових доріжок/u);
+  assert.match(system, /5 варіантів зіставлення × 11 рушіїв × 6 доріжок = 330/u);
+  assert.match(system, /Montreal Forced Aligner Korean G2P v2\.0\.0/u);
+  assert.match(system, /Hangul і Jamo/u);
+  assert.match(system, /23 608 із 23 608/u);
+  assert.match(system, /CharsiuG2P і ByT5 не виконувалися/u);
+  assert.match(system, /231 626/u);
+  assert.match(system, /231 625/u);
+  assert.doesNotMatch(system, /Порівняння трьох рушіїв/u);
+  const start = system.indexOf('id="benchmark-comparison"');
+  const end = system.indexOf('</table>', start);
+  const engineRows = (system.slice(start, end).match(/<tr>/gu) || []).length - 1;
+  assert.equal(engineRows, 11, 'main benchmark table must expose all eleven engine rows');
+});
