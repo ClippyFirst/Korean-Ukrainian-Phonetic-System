@@ -42,7 +42,7 @@ test('Extended IPA disclosure summaries meet the minimum touch target',()=>{
   assert.match(css,/\.extended-ipa-panel details>summary\{[^}]*min-height:44px/u);
 });
 
-test('Narrow v36 Strict and Soft render the typed IPA through the ClippyFirst Ukrainian target adapter',()=>{
+test('Narrow v36 Strict and Soft render the typed IPA through the Kozak Kim Ukrainian target adapter',()=>{
   assert.ok(main.includes("import {traceIpaMappingDetailed,ipaTargetForProfile,ipaResearchTargetCandidateForProfile} from './app/engine_ipa.js';"));
   assert.ok(main.includes("const narrowProfileResult={ipa:narrowLayer?.ipa,ipa_profile:narrowLayer?.profile_id,ipa_profile_version:narrowLayer?.profile_version,ipa_profile_level:narrowLayer?.level,ipa_profile_status:narrowLayer?.status,target_compatible:narrowLayer?.target_compatible,ipa_is_diagnostic_only:narrowLayer?.status==='diagnostic-only-unresolved-source'};const narrowTarget=narrowResearch?ipaTargetForProfile(value,narrowProfileResult,{allowProjectApprovedPartial:true}):null;"));
   assert.ok(main.includes("const candidateText=narrowResearch?(narrowOutput?.text??narrowOutput?.candidateText??''):(r.candidate_ukrainian??r.candidate_orthography??'');"));
@@ -50,7 +50,7 @@ test('Narrow v36 Strict and Soft render the typed IPA through the ClippyFirst Uk
   assert.ok(main.includes("currentCandidateStatus=narrowResearch?(narrowAccepted?'narrow-target-adapter':narrowProvisional?'provisional':'narrow-research-only'):r.candidate_status||'';"));
   assert.ok(main.includes("if(uaOutputSwitch)uaOutputSwitch.hidden=narrowResearch||!hasCandidate;"));
   assert.ok(main.includes("currentTargetMessage=narrowResearch&&!hasCandidate?'Українська транскрипція для цього фрагмента недоступна: IPA містить невирішену або непідтриману ділянку.':'';"));
-  assert.match(html,/Narrow v36 з вузьким IPA та українським адаптером ClippyFirst/u);
+  assert.match(html,/Narrow v36 з вузьким IPA та українським адаптером Kozak Kim/u);
   assert.doesNotMatch(html,/Narrow v36 показує лише вузький IPA/u);
 });
 
