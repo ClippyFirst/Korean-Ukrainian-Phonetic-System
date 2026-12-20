@@ -91,7 +91,7 @@ test('expanded methodology contents are grouped by the nine-section template',()
   const tocEnd=html.indexOf('</nav>',tocStart);
   const toc=html.slice(tocStart,tocEnd);
   assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,5);
-  assert.equal((toc.match(/<li>/gu)||[]).length,15);
+  assert.equal((toc.match(/<li>/gu)||[]).length,16);
   for(const heading of ['Призначення й принцип','Фонетична система','Практична транскрипція','Рушії та адаптери','Порівняльні результати']) assert.ok(toc.includes(heading));
   for(const id of ['methodology-00a','methodology-02','methodology-03','methodology-04','methodology-05','methodology-06','methodology-07','full-onsets','full-vowels','full-codas','methodology-08','engine-profiles','engine-modes','methodology-18','benchmark-comparison']) assert.ok(toc.includes('href="#'+id+'"'));
 });
@@ -434,7 +434,7 @@ test('methodology section 08 distinguishes the practical service path from Kozak
   assert.match(section,/Native broad v2/u);
   assert.match(section,/Narrow v36/u);
   assert.match(section,/KoG2P 2019/u);
-  assert.match(section,/лише в офлайн-бенчмарках/u);
+  assert.match(section,/лише в окремих офлайн-бенчмарках/u);
   assert.doesNotMatch(section,/У користувацькому сервісі працює авторський рушій Kozak Kim Native/u);
   assert.match(section,/Strict/u);
   assert.match(section,/Soft/u);
