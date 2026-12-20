@@ -1851,11 +1851,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-009"
     ],
     "source_ipa": "t͡ɕ͈",
-    "target_grapheme": "цьць",
+    "target_grapheme": "цць",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Fortisness is represented by doubling the Narrow profile’s selected soft-affricate spelling: цьць. Before a vowel, sequence overrides retain that doubled onset with Ukrainian orthographic softening; ͈ remains inspectable in source IPA and trace.",
+    "notes": "Fortisness is represented by doubling the Narrow profile’s selected soft-affricate spelling: цць. Before a vowel, sequence overrides retain that doubled onset with Ukrainian orthographic softening; ͈ remains inspectable in source IPA and trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1903,7 +1903,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-055"
     ],
     "source_ipa": "t͡ɕ͈o̞",
-    "target_grapheme": "цьцьо",
+    "target_grapheme": "ццьо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1955,7 +1955,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-061"
     ],
     "source_ipa": "t͡ɕ͈ɯ",
-    "target_grapheme": "цьцьи",
+    "target_grapheme": "ццьи",
     "status": "provisional",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
@@ -1968,7 +1968,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-054"
     ],
     "source_ipa": "t͡ɕ͈ʌ̹",
-    "target_grapheme": "цьцьо",
+    "target_grapheme": "ццьо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
