@@ -155,7 +155,7 @@ test('the Narrow profile is identified in the complete phonetic tables', () => {
   assert.match(system, /Базові й контекстні реалізації початкових приголосних/u);
   assert.match(system, /Narrow v36 IPA/u);
   assert.match(system, /Narrow v36 → українська/u);
-  assert.match(system, /Алофони|контекстні телефони/u);
+  assert.match(system, /Алофони|Контекстні алофони/u);
 });
 test('all Hangul and IPA correspondence rows are embedded in the public methodology', () => {
   assert.match(system, /id="methodology-14-reference-tables"/u);
