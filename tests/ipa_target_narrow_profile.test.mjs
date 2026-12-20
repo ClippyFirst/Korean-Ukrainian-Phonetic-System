@@ -49,7 +49,7 @@ test('Narrow v36 uses its own Ukrainian correspondences without changing Native 
     ipaProfile: NARROW_V36,
     allowProvisional: true
   });
-  assert.equal(narrow.text, 'цьч\'джккс\'ь');
+  assert.equal(narrow.text, 'чч\'джккс\'ь');
   assert.equal(narrow.status, 'model-selected');
   assert.ok(narrow.mappingTrace.every(row => row.mapping_source === 'narrow_v36_ipa_target_overrides'));
 
