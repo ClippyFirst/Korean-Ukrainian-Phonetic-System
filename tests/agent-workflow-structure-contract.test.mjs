@@ -252,7 +252,7 @@ test('current repository status summaries use the enabled Narrow adapter and cur
     assert.match(summary, /target_compatible=true/u, label + ' must describe the enabled Narrow v36 target adapter');
     assert.doesNotMatch(summary, /target_compatible=false/u, label + ' retains a superseded target gate');
     assert.doesNotMatch(summary, /production(?:-profile)? allowlist is empty/u, label + ' retains a superseded allowlist state');
-    assert.doesNotMatch(summary, /independent (?:Korean )?IPA|independent Ukrainian target/u, label + ' must not make external review a project acceptance blocker');
+    assert.doesNotMatch(summary, /independent (?:Korean )?IPA (?:gold|review|validation) (?:is )?(?:required|a prerequisite)|independent Ukrainian target (?:gold|review|adjudication) (?:is )?(?:required|a prerequisite)/iu, label + ' must not make external review a project acceptance blocker');
   }
   const acceptance = currentDocs.find(([label]) => label === 'acceptance gates')[1];
   assert.match(acceptance, /111 rows/u);
