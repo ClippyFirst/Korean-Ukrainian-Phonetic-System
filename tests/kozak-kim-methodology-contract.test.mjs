@@ -152,7 +152,7 @@ test('the complete Hangul component tables have distinct descriptive headings', 
   assert.match(system, /Повна таблиця 27 кінцевих графемних форм/u);
 });
 test('the Narrow profile is identified in the complete phonetic tables', () => {
-  assert.match(system, /Приголосні та контекстні алофони/u);
+  assert.match(system, /Базові й контекстні реалізації початкових приголосних/u);
   assert.match(system, /Narrow v36 IPA/u);
   assert.match(system, /Narrow v36 → українська/u);
   assert.match(system, /Алофони|контекстні телефони/u);
