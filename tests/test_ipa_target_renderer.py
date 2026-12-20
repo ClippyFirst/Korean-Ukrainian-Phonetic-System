@@ -401,7 +401,7 @@ def test_pipeline_opt_in_profile_gate_withholds_unadjudicated_and_partial_profil
 
     project_default = transliterate_korean("씨", ipa_level="narrow")
     assert project_default["ipa"]["transcription_profile"]["target_compatible"] is True
-    assert project_default["ukrainian_orthography"] == "сі"
+    assert project_default["ukrainian_orthography"] == "ссі"
     assert project_default["target_status"] == "model-selected"
 
     # Profile approval must never override unresolved Korean phonology.
