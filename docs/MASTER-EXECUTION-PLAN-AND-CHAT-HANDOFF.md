@@ -1,3 +1,36 @@
+# Current execution checkpoint — methodology/target-adapter reconciliation (2026-12-21)
+
+## Repository baseline and working branch
+
+- **Starting main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Working branch:** `docs/methodology-fortition-adapter-alignment`.
+- **Implementation PR:** [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599); the existing open PR was reused rather than creating a duplicate.
+- **Scope:** correct public methodology and linked correspondence documentation so it matches the active IPA-first target renderers and registries. Source Korean phonology rules were not broadened or replaced.
+
+## Task ledger at implementation checkpoint
+
+| Task | Status | Evidence / remaining acceptance |
+|---|---|---|
+| Shared/default [sʰ] target | PARTIAL | Shared CSV and generated Browser data now map [sʰ]→с'; Python and Browser regression expectations updated. Exact-head CI is pending. |
+| Worked example | PARTIAL | [il.k͈o] now yields ілкко under [k͈]→кк; methodology regression added. |
+| Complex-coda table | PARTIAL | ㄳ [k̚]→к, ㄷ [t̚]→т and ㅄ [p̚]→п; methodology regression added. |
+| Fortition policy | PARTIAL | Native/default and Narrow v36 selected targets documented as кк, тт, пп, сс, чч; doubling is explicitly not a claim of phonetic gemination. |
+| Sibilant profile distinctions | PARTIAL | Shared [sʰ]→с', [ɕʰ]→ш; Narrow [sʰ]→с', [ɕʰ]→с'ь with longest-match vowel sequences. |
+| Vowels, palatalization and ㅎ | PARTIAL | [ɰi], [ø]/[ø̞], [y]/[wi] are profile/status-qualified; palatalization is restricted to licensed /i/-initial morphology; ㅎ phones are scoped to the partial Narrow model and approximations are explained. |
+| Linked target documentation | PARTIAL | Updated Narrow v36 printable table, current Ukrainian target contract, docs index, evidence register, roadmap and repository audit ledger. |
+| Regression protection | PARTIAL | Added methodology/registry assertions and updated Python/Browser expectations. Exact-head tests still need to pass. |
+| Release/deployment | TODO | Await exact-head CI, merge and post-merge deployment/live smoke. |
+
+## Verification and evidence limits
+
+- **Commands executed through GitHub integration:** inspected current main, PR #599, its branch and checks; fetched source registries, generated Browser data, runtime renderer, tests, public methodology, target-layer contract, Native/Narrow tables, roadmap, audit and handoff.
+- **CI status at this checkpoint:** exact-head checks were queued/in progress; no test is marked PASS here until GitHub reports its final conclusion.
+- **Preserved:** IPA remains the target adapter input; exact source IPA, modifiers, tie bars, mapping IDs, status, provenance and trace remain intact. Provisional correspondences remain candidate-only.
+- **Research limits:** Narrow v36 source phonology remains `partial-research-only`; independent speaker/audio validation of all ㅎ environments and independent Ukrainian target adjudication/accuracy measurement remain open. Implementation parity is not linguistic validation.
+- **Next acceptance:** exact-head Python 3.11–3.13, Browser regression/build, generated-data drift, clean wheel, release gate, responsive visual review and deployment/live smoke; then update this checkpoint with actual run IDs and final commit.
+
+---
+
 # Current execution checkpoint — comprehensive repository audit (2026-12-14)
 
 ## Repository baseline and working branch
