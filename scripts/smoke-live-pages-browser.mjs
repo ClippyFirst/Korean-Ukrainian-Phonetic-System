@@ -57,10 +57,41 @@ try {
   }
   if (await page.locator('.ua-output-switch').isVisible()) await page.locator('#ua-unconfirmed-button').click();
 
-  // Verify both ClippyFirst research profiles and both supported levels on the
+  // Verify both Kozak Kim research profiles and both supported levels on the
   // deployed site. Native keeps its current output path; Narrow renders its own
   // typed v36 IPA through the project's Ukrainian target adapter in Strict/Soft.
   await page.locator('#mode-research').check();
+
+  // Browser-level visual regression: the research controls must have readable
+  // foreground/background pairs rather than inherited white-on-white styles.
+  const researchContrast = await page.evaluate(() => {
+    const luminance = (color) => {
+      const values = color.match(/[\\d.]+/g)?.slice(0, 3).map(Number);
+      if (!values || values.length !== 3) return 0;
+      const linear = values.map(value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const ratio = (foreground, background) => {
+      const a = luminance(foreground), b = luminance(background);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    const selectors = ['.morphology-control legend', '.morphology-choice strong',
+      '.morphology-choice small', '.research-engine-option strong',
+      '.research-engine-option small'];
+    return selectors.map(selector => {
+      const element = document.querySelector(selector);
+      if (!element) return {selector, missing:true};
+      const style = getComputedStyle(element);
+      const parent = element.closest('.morphology-choice,.research-engine-option') || element;
+      const background = getComputedStyle(parent).backgroundColor;
+      return {selector, color:style.color, background, contrast:ratio(style.color,background)};
+    });
+  });
+  assert.ok(researchContrast.every(item => !item.missing && item.contrast >= 4.5),
+    `research controls must meet WCAG AA text contrast: ${JSON.stringify(researchContrast)}`);
   const setResearchEngine = async (value) => {
     await page.locator(`input[name="research-engine"][value="${value}"]`).check();
   };
@@ -73,11 +104,11 @@ try {
   await page.waitForFunction(() =>
     document.querySelector('#morphology-strict')?.checked &&
     document.querySelector('#morphology-level-value')?.textContent?.trim() === 'Строгий' &&
-    (document.querySelector('#phonology-status-value')?.textContent || '').includes('ClippyFirst Native')
+    (document.querySelector('#phonology-status-value')?.textContent || '').includes('Kozak Kim Native')
   );
   const nativeStrictStatus = (await page.locator('#phonology-status-value').innerText()).trim();
   assert.match(nativeStrictStatus, /Дослідницький режим · Строгий рівень/u);
-  assert.match(nativeStrictStatus, /ClippyFirst Native/u);
+  assert.match(nativeStrictStatus, /Kozak Kim Native/u);
   assert.ok((await page.locator('#result-ipa').innerText()).trim().length > 0,
     'Native Strict must render IPA');
 
@@ -96,7 +127,7 @@ try {
     const candidate = document.querySelector('#candidate-value')?.textContent?.trim() || '';
     const ipa = document.querySelector('#result-ipa')?.textContent?.trim() || '';
     return status.includes('Дослідницький режим · М’який рівень') &&
-      status.includes('ClippyFirst Native') &&
+      status.includes('Kozak Kim Native') &&
       coverage.includes('Soft output coverage: 100%') &&
       candidate.length > 0 && ipa.length > 0;
   }, null, { timeout: 20000 });
@@ -104,7 +135,7 @@ try {
   const nativeSoftCoverage = (await page.locator('#phonology-coverage-value').innerText()).trim();
   const nativeSoftCandidate = (await page.locator('#candidate-value').innerText()).trim();
   assert.ok(nativeSoftCandidate.length > 0, 'Native Soft must expose a Ukrainian candidate');
-  assert.match(nativeSoftStatus, /ClippyFirst Native/u);
+  assert.match(nativeSoftStatus, /Kozak Kim Native/u);
   assert.match(nativeSoftStatus, /низької впевненості/u,
     'Native Soft must disclose low-confidence fallback');
   assert.match(nativeSoftCoverage, /Soft output coverage: 100%/u,
@@ -132,7 +163,7 @@ try {
     const ipa = document.querySelector('#result-ipa')?.textContent?.trim() || '';
     const output = document.querySelector('#result-ukrainian')?.textContent?.trim() || '';
     const label = document.querySelector('#ukrainian-output-label')?.textContent?.trim() || '';
-    return status.includes('ClippyFirst Narrow v36') &&
+    return status.includes('Kozak Kim Narrow v36') &&
       status.includes('IPA → українська транскрипція') &&
       ipa.length > 0 && output.length > 0 && label === 'Українська транскрипція';
   }, null, { timeout: 20000 });
@@ -141,7 +172,7 @@ try {
   await technicalIpaDetails.locator('summary').first().click();
   await page.locator('#extended-ipa-narrow').waitFor({state:'visible'});
   assert.match(narrowStrictStatus, /Дослідницький режим · Строгий рівень/u);
-  assert.match(narrowStrictStatus, /ClippyFirst Narrow v36/u);
+  assert.match(narrowStrictStatus, /Kozak Kim Narrow v36/u);
   assert.match(narrowStrictStatus, /IPA → українська транскрипція/u);
   assert.equal((await page.locator('#result-ukrainian').innerText()).trim(), 'ка',
     'Narrow Strict must display the Ukrainian rendering of its own Narrow IPA');
@@ -159,14 +190,14 @@ try {
     const status = document.querySelector('#phonology-status-value')?.textContent || '';
     const ipa = document.querySelector('#result-ipa')?.textContent?.trim() || '';
     const output = document.querySelector('#result-ukrainian')?.textContent?.trim() || '';
-    return status.includes('ClippyFirst Narrow v36') &&
+    return status.includes('Kozak Kim Narrow v36') &&
       status.includes('IPA → українська транскрипція') &&
       status.includes('низьковпевнені fallback') &&
       ipa.length > 0 && output.length > 0;
   }, null, { timeout: 20000 });
   const narrowSoftStatus = (await page.locator('#phonology-status-value').innerText()).trim();
   assert.match(narrowSoftStatus, /Дослідницький режим · М’який рівень/u);
-  assert.match(narrowSoftStatus, /ClippyFirst Narrow v36/u);
+  assert.match(narrowSoftStatus, /Kozak Kim Narrow v36/u);
   assert.match(narrowSoftStatus, /низьковпевнені fallback/u,
     'Narrow Soft must disclose its source-phonology fallback status');
   assert.equal(await page.locator('#target-status-note').isVisible(), true,
@@ -348,6 +379,46 @@ try {
   await page.waitForFunction(() => location.hash === '#methodology-00a');
   assert.ok(await page.locator('#methodology-00a').isVisible(),
     'methodology contents links must navigate to real section anchors');
+
+  const methodologyVisuals = await page.evaluate(() => {
+    const luminance = (color) => {
+      const values = color.match(/[\\d.]+/g)?.slice(0, 3).map(Number);
+      if (!values || values.length !== 3) return 0;
+      const linear = values.map(value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const contrast = (fg,bg) => {
+      const a=luminance(fg),b=luminance(bg);
+      return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+    };
+    const tables=[...document.querySelectorAll('.decision-table table')];
+    return {
+      pageWidth:document.documentElement.scrollWidth,
+      viewport:innerWidth,
+      tables:tables.map((table,index)=>{
+        const header=table.querySelector('thead th');
+        const cell=table.querySelector('tbody td');
+        const headerStyle=header&&getComputedStyle(header);
+        const cellStyle=cell&&getComputedStyle(cell);
+        return {
+          index,
+          headerContrast:headerStyle?contrast(headerStyle.color,headerStyle.backgroundColor):0,
+          bodyContrast:cellStyle?contrast(cellStyle.color,cellStyle.backgroundColor):0,
+          headerBackground:headerStyle?.backgroundColor,
+          bodyBackground:cellStyle?.backgroundColor,
+          rows:table.querySelectorAll('tbody tr').length
+        };
+      })
+    };
+  });
+  assert.ok(methodologyVisuals.tables.length>0,'methodology page must expose its comparison tables');
+  assert.ok(methodologyVisuals.pageWidth<=methodologyVisuals.viewport,
+    `methodology must not cause page-level horizontal overflow: ${JSON.stringify(methodologyVisuals)}`);
+  assert.ok(methodologyVisuals.tables.every(t=>t.headerContrast>=4.5 && t.bodyContrast>=4.5 && t.rows>0),
+    `methodology table text must meet WCAG AA contrast: ${JSON.stringify(methodologyVisuals)}`);
   assert.deepEqual(pageErrors, [], 'UX smoke must not introduce browser runtime errors');
 
   console.log('PASS live UX smoke: deterministic Hanja dictionary chunk and output; live result announcement; mode disclosure; clipboard-denial fallback; mobile trace labels at 390px and 320px; methodology navigation');
