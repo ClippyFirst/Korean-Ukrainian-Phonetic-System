@@ -290,3 +290,17 @@ test('weighted benchmark scores are reproducible from the displayed Exact and CE
     assert.deepEqual(marked, expected, 'green winner cells must match the calculated track winner');
   }
 });
+
+test('separate Seoul full-corpus, Soft-availability and MFA diagnostics remain visible but outside the 11x6 score', () => {
+  for (const term of [
+    '55,4605%','48,8991%','13,6984%','12,8734%',
+    '224 764/231 626','227 573/231 626','224 763/231 625','227 572/231 625',
+    '23 608','23 497','111/23 608 = 0,4702%',
+    '15,1289%','16,0562%','24,6493%','24,8248%',
+    '27,3038%','24,5200%','17,3079%','17,1632%',
+    'Jamo має кращі Exact, CER і PER за Hangul',
+    'аудіо не використовувалося'
+  ]) assert.ok(system.includes(term), 'separate benchmark evidence must include ' + term);
+  assert.match(system, /не включено до зваженого 11×6 рейтингу/u);
+  assert.match(system, /330 діагностичних результатів/u);
+});
