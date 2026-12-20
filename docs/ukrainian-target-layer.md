@@ -302,4 +302,4 @@ Fortition is explicitly represented in Narrow practical output:
 - [s͈] → `сс`
 - [t͡ɕ͈] → `цьць`, with profile-specific longest-match vowel sequences.
 
-The source modifier `͈` remains preserved in IPA and trace. Doubling is the project's practical visual cue for fortisness and must not be described as a measured equivalence to Ukrainian gemination. Native/default tables and runtime mappings are unchanged. The CSV registry is the source of truth; the generated Browser projection must be refreshed by `scripts/generate_ipa_target_data.py` and verified by `npm run check:ipa-target-data`.
+The source modifier `͈` remains preserved in IPA and trace. Doubling is the project's practical visual cue for fortisness and must not be described as a measured equivalence to Ukrainian gemination. Optional palatalized/postalveolar fortis-sibilant candidates use `ссь` and `шш` respectively but remain provisional and candidate-only. Native/default tables and runtime mappings are unchanged. The CSV registry is the source of truth; the generated Browser projection must be refreshed by `scripts/generate_ipa_target_data.py` and verified by `npm run check:ipa-target-data`.
