@@ -1591,11 +1591,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-008"
     ],
     "source_ipa": "t͡ɕ",
-    "target_grapheme": "ць",
+    "target_grapheme": "ч",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Nearest practical affricate: Ukrainian ц before a front/softening vowel is [t͡sʲ]; it retains voicelessness and affrication and is closer in fronted articulation than hard ч. This is an approximation, not identity; retain alveolo-palatal IPA.",
+    "notes": "The shared project target is ч, consistent with the Korean voiceless affricate mapping across Native and Narrow v36. The exact alveolo-palatal place remains explicit in source IPA and trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1604,11 +1604,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-044"
     ],
     "source_ipa": "t͡ɕa̠",
-    "target_grapheme": "ця",
+    "target_grapheme": "ча",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow affricate + a̠ vowel: ця avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Shared Ukrainian ч-based orthographic sequence for the Narrow affricate + vowel: ча keeps the affricate target consistent across profiles. The complete IPA sequence remains one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1617,11 +1617,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-047"
     ],
     "source_ipa": "t͡ɕe̞",
-    "target_grapheme": "цє",
+    "target_grapheme": "че",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow affricate + e̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Shared Ukrainian ч-based orthographic sequence for the Narrow affricate + vowel: че keeps the affricate target consistent across profiles. The complete IPA sequence remains one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1630,11 +1630,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-050"
     ],
     "source_ipa": "t͡ɕi",
-    "target_grapheme": "ці",
+    "target_grapheme": "чі",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow affricate + i vowel: ці avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Shared Ukrainian ч-based orthographic sequence for the Narrow affricate + vowel: чі keeps the affricate target consistent across profiles. The complete IPA sequence remains one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1643,11 +1643,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-046"
     ],
     "source_ipa": "t͡ɕo̞",
-    "target_grapheme": "цьо",
+    "target_grapheme": "чо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow affricate + o̞ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Shared Ukrainian ч-based orthographic sequence for the Narrow affricate + vowel: чо keeps the affricate target consistent across profiles. The complete IPA sequence remains one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1656,11 +1656,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-051"
     ],
     "source_ipa": "t͡ɕu",
-    "target_grapheme": "цю",
+    "target_grapheme": "чу",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow affricate + u vowel: цю avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Shared Ukrainian ч-based orthographic sequence for the Narrow affricate + vowel: чу keeps the affricate target consistent across profiles. The complete IPA sequence remains one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1669,11 +1669,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-049"
     ],
     "source_ipa": "t͡ɕø̞",
-    "target_grapheme": "цє",
+    "target_grapheme": "че",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow affricate + ø̞ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Shared Ukrainian ч-based orthographic sequence for the Narrow affricate + vowel: че keeps the affricate target consistent across profiles. The complete IPA sequence remains one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1682,11 +1682,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-048"
     ],
     "source_ipa": "t͡ɕɛ̝",
-    "target_grapheme": "цє",
+    "target_grapheme": "че",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow affricate + ɛ̝ vowel: цє avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Shared Ukrainian ч-based orthographic sequence for the Narrow affricate + vowel: че keeps the affricate target consistent across profiles. The complete IPA sequence remains one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1695,11 +1695,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-052"
     ],
     "source_ipa": "t͡ɕɯ",
-    "target_grapheme": "цьи",
+    "target_grapheme": "чи",
     "status": "provisional",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Optional Narrow affricate + unrounded back [ɯ] candidate. цьи preserves the consonant softness marker and the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
+    "notes": "Optional Narrow affricate + unrounded back [ɯ] candidate. чи uses the shared ч target with the closest available Ukrainian и target, but this cluster is nonstandard/approximate; candidate only.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1708,11 +1708,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-045"
     ],
     "source_ipa": "t͡ɕʌ̹",
-    "target_grapheme": "цьо",
+    "target_grapheme": "чо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Ukrainian orthographic sequence for Narrow affricate + ʌ̹ vowel: цьо avoids a redundant soft sign before an iotated/softening vowel or і. The complete IPA sequence is retained as one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
+    "notes": "Shared Ukrainian ч-based orthographic sequence for the Narrow affricate + vowel: чо keeps the affricate target consistent across profiles. The complete IPA sequence remains one traceable mapping; this is a practical spelling correspondence, not phonetic identity.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1851,11 +1851,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-009"
     ],
     "source_ipa": "t͡ɕ͈",
-    "target_grapheme": "цць",
+    "target_grapheme": "чч",
     "status": "model-selected",
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "The fortis alveolo-palatal affricate uses the project-selected Narrow spelling цць. The fortis modifier ͈ remains inspectable in source IPA and trace; this practical spelling is not a claim of literal Ukrainian gemination.",
+    "notes": "The shared project target doubles the base Ukrainian ч as чч to preserve the fortis distinction. The modifier ͈ remains inspectable in source IPA and trace; doubling is a project notation, not a claim of phonetic gemination.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1864,11 +1864,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-053"
     ],
     "source_ipa": "t͡ɕ͈a̠",
-    "target_grapheme": "цця",
+    "target_grapheme": "чча",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
+    "notes": "Shared Ukrainian чч-based sequence preserves the fortis distinction for the Narrow affricate + vowel. Exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1877,11 +1877,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-056"
     ],
     "source_ipa": "t͡ɕ͈e̞",
-    "target_grapheme": "ццє",
+    "target_grapheme": "чче",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
+    "notes": "Shared Ukrainian чч-based sequence preserves the fortis distinction for the Narrow affricate + vowel. Exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1890,11 +1890,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-059"
     ],
     "source_ipa": "t͡ɕ͈i",
-    "target_grapheme": "цці",
+    "target_grapheme": "ччі",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
+    "notes": "Shared Ukrainian чч-based sequence preserves the fortis distinction for the Narrow affricate + vowel. Exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1903,11 +1903,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-055"
     ],
     "source_ipa": "t͡ɕ͈o̞",
-    "target_grapheme": "ццьо",
+    "target_grapheme": "ччо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
+    "notes": "Shared Ukrainian чч-based sequence preserves the fortis distinction for the Narrow affricate + vowel. Exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1916,11 +1916,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-060"
     ],
     "source_ipa": "t͡ɕ͈u",
-    "target_grapheme": "ццю",
+    "target_grapheme": "ччу",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
+    "notes": "Shared Ukrainian чч-based sequence preserves the fortis distinction for the Narrow affricate + vowel. Exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1929,11 +1929,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-058"
     ],
     "source_ipa": "t͡ɕ͈ø̞",
-    "target_grapheme": "ццє",
+    "target_grapheme": "чче",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
+    "notes": "Shared Ukrainian чч-based sequence preserves the fortis distinction for the Narrow affricate + vowel. Exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1942,11 +1942,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-057"
     ],
     "source_ipa": "t͡ɕ͈ɛ̝",
-    "target_grapheme": "ццє",
+    "target_grapheme": "чче",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
+    "notes": "Shared Ukrainian чч-based sequence preserves the fortis distinction for the Narrow affricate + vowel. Exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1955,11 +1955,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-061"
     ],
     "source_ipa": "t͡ɕ͈ɯ",
-    "target_grapheme": "ццьи",
+    "target_grapheme": "ччи",
     "status": "provisional",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
+    "notes": "Shared Ukrainian чч-based sequence preserves the fortis distinction for the Narrow affricate + vowel. Exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1968,11 +1968,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-054"
     ],
     "source_ipa": "t͡ɕ͈ʌ̹",
-    "target_grapheme": "ццьо",
+    "target_grapheme": "ччо",
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
+    "notes": "Shared Ukrainian чч-based sequence preserves the fortis distinction for the Narrow affricate + vowel. Exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
