@@ -270,3 +270,15 @@ Record consequential linguistic, data, architecture, testing, licensing, and rel
 - **Affected files:** `data/korean/narrow_v36_ipa_target_overrides.csv`, generated `src/app/ipa_target_data.js`, `src/korean_ukrainian/ipa_target_renderer.py` (CSV-backed runtime), Browser adapter, methodology tables, and Python/Browser tests.
 - **Validation required:** `npm run check:ipa-target-data`, full Browser test suite/build, Python regression/data-integrity tests, clean wheel install, and exact-head PR Verify/Pages Playwright checks.
 - **Revisit when:** the project changes its practical fortition notation, the Narrow selected inventory changes, or independent Ukrainian target evaluation is commissioned.
+
+
+## DEC-2026-015 — Unify alveolo-palatal affricate targets across all engines
+
+- **Date:** 2026-12-20
+- **Status:** accepted project-policy amendment; implementation and exact-head CI pending.
+- **Context:** the shared/default IPA adapter already rendered the tied alveolo-palatal affricate series as [t͡ɕ] → `ч`, [t͡ɕ͈] → `чч`, and [t͡ɕʰ] → `ч'`. Narrow v36 retained an older profile-specific [t͡ɕ] → `ць` choice and [t͡ɕ͈] → `цць`, so equivalent source phones produced different Ukrainian spellings depending on the engine/profile.
+- **Decision:** all engines and target profiles must use one consistent practical target series: [t͡ɕ] → `ч`, [t͡ɕ͈] → `чч`, [t͡ɕʰ] → `ч'`. Narrow v36 retains its source-conditioned vowel sequence keys, but their Ukrainian outputs must preserve the same consonant base: [t͡ɕV] → `чV`, [t͡ɕ͈V] → `ччV`, and [t͡ɕʰV] → `ч'V` for selected sequences. The [ɯ] combinations remain provisional.
+- **Boundary:** this is a project-wide practical-orthography consistency decision, not a claim that Ukrainian [t͡ʃ] and Korean [t͡ɕ] are phonetically identical. The original IPA, tie bar, fortis modifier, aspiration modifier, and mapping trace remain intact. Fortis doubling remains a project notation, not a claim of phonetic gemination.
+- **Affected files/runtimes:** Narrow v36 source registry and generated Browser projection; Python and Browser IPA target tests; public methodology page; target-layer and Narrow correspondence documentation. The shared canonical/default mapping is unchanged because it already follows this policy.
+- **Validation required:** generated IPA target-data freshness; Python target-renderer tests; Browser Narrow-profile, cross-runtime parity, and full Browser suites; production build; exact-head Verify and Pages/browser smoke.
+- **Revisit when:** the project explicitly changes the practical target policy or commissions independent Ukrainian target evaluation.
