@@ -7440,3 +7440,32 @@ The pre-merge pending items above are now resolved. PR [#594](https://github.com
 | GitHub Pages publication | DONE_VERIFIED | Deploy workflow and live public-page/Playwright smoke pass. |
 
 **Final readiness:** section 08 is deployed and browser-verified on GitHub Pages. No open task remains for this UI/UX change. The broader linguistic research limitations and unrelated repository tasks remain as recorded in the preceding handoff sections.
+
+
+## 2026-12-20 — Narrow v36 affricate and fortition adapter correction
+
+### Starting state and implementation
+
+- Starting default branch: `main` at `e02dbd525ce1514240bd50686e3e6820da1cb410`.
+- Dedicated branch: `fix/narrow-affricate-fortition-adapter-2026-12-20`.
+- Trigger: the rendered phrase `표준` exposed a Narrow IPA target mismatch: [d͡ʑ] was rendered as `дзь`/ `дзю`, although the shared target registry and the selected practical convention use `дж`/ `джу`.
+- Corrected the Narrow CSV source of truth for [d͡ʑ] and all its selected vowel sequences; [d͡ʑɯ] remains provisional as `джи`.
+- Restored explicit fortition in Narrow: [k͈]→`кк`, [t͈]→`тт`, [p͈]→`пп`, [s͈]→`сс`, and [t͡ɕ͈]→`цьць`, with corresponding longest-match vowel sequences. Source IPA modifiers remain in the IPA and trace. The doubled spelling is a project convention, not a claim of phonetic gemination.
+- Regenerated the Browser IPA target projection from the Narrow CSV source. The Python target renderer already reads the same CSV and therefore receives the correction without a parallel Hangul-to-Ukrainian shortcut.
+- Updated the full Narrow correspondence report, current target-layer contract, DEC-2026-014 amendment, public methodology tables, and Python/Browser regression expectations. Shared Native/default target mappings were left unchanged.
+
+### Task ledger
+
+| Task | Status | Evidence / remaining acceptance |
+|---|---|---|
+| Correct Narrow [d͡ʑ] and vowel sequences | PARTIAL | CSV and Browser projection updated; exact-head Python/Browser tests and deployed smoke are pending. |
+| Restore Narrow fortition notation | PARTIAL | All selected fortis segment/sequence mappings updated; exact-head tests and parity checks are pending. |
+| Synchronize public methodology tables | PARTIAL | Main consonant, special-phenomena, Hangul inventory and full Narrow correspondence tables updated; rendered live-page review is pending. |
+| Preserve Native/default mappings and provisional gates | PARTIAL | Shared registries were not edited; regression assertions cover separation, pending CI. |
+
+### Commands and blockers
+
+- Attempted `git clone --depth 1 https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System.git`; blocked because the execution environment could not resolve `github.com` (DNS failure). No local test run is claimed.
+- Validation must therefore be established by the exact PR-head GitHub Actions workflows. Do not mark the tasks DONE_VERIFIED until generated-data check, Browser/Python tests, build, and the live Pages/Playwright checks pass.
+
+**Readiness at this checkpoint:** implementation changes are committed to the dedicated branch, but the fix is not yet CI-verified or deployed. The overall repository remains an evidence-scoped research implementation; this patch makes no quantitative phonetic-accuracy claim.
