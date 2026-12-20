@@ -35,7 +35,7 @@
 
 ---
 
-# Current execution checkpoint — comprehensive repository audit (2026-12-14)
+# Historical execution checkpoint — comprehensive repository audit (2026-12-14; superseded)
 
 ## Repository baseline and working branch
 
