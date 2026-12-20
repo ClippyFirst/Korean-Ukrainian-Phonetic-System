@@ -131,7 +131,7 @@ test('expanded methodology keeps the nine-section reading sequence and complete 
     assert.match(module,/<table\b|<ul\b|<ol\b|class="[^"]*(?:layers|rule-grid|callout|decision-table)[^"]*"/u,`methodology section ${index+1} contains a real content object`);
   });
   assert.match(css,/\.editorial-site\.system-page \.doc-section\s*\{[^}]*display:block/su);
-  assert.match(css,/\.editorial-site\.system-intro\{[^}]*border:0/su);
+  assert.match(css,/\.editorial-site \.system-intro\{[^}]*border-top:1px solid var\(--line\);[^}]*border-bottom:1px solid var\(--line\)/su);
 });
 test('jogakbo palette is restrained and action contrasts remain accessible',()=>{
   const css=read('src/styles/editorial.css');
