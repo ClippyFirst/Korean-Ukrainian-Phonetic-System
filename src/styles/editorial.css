@@ -1244,3 +1244,10 @@ a:hover{color:var(--signal-deep)}
     pointer-events:none;
   }
 }
+
+/* Keep the engine label legible in the six-track methodology comparison. */
+.editorial-site.system-page .doc-content .benchmark-comparison-table>table th:first-child,
+.editorial-site.system-page .doc-content .benchmark-comparison-table>table td:first-child{
+  width:11rem;
+  min-width:11rem;
+}
