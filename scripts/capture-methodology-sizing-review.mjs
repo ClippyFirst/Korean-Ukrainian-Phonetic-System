@@ -205,7 +205,7 @@ try{
       prefix+': Strict/Soft layer labels must remain on one readable line instead of breaking into narrow vertical columns: '+JSON.stringify(sizing.layerLabels));
     const invalid=sizing.tables.filter(table=>table.width>viewport.width+1||table.right>viewport.width+1||(!table.compact&&table.overflowX!=='auto'));
     assert.ok(sizing.tables.length>0&&invalid.length===0,
-      prefix+': comparison tables must remain inside the page; wide tables scroll and the compact mode table fits: '+JSON.stringify(invalid.slice(0,8)));
+      prefix+': comparison tables must remain inside the page and wide tables scroll without changing the responsive mode panels: '+JSON.stringify(invalid.slice(0,8)));
     const invalidCompact=sizing.tables.filter(table=>table.compact&&table.scrollable);
     assert.equal(invalidCompact.length,0,
       prefix+': compact mode comparison must wrap without horizontal scrolling: '+JSON.stringify(invalidCompact));
