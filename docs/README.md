@@ -22,7 +22,7 @@ The current audit is tracked in the [repository audit continuation](REPOSITORY-A
 
 ## Current change — unified alveolo-palatal affricate targets (2026-12-20)
 
-PR [#597](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/597) makes Narrow v36 agree with the shared Native/default adapter for `[t͡ɕ] → ч`, `[t͡ɕ͈] → чч`, and `[t͡ɕʰ] → ч'`. Narrow vowel-conditioned sequence mappings and the generated Browser projection are updated in lockstep. `[ɯ]` sequence candidates remain provisional. Exact-head CI is running; do not treat this change as verified until the handoff records its final results.
+PR [#597](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/597) was squash-merged as `63a72c52fc55051792e034856fabbf0b28f5ce84`. Narrow v36 now agrees with the shared Native/default adapter for `[t͡ɕ] → ч`, `[t͡ɕ͈] → чч`, and `[t͡ɕʰ] → ч'`. Narrow vowel-conditioned sequence mappings and the generated Browser projection are updated in lockstep. `[ɯ]` sequence candidates remain provisional. Exact-head Verify, Tests, Browser integration and editorial review passed; mainline Pages deployment is recorded separately.
 
 ## How to read the remainder of this index
 

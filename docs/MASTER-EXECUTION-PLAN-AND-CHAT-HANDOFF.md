@@ -7564,3 +7564,26 @@ Post-merge checks on `3a6a10a836e79c48b3a805321b4683f6b233a5a5`:
 **Remaining diagnostic:** the separate pinned multi-engine Korean IPA diagnostic workflow [50682229692](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50682229692) was still in progress at closeout. It is independent of the spelling/UI changes and is not used as acceptance evidence for this task.
 
 **Final readiness:** both requested changes are merged, regression-verified, visually reviewed and live on GitHub Pages. No implementation blocker remains for this task.
+
+
+## 2026-12-20 — Unified alveolo-palatal affricate target outputs across engines
+
+- **Starting main:** `090eba6aff6c42d3e4fcb21955f457f8521fce7a`.
+- **Implementation PR:** [#597](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/597), squash-merged to main as `63a72c52fc55051792e034856fabbf0b28f5ce84`.
+- **Implementation branch:** `fix/unify-alveolopalatal-affricate-targets-2026-12-20`; verified code head `2507dfcb0e6689421c4dcbf6b08f970a1154ea25`.
+- **Task ledger:**
+  - **DONE_VERIFIED:** shared practical IPA target contract is consistent across Native/default, Browser and Narrow v36: [t͡ɕ] → `ч`, [t͡ɕ͈] → `чч`, [t͡ɕʰ] → `ч'`.
+  - **DONE_VERIFIED:** all Narrow v36 selected vowel sequences for [t͡ɕ] and [t͡ɕ͈] preserve the shared consonant base (`ч` / `чч`); [ɯ] sequences remain provisional and candidate-only.
+  - **DONE_VERIFIED:** CSV source registry and generated Browser projection agree exactly for 111/111 rows; no stale Narrow [t͡ɕ] outputs `ць` or [t͡ɕ͈] outputs `цць` remain in the active mapping registry. Shared/default projection is byte-for-byte unchanged.
+  - **DONE_VERIFIED:** Python and Browser regressions, live smoke assertions, public methodology tables, target-layer documentation, decision log and documentation index were updated.
+  - **DEFERRED:** independent Ukrainian target-accuracy measurement; this change records an authored project spelling convention and does not claim a measured phonetic equivalence.
+- **Exact-head verification (PR head `2507dfcb0e6689421c4dcbf6b08f970a1154ea25`):**
+  - Verify [50683951126](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50683951126) — **PASS**: Python regression/data integrity, clean wheel installation, Browser release gate, generated-data freshness, build and live Playwright page smoke.
+  - Tests [50683951133](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50683951133) — **PASS**: Python 3.11/3.12/3.13, dependency-lock checks, Browser tests and teacher-corpus audit.
+  - Editorial visual review [50683951169](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50683951169) — **PASS**.
+  - Browser G2P integration [50683951172](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50683951172) — **PASS**.
+  - Master table/research artifacts [50683951248](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50683951248) — **PASS**; exhaustive register extraction [50683951184](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50683951184) — **PASS**; external UGTPHON diagnostic [50683951125](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50683951125) — **PASS**; paired Native/g2pk diagnostic [50683951115](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50683951115) — **PASS**; optional g2pK integration [50683951263](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50683951263) — **PASS**.
+  - Official NIKL metadata-only source inventory — **SKIPPED** by repository policy; not a failed test.
+  - Multi-engine Korean IPA diagnostic benchmark [50683951131](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50683951131) was still running at the closeout checkpoint and is not acceptance evidence for this target-only change.
+- **Mainline verification:** merge commit `63a72c52fc55051792e034856fabbf0b28f5ce84` triggered fresh main Verify, Tests, Pages deployment and editorial review. The PR-head checks above establish code acceptance; final Pages deployment/live smoke is recorded in the follow-up closeout note when its run completes.
+- **Research boundary:** source Korean IPA generation and phonological rules were not changed. Exact IPA, tie bar, fortis modifier, aspiration modifier and per-segment provenance remain intact. Narrow v36 source-phonology status remains `partial-research-only`; target adapter acceptance does not certify source pronunciation accuracy or Ukrainian target accuracy.
