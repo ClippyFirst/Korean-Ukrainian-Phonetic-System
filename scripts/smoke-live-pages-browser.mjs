@@ -85,8 +85,12 @@ try {
       const element = document.querySelector(selector);
       if (!element) return {selector, missing:true};
       const style = getComputedStyle(element);
-      const parent = element.closest('.morphology-choice,.research-engine-option') || element;
-      const background = getComputedStyle(parent).backgroundColor;
+      let parent = element.closest('.morphology-choice,.research-engine-option,.morphology-control') || element;
+      let background = getComputedStyle(parent).backgroundColor;
+      while (parent.parentElement && /rgba?\\([^)]*,\\s*0\\s*\\)$/.test(background)) {
+        parent = parent.parentElement;
+        background = getComputedStyle(parent).backgroundColor;
+      }
       return {selector, color:style.color, background, contrast:ratio(style.color,background)};
     });
   });
