@@ -553,11 +553,11 @@
             <p>Швидкий браузерний G2P-шлях для отримання практичного українського запису.</p>
           </div>
           <ol class="engine-pipeline" aria-label="Практичний шлях: g2pK, IPA, український адаптер">
-            <li><span class="engine-step-index">01</span><div><strong>g2pK 0.9.4</strong><span>JavaScript-порт визначає поверхневу корейську форму в Hangul.</span></div></li>
+            <li><span class="engine-step-index">01</span><div><strong>g2pK 0.9.4</strong><span>JavaScript-порт g2pK 0.9.4 визначає поверхневу корейську форму в Hangul.</span></div></li>
             <li><span class="engine-step-index">02</span><div><strong>Проєктний IPA renderer</strong><span>Перетворює поверхневий запис на послідовність IPA.</span></div></li>
             <li><span class="engine-step-index">03</span><div><strong>IPA → українська</strong><span>Спільний адаптер застосовує практичні відповідники; сегментний слід показує джерело українського запису.</span></div></li>
           </ol>
-          <p class="engine-path-note">Цей шлях не застосовує правила, словникові виправлення чи морфологічні ліцензії Kozak Kim Native.</p>
+          <p class="engine-path-note">Цей шлях не використовує NIKL-правила й словникові корекції Kozak Kim Native.</p>
         </article>
 
         <article class="engine-path" data-engine-path="research">
@@ -583,7 +583,7 @@
           <p class="engine-profile-index">Профіль 01</p>
           <h4>Native broad v2</h4>
           <p class="engine-profile-type">Широка IPA</p>
-          <p>Базова поверхнева фонетична форма з контекстним озвученням і широкою сегментною нотацією. Фортиція в цьому профілі позначається проєктним подвоєнням приголосного.</p>
+          <p>Базова поверхнева фонетична форма з контекстним озвученням і широкою сегментною нотацією. Native broad v2 використовує проєктне подвоєння приголосного для позначення фортиції.</p>
         </article>
         <article class="engine-profile" data-ipa-profile="narrow-v36">
           <p class="engine-profile-index">Профіль 02</p>
@@ -593,6 +593,7 @@
         </article>
       </div>
 
+      <span id="methodology-02a-soft"></span>
       <h3 id="engine-modes">Політики Strict і Soft</h3>
       <div class="engine-mode-grid" aria-label="Порівняння політик Strict і Soft">
         <article class="engine-mode" data-morphology-mode="strict">
