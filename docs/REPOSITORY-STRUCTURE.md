@@ -1,6 +1,18 @@
 # Repository structure and ownership guide
 
-## Current repository state — comprehensive audit 2026-12-14
+## Current repository state — methodology/adapter reconciliation 2026-12-21
+
+- **Latest verified mainline baseline at audit start:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Current work:** PR #599 reconciles `system.html`, source registries and Native/Narrow correspondence appendices; exact-head verification is pending.
+- **Target adapter:** `target_compatible=true` for the 57 selected Narrow v36 phones/sequences; 83 rows are model-selected and 28 remain provisional. Source phonology is still `partial-research-only`.
+- **Shared/default [sʰ]:** `с'`; Narrow v36 agrees. Selected fortis phones use `кк тт пп сс чч` as project notation, not phonetic gemination.
+- **Benchmark freshness:** the public 11×6 numerical matrix is marked as a 2026-12-07 historical snapshot pending a current-code rerun.
+
+---
+
+# Repository structure and ownership guide
+
+## Historical repository state — comprehensive audit 2026-12-14 (superseded)
 
 - **Latest verified mainline baseline before PR #587:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`. PR #587 merge commit: `4806c0ba7f6d280ab76af115f5ece71d690ee628` (squash).
 - **Public methodology:** `system.html` is the self-contained user-facing explanation; `docs/WEB-SERVICE-USER-GUIDE.md` is the interface manual; `docs/methodology.md` is the technical research and benchmark archive.
