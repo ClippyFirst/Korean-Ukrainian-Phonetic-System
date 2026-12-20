@@ -1273,3 +1273,11 @@ a:hover{color:var(--signal-deep)}
   font-weight:800;
   line-height:1.35;
 }
+
+
+/* The eight-column quality breakdown needs a full-width engine label as well. */
+.editorial-site.system-page .doc-content .benchmark-quality-table>table th:first-child,
+.editorial-site.system-page .doc-content .benchmark-quality-table>table td:first-child{
+  width:12rem;
+  min-width:12rem;
+}
