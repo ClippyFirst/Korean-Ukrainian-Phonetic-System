@@ -49,7 +49,7 @@ test('the public UI and user guide describe the two current browser engines and 
 test('the Ukrainian target method preserves IPA-first mapping distinctions and aspiration convention', () => {
   for (const term of ['/d͡z/','/d͡ʒ/','/ɡ/','/ɦ/','/x/','/kʰ tʰ pʰ/',"к', т', п'","с'ь",'/k͈ t͈ p͈ s͈/','/ɰi/','йі']) assert.ok(system.includes(term), 'public methodology must explain ' + term);
   assert.match(system, /Апостроф одразу після приголосного позначає придих/u);
-  assert.match(system, /не читається як «х»/u);
+  assert.match(system, /не читається як окремий звук «г» чи «х»/u);
   assert.match(system, /Г, ґ і х позначають різні звукові категорії/u);
   assert.match(target, /\| 111 \| 83 model-selected, 28 provisional \|/u);
   assert.match(target, /target_compatible=true/u);
