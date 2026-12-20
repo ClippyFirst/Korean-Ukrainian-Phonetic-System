@@ -2,10 +2,13 @@
 
 ## Repository baseline and working branch
 
+- **Audit baseline main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
 - **Starting main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
 - **Working branch:** `docs/methodology-fortition-adapter-alignment`.
 - **Implementation PR:** [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599); the existing open PR was reused rather than creating a duplicate.
 - **Scope:** correct public methodology and linked correspondence documentation so it matches the active IPA-first target renderers and registries. Source Korean phonology rules were not broadened or replaced.
+- **Adapter status:** `target_compatible=true` for the declared 57 selected Narrow v36 phones/sequences; source phonology remains `partial-research-only`.
+- **Benchmark freshness:** the 11×6 numbers in `system.html` are a 2026-12-07 historical snapshot pending current-code regeneration; the page now labels them accordingly.
 
 ## Task ledger at implementation checkpoint
 
