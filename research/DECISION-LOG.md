@@ -259,3 +259,14 @@ Record consequential linguistic, data, architecture, testing, licensing, and rel
 - **Affected files/runtimes:** `src/korean_ukrainian/ipa_profiles.py`, `src/korean_ukrainian/ipa_target_renderer.py`, `src/korean_ukrainian/pipeline.py`, `src/app/engine_ipa.js`, `src/app/extended_ipa.js`, `src/main.js`, Narrow target registry and Python/Browser regression suites.
 - **Validation:** implementation head `c83264161c58c6eebf7099633de5fb3b9c79be9b`; exact-head Tests [49145679335](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679335), Verify [49145679367](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679367), and responsive review [49145679398](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/49145679398) passed.
 - **Revisit when:** the Narrow v36 registry/profile changes, the project elects to publish a quantitative target-accuracy result, or the authored Ukrainian correspondence convention is revised.
+
+
+## DEC-2026-014 amendment — Narrow voiced affricate and fortition notation (2026-12-20)
+
+- **Status:** accepted project-policy amendment; the original DEC-2026-014 acceptance boundary and source-profile status remain unchanged.
+- **Context:** review of the Narrow [d͡ʑ] output found a practical target mismatch: the Narrow overlay selected `дзь` while the shared IPA target correspondence and established project convention use `дж`. The Narrow overlay also contradicted the canonical fortition convention by collapsing selected fortis phones to single consonants.
+- **Decision:** use [d͡ʑ] → `дж` throughout the Narrow segment and vowel-sequence overrides. Preserve source place in IPA/trace and describe `дж` as a practical approximation, not phonetic identity. Represent selected Narrow fortis phones by doubling their chosen target: [k͈] → `кк`, [t͈] → `тт`, [p͈] → `пп`, [s͈] → `сс`, and [t͡ɕ͈] → `цьць` with matching longest-match vowel sequences.
+- **Boundary:** this is an authored practical-orthography policy. Doubling is not a claim that Korean fortisness is phonetic gemination. IPA modifiers and mapping provenance remain inspectable. Provisional candidates remain provisional; Native/default mappings and the source-phonology profile are not promoted or otherwise changed.
+- **Affected files:** `data/korean/narrow_v36_ipa_target_overrides.csv`, generated `src/app/ipa_target_data.js`, `src/korean_ukrainian/ipa_target_renderer.py` (CSV-backed runtime), Browser adapter, methodology tables, and Python/Browser tests.
+- **Validation required:** `npm run check:ipa-target-data`, full Browser test suite/build, Python regression/data-integrity tests, clean wheel install, and exact-head PR Verify/Pages Playwright checks.
+- **Revisit when:** the project changes its practical fortition notation, the Narrow selected inventory changes, or independent Ukrainian target evaluation is commissioned.
