@@ -2,9 +2,12 @@
 
 ## Baseline and working branch
 
-- **Starting main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Audit baseline main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Latest verified mainline baseline at audit start:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
 - **Working branch:** `docs/methodology-fortition-adapter-alignment`; [PR #599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599).
 - **Scope:** reconcile the public methodology and linked correspondence tables with the actual shared/default and Narrow v36 IPA target adapters.
+- **Adapter status:** `target_compatible=true` for the declared 57 selected Narrow v36 phones/sequences (28 profile overrides + 29 inherited shared mappings); the source profile remains `partial-research-only`.
+- **Research boundary:** independent ㅎ speaker/audio validation and Ukrainian target-accuracy measurement remain open, but neither is a prerequisite for the project's selected adapter acceptance.
 
 ## Task ledger
 
@@ -23,7 +26,7 @@
 
 - The Korean phonology engines and source-IPA generation were not rewritten as part of this documentation/target-adapter correction.
 - IPA remains the adapter input; source IPA, modifiers, tie bars, trace IDs, provenance and selected/provisional states remain inspectable.
-- Narrow v36 remains `partial-research-only`. Independent speaker/audio validation of its full ㅎ allophone inventory and independent Ukrainian target-reference adjudication remain evidence-limited.
+- Narrow v36 remains `partial-research-only`. Independent speaker/audio validation of its full ㅎ allophone inventory and target-accuracy measurement remains open and is not a project acceptance prerequisite.
 - Do not claim release readiness until exact-head CI passes and the PR is merged/deployed. Do not treat Python/Browser parity as proof of linguistic or Ukrainian target accuracy.
 
 ---
