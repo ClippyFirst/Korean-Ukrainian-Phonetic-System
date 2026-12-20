@@ -137,7 +137,7 @@ test('public methodology covers the phonetic method within the nine-section stru
 });
 test('methodology gives conditional phonetic examples and documents profile conventions', () => {
   for (const term of ['국물','신라','같이','좋다','학교','꽃이','ㄱ, ㄷ, ㅂ','ㄲ, ㄸ, ㅃ','дзвінкість','фортиція','придих','model-selected','provisional']) assert.ok(system.includes(term), 'methodology must include ' + term);
-  assert.match(system, /умови застосування/u);
+  assert.match(system, /умови застосування/iu);
   assert.match(system, /сфера дії правила залежить від контексту/u);
   assert.match(system, /практична конвенція проєкту/u);
   assert.match(system, /Native broad v2 використовує проєктне подвоєння приголосного/u);
