@@ -7,15 +7,16 @@ import {fileURLToPath} from 'node:url';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 
-test('the mode comparison table wraps into the mobile viewport instead of forcing horizontal scrolling',()=>{
+test('Strict and Soft methodology explanations use responsive, accessible mode panels',()=>{
   const html=read('system.html');
   const css=read('src/styles/editorial.css');
-  assert.match(html,/<div class="decision-table mode-comparison-table"[^>]*>[\s\S]*?<th>Вибір<\/th><th>Що означає<\/th>/u);
-  assert.match(css,/\.decision-table\.mode-comparison-table>table\{[^}]*min-width:0;[^}]*table-layout:fixed/su);
-  assert.match(css,/\.decision-table\.mode-comparison-table:has\(>table thead th:nth-child\(2\)\)>table th:first-child,[\s\S]*?width:42%;[\s\S]*?min-width:0;/u);
-  assert.match(css,/\.decision-table\.mode-comparison-table>table th:nth-child\(2\),[\s\S]*?width:58%;[\s\S]*?min-width:0;/u);
+  assert.match(html,/<div class="engine-mode-grid"[^>]*aria-label="Порівняння політик Strict і Soft"/u);
+  assert.match(html,/data-morphology-mode="strict"/u);
+  assert.match(html,/data-morphology-mode="soft"/u);
+  assert.match(html,/Ширше покриття означає доступність кандидата, а не підтверджену точність/u);
+  assert.match(css,/\.editorial-site\.system-page \.engine-mode-grid\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/su);
+  assert.match(css,/@media\(max-width:760px\)\{[\s\S]*?\.editorial-site\.system-page \.engine-mode-grid\{[^}]*grid-template-columns:minmax\(0,1fr\)/u);
 });
-
 test('methodology prose and comparison tables have separate responsive sizing rules',()=>{
   const css=read('src/styles/editorial.css');
   assert.match(css,/\.editorial-site\.system-page \.doc-content\{[^}]*width:100%[^}]*max-width:min\(100%,92rem\)/su);
