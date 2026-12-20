@@ -1,3 +1,33 @@
+# Current remediation status — methodology/adapter alignment (2026-12-21)
+
+## Baseline and working branch
+
+- **Starting main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Working branch:** `docs/methodology-fortition-adapter-alignment`; [PR #599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599).
+- **Scope:** reconcile the public methodology and linked correspondence tables with the actual shared/default and Narrow v36 IPA target adapters.
+
+## Task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Shared/default [sʰ] preserves aspiration as `с'` | PARTIAL | CSV source row, generated Browser projection and Python/Browser expectations updated; exact-head CI pending. |
+| Public [il.k͈o] example | PARTIAL | Corrected to `ілкко`, matching the selected [k͈]→кк project mapping. |
+| Complex-coda target table | PARTIAL | ㄳ [k̚]→к, ㄷ [t̚]→т and ㅄ [p̚]→п aligned with both target profiles; regression assertions added. |
+| Fortition description | PARTIAL | Native/default and Narrow v36 selected outputs now documented as `кк тт пп сс чч`; doubling is explicitly a project marker, not phonetic gemination. |
+| [sʰ]/[ɕʰ] profile distinction | PARTIAL | Shared [sʰ]→с', shared [ɕʰ]→ш, Narrow [sʰ]→с' and [ɕʰ]→с'ь are stated in the public and linked tables. |
+| ㅎ allophone scope and target approximations | PARTIAL | Public text identifies Narrow model outputs and its partial-research-only status; [ç]→х and the [ɸʷ]/[ʝ]/[ɣ]/[β] approximations are described. |
+| Vowel and palatalization scope | PARTIAL | [ɰi], [ø]/[ø̞], [y]/[wi] are profile/status-qualified; palatalization text no longer generalizes to every /j/-initial vowel. |
+| Tests and release gates | TODO | Await exact-head Python, Browser, generated-data, wheel, release, visual and deployment results. |
+
+## Preserved boundaries and remaining evidence limits
+
+- The Korean phonology engines and source-IPA generation were not rewritten as part of this documentation/target-adapter correction.
+- IPA remains the adapter input; source IPA, modifiers, tie bars, trace IDs, provenance and selected/provisional states remain inspectable.
+- Narrow v36 remains `partial-research-only`. Independent speaker/audio validation of its full ㅎ allophone inventory and independent Ukrainian target-reference adjudication remain evidence-limited.
+- Do not claim release readiness until exact-head CI passes and the PR is merged/deployed. Do not treat Python/Browser parity as proof of linguistic or Ukrainian target accuracy.
+
+---
+
 # Current remediation status — comprehensive repository audit (2026-12-14)
 
 ## Baseline and working branch
