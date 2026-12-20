@@ -535,7 +535,7 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
     narrow_profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
     cases = {
         "t͡ɕ": ("ць", "model-selected"),
-        "t͡ɕ͈": ("цьць", "model-selected"),
+        "t͡ɕ͈": ("цць", "model-selected"),
         "t͡ɕʰ": ("ч'", "model-selected"),
         "d͡ʑ": ("дж", "model-selected"),
         "ɕʰ": ("с'ь", "model-selected"),
@@ -569,7 +569,7 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         "p͈": ("пп", "model-selected"),
         "s͈": ("сс", "model-selected"),
         "t͡ɕ͈a̠": ("цця", "model-selected"),
-        "t͡ɕ͈ʌ̹": ("цьцьо", "model-selected"),
+        "t͡ɕ͈ʌ̹": ("ццьо", "model-selected"),
         "t͡ɕ͈i": ("цці", "model-selected"),
         "sʰ": ("с'", "model-selected"),
         "kʰ": ("к'", "model-selected"),

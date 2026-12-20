@@ -99,8 +99,8 @@ test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
 test('Narrow v36 preserves fortition with doubled Ukrainian targets', () => {
   const cases = [
     ['k͈','кк'],['t͈','тт'],['p͈','пп'],['s͈','сс'],
-    ['t͡ɕ͈','цьць'],
-    ['t͡ɕ͈a̠','цця'],['t͡ɕ͈ʌ̹','цьцьо'],['t͡ɕ͈e̞','ццє'],
+    ['t͡ɕ͈','цць'],
+    ['t͡ɕ͈a̠','цця'],['t͡ɕ͈ʌ̹','ццьо'],['t͡ɕ͈e̞','ццє'],
     ['t͡ɕ͈i','цці'],['t͡ɕ͈u','ццю']
   ];
   for (const [ipa,target] of cases) {

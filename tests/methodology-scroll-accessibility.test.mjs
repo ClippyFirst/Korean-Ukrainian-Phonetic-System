@@ -27,3 +27,26 @@ test('narrow screens show a visible horizontal-scroll cue for wide methodology t
   assert.match(review, /keyboardScrollable/u);
   assert.match(review, /scrollHintVisible/u);
 });
+
+
+test('methodology page provides an accessible, working return-to-top control', () => {
+  const html = read('system.html');
+  const css = read('src/styles/editorial.css');
+  const script = read('src/app/back-to-top.js');
+  assert.match(html, /data-back-to-top/u);
+  assert.match(html, /aria-label="Повернутися на початок сторінки"/u);
+  assert.match(html, /src="\.\/src\/app\/back-to-top\.js/u);
+  assert.match(css, /\.editorial-site \.back-to-top\[hidden\]\{display:none!important\}/u);
+  assert.match(css, /\.editorial-site \.back-to-top:focus-visible/u);
+  assert.match(css, /prefers-reduced-motion:reduce/u);
+  assert.match(script, /window\.scrollY < visibilityThreshold/u);
+  assert.match(script, /window\.scrollTo\(\{ top: 0/u);
+  assert.match(script, /prefers-reduced-motion: reduce/u);
+});
+
+
+test('Narrow fortis affricate methodology uses the selected цць spelling', () => {
+  const html = read('system.html');
+  assert.ok(html.includes('<td>[t͡ɕ͈]</td><td><strong>цць</strong></td>'));
+  assert.ok(!html.includes('<strong>цьць</strong>'));
+});
