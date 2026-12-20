@@ -91,7 +91,7 @@ test('expanded methodology contents are grouped by the nine-section template',()
   const tocEnd=html.indexOf('</nav>',tocStart);
   const toc=html.slice(tocStart,tocEnd);
   assert.equal((toc.match(/class="methodology-toc-group"/gu)||[]).length,5);
-  assert.equal((toc.match(/<li>/gu)||[]).length,15);
+  assert.equal((toc.match(/<li>/gu)||[]).length,16);
   for(const heading of ['Призначення й принцип','Фонетична система','Практична транскрипція','Рушії та адаптери','Порівняльні результати']) assert.ok(toc.includes(heading));
   for(const id of ['methodology-00a','methodology-02','methodology-03','methodology-04','methodology-05','methodology-06','methodology-07','full-onsets','full-vowels','full-codas','methodology-08','engine-profiles','engine-modes','methodology-18','benchmark-comparison']) assert.ok(toc.includes('href="#'+id+'"'));
 });
@@ -417,4 +417,30 @@ test('inline methodology reference disclosures have accessible touch targets', (
   const css = read('src/styles/editorial.css');
   assert.match(css, /\.editorial-site\.system-page \.methodology-reference>summary\{[^}]*min-height:44px/su);
   assert.match(css, /\.editorial-site\.system-page \.methodology-reference>summary\{[^}]*cursor:pointer/su);
+});
+
+
+test('methodology section 08 distinguishes the practical service path from Kozak Kim research profiles',()=>{
+  const html=read('system.html');
+  const css=read('src/styles/editorial.css');
+  const start=html.indexOf('<h2 id="methodology-08">');
+  const end=html.indexOf('<h2 id="methodology-18">',start);
+  const section=html.slice(start,end);
+  assert.ok(start>=0&&end>start,'engine section exists before the benchmark section');
+  assert.match(section,/data-engine-path="practical"/u);
+  assert.match(section,/data-engine-path="research"/u);
+  assert.match(section,/g2pK 0\.9\.4/u);
+  assert.match(section,/Kozak Kim Native/u);
+  assert.match(section,/Native broad v2/u);
+  assert.match(section,/Narrow v36/u);
+  assert.match(section,/KoG2P 2019/u);
+  assert.match(section,/лише в окремих офлайн-бенчмарках/u);
+  assert.doesNotMatch(section,/У користувацькому сервісі працює авторський рушій Kozak Kim Native/u);
+  assert.match(section,/Strict/u);
+  assert.match(section,/Soft/u);
+  assert.match(section,/id="engine-adapters"/u);
+  assert.match(section,/IPA → українська/u);
+  assert.match(section,/найдовш/u);
+  assert.match(css,/\.editorial-site\.system-page \.engine-path-grid\s*\{/u);
+  assert.match(css,/@media\s*\(max-width:\s*760px\)[\s\S]*?\.editorial-site\.system-page \.engine-path-grid/u);
 });
