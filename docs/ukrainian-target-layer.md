@@ -8,7 +8,7 @@ The target pipeline is:
 
 **The Ukrainian renderer accepts IPA, not Hangul or Jamo.** It uses longest-match tokenization, canonical correspondences and explicit sequence overrides, and returns a per-segment trace with mapping ID, status, provenance, and word/syllable alignment. A parallel Hangul→Ukrainian shortcut is not permitted.
 
-### Current aspiration and fortition conventions — 2026-12-21
+### Current aspiration and fortition conventions
 
 - Aspiration is marked by the project apostrophe immediately after the Ukrainian consonant. In particular, **[sʰ] → с'** in both the shared/default adapter and Narrow v36; the earlier shared mapping to plain с incorrectly discarded the aspiration cue.
 - The fronted aspirated sibilant is profile-specific: **[ɕʰ] → ш** in the shared/default adapter and **[ɕʰ] → с'ь** in Narrow v36. Narrow longest-match sequences retain the same convention in forms such as с'я, с'ьо, с'є, с'і and с'ю.
