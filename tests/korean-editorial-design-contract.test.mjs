@@ -418,3 +418,29 @@ test('inline methodology reference disclosures have accessible touch targets', (
   assert.match(css, /\.editorial-site\.system-page \.methodology-reference>summary\{[^}]*min-height:44px/su);
   assert.match(css, /\.editorial-site\.system-page \.methodology-reference>summary\{[^}]*cursor:pointer/su);
 });
+
+
+test('methodology section 08 distinguishes the practical service path from Kozak Kim research profiles',()=>{
+  const html=read('system.html');
+  const css=read('src/styles/editorial.css');
+  const start=html.indexOf('<h2 id="methodology-08">');
+  const end=html.indexOf('<h2 id="methodology-18">',start);
+  const section=html.slice(start,end);
+  assert.ok(start>=0&&end>start,'engine section exists before the benchmark section');
+  assert.match(section,/data-engine-path="practical"/u);
+  assert.match(section,/data-engine-path="research"/u);
+  assert.match(section,/g2pK 0\.9\.4/u);
+  assert.match(section,/Kozak Kim Native/u);
+  assert.match(section,/Native broad v2/u);
+  assert.match(section,/Narrow v36/u);
+  assert.match(section,/KoG2P 2019/u);
+  assert.match(section,/лише в офлайн-бенчмарках/u);
+  assert.doesNotMatch(section,/У користувацькому сервісі працює авторський рушій Kozak Kim Native/u);
+  assert.match(section,/Strict/u);
+  assert.match(section,/Soft/u);
+  assert.match(section,/id="engine-adapters"/u);
+  assert.match(section,/IPA → українська/u);
+  assert.match(section,/найдовш/u);
+  assert.match(css,/\.editorial-site\.system-page \.engine-path-grid\s*\{/u);
+  assert.match(css,/@media\s*\(max-width:\s*760px\)[\s\S]*?\.editorial-site\.system-page \.engine-path-grid/u);
+});
