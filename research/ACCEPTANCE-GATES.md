@@ -4,7 +4,7 @@
 
 - **Latest verified mainline baseline at audit start:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
 - **Narrow v36 target adapter:** `target_compatible=true` for 57 selected phones/sequences through 28 profile overrides and 29 inherited shared mappings; 83 `model-selected` rows and 28 `provisional` rows.
-- **Registry totals:** 111 Narrow v36 rows (83 `model-selected`, 28 `provisional`); provisional rows remain candidate-only.
+- **Registry totals:** 111 rows in the Narrow v36 registry (83 `model-selected`, 28 `provisional`); provisional rows remain candidate-only.
 - **Cross-runtime parity inventory:** 36,811 IPA inputs in the established parity fixture set; exact-head parity is rerun as part of this PR's acceptance.
 - **Source profile boundary:** Narrow v36 remains `partial-research-only`; target-adapter software acceptance is distinct from measured Ukrainian target accuracy.
 - **Current aspiration convention:** shared/default and Narrow [sʰ]→`с'`; shared [ɕʰ]→`ш`, Narrow [ɕʰ]→`с'ь`.
