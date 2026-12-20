@@ -215,8 +215,8 @@ test('live browser smoke verifies Ukrainian output for both Native and Narrow pr
   const smoke=read('scripts/smoke-live-pages-browser.mjs');
   assert.match(smoke,/page\.locator\('#ua-candidate-button'\)\.click\(\)/);
   assert.match(smoke,/candidateOutput, candidate, 'research option must show the candidate in the main Ukrainian field'/);
-  assert.match(smoke,/ClippyFirst Native/u,'live smoke must verify the Native research profile');
-  assert.match(smoke,/ClippyFirst Narrow v36/u,'live smoke must verify the Narrow v36 research profile');
+  assert.match(smoke,/Kozak Kim Native/u,'live smoke must verify the Native research profile');
+  assert.match(smoke,/Kozak Kim Narrow v36/u,'live smoke must verify the Narrow v36 research profile');
   assert.match(smoke,/IPA → українська транскрипція/u,'live smoke must verify Narrow IPA-to-Ukrainian output');
   assert.match(smoke,/Українська транскрипція/u,'live smoke must verify the shared Ukrainian output card');
   assert.match(smoke,/низьковпевнені fallback/u,'live smoke must disclose the Narrow Soft fallback path');
