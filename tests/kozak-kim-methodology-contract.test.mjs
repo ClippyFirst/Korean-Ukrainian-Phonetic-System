@@ -172,15 +172,15 @@ test('all Hangul and IPA correspondence rows are embedded in the public methodol
   assert.equal(countRows('Повна таблиця 164 IPA-відповідників'),164);
   assert.equal(countRows('Контекстні алофони ㅎ'),8);
   for (const mapping of ['[ɕ]</td><td><strong>ш</strong>','[ø]</td><td><strong>ве</strong>','[y]</td><td><strong>ві</strong>']) assert.ok(system.includes(mapping), 'shared IPA correspondence table must include ' + mapping);
-  assert.match(system, /ClippyFirst Native — повна базова таблиця/u);
-  assert.match(system, /ClippyFirst Narrow v36 — повна таблиця вибраних вузьких відповідників/u);
+  assert.match(system, /Kozak Kim Native — повна базова таблиця/u);
+  assert.match(system, /Kozak Kim Narrow v36 — повна таблиця вибраних вузьких відповідників/u);
 });
 test('public Korean benchmark section inventories the complete verified engine matrix and separate evaluations', () => {
   for (const engine of [
-    'ClippyFirst Native v2','g2pk 0.9.4','g2p_ko 1.0.0','KoG2P 2019',
+    'Kozak Kim Native v2','g2pk 0.9.4','g2p_ko 1.0.0','KoG2P 2019',
     'HAMA 1.7.0','kokorog2p 0.9.15','KoG2Padvanced 2022',
     'hangul_to_ipa 2026','eSpeak NG Korean','phonemize 2.0.1',
-    'ClippyFirst Narrow v36'
+    'Kozak Kim Narrow v36'
   ]) assert.ok(system.includes(engine), 'benchmark matrix must include ' + engine);
   for (const track of ['UGTPHON','SIGMORPHON 2021','Seoul SLR113','K-SPAN Modern','K-SPAN Conservative','IPA-Dict Korean']) {
     assert.ok(system.includes(track), 'benchmark matrix must include ' + track);
@@ -228,12 +228,12 @@ test('benchmark winners use the verified Alternative-aware matrix and difficulty
   const winners = [...system.matchAll(/<td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: ([^"]+)">/gu)].map(m=>m[1]);
   assert.deepEqual(winners, [
     'KoG2P 2019','KoG2P 2019','KoG2P 2019',
-    'ClippyFirst Narrow v36','ClippyFirst Narrow v36','ClippyFirst Narrow v36'
+    'Kozak Kim Narrow v36','Kozak Kim Narrow v36','Kozak Kim Narrow v36'
   ]);
   assert.match(system, /100 × \(11 − ранг\) \/ 10/u);
-  assert.match(system, /ClippyFirst Narrow v36<\/strong><\/td><td><strong>87,5/u);
+  assert.match(system, /Kozak Kim Narrow v36<\/strong><\/td><td><strong>87,5/u);
   assert.match(system, /KoG2P 2019<\/strong><\/td><td>83,1/u);
-  assert.match(system, /ClippyFirst Native v2<\/strong><\/td><td>79,5/u);
+  assert.match(system, /Kozak Kim Native v2<\/strong><\/td><td>79,5/u);
   assert.match(system, /Modern і Conservative разом мають вагу 3/u);
   assert.match(system, /не відсоток правильної вимови/u);
 });
