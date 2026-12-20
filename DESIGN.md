@@ -82,7 +82,7 @@ Patchwork colours are decorative fields without text. Body text and controls use
 ### Methodology
 
 - Reuse the same header identity.
-- Stack the introductory statement, reading guide, contents and all 24 existing method sections in source order.
+- Stack the introductory statement, reading guide, contents and all 15 ordered public-methodology sections in source order, grouped under the five contents categories recorded in the 2026-12-12 methodology acceptance handoff.
 - Keep the six-level phonological pipeline as a vertical sequence.
 - Each major section leads with explanation and presents its existing evidence object, example or table without changing claims or evidence scope.
 - Long tables may scroll horizontally on narrow screens; the method modules themselves remain vertical.
