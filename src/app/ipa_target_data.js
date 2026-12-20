@@ -2254,11 +2254,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-037"
     ],
     "source_ipa": "ɕ͈",
-    "target_grapheme": "сь",
+    "target_grapheme": "ссь",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Optional fortis alveolo-palatal sibilant; сь is the nearest soft voiceless sibilant and fortisness remains in IPA. Candidate only.",
+    "notes": "Optional palatalized fortis sibilant candidate. The practical candidate doubles the selected soft-sibilant spelling to retain fortisness while keeping palatalization explicit; this row remains provisional and the source IPA remains inspectable.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -2514,11 +2514,11 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
       "N36-UKR-039"
     ],
     "source_ipa": "ʃ͈",
-    "target_grapheme": "ш",
+    "target_grapheme": "шш",
     "status": "provisional",
     "scope": "narrow-v36-candidate",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Optional fortis postalveolar sibilant; ш is the nearest base and fortisness remains in IPA. Candidate only.",
+    "notes": "Optional postalveolar fortis sibilant candidate. The practical candidate doubles ш to retain fortisness; this row remains provisional and the source IPA remains inspectable.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
