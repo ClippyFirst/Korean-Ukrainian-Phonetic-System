@@ -197,3 +197,41 @@ test('public Korean benchmark section inventories the complete verified engine m
   const engineRows = (system.slice(start, end).match(/<tr>/gu) || []).length - 1;
   assert.equal(engineRows, 11, 'main benchmark table must expose all eleven engine rows');
 });
+
+test('the nine methodology sections remain in the requested template order', () => {
+  const headings = [...system.matchAll(/<h2 id="methodology-(?:01|02|03|04|05|06|07|08|18)"[^>]*>[\\s\\S]*?<\\/h2>/gu)].map(m => m[0].replace(/<[^>]+>/gu, ' ').replace(/\\s+/gu, ' ').trim());
+  const expected = [
+    'Вступ і призначення системи',
+    'Фонетичний принцип і IPA',
+    'Таблиці основних відповідників',
+    'Позиційні правила',
+    'Особливі фонетичні явища',
+    'Правила практичного написання',
+    'Повна таблиця транскрипції',
+    'Рушії та українські адаптери',
+    'Результати бенчмарків'
+  ];
+  assert.equal(headings.length, 9);
+  for (let i=0;i<expected.length;i++) assert.ok(headings[i].includes(expected[i]), 'section ' + (i+1) + ' must be ' + expected[i]);
+});
+
+test('benchmark winners use the verified Alternative-aware matrix and difficulty-weighted quality ranking', () => {
+  assert.match(system, /Alternative-aware Exact-матрицю/u);
+  assert.match(system, /68,52% \\(1852\\/2703\\)/u);
+  assert.match(system, /59,06% \\(590\\/999\\)/u);
+  assert.match(system, /44,60% \\(446\\/1000\\)/u);
+  assert.match(system, /37,10% \\(371\\/1000\\)/u);
+  assert.match(system, /30,70% \\(307\\/1000\\)/u);
+  assert.match(system, /59,10% \\(591\\/1000\\)/u);
+  const winners = [...system.matchAll(/<td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: ([^"]+)">/gu)].map(m=>m[1]);
+  assert.deepEqual(winners, [
+    'KoG2P 2019','KoG2P 2019','KoG2P 2019',
+    'ClippyFirst Narrow v36','ClippyFirst Narrow v36','ClippyFirst Narrow v36'
+  ]);
+  assert.match(system, /100 × \\(11 − ранг\\) \\/ 10/u);
+  assert.match(system, /ClippyFirst Narrow v36<\\/strong><\\/td><td><strong>87,5/u);
+  assert.match(system, /KoG2P 2019<\\/strong><\\/td><td>83,1/u);
+  assert.match(system, /ClippyFirst Native v2<\\/strong><\\/td><td>79,5/u);
+  assert.match(system, /K-SPAN Modern і Conservative разом мають вагу 3/u);
+  assert.match(system, /не є відсотком правильної вимови/u);
+});
