@@ -45,8 +45,8 @@ test('methodology page provides an accessible, working return-to-top control', (
 });
 
 
-test('Narrow fortis affricate methodology uses the selected цць spelling', () => {
+test('Narrow fortis affricate methodology uses the shared чч spelling', () => {
   const html = read('system.html');
-  assert.ok(html.includes('<td>[t͡ɕ͈]</td><td><strong>цць</strong></td>'));
-  assert.ok(!html.includes('<strong>цьць</strong>'));
+  assert.ok(html.includes('<td>[t͡ɕ͈]</td><td><strong>чч</strong></td>'));
+  assert.ok(!html.includes('<strong>цць</strong>'));
 });

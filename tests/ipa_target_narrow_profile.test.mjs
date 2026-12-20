@@ -26,7 +26,7 @@ test('typed Narrow v36 target adapter uses internal project approval while prese
 
   const accepted = ipaTargetForProfile('', typed, {allowProjectApprovedPartial:true});
   assert.equal(accepted.status, 'model-selected');
-  assert.equal(accepted.text, 'ць');
+  assert.equal(accepted.text, 'ч');
   assert.equal(accepted.ipa_profile_status, 'partial-research-only');
 
   const provisional = ipaTargetForProfile('', {...typed,ipa:'ɲɯ'}, {allowProjectApprovedPartial:true});
@@ -49,7 +49,7 @@ test('Narrow v36 uses its own Ukrainian correspondences without changing Native 
     ipaProfile: NARROW_V36,
     allowProvisional: true
   });
-  assert.equal(narrow.text, 'цьч\'джккс\'ь');
+  assert.equal(narrow.text, 'чч\'джккс\'ь');
   assert.equal(narrow.status, 'model-selected');
   assert.ok(narrow.mappingTrace.every(row => row.mapping_source === 'narrow_v36_ipa_target_overrides'));
 
@@ -64,6 +64,9 @@ test('Narrow v36 uses its own Ukrainian correspondences without changing Native 
 
 test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
   const cases = [
+    ['t͡ɕ', 'ч'], ['t͡ɕ͈', 'чч'],
+    ['t͡ɕa̠', 'ча'], ['t͡ɕʌ̹', 'чо'], ['t͡ɕo̞', 'чо'], ['t͡ɕe̞', 'че'],
+    ['t͡ɕɛ̝', 'че'], ['t͡ɕø̞', 'че'], ['t͡ɕi', 'чі'], ['t͡ɕu', 'чу'],
     ['ɸʷ', 'ф'],
     ['β', 'в'],
     ['ɣ', 'г'],
@@ -99,9 +102,10 @@ test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
 test('Narrow v36 preserves fortition with doubled Ukrainian targets', () => {
   const cases = [
     ['k͈','кк'],['t͈','тт'],['p͈','пп'],['s͈','сс'],
-    ['t͡ɕ͈','цць'],
-    ['t͡ɕ͈a̠','цця'],['t͡ɕ͈ʌ̹','ццьо'],['t͡ɕ͈e̞','ццє'],
-    ['t͡ɕ͈i','цці'],['t͡ɕ͈u','ццю']
+    ['t͡ɕ͈','чч'],
+    ['t͡ɕ͈a̠','чча'],['t͡ɕ͈ʌ̹','ччо'],['t͡ɕ͈e̞','чче'],
+    ['t͡ɕ͈i','ччі'],['t͡ɕ͈u','ччу'],
+    ['t͡ɕ͈o̞','ччо'],['t͡ɕ͈ɛ̝','чче'],['t͡ɕ͈ø̞','чче']
   ];
   for (const [ipa,target] of cases) {
     const result=ipaTargetForSource('',ipa,{ipaProfile:NARROW_V36});
@@ -143,7 +147,7 @@ test('typed Narrow v36 research candidate selects the Narrow map by profile id',
     ipa_profile_status: 'partial-research-only'
   });
   assert.equal(result.status, 'research-candidate');
-  assert.equal(result.candidateText, 'ць');
+  assert.equal(result.candidateText, 'ч');
   assert.equal(result.text, null);
   assert.equal(result.mappingTrace[0].mapping_source, 'narrow_v36_ipa_target_overrides');
 });
@@ -151,7 +155,7 @@ test('typed Narrow v36 research candidate selects the Narrow map by profile id',
 test('unprofiled detailed IPA trace remains on the shared Native/default mapping set', () => {
   const narrow = traceIpaMappingDetailed('t͡ɕ', {ipaProfile:NARROW_V36});
   const normal = traceIpaMappingDetailed('t͡ɕ');
-  assert.equal(narrow.tokens[0].ukrainian, 'ць');
+  assert.equal(narrow.tokens[0].ukrainian, 'ч');
   assert.equal(normal.tokens[0].ukrainian, 'ч');
 });
 
@@ -444,7 +448,7 @@ test('vowel length is accepted after vowels and rejected after consonants or mis
 test('IPA tie-bar affricates are only recognized when the complete tied sequence is registered', () => {
   const bases = ['p','b','t','d','k','ɡ','s','z','ɕ','ʑ','ʃ','ʒ','x','ç'];
   const expected = new Map([
-    ['t͡s','ц'],['d͡z','дз'],['t͡ɕ','ць'],['d͡ʑ','дж'],['t͡ʃ','ч'],['d͡ʒ','дж']
+    ['t͡s','ц'],['d͡z','дз'],['t͡ɕ','ч'],['d͡ʑ','дж'],['t͡ʃ','ч'],['d͡ʒ','дж']
   ]);
   for (const left of bases) for (const right of bases) {
     const ipa = left + '͡' + right;

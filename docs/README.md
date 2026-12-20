@@ -9,7 +9,7 @@ The [public methodology](../system.html) is the self-contained linguistic explan
 - **Practical path:** browser g2pK surface spelling → inspectable IPA → project IPA→Ukrainian compatibility renderer with a per-segment trace. This is a practical baseline, not the exact typed Narrow v36 profile gate.
 - **Detailed research path:** ClippyFirst Native broad v2 or Narrow v36. Native broad also uses the raw IPA compatibility renderer; Narrow v36 uses the typed, exact-profile allowlisted adapter.
 - **Morphology policies:** Strict and Soft only. Soft adds typed, low-confidence fallback to unresolved spans; it does not certify those candidates as correct.
-- **Ukrainian target:** shared/default IPA mappings remain separate from the profile-isolated Narrow v36 overlay. The Narrow overlay has **111 rows: 83 model-selected and 28 provisional**; 57 selected phones/sequences are covered by 28 Narrow-specific overrides plus 29 inherited shared mappings.
+- **Ukrainian target:** shared/default IPA mappings remain separate from the profile-isolated Narrow v36 overlay. The Narrow overlay has **111 rows: 83 model-selected and 28 provisional**; 57 selected phones/sequences are covered by 28 Narrow-specific overrides plus 29 inherited shared mappings. The alveolo-palatal series is now consistent across all engines: `t͡ɕ → ч`, `t͡ɕ͈ → чч`, `t͡ɕʰ → ч'`; see [DEC-2026-015](../research/DECISION-LOG.md#dec-2026-015--unify-alveolo-palatal-affricate-targets-across-all-engines) and [PR #597](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/597).
 - **Narrow status:** `target_compatible=true` for the selected target inventory under DEC-2026-014. The source-phonology profile remains `partial-research-only`; 28 provisional mappings remain candidate-only.
 - **Evidence boundary:** finite combination closure and Python/Browser parity establish deterministic software behavior. They do not establish measured Ukrainian target accuracy.
 
@@ -19,6 +19,10 @@ See the [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow 
 
 The current audit is tracked in the [repository audit continuation](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md#current-remediation-status--comprehensive-repository-audit-2026-12-14) and [master handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md#current-execution-checkpoint--comprehensive-repository-audit-2026-12-14). [PR #587](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/587) is merged as `4806c0ba7f6d280ab76af115f5ece71d690ee628`. It migrates the remaining Pages, artifact, MFA and teacher-workflow actions to Node 24-compatible majors, adds keyboard-accessible horizontal table scrolling, declares the existing custom project license in Python wheel metadata, and reconciles stale status summaries. Post-merge Tests (1,887/1,887), Verify, Pages/live-browser deployment, five-width rendered review, Narrow Exact/CER, core multi-engine and MFA benchmark workflows passed. The supplemental six-corpus Narrow matrix remains explicitly blocked by K-SPAN source access; run IDs and skipped jobs are recorded in the master handoff. Mainline Pages and Verify share the canonical `npm run check:release` gate. The `main` branch remains unprotected with no rulesets; required status checks need owner configuration.
 
+
+## Current change — unified alveolo-palatal affricate targets (2026-12-20)
+
+PR [#597](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/597) makes Narrow v36 agree with the shared Native/default adapter for `[t͡ɕ] → ч`, `[t͡ɕ͈] → чч`, and `[t͡ɕʰ] → ч'`. Narrow vowel-conditioned sequence mappings and the generated Browser projection are updated in lockstep. `[ɯ]` sequence candidates remain provisional. Exact-head CI is running; do not treat this change as verified until the handoff records its final results.
 
 ## How to read the remainder of this index
 
