@@ -1,6 +1,6 @@
 # Ukrainian target layer
 
-## Current contract — 2026-12-20
+## Current contract — 2026-12-21
 
 The target pipeline is:
 
@@ -250,7 +250,8 @@ The Narrow v36 registry contains 111 unique IPA keys: 83 model-selected practica
 | `[t͡ɕ]` / `[t͡ɕ͈]` | `ч` / `чч` | project-wide practical convention | Both Native and Narrow v36 use the same Ukrainian base target `ч`; fortisness is preserved by doubling it as `чч`. The source IPA continues to distinguish the alveolo-palatal affricate and its fortis counterpart. |
 | `[t͡ɕʰ]` | `ч'` | nearest | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч; the apostrophe marks aspiration; source IPA remains in the trace. |
 | `[d͡ʑ]` | `дж` | project practical target | Retains voicing and affrication with the shared project target; it is an approximation, not identity with alveolo-palatal [d͡ʑ]. |
-| `[sʰ]` | `с'` | project aspiration convention | The apostrophe immediately after с marks aspiration; this is now shared/default and Narrow v36 behavior. |\n| `[ɕʰ]` | `ш` (shared/default); `с'ь` (Narrow v36) | profile-specific | Shared/default and Narrow use different practical approximations; both preserve the exact source IPA and trace. |
+| `[sʰ]` | `с'` | project aspiration convention | The apostrophe immediately after с marks aspiration; this is now shared/default and Narrow v36 behavior. |
+| `[ɕʰ]` | `ш` (shared/default); `с'ь` (Narrow v36) | profile-specific | Shared/default and Narrow use different practical approximations; both preserve the exact source IPA and trace. |
 | `[ç]` | `х` | nearest | Use Ukrainian х and let the following softening vowel/context supply palatalization; do not insert fixed хь. |
 | `[ɸʷ]` | `ф` | nearest | Preserves voiceless labial frication; exact bilabial place/labialization are lost. |
 | `[β]` | `в` | nearest | Ukrainian в has context-conditioned labial approximant realizations; fully fricative [β] is not identical. |
