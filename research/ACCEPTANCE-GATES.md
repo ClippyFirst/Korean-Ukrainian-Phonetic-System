@@ -1,6 +1,21 @@
 # Acceptance gates
 
-## Current acceptance status — comprehensive audit (2026-12-14)
+## Current acceptance status — methodology/adapter reconciliation (2026-12-21)
+
+- **Latest verified mainline baseline at audit start:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Narrow v36 target adapter:** `target_compatible=true` for 57 selected phones/sequences through 28 profile overrides and 29 inherited shared mappings; 83 overlay rows are `model-selected`, 28 are `provisional`.
+- **Source profile boundary:** Narrow v36 remains `partial-research-only`; target-adapter software acceptance is distinct from measured Ukrainian target accuracy.
+- **Current aspiration convention:** shared/default and Narrow [sʰ]→`с'`; shared [ɕʰ]→`ш`, Narrow [ɕʰ]→`с'ь`.
+- **Current fortition convention:** selected targets use project doubling `кк тт пп сс чч`; this is not a claim of phonetic gemination.
+- **Methodology state:** coda rows, [il.k͈o]→`ілкко`, profile-specific vowels and palatalization conditions are synchronized with the implementation.
+- **Benchmark freshness:** the public 11×6 matrix remains a dated 2026-12-07 snapshot pending current-code regeneration; it is not presented as current performance.
+- **Release state:** PR #599 remains open; exact-head Browser, Python, wheel, rendered-review and release checks must pass before merge/deploy.
+
+---
+
+# Acceptance gates
+
+## Historical acceptance status — comprehensive audit (2026-12-14; superseded)
 
 - **Latest verified mainline baseline at audit start:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`; PR #587 merge commit: `4806c0ba7f6d280ab76af115f5ece71d690ee628`.
 - **Runtime contract:** practical conversion uses browser g2pK. Detailed analysis selects Native broad v2 or Narrow v36. The active morphology policies are Strict and Soft; Super-soft is retired.
