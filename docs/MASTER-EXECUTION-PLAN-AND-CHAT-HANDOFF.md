@@ -7469,3 +7469,51 @@ The pre-merge pending items above are now resolved. PR [#594](https://github.com
 - Validation must therefore be established by the exact PR-head GitHub Actions workflows. Do not mark the tasks DONE_VERIFIED until generated-data check, Browser/Python tests, build, and the live Pages/Playwright checks pass.
 
 **Readiness at this checkpoint:** implementation changes are committed to the dedicated branch, but the fix is not yet CI-verified or deployed. The overall repository remains an evidence-scoped research implementation; this patch makes no quantitative phonetic-accuracy claim.
+
+
+### 2026-12-20 post-merge closeout — PR #595
+
+The correction is merged and deployed. PR [#595](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/595) was squash-merged from `fix/narrow-affricate-fortition-adapter-2026-12-20` at head `b81473cc4910de1673a898db9390c90d73885cd3` into `main` as **`cda5997584d6c444c0883e75033bc02a4772f310`**.
+
+#### Final implementation
+
+- Narrow [d͡ʑ] and every selected vowel-sequence override now render as the project's practical `дж` series (`дж`, `джа`, `джо`, `дже`, `джі`, `джу`), not `дзь`. The optional [d͡ʑɯ] candidate remains provisional.
+- Narrow fortition is preserved by doubling the profile-selected practical target: [k͈]→`кк`, [t͈]→`тт`, [p͈]→`пп`, [s͈]→`сс`, [t͡ɕ͈]→`цьць` and its explicit vowel sequences.
+- Optional [ɕ͈]/[ʃ͈] fortis-sibilant candidates use `ссь`/`шш` but remain `provisional`; the normal accepted path still fails closed for them.
+- Doubling is a project practical-orthography cue for fortisness, not a claim of phonetic gemination. Source IPA modifiers, profile identity, mapping IDs and traces remain intact.
+- The CSV registry remains the source of truth. Its 111 entries and the generated 111-entry Browser projection were compared field-for-field and match exactly.
+- Python uses the corrected CSV-backed renderer; Browser uses the regenerated projection. Shared Native/default registries were not changed.
+- Updated the public methodology tables (including section 08), the Narrow correspondence report, current target-layer contract, DEC-2026-014 amendment, and Python/Browser regression suites.
+
+#### Verification evidence
+
+- PR-head checks on `b81473cc4910de1673a898db9390c90d73885cd3`: **23 success, 2 skipped, 0 failure**. Both skips are the configured official NIKL metadata-only inventory job; they are policy skips, not failed checks.
+- PR Verify: generated-data/browser build, Python regression/data integrity, and clean wheel verification — PASS.
+- PR Tests: Browser/web suite, Python 3.11/3.12/3.13 matrix, lock checks, wheel installation and teacher-corpus audit — PASS.
+- PR editorial visual review, methodology responsive sizing and rendered desktop/tablet/mobile review — PASS.
+- PR diagnostic workflows: pinned UGTPHON split, paired Native-vs-g2pK, g2pK integration, exhaustive test-case register and master research artifacts — PASS.
+- Post-merge main Verify [50680388794](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50680388794) — PASS.
+- Post-merge main Tests [50680388822](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50680388822) — PASS: Browser/web and Python 3.11/3.12/3.13 matrix, lock checks, wheel install and teacher-corpus audit.
+- Post-merge editorial review [50680388867](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50680388867) — PASS.
+- Post-merge master table/research artifacts [50680388828](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50680388828) — PASS.
+- GitHub Pages deployment [50680388802](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50680388802) — PASS: Python 3.11/3.12/3.13 checks, Browser release gate/build, public-page HTTP smoke, deployment, and live Playwright against the deployed site using an adversarial Korean passage.
+- Public methodology URL: https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/system.html#methodology-08
+
+#### Final task ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| Correct Narrow [d͡ʑ] segment and selected vowel sequences | DONE_VERIFIED | CSV, generated Browser projection, Python/Browser regression, and live deployment smoke pass. |
+| Restore selected Narrow fortition across stops, sibilant and affricate | DONE_VERIFIED | Explicit mappings and segment/sequence regression tests pass in Python and Browser. |
+| Preserve optional fortis-sibilant candidates without promoting them | DONE_VERIFIED | [ɕ͈]/[ʃ͈] return doubled candidate spellings only with provisional status; default output remains fail-closed. |
+| Keep Native/default mappings isolated | DONE_VERIFIED | Shared registries unchanged; profile-scoped tests and full release gate pass. |
+| Synchronize public methodology and research/decision documentation | DONE_VERIFIED | Section 08 and supporting tables updated; rendered responsive review and deployed public-page smoke pass. |
+| Generated data, Python/Browser parity, clean installation and deployment | DONE_VERIFIED | Exact 111/111 data comparison, PR/main Verify, Tests, wheel and live Pages/Playwright workflows pass. |
+
+#### Environment limitation and remaining research boundary
+
+- A local `git clone` attempt could not resolve `github.com` in the working container. No local test pass is claimed; exact-head GitHub Actions supplied the verification evidence above.
+- No implementation blocker remains for this correction.
+- The repository remains an **evidence-scoped research implementation**, not a scientifically accuracy-certified transcription standard. Independent Ukrainian target gold/adjudication is still needed before publishing quantitative target-accuracy claims. The Narrow source-phonology profile retains its documented `partial-research-only` status.
+
+**Final readiness:** this correction is merged, CI-verified, visually reviewed and live on GitHub Pages. No open PR or task remains for this change.
