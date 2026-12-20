@@ -319,6 +319,11 @@ try {
       if(pageName==='index.html'&&(!researchUi.researchVisible||!researchUi.technicalDetailsCollapsed||researchUi.radioChoiceCount!==2||researchUi.selectedLevel!=='1'||researchUi.selectedLabel!=='М’який'||researchUi.gridDisplay!=='grid'||researchUi.gridColumns<1||researchUi.rowDisplay!=='grid')){
         failures.push(`${pageName} at ${viewport.name}: Strict/Soft radio controls or compact syllable trace are not rendered as a responsive research UI: ${JSON.stringify(researchUi)}`);
       }
+      if(pageName==='system.html'){
+        const methodologySection=page.locator('#methodology-08').locator('xpath=ancestor::section[contains(concat(" ",normalize-space(@class)," ")," doc-section ")]');
+        await page.locator('#methodology-08').scrollIntoViewIfNeeded();
+        await methodologySection.screenshot({path:`${outputDir}/system-${viewport.name}-methodology-08.png`,animations:'disabled'});
+      }
       const file = `${outputDir}/${pageName.replace('.html','')}-${viewport.name}.png`;
       await page.screenshot({path:file,fullPage:true,animations:'disabled'});
       if(pageName==='index.html'&&viewport.name==='desktop'){
@@ -359,8 +364,8 @@ try {
       if (pageName === 'system.html' && !metrics.methodologyGuideVisible) {
         failures.push(prefix + ': methodology reading guide is not visible');
       }
-      if (pageName === 'system.html' && (metrics.methodologyTocGroups !== 5 || metrics.methodologyTocLinks !== 15)) {
-        failures.push(prefix + ': methodology contents must show five topic groups and all 15 section links: ' + JSON.stringify({groups:metrics.methodologyTocGroups,links:metrics.methodologyTocLinks}));
+      if (pageName === 'system.html' && (metrics.methodologyTocGroups !== 5 || metrics.methodologyTocLinks !== 16)) {
+        failures.push(prefix + ': methodology contents must show five topic groups and all 16 contents links: ' + JSON.stringify({groups:metrics.methodologyTocGroups,links:metrics.methodologyTocLinks}));
       }
       if (pageName === 'index.html' && metrics.modeOptionContrast.some(item=>item.strong<4.5||item.detail<4.5)) {
         failures.push(prefix + ': mode option text must meet WCAG AA against its rendered surface: ' + JSON.stringify(metrics.modeOptionContrast));
