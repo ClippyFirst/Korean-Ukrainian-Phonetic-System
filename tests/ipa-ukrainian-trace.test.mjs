@@ -58,7 +58,7 @@ test('Narrow v36 target override rows have matching Browser IPA-to-Ukrainian map
     ['ɲja̠', 'ня', 'model-selected'],
     ['ɲjʌ̹', 'ньо', 'model-selected'],
     ['jʌ̹', 'йо', 'model-selected'],
-    ['sʰ', 'с', 'model-selected'],
+    ['sʰ', "с'", 'model-selected'],
     ['ç', 'хь', 'provisional'],
     ['ɸʷ', 'ф', 'provisional'],
     ['x', 'х', 'model-selected'],
