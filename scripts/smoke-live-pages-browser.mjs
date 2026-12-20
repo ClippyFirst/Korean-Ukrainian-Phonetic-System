@@ -454,6 +454,10 @@ try {
   assert.equal(await engineSection.locator('.engine-profile').count(),2);
   assert.equal(await engineSection.locator('.engine-mode').count(),2);
   assert.equal(await engineSection.locator('.adapter-principles > li').count(),3);
+  const fortisNarrowRow=page.locator('.decision-table tr').filter({hasText:'Narrow v36'}).filter({hasText:'[t͡ɕ͈]'});
+  assert.equal(await fortisNarrowRow.count(),1,'the methodology must expose one selected Narrow fortis-affricate segment row');
+  assert.match(await fortisNarrowRow.innerText(),/цць/u);
+  assert.doesNotMatch(await fortisNarrowRow.innerText(),/цьць/u);
 
   const backToTop=page.getByRole('button',{name:'Повернутися на початок сторінки'});
   assert.equal(await backToTop.count(),1,'methodology page must expose one accessible return-to-top control');
