@@ -1855,7 +1855,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-segment",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Fortisness is represented by doubling the Narrow profile’s selected soft-affricate spelling: цць. Before a vowel, sequence overrides retain that doubled onset with Ukrainian orthographic softening; ͈ remains inspectable in source IPA and trace.",
+    "notes": "The fortis alveolo-palatal affricate uses the project-selected Narrow spelling цць. The fortis modifier ͈ remains inspectable in source IPA and trace; this practical spelling is not a claim of literal Ukrainian gemination.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1868,7 +1868,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The target doubles the selected Narrow base spelling to retain fortition and uses the existing Ukrainian softening sequence for the following vowel; exact source IPA remains in the mapping trace.",
+    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1881,7 +1881,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The target doubles the selected Narrow base spelling to retain fortition and uses the existing Ukrainian softening sequence for the following vowel; exact source IPA remains in the mapping trace.",
+    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1894,7 +1894,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The target doubles the selected Narrow base spelling to retain fortition and uses the existing Ukrainian softening sequence for the following vowel; exact source IPA remains in the mapping trace.",
+    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1907,7 +1907,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The target doubles the selected Narrow base spelling to retain fortition and uses the existing Ukrainian softening sequence for the following vowel; exact source IPA remains in the mapping trace.",
+    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1920,7 +1920,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The target doubles the selected Narrow base spelling to retain fortition and uses the existing Ukrainian softening sequence for the following vowel; exact source IPA remains in the mapping trace.",
+    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1933,7 +1933,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The target doubles the selected Narrow base spelling to retain fortition and uses the existing Ukrainian softening sequence for the following vowel; exact source IPA remains in the mapping trace.",
+    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1946,7 +1946,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The target doubles the selected Narrow base spelling to retain fortition and uses the existing Ukrainian softening sequence for the following vowel; exact source IPA remains in the mapping trace.",
+    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1959,7 +1959,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "provisional",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The target doubles the selected Narrow base spelling to retain fortition and uses the existing Ukrainian softening sequence for the following vowel; exact source IPA remains in the mapping trace.",
+    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
@@ -1972,7 +1972,7 @@ export const NARROW_V36_IPA_TARGET_MAPPINGS = [
     "status": "model-selected",
     "scope": "narrow-v36-sequence",
     "source_ref": "project-decision:docs/NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md",
-    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The target doubles the selected Narrow base spelling to retain fortition and uses the existing Ukrainian softening sequence for the following vowel; exact source IPA remains in the mapping trace.",
+    "notes": "Narrow fortis alveolo-palatal affricate + vowel sequence. The project-selected target preserves the fortis onset in the profile-specific Ukrainian sequence spelling; exact source IPA and the full sequence remain inspectable in the mapping trace.",
     "mapping_source": "narrow_v36_ipa_target_overrides"
   },
   {
