@@ -393,8 +393,8 @@ test('rendered visual review captures practical mode and Strict/Soft for both re
   assert.match(review,/researchOptions\.evaluate\(element=>element\.hidden\)/u);
   assert.match(review,/researchMode\.check\(\)/u);
   assert.match(review,/expectedLevels=\['Строгий','М’який'\]/u);
-  assert.match(review,/value:'native',label:'ClippyFirst Native'/u);
-  assert.match(review,/value:'narrow-v36',label:'ClippyFirst Narrow v36'/u);
+  assert.match(review,/value:'native',label:'Kozak Kim Native'/u);
+  assert.match(review,/value:'narrow-v36',label:'Kozak Kim Narrow v36'/u);
   assert.match(review,/Narrow v36 must expose its IPA-derived Ukrainian output/u);
   assert.match(review,/supporting-details-open\.png/u);
   assert.doesNotMatch(review,/IPA-only|target_compatible=false/u);
