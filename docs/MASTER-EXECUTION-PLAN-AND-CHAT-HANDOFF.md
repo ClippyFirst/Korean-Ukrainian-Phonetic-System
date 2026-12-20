@@ -7413,3 +7413,30 @@ Implementation head verified: `51454bc82622116abb0c760eef5cef58ab8c32c7`.
 | Live GitHub Pages deployment | TODO | Merge only after PR checks pass; require deploy workflow and its live Playwright smoke to pass before calling the URL updated. |
 
 **Readiness:** implementation and local-production-preview browser verification are complete. Public deployment remains pending PR review and the live Pages workflow.
+
+
+### 2026-12-20 post-merge closeout — PR #594
+
+The pre-merge pending items above are now resolved. PR [#594](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/594) was squash-merged into `main` as `1131881a7886dce8db03c6df7a3be7a28cbc5b92`.
+
+- Exact-main check-runs: **19 success, 1 skipped, 0 failure, 0 pending**. The skipped check is the official NIKL metadata-only inventory, skipped by its configured workflow condition; it is not counted as a pass.
+- GitHub Pages deployment [50677805466](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50677805466) — PASS: Python 3.11/3.12/3.13, Node release gate/build, static artifact checks, deployment, public HTTP smoke, and Playwright live-browser smoke.
+- Verify [50677805530](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50677805530) — PASS: Python regression/data integrity, clean wheel installation, browser regression and build.
+- Tests [50677805413](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50677805413) — PASS: Python 3.11/3.12/3.13, Python lock checks, web tests, wheel install and teacher-corpus audit.
+- Rendered editorial review [50677805498](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50677805498) — PASS: rendered responsive review, section-08 screenshots at desktop/laptop/tablet/mobile/narrow-mobile, methodology sizing and cold-load performance baseline.
+- PR-head visual artifact [17386118686](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50677535928) contains the section-specific screenshots; performance artifact is `17385864333`.
+- Master table/research corpus artifacts [50677805448](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50677805448) — PASS.
+- The live page was independently checked at `system.html#methodology-08`: both runtime paths, three stages each, both IPA profiles, Strict/Soft panels, adapter anchor and contents link are present; the former runtime misstatement is absent. Live responsive measurements at 390px and 320px show one-column paths/profiles/modes/adapters and no document-level horizontal overflow.
+
+### Final task ledger for section 08
+
+| Task | Status | Evidence |
+|---|---|---|
+| Correct practical vs research runtime description | DONE_VERIFIED | PR #594 merged; exact-main Verify and live Pages smoke pass. |
+| Redesign section 08 information hierarchy and adapter explanation | DONE_VERIFIED | Nine-section structure preserved; two runtime paths, IPA profiles, Strict/Soft panels and IPA→Ukrainian adapter explanation are live. |
+| Responsive behavior, anchor navigation and keyboard access | DONE_VERIFIED | Playwright on built preview and deployed URL passes; direct hash and keyboard TOC activation covered. |
+| WCAG AA text contrast and no-overflow checks | DONE_VERIFIED | Playwright verifies text contrast at 4.5:1 or higher and document width at five viewport widths. |
+| Rendered screenshots and responsive sizing | DONE_VERIFIED | Editorial visual review and methodology sizing job pass; screenshots/performance baseline uploaded. |
+| GitHub Pages publication | DONE_VERIFIED | Deploy workflow and live public-page/Playwright smoke pass. |
+
+**Final readiness:** section 08 is deployed and browser-verified on GitHub Pages. No open task remains for this UI/UX change. The broader linguistic research limitations and unrelated repository tasks remain as recorded in the preceding handoff sections.
