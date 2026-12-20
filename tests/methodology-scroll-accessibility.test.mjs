@@ -43,3 +43,10 @@ test('methodology page provides an accessible, working return-to-top control', (
   assert.match(script, /window\.scrollTo\(\{ top: 0/u);
   assert.match(script, /prefers-reduced-motion: reduce/u);
 });
+
+
+test('Narrow fortis affricate methodology uses the selected цць spelling', () => {
+  const html = read('system.html');
+  assert.match(html, /\[t͡ɕ͈\]<\\/td><td><strong>цць<\\/strong>/u);
+  assert.doesNotMatch(html, /<strong>цьць<\\/strong>/u);
+});
