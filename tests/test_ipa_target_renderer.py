@@ -48,7 +48,7 @@ def test_ipa_renderer_applies_specific_surface_and_sequence_correspondences():
         "ɲja̠": ("ня", "model-selected"),
         "ɲjʌ̹": ("ньо", "model-selected"),
         "jʌ̹": ("йо", "model-selected"),
-        "sʰ": ("с", "model-selected"),
+        "sʰ": ("с'", "model-selected"),
         "ç": ("хь", "provisional"),
         "ɸʷ": ("ф", "provisional"),
         "x": ("х", "model-selected"),
@@ -415,7 +415,7 @@ def test_pipeline_opt_in_profile_gate_withholds_unadjudicated_and_partial_profil
         transliterate_korean("가", require_adjudicated_ipa_profile="yes")
 
 def test_korean_aspiration_is_marked_with_apostrophe():
-    for ipa, expected in [("kʰ", "к'"), ("tʰ", "т'"), ("pʰ", "п'"), ("tɕʰ", "ч'")]:
+    for ipa, expected in [("kʰ", "к'"), ("tʰ", "т'"), ("pʰ", "п'"), ("tɕʰ", "ч'"), ("sʰ", "с'")]:
         result = render_ipa_sequence_to_ukrainian(ipa)
         assert result["ukrainian_orthography"] == expected, ipa
     sequence = render_ipa_sequence_to_ukrainian("kʰjʌ", allow_provisional=True)
@@ -600,7 +600,7 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
     assert render_ipa_sequence_to_ukrainian("t͡ɕ")["ukrainian_orthography"] == "ч"
     assert render_ipa_sequence_to_ukrainian("t͡ɕ͈")["ukrainian_orthography"] == "чч"
     assert render_ipa_sequence_to_ukrainian("t͡ɕʰ")["ukrainian_orthography"] == "ч'"
-    assert render_ipa_sequence_to_ukrainian("sʰ")["ukrainian_orthography"] == "с"
+    assert render_ipa_sequence_to_ukrainian("sʰ")["ukrainian_orthography"] == "с'"
     assert render_ipa_sequence_to_ukrainian("d͡ʑ")["ukrainian_orthography"] == "дж"
     assert render_ipa_sequence_to_ukrainian("k͈")["ukrainian_orthography"] == "кк"
 
