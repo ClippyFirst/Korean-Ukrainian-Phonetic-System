@@ -594,11 +594,11 @@ export const IPA_TARGET_MAPPINGS = [
       "KUA-IPA-043"
     ],
     "source_ipa": "sʰ",
-    "target_grapheme": "с",
+    "target_grapheme": "с'",
     "status": "model-selected",
-    "scope": "narrow-profile-allophone",
-    "source_ref": "project-decision:docs/ukrainian-target-layer.md#narrow-v36-target-adaptation",
-    "notes": "Narrow non-palatalized aspirated alveolar sibilant maps to Ukrainian с; aspiration remains inspectable in IPA and trace but is not encoded in practical target spelling.",
+    "scope": "aspirated-sibilant",
+    "source_ref": "project-decision:docs/ukrainian-target-layer.md#current-aspiration-and-fortition-conventions",
+    "notes": "The project apostrophe immediately after с marks the source aspiration in [sʰ]. This shared/default mapping matches the Narrow v36 target and prevents aspiration from being silently discarded; the original IPA remains in the trace.",
     "mapping_source": "ipa_target_overrides"
   },
   {
