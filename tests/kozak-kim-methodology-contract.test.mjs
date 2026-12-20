@@ -235,3 +235,58 @@ test('benchmark winners use the verified Alternative-aware matrix and difficulty
   assert.match(system, /K-SPAN Modern і Conservative разом мають вагу 3/u);
   assert.match(system, /не є відсотком правильної вимови/u);
 });
+
+test('weighted benchmark scores are reproducible from the displayed Exact and CER cells', () => {
+  const extractRows = (className) => {
+    const start = system.indexOf('class="' + className + '"');
+    assert.notEqual(start, -1, 'missing ' + className);
+    const tableStart = system.indexOf('<table>', start);
+    const tableEnd = system.indexOf('</table>', tableStart);
+    return [...system.slice(tableStart, tableEnd).matchAll(/<tr>([\\s\\S]*?)<\\/tr>/gu)].slice(1).map(match => {
+      const cells = [...match[1].matchAll(/<td(?:\\s[^>]*)?>([\\s\\S]*?)<\\/td>/gu)].map(cell => cell[1]);
+      const plain = value => value.replace(/<[^>]+>/gu, ' ').replace(/\\s+/gu, ' ').trim();
+      return { raw: cells, values: cells.map(plain) };
+    });
+  };
+  const matrix = extractRows('benchmark-comparison-table');
+  assert.equal(matrix.length, 11);
+  const parsed = matrix.map(row => ({
+    name: row.values[0],
+    metrics: row.values.slice(1).map(cell => ({
+      exact: Number(cell.match(/([0-9]+,[0-9]+)%/u)[1].replace(',', '.')),
+      cer: Number(cell.match(/CER ([0-9]+,[0-9]+)%/u)[1].replace(',', '.'))
+    }))
+  }));
+  const rankPoints = (values, higherIsBetter) => values.map(value => {
+    const ahead = values.filter(other => higherIsBetter ? other > value : other < value).length;
+    const tied = values.filter(other => other === value).length;
+    const rank = 1 + ahead + (tied - 1) / 2;
+    return (11 - rank) * 10;
+  });
+  const trackScores = Array.from({length:6}, (_, track) => {
+    const exact = rankPoints(parsed.map(engine => engine.metrics[track].exact), true);
+    const cer = rankPoints(parsed.map(engine => engine.metrics[track].cer), false);
+    return exact.map((score, i) => (score + cer[i]) / 2);
+  });
+  const weights = [4,3,4,1.5,1.5,2];
+  const totals = parsed.map((engine, i) => trackScores.reduce((sum, scores, track) => sum + scores[i] * weights[track], 0) / weights.reduce((a,b)=>a+b,0));
+  const qualityRows = extractRows('benchmark-quality-table');
+  assert.equal(qualityRows.length, 11);
+  for (const row of qualityRows) {
+    const name = row.values[0];
+    const i = parsed.findIndex(engine => engine.name === name);
+    assert.notEqual(i, -1, 'quality score row must map to a matrix engine');
+    for (let track=0;track<6;track++) {
+      const shown = Number(row.values[track+1].replace(',', '.'));
+      assert.equal(shown, Math.round(trackScores[track][i]*10)/10, name + ' track ' + track + ' score');
+    }
+    const shownTotal = Number(row.values[7].replace(',', '.'));
+    assert.equal(shownTotal, Math.round(totals[i]*10)/10, name + ' weighted total');
+  }
+  for (let track=0;track<6;track++) {
+    const best = Math.max(...trackScores[track]);
+    const expected = parsed.filter((engine,i)=>trackScores[track][i]===best).map(engine=>engine.name);
+    const marked = matrix.filter(row=>row.raw[track+1].includes('class="benchmark-winner"')).map(row=>row.values[0]);
+    assert.deepEqual(marked, expected, 'green winner cells must match the calculated track winner');
+  }
+});
