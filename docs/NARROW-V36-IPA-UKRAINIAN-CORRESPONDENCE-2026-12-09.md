@@ -99,7 +99,7 @@ The JIPA description is based on one speaker and explicitly notes that Ukrainian
 
 ### 3.1 Stops, affricates, fricatives, nasals and liquids
 
-| Narrow IPA phone | Current ClippyFirst mapping | Recommended Ukrainian practical target | Status / evidence / caveat |
+| Narrow IPA phone | Prior comparison | Current selected Ukrainian practical target | Status / evidence / caveat |
 |---|---|---|---|
 | `[p t k]` | `п т к` | `п т к` | **Close for the actual voiceless unaspirated phones.** Do not relabel them as voiced merely because the underlying Korean category is “lenis”. Korean stop contrasts use VOT, F0, voice quality and position, not a simple voiced/voiceless ladder [Cho02]. |
 | `[b d ɡ]` | `б д ґ` | `б д ґ` | **Close.** Use `ґ` for [ɡ], not `г`. This is also broadly consistent with Shim’s direct Korean–Ukrainian consonant comparison [Shi21]. |
