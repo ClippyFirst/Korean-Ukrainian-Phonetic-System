@@ -423,7 +423,128 @@ try {
     `methodology must not cause page-level horizontal overflow: ${JSON.stringify(methodologyVisuals)}`);
   assert.ok(methodologyVisuals.tables.every(t=>t.headerContrast>=4.5 && t.bodyContrast>=4.5 && t.rows>0),
     `methodology table text must meet WCAG AA contrast: ${JSON.stringify(methodologyVisuals)}`);
+
+  // Deep Playwright pass for the requested engine/adapter section, including
+  // its direct hash URL, TOC keyboard activation, contrast and five widths.
+  const engineSectionUrl=new URL('system.html#methodology-08',baseUrl);
+  engineSectionUrl.searchParams.set('__engine_section_smoke',String(Date.now()));
+  await page.goto(engineSectionUrl.toString(),{waitUntil:'networkidle',timeout:60000});
+  const engineHeading=page.locator('#methodology-08');
+  await engineHeading.waitFor({state:'visible',timeout:10000});
+  assert.equal(await page.evaluate(()=>location.hash),'#methodology-08',
+    'the public section URL must preserve the methodology-08 anchor');
+  const engineSection=engineHeading.locator('xpath=ancestor::section[contains(concat(" ",normalize-space(@class)," ")," doc-section ")]');
+  const engineText=(await engineSection.innerText()).trim();
+  assert.match(engineText,/Практичний режим/u);
+  assert.match(engineText,/Дослідницький режим/u);
+  assert.match(engineText,/g2pK 0\.9\.4/u);
+  assert.match(engineText,/Kozak Kim Native/u);
+  assert.match(engineText,/Native broad v2/u);
+  assert.match(engineText,/Narrow v36/u);
+  assert.match(engineText,/KoG2P 2019/u);
+  assert.match(engineText,/лише в окремих офлайн-бенчмарках/u);
+  assert.match(engineText,/Strict/u);
+  assert.match(engineText,/Soft/u);
+  assert.match(engineText,/найдовший зареєстрований збіг/u);
+  assert.doesNotMatch(engineText,/У користувацькому сервісі працює авторський рушій Kozak Kim Native/u,
+    'the methodology must not misidentify Native as the practical default engine');
+  assert.equal(await engineSection.locator('[data-engine-path="practical"]').count(),1);
+  assert.equal(await engineSection.locator('[data-engine-path="research"]').count(),1);
+  assert.equal(await engineSection.locator('.engine-pipeline > li').count(),6);
+  assert.equal(await engineSection.locator('.engine-profile').count(),2);
+  assert.equal(await engineSection.locator('.engine-mode').count(),2);
+  assert.equal(await engineSection.locator('.adapter-principles > li').count(),3);
+
+  const adapterTocLink=page.locator('.methodology-toc a[href="#engine-adapters"]');
+  await adapterTocLink.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>location.hash==='#engine-adapters');
+  assert.ok(await page.locator('#engine-adapters').isVisible(),
+    'the contents link must navigate to the Ukrainian adapter subsection by keyboard');
+
+  await page.goto(engineSectionUrl.toString(),{waitUntil:'networkidle',timeout:60000});
+  const engineResponsive=[];
+  for(const viewport of [
+    {width:1440,height:1000},
+    {width:1024,height:900},
+    {width:768,height:1024},
+    {width:390,height:844},
+    {width:320,height:780}
+  ]){
+    await page.setViewportSize(viewport);
+    const layout=await page.evaluate(()=>{
+      const section=document.querySelector('#methodology-08')?.closest('section.doc-section');
+      const grid=section?.querySelector('.engine-path-grid');
+      const cards=[...(grid?.querySelectorAll(':scope > .engine-path')??[])];
+      const box=element=>{const r=element.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+      const gridColumns=element=>element?getComputedStyle(element).gridTemplateColumns.split(' ').length:0;
+      const luminance=color=>{
+        const values=color.match(/[\\d.]+/g)?.slice(0,3).map(Number);
+        if(!values||values.length!==3)return 0;
+        const linear=values.map(value=>{const channel=value/255;return channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;});
+        return .2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+      };
+      const contrast=(fg,bg)=>{const a=luminance(fg),b=luminance(bg);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
+      const background=element=>{
+        for(let node=element;node;node=node.parentElement){
+          const color=getComputedStyle(node).backgroundColor;
+          if(!color||color==='transparent')continue;
+          const values=color.match(/[\\d.]+/g);
+          if(values?.length===4&&Number(values[3])===0)continue;
+          return color;
+        }
+        return 'rgb(239, 237, 230)';
+      };
+      const selectors=[
+        '.engine-section-lede','.engine-path-kicker','.engine-path-heading h3',
+        '.engine-pipeline strong','.engine-pipeline li div span','.engine-path-note',
+        '.engine-boundary-note','.engine-profile-index','.engine-profile h4',
+        '.engine-profile-type','.engine-profile p:last-child','.engine-mode h4',
+        '.engine-mode p','.adapter-example-label','.adapter-example-flow strong',
+        '.adapter-example > p','.adapter-principles > li','.engine-section-outro'
+      ];
+      const contrastRows=selectors.flatMap(selector=>[...section.querySelectorAll(selector)].filter(el=>(el.innerText||'').trim()&&el.getClientRects().length).map(el=>{
+        const fg=getComputedStyle(el).color,bg=background(el);
+        return{selector,text:el.innerText.trim().slice(0,48),contrast:contrast(fg,bg),fg,bg};
+      }));
+      return{
+        viewport:innerWidth,
+        documentWidth:document.documentElement.scrollWidth,
+        section:box(section),
+        pathGrid:box(grid),
+        pathColumns:gridColumns(grid),
+        paths:cards.map(card=>({box:box(card),steps:card.querySelectorAll('.engine-pipeline > li').length})),
+        profileColumns:gridColumns(section?.querySelector('.engine-profile-grid')),
+        modeColumns:gridColumns(section?.querySelector('.engine-mode-grid')),
+        adapterColumns:gridColumns(section?.querySelector('.adapter-principles')),
+        profileCount:section?.querySelectorAll('.engine-profile').length??0,
+        modeCount:section?.querySelectorAll('.engine-mode').length??0,
+        adapterCount:section?.querySelectorAll('.adapter-principles > li').length??0,
+        contrastRows
+      };
+    });
+    assert.ok(layout.documentWidth<=viewport.width+1,
+      `section 08 must not cause page-level horizontal overflow at ${viewport.width}px: ${JSON.stringify(layout)}`);
+    assert.ok(layout.section.left>=0&&layout.section.right<=viewport.width+1,
+      `section 08 must stay inside the viewport at ${viewport.width}px: ${JSON.stringify(layout.section)}`);
+    assert.equal(layout.pathColumns,viewport.width<=760?1:2,
+      `runtime paths must use the intended responsive grid at ${viewport.width}px: ${JSON.stringify(layout)}`);
+    assert.equal(layout.paths.length,2);
+    assert.ok(layout.paths.every(path=>path.steps===3&&path.box.width>0&&path.box.height>0));
+    assert.equal(layout.profileColumns,viewport.width<=760?1:2);
+    assert.equal(layout.modeColumns,viewport.width<=760?1:2);
+    assert.equal(layout.adapterColumns,viewport.width<=560?1:viewport.width<=900?2:3);
+    assert.equal(layout.profileCount,2);
+    assert.equal(layout.modeCount,2);
+    assert.equal(layout.adapterCount,3);
+    assert.ok(layout.contrastRows.length>=20&&layout.contrastRows.every(row=>row.contrast>=4.5),
+      `all visible section 08 text must meet WCAG AA contrast at ${viewport.width}px: ${JSON.stringify(layout.contrastRows.filter(row=>row.contrast<4.5))}`);
+    engineResponsive.push({width:viewport.width,pathColumns:layout.pathColumns,profileColumns:layout.profileColumns,modeColumns:layout.modeColumns,adapterColumns:layout.adapterColumns,documentWidth:layout.documentWidth,contrastMinimum:Math.min(...layout.contrastRows.map(row=>row.contrast))});
+  }
   assert.deepEqual(pageErrors, [], 'UX smoke must not introduce browser runtime errors');
+
+  console.log('PASS methodology section 08 Playwright: direct anchor; keyboard TOC navigation; practical/research path separation; profile/mode/adapter hierarchy; WCAG AA contrast and no horizontal overflow at 1440, 1024, 768, 390 and 320px.');
+  console.log(JSON.stringify({methodologyEngineSection:engineResponsive}));
 
   console.log('PASS live UX smoke: deterministic Hanja dictionary chunk and output; live result announcement; mode disclosure; clipboard-denial fallback; mobile trace labels at 390px and 320px; methodology navigation');
 
