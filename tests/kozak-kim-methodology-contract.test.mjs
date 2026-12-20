@@ -144,12 +144,12 @@ test('public methodology examples and correspondence tables match the active tar
   assert.match(system, /Спільний адаптер<\/td><td>\[sʰ\]<\/td><td><strong>с'<\/strong><\/td>/u);
   assert.match(sharedTargetOverrides, /^KUA-IPA-043,sʰ,с',model-selected,/mu);
   assert.match(narrowTargetOverrides, /N36-UKR-104.*sʰ.*с'/u);
-  for (const [jamo, ipa, target] of [
-    ['ㄳ','[k̚]','к'], ['ㄷ','[t̚]','т'], ['ㅄ','[p̚]','п']
-  ]) {
-    const row = new RegExp('<tr><td>' + jamo + '<\\/td>[\\s\\S]{0,180}<td>' + ipa.replace(/[.*+?^${}()|[\\]\\]/g, '\\test('methodology gives conditional phonetic examples and documents profile conventions', () => {') + '<\\/td><td>' + target + '<\\/td><\\/tr>', 'u');
-    assert.match(system, row, jamo + ' coda target must follow its unreleased IPA phone');
-  }
+  assert.ok(system.includes('<tr><td>ㄳ</td><td>ㄱ+ㅅ</td><td>[k̚]</td><td>к</td><td>[k̚]</td><td>к</td></tr>'));
+  assert.ok(system.includes('<tr><td>ㄷ</td><td>ㄷ</td><td>[t̚]</td><td>т</td><td>[t̚]</td><td>т</td></tr>'));
+  assert.ok(system.includes('<tr><td>ㅄ</td><td>ㅂ+ㅅ</td><td>[p̚]</td><td>п</td><td>[p̚]</td><td>п</td></tr>'));
+  assert.doesNotMatch(system, /<tr><td>ㄳ<\\/td>[\\s\\S]{0,180}<td>кк<\\/td>/u);
+  assert.doesNotMatch(system, /<tr><td>ㄷ<\\/td>[\\s\\S]{0,180}<td>тт<\\/td>/u);
+  assert.doesNotMatch(system, /<tr><td>ㅄ<\\/td>[\\s\\S]{0,180}<td>пп<\\/td>/u);
   assert.match(system, /\[k͈\], \[t͈\], \[p͈\], \[s͈\], \[t͡ɕ͈\][\s\S]{0,180}кк, тт, пп, сс, чч/u);
   assert.match(narrowTable, /\[k͈\].*кк/u);
   assert.match(narrowTable, /\[t͡ɕ\].*ч/u);
