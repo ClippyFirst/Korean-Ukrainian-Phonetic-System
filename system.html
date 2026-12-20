@@ -69,6 +69,7 @@
         <li><a href="#methodology-08">Рушії та українські адаптери</a></li>
         <li><a href="#engine-profiles">Авторські профілі</a></li>
         <li><a href="#engine-modes">Режими роботи</a></li>
+        <li><a href="#engine-adapters">Українські адаптери</a></li>
       </ol></section>
       <section class="methodology-toc-group" aria-labelledby="toc-benchmarks"><h3 id="toc-benchmarks">Порівняльні результати</h3><ol>
         <li><a href="#methodology-18">Результати бенчмарків</a></li>
@@ -542,30 +543,81 @@
   <section class="doc-section">
     <div class="doc-content">
       <h2 id="methodology-08"><span class="heading-index">08</span> — Рушії та українські адаптери</h2>
-      <p>У користувацькому сервісі працює авторський рушій Kozak Kim Native. Сторонні рушії, наведені нижче, використовуються лише в окремих офлайн-бенчмарках і не є частиною сервісного конвеєра. Український адаптер є окремим етапом: він отримує IPA та формує український запис, не замінюючи корейський фонетичний аналіз.</p>
-      <div class="decision-table" tabindex="0" role="group" aria-label="Рушії корейської вимови та їхні функції; таблицю можна прокручувати">
-        <table><thead><tr><th>Рушій</th><th>Роль у системі</th><th>Результат</th></tr></thead><tbody>
-          <tr><td><strong>Kozak Kim Native</strong></td><td>Авторський детермінований рушій Козака Кіма; аналізує хангиль, позиційні правила, морфологічний і словниковий контекст.</td><td>Широкий IPA та поверхнева вимова, які надходять до українського адаптера.</td></tr>
-          <tr><td><strong>g2pk 0.9.4</strong></td><td>Сторонній корейський G2P рушій і JavaScript-порт g2pK; у порівняльному профілі формує поверхневий корейський запис.</td><td>Hangul-вимова, яку проєктний IPA renderer перетворює на IPA для зіставлення.</td></tr>
-          <tr><td><strong>KoG2P 2019</strong></td><td>Сторонній рушій, який запускається лише в офлайн-бенчмарках для незалежного порівняння. Не підключений до користувацького сервісу й не бере участі у формуванні результату для відвідувача.</td><td>Фонетичний вихід у власному наборі телефонів, приведений до IPA адаптером бенчмарку винятково для оцінювання.</td></tr>
-        </tbody></table>
+      <p class="engine-section-lede">У браузерному сервісі є два різні шляхи опрацювання. Практичний режим використовує g2pK; дослідницький — авторський рушій Kozak Kim Native з профілями IPA Native broad v2 та Narrow v36. В обох випадках український запис формується після фонетичного подання, а не прямою заміною корейських графем.</p>
+
+      <div class="engine-path-grid" aria-label="Два шляхи опрацювання корейського тексту">
+        <article class="engine-path" data-engine-path="practical">
+          <div class="engine-path-heading">
+            <p class="engine-path-kicker">Практичний режим · основний шлях</p>
+            <h3>Звичайне перетворення</h3>
+            <p>Швидкий браузерний G2P-шлях для отримання практичного українського запису.</p>
+          </div>
+          <ol class="engine-pipeline" aria-label="Практичний шлях: g2pK, IPA, український адаптер">
+            <li><span class="engine-step-index">01</span><div><strong>g2pK 0.9.4</strong><span>JavaScript-порт визначає поверхневу корейську форму в Hangul.</span></div></li>
+            <li><span class="engine-step-index">02</span><div><strong>Проєктний IPA renderer</strong><span>Перетворює поверхневий запис на послідовність IPA.</span></div></li>
+            <li><span class="engine-step-index">03</span><div><strong>IPA → українська</strong><span>Спільний адаптер застосовує практичні відповідники; сегментний слід показує джерело українського запису.</span></div></li>
+          </ol>
+          <p class="engine-path-note">Цей шлях не застосовує правила, словникові виправлення чи морфологічні ліцензії Kozak Kim Native.</p>
+        </article>
+
+        <article class="engine-path" data-engine-path="research">
+          <div class="engine-path-heading">
+            <p class="engine-path-kicker">Дослідницький режим · авторський рушій</p>
+            <h3>Kozak Kim Native</h3>
+            <p>Детермінований аналіз із позиційними правилами, словниковими даними та контекстом.</p>
+          </div>
+          <ol class="engine-pipeline" aria-label="Дослідницький шлях: Kozak Kim Native, профіль IPA, український адаптер">
+            <li><span class="engine-step-index">01</span><div><strong>Фонетичний аналіз</strong><span>Застосовує підтримані правила й контекстні умови до корейського тексту.</span></div></li>
+            <li><span class="engine-step-index">02</span><div><strong>Профіль IPA</strong><span>Native broad v2 або вузький профіль Narrow v36 формує відповідний рівень фонетичної деталізації.</span></div></li>
+            <li><span class="engine-step-index">03</span><div><strong>IPA → українська</strong><span>Native broad використовує спільний сумісний renderer; Narrow v36 — типізований профільний адаптер.</span></div></li>
+          </ol>
+          <p class="engine-path-note">Невідомі сегменти не вгадуються. Попередні відповідники Narrow v36 залишаються кандидатами, а не підтвердженим записом.</p>
+        </article>
       </div>
-      <h3 id="engine-profiles">Авторські профілі</h3>
-      <div class="layers">
-        <article><b>Native broad v2</b><strong>Широка IPA</strong><span>Базова поверхнева фонетична форма з контекстним озвученням і широкою сегментною нотацією; Native broad v2 використовує проєктне подвоєння приголосного для фортиції.</span></article>
-        <article><b>Narrow v36</b><strong>Вузька IPA</strong><span>Деталізовані телефони, діакритики, алофони та послідовнісні відповідники; подвоєння застосовується лише в Native broad v2, а Narrow v36 зберігає фортицію в IPA.</span></article>
+
+      <p class="engine-boundary-note"><strong>Межа офлайн-порівняння.</strong> KoG2P 2019 запускається лише в окремих офлайн-бенчмарках і не входить до користувацького сервісного конвеєра. Його власний фонетичний вихід приводиться до IPA адаптером бенчмарку тільки для оцінювання.</p>
+
+      <h3 id="engine-profiles">Профілі IPA в дослідницькому режимі</h3>
+      <div class="engine-profile-grid">
+        <article class="engine-profile" data-ipa-profile="native-broad-v2">
+          <p class="engine-profile-index">Профіль 01</p>
+          <h4>Native broad v2</h4>
+          <p class="engine-profile-type">Широка IPA</p>
+          <p>Базова поверхнева фонетична форма з контекстним озвученням і широкою сегментною нотацією. Фортиція в цьому профілі позначається проєктним подвоєнням приголосного.</p>
+        </article>
+        <article class="engine-profile" data-ipa-profile="narrow-v36">
+          <p class="engine-profile-index">Профіль 02</p>
+          <h4>Narrow v36</h4>
+          <p class="engine-profile-type">Вузька IPA</p>
+          <p>Деталізовані телефони, діакритики, алофони та послідовнісні варіанти. Фортиція зберігається у фонетичному записі IPA, без проєктного подвоєння.</p>
+        </article>
       </div>
-      <h3 id="engine-modes">Режими роботи</h3>
-      <span id="methodology-02a-soft"></span>
-      <div class="decision-table mode-comparison-table" tabindex="0" role="group" aria-label="Режими авторського рушія; таблицю можна прокручувати">
-        <table><thead><tr><th>Вибір</th><th>Що означає</th></tr></thead><tbody>
-          <tr><td><strong>Strict · Строгий</strong></td><td>Застосовує правила, для яких визначено потрібний фонетичний, морфологічний і словниковий контекст; формує IPA за встановленими умовами.</td></tr>
-          <tr><td><strong>Soft · М’який</strong></td><td>Soft розширює покриття: зберігає Strict-результати та додає низьковпевнений резервний кандидат для окремих невирішених фрагментів.</td></tr>
-        </tbody></table>
+
+      <h3 id="engine-modes">Політики Strict і Soft</h3>
+      <div class="engine-mode-grid" aria-label="Порівняння політик Strict і Soft">
+        <article class="engine-mode" data-morphology-mode="strict">
+          <h4>Strict <span>Строгий</span></h4>
+          <p>Застосовує правила лише за наявності потрібних фонетичних, морфологічних і словникових умов. Невирішені фрагменти залишаються невизначеними — система не заповнює їх здогадом.</p>
+        </article>
+        <article class="engine-mode" data-morphology-mode="soft">
+          <h4>Soft <span>М’який</span></h4>
+          <p>Зберігає всі визначені Strict-результати й додає низьковпевнений резервний кандидат лише для невирішених фрагментів. Ширше покриття означає доступність кандидата, а не підтверджену точність.</p>
+        </article>
       </div>
-      <h3>Українські адаптери</h3>
-      <p>Спільний IPA→український адаптер зіставляє сегменти та цілі послідовності з канонічними відповідниками. Профіль Narrow v36 додає власні контекстні відповідники для вузьких телефонів. Адаптер обирає найдовший збіг, щоб, наприклад, [t͡ɕa̠] передати як ця, а не як механічну послідовність окремих літер.</p>
-      <p>Результат кожного рушія — вимовна форма або IPA, що відповідає його профілю; результат українського адаптера — практичний запис, побудований із цієї IPA-форми.</p>
+
+      <h3 id="engine-adapters">Українська адаптація: IPA → практичне письмо</h3>
+      <p>Адаптер зіставляє IPA-сегменти й цілі звукові послідовності з українськими відповідниками. Для складених послідовностей застосовується найдовший зареєстрований збіг: спочатку перевіряється повна фонетична послідовність, а не механічна заміна кожного символу окремо.</p>
+      <div class="adapter-example" aria-label="Приклад найдовшого збігу IPA з українським відповідником">
+        <span class="adapter-example-label">Послідовнісний відповідник</span>
+        <div class="adapter-example-flow"><strong>[t͡ɕa̠]</strong><span aria-hidden="true">→</span><strong>ця</strong></div>
+        <p>Цілісна IPA-послідовність зіставляється з відповідником <strong>ця</strong>.</p>
+      </div>
+      <ul class="adapter-principles">
+        <li><strong>Спільні відповідники.</strong> Базовий адаптер покриває зареєстровані сегменти та послідовності для практичного шляху й Native broad.</li>
+        <li><strong>Профіль Narrow v36.</strong> Типізований адаптер застосовує лише відповідники, дозволені для точного профілю та його версії; профільні доповнення не підміняють спільну таблицю.</li>
+        <li><strong>Невизначеність зберігається.</strong> Невідомі IPA-сегменти не транслітеруються навмання, а provisional-відповідники не подаються як підтверджений результат.</li>
+      </ul>
+      <p class="engine-section-outro">Отже, рушій відповідає за визначення вимови, профіль — за рівень фонетичної деталізації, а український адаптер — за практичне написання з IPA. Це окремі етапи одного простежуваного конвеєра.</p>
     </div>
   </section>
 
