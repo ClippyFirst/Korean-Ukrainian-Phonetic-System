@@ -225,8 +225,8 @@ test('benchmark winners use the verified Alternative-aware matrix and difficulty
   assert.match(system, /59,10% \(591\/1000\)/u);
   const winners = [...system.matchAll(/<td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: ([^"]+)">/gu)].map(m=>m[1]);
   assert.deepEqual(winners, [
-    'KoG2P 2019','KoG2P 2019','KoG2P 2019',
-    'ClippyFirst Narrow v36','ClippyFirst Narrow v36','ClippyFirst Narrow v36'
+    'ClippyFirst Narrow v36','ClippyFirst Narrow v36','KoG2P 2019',
+    'KoG2P 2019','KoG2P 2019','ClippyFirst Narrow v36'
   ]);
   assert.match(system, /100 × \(11 − ранг\) \/ 10/u);
   assert.match(system, /ClippyFirst Narrow v36<\/strong><\/td><td><strong>87,5/u);
@@ -303,4 +303,26 @@ test('separate Seoul full-corpus, Soft-availability and MFA diagnostics remain v
   ]) assert.ok(system.includes(term), 'separate benchmark evidence must include ' + term);
   assert.match(system, /не включено до зваженого 11×6 рейтингу/u);
   assert.match(system, /330 діагностичних результатів/u);
+});
+
+
+test('benchmark methodology explains the six tracks and their difficulty', () => {
+  for (const term of [
+    'Що саме перевіряє кожен бенчмарк',
+    'UGTPHON Korean test',
+    'SIGMORPHON 2021 Korean',
+    'Seoul Corpus SLR113',
+    'K-SPAN 2.1 · Modern',
+    'K-SPAN 2.1 · Conservative',
+    'IPA-Dict Korean',
+    '4/5 · висока',
+    '3/5 · середня',
+    '2/5 · нижча',
+    '52 перевірені джерельні альтернативи',
+    '54 токенах збережено всі джерельно наведені множинні вимови',
+    'аудіо в цій оцінці не аналізувалося',
+    'Narrow v36 найкраще узгоджується',
+    'KoG2P 2019 — із фонемною доріжкою Seoul'
+  ]) assert.ok(system.includes(term), 'benchmark guide must include ' + term);
+  assert.match(system, /контрольні Key-поля не підміняють його/u);
 });
