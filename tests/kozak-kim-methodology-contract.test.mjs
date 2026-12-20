@@ -183,7 +183,7 @@ test('public Korean benchmark section inventories the complete verified engine m
   for (const track of ['UGTPHON','SIGMORPHON 2021','Seoul SLR113','K-SPAN Modern','K-SPAN Conservative','IPA-Dict Korean']) {
     assert.ok(system.includes(track), 'benchmark matrix must include ' + track);
   }
-  assert.match(system, /11 рушіїв і шість тестових доріжок/u);
+  assert.match(system, /11 рушіїв × 6 тестових доріжок/u);
   assert.match(system, /5 варіантів зіставлення × 11 рушіїв × 6 доріжок = 330/u);
   assert.match(system, /Montreal Forced Aligner Korean G2P v2\.0\.0/u);
   assert.match(system, /Hangul і Jamo/u);
@@ -232,7 +232,7 @@ test('benchmark winners use the verified Alternative-aware matrix and difficulty
   assert.match(system, /ClippyFirst Narrow v36<\/strong><\/td><td><strong>87,5/u);
   assert.match(system, /KoG2P 2019<\/strong><\/td><td>83,1/u);
   assert.match(system, /ClippyFirst Native v2<\/strong><\/td><td>79,5/u);
-  assert.match(system, /K-SPAN Modern і Conservative разом мають вагу 3/u);
+  assert.match(system, /Modern і Conservative разом мають вагу 3/u);
   assert.match(system, /не є відсотком правильної вимови/u);
 });
 
