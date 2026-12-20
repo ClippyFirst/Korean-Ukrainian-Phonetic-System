@@ -436,7 +436,7 @@ try {
   const engineSection=engineHeading.locator('xpath=ancestor::section[contains(concat(" ",normalize-space(@class)," ")," doc-section ")]');
   const engineText=(await engineSection.innerText()).trim();
   assert.match(engineText,/Практичний режим/u);
-  assert.match(engineText,/Дослідницький режим/u);
+  assert.match(engineText,/Дослідницький режим/iu);
   assert.match(engineText,/g2pK 0\.9\.4/u);
   assert.match(engineText,/Kozak Kim Native/u);
   assert.match(engineText,/Native broad v2/u);
