@@ -238,7 +238,7 @@ test('benchmark winners use the verified Alternative-aware matrix and difficulty
 
 test('weighted benchmark scores are reproducible from the displayed Exact and CER cells', () => {
   const extractRows = (className) => {
-    const start = system.indexOf('class="' + className + '"');
+    const start = system.indexOf('class="decision-table ' + className + '"');
     assert.notEqual(start, -1, 'missing ' + className);
     const tableStart = system.indexOf('<table>', start);
     const tableEnd = system.indexOf('</table>', tableStart);
