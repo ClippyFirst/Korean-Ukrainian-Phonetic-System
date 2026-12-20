@@ -8,6 +8,8 @@
 - **Scope:** reconcile the public methodology and linked correspondence tables with the actual shared/default and Narrow v36 IPA target adapters.
 - **Adapter status:** `target_compatible=true` for the declared 57 selected Narrow v36 phones/sequences (28 profile overrides + 29 inherited shared mappings); the source profile remains `partial-research-only`.
 - **Research boundary:** independent ㅎ speaker/audio validation and Ukrainian target-accuracy measurement remain open, but neither is a prerequisite for the project's selected adapter acceptance.
+- **Preserved verified dependency gates:** `package-lock.json` clean-install/dependency checks — DONE_VERIFIED on the prior exact-main baseline; `requirements-ci` Python 3.11/3.12/3.13 lock checks — DONE_VERIFIED on the prior exact-main baseline.
+- **Repository protection:** `main.protected: false`; repository `rulesets: none`; owner-level settings were not changed.
 
 ## Task ledger
 
