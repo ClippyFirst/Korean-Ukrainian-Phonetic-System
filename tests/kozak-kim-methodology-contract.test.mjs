@@ -243,7 +243,7 @@ test('weighted benchmark scores are reproducible from the displayed Exact and CE
     const tableStart = system.indexOf('<table>', start);
     const tableEnd = system.indexOf('</table>', tableStart);
     return [...system.slice(tableStart, tableEnd).matchAll(/<tr>([\\s\\S]*?)<\\/tr>/gu)].slice(1).map(match => {
-      const cells = [...match[1].matchAll(/<td(?:\\s[^>]*)?>([\\s\\S]*?)<\\/td>/gu)].map(cell => cell[1]);
+      const cells = [...match[1].matchAll(/<td(?:\\s[^>]*)?>([\\s\\S]*?)<\\/td>/gu)].map(cell => cell[0]);
       const plain = value => value.replace(/<[^>]+>/gu, ' ').replace(/\\s+/gu, ' ').trim();
       return { raw: cells, values: cells.map(plain) };
     });
