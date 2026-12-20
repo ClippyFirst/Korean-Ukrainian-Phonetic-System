@@ -66,7 +66,7 @@ try {
   // foreground/background pairs rather than inherited white-on-white styles.
   const researchContrast = await page.evaluate(() => {
     const luminance = (color) => {
-      const values = color.match(/[\\d.]+/g)?.slice(0, 3).map(Number);
+      const values = color.match(/[\d.]+/g)?.slice(0, 3).map(Number);
       if (!values || values.length !== 3) return 0;
       const linear = values.map(value => {
         const channel = value / 255;
@@ -87,7 +87,7 @@ try {
       const style = getComputedStyle(element);
       let parent = element.closest('.morphology-choice,.research-engine-option,.morphology-control') || element;
       let background = getComputedStyle(parent).backgroundColor;
-      while (parent.parentElement && /rgba?\\([^)]*,\\s*0\\s*\\)$/.test(background)) {
+      while (parent.parentElement && /rgba?\([^)]*,\s*0\s*\)$/.test(background)) {
         parent = parent.parentElement;
         background = getComputedStyle(parent).backgroundColor;
       }
@@ -386,7 +386,7 @@ try {
 
   const methodologyVisuals = await page.evaluate(() => {
     const luminance = (color) => {
-      const values = color.match(/[\\d.]+/g)?.slice(0, 3).map(Number);
+      const values = color.match(/[\d.]+/g)?.slice(0, 3).map(Number);
       if (!values || values.length !== 3) return 0;
       const linear = values.map(value => {
         const channel = value / 255;
