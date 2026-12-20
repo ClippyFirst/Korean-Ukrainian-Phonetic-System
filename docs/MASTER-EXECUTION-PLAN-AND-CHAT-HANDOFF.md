@@ -28,6 +28,7 @@
 
 - **Commands executed through GitHub integration:** inspected current main, PR #599, its branch and checks; fetched source registries, generated Browser data, runtime renderer, tests, public methodology, target-layer contract, Native/Narrow tables, roadmap, audit and handoff.
 - **CI status at this checkpoint:** exact-head checks were queued/in progress; no test is marked PASS here until GitHub reports its final conclusion.
+- **Local execution blocker:** `git ls-remote https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System.git HEAD` failed with `Could not resolve host: github.com`; a local clone and local npm/pytest execution were therefore unavailable. Repository inspection, commits and verification are being performed through GitHub integration and hosted CI.
 - **Preserved:** IPA remains the target adapter input; exact source IPA, modifiers, tie bars, mapping IDs, status, provenance and trace remain intact. Provisional correspondences remain candidate-only.
 - **Research limits:** Narrow v36 source phonology remains `partial-research-only`; independent speaker/audio validation of all ㅎ environments and independent Ukrainian target adjudication/accuracy measurement remain open. Implementation parity is not linguistic validation.
 - **Next acceptance:** exact-head Python 3.11–3.13, Browser regression/build, generated-data drift, clean wheel, release gate, responsive visual review and deployment/live smoke; then update this checkpoint with actual run IDs and final commit.
