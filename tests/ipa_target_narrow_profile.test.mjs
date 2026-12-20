@@ -112,6 +112,19 @@ test('Narrow v36 preserves fortition with doubled Ukrainian targets', () => {
   }
 });
 
+
+test('Narrow provisional fortis-sibilant candidates preserve doubling without entering accepted output', () => {
+  for (const [ipa,target] of [['ɕ͈','ссь'],['ʃ͈','шш']]) {
+    const blocked=ipaTargetForSource('',ipa,{ipaProfile:NARROW_V36});
+    assert.equal(blocked.status,'unavailable',ipa);
+    assert.equal(blocked.reason,'provisional_mapping_requires_review',ipa);
+    assert.equal(blocked.candidateText,target,ipa);
+    const candidate=ipaTargetForSource('',ipa,{ipaProfile:NARROW_V36,allowProvisional:true});
+    assert.equal(candidate.status,'provisional',ipa);
+    assert.equal(candidate.text,target,ipa);
+  }
+});
+
 test('Narrow v36 voiced alveolo-palatal affricate follows the selected дж target, never дз', () => {
   const cases=[['d͡ʑ','дж'],['d͡ʑa̠','джа'],['d͡ʑʌ̹','джо'],['d͡ʑe̞','дже'],['d͡ʑi','джі'],['d͡ʑu','джу']];
   for (const [ipa,target] of cases) {
