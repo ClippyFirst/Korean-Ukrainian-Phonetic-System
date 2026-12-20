@@ -33,6 +33,35 @@ try{
         content:{left:contentRect.left,right:contentRect.right,width:contentRect.width,paragraphMaxWidthPx:parseFloat(getComputedStyle(paragraph).maxWidth)},
         tocColumns:getComputedStyle(document.querySelector('.methodology-toc')).gridTemplateColumns.split(' ').length,
         layerColumns:getComputedStyle(document.querySelector('.doc-section .layers')).gridTemplateColumns.split(' ').length,
+        engineSection:(()=>{
+          const heading=document.querySelector('#methodology-08');
+          const section=heading?.closest('section.doc-section');
+          const paths=section?.querySelector('.engine-path-grid');
+          const cards=[...(paths?.querySelectorAll(':scope > .engine-path')??[])];
+          const rect=element=>{if(!element)return null;const r=element.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom,height:r.height};};
+          const cardRects=cards.map(rect);
+          const overlaps=[];
+          for(let i=0;i<cardRects.length;i++)for(let j=i+1;j<cardRects.length;j++){
+            const a=cardRects[i],b=cardRects[j];
+            if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)overlaps.push([i,j]);
+          }
+          return {
+            exists:Boolean(section&&heading),
+            section:rect(section),
+            heading:heading?.innerText.trim()??'',
+            pathCount:cards.length,
+            pathColumns:paths?getComputedStyle(paths).gridTemplateColumns.split(' ').length:0,
+            pathSteps:cards.map(card=>card.querySelectorAll('.engine-pipeline>li').length),
+            pathRects:cardRects,
+            pathOverlaps:overlaps,
+            profileCount:section?.querySelectorAll('.engine-profile-grid>.engine-profile').length??0,
+            profileColumns:section?getComputedStyle(section.querySelector('.engine-profile-grid')).gridTemplateColumns.split(' ').length:0,
+            modeCount:section?.querySelectorAll('.engine-mode-grid>.engine-mode').length??0,
+            modeColumns:section?getComputedStyle(section.querySelector('.engine-mode-grid')).gridTemplateColumns.split(' ').length:0,
+            adapterCount:section?.querySelectorAll('.adapter-principles>li').length??0,
+            adapterColumns:section?getComputedStyle(section.querySelector('.adapter-principles')).gridTemplateColumns.split(' ').length:0
+          };
+        })(),
         grids:visible('.doc-content > .rule-grid, .doc-content > .limits').map(element=>{
           const rect=element.getBoundingClientRect();
           return {left:rect.left,width:rect.width,right:rect.right,parentWidth:element.parentElement.getBoundingClientRect().width,paddingLeft:getComputedStyle(element).paddingLeft,listStyle:getComputedStyle(element).listStyleType,firstChildLeft:element.querySelector('li')?.getBoundingClientRect().left??null};
@@ -146,6 +175,25 @@ try{
       prefix+': methodology reading surface must fit the viewport: '+JSON.stringify(sizing.content));
     assert.ok(sizing.content.paragraphMaxWidthPx>=500&&sizing.content.paragraphMaxWidthPx<=750,
       prefix+': prose must retain a comfortable 74ch reading measure: '+JSON.stringify(sizing.content));
+    const engine=sizing.engineSection;
+    assert.ok(engine.exists&&engine.section.left>=0&&engine.section.right<=viewport.width+1,
+      prefix+': section 08 must remain inside the viewport: '+JSON.stringify(engine.section));
+    assert.equal(engine.pathCount,2,prefix+': section 08 must show exactly the practical and research paths');
+    assert.equal(engine.pathColumns,viewport.width<=760?1:2,
+      prefix+': practical and research paths must use the intended responsive columns: '+JSON.stringify(engine));
+    assert.ok(engine.pathSteps.length===2&&engine.pathSteps.every(count=>count===3),
+      prefix+': each runtime path must expose its three inspectable stages: '+JSON.stringify(engine.pathSteps));
+    assert.equal(engine.pathOverlaps.length,0,
+      prefix+': runtime path panels must not overlap: '+JSON.stringify(engine.pathOverlaps));
+    assert.equal(engine.profileCount,2,prefix+': Native broad v2 and Narrow v36 profiles must both be visible');
+    assert.equal(engine.profileColumns,viewport.width<=760?1:2,
+      prefix+': IPA profile descriptions must stack cleanly on narrow viewports');
+    assert.equal(engine.modeCount,2,prefix+': Strict and Soft mode explanations must both be visible');
+    assert.equal(engine.modeColumns,viewport.width<=760?1:2,
+      prefix+': Strict/Soft explanations must use the intended responsive layout');
+    assert.equal(engine.adapterCount,3,prefix+': all three Ukrainian adapter principles must remain visible');
+    assert.equal(engine.adapterColumns,viewport.width<=560?1:viewport.width<=900?2:3,
+      prefix+': adapter principles must reflow from three to two to one columns');
     assert.ok(sizing.grids.length>=2&&sizing.grids.every(grid=>grid.width>=grid.parentWidth*.95&&grid.right<=viewport.width+1&&grid.paddingLeft==='0px'&&grid.listStyle==='none'&&Math.abs(grid.firstChildLeft-grid.left)<=1),
       prefix+': structural phenomenon/limitation lists must use the full reading width: '+JSON.stringify(sizing.grids));
     assert.equal(sizing.gridCollisions.length,0,prefix+': methodology grid cards must never overlap neighboring cells: '+JSON.stringify(sizing.gridCollisions.slice(0,5)));
