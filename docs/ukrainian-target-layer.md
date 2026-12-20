@@ -1,6 +1,6 @@
 # Ukrainian target layer
 
-## Current contract — 2026-12-13
+## Current contract — 2026-12-20
 
 The target pipeline is:
 
@@ -38,7 +38,7 @@ A provisional correspondence is never promoted merely because it has a row, a ge
 
 Literal IPA syllable separators (`.`) are alignment metadata, not sounds and not Ukrainian output. The target renderer consumes them without changing the underlying IPA or its trace. The website may also omit them in displayed/copied IPA strings; that presentation formatter does not mutate engine results, syllable alignment, feature traces, stress, length, tone, aspiration or tie bars.
 
-Length (`ː`), aspiration (`ʰ`), fortisness (`͈`), tone and other IPA features remain in the source IPA/trace even where practical Ukrainian spelling cannot represent them directly. Unknown marks or unsupported combinations fail closed.
+Length (`ː`), aspiration (`ʰ`), fortisness (`͈`), tone and other IPA features remain in the source IPA/trace. The practical target layer marks aspiration with the project apostrophe and fortisness by doubling the selected Ukrainian consonant (`кк`, `тт`, `пп`, `сс`, and the profile-specific affricate form); this is a notation convention, not a claim of phonetic gemination. Unknown marks or unsupported combinations fail closed.
 
 ### Verification and evidence limits
 
@@ -289,3 +289,17 @@ For the Narrow v36 profile only, the target adapter writes an apostrophe immedia
 ## 2026-12-10 — Finite Narrow v36 combinatorial closure
 
 The 111-row target overlay now includes explicit [ɲ] + selected-vowel sequences. Browser and Python tests cover all 12,321 C–V–C combinations (37 selected consonant units × 9 nuclei × 37 codas), with 296 candidate-only outputs and no unmapped combinations. All 20 non-tie modifier marks are tested singly and in ordered pairs; unsupported combinations fail closed. The vowel-length marker is accepted only after a vowel. This establishes finite renderer closure, not Korean phonotactic legality or measured Ukrainian target accuracy.
+
+
+## Narrow v36 target-policy amendment — 2026-12-20
+
+The profile-isolated Narrow v36 target registry now uses the same selected voiced-ㅈ practical output as the shared IPA target map: alveolo-palatal [d͡ʑ] → `дж`, not `дзь`. The source IPA and mapping trace retain the alveolo-palatal place distinction; `дж` is a practical approximation, not a claim that Ukrainian [d͡ʒ] and Korean [d͡ʑ] are identical.
+
+Fortition is explicitly represented in Narrow practical output:
+- [k͈] → `кк`
+- [t͈] → `тт`
+- [p͈] → `пп`
+- [s͈] → `сс`
+- [t͡ɕ͈] → `цьць`, with profile-specific longest-match vowel sequences.
+
+The source modifier `͈` remains preserved in IPA and trace. Doubling is the project's practical visual cue for fortisness and must not be described as a measured equivalence to Ukrainian gemination. Optional palatalized/postalveolar fortis-sibilant candidates use `ссь` and `шш` respectively but remain provisional and candidate-only. Native/default tables and runtime mappings are unchanged. The CSV registry is the source of truth; the generated Browser projection must be refreshed by `scripts/generate_ipa_target_data.py` and verified by `npm run check:ipa-target-data`.

@@ -401,7 +401,7 @@ def test_pipeline_opt_in_profile_gate_withholds_unadjudicated_and_partial_profil
 
     project_default = transliterate_korean("씨", ipa_level="narrow")
     assert project_default["ipa"]["transcription_profile"]["target_compatible"] is True
-    assert project_default["ukrainian_orthography"] == "сі"
+    assert project_default["ukrainian_orthography"] == "ссі"
     assert project_default["target_status"] == "model-selected"
 
     # Profile approval must never override unresolved Korean phonology.
@@ -535,10 +535,12 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
     narrow_profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
     cases = {
         "t͡ɕ": ("ць", "model-selected"),
-        "t͡ɕ͈": ("ць", "model-selected"),
+        "t͡ɕ͈": ("цьць", "model-selected"),
         "t͡ɕʰ": ("ч'", "model-selected"),
-        "d͡ʑ": ("дзь", "model-selected"),
+        "d͡ʑ": ("дж", "model-selected"),
         "ɕʰ": ("с'ь", "model-selected"),
+        "ɕ͈": ("ссь", "provisional"),
+        "ʃ͈": ("шш", "provisional"),
         "ɸʷ": ("ф", "model-selected"),
         "t͡ɕʰa̠": ("ч'а", "model-selected"),
         "t͡ɕʰi": ("ч'і", "model-selected"),
@@ -550,7 +552,11 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         "ɕʰɥi": ("с'ьюі", "provisional"),
         "ʃʰ": ("ш'", "provisional"),
         "ɕʰi": ("с'і", "model-selected"),
-        "d͡ʑu": ("дзю", "model-selected"),
+        "d͡ʑa̠": ("джа", "model-selected"),
+        "d͡ʑʌ̹": ("джо", "model-selected"),
+        "d͡ʑe̞": ("дже", "model-selected"),
+        "d͡ʑi": ("джі", "model-selected"),
+        "d͡ʑu": ("джу", "model-selected"),
         "ʎi": ("лі", "model-selected"),
         "β": ("в", "model-selected"),
         "ɣ": ("г", "model-selected"),
@@ -558,7 +564,13 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         "ø̞": ("е", "model-selected"),
         "y": ("і", "model-selected"),
         "ɰi": ("йі", "model-selected"),
-        "k͈": ("к", "model-selected"),
+        "k͈": ("кк", "model-selected"),
+        "t͈": ("тт", "model-selected"),
+        "p͈": ("пп", "model-selected"),
+        "s͈": ("сс", "model-selected"),
+        "t͡ɕ͈a̠": ("цця", "model-selected"),
+        "t͡ɕ͈ʌ̹": ("цьцьо", "model-selected"),
+        "t͡ɕ͈i": ("цці", "model-selected"),
         "sʰ": ("с'", "model-selected"),
         "kʰ": ("к'", "model-selected"),
     }
