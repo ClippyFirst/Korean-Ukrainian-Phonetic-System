@@ -7450,7 +7450,7 @@ The pre-merge pending items above are now resolved. PR [#594](https://github.com
 - Dedicated branch: `fix/narrow-affricate-fortition-adapter-2026-12-20`.
 - Trigger: the rendered phrase `표준` exposed a Narrow IPA target mismatch: [d͡ʑ] was rendered as `дзь`/ `дзю`, although the shared target registry and the selected practical convention use `дж`/ `джу`.
 - Corrected the Narrow CSV source of truth for [d͡ʑ] and all its selected vowel sequences; [d͡ʑɯ] remains provisional as `джи`.
-- Restored explicit fortition in Narrow: [k͈]→`кк`, [t͈]→`тт`, [p͈]→`пп`, [s͈]→`сс`, and [t͡ɕ͈]→`цьць`, with corresponding longest-match vowel sequences. Source IPA modifiers remain in the IPA and trace. The doubled spelling is a project convention, not a claim of phonetic gemination.
+- Restored explicit fortition in Narrow: [k͈]→`кк`, [t͈]→`тт`, [p͈]→`пп`, [s͈]→`сс`, and [t͡ɕ͈]→`цьць`, with corresponding longest-match vowel sequences. Optional [ɕ͈]/[ʃ͈] fortis-sibilant candidates use `ссь`/`шш` but remain provisional. Source IPA modifiers remain in the IPA and trace. The doubled spelling is a project convention, not a claim of phonetic gemination.
 - Regenerated the Browser IPA target projection from the Narrow CSV source. The Python target renderer already reads the same CSV and therefore receives the correction without a parallel Hangul-to-Ukrainian shortcut.
 - Updated the full Narrow correspondence report, current target-layer contract, DEC-2026-014 amendment, public methodology tables, and Python/Browser regression expectations. Shared Native/default target mappings were left unchanged.
 
