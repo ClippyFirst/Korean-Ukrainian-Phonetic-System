@@ -34,7 +34,7 @@
 
 ---
 
-# Current remediation status — comprehensive repository audit (2026-12-14)
+# Historical remediation status — comprehensive repository audit (2026-12-14; superseded)
 
 ## Baseline and working branch
 
