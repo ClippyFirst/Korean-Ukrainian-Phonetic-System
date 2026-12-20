@@ -64,6 +64,7 @@ test('Narrow v36 uses its own Ukrainian correspondences without changing Native 
 
 test('Narrow v36 target choices preserve source IPA and trace metadata', () => {
   const cases = [
+    ['t͡ɕ', 'ч'], ['t͡ɕ͈', 'чч'],
     ['t͡ɕa̠', 'ча'], ['t͡ɕʌ̹', 'чо'], ['t͡ɕo̞', 'чо'], ['t͡ɕe̞', 'че'],
     ['t͡ɕɛ̝', 'че'], ['t͡ɕø̞', 'че'], ['t͡ɕi', 'чі'], ['t͡ɕu', 'чу'],
     ['ɸʷ', 'ф'],
@@ -103,7 +104,8 @@ test('Narrow v36 preserves fortition with doubled Ukrainian targets', () => {
     ['k͈','кк'],['t͈','тт'],['p͈','пп'],['s͈','сс'],
     ['t͡ɕ͈','чч'],
     ['t͡ɕ͈a̠','чча'],['t͡ɕ͈ʌ̹','ччо'],['t͡ɕ͈e̞','чче'],
-    ['t͡ɕ͈i','ччі'],['t͡ɕ͈u','ччу']
+    ['t͡ɕ͈i','ччі'],['t͡ɕ͈u','ччу'],
+    ['t͡ɕ͈o̞','ччо'],['t͡ɕ͈ɛ̝','чче'],['t͡ɕ͈ø̞','чче']
   ];
   for (const [ipa,target] of cases) {
     const result=ipaTargetForSource('',ipa,{ipaProfile:NARROW_V36});
