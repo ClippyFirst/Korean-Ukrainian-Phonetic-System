@@ -169,7 +169,9 @@ test('all Hangul and IPA correspondence rows are embedded in the public methodol
   assert.equal(countRows('Повна таблиця 19 початкових'),19);
   assert.equal(countRows('Повна таблиця 21 голосної'),21);
   assert.equal(countRows('Повна таблиця 27 кінцевих'),27);
-  assert.equal(countRows('Повна таблиця 161 IPA-відповідника'),161);
+  assert.equal(countRows('Повна таблиця 164 IPA-відповідників'),164);
+  assert.equal(countRows('Контекстні алофони ㅎ'),8);
+  for (const mapping of ['[ɕ]</td><td><strong>ш</strong>','[ø]</td><td><strong>ве</strong>','[y]</td><td><strong>ві</strong>']) assert.ok(system.includes(mapping), 'shared IPA correspondence table must include ' + mapping);
   assert.match(system, /ClippyFirst Native — повна базова таблиця/u);
   assert.match(system, /ClippyFirst Narrow v36 — повна таблиця вибраних вузьких відповідників/u);
 });
