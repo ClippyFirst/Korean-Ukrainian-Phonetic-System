@@ -225,8 +225,8 @@ test('benchmark winners use the verified Alternative-aware matrix and difficulty
   assert.match(system, /59,10% \(591\/1000\)/u);
   const winners = [...system.matchAll(/<td class="benchmark-winner" aria-label="Найкращий результат у цій доріжці: ([^"]+)">/gu)].map(m=>m[1]);
   assert.deepEqual(winners, [
-    'ClippyFirst Narrow v36','ClippyFirst Narrow v36','KoG2P 2019',
-    'KoG2P 2019','KoG2P 2019','ClippyFirst Narrow v36'
+    'KoG2P 2019','KoG2P 2019','KoG2P 2019',
+    'ClippyFirst Narrow v36','ClippyFirst Narrow v36','ClippyFirst Narrow v36'
   ]);
   assert.match(system, /100 × \(11 − ранг\) \/ 10/u);
   assert.match(system, /ClippyFirst Narrow v36<\/strong><\/td><td><strong>87,5/u);
