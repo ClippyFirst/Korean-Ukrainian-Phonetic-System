@@ -141,7 +141,12 @@ test('methodology gives conditional phonetic examples and documents profile conv
   assert.match(system, /сфера дії правила залежить від контексту/u);
   assert.match(system, /практична конвенція проєкту/u);
   assert.match(system, /Native broad v2 використовує проєктне подвоєння приголосного/u);
-  assert.match(system, /подвоєння застосовується лише в Native broad v2/u);
+  assert.match(system, /як і Native broad v2, Narrow v36 передає вибрані фортиційні приголосні подвоєнням/u);
+  assert.doesNotMatch(system, /подвоєння застосовується лише в Native broad v2/u);
+  assert.match(system, /\[sʰ\].{0,80}с'/u);
+  assert.match(system, /\[t͡ɕ\].{0,80}ч/u);
+  assert.match(system, /\[t͡ɕ͈\].{0,80}чч/u);
+  assert.match(system, /\[t͡ɕʰ\].{0,80}ч'/u);
   assert.match(system, /83 model-selected відповідники Narrow v36 формують прийнятий запис/u);
   assert.match(system, /28 provisional залишаються кандидатними/u);
 });
