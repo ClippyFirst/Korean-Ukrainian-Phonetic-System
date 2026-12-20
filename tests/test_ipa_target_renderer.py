@@ -41,6 +41,15 @@ def test_ipa_renderer_applies_specific_surface_and_sequence_correspondences():
         "o̞": ("о", "model-selected"),
         "t͡ɕ": ("ч", "model-selected"),
         "t͡ɕ͈": ("чч", "model-selected"),
+        "t͡ɕa̠": ("ча", "model-selected"),
+        "t͡ɕʌ̹": ("чо", "model-selected"),
+        "t͡ɕo̞": ("чо", "model-selected"),
+        "t͡ɕe̞": ("че", "model-selected"),
+        "t͡ɕɛ̝": ("че", "model-selected"),
+        "t͡ɕø̞": ("че", "model-selected"),
+        "t͡ɕi": ("чі", "model-selected"),
+        "t͡ɕu": ("чу", "model-selected"),
+        "t͡ɕɯ": ("чи", "provisional"),
         "t͡ɕʰ": ("ч\'", "model-selected"),
         "d͡ʑ": ("дж", "model-selected"),
         "ɕʰ": ("ш", "model-selected"),
@@ -534,8 +543,8 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
 
     narrow_profile = "clippyfirst-korean-narrow-contextual-allophones-v36"
     cases = {
-        "t͡ɕ": ("ць", "model-selected"),
-        "t͡ɕ͈": ("цць", "model-selected"),
+        "t͡ɕ": ("ч", "model-selected"),
+        "t͡ɕ͈": ("чч", "model-selected"),
         "t͡ɕʰ": ("ч'", "model-selected"),
         "d͡ʑ": ("дж", "model-selected"),
         "ɕʰ": ("с'ь", "model-selected"),
@@ -568,9 +577,9 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
         "t͈": ("тт", "model-selected"),
         "p͈": ("пп", "model-selected"),
         "s͈": ("сс", "model-selected"),
-        "t͡ɕ͈a̠": ("цця", "model-selected"),
-        "t͡ɕ͈ʌ̹": ("ццьо", "model-selected"),
-        "t͡ɕ͈i": ("цці", "model-selected"),
+        "t͡ɕ͈a̠": ("чча", "model-selected"),
+        "t͡ɕ͈ʌ̹": ("ччо", "model-selected"),
+        "t͡ɕ͈i": ("ччі", "model-selected"),
         "sʰ": ("с'", "model-selected"),
         "kʰ": ("к'", "model-selected"),
     }
@@ -584,6 +593,7 @@ def test_narrow_v36_target_overrides_are_profile_scoped_and_keep_native_defaults
     # The same IPA still follows the shared/default mapping for Native and
     # unprofiled callers; Narrow-specific choices cannot leak into Native.
     assert render_ipa_sequence_to_ukrainian("t͡ɕ")["ukrainian_orthography"] == "ч"
+    assert render_ipa_sequence_to_ukrainian("t͡ɕ͈")["ukrainian_orthography"] == "чч"
     assert render_ipa_sequence_to_ukrainian("t͡ɕʰ")["ukrainian_orthography"] == "ч'"
     assert render_ipa_sequence_to_ukrainian("sʰ")["ukrainian_orthography"] == "с"
     assert render_ipa_sequence_to_ukrainian("d͡ʑ")["ukrainian_orthography"] == "дж"
