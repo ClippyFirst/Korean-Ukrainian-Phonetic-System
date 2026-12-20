@@ -12,6 +12,7 @@
 - **Preserved:** source Korean IPA generation, morphological licenses, selected/provisional statuses, the IPA-first adapter boundary, exact source IPA and trace provenance. No unsupported pronunciation or target-accuracy claim was added.
 - **Remaining evidence limits:** Narrow v36 remains `partial-research-only`; independent speaker/audio validation of all ㅎ allophone environments, Ukrainian target-accuracy measurement remains open; this is not a prerequisite for internal adapter acceptance. These limits prevent research accuracy certification.
 - **Acceptance:** exact-head Python 3.11–3.13, Browser tests/build, generated-data drift, clean wheel, release gate, responsive rendered review and deployment/live smoke must pass. Until then, this PR is not release-verified.
+- **Local execution:** local clone and npm/pytest commands could not run because the container cannot resolve `github.com`; hosted GitHub CI is the verification path.
 
 ---
 
