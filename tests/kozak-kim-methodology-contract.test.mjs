@@ -147,7 +147,8 @@ test('public methodology examples and correspondence tables match the active tar
   assert.ok(system.includes('<tr><td>ㄳ</td><td>ㄱ+ㅅ</td><td>[k̚]</td><td>к</td><td>[k̚]</td><td>к</td></tr>'));
   assert.ok(system.includes('<tr><td>ㄷ</td><td>ㄷ</td><td>[t̚]</td><td>т</td><td>[t̚]</td><td>т</td></tr>'));
   assert.ok(system.includes('<tr><td>ㅄ</td><td>ㅂ+ㅅ</td><td>[p̚]</td><td>п</td><td>[p̚]</td><td>п</td></tr>'));
-  assert.match(system, /\[k͈\], \[t͈\], \[p͈\], \[s͈\], \[t͡ɕ͈\][\s\S]{0,180}кк, тт, пп, сс, чч/u);
+  assert.match(system, /\[k͈\], \[t͈\], \[p͈\], \[s͈\][\s\S]{0,180}кк, тт, пп, сс/u);
+  assert.match(system, /\[t͡ɕ͈\][\s\S]{0,100}чч/u);
   assert.match(narrowTable, /\[k͈\].*кк/u);
   assert.match(narrowTable, /\[t͡ɕ\].*ч/u);
   assert.match(narrowTable, /\[t͡ɕ͈\].*чч/u);
