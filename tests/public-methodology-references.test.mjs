@@ -4,18 +4,14 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {collectMethodologyReferences} from '../scripts/copy-public-tables.mjs';
 
-test('every direct docs/ and research/ link in the public methodology is discovered', async () => {
+test('the methodology links only to the two complete phonetic correspondence tables', async () => {
   const html = await readFile(resolve('system.html'), 'utf8');
   const references = collectMethodologyReferences(html);
   assert.deepEqual(references, [
     'docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md',
     'docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md',
-    'docs/WEB-SERVICE-USER-GUIDE.md',
-    'docs/ukrainian-target-layer.md',
-    'research/ACCEPTANCE-GATES.md',
-    'research/SOURCE-REGISTER.csv',
   ]);
-  assert.doesNotMatch(html, /MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF|NATIVE-NARROW-SOFT-MODE-CONTRACT|NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE/u);
+  assert.doesNotMatch(html, /research\/|SOURCE-REGISTER|ACCEPTANCE-GATES|MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF/u);
 });
 
 test('reference discovery ignores external URLs, anchors, and unrelated assets', () => {
