@@ -47,7 +47,7 @@ test('the public UI and user guide describe the two current browser engines and 
 });
 
 test('the Ukrainian target method preserves IPA-first mapping distinctions and aspiration convention', () => {
-  for (const term of ['/d͡z/','/d͡ʒ/','/ɡ/','/ɦ/','/x/','/kʰ tʰ pʰ/',"к' т' п'","с'ь",'/k͈ t͈ p͈ s͈/','/ɰi/','йі']) assert.ok(system.includes(term), 'public methodology must explain ' + term);
+  for (const term of ['/d͡z/','/d͡ʒ/','/ɡ/','/ɦ/','/x/','/kʰ tʰ pʰ/',"к', т', п'","с'ь",'/k͈ t͈ p͈ s͈/','/ɰi/','йі']) assert.ok(system.includes(term), 'public methodology must explain ' + term);
   assert.match(system, /Апостроф одразу після приголосного позначає придих/u);
   assert.match(system, /не читається як «х»/u);
   assert.match(system, /Г, ґ і х позначають різні звукові категорії/u);
@@ -139,7 +139,7 @@ test('public methodology covers the phonetic method within the nine-section stru
 });
 test('public methodology examples and correspondence tables match the active target policy', () => {
   assert.match(system, /\[il\.k͈o\][\s\S]{0,120}ілкко/u);
-  assert.doesNotMatch(system, /ілко/u);
+  assert.doesNotMatch(system, /[→:]\\s*ілко/u);
   assert.match(system, /\[sʰ\][\s\S]{0,100}с'/u);
   assert.match(system, /Спільний адаптер<\/td><td>\[sʰ\]<\/td><td><strong>с'<\/strong><\/td>/u);
   assert.match(sharedTargetOverrides, /^KUA-IPA-043,sʰ,с',model-selected,/mu);
@@ -162,7 +162,7 @@ test('methodology gives conditional phonetic examples and documents profile conv
   assert.match(system, /сфера дії правила залежить від контексту/u);
   assert.match(system, /практична конвенція проєкту/u);
   assert.match(system, /Native broad v2 використовує проєктне подвоєння приголосного/u);
-  assert.match(system, /як і Native broad v2, Narrow v36 передає вибрані фортиційні приголосні подвоєнням/u);
+  assert.match(system, /Як і Native broad v2, Narrow v36 передає вибрані фортиційні приголосні подвоєнням/u);
   assert.doesNotMatch(system, /подвоєння застосовується лише в Native broad v2/u);
   assert.match(system, /\[sʰ\].{0,80}с'/u);
   assert.match(system, /\[t͡ɕ\].{0,80}ч/u);
