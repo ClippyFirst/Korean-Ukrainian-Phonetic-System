@@ -41,7 +41,7 @@ test('the rendered methodology sizing review is part of the editorial visual wor
   assert.match(workflow,/node scripts\/capture-methodology-sizing-review\.mjs/u);
   for(const width of ['1440','1024','768','390','320']) assert.ok(review.includes('width:'+width),'missing viewport '+width);
   assert.match(review,/overflowX:style\.overflowX/u);
-  assert.match(review,/comparison tables must remain inside the page; wide tables scroll and the compact mode table fits/u);
+  assert.match(review,/comparison tables must remain inside the page and wide tables scroll without changing the responsive mode panels/u);
   assert.match(review,/document itself must not gain horizontal overflow/u);
 });
 
