@@ -1281,3 +1281,24 @@ a:hover{color:var(--signal-deep)}
   width:12rem;
   min-width:12rem;
 }
+
+
+/* 2026-12-20: stable methodology table palette; keep row fills inside each table. */
+.editorial-site.system-page .doc-content .decision-table{display:block;overflow-x:auto;overscroll-behavior-inline:contain;background:var(--palette-surface);border:1px solid var(--line)}
+.editorial-site.system-page .doc-content .decision-table table{width:100%;min-width:620px;margin:0;border-collapse:collapse;background:var(--palette-surface);color:var(--palette-ink)}
+.editorial-site.system-page .doc-content .decision-table thead th{background:var(--palette-ink)!important;color:#fff!important;border-color:var(--palette-ink)!important}
+.editorial-site.system-page .doc-content .decision-table tbody td{background:var(--palette-surface)!important;color:var(--palette-ink)!important}
+.editorial-site.system-page .doc-content .decision-table tbody tr:nth-child(even)>td{background:var(--palette-tint-blue)!important}
+.editorial-site.system-page .doc-content .decision-table tbody tr:hover>td{background:var(--palette-panel-raised)!important}
+.editorial-site.system-page .doc-content .decision-table td strong{color:inherit}
+
+/* 2026-12-20: service research controls use the light editorial palette. */
+.editorial-site:not(.system-page) .morphology-control>legend{color:var(--palette-ink)!important}
+.editorial-site:not(.system-page) .morphology-choice{background:var(--palette-surface-soft)!important;color:var(--palette-ink)!important;border-color:var(--palette-panel-line)}
+.editorial-site:not(.system-page) .morphology-choice strong{color:var(--palette-ink)!important}
+.editorial-site:not(.system-page) .morphology-choice small{color:var(--palette-ink-soft)!important}
+.editorial-site:not(.system-page) .morphology-choice:has(input:checked){background:var(--palette-tint-blue)!important;border-color:var(--palette-jade)!important}
+.editorial-site:not(.system-page) .research-engine-option{background:var(--palette-surface-soft)!important;color:var(--palette-ink)!important}
+.editorial-site:not(.system-page) .research-engine-option strong{color:var(--palette-ink)!important}
+.editorial-site:not(.system-page) .research-engine-option small{color:var(--palette-ink-soft)!important}
+.editorial-site:not(.system-page) .research-engine-option:has(input:checked){background:var(--palette-tint-blue)!important}
