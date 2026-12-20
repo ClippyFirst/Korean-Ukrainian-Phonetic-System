@@ -479,7 +479,7 @@ try {
       const box=element=>{const r=element.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
       const gridColumns=element=>element?getComputedStyle(element).gridTemplateColumns.split(' ').length:0;
       const luminance=color=>{
-        const values=color.match(/[\\d.]+/g)?.slice(0,3).map(Number);
+        const values=color.match(/[\d.]+/g)?.slice(0,3).map(Number);
         if(!values||values.length!==3)return 0;
         const linear=values.map(value=>{const channel=value/255;return channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;});
         return .2126*linear[0]+.7152*linear[1]+.0722*linear[2];
@@ -489,7 +489,7 @@ try {
         for(let node=element;node;node=node.parentElement){
           const color=getComputedStyle(node).backgroundColor;
           if(!color||color==='transparent')continue;
-          const values=color.match(/[\\d.]+/g);
+          const values=color.match(/[\d.]+/g);
           if(values?.length===4&&Number(values[3])===0)continue;
           return color;
         }
