@@ -16,7 +16,7 @@
 
 ---
 
-# Current continuation — comprehensive repository audit (2026-12-14)
+# Historical continuation — comprehensive repository audit (2026-12-14; superseded)
 
 - **Latest verified mainline baseline at audit start:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`; PR #587 merge commit: `4806c0ba7f6d280ab76af115f5ece71d690ee628`.
 - **DONE_VERIFIED — mainline software release:** exact-main Tests, Verify, Pages, responsive review and research artifact runs passed; 1,879/1,879 browser tests were recorded in the pre-audit baseline suite.
