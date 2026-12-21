@@ -1,6 +1,6 @@
 # Kozak Kim Native: корейсько-українська система відповідників
 
-**Версія документа:** 2026-12-10  
+**Версія документа:** 2026-12-21  
 **Обсяг:** звичайний широкий профіль Kozak Kim Native (не Narrow v36).  
 **Джерела реалізації:** `src/korean_ukrainian/phonology.py`, `src/korean_ukrainian/ipa.py`, `data/korean/canonical_correspondence.csv`, `data/korean/ipa_target_overrides.csv`, `src/korean_ukrainian/ipa_target_renderer.py`.
 
