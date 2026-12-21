@@ -5,6 +5,8 @@
 - **Latest verified mainline baseline at start of this audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
 - **Baseline:** main `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`; PR [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System), branch `docs/methodology-fortition-adapter-alignment`.
 - **Narrow v36 target adapter:** `target_compatible=true` for 57 selected phones/sequences through 28 profile overrides and 29 inherited shared mappings; 83 rows are `model-selected`, 28 remain `provisional`.
+- **Registry totals:** 111 rows in the Narrow v36 registry (83 `model-selected`, 28 `provisional`); provisional rows remain candidate-only.
+- **Cross-runtime parity inventory:** 36,811 IPA inputs in the established parity fixture set; the current exact-head PR checks include Browser/Python adapter regressions.
 - **Source profile boundary:** Narrow v36 remains `partial-research-only`; software adapter acceptance does not mean measured Ukrainian target accuracy or independent acoustic accuracy.
 - **Current aspiration:** shared/default and Narrow [sʰ]→`с'`; shared [ɕʰ]→`ш`, Narrow [ɕʰ]→`с'ь`.
 - **Current fortition:** selected targets use project doubling `кк тт пп сс чч`; it is not a claim of phonetic gemination. Alveolo-palatal affricates use [t͡ɕ]→ч, [t͡ɕ͈]→чч, [t͡ɕʰ]→ч'.
