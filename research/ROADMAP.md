@@ -1,10 +1,11 @@
 # Current continuation — public methodology and target-adapter reconciliation (2026-12-21)
 
+- **Latest verified mainline baseline at start of this audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
 - **Baseline:** main `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`; working branch `docs/methodology-fortition-adapter-alignment`; PR [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599).
 - **Implementation:** public methodology, shared/Narrow target tables, linked contract, evidence register and tests now describe the actual IPA-first target adapter. Source Korean phonology was not broadened to force a green result.
 - **DONE_VERIFIED on code head — shared aspiration and fortition:** shared/default and Narrow [sʰ]→с'; selected fortis targets кк, тт, пп, сс, чч; doubling is explicitly a project marker, not phonetic gemination.
 - **DONE_VERIFIED on code head — methodology corrections:** [il.k͈o]→ілкко; coda rows ㄳ [k̚]→к, ㄷ [t̚]→т, ㅄ [p̚]→п; shared [ɕʰ]→ш vs Narrow [ɕʰ]→с'ь; profile-specific vowels, qualified palatalization and Narrow-scoped ㅎ approximations.
-- **DONE_VERIFIED on code head — target contract:** selected 57 Narrow phones/sequences remain covered by 28 profile overrides and 29 inherited shared mappings; 83 selected and 28 provisional rows retain their statuses. Narrow source phonology remains `partial-research-only`.
+- **DONE_VERIFIED on code head — target contract:** `target_compatible=true` for the selected 57 Narrow phones/sequences, which remain covered by 28 profile overrides and 29 inherited shared mappings; 83 selected and 28 provisional rows retain their statuses. Narrow source phonology remains `partial-research-only`.
 - **Current benchmark — run [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140):** Broad, Phonemic and Narrow primary Exact/CER are refreshed on UGTPHON and SIGMORPHON. Broad Standard and Extended Broad are identical by contract. Narrow primary Exact is 7.29% on UGTPHON and 0% on SIGMORPHON; corpus-reference agreement is not speaker-level acoustic accuracy.
 - **Historical matrix:** the public 11×6 table remains a dated 2026-12-07 snapshot, not current performance. No replacement 11×6 run was produced.
 - **BLOCKED_EXTERNAL_SOURCE:** supplemental Seoul/K-SPAN/IPA-Dict Narrow matrix has no scores because K-SPAN v2.1 returns HTTP 403 at canonical endpoints and the institutional mirror fails DNS.
