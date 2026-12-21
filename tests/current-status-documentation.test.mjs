@@ -41,6 +41,20 @@ test('current release evidence points to the latest exact-main workflow runs', (
   }
 });
 
+test('shared [sʰ] target is distinguished from Native broad source-phonology output', () => {
+  const native = read('docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md');
+  assert.match(native, /Native broad v2 у базовому рядку ㅅ формує \[s\], а не \[sʰ\]/u);
+  assert.match(native, /спільного\/default IPA-адаптера[\s\S]*\[sʰ\][\s\S]*с'/u);
+  assert.match(native, /не твердження, що Native broad генерує \[sʰ\]/u);
+
+  const narrow = read('docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md');
+  assert.match(narrow, /\| ㅅ \| \[sʰ\] \/ \[ɕʰ\] \| с' \/ с'ь \|/u);
+
+  const evidence = read('docs/METHODOLOGY-CLAIMS-AND-EVIDENCE-REGISTER-2026-10-30.md').split('\n# 2026-12-12')[0];
+  assert.match(evidence, /Fortition is represented consistently[\s\S]*DONE_VERIFIED/u);
+  assert.match(evidence, /Aspirated alveolar sibilant retains aspiration[\s\S]*DONE_VERIFIED/u);
+});
+
 test('current Narrow v36 summaries distinguish accepted target inventory from partial source phonology', () => {
   const methodology = read('docs/methodology.md').split('\n---')[0];
   assert.match(methodology, /target_compatible`?\s*[:=]\s*`?true/u);
