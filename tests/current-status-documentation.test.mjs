@@ -44,7 +44,7 @@ test('current release evidence points to the latest exact-main workflow runs', (
 test('shared [sʰ] target is distinguished from Native broad source-phonology output', () => {
   const native = read('docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md');
   assert.match(native, /Native broad v2 у базовому рядку ㅅ формує \[s\], а не \[sʰ\]/u);
-  assert.match(native, /спільного\/default IPA-адаптера[\s\S]*\[sʰ\][\s\S]*с'/u);
+  assert.match(native, /\[sʰ\][\s\S]*спільного\/default IPA-адаптера[\s\S]*с'/u);
   assert.match(native, /не твердження, що Native broad генерує \[sʰ\]/u);
 
   const narrow = read('docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md');
