@@ -6,6 +6,7 @@
 - **Working branch:** `docs/methodology-fortition-adapter-alignment`; [PR #599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599).
 - **Scope:** align the public methodology and linked correspondence tables with the active shared/default and Narrow v36 IPA→Ukrainian adapters.
 - **Adapter status:** `target_compatible=true` for 57 selected Narrow v36 phones/sequences (28 profile overrides + 29 inherited shared mappings); source phonology remains `partial-research-only`.
+- **Preserved dependency gates:** `package-lock.json` clean-install/dependency checks — DONE_VERIFIED on the prior exact-main baseline; `requirements-ci` Python 3.11/3.12/3.13 lock checks — DONE_VERIFIED on the prior exact-main baseline.
 - **Repository protection:** `main.protected=false`; no repository rulesets. Owner-level settings were not changed.
 
 ## Task ledger
