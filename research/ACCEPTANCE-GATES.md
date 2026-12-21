@@ -2,16 +2,19 @@
 
 ## Current acceptance status — methodology/adapter reconciliation (2026-12-21)
 
-- **Latest verified mainline baseline at audit start:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
-- **Narrow v36 target adapter:** `target_compatible=true` for 57 selected phones/sequences through 28 profile overrides and 29 inherited shared mappings; 83 `model-selected` rows and 28 `provisional` rows.
-- **Registry totals:** 111 rows in the Narrow v36 registry (83 `model-selected`, 28 `provisional`); provisional rows remain candidate-only.
-- **Cross-runtime parity inventory:** 36,811 IPA inputs in the established parity fixture set; exact-head parity is rerun as part of this PR's acceptance.
-- **Source profile boundary:** Narrow v36 remains `partial-research-only`; target-adapter software acceptance is distinct from measured Ukrainian target accuracy.
-- **Current aspiration convention:** shared/default and Narrow [sʰ]→`с'`; shared [ɕʰ]→`ш`, Narrow [ɕʰ]→`с'ь`.
-- **Current fortition convention:** selected targets use project doubling `кк тт пп сс чч`; this is not a claim of phonetic gemination.
-- **Methodology state:** coda rows, [il.k͈o]→`ілкко`, profile-specific vowels and palatalization conditions are synchronized with the implementation.
-- **Benchmark freshness:** the public 11×6 matrix remains a dated 2026-12-07 snapshot pending current-code regeneration; it is not presented as current performance.
-- **Release state:** PR #599 remains open; exact-head Browser, Python, wheel, rendered-review and release checks must pass before merge/deploy.
+- **Baseline:** main `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`; PR [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System), branch `docs/methodology-fortition-adapter-alignment`.
+- **Narrow v36 target adapter:** `target_compatible=true` for 57 selected phones/sequences through 28 profile overrides and 29 inherited shared mappings; 83 rows are `model-selected`, 28 remain `provisional`.
+- **Source profile boundary:** Narrow v36 remains `partial-research-only`; software adapter acceptance does not mean measured Ukrainian target accuracy or independent acoustic accuracy.
+- **Current aspiration:** shared/default and Narrow [sʰ]→`с'`; shared [ɕʰ]→`ш`, Narrow [ɕʰ]→`с'ь`.
+- **Current fortition:** selected targets use project doubling `кк тт пп сс чч`; it is not a claim of phonetic gemination. Alveolo-palatal affricates use [t͡ɕ]→ч, [t͡ɕ͈]→чч, [t͡ɕʰ]→ч'.
+- **Methodology:** [il.k͈o]→`ілкко`; complex coda rows, profile-specific vowels, qualified palatalization and Narrow-scoped ㅎ approximations match the implementation.
+- **Current paired benchmark:** run [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140) provides current Broad/Phonemic/Narrow primary Exact/CER for UGTPHON and SIGMORPHON. Standard Broad and Extended Broad are identical by contract.
+- **Historical 11×6:** remains the 2026-12-07 snapshot; it is not represented as current engine performance.
+- **External block:** supplemental Seoul/K-SPAN/IPA-Dict Narrow matrix is `BLOCKED_EXTERNAL_SOURCE`; K-SPAN v2.1 canonical endpoints returned HTTP 403 and the institutional mirror failed DNS. No six-corpus Narrow scores were produced.
+- **Verification:** exact-head Tests [50690401227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401227), Verify [50690401122](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401122), visual review [50690401144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401144), multi-engine [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140) and master/research artifacts [50690401235](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401235) passed on code/test head `93ce225b8e944bd7286890ef10a77b96c5ef1227`. Latest benchmark text and regression assertion require a final exact-head rerun.
+- **Release:** PR #599 remains open; merge and post-merge Pages/live smoke are outstanding.
+
+---
 
 ---
 
