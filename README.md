@@ -11,7 +11,7 @@ This README retains detailed engineering notes, dated benchmark snapshots and hi
 ## Current repository state — methodology/adapter reconciliation 2026-12-21
 
 - **Latest verified mainline baseline at start of this audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
-- **Current work:** PR #599 contains the methodology/adapter reconciliation and is open. Exact-head Tests/Verify [50750776800](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750776800) passed on code/test head `c3cce6b619c63d71253eff44829ea71874fb961b`; merge and production deployment have not yet occurred.
+- **Current work:** PR #599 contains the methodology/adapter reconciliation and is open. Exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed on code/test head `cfa71770c5b3a97e7c659d8f27b6e9e7e06e3985`; merge and production deployment have not yet occurred.
 - **Target adapter:** `target_compatible=true` for the declared 57 selected Narrow v36 phones/sequences (83 model-selected rows, 28 provisional candidate-only rows); source phonology remains `partial-research-only`.
 - **Shared aspiration:** [sʰ] maps to `с'` in shared/default and Narrow v36. Selected fortis outputs use project doubling (`кк тт пп сс чч`), explicitly not phonetic gemination.
 - **Methodology corrections:** [il.k͈o]→`ілкко`; complex coda rows, profile-specific [ɕʰ], ㅎ approximations, palatalization conditions and vowel variant statuses follow the active implementation.
