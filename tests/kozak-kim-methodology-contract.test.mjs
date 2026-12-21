@@ -320,6 +320,23 @@ test('weighted benchmark scores are reproducible from the displayed Exact and CE
   }
 });
 
+test('current paired IPA-profile benchmark is distinct from the historical 11x6 matrix', () => {
+  for (const term of [
+    'Актуальний парний прогін IPA-профілів — 2026-12-20',
+    'Broad (Standard = Extended Broad)',
+    'Exact 3,26% (88/2702)', 'CER 28,36%',
+    'Exact 2,81% (28/998)', 'CER 30,29%',
+    'Exact 2,55% (69/2702)', 'CER 39,51%',
+    'Exact 1,50% (15/998)', 'CER 40,96%',
+    'Exact 7,29% (197/2702)', 'CER 23,65%',
+    'Exact 0,00% (0/998)', 'CER 22,88%',
+    '68,43%', '58,12%', 'BLOCKED_EXTERNAL_SOURCE',
+    '50690401140', 'speaker-matched Narrow gold'
+  ]) assert.ok(system.includes(term), 'current paired benchmark must include ' + term);
+  assert.match(system, /11×6 матриця нижче залишається історичним зрізом/u);
+  assert.match(system, /Це не повторна 11×6 матриця/u);
+});
+
 test('separate Seoul full-corpus, Soft-availability and MFA diagnostics remain visible but outside the 11x6 score', () => {
   for (const term of [
     '55,4605%','48,8991%','13,6984%','12,8734%',
