@@ -19,8 +19,8 @@
 | [sʰ]/[ɕʰ] profile distinction | DONE_VERIFIED on code head | Shared [sʰ]→с', [ɕʰ]→ш; Narrow [sʰ]→с', [ɕʰ]→с'ь. |
 | ㅎ, vowels and palatalization | DONE_VERIFIED on code head | ㅎ is scoped to the partial Narrow model; target approximations and vowel/profile statuses are explicit; palatalization is limited to licensed /i/-initial morphology. |
 | Linked documentation | DONE_VERIFIED on code head | Native/Narrow printable tables, target-layer contract, evidence register, docs index, roadmap and master handoff updated. |
-| Current paired benchmark section | PARTIAL pending exact-head rerun | Current Broad/Phonemic/Narrow primary metrics for UGTPHON/SIGMORPHON are in §09; historical 11×6 matrix remains labelled historical; supplemental six-corpus block is explicit. |
-| Regression and release gates | PARTIAL pending exact-head rerun | Tests cover mapping provenance, methodology rows and the new paired benchmark figures. Exact-head CI for the latest docs/test commits is pending. |
+| Current paired benchmark section | DONE_VERIFIED | Current Broad/Phonemic/Narrow primary metrics for UGTPHON/SIGMORPHON are in §09; historical 11×6 matrix remains labelled historical; supplemental six-corpus block is explicit. |
+| Regression and release gates | DONE_VERIFIED on verified code/test head | Exact-head Tests/Verify [50750776800](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750776800) passed Python regression/data integrity, Browser release gate, generated-page verification and clean wheel installation. |
 | Merge and deployment | TODO | PR #599 remains open; merge and post-merge Pages/live smoke remain outstanding. |
 
 ## Preserved boundaries and remaining evidence limits
@@ -32,7 +32,7 @@
 - Exact-head CI on code/test head `93ce225b8e944bd7286890ef10a77b96c5ef1227` passed Tests [50690401227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401227), Verify [50690401122](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401122), responsive review [50690401144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401144), multi-engine [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140), and research artifacts [50690401235](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401235). The newest benchmark-display/test edits require a final exact-head rerun.
 - Local clone and npm/pytest execution remain unavailable because this environment cannot resolve `github.com`; hosted CI is the verification path.
 
-**Readiness:** implementation is complete in the PR branch, but exact-head verification after the latest documentation/test additions and merge/deployment remain outstanding. No independent acoustic-accuracy or Ukrainian target-accuracy claim is made.
+**Readiness:** implementation and exact-head software verification are complete on the PR branch; merge and post-merge deployment/live smoke remain outstanding. No independent acoustic-accuracy or Ukrainian target-accuracy claim is made.
 ---
 
 # Historical remediation status — comprehensive repository audit (2026-12-14; superseded)
