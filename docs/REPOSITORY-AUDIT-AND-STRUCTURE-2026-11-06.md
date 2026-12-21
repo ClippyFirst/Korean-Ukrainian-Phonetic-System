@@ -20,7 +20,7 @@
 | ㅎ, vowels and palatalization | DONE_VERIFIED on code head | ㅎ is scoped to the partial Narrow model; target approximations and vowel/profile statuses are explicit; palatalization is limited to licensed /i/-initial morphology. |
 | Linked documentation | DONE_VERIFIED on code head | Native/Narrow printable tables, target-layer contract, evidence register, docs index, roadmap and master handoff updated. |
 | Current paired benchmark section | DONE_VERIFIED | Current Broad/Phonemic/Narrow primary metrics for UGTPHON/SIGMORPHON are in §09; historical 11×6 matrix remains labelled historical; supplemental six-corpus block is explicit. |
-| Regression and release gates | DONE_VERIFIED on verified code/test head | Exact-head Tests/Verify [50750776800](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750776800) passed Python regression/data integrity, Browser release gate, generated-page verification and clean wheel installation. |
+| Regression and release gates | DONE_VERIFIED on verified code/test head | Exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed Python regression/data integrity, Browser release gate, generated-page verification, Playwright smoke and clean wheel installation, including the Native/shared [sʰ] distinction test. |
 | Merge and deployment | TODO | PR #599 remains open; merge and post-merge Pages/live smoke remain outstanding. |
 
 ## Preserved boundaries and remaining evidence limits
