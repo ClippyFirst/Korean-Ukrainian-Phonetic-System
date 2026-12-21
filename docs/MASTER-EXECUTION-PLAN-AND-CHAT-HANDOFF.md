@@ -3,27 +3,25 @@
 ## Repository baseline and working branch
 
 - **Audit baseline main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
-- **Starting main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
 - **Working branch:** `docs/methodology-fortition-adapter-alignment`.
-- **Implementation PR:** [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599); the existing open PR was reused.
-- **Scope:** align public methodology and linked target documentation with the actual shared/default and Narrow v36 IPA→Ukrainian adapters; do not broaden source Korean phonology without evidence.
-- **Adapter status:** `target_compatible=true` for 57 selected Narrow v36 phones/sequences (28 profile overrides + 29 inherited shared mappings); source phonology remains `partial-research-only`.
-- **Current benchmark:** paired Broad / Phonemic / Narrow results were regenerated on the PR code in [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140). This is a two-corpus profile comparison, not a replacement for the 11×6 matrix.
-- **External benchmark blocker:** supplemental Seoul / K-SPAN / IPA-Dict Narrow matrix is `BLOCKED_EXTERNAL_SOURCE`; K-SPAN v2.1 canonical endpoints return HTTP 403 and the institutional mirror fails DNS. No six-corpus scores were produced.
+- **Implementation PR:** [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599), reused and expanded; no duplicate PR was created.
+- **Verified code/test head before this documentation closeout:** `c3cce6b619c63d71253eff44829ea71874fb961b`.
+- **Scope:** reconcile public methodology, linked correspondence tables, target registries and tests with actual shared/default and Narrow v36 IPA→Ukrainian adapters. Korean source-phonology rules were not broadened to force benchmark gains.
+- **Adapter status:** `target_compatible=true` for 57 selected Narrow v36 phones/sequences (28 profile overrides + 29 inherited shared mappings); 83 rows are model-selected and 28 remain provisional. Source phonology remains `partial-research-only`.
 
 ## Task ledger
 
-| Task | Status | Evidence / acceptance |
+| Task | Status | Evidence |
 |---|---|---|
-| Shared/default [sʰ] target | DONE_VERIFIED on code head | Shared registry and generated Browser projection map [sʰ]→с'; Python/Browser expectations cover shared and Narrow provenance. Exact-head docs/test rerun pending after the latest benchmark-text regression addition. |
-| Worked example and coda table | DONE_VERIFIED on code head | [il.k͈o]→ілкко; ㄳ [k̚]→к, ㄷ [t̚]→т, ㅄ [p̚]→п; methodology contract assertions added. |
-| Fortition and affricate policy | DONE_VERIFIED on code head | Selected targets are кк, тт, пп, сс, чч; [t͡ɕ]→ч, [t͡ɕ͈]→чч, [t͡ɕʰ]→ч'. Doubling is explicitly a project orthographic marker, not phonetic gemination. |
-| Profile-specific sibilants and aspiration | DONE_VERIFIED on code head | Shared [sʰ]→с', [ɕʰ]→ш; Narrow [sʰ]→с', [ɕʰ]→с'ь. |
-| Vowels, palatalization and ㅎ | DONE_VERIFIED on code head | [ɰi], [ø]/[ø̞], [y]/[wi] are profile/status-qualified; palatalization is limited to licensed /i/-initial morphology; ㅎ outputs are scoped to the partial Narrow model and approximations are explained. |
-| Linked target documentation | DONE_VERIFIED on code head | Native/Narrow printable tables, target-layer contract, evidence register, docs index, roadmap and audit register updated. |
-| Public benchmark methodology | DONE_VERIFIED after latest exact-head CI | Current paired primary Exact/CER added for UGTPHON/SIGMORPHON; historical 11×6 matrix explicitly remains historical; six-corpus blocker is explicit. |
-| Regression protection | PARTIAL pending exact-head rerun | Registry trace and methodology assertions added, including current benchmark values and separation from historical 11×6. |
-| Deployment and merge | TODO | PR #599 remains open; requires exact-head CI, owner merge and post-merge Pages/live smoke. |
+| Shared/default [sʰ]→с' | DONE_VERIFIED | Shared CSV, generated Browser projection, Python/Browser expectations and provenance-specific trace tests agree. |
+| Worked example and coda table | DONE_VERIFIED | [il.k͈o]→ілкко; ㄳ [k̚]→к, ㄷ [t̚]→т, ㅄ [p̚]→п; methodology contract tests cover these rows. |
+| Fortition and affricates | DONE_VERIFIED | Selected fortis outputs кк, тт, пп, сс, чч; [t͡ɕ]→ч, [t͡ɕ͈]→чч, [t͡ɕʰ]→ч'. Doubling is explicitly a project marker, not phonetic gemination. |
+| Aspiration/profile distinctions | DONE_VERIFIED | Shared [sʰ]→с', [ɕʰ]→ш; Narrow [sʰ]→с', [ɕʰ]→с'ь. |
+| ㅎ, vowels and palatalization | DONE_VERIFIED | ㅎ outputs scoped to partial Narrow model; approximations and phone conditions explained; [ɰi], [ø]/[ø̞], [y]/[wi] qualified by profile/status; palatalization restricted to licensed /i/-initial morphology. |
+| Linked documentation | DONE_VERIFIED | Native/Narrow printable tables, target-layer contract, evidence register, docs index, README, roadmap, acceptance gates, repository audit and handoff synchronized. |
+| Current benchmark methodology | DONE_VERIFIED | Current paired primary Exact/CER for UGTPHON/SIGMORPHON published; historical 11×6 table explicitly separated and not presented as current. |
+| Regression protection | DONE_VERIFIED on verified code/test head | Python and Browser regression suites, methodology contract and clean-wheel target-data checks passed. This documentation closeout commit requires the final exact-head rerun. |
+| Merge and deployment | TODO | PR #599 remains open; after final exact-head checks, merge and verify Pages/live smoke. |
 
 ## Current paired benchmark — run 50690401140
 
@@ -33,21 +31,21 @@
 | Phonemic | 69/2,702 (2.5537%) / 39.5076% | 15/998 (1.5030%) / 40.9623% |
 | Narrow v36 | 197/2,702 (7.2909%) / 23.6498% | 0/998 (0%) / 22.8801% |
 
-Eligible/scored: UGTPHON 2,703/2,702; SIGMORPHON 999/998 (one unresolved item per corpus). Broad Standard and Extended Broad had zero prediction and status differences across 2,703 and 999 paired occurrences respectively. Dot-only-normalized Narrow Exact (68.43% / 58.12%) and candidate-oracle Exact (8.85% / 0%) are separate diagnostics and must not replace primary Exact/CER. The references are not independently adjudicated speaker-matched Narrow gold; these are corpus-annotation agreement scores, not acoustic accuracy or Ukrainian target accuracy.
+Eligible/scored: UGTPHON 2,703/2,702; SIGMORPHON 999/998 (one unresolved input per corpus). Broad Standard and Extended Broad had zero prediction and status differences across all paired occurrences. Current scores use single-primary NFC scoring; the older 11×6 matrix uses Alternative-aware Exact, so the percentages are not directly comparable. Dot-only and candidate-oracle diagnostics remain separate and are not accuracy scores. Corpus annotations are not independently adjudicated speaker-matched Narrow gold; no acoustic or Ukrainian target-accuracy claim is made.
 
 ## Verification evidence
 
-- Code/test head before the latest documentation and benchmark-test additions: `93ce225b8e944bd7286890ef10a77b96c5ef1227`.
-- Exact-head checks on that code/test head passed: Tests [50690401227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401227), Verify [50690401122](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401122), responsive rendered review [50690401144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401144), multi-engine diagnostic [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140), and master/research artifacts [50690401235](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401235). Browser G2P [50690401134](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401134), paired Native-vs-g2pk [50690401146](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401146), optional g2pK [50690401127](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401127), external UGTPHON [50690401183](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401183), holdout integrity [50690401171](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401171), and case-register extraction [50690401167](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401167) also passed.
-- The multi-engine diagnostic completed core UGTPHON/SIGMORPHON comparisons and artifact generation. Its supplemental six-corpus status explicitly records `BLOCKED_EXTERNAL_SOURCE`; the absence of those scores is not a failed core comparison.
-- The latest two documentation/test commits add the paired benchmark display and a regression assertion; all checks must be rerun on the final PR head before merge.
-- Local clone/test execution remains unavailable: `git ls-remote` could not resolve `github.com`. Hosted GitHub CI is the verification path.
-- Preserved: IPA remains the sole target-adapter input; exact source IPA, modifiers, tie bars, mapping IDs, status, provenance and trace remain intact. Provisional correspondences remain candidate-only.
-- Research limits: Narrow v36 remains `partial-research-only`; independent speaker/audio validation of all ㅎ environments and independent Ukrainian target adjudication/accuracy measurement remain open. These limits do not invalidate internal adapter/software acceptance.
+- **Exact-head Tests/Verify:** [run 50750776800](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750776800) — PASS on code/test head `c3cce6b619c63d71253eff44829ea71874fb961b`: Python regression/data integrity, Browser release gate, generated-page verification, Playwright smoke and clean wheel installation all passed. Conditional NIKL metadata-only job was SKIPPED, not passed.
+- **Responsive visual review:** [run 50750210493](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210493) — PASS at desktop/tablet/mobile viewports. The later change to `system.html` was wording-only and did not alter layout.
+- **Core paired benchmark:** [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140) — PASS for current paired Broad/Phonemic/Narrow UGTPHON and SIGMORPHON reports.
+- **Core diagnostics and generated artifacts:** Browser G2P [50750210521](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210521), paired Native-vs-g2pk [50750210482](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210482), external UGTPHON [50750210499](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210499), optional g2pK [50750210485](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210485), master/research artifacts [50750210524](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210524) and exhaustive test-case extraction [50750210559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210559) — PASS.
+- **Supplemental six-corpus Narrow matrix:** `BLOCKED_EXTERNAL_SOURCE`. K-SPAN v2.1 canonical Dataverse endpoints returned HTTP 403; the institutional mirror failed DNS. No Seoul/K-SPAN/IPA-Dict six-corpus Narrow scores were produced. Core UGTPHON/SIGMORPHON comparisons are unaffected.
+- **Local execution:** local clone/npm/pytest execution unavailable because the environment could not resolve `github.com`; hosted GitHub CI provided the verification.
+- **Preserved:** IPA remains the sole target-adapter input; exact source IPA, modifiers, tie bars, mapping IDs, provenance and selected/provisional statuses remain intact.
 
 ## Readiness
 
-The adapter and documentation implementation is complete in the PR branch; exact-head verification after the latest edits and merge/deployment are still pending. The repository is therefore a verified research implementation candidate, not yet a newly deployed release. No independent acoustic-accuracy or Ukrainian target-accuracy claim is made.
+The implementation and verified code/test head are complete. This closeout is documentation-only; its new commit must pass the final exact-head check before merge. PR #599 is not yet merged or newly deployed. The repository remains a research implementation: Narrow source phonology is `partial-research-only`, and independent acoustic plus Ukrainian target-accuracy adjudication remain open research work.
 ---
 
 # Historical execution checkpoint — comprehensive repository audit (2026-12-14; superseded)
