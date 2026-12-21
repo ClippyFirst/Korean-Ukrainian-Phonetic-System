@@ -8,7 +8,17 @@
 
 This README retains detailed engineering notes, dated benchmark snapshots and historical research checkpoints. For the current user-facing explanation, start with `system.html`; do not treat old dated sections below as current runtime documentation. Current Narrow v36 target-adapter acceptance is governed by DEC-2026-014; older dated notes that list an external reference set as a prerequisite for enabling the selected mappings are historical and superseded.
 
-## Current repository state — 2026-12-14
+## Current repository state — methodology/adapter reconciliation 2026-12-21
+
+- **Latest verified mainline baseline at start of this audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Current work:** PR #599 contains the methodology/adapter reconciliation and is open. Exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed on code/test head `cfa71770c5b3a97e7c659d8f27b6e9e7e06e3985`; merge and production deployment have not yet occurred.
+- **Target adapter:** `target_compatible=true` for the declared 57 selected Narrow v36 phones/sequences (83 model-selected rows, 28 provisional candidate-only rows); source phonology remains `partial-research-only`.
+- **Shared aspiration:** [sʰ] maps to `с'` in shared/default and Narrow v36. Selected fortis outputs use project doubling (`кк тт пп сс чч`), explicitly not phonetic gemination.
+- **Methodology corrections:** [il.k͈o]→`ілкко`; complex coda rows, profile-specific [ɕʰ], ㅎ approximations, palatalization conditions and vowel variant statuses follow the active implementation.
+- **Current paired benchmark:** run [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140) reports Broad/Phonemic/Narrow primary Exact and CER on UGTPHON and SIGMORPHON; Broad Standard and Extended Broad are identical by contract. Narrow strict Exact is 7.29% on UGTPHON and 0% on SIGMORPHON. These are corpus-annotation agreement scores, not independent acoustic or Ukrainian target-accuracy scores.
+- **Benchmark boundary:** the 11×6 table below remains a historical 2026-12-07 snapshot. The supplemental Seoul/K-SPAN/IPA-Dict Narrow run is blocked by K-SPAN v2.1 HTTP 403 and institutional-mirror DNS failure; no six-corpus scores are claimed.
+
+## Historical repository state — 2026-12-14 (superseded)
 
 - **Public service:** GitHub Pages is deployed; the mainline Pages and live practical-mode browser smoke passed.
 - **Latest verified mainline baseline at start of this audit:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`. PR #587 was squash-merged into `main` as `4806c0ba7f6d280ab76af115f5ece71d690ee628`.

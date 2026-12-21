@@ -1,6 +1,18 @@
 # Repository structure and ownership guide
 
-## Current repository state — comprehensive audit 2026-12-14
+## Current repository state — methodology/adapter reconciliation 2026-12-21
+
+- **Latest verified mainline baseline at audit start:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Current work:** PR #599 reconciles `system.html`, source registries and Native/Narrow correspondence appendices. Exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed on code/test head `cfa71770c5b3a97e7c659d8f27b6e9e7e06e3985`; merge and post-merge deployment smoke remain pending.
+- **Target adapter:** `target_compatible=true` for the 57 selected Narrow v36 phones/sequences; 83 rows are model-selected and 28 remain provisional. Source phonology is still `partial-research-only`.
+- **Shared/default [sʰ]:** `с'`; Narrow v36 agrees. Selected fortis phones use `кк тт пп сс чч` as project notation, not phonetic gemination.
+- **Benchmark freshness:** the public 11×6 numerical matrix remains the 2026-12-07 historical snapshot. Current paired Broad/Phonemic/Narrow primary Exact/CER for UGTPHON and SIGMORPHON are published from [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140); supplemental six-corpus Narrow remains blocked by K-SPAN v2.1 HTTP 403 and mirror DNS failure.
+
+---
+
+# Repository structure and ownership guide
+
+## Historical repository state — comprehensive audit 2026-12-14 (superseded)
 
 - **Latest verified mainline baseline before PR #587:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`. PR #587 merge commit: `4806c0ba7f6d280ab76af115f5ece71d690ee628` (squash).
 - **Public methodology:** `system.html` is the self-contained user-facing explanation; `docs/WEB-SERVICE-USER-GUIDE.md` is the interface manual; `docs/methodology.md` is the technical research and benchmark archive.

@@ -1,4 +1,24 @@
-# Current continuation — comprehensive repository audit (2026-12-14)
+# Current continuation — public methodology and target-adapter reconciliation (2026-12-21)
+
+- **Latest verified mainline baseline at start of this audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Baseline:** main `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`; working branch `docs/methodology-fortition-adapter-alignment`; PR [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599).
+- **Implementation:** public methodology, shared/Narrow target tables, linked contract, evidence register and tests now describe the actual IPA-first target adapter. Source Korean phonology was not broadened to force a green result.
+- **DONE_VERIFIED on code head — shared aspiration and fortition:** shared/default and Narrow [sʰ]→с'; selected fortis targets кк, тт, пп, сс, чч; doubling is explicitly a project marker, not phonetic gemination.
+- **DONE_VERIFIED on code head — methodology corrections:** [il.k͈o]→ілкко; coda rows ㄳ [k̚]→к, ㄷ [t̚]→т, ㅄ [p̚]→п; shared [ɕʰ]→ш vs Narrow [ɕʰ]→с'ь; profile-specific vowels, qualified palatalization and Narrow-scoped ㅎ approximations.
+- **DONE_VERIFIED on code head — target contract:** `target_compatible=true` for the selected 57 Narrow phones/sequences, which remain covered by 28 profile overrides and 29 inherited shared mappings; 83 selected and 28 provisional rows retain their statuses. Narrow source phonology remains `partial-research-only`.
+- **Current benchmark — run [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140):** Broad, Phonemic and Narrow primary Exact/CER are refreshed on UGTPHON and SIGMORPHON. Broad Standard and Extended Broad are identical by contract. Narrow primary Exact is 7.29% on UGTPHON and 0% on SIGMORPHON; corpus-reference agreement is not speaker-level acoustic accuracy.
+- **Historical matrix:** the public 11×6 table remains a dated 2026-12-07 snapshot, not current performance. No replacement 11×6 run was produced.
+- **BLOCKED_EXTERNAL_SOURCE:** supplemental Seoul/K-SPAN/IPA-Dict Narrow matrix has no scores because K-SPAN v2.1 returns HTTP 403 at canonical endpoints and the institutional mirror fails DNS.
+- **DONE_VERIFIED — regression protection:** methodology tests include paired benchmark figures, exact examples, coda rows, fortition and profile-specific IPA target mappings. Exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed Python, Browser release-gate, generated-page, Playwright and clean-wheel checks.
+- **Preserved:** IPA-first target adapter boundary, source IPA, morphological licenses, provenance, selected/provisional states and fail-closed handling.
+- **Research limits:** independent ㅎ speaker/audio validation and Ukrainian target-accuracy adjudication remain open; these are research certification limits, not blockers to internal adapter software acceptance.
+- **Acceptance:** exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed. Responsive review [50750210493](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210493) passed on the preceding visually equivalent layout. Remaining: merge PR #599 and verify post-merge Pages/live smoke.
+- **Local execution:** local clone and npm/pytest commands remain unavailable because this environment cannot resolve `github.com`; hosted GitHub CI is used.
+
+**Readiness:** exact-head verified research implementation candidate; not newly deployed until PR #599 is merged and post-merge smoke passes.
+---
+
+# Historical continuation — comprehensive repository audit (2026-12-14; superseded)
 
 - **Latest verified mainline baseline at audit start:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`; PR #587 merge commit: `4806c0ba7f6d280ab76af115f5ece71d690ee628`.
 - **DONE_VERIFIED — mainline software release:** exact-main Tests, Verify, Pages, responsive review and research artifact runs passed; 1,879/1,879 browser tests were recorded in the pre-audit baseline suite.

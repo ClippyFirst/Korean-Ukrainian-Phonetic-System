@@ -13,6 +13,8 @@ const narrowTable = read('docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md'
 const archive = read('docs/methodology.md');
 const evidenceRegister = read('docs/METHODOLOGY-CLAIMS-AND-EVIDENCE-REGISTER-2026-10-30.md');
 const sourceRegister = read('research/SOURCE-REGISTER.csv');
+const sharedTargetOverrides = read('data/korean/ipa_target_overrides.csv');
+const narrowTargetOverrides = read('data/korean/narrow_v36_ipa_target_overrides.csv');
 const debateReview = read('docs/METHODOLOGY-DEBATE-REVIEW-2026-10-30.md');
 const gates = read('research/ACCEPTANCE-GATES.md');
 const main = read('src/main.js');
@@ -45,9 +47,9 @@ test('the public UI and user guide describe the two current browser engines and 
 });
 
 test('the Ukrainian target method preserves IPA-first mapping distinctions and aspiration convention', () => {
-  for (const term of ['/d͡z/','/d͡ʒ/','/ɡ/','/ɦ/','/x/','/kʰ tʰ pʰ/',"к' т' п'","с'ь",'/k͈ t͈ p͈ s͈/','/ɰi/','йі']) assert.ok(system.includes(term), 'public methodology must explain ' + term);
-  assert.match(system, /Апостроф після приголосного в цьому профілі позначає придих/u);
-  assert.match(system, /не читається як «х»/u);
+  for (const term of ['/d͡z/','/d͡ʒ/','/ɡ/','/ɦ/','/x/','/kʰ tʰ pʰ/',"к', т', п'","с'ь",'/k͈ t͈ p͈ s͈/','[ɰi]','йі']) assert.ok(system.includes(term), 'public methodology must explain ' + term);
+  assert.match(system, /Апостроф одразу після приголосного позначає придих/u);
+  assert.match(system, /не читається як окремий звук «г» чи «х»/u);
   assert.match(system, /Г, ґ і х позначають різні звукові категорії/u);
   assert.match(target, /\| 111 \| 83 model-selected, 28 provisional \|/u);
   assert.match(target, /target_compatible=true/u);
@@ -135,13 +137,38 @@ test('public methodology covers the phonetic method within the nine-section stru
   assert.match(system, /11\s*172/u);
   assert.doesNotMatch(system, /Переглянута романізація|ханча|ліцензія|обмеження|Дослідницькі матеріали/u);
 });
+test('public methodology examples and correspondence tables match the active target policy', () => {
+  assert.match(system, /\[il\.k͈o\][\s\S]{0,120}ілкко/u);
+  assert.doesNotMatch(system, /[→:]\\s*ілко/u);
+  assert.match(system, /\[sʰ\][\s\S]{0,100}с'/u);
+  assert.match(system, /Спільний адаптер<\/td><td>\[sʰ\]<\/td><td><strong>с'<\/strong><\/td>/u);
+  assert.match(sharedTargetOverrides, /^KUA-IPA-043,sʰ,с',model-selected,/mu);
+  assert.match(narrowTargetOverrides, /N36-UKR-104.*sʰ.*с'/u);
+  assert.ok(system.includes('<tr><td>ㄳ</td><td>ㄱ+ㅅ</td><td>[k̚]</td><td>к</td><td>[k̚]</td><td>к</td></tr>'));
+  assert.ok(system.includes('<tr><td>ㄷ</td><td>ㄷ</td><td>[t̚]</td><td>т</td><td>[t̚]</td><td>т</td></tr>'));
+  assert.ok(system.includes('<tr><td>ㅄ</td><td>ㅂ+ㅅ</td><td>[p̚]</td><td>п</td><td>[p̚]</td><td>п</td></tr>'));
+  assert.match(system, /\[k͈\], \[t͈\], \[p͈\], \[s͈\][\s\S]{0,180}кк, тт, пп, сс/u);
+  assert.match(system, /\[t͡ɕ͈\][\s\S]{0,100}чч/u);
+  assert.match(narrowTable, /\[k͈\].*кк/u);
+  assert.match(narrowTable, /\[t͡ɕ\].*ч/u);
+  assert.match(narrowTable, /\[t͡ɕ͈\].*чч/u);
+  assert.match(narrowTable, /\[sʰ\].*с'/u);
+  assert.match(narrowTable, /\[s͈\].*сс/u);
+  assert.doesNotMatch(narrowTable, /фортиція не означає подвоєння|\[t͡ɕ\] \| ць|\[t͡ɕ͈\] \| цць/u);
+});
+
 test('methodology gives conditional phonetic examples and documents profile conventions', () => {
   for (const term of ['국물','신라','같이','좋다','학교','꽃이','ㄱ, ㄷ, ㅂ','ㄲ, ㄸ, ㅃ','дзвінкість','фортиція','придих','model-selected','provisional']) assert.ok(system.includes(term), 'methodology must include ' + term);
   assert.match(system, /умови застосування/iu);
   assert.match(system, /сфера дії правила залежить від контексту/u);
   assert.match(system, /практична конвенція проєкту/u);
   assert.match(system, /Native broad v2 використовує проєктне подвоєння приголосного/u);
-  assert.match(system, /подвоєння застосовується лише в Native broad v2/u);
+  assert.match(system, /Як і Native broad v2, Narrow v36 передає вибрані фортиційні приголосні подвоєнням/u);
+  assert.doesNotMatch(system, /подвоєння застосовується лише в Native broad v2/u);
+  assert.match(system, /\[sʰ\].{0,80}с'/u);
+  assert.match(system, /\[t͡ɕ\].{0,80}ч/u);
+  assert.match(system, /\[t͡ɕ͈\].{0,80}чч/u);
+  assert.match(system, /\[t͡ɕʰ\].{0,80}ч'/u);
   assert.match(system, /83 model-selected відповідники Narrow v36 формують прийнятий запис/u);
   assert.match(system, /28 provisional залишаються кандидатними/u);
 });
@@ -291,6 +318,23 @@ test('weighted benchmark scores are reproducible from the displayed Exact and CE
     const marked = matrix.filter(row=>row.raw[track+1].includes('class="benchmark-winner"')).map(row=>row.values[0]);
     assert.deepEqual(marked, expected, 'green winner cells must match the calculated track winner');
   }
+});
+
+test('current paired IPA-profile benchmark is distinct from the historical 11x6 matrix', () => {
+  for (const term of [
+    'Актуальний парний прогін IPA-профілів — 2026-12-20',
+    'Broad (Standard = Extended Broad)',
+    'Exact 3,26% (88/2702)', 'CER 28,36%',
+    'Exact 2,81% (28/998)', 'CER 30,29%',
+    'Exact 2,55% (69/2702)', 'CER 39,51%',
+    'Exact 1,50% (15/998)', 'CER 40,96%',
+    'Exact 7,29% (197/2702)', 'CER 23,65%',
+    'Exact 0,00% (0/998)', 'CER 22,88%',
+    '68,43%', '58,12%', 'BLOCKED_EXTERNAL_SOURCE',
+    '50690401140', 'speaker-matched Narrow gold'
+  ]) assert.ok(system.includes(term), 'current paired benchmark must include ' + term);
+  assert.match(system, /11×6 матриця нижче залишається історичним зрізом/u);
+  assert.match(system, /Це не повторна 11×6 матриця/u);
 });
 
 test('separate Seoul full-corpus, Soft-availability and MFA diagnostics remain visible but outside the 11x6 score', () => {

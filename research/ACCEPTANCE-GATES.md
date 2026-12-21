@@ -1,6 +1,29 @@
 # Acceptance gates
 
-## Current acceptance status — comprehensive audit (2026-12-14)
+## Current acceptance status — methodology/adapter reconciliation (2026-12-21)
+
+- **Latest verified mainline baseline at start of this audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
+- **Baseline:** main `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`; PR [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System), branch `docs/methodology-fortition-adapter-alignment`.
+- **Narrow v36 target adapter:** `target_compatible=true` for 57 selected phones/sequences through 28 profile overrides and 29 inherited shared mappings; 83 rows are `model-selected`, 28 remain `provisional`.
+- **Registry totals:** 111 rows in the Narrow v36 registry (83 `model-selected`, 28 `provisional`); provisional rows remain candidate-only.
+- **Cross-runtime parity inventory:** 36,811 IPA inputs in the established parity fixture set; the current exact-head PR checks include Browser/Python adapter regressions.
+- **Source profile boundary:** Narrow v36 remains `partial-research-only`; software adapter acceptance does not mean measured Ukrainian target accuracy or independent acoustic accuracy.
+- **Current aspiration:** shared/default and Narrow [sʰ]→`с'`; shared [ɕʰ]→`ш`, Narrow [ɕʰ]→`с'ь`.
+- **Current fortition:** selected targets use project doubling `кк тт пп сс чч`; it is not a claim of phonetic gemination. Alveolo-palatal affricates use [t͡ɕ]→ч, [t͡ɕ͈]→чч, [t͡ɕʰ]→ч'.
+- **Methodology:** [il.k͈o]→`ілкко`; complex coda rows, profile-specific vowels, qualified palatalization and Narrow-scoped ㅎ approximations match the implementation.
+- **Current paired benchmark:** run [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140) provides current Broad/Phonemic/Narrow primary Exact/CER for UGTPHON and SIGMORPHON. Standard Broad and Extended Broad are identical by contract.
+- **Historical 11×6:** remains the 2026-12-07 snapshot; it is not represented as current engine performance.
+- **External block:** supplemental Seoul/K-SPAN/IPA-Dict Narrow matrix is `BLOCKED_EXTERNAL_SOURCE`; K-SPAN v2.1 canonical endpoints returned HTTP 403 and the institutional mirror failed DNS. No six-corpus Narrow scores were produced.
+- **Verification — DONE_VERIFIED:** exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed on code/test head `cfa71770c5b3a97e7c659d8f27b6e9e7e06e3985` (Python, Browser release gate, generated pages, Playwright, clean wheel and Native/shared [sʰ] distinction regression). Responsive review [50750210493](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210493), paired benchmark [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140) and master/research artifacts [50750210524](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210524) passed.
+- **Release:** PR #599 remains open; exact-head software gates passed. Merge and post-merge Pages/live smoke are outstanding.
+
+---
+
+---
+
+# Acceptance gates
+
+## Historical acceptance status — comprehensive audit (2026-12-14; superseded)
 
 - **Latest verified mainline baseline at audit start:** `c9f4327b239cc20836f0c6db34c6327f8924b13e`; PR #587 merge commit: `4806c0ba7f6d280ab76af115f5ece71d690ee628`.
 - **Runtime contract:** practical conversion uses browser g2pK. Detailed analysis selects Native broad v2 or Narrow v36. The active morphology policies are Strict and Soft; Super-soft is retired.

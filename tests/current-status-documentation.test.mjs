@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = path => readFileSync(join(root, path), 'utf8');
-const baseline = 'c9f4327b239cc20836f0c6db34c6327f8924b13e';
+const baseline = '02f5ccd0fbd4611227b3dca72ddf006deffd5df8';
 
 test('current repository summaries identify the verified audit baseline, not its parent', () => {
   const checks = [
@@ -23,7 +23,7 @@ test('current repository summaries identify the verified audit baseline, not its
       'README.md': '> **Benchmark snapshot',
       'docs/MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md': '## Previous mainline closeout',
       'docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md': '## Prior exact-head verification observed',
-      'docs/REPOSITORY-STRUCTURE.md': '\\n---',
+      'docs/REPOSITORY-STRUCTURE.md': '\n---',
       'research/ACCEPTANCE-GATES.md': '\n---',
       'research/ROADMAP.md': '\n---',
     };
@@ -39,6 +39,20 @@ test('current release evidence points to the latest exact-main workflow runs', (
   for (const run of ['49240074346', '49240074318', '49240074337', '49240074326', '49240074245']) {
     assert.ok(readme.includes(run), 'README is missing latest exact-main run ' + run);
   }
+});
+
+test('shared [sʰ] target is distinguished from Native broad source-phonology output', () => {
+  const native = read('docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md');
+  assert.match(native, /Native broad v2 у базовому рядку ㅅ формує \[s\], а не \[sʰ\]/u);
+  assert.match(native, /\[sʰ\][\s\S]*спільного\/default IPA-адаптера[\s\S]*с'/u);
+  assert.match(native, /не твердження, що Native broad генерує \[sʰ\]/u);
+
+  const narrow = read('docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md');
+  assert.match(narrow, /\| ㅅ \| \[sʰ\] \/ \[ɕʰ\] \| с' \/ с'ь \|/u);
+
+  const evidence = read('docs/METHODOLOGY-CLAIMS-AND-EVIDENCE-REGISTER-2026-10-30.md').split('\n# 2026-12-12')[0];
+  assert.match(evidence, /Fortition is represented consistently[\s\S]*DONE_VERIFIED/u);
+  assert.match(evidence, /Aspirated alveolar sibilant retains aspiration[\s\S]*DONE_VERIFIED/u);
 });
 
 test('current Narrow v36 summaries distinguish accepted target inventory from partial source phonology', () => {

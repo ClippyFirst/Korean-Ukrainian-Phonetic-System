@@ -1,19 +1,23 @@
 # Documentation map
 
-## Public methodology and user guide — 2026-12-14
+## Public methodology and user guide — 2026-12-21
 
 The [public methodology](../system.html) is the self-contained linguistic explanation: Hangul composition, Korean phonological processes and their conditions, IPA notation, Ukrainian adaptation principles, information loss, worked examples, and verification boundaries. The [user guide](WEB-SERVICE-USER-GUIDE.md) remains the interface manual. The public methodology embeds the profile correspondence tables directly in expandable sections. The Native and Narrow v36 printable tables remain reference appendices; registries, schemas and evidence records remain separate sources of truth.
 
-## Current runtime and target adapter — 2026-12-14
+## Current runtime and target adapter — 2026-12-21
 
 - **Practical path:** browser g2pK surface spelling → inspectable IPA → project IPA→Ukrainian compatibility renderer with a per-segment trace. This is a practical baseline, not the exact typed Narrow v36 profile gate.
 - **Detailed research path:** ClippyFirst Native broad v2 or Narrow v36. Native broad also uses the raw IPA compatibility renderer; Narrow v36 uses the typed, exact-profile allowlisted adapter.
 - **Morphology policies:** Strict and Soft only. Soft adds typed, low-confidence fallback to unresolved spans; it does not certify those candidates as correct.
-- **Ukrainian target:** shared/default IPA mappings remain separate from the profile-isolated Narrow v36 overlay. The Narrow overlay has **111 rows: 83 model-selected and 28 provisional**; 57 selected phones/sequences are covered by 28 Narrow-specific overrides plus 29 inherited shared mappings. The alveolo-palatal series is now consistent across all engines: `t͡ɕ → ч`, `t͡ɕ͈ → чч`, `t͡ɕʰ → ч'`; see [DEC-2026-015](../research/DECISION-LOG.md#dec-2026-015--unify-alveolo-palatal-affricate-targets-across-all-engines) and [PR #597](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/597).
+- **Ukrainian target:** shared/default IPA mappings remain separate from the profile-isolated Narrow v36 overlay. The Narrow overlay has **111 rows: 83 model-selected and 28 provisional**; 57 selected phones/sequences are covered by 28 Narrow-specific overrides plus 29 inherited shared mappings. Shared/default and Narrow v36 now both mark [sʰ] as `с'`; selected fortis outputs use project doubling (`кк`, `тт`, `пп`, `сс`, `чч`). The alveolo-palatal series is now consistent across all engines: `t͡ɕ → ч`, `t͡ɕ͈ → чч`, `t͡ɕʰ → ч'`; see [DEC-2026-015](../research/DECISION-LOG.md#dec-2026-015--unify-alveolo-palatal-affricate-targets-across-all-engines) and [PR #597](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/597).
 - **Narrow status:** `target_compatible=true` for the selected target inventory under DEC-2026-014. The source-phonology profile remains `partial-research-only`; 28 provisional mappings remain candidate-only.
 - **Evidence boundary:** finite combination closure and Python/Browser parity establish deterministic software behavior. They do not establish measured Ukrainian target accuracy.
 
 See the [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Strict/Soft contract](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md), [acceptance gates](../research/ACCEPTANCE-GATES.md) and [latest execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
+
+## Methodology/adapter reconciliation — 2026-12-21
+
+[PR #599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599) aligns the public methodology with the active IPA target registries. It corrects the [sʰ] shared mapping to `с'`, the `[il.k͈o] → ілкко` example, complex-coda outputs, selected fortition in both profiles, profile-specific [ɕʰ], the ㅎ approximation notes, and vowel/palatalization scope. The linked [Narrow v36 table](CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md) and [Ukrainian target contract](ukrainian-target-layer.md) are updated too. Exact-head CI is pending; do not mark this correction release-verified until all required checks pass.
 
 ## Repository maintenance — comprehensive repository audit 2026-12-14
 

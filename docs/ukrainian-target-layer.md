@@ -1,12 +1,19 @@
 # Ukrainian target layer
 
-## Current contract — 2026-12-20
+## Current contract — 2026-12-21
 
 The target pipeline is:
 
 `Korean orthography → structural and supported morphological analysis → Korean surface IPA → ClippyFirst IPA correspondence → Ukrainian practical orthography`.
 
 **The Ukrainian renderer accepts IPA, not Hangul or Jamo.** It uses longest-match tokenization, canonical correspondences and explicit sequence overrides, and returns a per-segment trace with mapping ID, status, provenance, and word/syllable alignment. A parallel Hangul→Ukrainian shortcut is not permitted.
+
+### Current aspiration and fortition conventions
+
+- Aspiration is marked by the project apostrophe immediately after the Ukrainian consonant. In particular, **[sʰ] → с'** in both the shared/default adapter and Narrow v36; the earlier shared mapping to plain с incorrectly discarded the aspiration cue.
+- The fronted aspirated sibilant is profile-specific: **[ɕʰ] → ш** in the shared/default adapter and **[ɕʰ] → с'ь** in Narrow v36. Narrow longest-match sequences retain the same convention in forms such as с'я, с'ьо, с'є, с'і and с'ю.
+- Selected fortis phones preserve the project distinction by doubling the Ukrainian base: **[k͈] → кк, [t͈] → тт, [p͈] → пп, [s͈] → сс, [t͡ɕ͈] → чч**. This applies to Native/default and Narrow v36 where those phones are selected.
+- Doubling is a project orthographic marker for fortisness, not a claim of phonetic gemination or Ukrainian phonemic length. The original IPA modifier ͈ remains visible in the IPA result and mapping trace.
 
 ### Current runtime ownership
 
@@ -188,7 +195,7 @@ The registry now contains 46 unique overrides (40 `model-selected`, 6 `provision
 
 After the first 13-map expansion, the recovered 24-form workflow reported **15/24 Narrow v36 research candidates** (run [48140791741](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48140791741), artifact [16204830903](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48140791741/artifacts/16204830903)). The four remaining IPA-unmapped forms at that tested code head were `협력` (`ç`), `석류` (`sʰ`), `훗일` (`ɸʷ`), and `영영` (`jʌ̹`). The five unresolved-phonology forms remained correctly blocked.
 
-The subsequent 4-map batch adds `jʌ̹ → йо` and `sʰ → с` as profile-based correspondences, plus provisional candidate-only approximations `ç → хь` and `ɸʷ → ф`. A fifth direct correspondence `x → х` was added for the Narrow [x] segment, bringing the registry to 46 rows (40 model-selected, 6 provisional). The 46-row Strict diagnostic [48143198040](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48143198040), artifact [16206048292](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48143198040/artifacts/16206048292), also verifies **19/24 Narrow v36 Strict research candidates**. All four previously IPA-unmapped forms now produce candidates; `협력` and `훗일` carry provisional mapping status. The five unresolved-phonology forms remain blocked upstream. This remains candidate availability, not target accuracy.
+The subsequent 4-map batch adds `jʌ̹ → йо` and `sʰ → с'` as profile-based correspondences; the shared target now preserves aspiration consistently with Narrow v36. It also records provisional candidate-only approximations `ç → хь` and `ɸʷ → ф` in that historical snapshot; the current Narrow v36 selected map uses `ç → х`. A fifth direct correspondence `x → х` was added for the Narrow [x] segment, bringing the registry to 46 rows (40 model-selected, 6 provisional). The 46-row Strict diagnostic [48143198040](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48143198040), artifact [16206048292](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/48143198040/artifacts/16206048292), also verifies **19/24 Narrow v36 Strict research candidates**. All four previously IPA-unmapped forms now produce candidates; `협력` and `훗일` carry provisional mapping status. The five unresolved-phonology forms remain blocked upstream. This remains candidate availability, not target accuracy.
 
 
 ### Strict/Soft holdout coverage extension
@@ -232,18 +239,19 @@ The authored convention can be published as a clearly labelled project mapping w
 
 ## Historical runtime implementation decisions — 2026-12-09 (current target-adapter status superseded by DEC-2026-014)
 
-The research comparison has now been implemented as a **profile-isolated Narrow v36 target map**. It is not a global rewrite of the shared Native/default correspondences. The runtime profile key is `clippyfirst-korean-narrow-contextual-allophones-v36`; only a typed result carrying that exact profile selects `data/korean/narrow_v36_ipa_target_overrides.csv`. Typed candidate adaptation additionally requires profile version `36` and level `narrow`; mismatched metadata or a missing Narrow registry fails closed. At the time of this 2026-12-09 implementation snapshot, the profile allowlist was empty. DEC-2026-014 later superseded that state by allowlisting the exact typed profile for its 57 selected phones/sequences. The source-phonology profile remains partial-research-only; provisional rows remain candidate-only. Native and unprofiled callers continue to use `canonical_correspondence.csv` and `ipa_target_overrides.csv` unchanged.
+The research comparison has now been implemented as a **profile-isolated Narrow v36 target map**. It is not a global rewrite of the shared Native/default correspondences. The runtime profile key is `clippyfirst-korean-narrow-contextual-allophones-v36`; only a typed result carrying that exact profile selects `data/korean/narrow_v36_ipa_target_overrides.csv`. Typed candidate adaptation additionally requires profile version `36` and level `narrow`; mismatched metadata or a missing Narrow registry fails closed. At the time of this 2026-12-09 implementation snapshot, the profile allowlist was empty. DEC-2026-014 later superseded that state by allowlisting the exact typed profile for its 57 selected phones/sequences. The source-phonology profile remains partial-research-only; provisional rows remain candidate-only. Native and unprofiled callers used `canonical_correspondence.csv` and `ipa_target_overrides.csv` in this 2026-12-09 snapshot. On 2026-12-21 the shared/default [sʰ] target was aligned to `с'` without changing the profile-isolated Narrow overlay.
 
 The Narrow v36 registry contains 111 unique IPA keys: 83 model-selected practical correspondences and 28 provisional optional/candidate-only correspondences. The selected profile inventory has 57 items: 28 use profile-specific overrides and 29 inherit shared/default mappings (12 direct/near-exact and 17 nearest/compositional). “Model-selected” means an explicit authored nearest-target decision, not a measured Ukrainian reference label. Notes distinguish exact matches from approximations and state which source feature is lost. Candidate-only rows remain provisional and require the existing research-candidate opt-in.
 
 | Narrow v36 IPA | Ukrainian output | Decision | Rationale / loss |
 |---|---|---|---|
-| `[k͈ t͈ p͈ s͈]` | `к т п с` | nearest base | Place and manner are preserved; fortisness stays in IPA, not misleading doubled Ukrainian letters. |
+| `[k͈ t͈ p͈ s͈]` | `кк тт пп сс` | project fortition convention | Doubling is the project marker for fortisness, not a claim of Ukrainian gemination; ͈ remains in IPA/trace. |
 | `[kʰ tʰ pʰ]` | `к' т' п'` | nearest base + project aspiration marker | The apostrophe is a project-specific aspiration marker, not standard Ukrainian orthography; original ʰ remains inspectable in IPA/trace. |
 | `[t͡ɕ]` / `[t͡ɕ͈]` | `ч` / `чч` | project-wide practical convention | Both Native and Narrow v36 use the same Ukrainian base target `ч`; fortisness is preserved by doubling it as `чч`. The source IPA continues to distinguish the alveolo-palatal affricate and its fortis counterpart. |
 | `[t͡ɕʰ]` | `ч'` | nearest | Direct Korean–Ukrainian category comparison (Shim 2021) maps aspirated ㅊ to ч; the apostrophe marks aspiration; source IPA remains in the trace. |
 | `[d͡ʑ]` | `дж` | project practical target | Retains voicing and affrication with the shared project target; it is an approximation, not identity with alveolo-palatal [d͡ʑ]. |
-| `[ɕʰ]` | `с'ь` | nearest | Ukrainian soft с is a closer fronted sibilant than hard ш; the apostrophe marks aspiration; source IPA remains in the trace. |
+| `[sʰ]` | `с'` | project aspiration convention | The apostrophe immediately after с marks aspiration; this is now shared/default and Narrow v36 behavior. |
+| `[ɕʰ]` | `ш` (shared/default); `с'ь` (Narrow v36) | profile-specific | Shared/default and Narrow use different practical approximations; both preserve the exact source IPA and trace. |
 | `[ç]` | `х` | nearest | Use Ukrainian х and let the following softening vowel/context supply palatalization; do not insert fixed хь. |
 | `[ɸʷ]` | `ф` | nearest | Preserves voiceless labial frication; exact bilabial place/labialization are lost. |
 | `[β]` | `в` | nearest | Ukrainian в has context-conditioned labial approximant realizations; fully fricative [β] is not identical. |
