@@ -3,10 +3,10 @@
 ## Current repository state — methodology/adapter reconciliation 2026-12-21
 
 - **Latest verified mainline baseline at audit start:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
-- **Current work:** PR #599 reconciles `system.html`, source registries and Native/Narrow correspondence appendices; exact-head verification is pending.
+- **Current work:** PR #599 reconciles `system.html`, source registries and Native/Narrow correspondence appendices. Exact-head Tests/Verify [50750776800](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750776800) passed on code/test head `c3cce6b619c63d71253eff44829ea71874fb961b`; merge and post-merge deployment smoke remain pending.
 - **Target adapter:** `target_compatible=true` for the 57 selected Narrow v36 phones/sequences; 83 rows are model-selected and 28 remain provisional. Source phonology is still `partial-research-only`.
 - **Shared/default [sʰ]:** `с'`; Narrow v36 agrees. Selected fortis phones use `кк тт пп сс чч` as project notation, not phonetic gemination.
-- **Benchmark freshness:** the public 11×6 numerical matrix is marked as a 2026-12-07 historical snapshot pending a current-code rerun.
+- **Benchmark freshness:** the public 11×6 numerical matrix remains the 2026-12-07 historical snapshot. Current paired Broad/Phonemic/Narrow primary Exact/CER for UGTPHON and SIGMORPHON are published from [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140); supplemental six-corpus Narrow remains blocked by K-SPAN v2.1 HTTP 403 and mirror DNS failure.
 
 ---
 
