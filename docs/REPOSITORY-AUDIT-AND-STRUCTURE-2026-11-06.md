@@ -3,7 +3,7 @@
 ## Baseline and working branch
 
 - **Audit baseline main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
-- **Working branch:** `docs/methodology-fortition-adapter-alignment`; [PR #599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599).
+- **Merged PR:** [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599), squash merge `045ecce9ab834bec78926a2e66d6c8dc7f13d3be` on `main`.
 - **Scope:** align the public methodology and linked correspondence tables with the active shared/default and Narrow v36 IPA→Ukrainian adapters.
 - **Adapter status:** `target_compatible=true` for 57 selected Narrow v36 phones/sequences (28 profile overrides + 29 inherited shared mappings); source phonology remains `partial-research-only`.
 - **Preserved dependency gates:** `package-lock.json` clean-install/dependency checks — DONE_VERIFIED on the prior exact-main baseline; `requirements-ci` Python 3.11/3.12/3.13 lock checks — DONE_VERIFIED on the prior exact-main baseline.
@@ -21,7 +21,7 @@
 | Linked documentation | DONE_VERIFIED on code head | Native/Narrow printable tables, target-layer contract, evidence register, docs index, roadmap and master handoff updated. |
 | Current paired benchmark section | DONE_VERIFIED | Current Broad/Phonemic/Narrow primary metrics for UGTPHON/SIGMORPHON are in §09; historical 11×6 matrix remains labelled historical; supplemental six-corpus block is explicit. |
 | Regression and release gates | DONE_VERIFIED on verified code/test head | Exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed Python regression/data integrity, Browser release gate, generated-page verification, Playwright smoke and clean wheel installation, including the Native/shared [sʰ] distinction test. |
-| Merge and deployment | TODO | PR #599 remains open; merge and post-merge Pages/live smoke remain outstanding. |
+| Merge and deployment | DONE_VERIFIED | PR #599 merged as `045ecce9ab834bec78926a2e66d6c8dc7f13d3be`; post-merge Tests/Verify [50754210356](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210356), visual review [50754210350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210350), research artifacts [50754210354](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210354) and Pages/live practical-mode smoke [50754210338](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210338) passed. |
 
 ## Preserved boundaries and remaining evidence limits
 
@@ -32,7 +32,7 @@
 - Exact-head CI on code/test head `93ce225b8e944bd7286890ef10a77b96c5ef1227` passed Tests [50690401227](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401227), Verify [50690401122](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401122), responsive review [50690401144](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401144), multi-engine [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140), and research artifacts [50690401235](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401235). The newest benchmark-display/test edits require a final exact-head rerun.
 - Local clone and npm/pytest execution remain unavailable because this environment cannot resolve `github.com`; hosted CI is the verification path.
 
-**Readiness:** implementation and exact-head software verification are complete on the PR branch; merge and post-merge deployment/live smoke remain outstanding. No independent acoustic-accuracy or Ukrainian target-accuracy claim is made.
+**Readiness:** implementation is merged and deployed; exact-head software gates, post-merge Tests/Verify and live Pages practical-mode smoke passed. The current open-corpus diagnostic is still running; K-SPAN retrieval remains externally blocked in the prior completed run. No independent acoustic-accuracy or Ukrainian target-accuracy claim is made.
 ---
 
 # Historical remediation status — comprehensive repository audit (2026-12-14; superseded)

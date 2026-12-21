@@ -1,7 +1,7 @@
 # Current continuation — public methodology and target-adapter reconciliation (2026-12-21)
 
 - **Latest verified mainline baseline at start of this audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
-- **Baseline:** main `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`; working branch `docs/methodology-fortition-adapter-alignment`; PR [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599).
+- **Baseline:** main started at `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`; PR [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599) merged as `045ecce9ab834bec78926a2e66d6c8dc7f13d3be`.
 - **Implementation:** public methodology, shared/Narrow target tables, linked contract, evidence register and tests now describe the actual IPA-first target adapter. Source Korean phonology was not broadened to force a green result.
 - **DONE_VERIFIED on code head — shared aspiration and fortition:** shared/default and Narrow [sʰ]→с'; selected fortis targets кк, тт, пп, сс, чч; doubling is explicitly a project marker, not phonetic gemination.
 - **DONE_VERIFIED on code head — methodology corrections:** [il.k͈o]→ілкко; coda rows ㄳ [k̚]→к, ㄷ [t̚]→т, ㅄ [p̚]→п; shared [ɕʰ]→ш vs Narrow [ɕʰ]→с'ь; profile-specific vowels, qualified palatalization and Narrow-scoped ㅎ approximations.
@@ -12,10 +12,10 @@
 - **DONE_VERIFIED — regression protection:** methodology tests include paired benchmark figures, exact examples, coda rows, fortition and profile-specific IPA target mappings. Exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed Python, Browser release-gate, generated-page, Playwright and clean-wheel checks.
 - **Preserved:** IPA-first target adapter boundary, source IPA, morphological licenses, provenance, selected/provisional states and fail-closed handling.
 - **Research limits:** independent ㅎ speaker/audio validation and Ukrainian target-accuracy adjudication remain open; these are research certification limits, not blockers to internal adapter software acceptance.
-- **Acceptance:** exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed. Responsive review [50750210493](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210493) passed on the preceding visually equivalent layout. Remaining: merge PR #599 and verify post-merge Pages/live smoke.
+- **Acceptance — DONE_VERIFIED:** post-merge Tests [50754210356](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210356), Verify [50754210341](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210341), responsive review [50754210350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210350), research artifacts [50754210354](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210354), and Pages deployment/live practical-mode smoke [50754210338](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210338) passed. PR #599 merge commit: `045ecce9ab834bec78926a2e66d6c8dc7f13d3be`.
 - **Local execution:** local clone and npm/pytest commands remain unavailable because this environment cannot resolve `github.com`; hosted GitHub CI is used.
 
-**Readiness:** exact-head verified research implementation candidate; not newly deployed until PR #599 is merged and post-merge smoke passes.
+**Readiness:** merged and deployed research implementation; software acceptance is verified. Independent speaker/audio validation and Ukrainian target-accuracy adjudication remain research limits; supplemental K-SPAN matrix remains externally blocked.
 ---
 
 # Historical continuation — comprehensive repository audit (2026-12-14; superseded)

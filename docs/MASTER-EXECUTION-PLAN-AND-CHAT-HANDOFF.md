@@ -4,8 +4,9 @@
 
 - **Audit baseline main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
 - **Working branch:** `docs/methodology-fortition-adapter-alignment`.
-- **Implementation PR:** [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599), reused and expanded; no duplicate PR was created.
-- **Verified code/test head before this documentation closeout:** `c3cce6b619c63d71253eff44829ea71874fb961b`.
+- **Implementation PR:** [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599), reused, expanded and squash-merged.
+- **Final implementation merge commit:** `045ecce9ab834bec78926a2e66d6c8dc7f13d3be` (main).
+- **Verified PR code/test head:** `cfa71770c5b3a97e7c659d8f27b6e9e7e06e3985`; exact-head Tests/Verify passed in [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900).
 - **Scope:** reconcile public methodology, linked correspondence tables, target registries and tests with actual shared/default and Narrow v36 IPA→Ukrainian adapters. Korean source-phonology rules were not broadened to force benchmark gains.
 - **Adapter status:** `target_compatible=true` for 57 selected Narrow v36 phones/sequences (28 profile overrides + 29 inherited shared mappings); 83 rows are model-selected and 28 remain provisional. Source phonology remains `partial-research-only`.
 
@@ -21,7 +22,7 @@
 | Linked documentation | DONE_VERIFIED | Native/Narrow printable tables, target-layer contract, evidence register, docs index, README, roadmap, acceptance gates, repository audit and handoff synchronized. |
 | Current benchmark methodology | DONE_VERIFIED | Current paired primary Exact/CER for UGTPHON/SIGMORPHON published; historical 11×6 table explicitly separated and not presented as current. |
 | Regression protection | DONE_VERIFIED on verified code/test head | Python and Browser regression suites, methodology contract and clean-wheel target-data checks passed. This documentation closeout commit requires the final exact-head rerun. |
-| Merge and deployment | TODO | PR #599 remains open; after final exact-head checks, merge and verify Pages/live smoke. |
+| Merge and deployment | DONE_VERIFIED | PR #599 merged as `045ecce9ab834bec78926a2e66d6c8dc7f13d3be`; post-merge Tests [50754210356](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210356), Verify [50754210341](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210341), visual review [50754210350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210350), master/research artifacts [50754210354](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210354), and Pages deployment plus live adversarial Korean practical-mode smoke [50754210338](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210338) passed. |
 
 ## Current paired benchmark — run 50690401140
 
@@ -35,17 +36,18 @@ Eligible/scored: UGTPHON 2,703/2,702; SIGMORPHON 999/998 (one unresolved input p
 
 ## Verification evidence
 
-- **Exact-head Tests/Verify:** [run 50750776800](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750776800) — PASS on code/test head `c3cce6b619c63d71253eff44829ea71874fb961b`: Python regression/data integrity, Browser release gate, generated-page verification, Playwright smoke and clean wheel installation all passed. Conditional NIKL metadata-only job was SKIPPED, not passed.
-- **Responsive visual review:** [run 50750210493](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210493) — PASS at desktop/tablet/mobile viewports. The later change to `system.html` was wording-only and did not alter layout.
+- **Exact-head Tests/Verify:** [run 50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) — PASS on code/test head `cfa71770c5b3a97e7c659d8f27b6e9e7e06e3985`: Python regression/data integrity, Browser release gate, generated-page verification, Playwright smoke and clean wheel installation all passed, including the Native/shared [sʰ] distinction regression. Conditional NIKL metadata-only job was SKIPPED, not passed.
+- **Post-merge verification:** Tests [50754210356](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210356) and Verify [50754210341](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210341) — PASS on main merge commit `045ecce9ab834bec78926a2e66d6c8dc7f13d3be`.
+- **Responsive visual review:** [post-merge run 50754210350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210350) — PASS on the merged mainline at desktop/tablet/mobile viewports.
 - **Core paired benchmark:** [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140) — PASS for current paired Broad/Phonemic/Narrow UGTPHON and SIGMORPHON reports.
 - **Core diagnostics and generated artifacts:** Browser G2P [50750210521](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210521), paired Native-vs-g2pk [50750210482](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210482), external UGTPHON [50750210499](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210499), optional g2pK [50750210485](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210485), master/research artifacts [50750210524](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210524) and exhaustive test-case extraction [50750210559](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210559) — PASS.
-- **Supplemental six-corpus Narrow matrix:** `BLOCKED_EXTERNAL_SOURCE`. K-SPAN v2.1 canonical Dataverse endpoints returned HTTP 403; the institutional mirror failed DNS. No Seoul/K-SPAN/IPA-Dict six-corpus Narrow scores were produced. Core UGTPHON/SIGMORPHON comparisons are unaffected.
+- **Supplemental six-corpus Narrow matrix:** `BLOCKED_EXTERNAL_SOURCE` in the last completed current-code diagnostic [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140): K-SPAN v2.1 canonical Dataverse endpoints returned HTTP 403; the institutional mirror failed DNS. The post-merge rerun [50754210347](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210347) is still in progress at this handoff; no new six-corpus scores are claimed.
 - **Local execution:** local clone/npm/pytest execution unavailable because the environment could not resolve `github.com`; hosted GitHub CI provided the verification.
 - **Preserved:** IPA remains the sole target-adapter input; exact source IPA, modifiers, tie bars, mapping IDs, provenance and selected/provisional statuses remain intact.
 
 ## Readiness
 
-The implementation and verified code/test head are complete. This closeout is documentation-only; its new commit must pass the final exact-head check before merge. PR #599 is not yet merged or newly deployed. The repository remains a research implementation: Narrow source phonology is `partial-research-only`, and independent acoustic plus Ukrainian target-accuracy adjudication remain open research work.
+The implementation is merged and deployed. Mainline merge commit: `045ecce9ab834bec78926a2e66d6c8dc7f13d3be`; post-merge Tests/Verify, responsive review, research artifacts and Pages/live adversarial practical-mode smoke all passed. The remaining current-run diagnostic is the supplemental open-corpus matrix; the previously observed K-SPAN transport failure is recorded as `BLOCKED_EXTERNAL_SOURCE`. The repository remains a research implementation: Narrow source phonology is `partial-research-only`, and independent acoustic plus Ukrainian target-accuracy adjudication remain open research work.
 ---
 
 # Historical execution checkpoint — comprehensive repository audit (2026-12-14; superseded)

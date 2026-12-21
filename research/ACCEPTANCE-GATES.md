@@ -3,7 +3,7 @@
 ## Current acceptance status — methodology/adapter reconciliation (2026-12-21)
 
 - **Latest verified mainline baseline at start of this audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
-- **Baseline:** main `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`; PR [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System), branch `docs/methodology-fortition-adapter-alignment`.
+- **Baseline:** main started at `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`; PR [#599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599) merged as `045ecce9ab834bec78926a2e66d6c8dc7f13d3be`.
 - **Narrow v36 target adapter:** `target_compatible=true` for 57 selected phones/sequences through 28 profile overrides and 29 inherited shared mappings; 83 rows are `model-selected`, 28 remain `provisional`.
 - **Registry totals:** 111 rows in the Narrow v36 registry (83 `model-selected`, 28 `provisional`); provisional rows remain candidate-only.
 - **Cross-runtime parity inventory:** 36,811 IPA inputs in the established parity fixture set; the current exact-head PR checks include Browser/Python adapter regressions.
@@ -15,7 +15,7 @@
 - **Historical 11×6:** remains the 2026-12-07 snapshot; it is not represented as current engine performance.
 - **External block:** supplemental Seoul/K-SPAN/IPA-Dict Narrow matrix is `BLOCKED_EXTERNAL_SOURCE`; K-SPAN v2.1 canonical endpoints returned HTTP 403 and the institutional mirror failed DNS. No six-corpus Narrow scores were produced.
 - **Verification — DONE_VERIFIED:** exact-head Tests/Verify [50751768900](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50751768900) passed on code/test head `cfa71770c5b3a97e7c659d8f27b6e9e7e06e3985` (Python, Browser release gate, generated pages, Playwright, clean wheel and Native/shared [sʰ] distinction regression). Responsive review [50750210493](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210493), paired benchmark [50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140) and master/research artifacts [50750210524](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50750210524) passed.
-- **Release:** PR #599 remains open; exact-head software gates passed. Merge and post-merge Pages/live smoke are outstanding.
+- **Release — DONE_VERIFIED:** PR #599 merged as `045ecce9ab834bec78926a2e66d6c8dc7f13d3be`; post-merge Tests/Verify [50754210356](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210356), visual review [50754210350](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210350), research artifacts [50754210354](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210354) and Pages deployment/live practical-mode smoke [50754210338](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210338) passed. Supplemental open-corpus multi-engine run [50754210347](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210347) is still in progress; prior current-code evidence records K-SPAN HTTP 403 and mirror DNS failure.
 
 ---
 
