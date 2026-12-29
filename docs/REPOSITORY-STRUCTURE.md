@@ -1,6 +1,8 @@
 ## Verified mainline checkpoint — 2026-12-29
 
 - Latest verified `main`: `ad03154bbcb371e118367f2c863d5462b41f0e84`.
+- Latest verified mainline baseline at start of the 2026-12-21 adapter audit: `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`; this historical baseline is distinct from the current verified head above.
+- Narrow v36 target adapter: `target_compatible=true` for 57 selected phones/sequences; registry: 111 rows, 83 `model-selected`, 28 `provisional`; source phonology remains `partial-research-only`.
 - Shared Native/Narrow detailed analysis uses profile-specific IPA traces and target mappings; Narrow alternatives pass through the typed adapter. Status boundaries remain fail-closed.
 - Exact-head Tests, Verify, Pages/live smoke, artifact generation and responsive review passed (1,906 Browser tests): [Tests](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426790), [Verify](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426639), [Pages](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426753), [artifacts](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426760), [visual review](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426946).
 - Research limitations: independent Korean IPA/audio adjudication and Ukrainian target accuracy remain open; K-SPAN key/WorldBet mismatch remains WARN; branch protection is an owner-level blocker.
