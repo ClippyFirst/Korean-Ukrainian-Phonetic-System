@@ -12,6 +12,8 @@ This README retains detailed engineering notes, dated benchmark snapshots and hi
 ## Current repository state — 2026-12-29
 
 - **Mainline implementation/test commit:** c4ac53902270ee430d0e540c3cb68a8ba24912ab on main; PR [#600](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/600) is squash-merged.
+- **Latest verified mainline baseline at start of this audit:** 02f5ccd0fbd4611227b3dca72ddf006deffd5df8 (historical; not the current implementation/test commit).
+- **Previous exact-main release evidence (historical):** Tests 49240074346; Verify 49240074318; Pages 49240074337; artifacts 49240074326; responsive review 49240074245.
 - **Native/Narrow application parity:** both profiles use the same input, structural-analysis, Strict/Soft morphology, validation, diagnostics and API/CLI service surfaces. FastAPI exposes ipa_level=broad|narrow (Broad is the backward-compatible default); CLI single/batch paths preserve the selected profile; decomposition is profile-independent; the Browser Narrow view retains shared structural analysis and reports its own candidate availability/fallback count.
 - **Profile boundaries:** Native Broad and Narrow v36 retain distinct IPA inventories, traces and Ukrainian target correspondence layers. g2pK remains a separate provider and rejects Narrow/Native Soft-only options. Unresolved/provisional segments remain fail-closed.
 - **Narrow v36 target contract:** target_compatible=true for 57 selected phones/sequences; the registry has 111 rows (83 model-selected, 28 provisional); cross-runtime parity covers 36,811 IPA inputs. Source phonology remains partial-research-only.
