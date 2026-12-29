@@ -1,6 +1,7 @@
 # Current acceptance checkpoint — 2026-12-29
 
 **Implementation/test head:** `1e0f5c4568f7f20d74b9da5b3128bbb398f1cafa` on `main`.
+**Latest verified mainline baseline at start of the 2026-12-21 adapter audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8` (historical baseline; not the current implementation/test head).
 **Documentation continuation:** current updates are recorded in the top of [ROADMAP](ROADMAP.md) and the [repository audit](../docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md).
 
 | Gate | Status | Evidence / remaining acceptance |
