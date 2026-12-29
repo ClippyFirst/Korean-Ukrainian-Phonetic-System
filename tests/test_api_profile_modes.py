@@ -11,7 +11,7 @@ from korean_ukrainian.api import create_app
 
 def _request_type(app, path: str):
     route = next(route for route in app.routes if getattr(route, "path", None) == path)
-    return route.body_field.type_
+    return route.dependant.body_params[0].type_
 
 
 def _call_analyze(**payload):
