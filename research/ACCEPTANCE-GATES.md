@@ -1,3 +1,26 @@
+# Current acceptance checkpoint — 2026-12-29
+
+**Code head:** `ad03154bbcb371e118367f2c863d5462b41f0e84`.
+
+| Gate | Status | Evidence / remaining acceptance |
+|---|---|---|
+| Native/Narrow shared detailed-analysis UI | DONE_VERIFIED | Profile-specific trace and IPA mapping inventory; exact-head Browser, Verify and live smoke passed. |
+| Narrow alternatives through typed target adapter | DONE_VERIFIED | Shared alternatives panel uses profile adapter; exact-head regression/release checks passed. |
+| Preserve provisional, unresolved and Soft fallback statuses | DONE_VERIFIED | Distinct statuses remain fail-closed; 1,906/1,906 Browser tests passed. |
+| Software release/build/wheel/deployment | DONE_VERIFIED | Tests [52603426790](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426790), Verify [52603426639](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426639), Pages [52603426753](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426753), artifacts [52603426760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426760), responsive review [52603426946](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426946). |
+| Six-corpus K-SPAN field reconciliation | PARTIAL / EVIDENCE-LIMITED | 22,843 key/WorldBet mismatches remain WARN; source-level explanation or independent export required. |
+| Independent Korean IPA/audio adjudication | BLOCKED | Qualified independent reviewers and rights-cleared matched audio/aligned annotations required. |
+| Ukrainian target accuracy / reader evaluation | TODO / EVIDENCE-LIMITED | Independent target gold, held-out protocol and reviewer/reader agreement required. |
+| Required status checks on main | BLOCKED — repository administration | Owner must configure branch protection/rulesets and verify enforcement. |
+| ByT5/Charsiu inference | DEFERRED | Optional inference jobs disabled by policy. |
+| Vite chunk splitting | DEFERRED | No constrained-device evidence of material bottleneck. |
+
+Native/Narrow shared UI does not imply phonological-model equivalence. Narrow source phonology remains `partial-research-only`; `target_compatible=true` applies only to its selected IPA target inventory, not measured Ukrainian accuracy.
+
+**Readiness:** software acceptance is verified; research certification is not. Historical checkpoints below remain archival and apply only to their named commits.
+
+---
+
 # Acceptance gates
 
 ## Current acceptance status — methodology/adapter reconciliation (2026-12-21)
