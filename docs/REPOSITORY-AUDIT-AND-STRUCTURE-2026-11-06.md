@@ -2864,3 +2864,58 @@ The master handoff is a 1 MB historical/operational document and is not safely e
 - Acceptance: exact-head `tests`, `Verify`, responsive visual review and Pages/live smoke must complete successfully. Any failures must be fixed and rerun on the resulting final commit.
 - The 1 MB master handoff was preserved byte-for-byte; this section is the dated continuation for the current audit.
 
+
+
+## 2026-12-29 — Native/Narrow analysis-surface parity closeout
+
+### Starting point and implementation
+
+- Starting main commit: `d16203d24a760967a866b5f09546edbf0c4d1664`.
+- Final implementation commit before documentation reconciliation: `9a178377042ccb124ae48a8aae822a8bc919485b`.
+- The repository's `AGENTS.md` explicitly designates `main` as the owner-approved integration branch. Work therefore continued on `main`; no task-specific branch was created. This follows the repository's specific integration instruction.
+- The shared detailed-analysis UI now selects the active profile's own per-syllable trace and mapping inventory. Narrow v36 alternatives appear in the shared alternatives panel and pass through the typed Narrow target adapter. Native retains the Native trace and shared/default mapping behavior.
+- Segment rendering preserves selected mapping, provisional mapping, unresolved source segment and Soft low-confidence fallback as separate statuses. No unresolved or candidate-only result is promoted to accepted output.
+- Regression tests were reconciled against the real data flow: `visibleTrace`, `narrowSegmentProfile` and `narrowTarget`. The successive CI failures were stale/malformed assertions rather than a demonstrated phonological-model regression; the assertions were repaired and rerun on the final head.
+- No phonological rules, source IPA inventories, Ukrainian target registry, benchmark score, corpus label or licensing status was changed.
+
+### Exact-head verification
+
+All following workflow runs have `head_sha=9a178377042ccb124ae48a8aae822a8bc919485b`:
+
+| Workflow | Run | Result / scope |
+|---|---:|---|
+| Tests | [52600306153](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52600306153) | PASS — Browser/web tests **1,906 passed, 0 failed**; Python 3.11, 3.12, 3.13 pytest; Python lock checks for all three versions; clean wheel install; teacher-corpus audit. |
+| Verify Korean–Ukrainian system | [52600306053](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52600306053) | PASS — browser release gate, generated page verification, public-page Playwright/viewport smoke, Python regression/data integrity and clean wheel. Official NIKL metadata-only inventory SKIPPED by policy. |
+| GitHub Pages deploy | [52600305959](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52600305959) | PASS — Python 3.11–3.13, browser build/release gate, public HTTP smoke and live Playwright adversarial-passage smoke. |
+| Master table and research corpus artifacts | [52600305931](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52600305931) | PASS — master table generation, strict corpus generation, artifact upload (artifact 18177892555; 500,867 bytes). |
+| Editorial visual review | [52600305920](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52600305920) | PASS — desktop/tablet/mobile rendered review, responsive sizing, font cmap audit and cold-load performance baseline artifacts. |
+
+The canonical release command executed in hosted CI was `npm run check:release`, expanding to `npm test`, `npm run audit:dependencies`, `npm run audit:source-rights`, `npm run check:ipa-target-data` and `npm run build`. The web suite reported 1,906/1,906. Python jobs executed `python -m pip check` and `python -m pytest -q`; clean wheel jobs verified packaged IPA target data/profile. No local test run is claimed: this session's container could not reliably resolve GitHub, so exact-head hosted CI is the execution evidence.
+
+The NIKL metadata-only job is a policy skip, not a pass. Its skip does not invalidate the required software checks; it also does not establish a fresh official-source inventory. The CI build emits a large-chunk warning for lazy Hanja dictionary chunks (largest 652.00 kB / 282.07 kB gzip; main app JS 626.94 kB / 137.99 kB gzip). The current responsive/performance workflow captured a cold-load baseline, but there is no demonstrated constrained real-device bottleneck; chunk splitting remains deferred until such evidence exists.
+
+### Current task ledger
+
+| Task | Status | Evidence / acceptance |
+|---|---|---|
+| Native/Narrow shared detailed-analysis trace | DONE_VERIFIED | Exact-head browser tests, Verify, live Pages smoke and responsive review pass. |
+| Profile-specific IPA→Ukrainian token mapping trace | DONE_VERIFIED | Narrow uses typed v36 mapping inventory; Native retains shared/default mapping; exact-head regression and release gate pass. |
+| Narrow alternatives in shared panel | DONE_VERIFIED | Typed Narrow adapter used for each alternative; browser and end-to-end smoke pass. |
+| Preserve provisional, unresolved and Soft fallback statuses | DONE_VERIFIED | 1,906/1,906 Browser tests and full release gate pass; statuses remain distinct. |
+| Native/Narrow phonological-model equivalence | DEFERRED | Separate research profiles remain distinct by design; shared UI does not imply equal model/evidence. |
+| Six-corpus benchmark and K-SPAN key/WorldBet reconciliation | PARTIAL / EVIDENCE-LIMITED | 22,843 ModernKey/ConservativeKey vs source WorldBet discrepancies remain explicit WARN. Acceptance: source documentation or independently verified source export explains/reconciles the differences. No new scores inferred. |
+| Independent Korean broad/narrow IPA adjudication and rights-cleared matched audio | BLOCKED | Requires qualified independent reviewer(s), permitted speaker-/dialect-/style-matched audio or layer-aligned reference, documented annotation protocol and inter-annotator agreement. |
+| Ukrainian target accuracy and reader evaluation | TODO / EVIDENCE-LIMITED | No independent versioned target gold/reader study established. Acceptance: independently sourced/adjudicated target references, explicit scoring protocol, held-out results and reader/reviewer agreement. |
+| Required status checks / branch protection on main | BLOCKED — repository administration | Rulesets API currently returns an empty list; owner-level branch protection remains unconfigured. Acceptance: owner enables stable required checks and verifies enforcement. No settings changed. |
+| ByT5/Charsiu inference | DEFERRED by workflow policy | Optional neural jobs disabled; no inference result claimed. |
+| Further Python pipeline decomposition | PARTIAL / DEFERRED | `pipeline.py` is 457 lines of cross-stage orchestration after 2026-12-15 extraction. Acceptance: cohesive stage boundary, local full-parity environment and focused tests. No unrelated extraction made. |
+| Vite chunk optimization | DEFERRED | Warning and bundle sizes recorded; acceptance requires throttled real-device/network evidence of a material bottleneck and a measured improvement. |
+
+### PRs, branches and repository state
+
+- Open PR search returned **zero** results. No open PR required porting, merging or closure.
+- Historical branches were retained and left untouched; no blind merges, force pushes or deletions were performed.
+- The repository rulesets collection is empty. Existing branch protection remains an owner-level configuration task.
+- The large historical master handoff was not rewritten through the contents API. This dated audit entry is the superseding continuation, as required by `AGENTS.md`; the original handoff blob remains preserved.
+
+**Readiness:** software tests, release gate, clean wheel, corpus artifact generation, responsive review and public deployment are verified. The repository is a **software-verified, evidence-scoped research implementation**, not an independently phonetic-certified transcription standard. Korean source-profile accuracy and measured Ukrainian target accuracy remain unestablished; no stronger claim is made.
