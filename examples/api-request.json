@@ -1,1 +1,5 @@
-{\n  "text": "한국어",\n  "mode": "transliterate"\n}\n
+{
+  "text": "한국어",
+  "mode": "transliterate",
+  "ipa_level": "broad"
+}
