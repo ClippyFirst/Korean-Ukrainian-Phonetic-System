@@ -9,7 +9,7 @@
 - Post-merge Tests [52621207589](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207589), Verify [52621207784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207784), Pages/live browser smoke [52621207763](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207763), responsive review [52621207652](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207652) and Browser G2P [52621209875](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621209875) passed. NIKL metadata-only inventory was skipped by policy.
 - The six-corpus Narrow v36 sample remains in [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140); K-SPAN's 22,843 parallel-field discrepancies remain WARN and are not silently rewritten.
 - Remaining research limits: independent Korean IPA/audio adjudication, Ukrainian target accuracy/reader evaluation, clean K-SPAN source retrieval (Dataverse HTTP 403 and mirror DNS), and owner-configured main branch rules. Optional ByT5/Charsiu inference and Vite chunk splitting remain deferred.
---
+---
 
 # Repository structure and ownership guide
 
