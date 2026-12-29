@@ -75,7 +75,7 @@ def test_cli_parser_exposes_narrow_profile_for_single_and_batch_commands():
 def test_csv_batch_propagates_narrow_profile(tmp_path: Path):
     src = tmp_path / "input.csv"
     out = tmp_path / "narrow.jsonl"
-    src.write_text("id,text\\n1,읽고\\n", encoding="utf-8")
+    src.write_text("id,text\n1,읽고\n", encoding="utf-8")
 
     assert run_batch(
         src, out, "csv", "jsonl", "text", None, "transliterate", ipa_level="narrow"
