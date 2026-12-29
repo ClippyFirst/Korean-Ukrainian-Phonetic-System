@@ -2,6 +2,8 @@
 
 Latest verified `main`: `ad03154bbcb371e118367f2c863d5462b41f0e84`.
 
+This checkpoint supersedes the 2026-12-14 comprehensive repository audit status and carries forward DEC-2026-014: Narrow v36 selected-inventory adapter acceptance is software-scoped; source phonology remains partial.
+
 - Native and Narrow share the detailed-analysis UI while retaining their own IPA traces and mapping inventories. Narrow alternatives use the typed profile adapter; unresolved, provisional and Soft fallback states remain distinct.
 - Exact-head Tests, Verify, Pages/live smoke, research artifact generation and responsive review passed: [Tests](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426790), [Verify](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426639), [Pages](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426753), [artifacts](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426760), [responsive review](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426946).
 - The research programme remains evidence-limited: independent Korean IPA/audio adjudication and Ukrainian target-accuracy evaluation are outstanding; K-SPAN parallel-field discrepancy remains WARN; branch protection requires owner configuration.
