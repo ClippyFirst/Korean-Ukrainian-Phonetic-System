@@ -1,40 +1,15 @@
 ## Current verified checkpoint — 2026-12-29
 
-Latest verified `main`: `ad03154bbcb371e118367f2c863d5462b41f0e84`.
+Implementation/test head: `1e0f5c4568f7f20d74b9da5b3128bbb398f1cafa` on `main`. Native/Narrow shared-analysis parity is verified; the complete K-SPAN 2.1 Key→WorldBet Table 1 is now covered by regression assertions.
 
-This checkpoint supersedes the 2026-12-14 comprehensive repository audit status and carries forward DEC-2026-014: Narrow v36 selected-inventory adapter acceptance is software-scoped; source phonology remains partial.
+- The six-corpus Narrow v36 aggregate already exists in [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140). It includes UGTPHON, SIGMORPHON, Seoul SLR113, K-SPAN Modern, K-SPAN Conservative and IPA-Dict Korean. K-SPAN reference-aware primary Exact/CER is 12.07%/24.26% Modern and 13.60%/24.62% Conservative. These are corpus-reference comparisons, not independently adjudicated acoustic accuracy.
+- The official K-SPAN encoding table is verified, but 22,843 source Key/WorldBet discrepancies remain WARN (13,078 Modern; 9,765 Conservative). Source WorldBet fields remain authoritative for benchmark conversion; no source values were rewritten.
+- Exact-head implementation/test checks passed: [Tests](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917481), [Verify](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917348), [Pages](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917372), [artifacts](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917552), [responsive review](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917419). The new Multi-engine diagnostic [52607917376](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917376) was pending at checkpoint time.
+- Independent Korean IPA/audio adjudication and Ukrainian target-accuracy evaluation remain open; K-SPAN clean CI retrieval and main branch protection remain blocked by external access/owner configuration.
 
-- Native and Narrow share the detailed-analysis UI while retaining their own IPA traces and mapping inventories. Narrow alternatives use the typed profile adapter; unresolved, provisional and Soft fallback states remain distinct.
-- Exact-head Tests, Verify, Pages/live smoke, research artifact generation and responsive review passed: [Tests](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426790), [Verify](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426639), [Pages](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426753), [artifacts](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426760), [responsive review](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426946).
-- The research programme remains evidence-limited: independent Korean IPA/audio adjudication and Ukrainian target-accuracy evaluation are outstanding; K-SPAN parallel-field discrepancy remains WARN; branch protection requires owner configuration.
-
-See the [current repository audit](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md) and [acceptance gates](../research/ACCEPTANCE-GATES.md).
+See the [current repository audit](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md), [acceptance gates](../research/ACCEPTANCE-GATES.md) and [roadmap](../research/ROADMAP.md).
 
 ---
-
-# Documentation map
-
-## Public methodology and user guide — 2026-12-21
-
-The [public methodology](../system.html) is the self-contained linguistic explanation: Hangul composition, Korean phonological processes and their conditions, IPA notation, Ukrainian adaptation principles, information loss, worked examples, and verification boundaries. The [user guide](WEB-SERVICE-USER-GUIDE.md) remains the interface manual. The public methodology embeds the profile correspondence tables directly in expandable sections. The Native and Narrow v36 printable tables remain reference appendices; registries, schemas and evidence records remain separate sources of truth.
-
-## Native/Narrow analysis-surface parity — 2026-12-29
-
-The detailed-analysis UI now uses the selected profile's own IPA trace in the shared per-syllable panel. Native keeps its Native trace and alternatives; Narrow v36 displays the Narrow v36 trace and its IPA alternatives through the same panels. IPA-token → Ukrainian-grapheme details use the selected profile's mapping inventory, and each Narrow alternative is passed through the typed Narrow target adapter before its Ukrainian status is displayed. Provisional and unavailable outputs remain explicitly labelled and are never promoted to accepted transcription. This is a UI parity change, not a change to either phonological model or the target mapping registry.
-
-Implementation: `src/main.js`; regression contract: `tests/extended-ipa-ui.test.mjs`. Exact-head CI for the current main commit is tracked by the Actions runs linked from the repository. The exact-head closeout and remaining research ledger are recorded in the [dated repository audit](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md#2026-12-29--nativenarrow-analysis-surface-parity-closeout).
-
-## Current runtime and target adapter — 2026-12-21
-
-- **Practical path:** browser g2pK surface spelling → inspectable IPA → project IPA→Ukrainian compatibility renderer with a per-segment trace. This is a practical baseline, not the exact typed Narrow v36 profile gate.
-- **Detailed research path:** ClippyFirst Native broad v2 or Narrow v36. Native broad also uses the raw IPA compatibility renderer; Narrow v36 uses the typed, exact-profile allowlisted adapter.
-- **Morphology policies:** Strict and Soft only. Soft adds typed, low-confidence fallback to unresolved spans; it does not certify those candidates as correct.
-- **Ukrainian target:** shared/default IPA mappings remain separate from the profile-isolated Narrow v36 overlay. The Narrow overlay has **111 rows: 83 model-selected and 28 provisional**; 57 selected phones/sequences are covered by 28 Narrow-specific overrides plus 29 inherited shared mappings. Shared/default and Narrow v36 now both mark [sʰ] as `с'`; selected fortis outputs use project doubling (`кк`, `тт`, `пп`, `сс`, `чч`). The alveolo-palatal series is now consistent across all engines: `t͡ɕ → ч`, `t͡ɕ͈ → чч`, `t͡ɕʰ → ч'`; see [DEC-2026-015](../research/DECISION-LOG.md#dec-2026-015--unify-alveolo-palatal-affricate-targets-across-all-engines) and [PR #597](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/597).
-- **Narrow status:** `target_compatible=true` for the selected target inventory under DEC-2026-014. The source-phonology profile remains `partial-research-only`; 28 provisional mappings remain candidate-only.
-- **Evidence boundary:** finite combination closure and Python/Browser parity establish deterministic software behavior. They do not establish measured Ukrainian target accuracy.
-
-See the [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow v36 correspondence report](NARROW-V36-IPA-UKRAINIAN-CORRESPONDENCE-2026-12-09.md), [Strict/Soft contract](NATIVE-NARROW-SOFT-MODE-CONTRACT-2026-12-08.md), [acceptance gates](../research/ACCEPTANCE-GATES.md) and [latest execution handoff](MASTER-EXECUTION-PLAN-AND-CHAT-HANDOFF.md).
-
 ## Methodology/adapter reconciliation — 2026-12-21
 
 [PR #599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599) aligns the public methodology with the active IPA target registries. It corrects the [sʰ] shared mapping to `с'`, the `[il.k͈o] → ілкко` example, complex-coda outputs, selected fortition in both profiles, profile-specific [ɕʰ], the ㅎ approximation notes, and vowel/palatalization scope. The linked [Narrow v36 table](CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md) and [Ukrainian target contract](ukrainian-target-layer.md) are updated too. This methodology/adapter correction was release-verified after PR #599 merged; exact-main post-merge Tests, Verify, responsive review, research-artifact generation and Pages/live smoke are recorded in the 2026-12-21 acceptance checkpoint. The later Native/Narrow shared-analysis UI has its own exact-head verification in the 2026-12-29 audit continuation.
