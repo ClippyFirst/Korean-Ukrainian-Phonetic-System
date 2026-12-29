@@ -42,6 +42,15 @@ test('Extended IPA disclosure summaries meet the minimum touch target',()=>{
   assert.match(css,/\.extended-ipa-panel details>summary\{[^}]*min-height:44px/u);
 });
 
+test('Native and Narrow share the detailed trace and alternative UI while retaining profile-scoped IPA adapters',()=>{
+  assert.match(main,/const visibleTrace=narrowResearch\?\(extendedView\?\.trace\|\|\[\]\)\.filter\(item=>item\.layer==='narrow'\):\(r\.trace\|\|\[\]\)/u);
+  assert.match(main,/traceIpaMappingDetailed\(t\.ipa\|\|'',narrowResearch\?\{ipaProfile:narrowProfileResult\.ipa_profile\}:\{\}\)/u);
+  assert.match(main,/const narrowSegmentTarget=narrowResearch\?ipaTargetForProfile\(t\.source\|\|'',\{\.\.\.narrowProfileResult,ipa:t\.ipa\},\{allowProjectApprovedPartial:true\}\):null/u);
+  assert.match(main,/const variants=narrowResearch\?\(extendedView\?\.layers\?\.narrow\?\.variants\|\|\[\]\)\.map/u);
+  assert.match(main,/variantPanel\.hidden=variants\.length===0;traceList\.hidden=false/u);
+  assert.match(main,/mapped\.text\?\?\(mapped\.candidateText\?'Кандидат: '\+mapped\.candidateText/u);
+});
+
 test('Narrow v36 Strict and Soft render the typed IPA through the Kozak Kim Ukrainian target adapter',()=>{
   assert.ok(main.includes("import {traceIpaMappingDetailed,ipaTargetForProfile,ipaResearchTargetCandidateForProfile} from './app/engine_ipa.js';"));
   assert.ok(main.includes("const narrowProfileResult={ipa:narrowLayer?.ipa,ipa_profile:narrowLayer?.profile_id,ipa_profile_version:narrowLayer?.profile_version,ipa_profile_level:narrowLayer?.level,ipa_profile_status:narrowLayer?.status,target_compatible:narrowLayer?.target_compatible,ipa_is_diagnostic_only:narrowLayer?.status==='diagnostic-only-unresolved-source'};const narrowTarget=narrowResearch?ipaTargetForProfile(value,narrowProfileResult,{allowProjectApprovedPartial:true}):null;"));
