@@ -1,25 +1,26 @@
 # Current acceptance checkpoint — 2026-12-29
 
-**Code head:** `ad03154bbcb371e118367f2c863d5462b41f0e84`.
-**Latest verified mainline baseline at start of the 2026-12-21 adapter audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8` (historical baseline; not the current code head).
-- Narrow v36 adapter: `target_compatible=true` for 57 selected phones/sequences; 111 rows total, 83 `model-selected`, 28 `provisional`; cross-runtime parity inventory: 36,811 IPA inputs.
+**Implementation/test head:** `1e0f5c4568f7f20d74b9da5b3128bbb398f1cafa` on `main`.
+**Documentation continuation:** current updates are recorded in the top of [ROADMAP](ROADMAP.md) and the [repository audit](../docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md).
 
 | Gate | Status | Evidence / remaining acceptance |
 |---|---|---|
-| Native/Narrow shared detailed-analysis UI | DONE_VERIFIED | Profile-specific trace and IPA mapping inventory; exact-head Browser, Verify and live smoke passed. |
-| Narrow alternatives through typed target adapter | DONE_VERIFIED | Shared alternatives panel uses profile adapter; exact-head regression/release checks passed. |
-| Preserve provisional, unresolved and Soft fallback statuses | DONE_VERIFIED | Distinct statuses remain fail-closed; 1,906/1,906 Browser tests passed. |
-| Software release/build/wheel/deployment | DONE_VERIFIED | Tests [52603426790](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426790), Verify [52603426639](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426639), Pages [52603426753](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426753), artifacts [52603426760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426760), responsive review [52603426946](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426946). |
-| Six-corpus K-SPAN field reconciliation | PARTIAL / EVIDENCE-LIMITED | 22,843 key/WorldBet mismatches remain WARN; source-level explanation or independent export required. |
-| Independent Korean IPA/audio adjudication | BLOCKED | Qualified independent reviewers and rights-cleared matched audio/aligned annotations required. |
-| Ukrainian target accuracy / reader evaluation | TODO / EVIDENCE-LIMITED | Independent target gold, held-out protocol and reviewer/reader agreement required. |
-| Required status checks on main | BLOCKED — repository administration | Owner must configure branch protection/rulesets and verify enforcement. |
+| Native/Narrow shared detailed-analysis UI | DONE_VERIFIED | Profile-specific IPA traces and mapping inventories; Narrow alternatives use the typed target adapter; unresolved/provisional/Soft fallback states remain distinct and fail closed. |
+| Narrow v36 target adapter | DONE_VERIFIED | 57 selected phones/sequences; 111 registry rows (83 model-selected, 28 provisional); 36,811-input cross-runtime parity inventory. Source phonology remains `partial-research-only`. |
+| K-SPAN 2.1 Key→WorldBet mapping table | DONE_VERIFIED | Official `kspan_doc.pdf` Table 1 fully asserted by regression test; all defined keystroke symbols map to their documented WorldBet strings. |
+| K-SPAN source parallel-field integrity | PARTIAL / SOURCE-DATA-WARN | 22,843 mismatches (Modern 13,078; Conservative 9,765) persist after verifying the complete published mapping. Need independent source revision or author clarification; never overwrite source WorldBet fields with Key-derived forms. |
+| Six-corpus Narrow v36 sampled summary | DONE_VERIFIED | Aggregate artifact in [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140): UGTPHON, SIGMORPHON, Seoul SLR113, K-SPAN Modern, K-SPAN Conservative and IPA-Dict Korean. K-SPAN reference-aware Exact/CER: Modern 12.07%/24.26%, Conservative 13.60%/24.62%; source layers are not independently adjudicated. |
+| Software tests, build, wheel and deployment | DONE_VERIFIED | [Tests 52607917481](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917481), [Verify 52607917348](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917348), [Pages 52607917372](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917372), [artifacts 52607917552](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917552), [responsive review 52607917419](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917419) passed on the implementation/test head. The Multi-engine diagnostic [52607917376](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917376) was still running at checkpoint time. |
+| Independent Korean broad/narrow IPA/audio adjudication | BLOCKED | Qualified independent reviewers, rights-cleared matched audio or aligned annotations, documented protocol and reviewer agreement required. |
+| Ukrainian target accuracy / reader evaluation | TODO / EVIDENCE-LIMITED | Independent target references, held-out scoring and reviewer/reader agreement required. |
+| Required status checks on main | BLOCKED — repository administration | Owner must configure branch protection/rulesets and verify enforcement; no external settings were changed. |
+| Clean CI retrieval of K-SPAN original source | BLOCKED_EXTERNAL_SOURCE | Dataverse original-format endpoint returns HTTP 403 in current retrieval attempts; institutional mirror DNS fails. Existing source-pinned benchmark artifact is retained; no unverifiable source substitution. |
 | ByT5/Charsiu inference | DEFERRED | Optional inference jobs disabled by policy. |
-| Vite chunk splitting | DEFERRED | No constrained-device evidence of material bottleneck. |
+| Vite chunk splitting | DEFERRED | No constrained-device evidence of a material bottleneck. |
 
-Native/Narrow shared UI does not imply phonological-model equivalence. Narrow source phonology remains `partial-research-only`; `target_compatible=true` applies only to its selected IPA target inventory, not measured Ukrainian accuracy.
+**Interpretation:** the six-corpus sampled benchmark is a verified aggregate result, not an independently adjudicated pronunciation standard. K-SPAN source-field discrepancies remain visible; Narrow source phonology remains `partial-research-only`; `target_compatible=true` applies only to its selected IPA target inventory, not measured Ukrainian accuracy. Historical checkpoints below remain archival and apply only to their named commits.
 
-**Readiness:** software acceptance is verified; research certification is not. Historical checkpoints below remain archival and apply only to their named commits.
+**Readiness:** software acceptance and the sampled six-corpus artifact are verified within their stated contracts; research certification is not.
 
 ---
 
