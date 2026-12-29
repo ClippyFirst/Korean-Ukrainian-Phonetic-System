@@ -3376,3 +3376,32 @@ Implementation head: `93a066868d883c6ac58b6d5d57f106cc559311db`.
 | ByT5/Charsiu comparative inference | DEFERRED | Disabled by configured workflow policy; not a software release prerequisite. |
 
 **Readiness:** software release and public deployment are verified on main. The linguistic system remains an evidence-scoped research implementation with explicit source-profile and per-mapping statuses. The accepted Narrow v36 target adapter is enabled for its selected inventory. Quantitative speaker-level or target-accuracy claims are outside the evidence established by these software checks.
+
+
+## 2026-12-29 — Native/Narrow analysis-surface parity
+
+Implementation head `9a178377042ccb124ae48a8aae822a8bc919485b` (starting main `d16203d24a760967a866b5f09546edbf0c4d1664`). The repository's AGENTS.md explicitly designates main as its integration branch; no task branch was created. Zero open PRs; historical branches were preserved.
+
+### Verified software work
+
+- Shared detailed-analysis panels use the selected profile's own trace and IPA mapping inventory. Narrow alternatives pass through the typed Narrow target adapter. Unresolved source segments, provisional mappings and Soft fallbacks retain their distinct status. Native mappings and the phonological models were not changed.
+- Browser suite: **1,906/1,906 passed**. Exact-head Tests [52600306153](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52600306153) passed Python 3.11/3.12/3.13, lock checks, clean wheel install and teacher-corpus audit.
+- Exact-head Verify [52600306053](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52600306053) passed browser release gate, generated pages, Playwright public-page/viewport smoke, Python regression/data integrity and clean wheel. Official NIKL metadata-only inventory was SKIPPED by policy.
+- Pages deployment/live browser smoke [52600305959](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52600305959), strict master corpus/artifact generation [52600305931](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52600305931), and rendered responsive visual review/performance baseline [52600305920](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52600305920) passed.
+- Release gate commands included `npm test`, `npm run audit:dependencies`, `npm run audit:source-rights`, `npm run check:ipa-target-data`, and `npm run build`. Hosted CI is the verification evidence; local execution was unavailable through the current GitHub-DNS-limited environment.
+
+### Current task ledger
+
+| Item | Status | Acceptance / next action |
+|---|---|---|
+| Shared Native/Narrow analysis trace, profile-specific IPA mapping, alternatives and uncertainty states | DONE_VERIFIED | Exact-head Browser tests, Verify, Pages/live Playwright and visual review pass. |
+| Native/Narrow phonological model equivalence | DEFERRED | Separate profiles are intentionally distinct; shared UI does not imply equal models or evidence. |
+| Supplemental six-corpus/K-SPAN reconciliation | PARTIAL / EVIDENCE-LIMITED | Retain the 22,843 ModernKey/ConservativeKey vs WorldBet discrepancies as WARN until source documentation or independent export reconciles them. Do not infer or publish new scores. |
+| Independent Korean broad/narrow IPA adjudication and matched audio | BLOCKED | Requires qualified independent speaker-/dialect-/style-matched review and rights-cleared audio or layer-aligned reference annotations; record protocol, provenance, agreement and held-out evaluation. |
+| Ukrainian target accuracy and reader evaluation | TODO / EVIDENCE-LIMITED | Requires an independently sourced/versioned target reference set, scoring protocol, qualified review and held-out reader evaluation. |
+| Required status checks on main | BLOCKED — repository administration | Rulesets collection is empty; owner must enable and verify required-check enforcement. No settings changed. |
+| ByT5/Charsiu inference | DEFERRED by workflow policy | Optional neural jobs remain disabled; no inference result is claimed. |
+| Further pipeline decomposition | PARTIAL / DEFERRED | pipeline.py is 457 lines of cross-stage orchestration. Extract only at a cohesive boundary with local parity tests. |
+| Vite chunk optimization | DEFERRED | Large lazy Hanja chunks trigger a build warning; current baseline does not establish a real-device bottleneck. Require throttled device/network evidence and measured improvement before changing split points. |
+
+**Readiness:** application software, clean install, browser release gate, responsive review and public deployment are verified. The overall programme remains an evidence-scoped research implementation, not a scientifically accuracy-certified transcription standard. The oversized master handoff is preserved unchanged; the current audit continuation supersedes its stale pending-CI checkpoint.
