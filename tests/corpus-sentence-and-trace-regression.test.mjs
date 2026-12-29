@@ -92,7 +92,7 @@ test('the exact three user-reported sentences do not leave past-tense liaison pl
 
 test('literal punctuation and spaces are not emitted as empty-looking trace rows', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /for\s*\(const t of r\.trace\)\s*\{\s*if\s*\(t\.status\s*===\s*'literal'\)\s*continue;/u);
+  assert.match(main, /const visibleTrace=narrowResearch\?\(extendedView\?\.trace\|\|\[\]\)\.filter\(item=>item\.layer==='narrow'\):\(r\.trace\|\|\[\]\);for\(const t of visibleTrace\)\{if\(t\.status==='literal'\)continue;/u);
 });
 
 test('second adversarial corpus resolves morphology-sensitive forms without placeholders', () => {
