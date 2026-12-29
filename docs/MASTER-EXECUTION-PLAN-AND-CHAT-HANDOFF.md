@@ -23,14 +23,14 @@
 |---|---|---|
 | Inventory Native and Narrow capabilities | DONE_VERIFIED | Compared browser, Python, API, CLI, target adapters, diagnostics and existing acceptance/tests. |
 | Preserve shared core and profile-specific output | DONE_VERIFIED | Shared input, structural analysis, Strict/Soft morphology, validation and trace infrastructure retained; IPA inventories, profile traces and Ukrainian target mappings remain distinct. |
-| Expose Narrow v36 through FastAPI | DONE_VERIFIED | ipa_level=broad|narrow (default broad) in the JSON request model; value passed to transliterate_korean; OpenAPI request body/schema tested. |
+| Expose Narrow v36 through FastAPI | DONE_VERIFIED | Both `/v1/analyze` and `/v1/transliterate` expose `ipa_level=broad|narrow` through the shared request model; OpenAPI schema and both route contracts tested. |
 | Keep g2pK correctly separate | DONE_VERIFIED | g2pK rejects Narrow and Native Soft-only options; invalid IPA profiles are rejected. |
 | Make structural decomposition profile-independent | DONE_VERIFIED | API and CLI accept Narrow for decompose and use the existing canonical Hangul analyzer. |
-| Keep CLI single-input and batch parity | DONE_VERIFIED | TXT batch regression verifies selected Narrow v36 metadata in serialized results. |
+| Keep CLI single-input and batch parity | DONE_VERIFIED | PR #602 tests single-input CLI selection, parser flags, TXT and CSV batch serialization for Narrow v36, and g2pK rejection. |
 | Restore Browser shared analysis and diagnostics | DONE_VERIFIED | Narrow retains Native's structural analysis and displays its own candidate availability/fallback count; the metric explicitly does not claim accuracy. |
 | Strict/Soft parity | DONE_VERIFIED | Shared pipeline retained; API Narrow Soft tests verify profile version, fallback contexts and provisional target status. |
 | Documentation and acceptance records | DONE_VERIFIED | CLI/API guide, broad/Narrow examples, README, docs index, repository structure, coverage matrix, acceptance gates, audit, roadmap, superpowers ledger and master handoff updated. |
-| PR merge and post-merge software verification | DONE_VERIFIED | PR #600 merged; PR matrix, Verify, Pages/live smoke, visual review and Browser G2P passed on PR and mainline. |
+| PR merge and post-merge software verification | DONE_VERIFIED | PRs #600/#602 merged; PR and post-merge Python 3.11/3.12/3.13, Browser, Verify, Pages/live adversarial smoke, visual review and artifacts passed. |
 | Independent Narrow source-phonology/audio adjudication | BLOCKED / EVIDENCE-LIMITED | Requires qualified independent reviewers and rights-cleared matched audio or aligned annotations. |
 | Measured Ukrainian target accuracy | TODO / EVIDENCE-LIMITED | Requires independent target references, held-out evaluation and reviewer/reader agreement. |
 | Clean CI retrieval of K-SPAN original source | BLOCKED_EXTERNAL_SOURCE | Dataverse original-format endpoint returns HTTP 403 and the institutional mirror fails DNS; no unverifiable substitute was used. |
