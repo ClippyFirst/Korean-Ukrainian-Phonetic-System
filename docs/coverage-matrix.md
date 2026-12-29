@@ -26,6 +26,7 @@
 
 ## Preserved implementation and boundaries
 
+- Narrow v36 target adapter: target_compatible=true for 57 selected phones/sequences (83 model-selected, 28 provisional rows in the 111-row registry); source phonology remains partial/research-only.
 - The existing shared Native/Narrow analysis UI, Python IPA profile registry, Narrow v36 inventory, typed target adapter, Strict/Soft morphology and provenance traces were reused rather than duplicated.
 - Merged PR #596 (Narrow affricate/back-to-top), #597 (cross-engine alveolo-palatal target consistency) and #599 (methodology/target-adapter reconciliation) remain intact.
 - g2pK remains a separate pronunciation provider; it rejects Narrow and Native Soft-only options. This is not a missing Native/Narrow capability.
