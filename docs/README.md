@@ -1,5 +1,11 @@
 # Documentation map
 
+## Current exact-head closeout — 2026-12-29
+
+The Native/Narrow detailed-analysis UI parity work is **DONE_VERIFIED** on `9a178377042ccb124ae48a8aae822a8bc919485b`. Narrow uses its own profile trace, mapping inventory and typed target adapter in the shared panels; Native behavior is preserved, and unresolved/provisional/Soft states remain distinct. Exact-head Tests (1,906/1,906 Browser tests plus Python 3.11–3.13, lock checks, wheel and corpus audit), Verify, Pages/live Playwright, generated corpus artifacts and responsive visual review all passed. See the [dated repository audit closeout](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md#2026-12-29--nativenarrow-analysis-surface-parity-closeout) and [acceptance-gate update](../research/ACCEPTANCE-GATES.md#2026-12-29--nativenarrow-analysis-surface-parity).
+
+The software remains an evidence-scoped research implementation: independent Korean broad/narrow IPA/audio adjudication and Ukrainian target accuracy/reader evaluation are not established. The K-SPAN 22,843 key/WorldBet discrepancies remain a source-level warning. The official NIKL metadata-only inventory job was skipped by policy. No phonological model, IPA inventory, target mapping registry or benchmark score changed in this UI work.
+
 ## Public methodology and user guide — 2026-12-21
 
 The [public methodology](../system.html) is the self-contained linguistic explanation: Hangul composition, Korean phonological processes and their conditions, IPA notation, Ukrainian adaptation principles, information loss, worked examples, and verification boundaries. The [user guide](WEB-SERVICE-USER-GUIDE.md) remains the interface manual. The public methodology embeds the profile correspondence tables directly in expandable sections. The Native and Narrow v36 printable tables remain reference appendices; registries, schemas and evidence records remain separate sources of truth.
