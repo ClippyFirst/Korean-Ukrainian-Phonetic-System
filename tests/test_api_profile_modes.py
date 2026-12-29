@@ -68,8 +68,37 @@ def test_api_rejects_narrow_profile_for_the_separate_g2pk_engine():
     assert error.value.status_code == 422
 
 
+def test_api_narrow_soft_uses_the_same_low_confidence_fallback_contract():
+    result = _call_analyze(text="긁고", ipa_level="narrow", morphology_mode="soft")
+
+    assert result["ipa_level"] == "narrow"
+    assert result["ipa_mode"] == "narrow-soft"
+    assert result["morphology_mode"] == "soft"
+    assert result["ipa"]["ipa_profile_version"] == 36
+    assert result["fallback_contexts"]
+    assert result["ukrainian_orthography"] is None
+    assert result["target_status"] == "provisional"
+
+
+def test_api_rejects_unknown_ipa_profiles():
+    _, route = _route("/v1/analyze")
+    request = SimpleNamespace(
+        text="읽고", mode="transliterate", pronunciation_engine="native",
+        descriptive_pronunciation=False, morphology_mode="strict", ipa_level="phonetic",
+    )
+
+    with pytest.raises(HTTPException) as error:
+        route.endpoint(request)
+
+    assert error.value.status_code == 422
+
+
 def test_api_publishes_a_json_request_body_for_profile_selection():
     app, _ = _route("/v1/analyze")
-    operation = app.openapi()["paths"]["/v1/analyze"]["post"]
+    schema = app.openapi()
+    operation = schema["paths"]["/v1/analyze"]["post"]
 
     assert "requestBody" in operation
+    body_schema = operation["requestBody"]["content"]["application/json"]["schema"]
+    schema_name = body_schema["$ref"].rsplit("/", 1)[-1]
+    assert "ipa_level" in schema["components"]["schemas"][schema_name]["properties"]
