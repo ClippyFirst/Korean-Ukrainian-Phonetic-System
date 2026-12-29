@@ -10,7 +10,7 @@ This README retains detailed engineering notes, dated benchmark snapshots and hi
 
 ## Current repository state — 2026-12-29
 
-- **Latest verified mainline baseline at start of the 2026-12-21 adapter audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8` (historical baseline; not the current implementation/test head).
+- **Latest verified mainline baseline at start of this audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8` (the 2026-12-21 adapter-audit baseline; historical, not the current implementation/test head).
 - **Implementation/test head:** `1e0f5c4568f7f20d74b9da5b3128bbb398f1cafa` on `main`. The shared Native/Narrow analysis UI is verified; each profile retains its own IPA trace and target mapping inventory, and Narrow alternatives use the typed target adapter. Provisional, unresolved and Soft fallback statuses remain distinct.
 - **Narrow v36 target contract:** `target_compatible=true` for 57 selected phones/sequences; the registry has 111 rows (83 `model-selected`, 28 `provisional`); cross-runtime parity covers 36,811 IPA inputs. Source phonology remains `partial-research-only`.
 - **Six-corpus Narrow v36 sample:** completed artifact in [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140), covering UGTPHON, SIGMORPHON, Seoul SLR113, K-SPAN Modern, K-SPAN Conservative and IPA-Dict Korean. K-SPAN reference-aware primary Exact/CER: Modern 12.07%/24.26%; Conservative 13.60%/24.62%. These are corpus-reference comparisons, not independently adjudicated or speaker-level accuracy.
