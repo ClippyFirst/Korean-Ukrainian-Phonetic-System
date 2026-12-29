@@ -1,6 +1,7 @@
 ## Verified mainline checkpoint — 2026-12-29
 
 - Implementation/test head: `1e0f5c4568f7f20d74b9da5b3128bbb398f1cafa` on `main`.
+- Latest verified mainline baseline at start of the 2026-12-21 adapter audit: `02f5ccd0fbd4611227b3dca72ddf006deffd5df8` (historical baseline; not the current implementation/test head).
 - Native/Narrow share detailed analysis while retaining profile-specific IPA traces and target mappings. Narrow alternatives pass through the typed adapter; unresolved, provisional and Soft fallback states remain fail-closed.
 - Narrow v36 target inventory: 57 selected phones/sequences, 111 registry rows (83 model-selected, 28 provisional), and 36,811 cross-runtime parity inputs. Source phonology remains `partial-research-only`.
 - The six-corpus sampled Narrow v36 aggregate is available in [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140). K-SPAN Modern and Conservative reference-aware Exact/CER: 12.07%/24.26% and 13.60%/24.62%; these references are not independently adjudicated.
