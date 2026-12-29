@@ -2919,3 +2919,17 @@ The NIKL metadata-only job is a policy skip, not a pass. Its skip does not inval
 - The large historical master handoff was not rewritten through the contents API. This dated audit entry is the superseding continuation, as required by `AGENTS.md`; the original handoff blob remains preserved.
 
 **Readiness:** software tests, release gate, clean wheel, corpus artifact generation, responsive review and public deployment are verified. The repository is a **software-verified, evidence-scoped research implementation**, not an independently phonetic-certified transcription standard. Korean source-profile accuracy and measured Ukrainian target accuracy remain unestablished; no stronger claim is made.
+
+
+---
+
+## 2026-12-29 — Current-status documentation reconciliation
+
+- **Starting verified code head:** `ad03154bbcb371e118367f2c863d5462b41f0e84`; Native/Narrow implementation and its five exact-head workflows were already verified on that SHA.
+- **Documentation updates:** refreshed the current summaries in `research/ROADMAP.md`, `research/ACCEPTANCE-GATES.md`, `docs/README.md` and `docs/REPOSITORY-STRUCTURE.md`. The docs index's stale statement that PR #599 methodology/adapter acceptance was pending was corrected to its merged/post-merge verified status.
+- **Regression handling:** the first documentation checkpoint failed three existing browser documentation assertions because the new summary blocks omitted required historical audit-baseline labels and the docs index's required current-contract markers. The tests exposed a real documentation-contract mismatch. No tests were weakened. The current summaries were corrected to retain the 2026-12-21 audit baseline as explicitly historical, restore the selected Narrow adapter inventory (111 rows; 83 selected; 28 provisional; 36,811 parity inputs), and preserve the 2026-12-14 audit/DEC-2026-014 index markers.
+- **Documentation commits:** `2e6795fe4c314139767bfc9358ae698ab2189d15`, `f5740af8397789a91b2e262371e2a7602669ed76`, `e4f6e31e85807232c085ef6bc2223d349d59e23c`, `d4c36e5151d5a6d7c661acc28c99d287f25b32dd`, `8dfb622982cbc8b24f7cc2a109d4054a6e169603`, `6048339907f57bd5446b1c08be79b8ff6a689a5b`, `aef0737b0bf80cb1e3d33782b1ad8c7583e923a6`, `c72e70b6e4dfa60f5e7f27ac76709c3f0e1f8fb9`, `2875c7f6962e65d68f000e83c90d483984b10108`.
+- **Verification:** the initial documentation head `d4c36e5151d5a6d7c661acc28c99d287f25b32dd` ran all five workflows; its Browser suite reported 1,903 passed / 3 failed. The failures were precisely the three documentation assertions above. The corrected summary state has not yet received an exact-final-head run at the time this entry is written; it remains **PARTIAL pending CI**. Do not infer a pass from the earlier 1,906/1,906 implementation-head run.
+- **Research blockers unchanged:** K-SPAN parallel key/WorldBet discrepancy remains WARN (22,843 rows); independent Korean IPA/audio adjudication and Ukrainian target accuracy remain evidence-limited; required branch checks remain owner-configured; optional neural inference and chunk splitting remain deferred.
+- **No source phonology, IPA inventories, target mappings, benchmark values, source rights or branch-protection settings were changed.** Historical branches remain untouched.
+
