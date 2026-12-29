@@ -1,5 +1,7 @@
 /** Browser-side Extended IPA profile view.
- * Narrow output is a partial research preview, not target-compatible.
+ * Narrow output is a partial research profile; selected inventory may be rendered
+ * by its separate profile-specific target adapter, while unresolved and
+ * provisional segments remain fail-closed.
  */
 import { decompose } from './engine_shared.js';
 import { parseIpaSegments } from './ipa_segments.js';

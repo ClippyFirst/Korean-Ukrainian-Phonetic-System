@@ -119,3 +119,12 @@ def test_cli_exposes_narrow_soft_without_changing_default_native_mode():
     )
     assert result["ipa"]["ipa_profile_version"] == 36
     assert result["morphology_mode"] == "soft"
+
+
+def test_cli_decomposition_is_profile_independent():
+    from korean_ukrainian.cli import _result
+
+    result = _result("한글", "decompose", pronunciation_engine="native", ipa_level="narrow")
+
+    assert [item["orthography"] for item in result["analysis"]] == ["한", "글"]
+    assert all("decomposition" in item for item in result["analysis"])

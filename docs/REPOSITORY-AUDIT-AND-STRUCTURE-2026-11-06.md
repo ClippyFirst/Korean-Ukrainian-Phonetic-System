@@ -1,4 +1,25 @@
-## Current verified status — 2026-12-29 K-SPAN and six-corpus reconciliation
+## Current verified status — 2026-12-29 Native/Narrow functional parity
+
+- **Starting default branch:** main at 2722dd4a1a3b199222065465fad97592fa9a5765; the starting mainline commit series after the prior implementation head was documentation-only.
+- **Working branch:** fix/native-narrow-functional-parity-2026-12-29.
+- **Implementation/test head:** 75357fb4e2736d32cbf5ce941422af883b3b075c.
+- **Exact-head Verify:** [52619294347](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52619294347) PASS — Python regression/data integrity, Browser regression/build (1,907/1,907), clean wheel. The official NIKL metadata-only inventory was SKIPPED by its policy gate and is not counted as a pass.
+- **Open PRs at task start:** none. Recent merged PRs #596 (Narrow fortis affricate and methodology back-to-top), #597 (alveolo-palatal target consistency), and #599 (methodology/IPA target-adapter alignment) were inspected and preserved; their profile-specific mappings and documentation remain intact.
+- **Narrow v36 target adapter:** target_compatible=true for 57 selected phones/sequences; 111 registry rows (83 model-selected, 28 provisional); source phonology remains partial/research-only.
+- **Dependency integrity:** package-lock.json clean-install/dependency checks — DONE_VERIFIED on the verified release baseline; requirements-ci Python 3.11/3.12/3.13 lock checks — DONE_VERIFIED on the verified release baseline.
+- **Capability finding:** Native and Narrow already shared the core browser analysis path, Python IPA pipeline, profile-specific IPA traces, Strict/Soft morphology, and typed Ukrainian target adaptation. The missing parity was at application boundaries: FastAPI did not expose ipa_level; FastAPI's deferred annotation of its local request model prevented correct JSON request-body schema generation; CLI/API decomposition artificially rejected Narrow; and the browser hid Narrow diagnostics and replaced shared structural analysis with a mode-specific placeholder.
+- **API changes:** AnalyzeRequest now exposes ipa_level=broad|narrow (default broad); the selected value reaches transliterate_korean. The local Pydantic request model is resolved by FastAPI so OpenAPI publishes the JSON body schema. Narrow remains unavailable for the separate g2pK provider; unknown profile values are rejected.
+- **CLI changes:** profile-independent structural decomposition no longer rejects Narrow. Batch processing retains the selected Narrow v36 profile in serialized result objects.
+- **Browser changes:** Narrow displays the same structural analysis as Native and its own candidate-availability/fallback diagnostics. The metric explicitly disclaims accuracy; Native keeps its existing rule/target/fallback/trace coverage.
+- **Tests added:** API defaults and Narrow v36 selection; Narrow Soft fallback contract; g2pK/Narrow rejection; unknown profile rejection; OpenAPI request schema; profile-independent API and CLI decomposition; CLI TXT batch profile propagation; browser shared-analysis and Narrow diagnostics contract.
+- **Task ledger:** Native/Narrow capability comparison — DONE_VERIFIED; API profile selection and JSON schema — DONE_VERIFIED; CLI single/batch parity — DONE_VERIFIED; structural decomposition parity — DONE_VERIFIED; browser diagnostics parity — DONE_VERIFIED; exact-head Python/Browser/wheel verification — DONE_VERIFIED; merge and post-merge mainline checks — TODO pending PR-wide CI; independent acoustic/Narrow adjudication — BLOCKED / EVIDENCE-LIMITED; measured Ukrainian target accuracy — TODO / EVIDENCE-LIMITED.
+- **Preserved boundaries:** no source-phonology rules, IPA gold, target mappings, benchmark inputs/scores, source licenses or repository settings changed. Narrow v36 source phonology remains partial/research-only; its selected target adapter status does not establish measured Ukrainian accuracy.
+- **Local verification limitation:** a local repository checkout could not be established because the execution environment could not resolve github.com. All reported test results come from GitHub Actions on the exact branch head; no local test command is claimed.
+- **Next acceptance:** create a PR from this branch; require the full Python 3.11/3.12/3.13 matrix, Browser, clean wheel and PR Verify; then merge only if the exact PR head is green and recheck mainline/Pages.
+
+---
+
+## Prior verified checkpoint — 2026-12-29 K-SPAN and six-corpus reconciliation (before Native/Narrow functional-parity continuation)
 
 - **Implementation/test head:** `1e0f5c4568f7f20d74b9da5b3128bbb398f1cafa` on `main`. This adds an exhaustive regression assertion for the official K-SPAN 2.1 Key→WorldBet Table 1; the source conversion code itself was not changed.
 - **Audit baseline main:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8` (verified mainline baseline at start of the 2026-12-21 adapter audit; historical, not the current head).

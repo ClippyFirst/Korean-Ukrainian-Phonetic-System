@@ -1,3 +1,28 @@
+# 2026-12-29 Native/Narrow functional parity task ledger
+
+**Starting main:** 2722dd4a1a3b199222065465fad97592fa9a5765  
+**Working branch:** fix/native-narrow-functional-parity-2026-12-29  
+**Implementation/test commit:** 75357fb4e2736d32cbf5ce941422af883b3b075c  
+**Exact-head Verify:** [52619294347](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52619294347) PASS
+
+| Work item | Status | Evidence |
+|---|---|---|
+| Compare Native and Narrow capabilities | DONE_VERIFIED | Inspected browser, Python, API, CLI, target adapters, diagnostics and regression suites; confirmed the common core was already shared. |
+| Add API profile selector and request schema | DONE_VERIFIED | ipa_level broad/narrow, default broad; API passes it to the common pipeline; OpenAPI schema test verifies requestBody and ipa_level. |
+| Preserve g2pK boundary | DONE_VERIFIED | g2pK rejects Narrow and Native Soft options; invalid profile names return 422. |
+| Make decompose profile-independent | DONE_VERIFIED | CLI and API accept Narrow with decompose and retain the existing structural analysis payload. |
+| Propagate Narrow in CLI batch mode | DONE_VERIFIED | TXT batch regression checks profile version 36 in serialized result_json. |
+| Restore shared Browser analysis and Narrow diagnostics | DONE_VERIFIED | Narrow uses shared r.analysis and its own candidate-availability/fallback metrics; metric explicitly disclaims accuracy. |
+| API/CLI documentation and request examples | DONE_VERIFIED | docs/cli-and-api.md and broad/Narrow JSON examples updated. |
+| Exact-head Python/Browser/wheel verification | DONE_VERIFIED | Verify 52619294347: Python regression/data integrity PASS; Browser 1,907/1,907 PASS; clean wheel PASS. NIKL metadata-only source inventory SKIPPED by policy. |
+| PR-wide matrix and merge | TODO | Create PR; run Python 3.11/3.12/3.13 matrix and PR Verify; merge only after exact-head green; verify post-merge mainline and Pages. |
+| Independent Narrow source-phonology/audio validation | BLOCKED / EVIDENCE-LIMITED | Qualified reviewers and rights-cleared matched audio/aligned annotations required. |
+| Ukrainian target accuracy | TODO / EVIDENCE-LIMITED | Independent target references, held-out evaluation and reviewer/reader agreement required. |
+
+No pronunciation rules, IPA gold, target mappings, benchmarks, source datasets, licensing permissions or repository settings were changed. Merged PRs #596, #597 and #599 were preserved. Narrow v36 remains partial/research-only at the source-phonology layer; candidate availability is not an accuracy metric.
+
+---
+
 # 2026-11-11 UI correction task ledger
 
 ## Unified paper surfaces and Cyrillic typography

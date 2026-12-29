@@ -51,3 +51,11 @@ test('engine choice uses two responsive, keyboard-operable profile cards rather 
   assert.match(main, /input\[name="research-engine"\]:checked/);
   assert.match(main, /researchEngineInputs\.forEach\(control=>control\.addEventListener\('change',render\)\)/);
 });
+
+
+test('Narrow v36 retains shared analysis and profile-specific coverage diagnostics', () => {
+  assert.ok(main.includes('analysis.textContent=r.analysis'));
+  assert.ok(main.includes('const narrowCoverage=narrowLayer?.candidate_output'));
+  assert.ok(main.includes('Narrow candidate availability'));
+  assert.ok(!main.includes('phonologyCoverageLabel.hidden=!coverageLabel||narrowResearch'));
+});

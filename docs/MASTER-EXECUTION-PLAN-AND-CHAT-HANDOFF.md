@@ -1,4 +1,53 @@
-# Current execution checkpoint — methodology/target-adapter reconciliation (2026-12-21)
+# Current execution checkpoint — Native/Narrow functional parity (2026-12-29)
+
+## Starting point and working branch
+
+- **Starting default branch:** main at 2722dd4a1a3b199222065465fad97592fa9a5765.
+- **Working branch:** fix/native-narrow-functional-parity-2026-12-29.
+- **Implementation/test commit:** 75357fb4e2736d32cbf5ce941422af883b3b075c.
+- **Exact-head Verify:** [52619294347](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52619294347) — PASS: Python regression/data integrity, Browser regression/build (1,907/1,907), clean wheel. Official NIKL metadata-only inventory SKIPPED by policy.
+- **Open PRs at start:** none. Merged PRs #596, #597 and #599 were inspected; their Narrow mappings, shared target behavior, documentation and UI changes are already in main and were preserved.
+- **Current branch status:** implementation and its exact-head Verify are complete. PR-wide matrix and post-merge mainline checks are the remaining integration steps.
+
+## Main objective
+
+Native Broad and Narrow v36 are two IPA profiles of one service, not separate services with different feature sets. They must share input handling, structural analysis, source-phonology rule infrastructure, Strict/Soft morphology, normalization, traces, diagnostics, validation and application entry points. Their profile-specific IPA realization, alternatives and Ukrainian target correspondence overlays must remain distinct wherever the documented profile contracts require it.
+
+## Task ledger
+
+| Work item | Status | Implementation and verification evidence |
+|---|---|---|
+| Inventory Native and Narrow capabilities and compare current code | DONE_VERIFIED | Inspected browser selector/extended IPA, Python pipeline/profile registry, API, CLI, target renderer, diagnostics, tests, current acceptance matrix and recent merged PRs. |
+| Preserve the existing shared core | DONE_VERIFIED | Existing shared analysis pipeline, structural helpers, Strict/Soft morphology, IPA profile registry, Narrow v36 trace/variant handling and typed target adapters were reused. No parallel pipeline was introduced. |
+| Expose Narrow through the same Python API | DONE_VERIFIED | FastAPI request model adds ipa_level=broad|narrow (default broad) and passes it to transliterate_korean. The deferred-annotation bug for the local Pydantic model is corrected so OpenAPI includes the JSON request body and ipa_level schema property. |
+| Keep g2pK separate and correctly scoped | DONE_VERIFIED | g2pK remains a separate pronunciation provider; Narrow and Native Soft-only settings are rejected for g2pK rather than silently ignored. Unknown IPA profiles are rejected. |
+| Make structural decomposition profile-independent | DONE_VERIFIED | CLI and API no longer reject Narrow for decompose; both call the existing analyze_korean structural analyzer. The decomposition output remains the same list of Hangul orthography/decomposition records. |
+| Keep CLI single-input and batch capabilities aligned | DONE_VERIFIED | Existing _result/run_batch flow carries the selected ipa_level; a TXT batch test checks Narrow v36 metadata in the serialized result_json. |
+| Restore shared structural analysis in the Narrow browser view | DONE_VERIFIED | Narrow now presents the same r.analysis result as Native instead of replacing it with a profile-specific explanatory placeholder. Its IPA and target outputs remain profile-specific. |
+| Expose Narrow-specific diagnostics | DONE_VERIFIED | Browser Narrow view reads its own candidate_output metrics and shows candidate availability plus fallback syllable count. The label explicitly says accuracy is not assessed; Native's rule/target/fallback/trace metrics are unchanged. |
+| Strict/Soft feature parity | DONE_VERIFIED | Existing shared Strict/Soft behavior remains; API tests cover Narrow Soft, profile version 36, fallback contexts and provisional target status. |
+| Regression coverage | DONE_VERIFIED | Added tests for API defaults/Narrow/Soft, invalid profiles, g2pK rejection, OpenAPI request schema, API/CLI decomposition, CLI batch propagation and browser analysis/diagnostic parity. |
+| API/CLI documentation and examples | DONE_VERIFIED | docs/cli-and-api.md documents Native Broad, Narrow v36, Strict/Soft, decompose semantics and g2pK limits; examples/api-request.json and examples/api-request-narrow.json provide profile-specific requests. |
+| Exact-head software verification | DONE_VERIFIED | Verify [52619294347](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52619294347): Python regression/data integrity PASS; Browser regression/build PASS (1,907/1,907); clean wheel PASS. NIKL metadata-only inventory SKIPPED by policy, not a pass. |
+| PR matrix, merge and post-merge verification | TODO | Open PR from the working branch; require Python 3.11/3.12/3.13, Browser, clean wheel and PR Verify. Merge only when the exact PR head is green, then verify mainline and Pages smoke. |
+| Independent Narrow source-phonology/audio adjudication | BLOCKED / EVIDENCE-LIMITED | Requires qualified independent reviewers and rights-cleared matched audio or aligned annotations. Software feature parity does not resolve this. |
+| Measured Ukrainian target accuracy | TODO / EVIDENCE-LIMITED | Requires independent target references, held-out evaluation and reviewer/reader agreement. Candidate availability is not an accuracy score. |
+
+## Preserved profile and evidence boundaries
+
+- Native Broad and Narrow v36 retain their distinct IPA profile IDs, inventories, traces, contextual alternatives and Ukrainian target correspondence layers.
+- The IPA-first pipeline and typed target adapter remain the only path to Ukrainian output. Unresolved and provisional segments remain explicit and fail closed.
+- Narrow v36 target adapter: target_compatible=true for 57 selected phones/sequences (83 model-selected, 28 provisional rows in the 111-row registry). The Narrow source-phonology profile remains partial/research-only. Its selected target adapter inventory is software-supported; this is not an acoustic-accuracy or measured Ukrainian target-accuracy claim.
+- No source pronunciation, IPA gold, target mapping, benchmark score, source data, license permission, repository protection or external setting was fabricated or changed.
+- The previous merged work in PR #596, #597 and #599 was preserved. No existing user branch was force-pushed or deleted.
+
+## Final task disposition
+
+The Native/Narrow application-level feature gap identified in this continuation is implemented and exact-head software-verified. The repository is **not yet release-ready** from this branch alone: PR-wide matrix and post-merge checks must pass. It remains an evidence-scoped research prototype rather than an independently phonetic-certified transcription standard.
+
+---
+
+# Historical execution checkpoint — methodology/target-adapter reconciliation (2026-12-21; superseded by the 2026-12-29 Native/Narrow functional-parity continuation)
 
 ## Repository baseline and working branch
 

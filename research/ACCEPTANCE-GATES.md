@@ -1,13 +1,18 @@
 # Current acceptance checkpoint — 2026-12-29
 
-**Implementation/test head:** `1e0f5c4568f7f20d74b9da5b3128bbb398f1cafa` on `main`.
+**Mainline baseline:** `2722dd4a1a3b199222065465fad97592fa9a5765` on `main`.  
+**Native/Narrow parity branch:** `fix/native-narrow-functional-parity-2026-12-29` at `75357fb4e2736d32cbf5ce941422af883b3b075c`; exact-head Verify [52619294347](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52619294347) PASS.
 **Latest verified mainline baseline at start of the 2026-12-21 adapter audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8` (historical baseline; not the current implementation/test head).
 **Documentation continuation:** current updates are recorded in the top of [ROADMAP](ROADMAP.md) and the [repository audit](../docs/REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md).
 
 | Gate | Status | Evidence / remaining acceptance |
 |---|---|---|
-| Native/Narrow shared detailed-analysis UI | DONE_VERIFIED | Profile-specific IPA traces and mapping inventories; Narrow alternatives use the typed target adapter; unresolved/provisional/Soft fallback states remain distinct and fail closed. |
-| Narrow v36 target adapter | DONE_VERIFIED | 57 selected phones/sequences; 111 registry rows (83 model-selected, 28 provisional); 36,811-input cross-runtime parity inventory. Source phonology remains `partial-research-only`. |
+| Native/Narrow shared detailed-analysis UI | DONE_VERIFIED | Shared input/structural analysis, Strict/Soft controls and diagnostics; profile-specific IPA traces and mapping inventories; Narrow alternatives use the typed target adapter; unresolved/provisional/Soft fallback states remain distinct and fail closed. |
+| Native/Narrow Python API parity | DONE_VERIFIED | JSON request schema exposes ipa_level=broad (default) or narrow; the endpoint passes the selection into the shared transliterate_korean pipeline. Tests cover Broad default, Narrow v36, Narrow Soft, g2pK rejection, profile-independent decomposition and OpenAPI request-body schema. |
+| Native/Narrow CLI and batch parity | DONE_VERIFIED | Single-input and TXT/CSV/XLSX batch entry points preserve the selected profile; TXT batch regression checks Narrow v36 metadata in serialized result_json. |
+| Profile-independent structural decomposition | DONE_VERIFIED | CLI and API accept Narrow for decompose without applying an IPA profile; both call the same canonical Hangul structural analyzer. |
+| Narrow browser coverage diagnostics | DONE_VERIFIED | Narrow displays candidate availability and fallback-syllable count from its own layer, explicitly labelled as availability rather than accuracy; Native coverage metrics remain profile-specific. |
+| Exact-head Native/Narrow parity verification | DONE_VERIFIED | Verify [52619294347](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52619294347) PASS: Python regression/data integrity, Browser regression/build (1,907/1,907), clean wheel. NIKL metadata-only inventory SKIPPED by policy. |
 | Narrow v36 target adapter | DONE_VERIFIED | `target_compatible=true` for 57 selected phones/sequences; 111 rows in the registry (83 `model-selected`, 28 `provisional`); 36,811-input cross-runtime parity inventory. Source phonology remains `partial-research-only`. |
 | K-SPAN 2.1 Key→WorldBet mapping table | DONE_VERIFIED | Official `kspan_doc.pdf` Table 1 fully asserted by regression test; all defined keystroke symbols map to their documented WorldBet strings. |
 | K-SPAN source parallel-field integrity | PARTIAL / SOURCE-DATA-WARN | 22,843 mismatches (Modern 13,078; Conservative 9,765) persist after verifying the complete published mapping. Dominant signatures cluster in vowel/neutralization families; their source-stage interpretation is unresolved. Need independent source revision or author clarification; never overwrite source WorldBet fields with Key-derived forms. |
@@ -22,7 +27,7 @@
 
 **Interpretation:** the six-corpus sampled benchmark is a verified aggregate result, not an independently adjudicated pronunciation standard. K-SPAN source-field discrepancies remain visible; Narrow source phonology remains `partial-research-only`; `target_compatible=true` applies only to its selected IPA target inventory, not measured Ukrainian accuracy. Historical checkpoints below remain archival and apply only to their named commits.
 
-**Readiness:** software acceptance and the sampled six-corpus artifact are verified within their stated contracts; research certification is not.
+**Readiness:** the Native/Narrow functional-parity implementation is software-verified on its working branch. PR-wide Python 3.11/3.12/3.13 checks and post-merge verification remain pending. The sampled six-corpus artifact is verified within its stated contract; research certification is not.
 
 ---
 

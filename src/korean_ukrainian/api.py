@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from typing import Any
 
 from .pipeline import analyze_korean, transliterate_korean
@@ -19,6 +17,7 @@ def create_app():
         pronunciation_engine: str = "native"
         descriptive_pronunciation: bool = False
         morphology_mode: str = "strict"
+        ipa_level: str = "broad"
 
     app = FastAPI(title="Korean → Ukrainian Phonetic System", version="0.6.0")
 
@@ -31,6 +30,10 @@ def create_app():
             raise ValueError("pronunciation_engine must be 'native' or 'g2pk'")
         if req.morphology_mode not in {"strict", "soft"}:
             raise ValueError("morphology_mode must be 'strict' or 'soft'")
+        if req.ipa_level not in {"broad", "narrow"}:
+            raise ValueError("ipa_level must be 'broad' or 'narrow'")
+        if req.pronunciation_engine == "g2pk" and req.ipa_level != "broad":
+            raise ValueError("ipa_level is available only with pronunciation_engine='native'")
         if req.pronunciation_engine == "g2pk" and req.morphology_mode != "strict":
             raise ValueError("morphology_mode is available only with pronunciation_engine='native'")
         if req.mode == "decompose":
@@ -45,7 +48,7 @@ def create_app():
             return transliterate_with_g2pk(
                 req.text, descriptive=req.descriptive_pronunciation
             )
-        return transliterate_korean(req.text, morphology_mode=req.morphology_mode)
+        return transliterate_korean(req.text, morphology_mode=req.morphology_mode, ipa_level=req.ipa_level)
 
     @app.post("/v1/analyze")
     def analyze(req: AnalyzeRequest) -> dict[str, Any]:
