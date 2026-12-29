@@ -3,6 +3,7 @@
 ## Start here
 
 - **Using the service:** [public web app](https://clippyfirst.github.io/Korean-Ukrainian-Phonetic-System/) · [short user guide](docs/WEB-SERVICE-USER-GUIDE.md)
+- **Running programmatically:** [CLI and JSON API guide](docs/cli-and-api.md) · [Broad API example](examples/api-request.json) · [Narrow v36 API example](examples/api-request-narrow.json)
 - **Understanding the method:** [self-contained public methodology with inline Native/Narrow tables](system.html) · [printable Native table](docs/CLIPPYFIRST-NATIVE-KOREAN-UKRAINIAN-TABLE.md) · [printable Narrow v36 table](docs/CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md)
 - **Technical implementation and evidence:** [documentation index](docs/README.md) · [IPA→Ukrainian target contract](docs/ukrainian-target-layer.md) · [research acceptance gates](research/ACCEPTANCE-GATES.md)
 
