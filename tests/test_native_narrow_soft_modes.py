@@ -126,5 +126,5 @@ def test_cli_decomposition_is_profile_independent():
 
     result = _result("한글", "decompose", pronunciation_engine="native", ipa_level="narrow")
 
-    assert result["analysis"]["analysis_status"] == "canonical_structural_representation"
-    assert len(result["analysis"]["syllables"]) == 2
+    assert [item["orthography"] for item in result["analysis"]] == ["한", "글"]
+    assert all("decomposition" in item for item in result["analysis"])
