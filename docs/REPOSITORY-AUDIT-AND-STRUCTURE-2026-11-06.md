@@ -2831,3 +2831,36 @@ Other evidence limits: K-SPAN Modern and Conservative are two tracks from one da
 | PR/issue backlog | DONE_VERIFIED | No open pull requests or issues at closeout. |
 
 **Readiness:** software release and public deployment are verified on main. The six-track diagnostic benchmark is now executable and its artifacts are retained, but the linguistic system remains an evidence-scoped research implementation. The K-SPAN field discrepancy and independent reference adjudication prevent stronger scientific-accuracy claims; Ukrainian target accuracy remains unmeasured.
+
+
+## 2026-12-29 — Native/Narrow analysis-surface parity
+
+### Scope and implementation
+
+The master handoff is a 1 MB historical/operational document and is not safely editable through the available GitHub contents path. This dated continuation records the current UI change without rewriting that oversized file.
+
+- Starting mainline commit: `d16203d24a760967a866b5f09546edbf0c4d1664`.
+- Changes were made directly on `main`, following the repository's explicit `AGENTS.md` integration-branch instruction.
+- `src/main.js`: the shared per-syllable trace now selects the Narrow v36 layer trace when Narrow is active, and applies the matching profile-specific IPA mapping inventory. Narrow alternatives now populate the same alternatives panel as Native and are adapted through the typed Narrow target adapter.
+- Segment-level adaptation preserves the distinction between selected mapping, provisional target mapping, unresolved source segments, and Soft low-confidence fallback. The segment trace does not turn unresolved or low-confidence phonology into accepted output.
+- `tests/extended-ipa-ui.test.mjs`: added a regression contract for shared panels, profile-specific trace/mapping, and preservation of unresolved/Soft states.
+- `docs/WEB-SERVICE-USER-GUIDE.md` and `docs/README.md`: explain the shared panels and profile-specific behavior.
+- No phonological rule, IPA profile inventory, target mapping registry, or benchmark result was changed.
+
+### Task ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| Native and Narrow share the detailed per-syllable UI | PARTIAL — implementation committed, exact-head CI pending | Narrow now supplies its own IPA trace to the shared panel; full browser and regression verification is pending. |
+| Profile-specific IPA→Ukrainian token mapping in the shared trace | PARTIAL — implementation committed, exact-head CI pending | Narrow uses the Narrow v36 mapping inventory; Native retains the default inventory. |
+| Narrow alternatives in the shared alternatives panel | PARTIAL — implementation committed, exact-head CI pending | Alternatives are read from the Narrow layer and individually adapted through the typed profile adapter. |
+| Preserve provisional, unresolved and Soft fallback states | PARTIAL — implementation committed, exact-head CI pending | Explicit status branches and regression assertions are present; exact-head test result pending. |
+| Phonological-model parity / shared evidence status | DEFERRED | Native and Narrow remain different phonological profiles by design; equal UI tooling does not imply equal evidence or model behavior. |
+
+### Verification and remaining blocker
+
+- GitHub Actions runs were triggered for the successive commits; earlier runs were cancelled by later pushes. The current exact-head run must be the run whose `head_sha` equals the final commit recorded below.
+- Local Node/npm execution was not available through the GitHub connector session; no local test or build pass is claimed.
+- Acceptance: exact-head `tests`, `Verify`, responsive visual review and Pages/live smoke must complete successfully. Any failures must be fixed and rerun on the resulting final commit.
+- The 1 MB master handoff was preserved byte-for-byte; this section is the dated continuation for the current audit.
+
