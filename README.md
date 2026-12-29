@@ -9,7 +9,7 @@
 
 This README retains detailed engineering notes, dated benchmark snapshots and historical research checkpoints. For the current user-facing explanation, start with `system.html`; do not treat old dated sections below as current runtime documentation. Current Narrow v36 target-adapter acceptance is governed by DEC-2026-014; older dated notes that list an external reference set as a prerequisite for enabling the selected mappings are historical and superseded.
 
-## Current repository state — 2026-12-29
+## Current repository state — 2026-12-30
 
 - **Mainline implementation commit:** c4ac53902270ee430d0e540c3cb68a8ba24912ab (PR [#600](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/600)); follow-up parity regression tests merged as PR [#602](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/602), final mainline commit 1113934380fba85f8b2b8cbb00571eb9f0db25e9.
 - **Latest verified mainline baseline at start of this audit:** 02f5ccd0fbd4611227b3dca72ddf006deffd5df8 (historical; not the current implementation/test commit).
