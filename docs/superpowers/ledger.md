@@ -1,4 +1,4 @@
-# 2026-12-29 Native/Narrow functional parity — post-merge closeout
+# 2026-12-30 Native/Narrow functional parity — post-merge closeout
 
 **Starting main:** 2722dd4a1a3b199222065465fad97592fa9a5765  
 **Core implementation commit:** c4ac53902270ee430d0e540c3cb68a8ba24912ab  
