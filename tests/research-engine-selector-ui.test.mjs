@@ -54,8 +54,8 @@ test('engine choice uses two responsive, keyboard-operable profile cards rather 
 
 
 test('Narrow v36 retains shared analysis and profile-specific coverage diagnostics', () => {
-  assert.match(main, /analysis\\.textContent=r\\.analysis/);
-  assert.match(main, /const narrowCoverage=narrowLayer\\?\\.candidate_output/);
-  assert.match(main, /Narrow candidate availability/);
-  assert.doesNotMatch(main, /phonologyCoverageLabel\\.hidden=!coverageLabel\\|\\|narrowResearch/);
+  assert.ok(main.includes('analysis.textContent=r.analysis'));
+  assert.ok(main.includes('const narrowCoverage=narrowLayer?.candidate_output'));
+  assert.ok(main.includes('Narrow candidate availability'));
+  assert.ok(!main.includes('phonologyCoverageLabel.hidden=!coverageLabel||narrowResearch'));
 });
