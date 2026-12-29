@@ -1,4 +1,4 @@
-# Final closeout — Native/Narrow functional parity merged (2026-12-29)
+# Final closeout — Native/Narrow functional parity merged (2026-12-30)
 
 ## Starting point and final mainline
 
