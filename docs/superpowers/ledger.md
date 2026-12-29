@@ -1,12 +1,14 @@
 # 2026-12-29 Native/Narrow functional parity — post-merge closeout
 
 **Starting main:** 2722dd4a1a3b199222065465fad97592fa9a5765  
-**Merged mainline commit:** c4ac53902270ee430d0e540c3cb68a8ba24912ab  
-**Merged PR:** [#600](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/600)
+**Core implementation commit:** c4ac53902270ee430d0e540c3cb68a8ba24912ab  
+**Final mainline commit:** 1113934380fba85f8b2b8cbb00571eb9f0db25e9  
+**Merged PRs:** [#600](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/600), [#602](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/602)
 
 - PR Tests [52620760912](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760912) PASS: Python 3.11/3.12/3.13, lock checks, Browser, clean wheel and teacher-corpus audit.
 - PR Verify [52620760984](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760984) PASS; Browser G2P [52620760943](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760943), responsive review [52620761009](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620761009), Narrow Exact/CER [52620760911](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760911) PASS.
-- Post-merge Tests [52621207589](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207589), Verify [52621207784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207784), Pages/live browser smoke [52621207763](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207763), responsive review [52621207652](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207652) and Browser G2P [52621209875](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621209875) PASS. NIKL metadata-only inventory SKIPPED by policy.
+- PR #602 exact-head Tests [52626592655](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52626592655), Verify [52626592577](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52626592577), responsive review [52626592631](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52626592631), exhaustive register [52626592600](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52626592600) and artifacts [52626592671](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52626592671) PASS.
+- Post-merge Tests [52626921759](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52626921759), Verify [52626921636](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52626921636), Pages/live adversarial smoke [52626921681](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52626921681), responsive review [52626921633](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52626921633) and artifacts [52626921654](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52626921654) PASS. NIKL metadata-only inventory SKIPPED by policy.
 
 | Work item | Status |
 |---|---|
