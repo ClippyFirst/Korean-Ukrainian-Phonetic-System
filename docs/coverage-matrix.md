@@ -1,4 +1,4 @@
-# Current Native/Narrow functional parity checkpoint — 2026-12-29
+# Current Native/Narrow functional parity checkpoint — 2026-12-30
 
 - **Starting default branch:** main at 2722dd4a1a3b199222065465fad97592fa9a5765.
 - **Core implementation commit:** c4ac53902270ee430d0e540c3cb68a8ba24912ab (PR #600).
