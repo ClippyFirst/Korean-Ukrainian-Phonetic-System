@@ -49,6 +49,7 @@ test('Native and Narrow share the detailed trace and alternative UI while retain
   assert.match(main,/const variants=narrowResearch\?\(extendedView\?\.layers\?\.narrow\?\.variants\|\|\[\]\)\.map/u);
   assert.match(main,/variantPanel\.hidden=variants\.length===0;traceList\.hidden=false/u);
   assert.match(main,/mapped\.text\?\?\(mapped\.candidateText\?'Кандидат: '\+mapped\.candidateText/u);
+  assert.match(main,/state\.textContent=narrowResearch\?\(v\.status==='narrow-target-adapter'\?/u);
 });
 
 test('Narrow v36 Strict and Soft render the typed IPA through the Kozak Kim Ukrainian target adapter',()=>{
