@@ -37,7 +37,7 @@ See the [current Ukrainian target contract](ukrainian-target-layer.md), [Narrow 
 
 ## Methodology/adapter reconciliation — 2026-12-21
 
-[PR #599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599) aligns the public methodology with the active IPA target registries. It corrects the [sʰ] shared mapping to `с'`, the `[il.k͈o] → ілкко` example, complex-coda outputs, selected fortition in both profiles, profile-specific [ɕʰ], the ㅎ approximation notes, and vowel/palatalization scope. The linked [Narrow v36 table](CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md) and [Ukrainian target contract](ukrainian-target-layer.md) are updated too. Exact-head CI is pending; do not mark this correction release-verified until all required checks pass.
+[PR #599](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/599) aligns the public methodology with the active IPA target registries. It corrects the [sʰ] shared mapping to `с'`, the `[il.k͈o] → ілкко` example, complex-coda outputs, selected fortition in both profiles, profile-specific [ɕʰ], the ㅎ approximation notes, and vowel/palatalization scope. The linked [Narrow v36 table](CLIPPYFIRST-NARROW-V36-KOREAN-UKRAINIAN-TABLE.md) and [Ukrainian target contract](ukrainian-target-layer.md) are updated too. This methodology/adapter correction was release-verified after PR #599 merged; exact-main post-merge Tests, Verify, responsive review, research-artifact generation and Pages/live smoke are recorded in the 2026-12-21 acceptance checkpoint. The later Native/Narrow shared-analysis UI has its own exact-head verification in the 2026-12-29 audit continuation.
 
 ## Repository maintenance — comprehensive repository audit 2026-12-14
 
