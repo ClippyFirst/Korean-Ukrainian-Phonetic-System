@@ -3,6 +3,7 @@
 ## Starting point and final mainline
 
 - **Starting default branch:** main at 2722dd4a1a3b199222065465fad97592fa9a5765.
+- **Audit baseline main:** 02f5ccd0fbd4611227b3dca72ddf006deffd5df8 (the 2026-12-21 adapter-audit baseline; historical, not the current implementation/test commit).
 - **Final implementation/test commit:** c4ac53902270ee430d0e540c3cb68a8ba24912ab on main.
 - **Integration:** PR [#600](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/600) squash-merged; merge commit c4ac53902270ee430d0e540c3cb68a8ba24912ab.
 - **Open PRs at task start:** none. The prior merged PRs #596, #597 and #599 were inspected and preserved; no historical branches were force-pushed or deleted.
