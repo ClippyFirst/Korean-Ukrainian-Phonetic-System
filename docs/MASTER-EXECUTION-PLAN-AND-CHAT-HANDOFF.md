@@ -37,7 +37,7 @@ Native Broad and Narrow v36 are two IPA profiles of one service, not separate se
 
 - Native Broad and Narrow v36 retain their distinct IPA profile IDs, inventories, traces, contextual alternatives and Ukrainian target correspondence layers.
 - The IPA-first pipeline and typed target adapter remain the only path to Ukrainian output. Unresolved and provisional segments remain explicit and fail closed.
-- The Narrow v36 source-phonology profile remains partial/research-only. Its selected target adapter inventory is software-supported; this is not an acoustic-accuracy or measured Ukrainian target-accuracy claim.
+- Narrow v36 target adapter: target_compatible=true for 57 selected phones/sequences (83 model-selected, 28 provisional rows in the 111-row registry). The Narrow source-phonology profile remains partial/research-only. Its selected target adapter inventory is software-supported; this is not an acoustic-accuracy or measured Ukrainian target-accuracy claim.
 - No source pronunciation, IPA gold, target mapping, benchmark score, source data, license permission, repository protection or external setting was fabricated or changed.
 - The previous merged work in PR #596, #597 and #599 was preserved. No existing user branch was force-pushed or deleted.
 
