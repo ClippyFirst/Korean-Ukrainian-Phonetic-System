@@ -1,21 +1,23 @@
 ## Verified mainline checkpoint — 2026-12-29
 
-- Implementation/test head: `1e0f5c4568f7f20d74b9da5b3128bbb398f1cafa` on `main`.
-- Latest verified mainline baseline at start of the 2026-12-21 adapter audit: `02f5ccd0fbd4611227b3dca72ddf006deffd5df8` (historical baseline; not the current implementation/test head).
-- Native/Narrow share detailed analysis while retaining profile-specific IPA traces and target mappings. Narrow alternatives pass through the typed adapter; unresolved, provisional and Soft fallback states remain fail-closed.
-- Narrow v36 target inventory: 57 selected phones/sequences, 111 registry rows (83 model-selected, 28 provisional), and 36,811 cross-runtime parity inputs. Source phonology remains `partial-research-only`.
-- Narrow v36 selected target inventory: `target_compatible=true` for 57 phones/sequences, 111 registry rows (83 `model-selected`, 28 `provisional`), and 36,811 cross-runtime parity inputs. Source phonology remains `partial-research-only`.
-- The six-corpus sampled Narrow v36 aggregate is available in [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140). K-SPAN Modern and Conservative reference-aware Exact/CER: 12.07%/24.26% and 13.60%/24.62%; these references are not independently adjudicated.
-- K-SPAN's full official Key→WorldBet Table 1 is now regression-tested. The separate 22,843-row source-field discrepancy remains WARN; no source values are silently rewritten.
-- Exact-head Tests [52607917481](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917481), Verify [52607917348](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917348), Pages [52607917372](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917372), research artifacts [52607917552](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917552) and responsive review [52607917419](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52607917419) passed on the implementation/test head.
-- Independent Korean IPA/audio adjudication, Ukrainian target accuracy, clean K-SPAN source retrieval and required main branch checks remain open for their documented evidence or owner-level reasons.
+- Mainline implementation/test commit: c4ac53902270ee430d0e540c3cb68a8ba24912ab. PR #600 merged.
+- Latest verified mainline baseline at the start of the 2026-12-21 adapter audit: 02f5ccd0fbd4611227b3dca72ddf006deffd5df8 (historical baseline; not the current implementation/test commit).
+- Native Broad and Narrow v36 share input handling, structural analysis, Strict/Soft morphology, validation, API/CLI service surfaces and diagnostics. FastAPI exposes ipa_level=broad|narrow; CLI single/batch preserves the selected profile; decompose is profile-independent.
+- Browser Narrow now retains the same structural analysis as Native and displays its own candidate availability/fallback diagnostics. This metric is not an accuracy score.
+- Native Broad and Narrow v36 retain separate IPA profiles, traces and Ukrainian target correspondence layers. g2pK remains a separate provider. Unresolved/provisional outputs remain fail-closed.
+- Narrow v36 target adapter: target_compatible=true for 57 selected phones/sequences; 111 registry rows (83 model-selected, 28 provisional); 36,811 cross-runtime IPA inputs. Source phonology remains partial/research-only.
+- PR Tests [52620760912](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760912), Verify [52620760984](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760984), Browser G2P [52620760943](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760943), responsive review [52620761009](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620761009) and Narrow primary Exact/CER [52620760911](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760911) passed.
+- Post-merge Tests [52621207589](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207589), Verify [52621207784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207784), Pages/live browser smoke [52621207763](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207763), responsive review [52621207652](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207652) and Browser G2P [52621209875](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621209875) passed. NIKL metadata-only inventory was skipped by policy.
+- The six-corpus Narrow v36 sample remains in [run 50690401140](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50690401140); K-SPAN's 22,843 parallel-field discrepancies remain WARN and are not silently rewritten.
+- Remaining research limits: independent Korean IPA/audio adjudication, Ukrainian target accuracy/reader evaluation, clean K-SPAN source retrieval (Dataverse HTTP 403 and mirror DNS), and owner-configured main branch rules. Optional ByT5/Charsiu inference and Vite chunk splitting remain deferred.
 
----
+**Readiness:** Native/Narrow application feature parity is merged and post-merge software-verified. The repository remains an evidence-scoped research prototype, not an independently phonetic-certified standard.
+
 ---
 
 # Repository structure and ownership guide
 
-## Current repository state — methodology/adapter reconciliation 2026-12-21
+## Historical repository state — methodology/adapter reconciliation 2026-12-21 (superseded)
 
 - **Latest verified mainline baseline at audit start:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
 - **Current work:** PR #599 is merged as `045ecce9ab834bec78926a2e66d6c8dc7f13d3be`. Post-merge Tests/Verify, responsive review, research artifacts and Pages deployment/live practical-mode smoke passed: [Tests](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210356), [Verify](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210341), [visual review](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210350), [artifacts](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210354), [Pages/live smoke](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/50754210338).

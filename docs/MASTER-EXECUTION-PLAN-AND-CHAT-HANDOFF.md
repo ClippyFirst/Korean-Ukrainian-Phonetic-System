@@ -1,4 +1,56 @@
-# Current execution checkpoint — Native/Narrow functional parity (2026-12-29)
+# Final closeout — Native/Narrow functional parity merged (2026-12-29)
+
+## Starting point and final mainline
+
+- **Starting default branch:** main at 2722dd4a1a3b199222065465fad97592fa9a5765.
+- **Audit baseline main:** 02f5ccd0fbd4611227b3dca72ddf006deffd5df8 (the 2026-12-21 adapter-audit baseline; historical, not the current implementation/test commit).
+- **Final implementation/test commit:** c4ac53902270ee430d0e540c3cb68a8ba24912ab on main.
+- **Integration:** PR [#600](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/600) squash-merged; merge commit c4ac53902270ee430d0e540c3cb68a8ba24912ab.
+- **Open PRs at task start:** none. The prior merged PRs #596, #597 and #599 were inspected and preserved; no historical branches were force-pushed or deleted.
+
+## Exact verification evidence
+
+- **PR Tests:** [52620760912](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760912) PASS — Python 3.11/3.12/3.13, all runtime lock checks, Browser tests, clean wheel and teacher-corpus audit.
+- **PR Verify:** [52620760984](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760984) PASS — Python regression/data integrity, Browser release gate and clean wheel. NIKL metadata-only inventory SKIPPED by policy.
+- **PR integration checks:** Browser G2P [52620760943](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760943), responsive review [52620761009](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620761009), Narrow primary Exact/CER [52620760911](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760911), external UGTPHON [52620760910](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760910), paired Native/g2pK diagnostic [52620760896](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760896), master/research artifacts [52620760888](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760888) and exhaustive test-case register [52620761077](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620761077) PASS.
+- **Post-merge mainline:** Tests [52621207589](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207589), Verify [52621207784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207784), Pages deployment with public-page and adversarial practical-mode live browser smoke [52621207763](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207763), responsive review [52621207652](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207652) and Browser G2P [52621209875](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621209875) PASS. NIKL metadata-only inventory SKIPPED by policy.
+
+## Final task ledger
+
+| Work item | Status | Evidence |
+|---|---|---|
+| Inventory Native and Narrow capabilities | DONE_VERIFIED | Compared browser, Python, API, CLI, target adapters, diagnostics and existing acceptance/tests. |
+| Preserve shared core and profile-specific output | DONE_VERIFIED | Shared input, structural analysis, Strict/Soft morphology, validation and trace infrastructure retained; IPA inventories, profile traces and Ukrainian target mappings remain distinct. |
+| Expose Narrow v36 through FastAPI | DONE_VERIFIED | ipa_level=broad|narrow (default broad) in the JSON request model; value passed to transliterate_korean; OpenAPI request body/schema tested. |
+| Keep g2pK correctly separate | DONE_VERIFIED | g2pK rejects Narrow and Native Soft-only options; invalid IPA profiles are rejected. |
+| Make structural decomposition profile-independent | DONE_VERIFIED | API and CLI accept Narrow for decompose and use the existing canonical Hangul analyzer. |
+| Keep CLI single-input and batch parity | DONE_VERIFIED | TXT batch regression verifies selected Narrow v36 metadata in serialized results. |
+| Restore Browser shared analysis and diagnostics | DONE_VERIFIED | Narrow retains Native's structural analysis and displays its own candidate availability/fallback count; the metric explicitly does not claim accuracy. |
+| Strict/Soft parity | DONE_VERIFIED | Shared pipeline retained; API Narrow Soft tests verify profile version, fallback contexts and provisional target status. |
+| Documentation and acceptance records | DONE_VERIFIED | CLI/API guide, broad/Narrow examples, README, docs index, repository structure, coverage matrix, acceptance gates, audit, roadmap, superpowers ledger and master handoff updated. |
+| PR merge and post-merge software verification | DONE_VERIFIED | PR #600 merged; PR matrix, Verify, Pages/live smoke, visual review and Browser G2P passed on PR and mainline. |
+| Independent Narrow source-phonology/audio adjudication | BLOCKED / EVIDENCE-LIMITED | Requires qualified independent reviewers and rights-cleared matched audio or aligned annotations. |
+| Measured Ukrainian target accuracy | TODO / EVIDENCE-LIMITED | Requires independent target references, held-out evaluation and reviewer/reader agreement. |
+| Clean CI retrieval of K-SPAN original source | BLOCKED_EXTERNAL_SOURCE | Dataverse original-format endpoint returns HTTP 403 and the institutional mirror fails DNS; no unverifiable substitute was used. |
+| Required main branch status checks | BLOCKED — OWNER CONFIGURATION | Main remains unprotected/no rulesets; owner must configure required checks. |
+| ByT5/Charsiu inference and Vite chunk splitting | DEFERRED | Optional inference disabled by policy; no constrained-device evidence of a material chunk bottleneck. |
+
+## Preserved profile and evidence boundaries
+
+- The existing shared Native/Narrow analysis UI, Python IPA profile registry, Narrow v36 inventory, typed target adapter, Strict/Soft morphology and provenance traces were reused rather than duplicated.
+- PRs #596, #597 and #599 remain intact; PR #600 adds only application-boundary parity.
+- IPA remains the input to the Ukrainian target adapter. Unresolved/provisional segments remain explicit and fail closed.
+- Narrow v36 target adapter is software-enabled for its selected inventory (target_compatible=true for 57 selected phones/sequences; 83 model-selected and 28 provisional rows in a 111-row registry). Source phonology remains partial/research-only.
+- No source pronunciation rules, IPA gold, Ukrainian mapping values, benchmark scores, source corpus contents, licenses or repository settings were changed.
+- The Browser coverage display is candidate availability/fallback reporting, not phonetic or Ukrainian target accuracy.
+
+## Final readiness
+
+Native/Narrow application-level feature parity is **merged and post-merge software-verified**. The repository is **not an independently phonetic-certified standard**; it remains an evidence-scoped research implementation. The remaining blockers are research evidence and owner-level repository settings, not unfinished Native/Narrow application features.
+
+---
+
+# Pre-merge implementation checkpoint — Native/Narrow functional parity (2026-12-29; superseded by post-merge closeout)
 
 ## Starting point and working branch
 

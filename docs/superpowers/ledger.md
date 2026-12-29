@@ -1,4 +1,33 @@
-# 2026-12-29 Native/Narrow functional parity task ledger
+# 2026-12-29 Native/Narrow functional parity — post-merge closeout
+
+**Starting main:** 2722dd4a1a3b199222065465fad97592fa9a5765  
+**Merged mainline commit:** c4ac53902270ee430d0e540c3cb68a8ba24912ab  
+**Merged PR:** [#600](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/pull/600)
+
+- PR Tests [52620760912](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760912) PASS: Python 3.11/3.12/3.13, lock checks, Browser, clean wheel and teacher-corpus audit.
+- PR Verify [52620760984](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760984) PASS; Browser G2P [52620760943](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760943), responsive review [52620761009](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620761009), Narrow Exact/CER [52620760911](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52620760911) PASS.
+- Post-merge Tests [52621207589](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207589), Verify [52621207784](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207784), Pages/live browser smoke [52621207763](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207763), responsive review [52621207652](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621207652) and Browser G2P [52621209875](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52621209875) PASS. NIKL metadata-only inventory SKIPPED by policy.
+
+| Work item | Status |
+|---|---|
+| Native/Narrow API profile parity and JSON schema | DONE_VERIFIED |
+| CLI single/batch profile propagation | DONE_VERIFIED |
+| Profile-independent structural decomposition | DONE_VERIFIED |
+| Browser shared analysis and Narrow diagnostics | DONE_VERIFIED |
+| Strict/Soft shared morphology | DONE_VERIFIED |
+| Regression coverage, documentation and handoff | DONE_VERIFIED |
+| PR merge and post-merge verification | DONE_VERIFIED |
+| Independent Narrow source-phonology/audio validation | BLOCKED / EVIDENCE-LIMITED |
+| Measured Ukrainian target accuracy | TODO / EVIDENCE-LIMITED |
+| Clean CI retrieval of K-SPAN source | BLOCKED_EXTERNAL_SOURCE |
+| Main branch protection / required checks | BLOCKED — OWNER CONFIGURATION |
+| ByT5/Charsiu inference and Vite chunk splitting | DEFERRED |
+
+No pronunciation rules, IPA gold, target mapping values, benchmark scores, source data, licensing permissions or repository settings were changed. Narrow v36 remains partial/research-only at the source-phonology layer; candidate availability is not an accuracy metric.
+
+---
+
+# Pre-merge Native/Narrow functional parity task ledger — 2026-12-29
 
 **Starting main:** 2722dd4a1a3b199222065465fad97592fa9a5765  
 **Working branch:** fix/native-narrow-functional-parity-2026-12-29  
