@@ -42,7 +42,7 @@ def test_xlsx_batch_to_xlsx(tmp_path: Path):
 def test_txt_batch_propagates_the_selected_narrow_profile(tmp_path: Path):
     src = tmp_path / "input.txt"
     out = tmp_path / "narrow.jsonl"
-    src.write_text("읽고\\n", encoding="utf-8")
+    src.write_text("읽고" + chr(10), encoding="utf-8")
 
     assert run_batch(
         src, out, "txt", "jsonl", "text", None, "transliterate", ipa_level="narrow"
