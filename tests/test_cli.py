@@ -37,3 +37,18 @@ def test_xlsx_batch_to_xlsx(tmp_path: Path):
     result = openpyxl.load_workbook(out, data_only=True)
     assert result.active["B1"].value == "text"
     assert "ukrainian_orthography" in [c.value for c in result.active[1]]
+
+
+def test_txt_batch_propagates_the_selected_narrow_profile(tmp_path: Path):
+    src = tmp_path / "input.txt"
+    out = tmp_path / "narrow.jsonl"
+    src.write_text("읽고\\n", encoding="utf-8")
+
+    assert run_batch(
+        src, out, "txt", "jsonl", "text", None, "transliterate", ipa_level="narrow"
+    ) == 1
+
+    row = json.loads(out.read_text(encoding="utf-8").splitlines()[0])
+    result = json.loads(row["result_json"])
+    assert result["ipa_level"] == "narrow"
+    assert result["ipa"]["ipa_profile_version"] == 36
