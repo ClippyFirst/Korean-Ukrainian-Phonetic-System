@@ -1,6 +1,7 @@
 ## Verified mainline checkpoint — 2026-12-29
 
 - Mainline implementation/test commit: c4ac53902270ee430d0e540c3cb68a8ba24912ab. PR #600 merged.
+- Latest verified mainline baseline at the start of the 2026-12-21 adapter audit: 02f5ccd0fbd4611227b3dca72ddf006deffd5df8 (historical baseline; not the current implementation/test commit).
 - Native Broad and Narrow v36 share input handling, structural analysis, Strict/Soft morphology, validation, API/CLI service surfaces and diagnostics. FastAPI exposes ipa_level=broad|narrow; CLI single/batch preserves the selected profile; decompose is profile-independent.
 - Browser Narrow now retains the same structural analysis as Native and displays its own candidate availability/fallback diagnostics. This metric is not an accuracy score.
 - Native Broad and Narrow v36 retain separate IPA profiles, traces and Ukrainian target correspondence layers. g2pK remains a separate provider. Unresolved/provisional outputs remain fail-closed.
