@@ -23,8 +23,6 @@ def _result(text: str, mode: str, pronunciation_engine: str = "native",
     if pronunciation_engine == "g2pk" and morphology_mode != "strict":
         raise ValueError("morphology_mode is available only with pronunciation_engine='native'")
     if mode == "decompose":
-        if ipa_level != "broad":
-            raise ValueError("ipa_level is available only with mode='transliterate'")
         if morphology_mode != "strict":
             raise ValueError("morphology_mode is available only with mode='transliterate'")
         if pronunciation_engine != "native":
