@@ -1,6 +1,8 @@
 # Current acceptance checkpoint — 2026-12-29
 
 **Code head:** `ad03154bbcb371e118367f2c863d5462b41f0e84`.
+**Latest verified mainline baseline at start of the 2026-12-21 adapter audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8` (historical baseline; not the current code head).
+- Narrow v36 adapter: `target_compatible=true` for 57 selected phones/sequences; 111 rows total, 83 `model-selected`, 28 `provisional`; cross-runtime parity inventory: 36,811 IPA inputs.
 
 | Gate | Status | Evidence / remaining acceptance |
 |---|---|---|
