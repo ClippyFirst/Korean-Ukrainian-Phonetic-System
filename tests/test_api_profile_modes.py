@@ -48,11 +48,41 @@ def test_api_exposes_narrow_v36_through_the_same_transliteration_endpoint():
     assert "phonology" in result
 
 
-def test_api_decomposition_remains_available_for_both_ipa_profiles():
-    result = _call_analyze(text="한글", mode="decompose", ipa_level="narrow")
+def test_api_decomposition_is_identical_for_both_ipa_profiles():
+    broad = _call_analyze(text="한글", mode="decompose", ipa_level="broad")
+    narrow = _call_analyze(text="한글", mode="decompose", ipa_level="narrow")
 
-    assert [item["orthography"] for item in result["analysis"]] == ["한", "글"]
-    assert all("decomposition" in item for item in result["analysis"])
+    assert narrow == broad
+    assert [item["orthography"] for item in narrow["analysis"]] == ["한", "글"]
+    assert all("decomposition" in item for item in narrow["analysis"])
+
+
+def test_api_transliterate_route_exposes_the_same_narrow_profile():
+    _, route = _route("/v1/transliterate")
+    request = SimpleNamespace(
+        text="읽고", mode="transliterate", pronunciation_engine="native",
+        descriptive_pronunciation=False, morphology_mode="strict", ipa_level="narrow",
+    )
+
+    result = route.endpoint(request)
+
+    assert result["ipa_level"] == "narrow"
+    assert result["ipa"]["ipa_profile"] == "clippyfirst-korean-narrow-contextual-allophones-v36"
+    assert result["ipa"]["ipa_profile_version"] == 36
+    assert "target_analysis" in result
+
+
+def test_api_transliterate_route_rejects_decomposition_mode():
+    _, route = _route("/v1/transliterate")
+    request = SimpleNamespace(
+        text="한글", mode="decompose", pronunciation_engine="native",
+        descriptive_pronunciation=False, morphology_mode="strict", ipa_level="narrow",
+    )
+
+    with pytest.raises(HTTPException) as error:
+        route.endpoint(request)
+
+    assert error.value.status_code == 422
 
 
 def test_api_rejects_narrow_profile_for_the_separate_g2pk_engine():
