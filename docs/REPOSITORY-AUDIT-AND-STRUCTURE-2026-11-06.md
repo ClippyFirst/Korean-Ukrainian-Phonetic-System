@@ -1,3 +1,16 @@
+## Current verified status — 2026-12-29 documentation reconciliation
+
+- **Latest verified mainline baseline at start of the 2026-12-21 adapter audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8` (historical baseline; subsequent implementation and documentation heads are recorded below).
+- **Current repository head:** `560e20a1432e6651c923f1c24c338afafc18f199` on `main`.
+- **Narrow v36 target adapter:** `target_compatible=true` for 57 selected phones/sequences; registry contains 111 rows (83 `model-selected`, 28 `provisional`); source phonology remains `partial-research-only`. Cross-runtime parity inventory: 36,811 IPA inputs.
+- **Dependency integrity:** `package-lock.json` clean-install/dependency checks — DONE_VERIFIED on the verified release baseline; `requirements-ci` Python 3.11/3.12/3.13 lock checks — DONE_VERIFIED on the verified release baseline.
+- **Current implementation verification:** Native/Narrow shared-analysis implementation passed exact-head Tests [52603426790](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426790), Verify [52603426639](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426639), Pages/live smoke [52603426753](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426753), research artifacts [52603426760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426760), and responsive review [52603426946](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426946). These runs are on `ad03154`, not the subsequent docs-only commits.
+- **Documentation reconciliation:** updated current summaries in ROADMAP, ACCEPTANCE-GATES, docs index and repository structure. An initial docs checkpoint exposed three assertions; the summary text was repaired without weakening tests. Exact-final-head CI remains unverified because no workflow runs or commit statuses are available for the resulting documentation commits.
+- **Research ledger:** K-SPAN key/WorldBet discrepancy PARTIAL/WARN (22,843); independent Korean IPA/audio adjudication BLOCKED pending qualified reviewers and rights-cleared matched evidence; Ukrainian target accuracy TODO/EVIDENCE-LIMITED pending independent target references and held-out review; required branch checks BLOCKED pending owner configuration; ByT5/Charsiu and Vite chunk splitting DEFERRED.
+- **Readiness:** implementation software checks are verified at `ad03154`; latest documentation-only state awaits exact-head Browser/Verify rerun. Overall programme remains an evidence-scoped research implementation.
+
+---
+
 # Current remediation status — methodology/adapter alignment (2026-12-21)
 
 ## Baseline and working branch
