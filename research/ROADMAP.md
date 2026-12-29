@@ -1,3 +1,20 @@
+# Current continuation — 2026-12-29 verified Native/Narrow analysis parity
+
+- **Verified mainline head:** `ad03154bbcb371e118367f2c863d5462b41f0e84`.
+- **Software work DONE_VERIFIED:** Native and Narrow v36 now use the shared detailed-analysis surface while retaining profile-specific IPA traces and mapping inventories; Narrow alternatives pass through the typed Narrow target adapter. Provisional mappings, unresolved source segments and Soft low-confidence fallbacks remain distinct and fail closed.
+- **Exact-head acceptance DONE_VERIFIED:** Tests [52603426790](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426790), Verify [52603426639](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426639), Pages/live smoke [52603426753](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426753), research artifacts [52603426760](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426760), and editorial responsive review [52603426946](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426946) all passed on this head. Browser suite: 1,906/1,906.
+- **Preserved:** IPA-first pipeline, profile-specific phonology, target-adapter statuses, provenance, source/rights boundaries and historical branches. No phonological rule, IPA inventory, target registry, corpus label or benchmark score changed in this continuation.
+- **PARTIAL / EVIDENCE-LIMITED:** six-corpus/K-SPAN reconciliation; 22,843 parallel key/WorldBet discrepancies remain WARN. Acceptance requires source documentation or independently verified source export explaining the fields.
+- **BLOCKED:** independent Korean broad/narrow IPA adjudication and rights-cleared matched audio; requires qualified reviewers, permitted matched recordings or aligned reference annotations, documented protocol and agreement.
+- **TODO / EVIDENCE-LIMITED:** Ukrainian target accuracy and reader evaluation; requires independently sourced/adjudicated target references, held-out scoring and reviewer/reader agreement.
+- **BLOCKED — repository administration:** main has no configured rulesets/required status checks; owner action is required. No external settings were changed.
+- **DEFERRED:** ByT5/Charsiu inference by workflow policy; Vite chunk splitting pending measured constrained-device evidence; further pipeline decomposition pending a cohesive independently testable boundary.
+- **Local execution:** unavailable in this environment due unreliable GitHub DNS; hosted exact-head CI above is the execution evidence.
+
+**Readiness:** software release and deployment checks are verified. The repository remains an evidence-scoped research implementation, not an independently phonetic-certified standard; Korean source-profile accuracy and Ukrainian target accuracy are not established.
+
+---
+
 # Current continuation — public methodology and target-adapter reconciliation (2026-12-21)
 
 - **Latest verified mainline baseline at start of this audit:** `02f5ccd0fbd4611227b3dca72ddf006deffd5df8`.
