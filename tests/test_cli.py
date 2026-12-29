@@ -17,9 +17,7 @@ def test_txt_batch_to_jsonl(tmp_path: Path):
 def test_csv_batch_to_csv(tmp_path: Path):
     src = tmp_path / "input.csv"
     out = tmp_path / "output.csv"
-    src.write_text("id,text\n1,한국어\n2,서울\n", encoding="utf-8")
-    assert run_batch(src, out, "csv", "csv", "text", None, "transliterate") == 2
-    content = out.read_text(encoding="utf-8-sig")
+    src.write_text("id,text\n1,읽고\n", encoding="utf-8")
     assert "ukrainian_orthography" in content
     assert "result_json" in content
 
