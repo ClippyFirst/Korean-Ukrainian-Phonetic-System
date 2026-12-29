@@ -258,6 +258,13 @@ class KoreanOpenBenchmarkPreparationTests(unittest.TestCase):
         # /ɛ/ and /e/ in the K-SPAN encoding.
         self.assertEqual(key_to_worldbet("o"), "e")
         self.assertEqual(key_to_worldbet("p"), "E")
+        # Exhaustive K-SPAN 2.1 kspan_doc.pdf Table 1 contract. The source
+        # explicitly distinguishes the single-character Key encoding from
+        # the WorldBet strings stored in ModernPhon/ConservativePhon.
+        self.assertEqual(
+            key_to_worldbet("qQveExrRzwWctTasdfgkjhnmlop1234567OPiuyb:"),
+            "pp*phtt*thkk*khtc}tc}*tc}hss*mnNlha^ouixieEwaw^we7ywEixijejEjaj^joju:",
+        )
         self.assertEqual(key_to_ipa("o"), "e")
         self.assertEqual(key_to_ipa("p"), "ɛ")
         self.assertEqual(key_to_worldbet("rlur"), "kij^k")
