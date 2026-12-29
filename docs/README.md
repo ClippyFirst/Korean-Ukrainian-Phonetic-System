@@ -1,3 +1,15 @@
+## Current verified checkpoint — 2026-12-29
+
+Latest verified `main`: `ad03154bbcb371e118367f2c863d5462b41f0e84`.
+
+- Native and Narrow share the detailed-analysis UI while retaining their own IPA traces and mapping inventories. Narrow alternatives use the typed profile adapter; unresolved, provisional and Soft fallback states remain distinct.
+- Exact-head Tests, Verify, Pages/live smoke, research artifact generation and responsive review passed: [Tests](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426790), [Verify](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426639), [Pages](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426753), [artifacts](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426760), [responsive review](https://github.com/ClippyFirst/Korean-Ukrainian-Phonetic-System/actions/runs/52603426946).
+- The research programme remains evidence-limited: independent Korean IPA/audio adjudication and Ukrainian target-accuracy evaluation are outstanding; K-SPAN parallel-field discrepancy remains WARN; branch protection requires owner configuration.
+
+See the [current repository audit](REPOSITORY-AUDIT-AND-STRUCTURE-2026-11-06.md) and [acceptance gates](../research/ACCEPTANCE-GATES.md).
+
+---
+
 # Documentation map
 
 ## Public methodology and user guide — 2026-12-21
