@@ -51,8 +51,8 @@ def test_api_exposes_narrow_v36_through_the_same_transliteration_endpoint():
 def test_api_decomposition_remains_available_for_both_ipa_profiles():
     result = _call_analyze(text="한글", mode="decompose", ipa_level="narrow")
 
-    assert result["analysis"]["analysis_status"] == "canonical_structural_representation"
-    assert len(result["analysis"]["syllables"]) == 2
+    assert [item["orthography"] for item in result["analysis"]] == ["한", "글"]
+    assert all("decomposition" in item for item in result["analysis"])
 
 
 def test_api_rejects_narrow_profile_for_the_separate_g2pk_engine():
