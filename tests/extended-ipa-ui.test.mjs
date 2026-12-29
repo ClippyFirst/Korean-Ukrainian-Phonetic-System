@@ -45,7 +45,7 @@ test('Extended IPA disclosure summaries meet the minimum touch target',()=>{
 test('Native and Narrow share the detailed trace and alternative UI while retaining profile-scoped IPA adapters',()=>{
   assert.match(main,/const visibleTrace=narrowResearch\?\(extendedView\?\.trace\|\|\[\]\)\.filter\(item=>item\.layer==='narrow'\):\(r\.trace\|\|\[\]\)/u);
   assert.match(main,/traceIpaMappingDetailed\(t\.ipa\|\|'',narrowResearch\?\{ipaProfile:narrowProfileResult\.ipa_profile\}:\{\}\)/u);
-  assert.match(main,/const narrowSegmentTarget=narrowResearch\?ipaTargetForProfile\(t\.source\|\|'',\{\.\.\.narrowProfileResult,ipa:t\.ipa\},\{allowProjectApprovedPartial:true\}\):null/u);
+  assert.match(main,/const narrowSegmentProfile=\{\.\.\.narrowProfileResult,ipa_profile_status:'partial-research-only',target_compatible:true,ipa_is_diagnostic_only:false\}/u);\n  assert.match(main,/const narrowSegmentUnresolved=narrowResearch&&\['unresolved','unsupported-jamo','unsupported'\]\.includes\(t\.status\)/u);\n  assert.match(main,/const narrowSegmentFallback=narrowResearch&&\['soft-orthographic-fallback','soft-practical-heuristic','soft-morphology-heuristic'\]\.includes\(t\.status\)/u);\n  assert.match(main,/const narrowSegmentTarget=narrowResearch&&!narrowSegmentUnresolved\?ipaTargetForProfile\(t\.source\|\|'',\{\.\.\.narrowSegmentProfile,ipa:t\.ipa\},\{allowProjectApprovedPartial:true\}\):null/u);
   assert.match(main,/const variants=narrowResearch\?\(extendedView\?\.layers\?\.narrow\?\.variants\|\|\[\]\)\.map/u);
   assert.match(main,/variantPanel\.hidden=variants\.length===0;traceList\.hidden=false/u);
   assert.match(main,/mapped\.text\?\?\(mapped\.candidateText\?'Кандидат: '\+mapped\.candidateText/u);
