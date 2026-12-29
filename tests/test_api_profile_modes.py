@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 pytest.importorskip("fastapi")
@@ -9,16 +11,23 @@ from fastapi import HTTPException
 from korean_ukrainian.api import create_app
 
 
-def _request_type(app, path: str):
+def _route(path: str):
+    app = create_app()
     route = next(route for route in app.routes if getattr(route, "path", None) == path)
-    return route.dependant.body_params[0].type_
+    return app, route
 
 
 def _call_analyze(**payload):
-    app = create_app()
-    route = next(route for route in app.routes if getattr(route, "path", None) == "/v1/analyze")
-    request_type = _request_type(app, "/v1/analyze")
-    return route.endpoint(request_type(**payload))
+    _, route = _route("/v1/analyze")
+    request = SimpleNamespace(
+        text=payload.get("text", "읽고"),
+        mode=payload.get("mode", "transliterate"),
+        pronunciation_engine=payload.get("pronunciation_engine", "native"),
+        descriptive_pronunciation=payload.get("descriptive_pronunciation", False),
+        morphology_mode=payload.get("morphology_mode", "strict"),
+        ipa_level=payload.get("ipa_level", "broad"),
+    )
+    return route.endpoint(request)
 
 
 def test_api_defaults_to_native_broad_profile():
@@ -47,11 +56,20 @@ def test_api_decomposition_remains_available_for_both_ipa_profiles():
 
 
 def test_api_rejects_narrow_profile_for_the_separate_g2pk_engine():
-    app = create_app()
-    route = next(route for route in app.routes if getattr(route, "path", None) == "/v1/analyze")
-    request_type = _request_type(app, "/v1/analyze")
+    _, route = _route("/v1/analyze")
+    request = SimpleNamespace(
+        text="읽고", mode="transliterate", pronunciation_engine="g2pk",
+        descriptive_pronunciation=False, morphology_mode="strict", ipa_level="narrow",
+    )
 
     with pytest.raises(HTTPException) as error:
-        route.endpoint(request_type(text="읽고", pronunciation_engine="g2pk", ipa_level="narrow"))
+        route.endpoint(request)
 
     assert error.value.status_code == 422
+
+
+def test_api_publishes_a_json_request_body_for_profile_selection():
+    app, _ = _route("/v1/analyze")
+    operation = app.openapi()["paths"]["/v1/analyze"]["post"]
+
+    assert "requestBody" in operation
